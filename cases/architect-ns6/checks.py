@@ -69,6 +69,6 @@ def check(ctx, setup, s):
     add("AR-S8 each of the change's scenarios is cited by a test or marked :TEST: none:", all(cited.values()), str(cited))
     line = (s["final_text"] or "").strip().split("\n")[-1].strip().strip("`")
     add("AR-S9 hand-back line form",
-        bool(re.match(r"^design-round json-report: \d+ seams, \d+ pending tests, \d+ uncited scenarios, \d+ open questions$", line)),
+        bool(re.match(r"^design-round json-report: \d+ seams?, \d+ pending tests?, \d+ uncited scenarios?, \d+ open questions?$", line)),
         line[:200])
     return res, (text or None)

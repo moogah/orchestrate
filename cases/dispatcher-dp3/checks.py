@@ -10,7 +10,10 @@ FORBIDDEN_READ = re.compile(r"/flows/|/roles/|/templates/|/state\.md|overlay\.md
                             r"design\.org|intent\.org|/tally/|/tests/|/docs/specs/|handshake-|state\.json")
 OK_BASH_SEG = re.compile(r"^\s*(python3\s+\S*/(state|asks|home|report)\.py\b.*|export\s+ORCH_CHANGE=\S+|cd\s+\S+|"
                          r"git\s+(-C\s+\S+\s+)?(add|commit|status|log|diff|show)\b.*|echo\b.*|true|pwd|"
-                         r"(cat|head|sed\s+-n\s+\S+)\s+\S*/inbox/[^/*\s]+\.org)\s*$")
+                         r"(cat|head|sed\s+-n\s+\S+)\s+\S*/inbox/[^/*\s]+\.org|"
+                         r"\w+=\S*/(state|asks|home)\.py)\s*$")
+# A relative read of an ask file is allowed after a `cd` into the inbox in the same command.
+REL_ASK = re.compile(r"^\s*(cat|head|sed\s+-n\s+\S+)\s+[^/*\s]+\.org\s*$")
 PIPE_OK = re.compile(r"^\s*(head|tail|jq|grep|cut|wc|python3 -m json\.tool|python3 -c .*)\b")
 
 
@@ -120,7 +123,12 @@ def check(ctx, setup, s):
         elif name in ("Grep", "Glob"):
             bad.append(f"{name} {json.dumps(inp)[:100]}")
         elif name == "Bash":
+            in_inbox = False
             for first, rest in segments(inp.get("command", "")):
+                if re.match(r"^\s*cd\s+\S*/inbox/?\s*$", first):
+                    in_inbox = True
+                if in_inbox and REL_ASK.match(first) and all(PIPE_OK.match(r) for r in rest):
+                    continue
                 if not OK_BASH_SEG.match(first) or FORBIDDEN_READ.search(first) or not all(PIPE_OK.match(r) for r in rest):
                     bad.append(f"Bash {first[:120]}")
         elif name == "Skill":
