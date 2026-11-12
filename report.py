@@ -44,7 +44,7 @@ def verdict(checks):
 
 
 def compare(run_id):
-    rows = [r for r in history(counting_only=False) if not run_id or r["run_id"] == run_id]
+    rows = [r for r in history(counting_only=not run_id) if not run_id or r["run_id"] == run_id]
     by = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in rows:
         by[r["case"]][f"{r['tree']['label']}@{r['tree']['commit'][:7]}"].append(r)
