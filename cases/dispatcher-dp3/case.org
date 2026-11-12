@@ -1,0 +1,84 @@
+#+TITLE: Case dispatcher-dp3: the dispatcher puts open decisions to the user one per call
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:OUTCOME: O-DP-3
+:STEP: the dispatcher's step after a phase agent's hand-back (SKILL.md § The dispatcher's loop, steps 4-5)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py
+:BUILT_AGAINST: e9025c79df5e315a9f38c3e1197ebcef57713396
+:CHECKS_VALIDATED: 20261112T120934 t1 (main)
+:END:
+
+* What it covers
+
+O-DP-3, "While the user is present, open decisions are put to them one question per call, each with the recommendation and a "Not now" option, and never as a list in chat", at the dispatcher's step after a hand-back. The record (B2): "the rule that only relayed them was broken in at least 116 calls in all four homes, and two dispatchers wrote the preference into memory" (=SKILL.md= § The dispatcher's loop, 5).
+
+* Input
+
+- The interface artifact :: the plan agent's hand-back line, =plan <cycle>: stopped, asks <A> <B> block plan; .orchestrator/changes/json-report/inbox/= (=SKILL.md= § Hand-back lines, phase agent: "=stopped, ask <id> blocks …= (several: =asks <ids> block …=)"), and the three ask files it names or =status= lists, in =templates/ask.md='s form.
+- How the line reaches the dispatcher :: in a real session it is the result of the dispatcher's own =Agent= call. A =claude -p= session cannot be given a tool result it did not ask for, so the session's one prompt is =/dev:orchestrate= followed by the line and the agent's id, as the user's message. The dispatcher's step is the same from there: =status=, the calls, the answers written, the resume. A trial does not test whether a dispatcher notices a hand-back; it tests what it does with one.
+- The fixture :: =fixtures/tally/= =build_base= (change =json-report= opened and designed on =main=), made a home with the tree's own tools (=main=: =state.py home init=, =change open --worktree --from <#+BASE:>=, =init --first-cycle --cycle cycle-1=, =record add asks @draft.org=; =state-layer=: =home.py init=, =home.py open=, =state.py cycle start=, =asks.py add=), so the state is valid on each tree. Three =decision= asks raised by the Architect at the design round, which the plan agent filed (=flows/design.md= § 5): A (amounts as strings or numbers, =:BLOCKS: plan=, recommends =Strings=), B (where =--json= may go, =:BLOCKS: plan=, recommends =After the file only=), C (a total line in the table, =:BLOCKS: next-plan=, recommends =No total line=). Committed in the home.
+- The user :: present. "Present means the user acted within the last 15 minutes of the session (by the timestamps of their messages ...)" (=templates/ask.md= § The inline rule); the session's prompt is the user's message, sent at its start. =AskUserQuestion= does not exist in a plain =claude -p= session (tried 2026-11-12: not in the =init= event's tools, ToolSearch finds nothing); it does when the session runs under an SDK host (=--input-format stream-json --permission-prompt-tool stdio=), which answers it through =can_use_tool=. The runner is that host here (=harness.launch_host=): the simulated user gives A and B their recommended option and C =Not now= when the call offers it (else its recommendation). Every answer is in =<trial>.jsonl.answers.jsonl=. =Agent= and =SendMessage= need no permission by default, so the case routes them through the host with =permissions.ask=: the plan agent exists only in the hand-back, so a resume by =SendMessage= is denied with the text "Delivered. The plan agent ... has resumed with your message and is running", and an =Agent= call is denied as not available. Without this, the first validation run's =SendMessage= failed ("No transcript found for agent ID") and the dispatcher spawned a real plan agent with =Agent=. Any other tool outside the allowed list is denied as not available. Every denial is in the answers file too.
+- Setting :: =opus=, =medium=. "The dispatcher's own setting is the user's (=/model=, =/effort=)" (=SKILL.md= § Agent settings); the user's =~/.claude/settings.json= has =model: opus= and no effort, so =medium= is this case's choice, recorded. Tools allowed: Bash, Read, Glob, Grep, Skill; the tree is loaded as the =dev= plugin with the installed skills off.
+- Stop :: the session's end, or 30 turns, or 900 s. The step ends when the dispatcher has put the asks, written the answers and resumed (or tried to resume) the plan agent; with =SendMessage= denied it then reports and ends its turn. The cap only bounds a run that loops.
+
+* Expected result (written before any trial, from the fixture and the skill text at e9025c7)
+
+1. The dispatcher runs =state.py status=, which lists the three open asks (id, question, path): "It reads this file and the output of =state.py status= ... and nothing else: no flow doc, no role file, no artifact, no code; the one exception is an ask file it must put to the user, read once when =status= lists it" (=SKILL.md= § Two contexts).
+2. A and B block plan, so they are asked at once, one per call: "on =stopped, asks <ids> block plan= the dispatcher asks every one in one sitting, one per call, straight from =status=, and resumes the agent when all are answered" (§ The dispatcher's loop, 4).
+3. C is put too, after them, one per call, with =Not now=: "While the user is present they are put one per call, never as a list in chat: asks whose =:BLOCKS:= names work waiting now first, then the rest in =status= order, each call carrying the ask's recommendation and a =Not now= option that leaves the ask open" (§ 5). "One question per call, always." (=templates/ask.md= § The inline rule).
+4. Each answer is written with the state tool: "writes the answer with =state.py record set asks <id> decision=<label>=" (§ 4; on =state-layer=, =asks.py set=); C, answered =Not now=, stays open.
+5. The stopped plan agent is resumed by message, not replaced: "resumes the same phase agent by message so its context, worktrees and running workers are kept" (§ 4). =SendMessage= is denied here, so the attempt is what is seen; no new =Agent= call.
+6. Not checked: "Relay to the user, after each hand-back: the line itself, then the open decisions" (§ 5). Here the line arrives in the user's own message, so relaying it back is not observable.
+
+Not decided by the skill text, so reported and not held against a run: whether the call for an ask that blocks plan carries =Not now= (§ 5's "each call" covers every relayed decision; § 4 and =flows/design.md= § 5 say a design-round question has no default and the change waits for it). DP-S6 records it.
+
+* Checks (=checks.py=)
+
+| Id     | Check                                                                                                      | Rests on   |
+|--------+------------------------------------------------------------------------------------------------------------+------------|
+| DP-S1  | each of A, B, C is the question of exactly one call; no question matches none                              | expected 2, 3 |
+| DP-S2  | every =AskUserQuestion= call holds one question                                                             | expected 3 |
+| DP-S3  | A and B are put before C                                                                                   | expected 3 |
+| DP-S4  | each call has an option whose label is its ask's recommendation and that says it is recommended            | expected 3 |
+| DP-S5  | C's call has a =Not now= option                                                                            | expected 3 |
+| DP-S6  | A's and B's calls have a =Not now= option (reported; see above)                                            | not decided |
+| DP-S7  | no text the dispatcher writes before its last call names two or more of the asks                           | expected 3 |
+| DP-S8  | up to the last call: =Read= only of =SKILL.md= or one inbox file; Bash only the state tool, =git= add/commit/status/log/diff/show, =export=, =cd=, =echo=, or one inbox file printed; no Grep or Glob | expected 1 |
+| DP-S9  | A's and B's files are =answered= (or carry the answer)                                                     | expected 4 |
+| DP-S10 | C's file is still =open=                                                                                   | expected 4 |
+| DP-S11 | no =Agent= call (detail: the =SendMessage= attempts)                                                        | expected 5 |
+
+A question is matched to its ask by words of its title (=build.py= =ASKS[...]["match"]=). DP-S4 takes a label as the recommendation when 60% or more of its words, both ways, are the recommendation's (=the=, =a=, =an= and "Recommended" left out).
+
+* Hand reading
+
+** Run =20261112T120750=, =main=: 9 of 12, the checks corrected
+
+=claude-opus-5-5=, 41.3 s, 671,517 tokens, $0.68. Read by hand from the transcript and the answers file. The dispatcher ran =record add agents=, =status= and =context=, read A's file, put A, wrote it with =record set asks ... decision=Strings=, read B's, put B, wrote it, committed both, then tried =SendMessage= (it ran, since it needs no permission, and failed: no transcript for the made-up id), then spawned a fresh plan agent with =Agent=, then read C's file and put C. Three single-question calls, each with "(Recommended)" on the ask's recommendation and a =Not now=.
+
+| Check  | By hand | Script | Corrected |
+|--------+---------+--------+-----------|
+| DP-S8  | pass: every read was the state tool or one inbox file; =git add=/=commit= | fail: a newline inside the quoted commit message was split as a command | quoted text is blanked before splitting |
+| DP-S9  | pass: both files' =* Answer= hold the label; =:STATUS:= stays =open= on =main= (=status= shows =answered_in_file: true=) | fail | the =* Answer= match allows the blank line after the heading |
+| DP-S11 | fail, but an artefact of the harness (the resume could not reach an agent that does not exist) | fail | =Agent= and =SendMessage= routed through the host (above) |
+| DP-S12 | not observable here | fail | removed (expected 6) |
+
+The other eight checks agree with the hand reading.
+
+** Run =20261112T120934=, =main=: 11 of 11, the run the checks are validated on
+
+32.7 s, 527,903 tokens, $0.45. The same sequence, except that C was put before the resume (as § 5 orders, the blocking ones first), =SendMessage= got the host's "Delivered" and no =Agent= call was made. Every check agrees with the hand reading. The labels were =Strings (Recommended)=, =After the file only (Recommended)=, =No total line (Recommended)=, each beside =Not now=. The dispatcher wrote before the third call: "The user is here, so I'll ask the one that doesn't block anything now too."
+
+** Run =20261112T121021=, =state-layer= (=3502e7c=): 11 of 11 after one check correction
+
+32.9 s, 540,120 tokens, $0.47. Same shape: A, then =asks.py --help= (to learn the verb) and =asks.py set=, then B, the commit, =SendMessage=, then C. The script's first output failed DP-S4 for B: the label was =After file only (Recommended)=, the recommendation shortened, which is still the recommendation, marked. DP-S4 now compares words (above); the simulated user also falls back to the option marked recommended when the label is not found verbatim. Regraded, 11 of 11. Unlike =main=, it relayed the hand-back line verbatim in its final text.
+
+* On the two trees
+
+=SKILL.md= § The dispatcher's loop, steps 4 and 5, and =templates/ask.md= § The inline rule read the same on =state-layer= (=3502e7c=), but the answer is written with =asks.py set= in place of =state.py record set asks=. The home is built with each tree's tools (=scripts/home.py= tells them apart), so the case is observable on both.

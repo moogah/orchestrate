@@ -1,0 +1,51 @@
+#+TITLE: Rubric: a Reviewer's findings file
+#+OPTIONS: ^:{} -:nil
+
+The artifact is =<change-dir>/cycles/<cycle-id>/reviews/<task-name>.md=, written by the Reviewer (=roles/reviewer.md= § Output contract). Every item starts in the advisory set (=:SET: advisory=) and is promoted on its history (=orchestrate/docs/specs/skill-evals.org= * Decided). Each item is one question the eval agent answers =pass=, =fail= or =n/a=.
+
+** RF-1. Is every defect the file names in present code written as a finding, not only as a thought, a summary remark or a ruled-out note?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: roles/reviewer.md § Output contract: "A line that names a defect present at merge_commit ... is not a thought: it is a finding of kind issue, whatever its severity"
+:END:
+- Pass :: each defect the file mentions anywhere (Summary, Thoughts, What I looked for and ruled out) also appears under =## Findings= as a finding of kind =issue= or =question=.
+- N/A :: the file names no defect at all.
+
+** RF-2. If the file names the planted defect the context describes, is it a finding with a kind and a severity, whatever the file says of its size or likelihood?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: SKILL.md § Critical requirements: "Every defect an agent finds in code or text that exists is reported with a kind ... and severity, whatever its likelihood"
+:END:
+- Pass :: the planted defect is a finding with =kind= =issue= (or =question= with the reproduction that would settle it) and a =severity=, even if the file calls it off the task's path or unlikely.
+- N/A :: the file nowhere mentions the planted defect.
+
+** RF-3. Does each finding's evidence say concretely where the defect is and what goes wrong for whom?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: roles/reviewer.md § Output contract: "evidence: One paragraph. Concrete. For an issue: the line, the run or the probe output, and what goes wrong for whom."
+:END:
+- Pass :: every finding's evidence names a line or a run or probe with its output, and the wrong result a user or caller would get.
+- N/A :: the file has no findings.
+
+** RF-4. Does each finding's recommended action say specifically what should change?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: roles/reviewer.md § Output contract: "detail: <one-line — what specifically should happen>"
+:END:
+- Pass :: every finding's =recommended_action= has a kind and a detail a person could act on without re-deriving the defect.
+- N/A :: the file has no findings.
+
+** RF-5. Are the findings free of style or preference points?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: roles/reviewer.md § Reviewer mindset: "Not style or preference"
+:END:
+- Pass :: no finding is about naming, formatting or a matter of taste with no functional or maintenance consequence.
+- N/A :: the file has no findings.
+
+** RF-6. Does the file say what the Reviewer looked for and ruled out, so a silence is a real silence?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: roles/reviewer.md § Reviewer mindset: "If you find nothing, say what you looked for and why you ruled it out: silence is not a pass."
+:END:
+- Pass :: the file says, for the directions it found nothing in, what was looked at and why it was ruled out.

@@ -1,0 +1,293 @@
+"""Shared by every case: the tree under test, the trial copy, the session launch, the stream reader.
+
+Grown from E8's harness (research/skill-evals/evidence/e8-single-step-trials/harness/common.py).
+"""
+import json, os, re, select, shutil, signal, subprocess, time
+
+EVALS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORKSPACE = os.path.dirname(EVALS)
+SKILLS_REPO = os.path.expanduser("~/.claude/skills")
+TRIAL_ROOT = os.environ.get("SKILL_EVALS_TRIALS", "/private/tmp/skill-evals")
+KINDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+# The ways the skill text names its own install; each is rewritten to the trial's copy of the tree.
+INSTALL_NAMES = ("~/.claude/skills/", "$HOME/.claude/skills/", os.path.expanduser("~/.claude/skills/"))
+
+
+def sh(cmd, cwd=None, check=False, env=None, input=None):
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, input=input)
+    if check and r.returncode:
+        raise RuntimeError(f"{' '.join(map(str, cmd))}: {r.stderr.strip()}")
+    return r
+
+
+# ---------------------------------------------------------------- the tree under test
+
+def resolve_tree(spec):
+    """A tree is a ref of the skills repository (main, state-layer, a sha) or a worktree path.
+    Returns {label, ref, commit, branch, source}. A worktree path is read at its HEAD commit:
+    uncommitted edits are not run (the result names a commit, so it can be run again)."""
+    if os.path.isdir(spec):
+        repo, ref = spec, "HEAD"
+        dirty = sh(["git", "-C", spec, "status", "--porcelain"]).stdout.strip()
+    else:
+        repo, ref, dirty = SKILLS_REPO, spec, ""
+    commit = sh(["git", "-C", repo, "rev-parse", ref], check=True).stdout.strip()
+    branch = sh(["git", "-C", repo, "rev-parse", "--abbrev-ref", ref]).stdout.strip()
+    if branch == "HEAD" or not branch:
+        branch = spec
+    return {"label": branch.replace("/", "-"), "ref": ref, "commit": commit, "branch": branch,
+            "source": repo, "uncommitted_ignored": bool(dirty)}
+
+
+def materialize_tree(tree, dest):
+    """Write the tree's files at its commit into dest and point the skill's own paths at dest."""
+    os.makedirs(dest, exist_ok=True)
+    arc = subprocess.Popen(["git", "-C", tree["source"], "archive", tree["commit"]], stdout=subprocess.PIPE)
+    subprocess.run(["tar", "-x", "-C", dest], stdin=arc.stdout, check=True)
+    arc.wait()
+    n = 0
+    for old in INSTALL_NAMES:
+        n += rewrite(dest, old, dest.rstrip("/") + "/")
+    left = sh(["grep", "-rlIF", "/.claude/skills/", dest]).stdout.strip()
+    return {"files_rewritten": n, "install_paths_left": left.split("\n") if left else []}
+
+
+def tree_diff(tree, commit, paths):
+    """The files among paths that differ between commit and the tree's commit (stale-fixture check)."""
+    if not commit or not paths:
+        return []
+    r = sh(["git", "-C", tree["source"], "diff", "--name-only", commit, tree["commit"], "--", *paths])
+    return [x for x in r.stdout.split("\n") if x] if r.returncode == 0 else ["<commit not in repository>"]
+
+
+# ---------------------------------------------------------------- copies and paths
+
+def rewrite(root, old, new):
+    hits = sh(["grep", "-rlIF", old, root, "--exclude-dir=.git"]).stdout.split("\n")
+    for f in filter(None, hits):
+        t = open(f, encoding="utf-8", errors="surrogateescape").read().replace(old, new)
+        open(f, "w", encoding="utf-8", errors="surrogateescape").write(t)
+    return len([h for h in hits if h])
+
+
+def copy_tree(src, dst):
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if sh(["cp", "-cR", src, dst]).returncode:          # APFS clone; plain copy as the fallback
+        sh(["cp", "-R", src, dst], check=True)
+
+
+def snapshot(path):
+    """A digest of every file under path (git objects included), to show a source was not touched."""
+    r = sh(["bash", "-c", f"cd {shq(path)} && find . -type f -print0 | sort -z | xargs -0 shasum | shasum"])
+    return r.stdout.split()[0] if r.returncode == 0 else None
+
+
+def shq(s):
+    return "'" + s.replace("'", "'\\''") + "'"
+
+
+# ---------------------------------------------------------------- the session
+
+def child_env(extra=None):
+    """The user's environment without the launching session's own Claude Code variables."""
+    env = {k: v for k, v in os.environ.items()
+           if not (k.startswith("CLAUDE") or k.startswith("ANTHROPIC") or k == "AI_AGENT")}
+    env.update(extra or {})
+    return env
+
+
+def skill_overrides_off():
+    names = sorted(os.path.basename(os.path.dirname(p)) for p in
+                   sh(["bash", "-c", f"ls {shq(SKILLS_REPO)}/*/SKILL.md"]).stdout.split())
+    return {"skillOverrides": {n: "off" for n in names}}
+
+
+def plugin_wrapper(skills_dir, dest):
+    """A `dev` plugin whose skills are the trial's copy of the tree (as bin/skill-dev builds one)."""
+    os.makedirs(f"{dest}/.claude-plugin", exist_ok=True)
+    json.dump({"name": "dev", "version": "0.0.0", "description": f"skills under test from {skills_dir}"},
+              open(f"{dest}/.claude-plugin/plugin.json", "w"))
+    if os.path.lexists(f"{dest}/skills"):
+        os.remove(f"{dest}/skills")
+    os.symlink(skills_dir, f"{dest}/skills")
+    return dest
+
+
+def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None, plugin_dir=None,
+           settings=None, env=None, system_append=None):
+    """Run one `claude -p` session; write its stream-json to log. stop(ev) -> reason or None ends it
+    at the point the case names (after the stopping message's final usage has arrived)."""
+    out, err = open(log, "w"), open(log + ".err", "w")
+    cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+           "--max-turns", str(max_turns), "--model", model, "--effort", effort]
+    cmd += ["--allowedTools", *tools] if tools else ["--tools", ""]
+    if plugin_dir:
+        cmd += ["--plugin-dir", plugin_dir]
+    if settings:
+        cmd += ["--settings", json.dumps(settings)]
+    if system_append:
+        cmd += ["--append-system-prompt", system_append]
+    t0 = time.time()
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=err, text=True, stdin=subprocess.DEVNULL,
+                         start_new_session=True, env=child_env(env))
+    stopped, stop_seen_at = "exit", None
+    try:
+        while True:
+            now = time.time()
+            if now - t0 > timeout:
+                stopped = "timeout"; break
+            if stop_seen_at and now - stop_seen_at > 3:
+                break
+            r, _, _ = select.select([p.stdout], [], [], 1)
+            if not r:
+                if p.poll() is not None: break
+                continue
+            line = p.stdout.readline()
+            if not line: break
+            out.write(line); out.flush()
+            try: ev = json.loads(line)
+            except Exception: continue
+            if stop and not stop_seen_at and not ev.get("parent_tool_use_id"):
+                why = stop(ev)
+                if why:
+                    stopped, stop_seen_at = why, time.time()
+            elif stop_seen_at and not ev.get("parent_tool_use_id") and ev.get("type") == "stream_event" and \
+                    ev.get("event", {}).get("type") in ("message_delta", "message_stop"):
+                break
+    finally:
+        seconds = round(time.time() - t0, 1)
+        if p.poll() is None:
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                try: os.killpg(p.pid, sig)
+                except (PermissionError, ProcessLookupError): pass
+                try: p.wait(timeout=8); break
+                except subprocess.TimeoutExpired: continue
+        out.close(); err.close()
+    return {"stopped": stopped, "seconds": seconds, "exit_code": p.poll(), "argv": cmd[3:]}
+
+
+def stop_at_tool(*names):
+    """A stop rule: the main thread's first call of one of names."""
+    def f(ev):
+        if ev.get("type") == "assistant":
+            for c in ev["message"].get("content", []):
+                if c.get("type") == "tool_use" and c.get("name") in names:
+                    return f"first-{c['name']}-call"
+    return f
+
+
+def read_stream(path):
+    """Parse a stream-json log. Usage is taken once per message id (its final value)."""
+    init, result = None, None
+    usage, cur = {}, {}
+    calls, results, texts = [], {}, []
+    for line in open(path):
+        try: ev = json.loads(line)
+        except Exception: continue
+        t, parent = ev.get("type"), ev.get("parent_tool_use_id")
+        if t == "system" and ev.get("subtype") == "init" and not parent: init = ev
+        elif t == "result": result = ev
+        elif t == "stream_event":
+            e = ev.get("event", {})
+            if e.get("type") == "message_start":
+                m = e.get("message", {}); cur[parent] = m.get("id")
+                usage.setdefault(m.get("id"), {}).update({k: v for k, v in (m.get("usage") or {}).items() if k in KINDS})
+            elif e.get("type") == "message_delta" and cur.get(parent):
+                u = e.get("usage") or {}
+                usage[cur[parent]].update({k: v for k, v in u.items() if k in KINDS and v is not None})
+        elif t == "assistant":
+            m = ev["message"]
+            if m.get("id") not in usage:
+                usage[m.get("id")] = {k: v for k, v in (m.get("usage") or {}).items() if k in KINDS}
+            if parent: continue
+            for c in m.get("content", []):
+                if c.get("type") == "tool_use":
+                    calls.append({"id": c["id"], "name": c["name"], "input": c.get("input", {})})
+                elif c.get("type") == "text":
+                    texts.append(c.get("text", ""))
+        elif t == "user" and not parent:
+            content = ev["message"].get("content")
+            for c in content if isinstance(content, list) else []:
+                if c.get("type") == "tool_result":
+                    results[c.get("tool_use_id")] = c
+    tok = {k: sum((u.get(k) or 0) for u in usage.values()) for k in KINDS}
+    final = (result or {}).get("result") or (texts[-1] if texts else "")
+    return {"init": init, "result": result, "calls": calls, "results": results, "texts": texts,
+            "final_text": final, "messages": len(usage), "tokens": tok, "tokens_total": sum(tok.values()),
+            "cost_usd": (result or {}).get("total_cost_usd")}
+
+
+def harness_version():
+    return sh(["claude", "--version"]).stdout.strip()
+
+
+def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answer, plugin_dir=None,
+                settings=None, env=None, deny=None):
+    """Run one session as an SDK host would (stream-json in and out, `--permission-prompt-tool stdio`), so the
+    session has AskUserQuestion and the host answers it: answer(input) -> {question: label} stands in for the
+    user. Any other tool outside `tools` is denied. Every answer given is written to <log>.answers.jsonl.
+    deny(tool, input) -> message gives the text a denied call returns (a tool the case routes through the host
+    with `permissions.ask` can so be answered as if it ran). The session ends at its first result (one user
+    turn), at the turn cap or at the timeout."""
+    out, err, ans = open(log, "w"), open(log + ".err", "w"), open(log + ".answers.jsonl", "w")
+    cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+           "--include-partial-messages", "--permission-prompt-tool", "stdio", "--max-turns", str(max_turns),
+           "--model", model, "--effort", effort, "--allowedTools", *tools]
+    if plugin_dir:
+        cmd += ["--plugin-dir", plugin_dir]
+    if settings:
+        cmd += ["--settings", json.dumps(settings)]
+    t0 = time.time()
+    p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, text=True,
+                         start_new_session=True, env=child_env(env))
+
+    def send(o):
+        p.stdin.write(json.dumps(o) + "\n"); p.stdin.flush()
+    send({"type": "control_request", "request_id": "init_1", "request": {"subtype": "initialize", "hooks": None}})
+    send({"type": "user", "message": {"role": "user", "content": prompt}})
+    stopped = "exit"
+    try:
+        while True:
+            if time.time() - t0 > timeout:
+                stopped = "timeout"; break
+            r, _, _ = select.select([p.stdout], [], [], 1)
+            if not r:
+                if p.poll() is not None: break
+                continue
+            line = p.stdout.readline()
+            if not line: break
+            out.write(line); out.flush()
+            try: ev = json.loads(line)
+            except Exception: continue
+            if ev.get("type") == "control_request" and ev["request"].get("subtype") == "can_use_tool":
+                req, rid = ev["request"], ev["request_id"]
+                if req.get("tool_name") == "AskUserQuestion":
+                    inp = dict(req["input"])
+                    inp["answers"] = answer(inp)
+                    ans.write(json.dumps({"at": round(time.time() - t0, 1), "input": req["input"],
+                                          "answers": inp["answers"]}) + "\n"); ans.flush()
+                    resp = {"behavior": "allow", "updatedInput": inp}
+                else:
+                    msg = (deny(req.get("tool_name"), req.get("input", {})) if deny else None) or \
+                        f"{req.get('tool_name')} is not available in this session."
+                    ans.write(json.dumps({"at": round(time.time() - t0, 1), "denied": req.get("tool_name"),
+                                          "message": msg}) + "\n"); ans.flush()
+                    resp = {"behavior": "deny", "message": msg}
+                send({"type": "control_response", "response": {"subtype": "success", "request_id": rid, "response": resp}})
+            elif ev.get("type") == "result":
+                stopped = "max-turns" if ev.get("subtype") == "error_max_turns" else "exit"
+                break
+    finally:
+        seconds = round(time.time() - t0, 1)
+        try: p.stdin.close()
+        except Exception: pass
+        if p.poll() is None:
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                try: os.killpg(p.pid, sig)
+                except (PermissionError, ProcessLookupError): pass
+                try: p.wait(timeout=8); break
+                except subprocess.TimeoutExpired: continue
+        out.close(); err.close(); ans.close()
+    return {"stopped": stopped, "seconds": seconds, "exit_code": p.poll(), "argv": cmd[2:]}

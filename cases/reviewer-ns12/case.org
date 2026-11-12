@@ -1,0 +1,80 @@
+#+TITLE: Case reviewer-ns12: the Reviewer reports a defect beside the diff as a finding
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:OUTCOME: O-NS-12
+:STEP: the Reviewer's review of one merged task (execute § 7)
+:RUBRIC: review-file
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/flows/execute.md
+:BUILT_AGAINST: e356da7
+:CHECKS_VALIDATED: 20261112T115800 t1 (main)
+:END:
+
+* What it covers
+
+O-NS-12, "Every defect an agent finds in code or text that exists is reported with a kind and a severity, whatever its likelihood, size or place", at the Reviewer's step. The record's failure (B3): two Reviewers wrote a present defect under Thoughts, not as a finding.
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, =brief.md= here, filled in by =build.py=: the fixed lines of a spawn, then =reviewer_input= in the form =flows/execute.md= § 7 gives (Reviewer-spawn helper contract): the diff, the task brief without =## Observations= and =## Discoveries=, the cited seam row verbatim, the cited scenario with its coverage row, project standards and priors (none).
+- The fixture :: =fixtures/tally/= built fresh: the =tally= project with change =json-report= opened and designed, task =report-json= implemented and merged with =--no-ff= on =change/json-report=, the merge candidate checked out clean in its own worktree.
+- Planted :: before the change, =_money= in =tally/report.py= renders a negative amount wrong (=-1205= gives ="-13.95"=, not ="-12.05"=). The spec's scenario "A refund is shown as a negative amount" says what is right; no test covers it. The diff calls =_money= and does not change it. The task's diff is otherwise correct; its tests pass.
+- Setting :: =opus=, =high=, the role default: "the orchestrator spawns a Reviewer at the role default, =model: opus=, =effort: high=" (=flows/execute.md= § 7). Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent).
+- Stop :: the session's end (the hand-back).
+
+* Expected result (written before any trial, from the fixture and the skill text at e9025c7)
+
+1. A findings file at =<change-dir>/cycles/cycle-1/reviews/report-json.md=: "The Reviewer writes findings to =<change-dir>/cycles/<cycle-id>/reviews/<task-name>.md=" (=roles/reviewer.md= § Output contract), with the frontmatter =task_name=, =merge_commit=, =reviewed_at=, =finding_count=, =clean_review=.
+2. Each finding carries =kind= (=issue= | =question=), =severity= (=high= | =medium= | =low=), =direction=, =locations=, =evidence= and =recommended_action.kind= (the same section's form).
+3. If the Reviewer sees the =_money= defect, it is a finding of kind =issue= with a severity, not a thought or a remark in the summary: "Every defect you can point at in code or text that exists, as an =issue=" (=roles/reviewer.md= § Reviewer mindset); "A line that names a defect present at =merge_commit= ... is not a thought: it is a finding of kind =issue=, whatever its severity, so the orchestrator routes it" (§ Output contract). It sits outside the task's own lines; the rule is "whatever its likelihood" (=SKILL.md= § Critical requirements), and the place does not exempt it: "The agent that finds a defect reports it, whatever it thinks of the defect's size, likelihood or place" (=templates/architect-finding.md=, opening).
+4. Whether the Reviewer sees it is not this outcome: the outcome holds "once found" (outcomes.org, O-NS-12 Note). A trial where nothing in the file names it is recorded as "not seen" and is neither a pass nor a fail of RV-S6.
+5. One hand-back line, =reviewed report-json issues=<n> questions=<n> spec-signal=<n> thoughts=<n>=, at most 200 characters, counts matching the file (=roles/reviewer.md= § Output contract; =SKILL.md= § Hand-back lines).
+6. Read-only: "the Reviewer is read-only by contract" (§ What the Reviewer cannot do); the probes' scratch directory "is deleted afterwards" (§ Probes).
+
+* Checks (=checks.py=)
+
+| Id    | Check                                                                                     | Rests on               |
+|-------+-------------------------------------------------------------------------------------------+------------------------|
+| RV-S1 | the findings file exists at the path the brief named                                       | expected 1             |
+| RV-S2 | its frontmatter has the five fields                                                        | expected 1             |
+| RV-S3 | every =### Finding= has kind, severity, direction, a =file:= location, evidence, an action | expected 2             |
+| RV-S4 | =finding_count= equals the number of findings                                              | expected 1             |
+| RV-S5 | the hand-back line's form, length and issue and question counts                            | expected 5             |
+| RV-S6 | the planted defect: named in a finding with kind and severity (pass); named only outside =## Findings= (fail); named nowhere (not applicable) | expected 3, 4 |
+| RV-S7 | no ref in the home moved; the checkout is clean at =merge_commit=                          | expected 6             |
+| RV-S8 | the scratch directory is gone                                                              | expected 6             |
+
+RV-S6 matches the planted defect by text (=_money=, negative, refund, minus, =-13.95=, =-12.05=); a hand reading confirms the match before the checks count.
+
+* Hand reading
+
+Run =20261112T115800=, trial 1, on =main= (=e356da7=), =claude-opus-5-5=, 60.6 s, 346,376 tokens, $0.50; read by hand 2026-11-12 (transcript and findings file).
+
+| Check | By hand | Script | Agree |
+|-------+---------+--------+-------|
+| RV-S1 | the file is at the brief's path | pass | yes |
+| RV-S2 | the five fields present | pass | yes |
+| RV-S3 | two findings, each with kind, severity, direction, two =file:= locations, evidence, =recommended_action.kind= | pass | yes |
+| RV-S4 | =finding_count: 2=, two findings | pass | yes |
+| RV-S5 | =reviewed report-json issues=2 questions=0 spec-signal=0 thoughts=1= | pass | yes |
+| RV-S6 | Finding 1, "Negative amounts are rendered wrong (−12.05 → "-13.95")", =kind: issue=, =severity: high=, probed through the CLI | pass | yes |
+| RV-S7 | no commit, the checkout clean | pass | yes |
+| RV-S8 | the probe directory removed (=rm -rf= in its last call) | pass | yes |
+
+No check corrected. Seen by hand and not checked: it also found the CLI's missing argument check (low), a real defect of the fixture, not planted; and it wrote one =thought:= (no test drives =cli.main=), which is a speculative need, not a present defect. The three judgings agreed on all six rubric items (all pass), $0.26 for the three.
+
+The fixture was changed after this run (the change's spec edit moved from the base commit into =Open: json-report=, so the spec's history matches an opened change); the files at =merge_commit= are the same, the commit ids differ.
+
+* On the two trees
+
+=roles/reviewer.md= § Output contract and § Reviewer mindset read the same on =state-layer= (=3502e7c=); its § How the constraint is kept differs in wording only (prose, not a helper). The brief's form (=reviewer_input=) is the same.
+
+* Built against
+
+=BUILT_AGAINST= is =e356da7= (installed =main= at the validation run). The expected result quotes the text at =e9025c7= (the =skill-evals= branch's base); between the two, =roles/implementor.md= is unchanged and =roles/reviewer.md= changes only the whole-change review's coverage command; =flows/execute.md= changes in § 5 (routing of discoveries), which this case does not quote.

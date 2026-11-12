@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Run eval cases of the orchestrate skill on one or more trees, and append each trial to history.jsonl.
+
+  evals/run.py CASE [CASE...] --tree main --tree state-layer [--trials N] [--no-judge] [--validate]
+
+A tree is a ref of ~/.claude/skills (main, state-layer, a sha) or a worktree path (read at its HEAD).
+--validate runs one trial whose result is kept but does not count, for the hand reading a new check
+needs (spec: "A check is tried against a run read by hand before it counts").
+Spec: orchestrate/docs/specs/skill-evals.org on branch skill-evals.
+"""
+import argparse, datetime, importlib.util, json, os, re, shutil, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib import harness, judge  # noqa: E402
+
+EVALS = harness.EVALS
+HISTORY = f"{EVALS}/history.jsonl"
+RESULTS = f"{EVALS}/results"
+# The outcome list a case must name an outcome from (it lives on the branch that carries it).
+OUTCOMES = os.environ.get("SKILL_EVALS_OUTCOMES",
+                          f"{harness.WORKSPACE}/.worktrees/skill-evals/orchestrate/docs/outcomes.org")
+
+
+def load_case(cid):
+    d = f"{EVALS}/cases/{cid}"
+    org = open(f"{d}/case.org").read()
+    drawer = re.search(r":PROPERTIES:\n(.*?):END:", org, re.S).group(1)
+    props = dict(re.findall(r"^:([A-Z_]+): (.*)$", drawer, re.M))
+
+    def mod(name):
+        spec = importlib.util.spec_from_file_location(f"{cid}.{name}", f"{d}/{name}.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+    return {"id": cid, "dir": d, "props": props, "build": mod("build"), "checks": mod("checks")}
+
+
+def outcome_ids():
+    return set(re.findall(r"^\*\* (O-[A-Z]+-\d+)\.", open(OUTCOMES).read(), re.M))
+
+
+def run_trial(case, tree, n, run_id, do_judge, counts):
+    p, cid = case["props"], case["id"]
+    tdir = f"{harness.TRIAL_ROOT}/{run_id}/{cid}/{tree['label']}/t{n}"
+    if os.path.exists(tdir):
+        shutil.rmtree(tdir)
+    os.makedirs(tdir)
+    skills = f"{tdir}/skills"
+    mt = harness.materialize_tree(tree, skills)
+    ctx = {"trial_dir": tdir, "skills": skills, "orchestrate": f"{skills}/orchestrate", "tree": tree}
+    source = case["build"].fixture_source() if hasattr(case["build"], "fixture_source") else None
+    before = harness.snapshot(source) if source else None
+    setup = case["build"].build(ctx)                      # writes the fixture copy under tdir; returns the launch
+    out = f"{RESULTS}/{run_id}/{cid}/{tree['label']}"
+    os.makedirs(out, exist_ok=True)
+    log = f"{out}/t{n}.jsonl"
+    plugin = harness.plugin_wrapper(skills, f"{tdir}/plugin") if setup.get("plugin") else None
+    if setup.get("answer"):                              # the step asks the user: run as an SDK host that answers
+        r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
+                                int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), setup["answer"],
+                                plugin_dir=plugin, settings={**harness.skill_overrides_off(), **setup.get("settings", {})},
+                                env=setup.get("env"), deny=setup.get("deny"))
+    else:
+        r = harness.launch(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
+                           int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), stop=setup.get("stop"),
+                           plugin_dir=plugin, settings=harness.skill_overrides_off(), env=setup.get("env"))
+    s = harness.read_stream(log)
+    ctx["_log"] = log                                    # the transcript, for checks that need event order
+    checks, artifact = case["checks"].check(ctx, setup, s)
+    if artifact is not None:
+        open(f"{out}/t{n}.artifact.txt", "w").write(artifact)
+    rubric, jmeta = [], []
+    rp = f"{EVALS}/rubrics/{p['RUBRIC']}.org" if p.get("RUBRIC") else None
+    if do_judge and rp and artifact:
+        rubric, jmeta = judge.judge(judge.load_rubric(rp), artifact, setup.get("judge_context", ""),
+                                    f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
+    after = harness.snapshot(source) if source else None
+    init = s["init"] or {}
+    rec = {
+        "run_id": run_id, "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "case": cid, "outcome": p["OUTCOME"], "step": p["STEP"], "trial": n, "counts": counts,
+        "tree": {k: tree[k] for k in ("branch", "commit", "label", "uncommitted_ignored")},
+        "model_id": init.get("model"), "effort": p["EFFORT"], "harness_version": init.get("claude_code_version"),
+        "wall_s": r["seconds"], "tokens": s["tokens"], "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"],
+        "stopped": r["stopped"], "exit_code": r["exit_code"], "turns": s["messages"],
+        "checks": checks, "rubric": rubric, "judge": jmeta,
+        "stale": harness.tree_diff(tree, p.get("BUILT_AGAINST"), p.get("DEPENDS_ON", "").split()),
+        "isolation": {"source_unchanged": before == after, "install_paths_left": mt["install_paths_left"]},
+        "transcript": os.path.relpath(log, harness.WORKSPACE), "trial_dir": tdir,
+    }
+    with open(HISTORY, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    return rec
+
+
+def summary(rec):
+    c = rec["checks"]
+    passed = sum(1 for x in c if x["pass"]); judged = [r for r in rec["rubric"]]
+    jp = sum(1 for r in judged if r["verdict"] == "pass")
+    return (f"{rec['case']} {rec['tree']['label']} t{rec['trial']}: checks {passed}/{len(c)}"
+            + (f", rubric {jp}/{len(judged)} pass" if judged else "")
+            + f", {rec['wall_s']}s, {rec['tokens_total']:,} tok, ${rec['cost_usd'] or 0:.2f}, {rec['stopped']}"
+            + ("" if rec["counts"] else " [validation, does not count]")
+            + (f" [fixture may be stale: {', '.join(rec['stale'])}]" if rec["stale"] else ""))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cases", nargs="+")
+    ap.add_argument("--tree", action="append", required=True)
+    ap.add_argument("--trials", type=int)
+    ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--validate", action="store_true")
+    a = ap.parse_args()
+    os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
+    known = outcome_ids()
+    run_id = time.strftime("%Y%m%dT%H%M%S")
+    trees = [harness.resolve_tree(t) for t in a.tree]
+    for cid in a.cases:
+        case = load_case(cid)
+        oc = case["props"].get("OUTCOME", "")
+        if oc not in known:
+            print(f"refused: case {cid} names {oc!r}, not an outcome on {OUTCOMES}", file=sys.stderr)
+            continue
+        validated = case["props"].get("CHECKS_VALIDATED", "no") != "no"
+        counts = validated and not a.validate
+        n_trials = 1 if a.validate else (a.trials or int(case["props"].get("TRIALS", 3)))
+        for tree in trees:
+            for n in range(1, n_trials + 1):
+                rec = run_trial(case, tree, n, run_id, not a.no_judge, counts)
+                print(summary(rec), flush=True)
+    print(f"run {run_id}: transcripts in {os.path.relpath(RESULTS, harness.WORKSPACE)}/{run_id}")
+
+
+if __name__ == "__main__":
+    main()

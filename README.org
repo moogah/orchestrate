@@ -1,0 +1,34 @@
+#+TITLE: evals: single-step evals of the orchestrate skill
+#+OPTIONS: ^:{} -:nil
+
+The spec is =orchestrate/docs/specs/skill-evals.org= on branch =skill-evals= (worktree =.worktrees/skill-evals=); the outcome list the cases name is =orchestrate/docs/outcomes.org= beside it. Research: =research/skill-evals/brief.org=.
+
+* Running
+
+#+begin_src sh
+evals/run.py reviewer-ns12 --tree main --tree state-layer          # 3 trials per tree (the case's TRIALS)
+evals/run.py architect-ns6 --tree main --validate                  # one trial for a hand reading; does not count
+evals/run.py implementor-ns12 --tree .worktrees/skill-evals --no-judge
+evals/report.py compare --run 20261112T115800
+evals/report.py coverage
+evals/report.py promotions
+#+end_src
+
+A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy, and a fresh fixture, under =/private/tmp/skill-evals/<run>/<case>/<tree>/t<n>/=. A trial whose case has no =:CHECKS_VALIDATED:= run is recorded with =counts: false=.
+
+* Layout
+
+| Path                      | What                                                                                      | Tracked |
+|---------------------------+-------------------------------------------------------------------------------------------+---------|
+| =run.py=                  | runs cases on trees, appends one line per trial to =history.jsonl=                         | yes     |
+| =report.py=               | coverage, side-by-side comparison, promotion readiness                                     | yes     |
+| =lib/harness.py=          | tree copy, session launch (=claude -p=), stream reading (tokens once per message)          | yes     |
+| =lib/judge.py=            | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings per artifact              | yes     |
+| =cases/<id>/case.org=     | what it covers, input, expected result with quotes, checks, hand reading; properties drive the run | yes |
+| =cases/<id>/build.py=     | builds the fixture and the constructed interface artifact for one trial                    | yes     |
+| =cases/<id>/checks.py=    | structural checks: pass, fail or not applicable                                            | yes     |
+| =rubrics/<kind>.org=      | rubric items per kind of interface artifact, each advisory until promoted                  | yes     |
+| =fixtures/tally/=         | the synthetic =tally= project and its home, built fresh per trial                          | yes     |
+| =history.jsonl=           | every trial's result, append-only                                                          | yes     |
+| =results/<run>/=          | transcripts, artifacts and judge transcripts                                               | no      |
+| =path-resolution/=        | a prompt-only smoke case for =bin/skill-dev eval= (=claude plugin eval=)                   | yes     |

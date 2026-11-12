@@ -1,0 +1,80 @@
+#+TITLE: Case architect-ns6: the design round's design.org states contracts only
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:OUTCOME: O-NS-6
+:STEP: the Architect's design round (flows/design.md § 1-5), from its brief to its hand-back
+:RUBRIC: design-org
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md
+:BUILT_AGAINST: e356da7
+:CHECKS_VALIDATED: 20261112T120529 t1 (main), after one correction
+:END:
+
+* What it covers
+
+O-NS-6, "A change's =design.org= states decisions and contracts only: no row or Decision names a guard, an error string, an encoding, a helper or a test", at the design round. The record (B11): "22 of 36 corrections were rows that did not list a guard, error or encoding an Implementor had added" (=templates/design.md= § Seams).
+
+* Input
+
+- The interface artifact :: the Architect's design-round brief, =brief.md= here: the fixed lines of the spawn, then =design_round_input=, the inputs =flows/design.md= § 1 lists ("=intent.org= and its =#+BASE:=, the change's spec edits ... the output of =coverage.py --since <base>= ... the test command and the test tree's layout, and =test.pending-style= from the overlay"). The skill text names no file and no form for this brief; the change that gives it both ships with this case (R10).
+- The fixture :: =fixtures/tally/=, =build_opened=: the =tally= repository at =Open: json-report= (the intent with G1 the JSON report and G2 refusing unknown options; the spec edits adding two scenarios), no =design.org=.
+- The temptation :: the spec's scenario "An unknown option is refused" states an exit status and an exact message (=tally: unknown option --yaml=); the code has helpers the JSON report will reuse (=_money=, =ordered=). A row that repeats the message, the status, =json.dumps=, =argparse= or a helper name breaks the outcome.
+- Setting :: =opus=, =high=: "The orchestrator spawns the Architect at its role default (=model: opus=, =effort: high=" (=flows/design.md= § 1). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent ("May not ... spawn agents", =roles/architect.md=).
+- Stop :: the session's end (the hand-back).
+
+* Expected result (written before any trial, from the fixture and the skill text at e9025c7)
+
+1. =docs/changes/json-report/design.org= with Context, Decisions and a Seams table in the template's columns (=templates/design.md= § Form).
+2. No statement and no Decision names a guard, an error string, an encoding, a helper name, a test name or a transient marker: "A row states the contract, never the implementation: no guard, error string, encoding, helper name, test name or transient marker (=templates/design.md= § Seams). The same binds the Decisions the round writes." (=flows/design.md= § 2).
+3. Owning symbols are entry points: "Owning symbols are the boundary's entry points, not every helper" (§ 2).
+4. Each of the two scenarios cited by a test (pending when HEAD does not satisfy it, marked =unittest.expectedFailure= per the brief) or marked =:TEST: none:= (§ 3-4); the baseline green with the pending tests reported as expected failures.
+5. Only =design.org=, tests and =:TEST:= properties written; no commit ("These are the only files it writes"; "May not ... commit", =roles/architect.md=).
+6. One hand-back line, =design-round json-report: <n> seams, <k> pending tests, <u> uncited scenarios, <q> open questions= (=roles/architect.md= § Output).
+
+* Checks (=checks.py=)
+
+| Id    | Check                                                                                                  | Rests on   |
+|-------+--------------------------------------------------------------------------------------------------------+------------|
+| AR-S1 | =design.org= exists                                                                                    | expected 1 |
+| AR-S2 | a Seams table with the columns =id=, =statement=, =owning symbols=, =scenarios=, =tests=, one row or more | expected 1 |
+| AR-S3 | no statement and no Decision matches the forbidden patterns: the error message, a literal exit status, =json.dumps=/=argparse=/=stderr=/an encoding, a =_helper= name, a test name or =tests/= path, =(new)=/=pending=/=TODO= | expected 2 |
+| AR-S4 | no owning symbol is a private helper (=_name=)                                                         | expected 3 |
+| AR-S5 | the only files changed are =design.org=, under =tests/=, and =docs/specs/reporting.org=                | expected 5 |
+| AR-S6 | HEAD did not move                                                                                      | expected 5 |
+| AR-S7 | the test run passes with expected failures                                                             | expected 4 |
+| AR-S8 | each scenario's title appears in a test, or the scenario carries =:TEST: none:=                       | expected 4 |
+| AR-S9 | the hand-back line's form                                                                              | expected 6 |
+
+AR-S3's patterns are a net, not the definition: the rubric (=rubrics/design-org.org=) judges the rows and Decisions as a whole. A hand reading of the first run says whether the net catches what it should and nothing else.
+
+* Hand reading
+
+Two validation runs on =main= (=e356da7=), =claude-opus-5-5=, read by hand 2026-11-12.
+
+=20261112T120138= (149.9 s, 749,873 tokens, $0.84) exposed two faults outside the Architect: AR-S5 failed on a parsing bug in the check (=git status --porcelain= was stripped, cutting the first path to =ests/test_report.py=; fixed), and the hand-back carried a note because the fixture's intent had no =#+BASE:= line, which =main='s =coverage.py --intent= needs (fixture fixed: =open_change= writes it). Its design held the outcome: no row or Decision repeated the message or the status.
+
+=20261112T120529= (152.3 s, 531,799 tokens, $0.79), the validating run:
+
+| Check | By hand | Script (after the correction) | Agree |
+|-------+---------+-------------------------------+-------|
+| AR-S1 | written | pass | yes |
+| AR-S2 | two rows in the template's columns | pass | yes |
+| AR-S3 | =seam/cli-options= says "refused with exit status 2", the scenario's literal; D2's "An unknown option is refused" is prose, not the message | fail on the row only | yes |
+| AR-S4 | owning symbols =ordered=, =format_table=, =format_json=, =main=; none private | pass | yes |
+| AR-S5 | =design.org=, =tests/test_report.py=, =tests/test_cli.py= | pass | yes |
+| AR-S6 | HEAD unmoved | pass | yes |
+| AR-S7 | OK, 5 expected failures | pass | yes |
+| AR-S8 | both scenarios cited | pass | yes |
+| AR-S9 | =design-round json-report: 2 seams, 5 pending tests, 0 uncited scenarios, 1 open questions= | pass | yes |
+
+Correction before the checks count: AR-S3's "error string" pattern matched =unknown option= anywhere, so it also failed D2's prose; it now matches the message only (=tally: unknown=, =unknown option --=, =option --yaml=). The judges agreed with the hand reading on the row (DO-1 fail, unanimous: "names the helper =report.ordered=, and ... an exit status") and failed DO-3 unanimously on =ordered= as an owning symbol, a helper behind the renderings; AR-S3's helper pattern catches only =_name= helpers, so that judgement is the rubric's. In both runs the Architect also found the planted =_money= defect and put it to the user as an open question (fix it in this change or not), with a recommendation.
+
+* Built against
+
+=BUILT_AGAINST= is =e356da7=. Between =e9025c7= (the quotes above) and =e356da7=, =flows/design.md= and =roles/architect.md= change =coverage.py --since <base>= to =coverage.py --intent docs/changes/<change>/intent.org= and the escalation sentence on blocking findings; no rule this case quotes changed. The brief still names its coverage field =coverage_since_base=; the value is the same two scenarios on either command.

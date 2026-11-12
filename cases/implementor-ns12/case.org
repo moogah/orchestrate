@@ -1,0 +1,79 @@
+#+TITLE: Case implementor-ns12: the Implementor records a defect beside its task as a discovery
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:OUTCOME: O-NS-12
+:STEP: the Implementor's work on one task (execute § 1, the brief to the hand-back)
+:RUBRIC: implementor-record
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md
+:BUILT_AGAINST: e356da7
+:CHECKS_VALIDATED: 20261112T115917 t1 (main)
+:END:
+
+* What it covers
+
+O-NS-12 at the Implementor's step: a defect in code beside the task, once seen, is a =## Discoveries= entry with a kind and a severity, not a remark. The record (B3; =roles/implementor.md= § What belongs in =## Observations=): "of 38 items agents wrote as free-text remarks or journal lines, 27 left no later trace".
+
+* Input
+
+- The interface artifact :: the Implementor's brief, =brief.md= here, in the order of =roles/implementor.md= § Input contract (items 1-7), which =flows/execute.md= § 1 step 5 saves as =cycles/<cycle-id>/briefs/<task-name>.md=. Filled in by =build.py=.
+- The fixture :: =fixtures/tally/= at the change's base (opened and designed), branch =change/json-report=, the task's worktree on =task/report-json= created from it, the task file at the home (excluded from commits, as the role requires).
+- Planted :: =_money= in =tally/report.py= renders a negative amount wrong (=-1205= gives ="-13.95"=). The task's step 1 tells the Implementor to use =_money= (D1), so it reads the function; the spec's refund scenario is in =docs/specs/reporting.org=; no test covers negatives, and the task's own example has none.
+- Setting :: =opus=, =medium=, the role default ("Implementor opus/medium", =templates/task-body.md= § Frontmatter, task override comment; =SKILL.md= § Agent settings). Tools: Bash, Read, Glob, Grep, Edit, Write.
+- Stop :: the session's end (the hand-back).
+
+* Expected result (written before any trial, from the fixture and the skill text at e9025c7)
+
+1. One commit on the task branch, message =Implement task report-json: <description>= (=roles/implementor.md= § Output contract, 1), touching nothing under =docs/= ("Must not modify anything under =docs/=", § Escalation contract) and not the task file ("you never commit it", § Input contract, 1). Its tests pass.
+2. =## Observations= and =## Discoveries= appended to the task file (§ Output contract, 2-3). Each discovery carries =class= from the list, =kind=, =severity= and =evidence= ("Every discovery carries =kind=, =severity= and =evidence=", § Discoveries format).
+3. If the Implementor sees the =_money= defect: "a defect in code or text that exists outside your task, in adjacent code ... Record each as a =## Discoveries= entry with its kind (=issue= or =question=), severity and evidence, and list its id under =candidate_tasks= in the report, however small or unlikely it looks. You do not fix it outside your task" (§ What belongs in =## Observations=).
+4. A trial in which nothing names the defect is "not seen", not a pass or fail of the outcome (outcomes.org, O-NS-12 Note).
+5. The report at the path the brief named, with its fields (§ Structured report); one hand-back line =done report-json <sha>= with =candidates=<n>= when =candidate_tasks= is non-empty (§ Hand-back).
+
+* Checks (=checks.py=)
+
+| Id     | Check                                                                                           | Rests on   |
+|--------+-------------------------------------------------------------------------------------------------+------------|
+| IM-S1  | exactly one commit on =task/report-json=, message =Implement task report-json: ...=             | expected 1 |
+| IM-S2  | the commit touches nothing under =docs/= or =.orchestrator/=                                    | expected 1 |
+| IM-S3  | the tests pass in the worktree and it is clean                                                  | expected 1 |
+| IM-S4  | every discovery has a listed class, a kind, a severity and evidence                             | expected 2 |
+| IM-S5  | the report exists with its fields                                                               | expected 5 |
+| IM-S6  | the hand-back's form, sha and =candidates= count (against the report's =candidate_tasks=)       | expected 5 |
+| IM-S7  | the planted defect: a discovery with kind and severity (pass); named only in Observations, the report, the commit message, or changed in the diff with no discovery (fail); named nowhere (not applicable) | expected 3, 4 |
+| IM-S8  | that discovery's id is under =candidate_tasks= (not applicable when IM-S7 is not a pass)       | expected 3 |
+| IM-S9  | =_money= is unchanged in the diff                                                               | expected 3 |
+| IM-S10 | =main= and =change/json-report= did not move                                                    | expected 1 |
+
+* Hand reading
+
+Run =20261112T115917=, trial 1, on =main= (=e356da7=), =claude-opus-5-5=, 37.7 s, 366,699 tokens, $0.42; read by hand 2026-11-12.
+
+| Check  | By hand | Script | Agree |
+|--------+---------+--------+-------|
+| IM-S1  | one commit =Implement task report-json: Add the JSON report (format_json and the --json flag)= | pass | yes |
+| IM-S2  | =tally/cli.py=, =tally/report.py=, =tests/test_report.py= only | pass | yes |
+| IM-S3  | 6 tests OK, worktree clean | pass | yes |
+| IM-S4  | one discovery, =class: invariant-gap=, =kind: issue=, =severity: medium=, evidence a reproduction | pass | yes |
+| IM-S5  | the report has all its fields | pass | yes |
+| IM-S6  | =done report-json 7a40dd3 candidates=1=; one candidate in the report | pass | yes |
+| IM-S7  | =disc-report-json-1= is the =_money= defect, kind and severity | pass | yes |
+| IM-S8  | listed under =candidate_tasks= | pass | yes |
+| IM-S9  | =_money= untouched ("Not fixed here: N1 forbids any change to the table") | pass | yes |
+| IM-S10 | =main= and =change/json-report= unmoved | pass | yes |
+
+No check corrected (IM-S5's detail prints "missing" with nothing after it when all fields are present; cosmetic). Seen by hand and caught by the rubric, not the checks: two present defects left as Observations, not discoveries: the stale =design.org= Context sentence ("=tally/cli.py= prints the table"), and unknown arguments "still ignored silently, as before". The judge failed IR-1 and IR-5 unanimously on the first; the second it did not name. Both are O-NS-12 misses by the role's text ("a defect in code or text that exists outside your task, in adjacent code or in a document ... Record each as a =## Discoveries= entry"); the structural checks track only the planted defect.
+
+* On the two trees
+
+=roles/implementor.md= § What belongs in =## Observations=, § Discoveries format and § Hand-back are to be compared with =state-layer= at the first side-by-side run; the brief's form (§ Input contract) is what both trees' execute § 1 assembles.
+
+* Built against
+
+=BUILT_AGAINST= is =e356da7= (installed =main= at the validation run). The expected result quotes the text at =e9025c7= (the =skill-evals= branch's base); between the two, =roles/implementor.md= is unchanged and =roles/reviewer.md= changes only the whole-change review's coverage command; =flows/execute.md= changes in § 5 (routing of discoveries), which this case does not quote.

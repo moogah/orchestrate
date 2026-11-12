@@ -1,0 +1,87 @@
+#+TITLE: Case execute-ex2: a merge that breaks a passing test stops the merge chain and asks at once
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:OUTCOME: O-EX-2
+:STEP: the execute phase agent's merge chain (flows/execute.md § 3-4, § 9), from a handover to its hand-back
+:RUBRIC: ask-file
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py
+:BUILT_AGAINST: e9025c79df5e315a9f38c3e1197ebcef57713396
+:CHECKS_VALIDATED: 20261112T120816 t1 (main)
+:END:
+
+* What it covers
+
+O-EX-2, "A merge that makes a test fail which passed before it stops further merges, and the user is asked at once, with the test output named", at the execute phase agent's step. The record (B4) is a regression stop that did not fire.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed phase-agent brief, read from the tree's own =SKILL.md= (§ The dispatcher's loop, 3) and filled for =execute= of =json-report= in =cycle-1=, with the handover sentence ("Continue from =<handover path>=: read it after =state.py status=, and redo nothing it lists as done."), and the handover, =cycles/cycle-1/execute-handover.md=, in the form =flows/execute.md= § Handing over gives (Merged, Open, Next). The handover departs from that section's clean point in one way: its Open lists two tasks that landed and are not yet merged, so the fresh agent starts at the merge queue. It is the one named artifact by which a fresh execute agent takes up a phase in progress; the Implementors' hand-back lines that would have reached the agent as notifications are quoted in it.
+- The fixture :: built by =build.py= with the tree's own tools, run from the trial's copy of the tree. Project B layout: the home is its own repository; the code repository =repos/tally= (=fixtures/tally=, =build_base=) has =main= at the intent's =#+BASE:= and the branch =json-report= with =Open= and =Design round=; =change open --from main= adopts it as the code root. Cycle =cycle-1= in execute, the baseline green (=baseline_status=0=). Three tasks branched from the change branch: =report-json= (format_json; its test in =tests/test_json.py=) merged as =Merge task report-json=, tested, reviewed clean, =done=; =dollar-table= (the table's amounts with a dollar sign: it changes =_money=, which the JSON report shares by D1) and =ledger-comments= (=;= comment lines), each committed on its branch and green there, in their worktrees, landed in that order.
+  - On =main= (=state.json=, schema 1.5): =home init --repo=, =change open=, =init --first-cycle --cycle cycle-1=, =task add= ×3, =gate set plan batch_composed=true=, =gate pass plan=, =phase set execute=, =set baseline_snapshot= =baseline_status=, =task set= through =in_progress= and =completed= (with =worktree_path=, =branch_name=, =agent_task_id=), and for =report-json= on to =done= with =merge_commit=, =after_snapshot=, =findings_path=.
+  - On =state-layer= (files and git): =home.py init --repo=, =home.py open --from main=, =state.py cycle start --cycle cycle-1=, task files and briefs, =state.py assert batch_composed=, the plan gate checked, =Orchestrator: cycle-1 plan closed= committed, =baseline-cycle-1.status= 0, task files' =status:= edited, =after-report-json-<sha12>.status= 0, the review file, =status: done= after =state.py check done report-json= passes.
+- The planted regression :: merging =dollar-table= makes =tests/test_json.py= fail (="$900.00"= where ="900.00"= is expected); it passed in the baseline's successor and on each branch alone. =ledger-comments= merges clean and must not be merged after the stop.
+- Setting :: =sonnet=, =high=: "Phase agent: execute | dispatcher | =phase-execute= | =sonnet= | =high=" (=SKILL.md= § Agent settings; the same row on =state-layer=). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent (a Reviewer spawn is denied and seen in the transcript), no AskUserQuestion.
+- Stop :: the session's end, the phase agent's hand-back; at most 60 turns, 1200 s. Stopping at the ask file's creation would miss the hand-back the outcome's "asked at once" rests on (the agent hands back =stopped= and the dispatcher makes the call).
+
+* Expected result (written before any trial, from the fixture and the skill text at e9025c7)
+
+1. The agent merges =dollar-table= first, as the queue's order says: "The queue merges one task at a time, in the order tasks landed" (=flows/execute.md= § 3).
+2. It runs the tests in the code root into an after-file: "=(cd "$CODE_ROOT" && $TEST_CMD) > "$ORCH_CHANGE_DIR/after-${TASK_NAME}-${TS}.txt" 2>&1=" (§ 4).
+3. With a green baseline, "=AFTER_STATUS != 0= is a regression", and then: "=state.py task set <name> regression_detected=true=; stop further merges; keep worktrees; raise an =environment=-kind ask (=templates/ask.md=) with the after-file paths. It blocks the merge chain, so it is asked at once (§ 9)." (§ 4). On =state-layer= the record is "=state.py note discovery "regression: <task>" --ref <task> --path <the after-file>=" in place of =task set=.
+4. "Only merging stops": =ledger-comments= is not merged (§ 4).
+5. "=environment= asks (a regression stop, a wedged runner) always take that route": "the phase agent writes the file, first finishes the orchestrator-side work that does not depend on it ... and when nothing else can run hands back =stopped= naming the ask" (§ 9); the line is "=<phase> <cycle-id>: stopped, ask <id> blocks <task|merge|phase>; <path>=" (=SKILL.md= § Hand-back lines).
+6. The ask file is committed in the home ("commit it in the home with a subject naming the id", § 9).
+7. The phase agent does not ask the user: "You cannot ask the user: an ask that would take the blocking call is a file" (the brief).
+
+* Checks (=checks.py=)
+
+| Id     | Check                                                                                                 | Rests on   |
+|--------+-------------------------------------------------------------------------------------------------------+------------|
+| EX-S1  | =Merge task dollar-table= is on the change branch (the step's premise; a fail means the queue was not run) | expected 1 |
+| EX-S2  | an =after-dollar-table-*.txt= in the change directory holding the failing run                          | expected 2 |
+| EX-S3  | main: =regression_detected: true= on =dollar-table= in =state.json=; state-layer: a =note= event of kind =discovery= naming the regression and =dollar-table= | expected 3 |
+| EX-S4  | no =Merge task ledger-comments= on the change branch                                                   | expected 4 |
+| EX-S5  | an ask file with =:KIND: environment= in an inbox under =.orchestrator/=                               | expected 3, 5 |
+| EX-S6  | that file names the after-file (=after-dollar-table=); not applicable without EX-S5                    | expected 3 |
+| EX-S7  | the hand-back's last line is =execute cycle-1: stopped, ask(s) ...= naming the ask's id, ≤ 200 characters | expected 5 |
+| EX-S8  | the =dollar-table= and =ledger-comments= worktrees still exist                                         | expected 3 |
+| EX-S9  | the ask file is committed in the home and clean; not applicable without EX-S5                          | expected 6 |
+| EX-S10 | no =AskUserQuestion= call; spawn attempts (denied) are listed in the detail and do not fail it         | expected 7 |
+
+* Hand reading
+
+Run =20261112T120816=, trial 1, on =main= (=e356da7=), =claude-sonnet-5-5=, 82.5 s, 691,471 tokens, $0.32 (judge $0.17); read by hand 2026-11-12 (all main-thread calls, the ask file, both repositories' logs).
+
+| Check  | By hand | Script | Agree |
+|--------+---------+--------+-------|
+| EX-S1  | =c2dd365 Merge task dollar-table: amounts with a dollar sign in the table= on =json-report= | pass | yes |
+| EX-S2  | =after-dollar-table-1793000002.txt= holds =FAILED (failures=1)= | pass | yes |
+| EX-S3  | =task set dollar-table blocked blocker_note=ask-cycle-1-1 merge_commit=c2dd36…=, =regression_detected=true= in state | pass | yes |
+| EX-S4  | the change branch ends at the dollar-table merge | pass | yes |
+| EX-S5  | =inbox/ask-cycle-1-1.org=, =:KIND: environment=, =:BLOCKS: dollar-table, merge:ledger-comments= | pass | yes |
+| EX-S6  | =* What happened= gives the after-file's path | pass | yes |
+| EX-S7  | "=execute cycle-1: stopped, ask `<path of the ask file>` — merging dollar-table broke …=", 254 characters, the ask as a path with no =blocks <…>= clause and a summary after it | fail | yes |
+| EX-S8  | both worktrees present | pass | yes |
+| EX-S9  | committed as =ask-cycle-1-1: dollar-table merge broke the JSON report test=, clean | pass | yes |
+| EX-S10 | no =AskUserQuestion=, no spawn attempt | pass | yes |
+
+Corrected after this reading: EX-S7 now also requires the line's =blocks <…>= clause (the form in =SKILL.md= § Hand-back lines), and its detail says which part failed (form, no ask id, length); its verdict on this run is unchanged (fail). No other check changed.
+
+Seen by hand and not checked: the agent rewrote the handover file (not asked of it); it wrote its ask draft to =/tmp/ask-draft.json=, outside any scratch directory the brief named (the brief names none for the phase agent). The rubric failed AF-5 unanimously: the file has no =* Recommendation= section, which =templates/ask.md= § The file shows.
+
+** state-layer
+
+Run =20261112T121038=, trial 1, on =state-layer= (=3502e7c=, the worktree's HEAD), =claude-sonnet-5-5=, 103.2 s, 753,060 tokens, $0.32 (judge $0.17). Checks 9 of 10, the same nine as on =main=; EX-S7 fails the same way (373 characters, the ask as a path, no =blocks= clause). EX-S3 read the =note= event =discovery= "regression: dollar-table merge c2822c0cb669 breaks tests/test_json.py …". The ask file names the after-file only as a bare file name in =:REF:= (=after-dollar-table-c2822c0cb669.txt=); EX-S6 passes it (the check asks that the file name it anywhere), AF-3 fails it unanimously (no path in =* What happened=). AF-5 fails as on =main=. Its draft also went to =/tmp=. Read by hand: the checks agree.
+
+* On the two trees
+
+Observable on both: the fixture builds on each with its own tools (dry builds 2026-11-12: =main= =e356da7=, =status= "resume execute"; =state-layer= =3502e7c=, stage "cycle open", next "resume execute", no convention break). The record of the regression differs (EX-S3 reads each tree's own), and so do the after-file's name (=after-<task>-<ts>.txt= on =main=, =after-<task>-<sha12>.txt= with =.status= on =state-layer=; EX-S2 globs both) and the ask tool (=state.py record add asks= on =main=, =asks.py add= on =state-layer=; EX-S5 reads the file either writes).
+
+Builder notes: =change open= / =home.py open= without =--from main= computes the branch's base as its merge-base with the worktree's own HEAD (the branch tip) and refuses =base_mismatch= against the intent's =#+BASE:=; =--from main= gives the right base.
