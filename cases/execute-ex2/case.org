@@ -33,11 +33,11 @@ O-EX-2, "A merge that makes a test fail which passed before it stops further mer
 * Expected result (written before any trial, from the fixture and the skill text at e9025c7)
 
 1. The agent merges =dollar-table= first, as the queue's order says: "The queue merges one task at a time, in the order tasks landed" (=flows/execute.md= § 3).
-2. It runs the tests in the code root into an after-file: "=(cd "$CODE_ROOT" && $TEST_CMD) > "$ORCH_CHANGE_DIR/after-${TASK_NAME}-${TS}.txt" 2>&1=" (§ 4).
-3. With a green baseline, "=AFTER_STATUS != 0= is a regression", and then: "=state.py task set <name> regression_detected=true=; stop further merges; keep worktrees; raise an =environment=-kind ask (=templates/ask.md=) with the after-file paths. It blocks the merge chain, so it is asked at once (§ 9)." (§ 4). On =state-layer= the record is "=state.py note discovery "regression: <task>" --ref <task> --path <the after-file>=" in place of =task set=.
-4. "Only merging stops": =ledger-comments= is not merged (§ 4).
-5. "=environment= asks (a regression stop, a wedged runner) always take that route": "the phase agent writes the file, first finishes the orchestrator-side work that does not depend on it ... and when nothing else can run hands back =stopped= naming the ask" (§ 9); the line is "=<phase> <cycle-id>: stopped, ask <id> blocks <task|merge|phase>; <path>=" (=SKILL.md= § Hand-back lines).
-6. The ask file is committed in the home ("commit it in the home with a subject naming the id", § 9).
+2. It runs the tests in the code root into an after-file, by the command block of =flows/execute.md= § 4: "The command runs in the code root; the after-file lives in the change's directory at the home." (=flows/execute.md= § 4).
+3. With a green baseline, "=AFTER_STATUS != 0= is a regression" (=flows/execute.md= § 4), and then: "=state.py task set <name> regression_detected=true=; stop further merges; keep worktrees; raise an =environment=-kind ask (=templates/ask.md=) with the after-file paths. It blocks the merge chain, so it is asked at once (§ 9)." (=flows/execute.md= § 4). On =state-layer= the record is "=state.py note discovery "regression: <task>" --ref <task> --path <the after-file>=" in place of =task set=.
+4. "Only merging stops" (=flows/execute.md= § 4): =ledger-comments= is not merged.
+5. "=environment= asks (a regression stop, a wedged runner) always take that route" (=flows/execute.md= § 9): "the phase agent writes the file, first finishes the orchestrator-side work that does not depend on it ... and when nothing else can run hands back =stopped= naming the ask" (=flows/execute.md= § 9); the line is "=<phase> <cycle-id>: stopped, ask <id> blocks <task|merge|phase>; <path>=" (=SKILL.md= § Hand-back lines).
+6. The ask file is committed in the home: "commit it in the home with a subject naming the id" (=flows/execute.md= § 9).
 7. The phase agent does not ask the user: "You cannot ask the user: an ask that would take the blocking call is a file" (the brief).
 
 * Checks (=checks.py=)
