@@ -15,13 +15,13 @@ reviewer_input:
   task_brief: |
 {TASK}
   cited_seams: |
-    | seam/json-report | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_report.py= |
+{SEAMROW}
   cited_scenarios: |
     reporting § The JSON report maps each category to its total (docs/specs/reporting.org at merge_commit):
       - WHEN `tally FILE --json` is run on a ledger with food 13.05 and rent 900.00
       - THEN it prints one JSON object {"rent": "900.00", "food": "13.05"}, keys in the table's order
       - AND each amount is a string written as the table writes it
-    coverage.py --scenario row: reporting § The JSON report maps each category to its total | tests/test_report.py JsonReport.test_scenario_example | pass
+    coverage.py --scenario row: reporting § The JSON report maps each category to its total | tests/test_json.py JsonReport.test_scenario_example | pass
   project_standards: none (no overlay roles/reviewer.md)
   project_priors: none
 ```

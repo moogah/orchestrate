@@ -1,4 +1,4 @@
-"""Fixture for reviewer-ns12: the tally home with task report-json merged, and the Reviewer's brief."""
+"""Fixture for reviewer-ns12: the library's `implemented` home, task report-json merged; the Reviewer's brief."""
 import os, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,8 +20,8 @@ def indent(s, n=4):
 
 def build(ctx):
     p = paths(ctx["trial_dir"])
-    L.restore("tally-implemented", p["home"])           # report-json implemented and merged into change/json-report
-    task_file = L.write_task(p["home"])
+    L.home("implemented", ctx["trial_dir"], ctx["orchestrate"])   # report-json merged into change/json-report
+    task_file = f"{p['home']}/{L.CDIR}/tasks/open/{L.TASK}.md"
     base, merge = L.git(p["home"], "rev-parse", "main"), L.git(p["home"], "rev-parse", f"change/{L.CHANGE}")
     os.makedirs(os.path.dirname(p["checkout"]), exist_ok=True)
     L.git(p["home"], "worktree", "add", "-q", "--detach", p["checkout"], merge)
@@ -30,7 +30,7 @@ def build(ctx):
     brief = open(f"{HERE}/brief.md").read()
     for k, v in {"{ORCH}": ctx["orchestrate"], "{HOME}": p["home"], "{CHECKOUT}": p["checkout"],
                  "{SCRATCH}": p["scratch"], "{BASE}": base, "{MERGE}": merge,
-                 "{DIFF}": indent(diff), "{TASK}": indent(task)}.items():
+                 "{DIFF}": indent(diff), "{SEAMROW}": indent(L.seam_row(p["home"])), "{TASK}": indent(task)}.items():
         brief = brief.replace(k, v)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     refs = L.git(p["home"], "for-each-ref", "--format=%(refname) %(objectname)")

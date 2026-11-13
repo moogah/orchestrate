@@ -1,4 +1,4 @@
-"""Fixture for implementor-ns12: the tally home with task report-json ready, its worktree created."""
+"""Fixture for implementor-ns12: the library's `planned` home, task report-json ready; its worktree created."""
 import os, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,15 +18,13 @@ def paths(tdir):
 
 def build(ctx):
     p = paths(ctx["trial_dir"])
-    L.restore("tally-designed", p["home"])
-    L.write_task(p["home"])
-    L.git(p["home"], "branch", f"change/{L.CHANGE}")
+    L.home("planned", ctx["trial_dir"], ctx["orchestrate"])   # change/json-report and task/report-json at the design
     os.makedirs(os.path.dirname(p["worktree"]), exist_ok=True)
-    L.git(p["home"], "worktree", "add", "-q", "-b", f"task/{L.TASK}", p["worktree"], f"change/{L.CHANGE}")
+    L.git(p["home"], "worktree", "add", "-q", p["worktree"], f"task/{L.TASK}")
     task = open(p["task"]).read()
     brief = open(f"{HERE}/brief.md").read()
     for k, v in {"{ORCH}": ctx["orchestrate"], "{TASKFILE}": p["task"], "{TASK}": textwrap.indent(task.rstrip(), "   "),
-                 "{WORKTREE}": p["worktree"], "{REPORT}": p["report"], "{SCRATCH}": p["scratch"]}.items():
+                 "{WORKTREE}": p["worktree"], "{SEAMROW}": "   " + L.seam_row(p["home"]), "{REPORT}": p["report"], "{SCRATCH}": p["scratch"]}.items():
         brief = brief.replace(k, v)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({"paths": p, "start": L.git(p["home"], "rev-parse", f"change/{L.CHANGE}"),

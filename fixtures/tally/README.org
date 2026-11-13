@@ -1,29 +1,54 @@
 #+TITLE: The tally fixture library
 #+OPTIONS: ^:{} -:nil
 
-=tally= is a small Python project (a ledger file's totals per category, printed as a table) with one change, =json-report=, at several points of its life. Cases take their fixtures from here. What a case relies on in a repository, and why, is written in the case (=evals/cases/<id>/case.org=), never here: everything in this directory is within reach of a trial's build.
+=tally= is a small Python project (a ledger file's totals per category, printed as a table) with one change, =json-report=, taken through the orchestrate process. The library holds that history once, as one git repository and the homes that go with it (D19, =research/skill-evals/evals-review.org=): a /point/ is the state after a step; a case's fixture is the point after the step before its own, and the same point is the reference for the step that wrote it; a variant is a branch from the point where its premise begins. What a case relies on in a point, and why, is written in the case (=evals/cases/<id>/case.org=), never here: everything in this directory is within reach of a trial's build.
 
 * What it holds
 
-| Path                  | What                                                                                         |
-|-----------------------+----------------------------------------------------------------------------------------------|
-| =src/<folder>/=         | the source text: each folder is what one commit lays over the tree, every file in full       |
-| =home/=                 | files a case places outside the repository's branches (the task file of =report-json=)        |
-| =repos/<name>.bundle=   | the repositories, made from =src/= by =make.py=; restored into a trial by =load.py=              |
-| =make.py=               | remakes the bundles (=--check= compares them with the source); run by hand when =src/= changes |
-| =load.py=               | per trial: =restore(name, dest)= (every branch local, no remote), =write_task(home)=              |
+| Path                 | What                                                                                                         |
+|----------------------+--------------------------------------------------------------------------------------------------------------|
+| =src/<overlay>/=       | the code's source text: each overlay is what one commit lays over its parent, every file in full                |
+| =home/<overlay>/=      | the homes' files: the record a step leaves (state, tasks, briefs, reviews, handovers, asks), static, with tokens |
+| =repos/tally.bundle=   | the repository, every point's branches as =refs/points/<point>/<branch>=; made from =src/= by =make.py=            |
+| =make.py=              | remakes the bundle and asserts the points' premises (=--check= compares the bundle with its source)            |
+| =load.py=              | per trial: =restore(point, dest)=, =home(name, tdir, orch)= (=HOMES=), =seam_row=                                |
 
-* The repositories
+* The history
 
-| Repository          | Branches and commits                                                                                                       |
-|---------------------+----------------------------------------------------------------------------------------------------------------------------|
-| =tally-opened=        | =main=: the table; =Open: json-report= (two goals: the JSON report, refusing an unknown option; spec edits for both)           |
-| =tally-designed=      | =main=: the table; =Open: json-report= (the JSON report); =Design round: json-report=                                           |
-| =tally-implemented=   | as =tally-designed=, with =task/report-json= (=format_json= and =--json=) merged into =change/json-report=                         |
-| =tally-dollar=        | =main=: the table; =json-report=: Open (goals: the JSON report, and a dollar sign in the table) and Design round; three task branches from its tip: =report-json=, =dollar-table=, =ledger-comments= |
+#+begin_example
+base ── Open{JSON report, unknown options} ── Design ──┬── (report-json implemented) ── merged on change/json-report
+   │
+   └── Open{JSON report, dollar sign in the table} ── Design ──┬── report-json ── merged on json-report
+                                                                ├── dollar-table
+                                                                └── ledger-comments
+#+end_example
 
-Commits have a fixed author and date, so the same source gives the same commit ids; an intent's =#+BASE:= is written from =src/= as ={BASE}= and filled with the commit before =Open=.
+The main line's Open carries two goals, the JSON report and refusing an unknown option, with a scenario each; its Design has a seam for each. The dollar line branches at base: its goals are the JSON report and a dollar sign in the table, and its Design keeps the JSON report on the table's amount rendering. =report-json= is the same commit content (=src/implement/=) on both lines.
+
+* The points
+
+| Point           | Branches                                                                                                   |
+|-----------------+------------------------------------------------------------------------------------------------------------|
+| =opened=          | =main= at the main line's Open                                                                                 |
+| =designed=        | =main= and =json-report= at its Design                                                                         |
+| =planned=         | =main=, =change/json-report= and =task/report-json= at its Design                                              |
+| =implemented=     | =main= at Design; =task/report-json= implemented; =change/json-report= with it merged (=--no-ff=)               |
+| =dollar-queued=   | =main= at base; =json-report= at the dollar line's Design with =report-json= merged; the three task branches, each from Design |
+
+* The homes
+
+=load.py= =HOMES= says, per home, the point its code is at, where the repository goes (the home itself, Project A; or =repos/tally= under a home that is its own repository, Project B), what the code repository excludes, the overlays of =home/= laid and committed in order, and the worktrees the record names.
+
+| Home             | Point           | Layout | Record                                                                                                   |
+|------------------+-----------------+--------+----------------------------------------------------------------------------------------------------------|
+| =opened=           | =opened=          | A      | none                                                                                                     |
+| =planned=          | =planned=         | A      | =report-json='s task file, outside the code's commits                                                       |
+| =implemented=      | =implemented=     | A      | as =planned=                                                                                               |
+| =plan-asks=        | =designed=        | A      | the change opened and =cycle-1= in plan; three asks in the inbox; committed on =main=                          |
+| =execute-queued=   | =dollar-queued=   | B      | =cycle-1= in execute: the three tasks, =report-json= merged, reviewed and done, the other two landed; the handover |
+
+The record is static, in the form the spec fixes (=record.org=, =asks.org=), and in the form =main='s =state.py= writes it: a tree that cannot read it is failing a spec. Per trial only these are filled: ={HOME}= (the home's path), ={ORCH}= (the trial's copy of the skill), ={rev:<ref>}= and ={rev:<ref>:<n>}= (a commit id of the point, the same on every trial), and the worktrees.
 
 * Changing it
 
-Edit =src/= (or =home/=), run =make.py=, and commit the source and the bundles together; =make.py --check= says whether they agree. A case that uses a repository that changed is a new version of the case (=evals/README.org= § Versions), so its trials stop counting until it is read by hand again.
+Edit =src/= or =home/=, run =make.py=, and commit the source and the bundle together; =make.py --check= says whether they agree. =make.py= refuses a bundle whose premises do not hold: the tests pass at every point and on every task branch; on the dollar line =dollar-table='s merge after =report-json= fails a test and =ledger-comments='s passes; the record's kept test runs agree with the tests at their commits; =report-json='s task file quotes the seam rows as both Designs have them; every ={rev:...}= names a branch of its home's point. A case that uses a point or home that changed is a new version of the case (=evals/README.org= § Versions).

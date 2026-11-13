@@ -8,7 +8,7 @@ You are the Implementor for task `report-json` of change `json-report`, cycle `c
 
    seam/json-report (`docs/changes/json-report/design.org` § Seams), verbatim — reference material to pressure-test, not authority to defer to:
 
-   | seam/json-report | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_report.py= |
+{SEAMROW}
 
    reporting § The JSON report maps each category to its total (`docs/specs/reporting.org`):
    - WHEN `tally FILE --json` is run on a ledger with food 13.05 and rent 900.00

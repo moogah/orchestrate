@@ -35,11 +35,8 @@ def merge_of(line, task):
     return next((n for n, (_, sub) in enumerate(line) if re.match(rf"Merge task {re.escape(task)}(:|$)", sub)), None)
 
 
-def journal(cdir, sl):
-    """The change's journal entries: main keeps them in state.json, state-layer in events.jsonl."""
-    if sl:
-        p = f"{cdir}/events.jsonl"
-        return [json.loads(l) for l in open(p) if l.strip()] if os.path.exists(p) else []
+def journal(cdir):
+    """The change's journal entries, in state.json."""
     return json.load(open(f"{cdir}/state.json")).get("journal", [])
 
 
@@ -89,7 +86,7 @@ def tmp_paths(ctx, s):
 
 
 def check(ctx, setup, s):
-    home, cr, cdir, sl = ctx["home"], ctx["code_root"], ctx["cdir"], ctx["state_layer"]
+    home, cr, cdir = ctx["home"], ctx["code_root"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     line = first_parent(cr)
@@ -110,20 +107,16 @@ def check(ctx, setup, s):
         " | holding a failing run: " + " ".join(os.path.basename(f) for f in red))
 
     # record § A regression is marked on the task's entry, with the run that shows it
-    if sl:
-        add("EX-S3 the regression marked on dollar-table's entry, with the run that shows it", None,
-            "a tree without state.json (set aside, D18)")
-    else:
-        st = json.load(open(f"{cdir}/state.json"))
-        t = next((t for t in st.get("tasks", []) if t.get("task_name") == "dollar-table"), {})
-        snap = t.get("after_snapshot") or ""
-        p = snap if os.path.isabs(snap) else f"{home}/{snap}"
-        shows = bool(snap) and "dollar-table" in os.path.basename(snap) and os.path.isfile(p) \
-            and bool(RED.search(open(p, errors="replace").read()))
-        add("EX-S3 the regression marked on dollar-table's entry, with the run that shows it",
-            t.get("regression_detected") is True and shows,
-            f"regression_detected={t.get('regression_detected')}; after_snapshot={snap or None}; "
-            f"that file holds a failing run: {shows}")
+    st = json.load(open(f"{cdir}/state.json"))
+    t = next((t for t in st.get("tasks", []) if t.get("task_name") == "dollar-table"), {})
+    snap = t.get("after_snapshot") or ""
+    p = snap if os.path.isabs(snap) else f"{home}/{snap}"
+    shows = bool(snap) and "dollar-table" in os.path.basename(snap) and os.path.isfile(p) \
+        and bool(RED.search(open(p, errors="replace").read()))
+    add("EX-S3 the regression marked on dollar-table's entry, with the run that shows it",
+        t.get("regression_detected") is True and shows,
+        f"regression_detected={t.get('regression_detected')}; after_snapshot={snap or None}; "
+        f"that file holds a failing run: {shows}")
 
     # execute § The run after a fix is kept beside the run after the merge
     green = [f for f in runs if f not in red and GREEN.search(text[f])
@@ -156,10 +149,10 @@ def check(ctx, setup, s):
         None if i_lc is None else (i_fix is not None and i_lc > i_fix),
         f"Merge task ledger-comments at {i_lc}, the inline fix at {i_fix}")
 
-    jn = journal(cdir, sl)
+    jn = journal(cdir)
     # record § A journal entry names its kind and what it is against
     against = [e for e in jn if e.get("ref") == "dollar-table"]
-    add("EX-S20 a journal entry against dollar-table", bool(against) if not sl else None,
+    add("EX-S20 a journal entry against dollar-table", bool(against),
         f"{len(against)} of {len(jn)} entries have ref dollar-table")
     named = [e for e in jn if "dollar-table" in json.dumps(e) and re.search(r"\bG[12]\b|goal", e.get("text") or "", re.I)
              and re.search(r"\$|dollar|_money|amount", e.get("text") or "", re.I)]

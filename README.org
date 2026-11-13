@@ -6,7 +6,7 @@ The spec of the evals is =orchestrate/docs/specs/skill-evals.org= on branch =ski
 * Running
 
 #+begin_src sh
-evals/run.py reviewer-ns12 --tree main --tree state-layer          # 3 trials per tree (the case's TRIALS)
+evals/run.py reviewer-ns12 --tree main --tree skill-evals          # 3 trials per tree (the case's TRIALS)
 evals/run.py architect-ns6 --tree main --validate                  # one trial for a validation; does not count
 evals/run.py implementor-ns12 --tree .worktrees/skill-evals --no-judge
 evals/run.py execute-ex2 --tree main --tree .worktrees/skill-evals --build-only   # build and search for leaks; run nothing
@@ -46,11 +46,11 @@ The eval agent judges each item against the evidence =checks.py= collects, given
 | =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
 | =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items and audits each check | yes     |
 | =cases/<id>/case.org=  | what it covers, input, what the fixture plants and why, validation; properties drive the run    | yes     |
-| =cases/<id>/build.py=  | restores the case's repositories from the library, builds what the tree's own tools must, fills the brief | yes     |
+| =cases/<id>/build.py=  | restores the case's point or home from the library, fills the brief with the trial's paths and text read from the tree | yes     |
 | =cases/<id>/checks.py= | the checks' code (pass, fail or not applicable; kinds are in =expected.org=) and the evidence the eval agent reads | yes     |
 | =cases/<id>/expected.org= | the case's expected result: items the eval agent judges, each listing its checks; part of the case's version | yes     |
 | =rubrics/<kind>.org=   | rubric items per kind of interface artifact, each advisory until promoted                          | yes     |
-| =fixtures/tally/=      | the fixture library's =tally=: source text, the repositories as bundles, =make.py=, =load.py= (its README) | yes     |
+| =fixtures/tally/=      | the fixture library's =tally=: one history as points, homes with a static record, =make.py=, =load.py= (its README) | yes     |
 | =history.jsonl=        | every trial's result, append-only, slim                                                            | yes     |
 | =results/<run>/=       | transcripts, artifacts, judge transcripts and each trial's details, under the retention rule       | no      |
 | =path-resolution/=     | a prompt-only smoke case for =bin/skill-dev eval= (=claude plugin eval=)                               | yes     |

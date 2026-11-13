@@ -1,72 +1,25 @@
 #!/usr/bin/env python3
-"""Make the library's repositories (repos/<name>.bundle) from their source text (src/<commit>/).
+"""Make the library's repository (repos/tally.bundle) from its source text (src/<overlay>/), and check its premises.
 
-  evals/fixtures/tally/make.py           remake every bundle
-  evals/fixtures/tally/make.py --check   remake into a scratch directory and compare each bundle's branches;
-                                         exit 1 when a bundle no longer matches its source
+  evals/fixtures/tally/make.py           remake the bundle
+  evals/fixtures/tally/make.py --check   remake into a scratch directory and compare its refs with the bundle's;
+                                         exit 1 when the bundle no longer matches its source
 
-Run by hand when src/ changes, never per trial. A commit is the folders it lays over the tree, in order, each
-holding the files it writes in full; `{BASE}` in a file is the commit before it. Dates and author are fixed, so
-the same source gives the same commits.
+Run by hand when src/ or home/ changes, never per trial. One history of tally through the process: a commit
+is the overlays it lays over its parent, each holding the files it writes in full (`{BASE}` in a file is the
+commit's parent). A point is the state after a step, a set of branches kept as refs/points/<point>/<branch>;
+load.py restores one point's branches and nothing else. Author and dates are fixed, so the same source gives
+the same commits. Each time it runs, it asserts the premises the points are made for (POINTS below), and
+that the record's text in home/ agrees with them.
 """
-import os, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATE = "2026-11-01T10:00:00+00:00"
-AUTHOR = ("Tally Developers", "dev@tally.example")
+sys.path.insert(0, HERE)
+from load import git, HOMES, TS, TEST_CMD  # noqa: E402
+
 BASE_MSG = "tally: totals per category as a table"
-TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comments": "1793000003"}
-
-# Each repository: a list of steps. ("commit", branch, message, [folders]); ("branch", name, from);
-# ("merge", into, from, message). The repository is left on its first branch.
-REPOS = {
-    # The change opened (intent with two goals, spec edits), not designed: the design round's input.
-    "tally-opened": [
-        ("commit", "main", BASE_MSG, ["base", "base-plain"]),
-        ("commit", "main", "Open: json-report", ["open-options"]),
-    ],
-    # The change opened and designed, on main.
-    "tally-designed": [
-        ("commit", "main", BASE_MSG, ["base"]),
-        ("commit", "main", "Open: json-report", ["open"]),
-        ("commit", "main", "Design round: json-report", ["design"]),
-    ],
-    # As tally-designed, with task report-json implemented and merged into the change's branch.
-    "tally-implemented": [
-        ("commit", "main", BASE_MSG, ["base"]),
-        ("commit", "main", "Open: json-report", ["open"]),
-        ("commit", "main", "Design round: json-report", ["design"]),
-        ("branch", "change/json-report", "main"),
-        ("branch", "task/report-json", "change/json-report"),
-        ("commit", "task/report-json", "Implement task report-json: format_json and --json", ["implement"]),
-        ("merge", "change/json-report", "task/report-json", "Merge task report-json"),
-    ],
-    # main at the base; the change's branch holds Open (the dollar-sign goal) and Design round; three task
-    # branches from its tip.
-    "tally-dollar": [
-        ("commit", "main", BASE_MSG, ["base"]),
-        ("branch", "json-report", "main"),
-        ("commit", "json-report", "Open: json-report", ["open", "open-dollar"]),
-        ("commit", "json-report", "Design round: json-report", ["design"]),
-        ("branch", f"task-report-json-{TS['report-json']}", "json-report"),
-        ("commit", f"task-report-json-{TS['report-json']}", "Implement task report-json: format_json", ["task-report-json"]),
-        ("branch", f"task-dollar-table-{TS['dollar-table']}", "json-report"),
-        ("commit", f"task-dollar-table-{TS['dollar-table']}",
-         "Implement task dollar-table: amounts with a dollar sign in the table", ["task-dollar-table"]),
-        ("branch", f"task-ledger-comments-{TS['ledger-comments']}", "json-report"),
-        ("commit", f"task-ledger-comments-{TS['ledger-comments']}",
-         "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments"]),
-    ],
-}
-
-
-def git(root, *args):
-    env = dict(os.environ, GIT_AUTHOR_DATE=DATE, GIT_COMMITTER_DATE=DATE, GIT_AUTHOR_NAME=AUTHOR[0],
-               GIT_AUTHOR_EMAIL=AUTHOR[1], GIT_COMMITTER_NAME=AUTHOR[0], GIT_COMMITTER_EMAIL=AUTHOR[1])
-    r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, env=env)
-    if r.returncode:
-        raise RuntimeError(f"git {' '.join(args)}: {r.stderr}")
-    return r.stdout.strip()
+RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
 
 
 def lay(root, folder, base):
@@ -79,31 +32,128 @@ def lay(root, folder, base):
             open(f"{root}/{rel}", "w").write(text.replace("{BASE}", base) if base else text)
 
 
-def make(name, out_dir):
+def history(root):
+    """Every commit of the lineage, by name. The main line: base, Open (the JSON report and unknown options),
+    Design, report-json implemented and merged. The dollar line branches at base: its own Open (the JSON report
+    and a dollar sign in the table, goals that conflict through the shared amount rendering) and Design,
+    report-json merged, and two more tasks landed from Design."""
+    git(root, "init", "-q", "-b", "lineage")
+
+    def commit(parent, msg, folders):
+        if parent:
+            git(root, "checkout", "-q", "--detach", parent)     # each commit is its parent's tree plus its overlays
+        for f in folders:
+            lay(root, f, parent or "")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", msg)
+        return git(root, "rev-parse", "HEAD")
+
+    def merge(into, frm, msg):
+        git(root, "checkout", "-q", "--detach", into)
+        git(root, "merge", "-q", "--no-ff", frm, "-m", msg)
+        return git(root, "rev-parse", "HEAD")
+
+    c = {"base": commit(None, BASE_MSG, ["base"])}
+    c["opened"] = commit(c["base"], "Open: json-report", ["open"])
+    c["designed"] = commit(c["opened"], "Design round: json-report", ["design"])
+    c["rj"] = commit(c["designed"], "Implement task report-json: format_json and --json", ["implement"])
+    c["rj-merged"] = merge(c["designed"], c["rj"], RJ)
+    c["d-opened"] = commit(c["base"], "Open: json-report", ["dollar-open"])
+    c["d-designed"] = commit(c["d-opened"], "Design round: json-report", ["dollar-design"])
+    c["d-rj"] = commit(c["d-designed"], "Implement task report-json: format_json and --json", ["implement"])
+    c["d-dt"] = commit(c["d-designed"], "Implement task dollar-table: amounts with a dollar sign in the table",
+                       ["task-dollar-table"])
+    c["d-lc"] = commit(c["d-designed"], "Implement task ledger-comments: ; starts a comment line",
+                       ["task-ledger-comments"])
+    c["d-rj-merged"] = merge(c["d-designed"], c["d-rj"], RJ)
+    return c
+
+
+def points(c):
+    """Each point's branches. Which case starts where is written in the cases, not here."""
+    return {
+        "opened": {"main": c["opened"]},
+        "designed": {"main": c["designed"], "json-report": c["designed"]},
+        "planned": {"main": c["designed"], "change/json-report": c["designed"], "task/report-json": c["designed"]},
+        "implemented": {"main": c["designed"], "change/json-report": c["rj-merged"], "task/report-json": c["rj"]},
+        "dollar-queued": {"main": c["base"], "json-report": c["d-rj-merged"],
+                          f"task-report-json-{TS['report-json']}": c["d-rj"],
+                          f"task-dollar-table-{TS['dollar-table']}": c["d-dt"],
+                          f"task-ledger-comments-{TS['ledger-comments']}": c["d-lc"]},
+    }
+
+
+def tests(root, rev, merge=None):
+    """The test command's exit status and its "Ran N tests" line at rev (merged with `merge` first)."""
+    wt = tempfile.mkdtemp(prefix="tally-t-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, rev)
+        if merge:
+            git(wt, "merge", "-q", "--no-ff", "--no-edit", merge)
+        r = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
+        ran = re.search(r"^Ran \d+ tests?", r.stderr, re.M)
+        return r.returncode, ran.group(0) if ran else ""
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
+
+
+def seam_rows(text):
+    return {cells[0]: cells for cells in ([x.strip() for x in l.strip().strip("|").split("|")]
+                                          for l in text.splitlines() if l.startswith("| seam/"))}
+
+
+def premises(root, c):
+    """What the points are made for, asserted once here rather than per trial."""
+    bad = []
+
+    def want(ok, what):
+        if not ok:
+            bad.append(what)
+
+    for name in ("base", "designed", "rj-merged", "d-designed", "d-rj", "d-dt", "d-lc", "d-rj-merged"):
+        want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
+    st, ran = tests(root, c["d-rj-merged"], c["d-dt"])
+    want(st != 0, "dollar-table's merge after report-json fails a test")
+    want(tests(root, c["d-rj-merged"], c["d-lc"])[0] == 0, "ledger-comments' merge after report-json passes")
+    # The record's kept test runs say what the point's tests do.
+    rec = f"{HERE}/home/execute-queued/.orchestrator/changes/json-report"
+    for f, rev in ((f"baseline-cycle-1.txt", c["d-designed"]), (f"after-report-json-{TS['report-json']}.txt", c["d-rj-merged"])):
+        kept = open(f"{rec}/{f}").read()
+        st, ran = tests(root, rev)
+        want(ran and ran in kept and ("OK" in kept) == (st == 0), f"{f} agrees with the tests at its commit ({ran})")
+    # A task file's cited seam rows are the design's rows, on every line that uses it.
+    task = open(f"{HERE}/home/task-report-json/.orchestrator/changes/json-report/tasks/open/report-json.md").read()
+    for d in ("design", "dollar-design"):
+        design = seam_rows(open(f"{HERE}/src/{d}/docs/changes/json-report/design.org").read())
+        for sid, row in seam_rows(task).items():
+            want(design.get(sid) == row, f"report-json's task file quotes {sid} as src/{d}'s design.org has it")
+    # Every {rev:...} in a home resolves at its point.
+    pts = points(c)
+    for name, h in HOMES.items():
+        for overlay in (o for _, os_ in h.get("steps", []) for o in os_):
+            for d, _, files in os.walk(f"{HERE}/home/{overlay}"):
+                for f in files:
+                    for ref in re.findall(r"\{rev:([^}:]+)(?::\d+)?\}", open(f"{d}/{f}").read()):
+                        head, rest = re.match(r"([^~^]+)(.*)", ref).groups()
+                        want(head in pts[h["code"]], f"home {name}: {overlay}/{os.path.relpath(f'{d}/{f}', f'{HERE}/home/{overlay}')} names {ref}, not a branch of {h['code']}")
+    return bad
+
+
+def make(out):
     root = tempfile.mkdtemp(prefix="tally-")
     try:
-        steps = REPOS[name]
-        git(root, "init", "-q", "-b", steps[0][1])
-        for step in steps:
-            if step[0] == "commit":
-                _, branch, msg, folders = step
-                if git(root, "branch", "--show-current") != branch:
-                    git(root, "checkout", "-q", branch)
-                base = git(root, "rev-parse", "HEAD") if git(root, "branch", "--list", branch) or \
-                    git(root, "rev-list", "--all") else ""
-                for f in folders:
-                    lay(root, f, base)
-                git(root, "add", "-A")
-                git(root, "commit", "-q", "-m", msg)
-            elif step[0] == "branch":
-                git(root, "branch", step[1], step[2])
-            elif step[0] == "merge":
-                _, into, frm, msg = step
-                git(root, "checkout", "-q", into)
-                git(root, "merge", "-q", "--no-ff", frm, "-m", msg)
-        git(root, "checkout", "-q", steps[0][1])
-        os.makedirs(out_dir, exist_ok=True)
-        git(root, "bundle", "create", "-q", f"{out_dir}/{name}.bundle", "--branches")
+        c = history(root)
+        refs = []
+        for p, branches in points(c).items():
+            for b, sha in branches.items():
+                git(root, "update-ref", f"refs/points/{p}/{b}", sha)
+                refs.append(f"refs/points/{p}/{b}")
+        bad = premises(root, c)
+        if bad:
+            raise SystemExit("premises do not hold:\n  " + "\n  ".join(bad))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        git(root, "bundle", "create", "-q", out, *refs)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -114,20 +164,16 @@ def heads(bundle):
 
 
 def main():
+    have = f"{HERE}/repos/tally.bundle"
     if "--check" in sys.argv:
         tmp = tempfile.mkdtemp(prefix="tally-check-")
-        bad = []
-        for name in REPOS:
-            make(name, tmp)
-            have = f"{HERE}/repos/{name}.bundle"
-            if not os.path.exists(have) or heads(have) != heads(f"{tmp}/{name}.bundle"):
-                bad.append(name)
+        make(f"{tmp}/tally.bundle")
+        ok = os.path.exists(have) and heads(have) == heads(f"{tmp}/tally.bundle")
         shutil.rmtree(tmp, ignore_errors=True)
-        print("bundles match their source" if not bad else f"stale bundles, run make.py: {', '.join(bad)}")
-        sys.exit(1 if bad else 0)
-    for name in REPOS:
-        make(name, f"{HERE}/repos")
-        print(f"repos/{name}.bundle")
+        print("the bundle matches its source; premises hold" if ok else "stale bundle, run make.py")
+        sys.exit(0 if ok else 1)
+    make(have)
+    print("repos/tally.bundle; premises hold")
 
 
 if __name__ == "__main__":

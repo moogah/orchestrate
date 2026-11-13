@@ -1,4 +1,4 @@
-"""Fixture for architect-ns6: the tally repository with change json-report opened (intent, spec edits), not designed."""
+"""Fixture for architect-ns6: the library's `opened` point, change json-report opened (intent, spec edits), not designed."""
 import os, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: "May not
 
 def build(ctx):
     root = f"{ctx['trial_dir']}/root"
-    L.restore("tally-opened", root)
+    L.restore("opened", root)
     base = L.git(root, "rev-parse", "HEAD~1")            # the commit before Open
     head = L.git(root, "rev-parse", "HEAD")
     diff = L.git(root, "diff", f"{base}..{head}", "--", "docs/specs/")
