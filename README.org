@@ -28,6 +28,10 @@ Each row records =versions=: the evals' commit, and the case's version (=case_co
 
 The tracked row keeps check ids and verdicts, each rubric item's verdicts, the judgings' cost, versions, tokens, cost and isolation. =results/<run>/<case>/<tree>/t<n>.details.json= keeps the checks' details, the rubric's quotes and reasons and the paths; =report.py prune= keeps the runs a case's =:CHECKS_VALIDATED:= names and each case's latest three, and removes the rest, with the trial directories of runs it does not keep. Rows from before 2026-11-12 carry full details and no versions; =report.py compare= tells their case versions apart by their number of checks.
 
+* Checks, items and the audit
+
+A case on a spec has =expected.org=: its expected result as items (=EX-E1= …), each citing scenarios, judged by the eval agent against the evidence =checks.py= collects. Each check has a kind: /decide/ (a fact of the end state, or a form the spec fixes), /audited/ (a form only the skill fixes: it decides, and the audit is read beside it) or /signal/ (a word match that decides nothing, compared across trees). In the same session the eval agent audits every check, given its Check column from =case.org=, its verdict and what it observed, and, when two trees are run, the difference in the skill files the case depends on: /agrees/ or /suspect/, with reasons in the details. The audit never changes a verdict. A trial's checks pass when no /decide/ or /audited/ check fails. Cases not yet on a spec keep their rubric (=:RUBRIC:=) and no audit.
+
 * Layout
 
 | Path                 | What                                                                                               | Tracked |
@@ -35,10 +39,11 @@ The tracked row keeps check ids and verdicts, each rubric item's verdicts, the j
 | =run.py=               | runs cases on trees, appends one line per trial to =history.jsonl=                                   | yes     |
 | =report.py=            | coverage, side-by-side comparison, promotion readiness                                             | yes     |
 | =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
-| =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings per artifact                         | yes     |
+| =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items and audits each check | yes     |
 | =cases/<id>/case.org=  | what it covers, input, expected result with quotes, checks, hand reading; properties drive the run | yes     |
 | =cases/<id>/build.py=  | restores the case's repositories from the library, builds what the tree's own tools must, fills the brief | yes     |
-| =cases/<id>/checks.py= | structural checks: pass, fail or not applicable                                                    | yes     |
+| =cases/<id>/checks.py= | checks (pass, fail or not applicable; each of a kind: decide, audited, signal) and the evidence the eval agent reads | yes     |
+| =cases/<id>/expected.org= | the case's expected result as items the eval agent judges; part of the case's version | yes     |
 | =rubrics/<kind>.org=   | rubric items per kind of interface artifact, each advisory until promoted                          | yes     |
 | =fixtures/tally/=      | the fixture library's =tally=: source text, the repositories as bundles, =make.py=, =load.py= (its README) | yes     |
 | =history.jsonl=        | every trial's result, append-only, slim                                                            | yes     |
