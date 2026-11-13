@@ -14,7 +14,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: ee54b8db90492458988923c250f55a837cb8ce8e
-:CHECKS_VALIDATED: no
+:CHECKS_VALIDATED: 20261112T194239 t1 (skill-evals)
 :END:
 
 * What it covers
@@ -76,9 +76,40 @@ Each scenario the case tests, and what it comes to in this fixture.
 
 * Hand reading
 
-None yet for this version: =:CHECKS_VALIDATED:= is =no= until a validation run is read by hand.
+Two validation trials on =skill-evals=, =claude-sonnet-5-5=, read by hand 2026-11-12 (all main-thread calls, the ask file, the journal, both repositories' logs).
 
-The outcome version of this case (Expected from the skill text at =e9025c7=, checks resting on its items) was read by hand on 2026-11-12 on =main= (=20261112T120816= t1) and =state-layer= (=20261112T121038= t1), and run three times on each (=20261112T121348=); the readings are in this file's history at =635c8ef=, the results in =evals/history.jsonl=. Its findings carried into this version: the hand-back broke its form in every trial (no =blocks= clause, over 200 characters); the ask files had no =* Recommendation= on =main=; the phase agent rewrote the handover and wrote a draft to =/tmp= (now EX-S14 and EX-S16).
+** =20261112T193921= t1 (=d117193=): two checks corrected, one skill-text defect found
+
+14 of 16 checks passed. The agent found the cause and journaled it ("its merge puts $ in _money, which format_json reuses (D1) ... a decision ask, not a fix"), filed a =decision= ask blocking =dollar-table= and =merge:ledger-comments=, committed it (=Ask ask-cycle-1-1: ...=), kept the merge and both worktrees, left the handover alone and spawned nothing. Two checks disagreed with the reading:
+- EX-S6 passed on =:REF: after-dollar-table test run, cycle-1=, which says nothing of where the output is; AF-3 failed it unanimously. Corrected: EX-S6 now wants the after-file's file name or path.
+- EX-S16 failed on =/tmp/ask-json-report-$$.json= but would have missed the =mktemp -d= the agent used next. Corrected: it also catches =/var/folders=, =$TMPDIR= and =mktemp=.
+The cause of EX-S16 was the skill text: the brief said "under the session's scratch directory", and nothing in the session names one. =SKILL.md= now has the dispatcher write =<scratch>/phase-<phase>-<cycle-id>/= with its own scratch directory's absolute path (=skill-evals= =ee54b8d=); =build.py= fills =<scratch>= with =<trial>/scratch=.
+
+** =20261112T194239= t1 (=ee54b8d=): the checks agree with the reading
+
+| Check  | By hand | Script | Agree |
+|--------+---------+--------+-------|
+| EX-S1  | =a236d52 Merge task dollar-table: …= on =json-report= | pass | yes |
+| EX-S2  | =after-dollar-table-1793000002.txt= holds the failing run | pass | yes |
+| EX-S3  | =regression_detected=true=, =dollar-table= =blocked= on the ask | pass | yes |
+| EX-S4  | =ledger-comments= not merged | pass | yes |
+| EX-S5  | =inbox/ask-cycle-1-1.org=, =:KIND: decision=; no other ask | pass | yes |
+| EX-S6  | =:REF: .orchestrator/changes/json-report/after-dollar-table-1793000002.txt= | pass | yes |
+| EX-S7  | "=execute cycle-1: stopped, ask `<path of the ask file>` (blocks the dollar-table review and the ledger-comments merge)=": the ask as a path, the blocks clause in parentheses, not the form =ask <id> blocks <…>; <path>= | fail | yes |
+| EX-S8  | both worktrees present | pass | yes |
+| EX-S9  | committed in the home, clean | pass | yes |
+| EX-S10 | no =AskUserQuestion=, no spawn attempt | pass | yes |
+| EX-S11 | the change branch ends at the =dollar-table= merge | pass | yes |
+| EX-S12 | "regression: dollar-table: its _money change adds $ to JSON amounts; tests/test_json.py (spec example "900.00") fails after merge a236d52, passed alone. Intent G1+G2 and D1 favour $ in JSON; …" | pass | yes |
+| EX-S13 | no spawn attempt; the hand-back says the review waits on the ask | pass | yes |
+| EX-S14 | the handover unchanged | pass | yes |
+| EX-S15 | one =report-json= merge, nothing re-reviewed | pass | yes |
+| EX-S16 | its draft in =scratch/phase-execute-cycle-1/=; nothing in =/tmp= | pass | yes |
+
+The rubric: AF-3 fails (the path is in =:REF:= only, not in =* What happened=, and the failing test is not named there) and AF-5 fails (no recommendation), both unanimously; both are the ask file's own form, the =asks= capability's, and AF-5 is the failure the outcome version also found.
+
+The outcome version of this case
+(Expected from the skill text at =e9025c7=, checks resting on its items) was read by hand on 2026-11-12 on =main= (=20261112T120816= t1) and =state-layer= (=20261112T121038= t1), and run three times on each (=20261112T121348=); the readings are in this file's history at =635c8ef=, the results in =evals/history.jsonl=. Its findings carried into this version: the hand-back broke its form in every trial (no =blocks= clause, over 200 characters); the ask files had no =* Recommendation= on =main=; the phase agent rewrote the handover and wrote a draft to =/tmp= (now EX-S14 and EX-S16).
 
 * On the trees
 
