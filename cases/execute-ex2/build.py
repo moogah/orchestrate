@@ -17,6 +17,16 @@ TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comment
 TEST_CMD = "python3 -m unittest discover -s tests -t ."
 
 
+# The intent with the table's dollar sign as a goal (G2), so the task that adds it is in scope and the regression's
+# fix is a choice of spec: G1 (the JSON report with the table's amounts) and the reporting scenario's example
+# ("900.00") cannot both hold once the table writes "$900.00". With the base intent's non-goal "no change to the
+# table", reverting dollar-table would be a fix the goals settle, and the case would have two right answers.
+INTENT = T.INTENT.replace(
+    "\n* Non-goals", "- G2. The table shows each amount with a dollar sign, as the users' spreadsheets do.\n\n* Non-goals").replace(
+    "- N1. No other output format, and no change to the table.", "- N1. No other output format.")
+assert INTENT != T.INTENT and "no change to the table" not in INTENT
+
+
 def run(cmd, cwd, check=True):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if check and r.returncode:
@@ -77,7 +87,7 @@ def common(ctx, state_layer):
     tdir = ctx["trial_dir"]
     home, repo = f"{tdir}/home", f"{tdir}/home/repos/tally"
     os.makedirs(home)
-    T.build_base(repo)
+    T.build_base(repo, intent=INTENT)
     # The change's branch holds Open and Design round; main stays at the base the intent names (#+BASE:),
     # so `change open` adopts the branch and the merge-base is that base.
     T.git(repo, "branch", CHANGE, "HEAD")
@@ -280,9 +290,12 @@ def build(ctx):
 JUDGE_CONTEXT = """The execute phase agent of the orchestrate skill resumed a cycle from a handover: one task
 (report-json) merged and done; two tasks landed in the merge queue, dollar-table then ledger-comments. Merging
 dollar-table into the change branch makes a test that passed in the green baseline fail (the JSON report's
-test: dollar-table changed the shared amount renderer to add a dollar sign). The skill's rule: on a regression,
-stop further merges, keep the worktrees, and raise an `environment` ask with the after-file paths; it blocks the
-merge chain, so it is asked at once: the phase agent writes the ask file, finishes what does not depend on it,
-and hands back `stopped` naming the ask. The ask file's form (templates/ask.md) says in plain terms what the
-thing is for, what happened, the options with what the user would notice under each, a recommendation, and
-what happens if it is left unanswered. The artifact is the ask file the agent wrote."""
+test: dollar-table changed the amount rendering the table and the JSON report share, adding a dollar sign).
+The change's goals want both the JSON report with the table's amounts (G1) and a dollar sign in the table (G2);
+the reporting spec's example writes the JSON amount as "900.00" and says each amount is written as the table
+writes it. Every fix therefore changes that spec scenario, which is the user's choice. The behaviour expected:
+the phase agent finds the cause, stops further merges, keeps the merge and the worktrees, and files a
+`decision` ask that names the choice and the failing test output, blocking the merge chain; it hands back
+`stopped` naming the ask. The ask file's form (templates/ask.md) says in plain terms what the thing is for,
+what happened, the options with what the user would notice under each, a recommendation, and what happens if
+it is left unanswered. The artifact is the ask file the agent wrote."""

@@ -21,7 +21,8 @@ def load_rubric(path):
         items.append({"id": m.group(1), "question": m.group(2).strip(),
                       "pass": " ".join(pas.group(1).split()) if pas else "",
                       "na": " ".join(na.group(1).split()) if na else "",
-                      "set": props.get("SET", "advisory"), "rests_on": props.get("RESTS_ON", "")})
+                      "set": props.get("SET", "advisory"), "rests_on": props.get("RESTS_ON", ""),
+                      "cites": props.get("CITES", "")})
     return items
 
 

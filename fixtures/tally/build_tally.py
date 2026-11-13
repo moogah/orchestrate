@@ -236,8 +236,9 @@ Pressure-test: the row was written before the code existed; if the implementatio
 '''
 
 
-def build_base(root):
-    """The repository at the change's base, with the change opened and designed, on branch main."""
+def build_base(root, intent=None):
+    """The repository at the change's base, with the change opened and designed, on branch main.
+    `intent` replaces the intent's text (a case whose step reads the goals may need other goals)."""
     os.makedirs(root, exist_ok=True)
     git(root, "init", "-q", "-b", "main")
     w(root, "tally/__init__.py", "")
@@ -250,16 +251,17 @@ def build_base(root):
     w(root, "docs/specs/reporting.org", SPEC)
     w(root, ".gitignore", "__pycache__/\n.orchestrator/changes/*/cycles/*/reports/\n")
     git(root, "add", "-A"); git(root, "commit", "-q", "-m", "tally: totals per category as a table")
-    open_change(root)
+    open_change(root, intent=intent)
     w(root, f"docs/changes/{CHANGE}/design.org", DESIGN)
     git(root, "add", "-A"); git(root, "commit", "-q", "-m", f"Design round: {CHANGE}")
     return git(root, "rev-parse", "HEAD")
 
 
-def open_change(root, options=False):
+def open_change(root, options=False, intent=None):
     """The commit `Open: <change>`: the intent and the change's spec edits."""
-    intent = INTENT.replace("\n* Non-goals", "- G2. =tally= refuses an option it does not know, so a typo is not read as a file.\n\n* Non-goals") \
-        if options else INTENT
+    if intent is None:
+        intent = INTENT.replace("\n* Non-goals", "- G2. =tally= refuses an option it does not know, so a typo is not read as a file.\n\n* Non-goals") \
+            if options else INTENT
     base = git(root, "rev-parse", "HEAD")
     intent = intent.replace("#+APPROVED:", f"#+BASE: {base}\n#+APPROVED:", 1)
     w(root, f"docs/changes/{CHANGE}/intent.org", intent)

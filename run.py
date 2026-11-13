@@ -4,6 +4,9 @@
   evals/run.py CASE [CASE...] --tree main --tree state-layer [--trials N] [--no-judge] [--validate]
 
 A tree is a ref of ~/.claude/skills (main, state-layer, a sha) or a worktree path (read at its HEAD).
+A case names a capability (:CAPABILITY:) and its checks and rubric items cite that spec's scenarios
+(`<capability> § <title>`); the run refuses a case that cites a scenario the spec does not have. A case
+not yet on a spec names an outcome (:OUTCOME:) from the frozen outcome list instead.
 --validate runs one trial whose result is kept but does not count, for the hand reading a new check
 needs (spec: "A check is tried against a run read by hand before it counts").
 Spec: orchestrate/docs/specs/skill-evals.org on branch skill-evals.
@@ -19,6 +22,9 @@ RESULTS = f"{EVALS}/results"
 # The outcome list a case must name an outcome from (it lives on the branch that carries it).
 OUTCOMES = os.environ.get("SKILL_EVALS_OUTCOMES",
                           f"{harness.WORKSPACE}/.worktrees/skill-evals/orchestrate/docs/outcomes.org")
+# The specs the cases test (orchestrate/docs/specs/<capability>.org on skill-evals).
+SPECS = os.environ.get("SKILL_EVALS_SPECS", f"{harness.WORKSPACE}/.worktrees/skill-evals/orchestrate/docs/specs")
+CITE = re.compile(r"([a-z][a-z0-9/-]*) § ([^;|]+?)\s*(?=;|$)")
 
 
 def load_case(cid):
@@ -31,6 +37,44 @@ def load_case(cid):
         spec = importlib.util.spec_from_file_location(f"{cid}.{name}", f"{d}/{name}.py")
         m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
     return {"id": cid, "dir": d, "props": props, "build": mod("build"), "checks": mod("checks")}
+
+
+def scenarios(capability):
+    """The scenario titles of a spec, with each one's :TEST: property when it has one."""
+    p = f"{SPECS}/{capability}.org"
+    if not os.path.exists(p):
+        return None
+    out = {}
+    for m in re.finditer(r"^\*\*\* Scenario: (.+?)\n(:PROPERTIES:\n.*?:END:\n)?", open(p).read(), re.M | re.S):
+        t = re.search(r"^:TEST:\s*(.*)$", m.group(2) or "", re.M)
+        out[m.group(1).strip()] = t.group(1).strip() if t else None
+    return out
+
+
+def citations(case):
+    """[(test id, kind, ["<capability> § <title>", ...])] from the case's Checks table and its rubric's :CITES:."""
+    org = open(f"{case['dir']}/case.org").read()
+    out = []
+    chk = re.search(r"^\* Checks.*?\n(.*?)(?=^\* |\Z)", org, re.S | re.M)
+    for row in re.finditer(r"^\| ([A-Z]{2}-S\d+) +\|.*\| (.*?) +\|$", chk.group(1) if chk else "", re.M):
+        out.append((row.group(1), "check", [f"{c} § {t.strip()}" for c, t in CITE.findall(row.group(2))]))
+    rub = case["props"].get("RUBRIC")
+    if rub:
+        for it in judge.load_rubric(f"{EVALS}/rubrics/{rub}.org"):
+            out.append((it["id"], "rubric", [f"{c} § {t.strip()}" for c, t in CITE.findall(it["cites"])]))
+    return out
+
+
+def unknown_citations(case):
+    """Citations that name no scenario of their spec."""
+    bad, specs = [], {}
+    for tid, _, cs in citations(case):
+        for c in cs:
+            cap, title = c.split(" § ", 1)
+            specs.setdefault(cap, scenarios(cap))
+            if specs[cap] is None or title not in specs[cap]:
+                bad.append(f"{tid}: {c}")
+    return bad
 
 
 def outcome_ids():
@@ -76,7 +120,8 @@ def run_trial(case, tree, n, run_id, do_judge, counts):
     init = s["init"] or {}
     rec = {
         "run_id": run_id, "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "case": cid, "outcome": p["OUTCOME"], "step": p["STEP"], "trial": n, "counts": counts,
+        "case": cid, "capability": p.get("CAPABILITY"), "outcome": p.get("OUTCOME"),
+        "cites": {tid: cs for tid, _, cs in citations(case)} if p.get("CAPABILITY") else {}, "step": p["STEP"], "trial": n, "counts": counts,
         "tree": {k: tree[k] for k in ("branch", "commit", "label", "uncommitted_ignored")},
         "model_id": init.get("model"), "effort": p["EFFORT"], "harness_version": init.get("claude_code_version"),
         "wall_s": r["seconds"], "tokens": s["tokens"], "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"],
@@ -116,9 +161,13 @@ def main():
     trees = [harness.resolve_tree(t) for t in a.tree]
     for cid in a.cases:
         case = load_case(cid)
-        oc = case["props"].get("OUTCOME", "")
-        if oc not in known:
-            print(f"refused: case {cid} names {oc!r}, not an outcome on {OUTCOMES}", file=sys.stderr)
+        if case["props"].get("CAPABILITY"):
+            bad = unknown_citations(case)
+            if bad:
+                print(f"refused: case {cid} cites scenarios {SPECS} does not have: " + "; ".join(bad), file=sys.stderr)
+                continue
+        elif case["props"].get("OUTCOME", "") not in known:
+            print(f"refused: case {cid} names {case['props'].get('OUTCOME')!r}, not an outcome on {OUTCOMES}", file=sys.stderr)
             continue
         validated = case["props"].get("CHECKS_VALIDATED", "no") != "no"
         counts = validated and not a.validate

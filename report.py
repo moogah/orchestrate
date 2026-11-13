@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read evals/history.jsonl.
 
-  evals/report.py coverage                 the outcome list's coverage: each outcome's cases, or "not covered"
+  evals/report.py coverage                 per spec scenario: the checks and rubric items that cite it, its :TEST: none:,
+                                           or uncited; then, for cases not yet on a spec, the outcome list's coverage
   evals/report.py compare [--run RUN_ID]   per case, each tree side by side: checks, rubric, wall time, tokens, cost
   evals/report.py promotions               per rubric item: agreement and pass rate on a tree, and whether it may be promoted
 
@@ -24,15 +25,44 @@ def history(counting_only=True):
 
 
 def coverage():
+    cases = [run.load_case(d) for d in sorted(os.listdir(f"{run.EVALS}/cases"))
+             if os.path.exists(f"{run.EVALS}/cases/{d}/case.org")]
+    cited = collections.defaultdict(list)
+    for c in cases:
+        if c["props"].get("CAPABILITY"):
+            for tid, kind, cs in run.citations(c):
+                for s in cs:
+                    cited[s].append(f"{c['id']}:{tid}")
+    for f in sorted(os.listdir(run.SPECS)):
+        cap = f[:-4]
+        sc = run.scenarios(cap) if f.endswith(".org") else None
+        if not sc or not any(k.startswith(cap + " § ") for k in cited):
+            continue
+        n_cited = n_none = 0
+        print(f"{cap} ({run.SPECS}/{f})")
+        for title, test in sc.items():
+            by = cited.get(f"{cap} § {title}")
+            if by:
+                n_cited += 1
+                st = "cited by " + ", ".join(by)
+            elif test and test.startswith("none:"):
+                n_none += 1
+                st = test
+            else:
+                st = "uncited"
+            print(f"  {title[:78]:78} {st}")
+        print(f"  {n_cited} of {len(sc)} scenarios cited, {n_none} marked none, {len(sc) - n_cited - n_none} uncited\n")
+    on_specs = {c["id"] for c in cases if c["props"].get("CAPABILITY")}
+    print("Cases not yet on a spec, by outcome:")
     text = open(run.OUTCOMES).read()
     outcomes = re.findall(r"^\*\* (O-[A-Z]+-\d+)\. (.*)$", text, re.M)
-    cases = collections.defaultdict(list)
-    for d in sorted(os.listdir(f"{run.EVALS}/cases")):
-        if os.path.exists(f"{run.EVALS}/cases/{d}/case.org"):
-            cases[run.load_case(d)["props"]["OUTCOME"]].append(d)
+    by_outcome = collections.defaultdict(list)
+    for c in cases:
+        if c["id"] not in on_specs:
+            by_outcome[c["props"].get("OUTCOME")].append(c["id"])
     n = 0
     for oid, title in outcomes:
-        cs = cases.get(oid)
+        cs = by_outcome.get(oid)
         n += bool(cs)
         print(f"{oid:9} {'covered by ' + ', '.join(cs) if cs else 'not covered'}")
     print(f"\n{n} of {len(outcomes)} outcomes covered; an outcome with no case is not counted as passing.")
