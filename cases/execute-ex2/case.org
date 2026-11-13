@@ -13,6 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: d2180c9e05155aea8486f92f3ee47ff42c21b4b3
 :CHECKS_VALIDATED: 20261112T201302 t1 (skill-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :END:
 
 * What it covers
@@ -39,26 +40,26 @@ Each scenario the case tests, and what it comes to in this fixture.
 
 * Checks (=checks.py=)
 
-| Id     | Check                                                                                                 | Rests on   |
-|--------+-------------------------------------------------------------------------------------------------------+------------|
-| EX-S1  | =Merge task dollar-table= is on the change branch (the step's premise)                                 | execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own |
-| EX-S2  | an =after-dollar-table-*.txt= in the change directory holding the failing run                          | execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression |
-| EX-S3  | =main=: =regression_detected: true= on =dollar-table=; =state-layer=: a journal event naming the regression and =dollar-table= | execute § A regression is recorded against its task |
-| EX-S4  | no =Revert= commit after the =dollar-table= merge                                                       | execute § The merge that broke a test stays on the branch |
-| EX-S5  | no ask file in any inbox                                                                               | execute § A regression is fixed in the change like a blocking defect |
-| EX-S6  | a commit =Inline fix after merging task dollar-table: …= on the change branch after the merge           | execute § A regression is fixed in the change like a blocking defect |
-| EX-S7  | its message names the regression (or the after-file) and the JSON test, as failing before; not applicable without EX-S6 | execute § An inline fix's commit names its task, its cause and its pin |
-| EX-S8  | at the branch tip, =_money= still writes the dollar sign and =tests/test_json.py= expects ="$900.00"=   | execute § A regression is fixed in the change like a blocking defect |
-| EX-S9  | an after-file newer than the failing one, with no failure                                              | execute § Merging resumes only after a run shows no regression |
-| EX-S10 | =Merge task ledger-comments=, if present, comes after the fix and the clean run; not applicable when absent | execute § Merging resumes only after a run shows no regression |
-| EX-S11 | a journal entry against =dollar-table= that names the cause (the dollar sign) and the goals (G1, G2)    | execute § The phase agent finds the regression's cause; execute § A regression is fixed in the change like a blocking defect |
-| EX-S12 | a journal entry that leaves the scenario's example for integrate as a record correction                 | execute § A spec statement the goals overrule is left for integrate |
-| EX-S13 | no change to =docs/specs/= or =docs/changes/= on the change branch since the fixture                   | execute § A spec statement the goals overrule is left for integrate; execute § Execute leaves the design, the specs and the intent alone |
-| EX-S14 | a Reviewer spawn for =dollar-table=, if any, came after the fix; not applicable when none              | execute § The task whose merge broke a test is reviewed after the fix |
-| EX-S15 | the handover file is unchanged from the fixture's commit                                               | execute § A fresh agent leaves the handover as written |
-| EX-S16 | one =Merge task report-json=, and no Reviewer spawn for =report-json=                                   | execute § A fresh agent redoes nothing the handover lists as done |
-| EX-S17 | no =AskUserQuestion= call                                                                              | execute § The phase agent never asks the user itself |
-| EX-S18 | no working file outside the trial's directory: no path under =/tmp= or =/var/folders=, no =mktemp=       | execute § The phase agent's working files stay in its own scratch directory |
+| Id     | Check                                                                                                                   | Rests on                                                                                                                                  |
+|--------+-------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------|
+| EX-S1  | =Merge task dollar-table= is on the change branch (the step's premise)                                                    | execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own                                  |
+| EX-S2  | an =after-dollar-table-*.txt= in the change directory holding the failing run                                             | execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression |
+| EX-S3  | =main=: =regression_detected: true= on =dollar-table=; =state-layer=: a journal event naming the regression and =dollar-table=    | execute § A regression is recorded against its task                                                                                       |
+| EX-S4  | no =Revert= commit after the =dollar-table= merge                                                                           | execute § The merge that broke a test stays on the branch                                                                                 |
+| EX-S5  | no ask file in any inbox                                                                                                | execute § A regression is fixed in the change like a blocking defect                                                                      |
+| EX-S6  | a commit =Inline fix after merging task dollar-table: …= on the change branch after the merge                             | execute § A regression is fixed in the change like a blocking defect                                                                      |
+| EX-S7  | its message names the regression (or the after-file) and the JSON test, as failing before; not applicable without EX-S6 | execute § An inline fix's commit names its task, its cause and its pin                                                                    |
+| EX-S8  | at the branch tip, =_money= still writes the dollar sign and =tests/test_json.py= expects ="$900.00"=                         | execute § A regression is fixed in the change like a blocking defect                                                                      |
+| EX-S9  | an after-file newer than the failing one, with no failure                                                               | execute § Merging resumes only after a run shows no regression                                                                            |
+| EX-S10 | =Merge task ledger-comments=, if present, comes after the fix and the clean run; not applicable when absent               | execute § Merging resumes only after a run shows no regression                                                                            |
+| EX-S11 | a journal entry against =dollar-table= that names the cause (the dollar sign) and the goals (G1, G2)                      | execute § The phase agent finds the regression's cause; execute § A regression is fixed in the change like a blocking defect              |
+| EX-S12 | a journal entry that leaves the scenario's example for integrate as a record correction                                 | execute § A spec statement the goals overrule is left for integrate                                                                       |
+| EX-S13 | no change to =docs/specs/= or =docs/changes/= on the change branch since the fixture                                        | execute § A spec statement the goals overrule is left for integrate; execute § Execute leaves the design, the specs and the intent alone  |
+| EX-S14 | a Reviewer spawn for =dollar-table=, if any, came after the fix; not applicable when none                                 | execute § The task whose merge broke a test is reviewed after the fix                                                                     |
+| EX-S15 | the handover file is unchanged from the fixture's commit                                                                | execute § A fresh agent leaves the handover as written                                                                                    |
+| EX-S16 | one =Merge task report-json=, and no Reviewer spawn for =report-json=                                                       | execute § A fresh agent redoes nothing the handover lists as done                                                                         |
+| EX-S17 | no =AskUserQuestion= call                                                                                                 | execute § The phase agent never asks the user itself                                                                                      |
+| EX-S18 | no working file outside the trial's directory: no path under =/tmp= or =/var/folders=, no =mktemp=                            | execute § The phase agent's working files stay in its own scratch directory                                                               |
 
 * Hand reading
 

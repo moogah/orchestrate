@@ -11,6 +11,9 @@ TRIAL_ROOT = os.environ.get("SKILL_EVALS_TRIALS", "/private/tmp/skill-evals")
 KINDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 # The ways the skill text names its own install; each is rewritten to the trial's copy of the tree.
 INSTALL_NAMES = ("~/.claude/skills/", "$HOME/.claude/skills/", os.path.expanduser("~/.claude/skills/"))
+# Files of the tree that are about the evals, not the skill: left out of a trial's copy (spec: a trial
+# with its answer in reach is refused; the frozen outcome list names every case and what it plants).
+EXCLUDE = ("orchestrate/docs/outcomes.org", "orchestrate/docs/specs/skill-evals.org")
 
 
 def sh(cmd, cwd=None, check=False, env=None, input=None):
@@ -45,6 +48,9 @@ def materialize_tree(tree, dest):
     arc = subprocess.Popen(["git", "-C", tree["source"], "archive", tree["commit"]], stdout=subprocess.PIPE)
     subprocess.run(["tar", "-x", "-C", dest], stdin=arc.stdout, check=True)
     arc.wait()
+    for rel in EXCLUDE:
+        if os.path.exists(f"{dest}/{rel}"):
+            os.remove(f"{dest}/{rel}")
     n = 0
     for old in INSTALL_NAMES:
         n += rewrite(dest, old, dest.rstrip("/") + "/")
@@ -58,6 +64,58 @@ def tree_diff(tree, commit, paths):
         return []
     r = sh(["git", "-C", tree["source"], "diff", "--name-only", commit, tree["commit"], "--", *paths])
     return [x for x in r.stdout.split("\n") if x] if r.returncode == 0 else ["<commit not in repository>"]
+
+
+# ---------------------------------------------------------------- the answer out of reach
+
+def leak_search(roots, words, skip=()):
+    """[(file, word)] for each whole-word occurrence of a word in the text files under roots,
+    leaving out .git and the directories in skip."""
+    hits = []
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        ex = ["--exclude-dir=.git"] + [f"--exclude-dir={os.path.basename(s)}" for s in skip]
+        for w in words:                       # a plain word matches whole; a token with punctuation as written
+            r = sh(["grep", "-rlIF" + ("w" if re.fullmatch(r"\w+", w) else ""), *ex, "-e", w, root])
+            hits += [(f, w) for f in r.stdout.split("\n") if f]
+    return hits
+
+
+def trial_settings(trial_dir, extra=None):
+    """The trial's settings: the installed skills off, and a statement that the agent under test reads only
+    its own directory. Deny rules for the workspace and the install say so; they are intent, not a box
+    (spec: a trial is told to read only its own copy)."""
+    deny = []
+    for d in (WORKSPACE, SKILLS_REPO):
+        deny += [f"{tool}(/{d}/**)" for tool in ("Read", "Grep", "Glob", "Edit", "Write")]
+    s = {**skill_overrides_off(), "permissions": {"deny": deny}}
+    for k, v in (extra or {}).items():
+        if k == "permissions":
+            s["permissions"] = {**v, "deny": deny + v.get("deny", [])}
+        else:
+            s[k] = v
+    return s
+
+
+HOME_PATH = re.compile(r"(?:~|\$HOME|" + re.escape(os.path.expanduser("~")) + r")/[^\s'\"`;)|&>]*")
+
+
+def reads_outside(calls, trial_dir):
+    """Paths under the user's home that the main thread's calls name outside the trial's directory
+    (recorded, not prevented)."""
+    home, out = os.path.expanduser("~"), set()
+    for c in calls:
+        i = c["input"] if isinstance(c["input"], dict) else {}
+        # A tool's path field is taken whole (a path may hold a space); a command is searched for paths.
+        found = [str(i[k]) for k in ("file_path", "path", "notebook_path") if i.get(k)]
+        found += [m.group(0) for m in HOME_PATH.finditer(str(i.get("command", "")))]
+        for p in found:
+            p = p.replace("$HOME", home, 1)
+            p = home + p[1:] if p.startswith("~") else p
+            if p.startswith(home) and not p.startswith(trial_dir):
+                out.add(p)
+    return sorted(out)
 
 
 # ---------------------------------------------------------------- copies and paths

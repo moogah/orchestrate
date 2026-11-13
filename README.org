@@ -9,12 +9,15 @@ The spec of the evals is =orchestrate/docs/specs/skill-evals.org= on branch =ski
 evals/run.py reviewer-ns12 --tree main --tree state-layer          # 3 trials per tree (the case's TRIALS)
 evals/run.py architect-ns6 --tree main --validate                  # one trial for a hand reading; does not count
 evals/run.py implementor-ns12 --tree .worktrees/skill-evals --no-judge
+evals/run.py execute-ex2 --tree main --tree .worktrees/skill-evals --build-only   # build and search for leaks; run nothing
 evals/report.py compare --run 20261112T115800
 evals/report.py coverage
 evals/report.py promotions
 #+end_src
 
-A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy, and a fresh fixture, under =/private/tmp/skill-evals/<run>/<case>/<tree>/t<n>/=. A trial whose case has no =:CHECKS_VALIDATED:= run is recorded with =counts: false=.
+A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy and the files about the evals left out (=docs/outcomes.org=, =docs/specs/skill-evals.org=), and a fresh fixture, under =/private/tmp/skill-evals/<run>/<nnn>/= (a number, so the path names no case). A trial whose case has no =:CHECKS_VALIDATED:= run is recorded with =counts: false=.
+
+Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The trial's settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =--build-only= builds each trial's fixture and runs the search, and nothing else.
 
 * Layout
 

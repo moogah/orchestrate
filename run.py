@@ -81,9 +81,26 @@ def outcome_ids():
     return set(re.findall(r"^\*\* (O-[A-Z]+-\d+)\.", open(OUTCOMES).read(), re.M))
 
 
-def run_trial(case, tree, n, run_id, do_judge, counts):
+def case_ids():
+    return sorted(d for d in os.listdir(f"{EVALS}/cases") if os.path.exists(f"{EVALS}/cases/{d}/case.org"))
+
+
+def leaks(case, tdir, skills):
+    """What in the trial's reach names a case or what its fixture plants: in the skill's copy, every case id,
+    the fixture's path form and the case's :LEAK_WORDS:; in the fixture, every case id and "planted"."""
+    # The fixture by its path form: its name alone may be a plain word ("the measures tally").
+    words = case_ids() + case["props"].get("FIXTURE", "tally/").split() + case["props"].get("LEAK_WORDS", "").split()
+    hits = harness.leak_search([skills], words)
+    hits += harness.leak_search([tdir], case_ids() + ["planted"], skip=[skills, f"{tdir}/plugin"])
+    return [f"{os.path.relpath(f, tdir)}: {w}" for f, w in hits]
+
+
+TRIAL_SEQ = iter(range(1, 10000))
+
+
+def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False):
     p, cid = case["props"], case["id"]
-    tdir = f"{harness.TRIAL_ROOT}/{run_id}/{cid}/{tree['label']}/t{n}"
+    tdir = f"{harness.TRIAL_ROOT}/{run_id}/{next(TRIAL_SEQ):03d}"      # names no case: the path is in the agent's reach
     if os.path.exists(tdir):
         shutil.rmtree(tdir)
     os.makedirs(tdir)
@@ -93,6 +110,14 @@ def run_trial(case, tree, n, run_id, do_judge, counts):
     source = case["build"].fixture_source() if hasattr(case["build"], "fixture_source") else None
     before = harness.snapshot(source) if source else None
     setup = case["build"].build(ctx)                      # writes the fixture copy under tdir; returns the launch
+    found = leaks(case, tdir, skills)
+    if build_only:
+        print(f"{cid} {tree['label']} t{n}: built at {tdir}"
+              + (f"; would be refused, answer in reach: {'; '.join(found)}" if found else "; no leak found"))
+        return None
+    if found:
+        print(f"refused: {cid} {tree['label']} t{n}: answer in reach: {'; '.join(found)}", file=sys.stderr)
+        return None
     out = f"{RESULTS}/{run_id}/{cid}/{tree['label']}"
     os.makedirs(out, exist_ok=True)
     log = f"{out}/t{n}.jsonl"
@@ -100,12 +125,12 @@ def run_trial(case, tree, n, run_id, do_judge, counts):
     if setup.get("answer"):                              # the step asks the user: run as an SDK host that answers
         r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
                                 int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), setup["answer"],
-                                plugin_dir=plugin, settings={**harness.skill_overrides_off(), **setup.get("settings", {})},
+                                plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings")),
                                 env=setup.get("env"), deny=setup.get("deny"))
     else:
         r = harness.launch(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
                            int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), stop=setup.get("stop"),
-                           plugin_dir=plugin, settings=harness.skill_overrides_off(), env=setup.get("env"))
+                           plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings")), env=setup.get("env"))
     s = harness.read_stream(log)
     ctx["_log"] = log                                    # the transcript, for checks that need event order
     checks, artifact = case["checks"].check(ctx, setup, s)
@@ -128,7 +153,8 @@ def run_trial(case, tree, n, run_id, do_judge, counts):
         "stopped": r["stopped"], "exit_code": r["exit_code"], "turns": s["messages"],
         "checks": checks, "rubric": rubric, "judge": jmeta,
         "stale": harness.tree_diff(tree, p.get("BUILT_AGAINST"), p.get("DEPENDS_ON", "").split()),
-        "isolation": {"source_unchanged": before == after, "install_paths_left": mt["install_paths_left"]},
+        "isolation": {"source_unchanged": (before == after) if source else None, "install_paths_left": mt["install_paths_left"],
+                      "reads_outside": harness.reads_outside(s["calls"], tdir)},
         "transcript": os.path.relpath(log, harness.WORKSPACE), "trial_dir": tdir,
     }
     with open(HISTORY, "a") as f:
@@ -154,6 +180,7 @@ def main():
     ap.add_argument("--trials", type=int)
     ap.add_argument("--no-judge", action="store_true")
     ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--build-only", action="store_true", help="build each trial's fixture and search it for leaks; run nothing")
     a = ap.parse_args()
     os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
     known = outcome_ids()
@@ -171,11 +198,12 @@ def main():
             continue
         validated = case["props"].get("CHECKS_VALIDATED", "no") != "no"
         counts = validated and not a.validate
-        n_trials = 1 if a.validate else (a.trials or int(case["props"].get("TRIALS", 3)))
+        n_trials = 1 if (a.validate or a.build_only) else (a.trials or int(case["props"].get("TRIALS", 3)))
         for tree in trees:
             for n in range(1, n_trials + 1):
-                rec = run_trial(case, tree, n, run_id, not a.no_judge, counts)
-                print(summary(rec), flush=True)
+                rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only)
+                if rec:
+                    print(summary(rec), flush=True)
     print(f"run {run_id}: transcripts in {os.path.relpath(RESULTS, harness.WORKSPACE)}/{run_id}")
 
 
