@@ -1,7 +1,7 @@
 #+TITLE: evals: single-step evals of the orchestrate skill
 #+OPTIONS: ^:{} -:nil
 
-The spec of the evals is =orchestrate/docs/specs/skill-evals.org= on branch =skill-evals= (worktree =.worktrees/skill-evals=). A case tests the spec of one capability beside it (=orchestrate/docs/specs/<capability>.org=): it names =:CAPABILITY:=, its Checks table's "Rests on" column and its rubric items' =:CITES:= cite scenarios (=<capability> § <title>=), and =run.py= refuses a citation the spec does not have. Cases not yet moved onto a spec name an outcome of the frozen =orchestrate/docs/outcomes.org=. Research: =research/skill-evals/brief.org=.
+The spec of the evals is =orchestrate/docs/specs/skill-evals.org= on branch =skill-evals= (worktree =.worktrees/skill-evals=). A case tests the spec of one capability beside it (=orchestrate/docs/specs/<capability>.org=): it names =:CAPABILITY:=, the items of its expected result (=expected.org=) and of its rubric cite scenarios with =:CITES:= (=<capability> § <title>=), and =run.py= refuses a citation the spec does not have. Cases not yet moved onto a spec name an outcome of the frozen =orchestrate/docs/outcomes.org=. Research: =research/skill-evals/brief.org=.
 
 * Running
 
@@ -11,6 +11,7 @@ evals/run.py architect-ns6 --tree main --validate                  # one trial f
 evals/run.py implementor-ns12 --tree .worktrees/skill-evals --no-judge
 evals/run.py execute-ex2 --tree main --tree .worktrees/skill-evals --build-only   # build and search for leaks; run nothing
 evals/report.py compare --run 20261112T115800
+evals/report.py items                     # the latest run, per trial and item, with each item's checks and audits beneath
 evals/report.py coverage
 evals/report.py promotions
 evals/report.py prune                     # the retention rule; --yes to remove
@@ -18,7 +19,7 @@ evals/report.py prune                     # the retention rule; --yes to remove
 
 A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy and the files about the evals left out (=docs/outcomes.org=, =docs/specs/skill-evals.org=), and a fresh fixture, under =/private/tmp/skill-evals/<run>/<nnn>/= (a number, so the path names no case). The trial's directory is removed once its result is recorded, unless the trial is a =--validate= run or =--keep= is given (a validation needs it).
 
-Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The trial's settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =isolation.library_unchanged= is whether the fixture directories =:FIXTURE:= names are as git had them before the trial. =--build-only= builds each trial's fixture and runs the search, and nothing else.
+Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The session has the case's tools and no others (=--tools=; under a host, also =AskUserQuestion= and the tools the case routes to it with =permissions.ask=). The trial's settings state its permission mode (=dontAsk= without a host, so a call the case does not approve is refused; =default= under one, so it is put to the host), never inheriting the user's own. A trial stopped at its case's point is ended by an interrupt once the stopping message's usage has arrived: the call it stopped at does not run, and the cost is reported as for any other session. The settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =isolation.library_unchanged= is whether the fixture directories =:FIXTURE:= names are as git had them before the trial. =--build-only= builds each trial's fixture and runs the search, and nothing else.
 
 * Versions, validation and staleness
 
@@ -32,20 +33,22 @@ The tracked row keeps check ids and verdicts, each rubric item's verdicts, the j
 
 * Checks, items and the audit
 
-A case on a spec has =expected.org=: its expected result as items (=EX-E1= …), each citing scenarios, judged by the eval agent against the evidence =checks.py= collects. Each check has a kind: /decide/ (a fact of the end state, or a form the spec fixes), /audited/ (a form only the skill fixes: it decides, and the audit is read beside it) or /signal/ (a word match that decides nothing, compared across trees). In the same session the eval agent audits every check, given its Check column from =case.org=, its verdict and what it observed, and, when two trees are run, the difference in the skill files the case depends on: /agrees/ or /suspect/, with reasons in the details. The audit never changes a verdict. A trial's checks pass when no /decide/ or /audited/ check fails. Cases not yet on a spec keep their rubric (=:RUBRIC:=) and no audit.
+A case on a spec has =expected.org=: its expected result as items (=EX-E1= …), each citing scenarios and listing, under =- Checks ::=, the checks that observe it, each with its kind and what it computes (=  - EX-S1 (decide) :: …=). There is no other list of checks: =run.py= takes each check's kind from there, and refuses a case whose =checks.py= computes a check no item lists, or whose items list one it does not compute. A check reads only a fact of the end state or a form a spec fixes; a form only the skill text chose is never checked, and the scenario is a gap in its spec, its item judged by the eval agent alone. The kinds: /decide/ (a fact, or a spec's form: a failure fails the trial) and /signal/ (a word match: it decides nothing, and =report.py compare= sets it side by side across trees as a prompt to read the evidence).
+
+The eval agent judges each item against the evidence =checks.py= collects, given whole (every main-thread call's input in full, call results only where the case's collector names them; a cut is marked with its full length): /pass/, /fail/, /n\/a/ or /cannot tell/, which the report puts against the collector. In the same session it audits every check, given the item it serves, the scenarios that item cites, what the check computes, its verdict and what it observed: does the check, as computed, observe what its item expects? /agrees/ or /suspect/, with reasons in the details. The audit never changes a verdict. =report.py items= shows each item's verdict with its checks and audits beneath it, and marks an item no deciding check observes. A trial's checks pass when no /decide/ check fails. Cases not yet on a spec keep their rubric (=:RUBRIC:=), their Checks table in =case.org= and no audit.
 
 * Layout
 
 | Path                 | What                                                                                               | Tracked |
 |----------------------+----------------------------------------------------------------------------------------------------+---------|
 | =run.py=               | runs cases on trees, appends one line per trial to =history.jsonl=                                   | yes     |
-| =report.py=            | coverage, side-by-side comparison, promotion readiness                                             | yes     |
+| =report.py=            | coverage, side-by-side comparison, items per trial, promotion readiness                           | yes     |
 | =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
 | =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items and audits each check | yes     |
-| =cases/<id>/case.org=  | what it covers, input, expected result with quotes, checks, validation; properties drive the run | yes     |
+| =cases/<id>/case.org=  | what it covers, input, what the fixture plants and why, validation; properties drive the run    | yes     |
 | =cases/<id>/build.py=  | restores the case's repositories from the library, builds what the tree's own tools must, fills the brief | yes     |
-| =cases/<id>/checks.py= | checks (pass, fail or not applicable; each of a kind: decide, audited, signal) and the evidence the eval agent reads | yes     |
-| =cases/<id>/expected.org= | the case's expected result as items the eval agent judges; part of the case's version | yes     |
+| =cases/<id>/checks.py= | the checks' code (pass, fail or not applicable; kinds are in =expected.org=) and the evidence the eval agent reads | yes     |
+| =cases/<id>/expected.org= | the case's expected result: items the eval agent judges, each listing its checks; part of the case's version | yes     |
 | =rubrics/<kind>.org=   | rubric items per kind of interface artifact, each advisory until promoted                          | yes     |
 | =fixtures/tally/=      | the fixture library's =tally=: source text, the repositories as bundles, =make.py=, =load.py= (its README) | yes     |
 | =history.jsonl=        | every trial's result, append-only, slim                                                            | yes     |

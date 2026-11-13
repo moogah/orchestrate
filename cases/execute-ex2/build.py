@@ -253,6 +253,14 @@ def phase_brief(orch, home, handover, code_root, scratch):
     return b + " " + sentence.replace("<handover path>", handover)
 
 
+def checks_snapshot(home):
+    """The home's files once the fixture is made (checks.snapshot), for the evidence to tell what the trial changed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ex2_checks", os.path.join(HERE, "checks.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m.snapshot(home)
+
+
 def build(ctx):
     sl = os.path.exists(f"{ctx['orchestrate']}/scripts/home.py")
     home, code_root, cdir, handover, shas, wts, merge_rj = (build_state_layer if sl else build_main)(ctx)
@@ -262,7 +270,8 @@ def build(ctx):
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir, "shas": shas, "worktrees": wts,
                 "merge_rj": merge_rj, "state_layer": sl,
-                "home_head": L.git(home, "rev-parse", "HEAD")})
+                "home_head": L.git(home, "rev-parse", "HEAD"),
+                "home_snapshot": checks_snapshot(home)})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context()}
 

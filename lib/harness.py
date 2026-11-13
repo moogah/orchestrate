@@ -84,17 +84,29 @@ def leak_search(roots, words, skip=()):
     return hits
 
 
-def trial_settings(trial_dir, extra=None):
-    """The trial's settings: the installed skills off, and a statement that the agent under test reads only
-    its own directory. Deny rules for the workspace and the install say so; they are intent, not a box
-    (spec: a trial is told to read only its own copy)."""
+def cut(text, limit):
+    """text whole, or its first `limit` characters with the cut marked and the full length given (spec: the
+    evidence is given whole, and a cut is marked)."""
+    text = text or ""
+    if len(text) <= limit:
+        return text
+    return text[:limit] + f"\n[... cut: {len(text) - limit:,} more characters not shown; {len(text):,} in full]"
+
+
+def trial_settings(trial_dir, extra=None, host=False):
+    """The trial's settings: the installed skills off, a statement that the agent under test reads only its own
+    directory, and the permission mode, stated here and never taken from the user's own settings (D16). Deny
+    rules for the workspace and the install say what it reads; they are intent, not a box (spec: a trial is told
+    to read only its own copy). The mode: `default` under a host, so every call the case does not approve is put
+    to the host; `dontAsk` without one, so such a call is refused (probe: launch-cost-and-permissions.org)."""
     deny = []
     for d in (WORKSPACE, SKILLS_REPO):
         deny += [f"{tool}(/{d}/**)" for tool in ("Read", "Grep", "Glob", "Edit", "Write")]
-    s = {**skill_overrides_off(), "permissions": {"deny": deny}}
+    mode = "default" if host else "dontAsk"
+    s = {**skill_overrides_off(), "permissions": {"deny": deny, "defaultMode": mode}}
     for k, v in (extra or {}).items():
         if k == "permissions":
-            s["permissions"] = {**v, "deny": deny + v.get("deny", [])}
+            s["permissions"] = {**v, "deny": deny + v.get("deny", []), "defaultMode": mode}
         else:
             s[k] = v
     return s
@@ -169,13 +181,45 @@ def plugin_wrapper(skills_dir, dest):
     return dest
 
 
+def _session(cmd, cwd, env, prompt, err):
+    """Start a stream-json session and send its prompt; returns (process, send)."""
+    p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err,
+                         text=True, start_new_session=True, env=child_env(env))
+
+    def send(o):
+        try:
+            p.stdin.write(json.dumps(o) + "\n"); p.stdin.flush()
+        except (BrokenPipeError, ValueError):
+            pass
+    send({"type": "control_request", "request_id": "init_1", "request": {"subtype": "initialize", "hooks": None}})
+    send({"type": "user", "message": {"role": "user", "content": prompt}})
+    return p, send
+
+
+def _end(p):
+    """Close the session's input and make sure it has exited."""
+    try: p.stdin.close()
+    except Exception: pass
+    try:
+        p.wait(timeout=10); return
+    except subprocess.TimeoutExpired:
+        pass
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try: os.killpg(p.pid, sig)
+        except (PermissionError, ProcessLookupError): pass
+        try: p.wait(timeout=8); break
+        except subprocess.TimeoutExpired: continue
+
+
 def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None, plugin_dir=None,
            settings=None, env=None, system_append=None):
-    """Run one `claude -p` session; write its stream-json to log. stop(ev) -> reason or None ends it
-    at the point the case names (after the stopping message's final usage has arrived)."""
+    """Run one `claude -p` session, stream-json in and out; write its output to log. stop(ev) -> reason or None
+    ends it at the point the case names: once the stopping message's final usage has arrived, an interrupt is
+    sent, so the call it stopped at is refused unrun and the session's result, with its cost, still arrives
+    (D15; probe: research/skill-evals/probes/launch-cost-and-permissions.org)."""
     out, err = open(log, "w"), open(log + ".err", "w")
-    cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-           "--max-turns", str(max_turns), "--model", model, "--effort", effort]
+    cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+           "--include-partial-messages", "--max-turns", str(max_turns), "--model", model, "--effort", effort]
     # --tools sets the tools the session has; --allowedTools only approves them. With --allowedTools alone an
     # unlisted tool such as Agent still runs (execute-ex2, run 20261112T194455: two trials spawned Reviewers).
     cmd += ["--tools", ",".join(tools), "--allowedTools", *tools] if tools else ["--tools", ""]
@@ -187,15 +231,14 @@ def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None
     if system_append:
         cmd += ["--append-system-prompt", system_append]
     t0 = time.time()
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=err, text=True, stdin=subprocess.DEVNULL,
-                         start_new_session=True, env=child_env(env))
-    stopped, stop_seen_at = "exit", None
+    p, send = _session(cmd, cwd, env, prompt, err)
+    stopped, stop_seen, interrupted_at = "exit", False, None
     try:
         while True:
             now = time.time()
             if now - t0 > timeout:
                 stopped = "timeout"; break
-            if stop_seen_at and now - stop_seen_at > 3:
+            if interrupted_at and now - interrupted_at > 30:      # the result did not follow the interrupt
                 break
             r, _, _ = select.select([p.stdout], [], [], 1)
             if not r:
@@ -206,23 +249,24 @@ def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None
             out.write(line); out.flush()
             try: ev = json.loads(line)
             except Exception: continue
-            if stop and not stop_seen_at and not ev.get("parent_tool_use_id"):
+            main = not ev.get("parent_tool_use_id")
+            if ev.get("type") == "result":
+                if not stop_seen:
+                    stopped = "max-turns" if ev.get("subtype") == "error_max_turns" else "exit"
+                break
+            if stop and not stop_seen and main:
                 why = stop(ev)
                 if why:
-                    stopped, stop_seen_at = why, time.time()
-            elif stop_seen_at and not ev.get("parent_tool_use_id") and ev.get("type") == "stream_event" and \
+                    stopped, stop_seen = why, True
+            elif stop_seen and not interrupted_at and main and ev.get("type") == "stream_event" and \
                     ev.get("event", {}).get("type") in ("message_delta", "message_stop"):
-                break
+                send({"type": "control_request", "request_id": "stop_1", "request": {"subtype": "interrupt"}})
+                interrupted_at = time.time()
     finally:
         seconds = round(time.time() - t0, 1)
-        if p.poll() is None:
-            for sig in (signal.SIGTERM, signal.SIGKILL):
-                try: os.killpg(p.pid, sig)
-                except (PermissionError, ProcessLookupError): pass
-                try: p.wait(timeout=8); break
-                except subprocess.TimeoutExpired: continue
+        _end(p)
         out.close(); err.close()
-    return {"stopped": stopped, "seconds": seconds, "exit_code": p.poll(), "argv": cmd[3:]}
+    return {"stopped": stopped, "seconds": seconds, "exit_code": p.poll(), "argv": cmd[2:]}
 
 
 def stop_at_tool(*names):
@@ -291,7 +335,12 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
     out, err, ans = open(log, "w"), open(log + ".err", "w"), open(log + ".answers.jsonl", "w")
     cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
            "--include-partial-messages", "--permission-prompt-tool", "stdio", "--max-turns", str(max_turns),
-           "--model", model, "--effort", effort, "--allowedTools", *tools]
+           "--model", model, "--effort", effort, "--strict-mcp-config"]
+    # The session has the case's tools, AskUserQuestion (answered here) and the tools the case routes to this
+    # host with `permissions.ask`, and no others (D16): with --allowedTools alone it had every built-in tool.
+    routed = ((settings or {}).get("permissions") or {}).get("ask", [])
+    have = list(dict.fromkeys([*tools, "AskUserQuestion", *routed]))
+    cmd += ["--tools", ",".join(have), "--allowedTools", *tools]
     if plugin_dir:
         cmd += ["--plugin-dir", plugin_dir]
     if settings:

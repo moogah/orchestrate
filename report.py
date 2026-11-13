@@ -4,6 +4,9 @@
   evals/report.py coverage                 per spec scenario: the checks and rubric items that cite it, its :TEST: none:,
                                            or uncited; then, for cases not yet on a spec, the outcome list's coverage
   evals/report.py compare [--run RUN_ID]   per case, each tree side by side: checks, rubric, wall time, tokens, cost
+  evals/report.py items [--run RUN_ID]     per trial of a run (the latest by default), per item: its verdict, and beneath
+                                           it its checks' verdicts and audits; an item no deciding check observes is
+                                           marked as evaluated by the eval agent alone (the evals spec, D10)
   evals/report.py promotions               per rubric item: agreement and pass rate on a tree, and whether it may be promoted
   evals/report.py prune [--keep N] [--yes] the retention rule: list (or, with --yes, remove) the local results and trial
                                            directories of runs no case keeps: kept are the runs a case's :VALIDATED:
@@ -106,18 +109,67 @@ def compare(run_id):
                   + (f", failing {dict(fails)}" if fails else "") + (f", n/a {dict(na)}" if na else ""))
             if rub:
                 print("    items " + "  ".join(f"{k} {v.count('pass')}/{len(v)}" for k, v in sorted(rub.items())))
-            sig = collections.defaultdict(list)
-            for r in rs:
-                for c in r["checks"]:
-                    if c.get("kind") == "signal":
-                        sig[c["id"]].append(c["pass"])
-            if sig:
-                print("    signals " + "  ".join(f"{k} {v.count(True)}/{len(v)}" for k, v in sorted(sig.items())))
+                ct = {k: v.count("cannot tell") for k, v in rub.items() if "cannot tell" in v}
+                if ct:
+                    print(f"    cannot tell {ct}: the evidence did not settle them; the case's collector to be corrected")
+                alone = sorted({x["item"] for r in rs for x in r["rubric"] if "checks" in x
+                                and not deciding(r, x["checks"])})
+                if alone:
+                    print("    evaluated by the eval agent alone (no deciding check): " + " ".join(alone))
             sus = collections.Counter(a["check"] for r in rs for a in r.get("audit", []) if a["verdict"] == "suspect")
             if sus:
                 print(f"    audit suspects {dict(sus)}")
             print(f"    mean {wall:.0f} s, {tok:,.0f} tokens; ${cost:.2f} with judging"
                   + (f"; fixture may be stale: {', '.join(stale)}" if stale else ""))
+        signals_side_by_side(trees)
+
+
+def deciding(row, ids):
+    """The ids among `ids` that are deciding checks in this row."""
+    kinds = {c["id"]: c.get("kind", "decide") for c in row["checks"]}
+    return [i for i in ids if kinds.get(i, "decide") != "signal"]
+
+
+def signals_side_by_side(trees):
+    """Each signal's results on each tree, set side by side: a prompt to read the evidence, never a verdict (D12)."""
+    sig = collections.defaultdict(dict)
+    for tree, rs in trees.items():
+        for c in (c for r in rs for c in r["checks"] if c.get("kind") == "signal"):
+            v = sig[c["id"]].setdefault(tree, [])
+            v.append(c["pass"])
+    if not sig or len(trees) < 2:
+        return
+    names = list(trees)
+    print("  signals side by side (decide nothing; a difference is a prompt to read the evidence):")
+    for k in sorted(sig):
+        cells = [f"{sum(1 for x in sig[k].get(t, []) if x)}/{len(sig[k].get(t, []))}" if t in sig[k] else "-" for t in names]
+        print(f"    {k:8} " + "  ".join(f"{t.split()[0]} {c}" for t, c in zip(names, cells)))
+
+
+def items_report(run_id):
+    """Per trial, per item: the verdict, then its checks' verdicts and audits beneath it (D10)."""
+    rows = history(counting_only=False)
+    run_id = run_id or (rows[-1]["run_id"] if rows else None)
+    V = {True: "pass", False: "fail", None: "n/a"}
+    for r in (r for r in rows if r["run_id"] == run_id):
+        print(f"\n{r['case']} {r['tree']['label']} t{r['trial']} ({'counts' if r['counts'] else 'does not count'})")
+        checks = {c["id"]: c for c in r["checks"]}
+        audit = {a["check"]: a for a in r.get("audit", [])}
+        shown = set()
+        if r["rubric"] and "checks" not in r["rubric"][0]:
+            print("  (a row from before items listed their checks: no item-to-check mapping recorded)")
+        for x in r["rubric"]:
+            ids = x.get("checks", [])
+            alone = "   [the eval agent alone]" if "checks" in x and not deciding(r, ids) else ""
+            print(f"  {x['item']:7} {x['verdict']:12} {'/'.join(x['verdicts'])}{'' if x['agree'] else ' (judgings differ)'}{alone}")
+            for i in ids:
+                c, a = checks.get(i, {}), audit.get(i)
+                shown.add(i)
+                print(f"      {i:7} {c.get('kind', '?'):7} {V.get(c.get('pass'), '?'):5} audit "
+                      + (f"{a['verdict']}{'' if a['agree'] else ' (differ)'}" if a else "-"))
+        rest = [i for i in checks if i not in shown]
+        if rest:
+            print("  checks no item lists: " + " ".join(rest))
 
 
 def promotions():
@@ -125,7 +177,7 @@ def promotions():
     for r in history():
         for x in r["rubric"]:
             k = (r["case"], x["item"], r["tree"]["label"])
-            items[k]["agree"].append(x["agree"]); items[k]["pass"].append(x["verdict"] == "pass")
+            items[k]["agree"].append(x["agree"]); items[k]["pass"].append(x["verdict"] == "pass")   # cannot tell is not a pass
     for (case, item, tree), v in sorted(items.items()):
         n = len(v["agree"]); a = sum(v["agree"]) / n; p = sum(v["pass"]) / n
         ok = n >= MIN_TRIALS and a >= AGREE and p >= PASS_RATE
@@ -164,10 +216,10 @@ def prune(keep_n, yes):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["coverage", "compare", "promotions", "prune"])
+    ap.add_argument("what", choices=["coverage", "compare", "items", "promotions", "prune"])
     ap.add_argument("--run")
     ap.add_argument("--keep", type=int, default=3)
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
-    {"coverage": coverage, "compare": lambda: compare(a.run), "promotions": promotions,
+    {"coverage": coverage, "compare": lambda: compare(a.run), "items": lambda: items_report(a.run), "promotions": promotions,
      "prune": lambda: prune(a.keep, a.yes)}[a.what]()
