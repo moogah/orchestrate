@@ -122,7 +122,10 @@ def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None
     out, err = open(log, "w"), open(log + ".err", "w")
     cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
            "--max-turns", str(max_turns), "--model", model, "--effort", effort]
-    cmd += ["--allowedTools", *tools] if tools else ["--tools", ""]
+    # --tools sets the tools the session has; --allowedTools only approves them. With --allowedTools alone an
+    # unlisted tool such as Agent still runs (execute-ex2, run 20261112T194455: two trials spawned Reviewers).
+    cmd += ["--tools", ",".join(tools), "--allowedTools", *tools] if tools else ["--tools", ""]
+    cmd += ["--strict-mcp-config"]           # no MCP servers from the user's settings (claude.ai connectors and the like)
     if plugin_dir:
         cmd += ["--plugin-dir", plugin_dir]
     if settings:
