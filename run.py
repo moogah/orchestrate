@@ -285,6 +285,19 @@ def summary(rec):
             + (f" [fixture may be stale: {', '.join(rec['stale'])}]" if rec["stale"] else ""))
 
 
+def claim_run_id():
+    """A run id no other run has: its trial directory is created exclusively, so two runs started in the same
+    second do not share trial directories (one's setup would remove the other's)."""
+    base, k = time.strftime("%Y%m%dT%H%M%S"), 0
+    while True:
+        rid = base if k == 0 else f"{base}-{k}"
+        try:
+            os.makedirs(f"{harness.TRIAL_ROOT}/{rid}")
+            return rid
+        except FileExistsError:
+            k += 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cases", nargs="+")
@@ -297,7 +310,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
     known = outcome_ids()
-    run_id = time.strftime("%Y%m%dT%H%M%S")
+    run_id = claim_run_id()
     trees = [harness.resolve_tree(t) for t in a.tree]
     for cid in a.cases:
         case = load_case(cid)
