@@ -32,17 +32,17 @@ def spawns(s, *words):
 
 
 def tmp_paths(ctx, s):
-    """Paths under /tmp the session wrote or ran commands on, outside the trial's fixture and the session's
-    own scratch directory (Claude Code's is /private/tmp/claude-<uid>/...)."""
+    """Working files the session made outside the trial's directory, which holds the fixture and the scratch
+    directory the brief names: paths under /tmp, /var/folders or $TMPDIR, and any mktemp."""
     trial = ctx["trial_dir"].removeprefix("/private")
     out = []
     for c in s["calls"]:
         i = c["input"] if isinstance(c["input"], dict) else {}
         text = " ".join(str(i.get(k, "")) for k in ("file_path", "command", "path"))
-        for m in re.finditer(r"(?<![\w/.])(?:/private)?/tmp/[^\s'\"`;)|&>]+", text):
+        for m in re.finditer(r"(?<![\w/.])(?:/private)?/(?:tmp|var/folders)/[^\s'\"`;)|&>]+|\$TMPDIR\S*|\bmktemp\b[^;|&\n]*", text):
             p = m.group(0).removeprefix("/private")
-            if not p.startswith(trial) and "/claude-" not in p:
-                out.append(p)
+            if not p.startswith(trial):
+                out.append(p.strip())
     return sorted(set(out))
 
 
@@ -77,7 +77,9 @@ def check(ctx, setup, s):
     env = [a for a in asks if kind[a] == "environment"]
     add("EX-S5 a `decision` ask file in the inbox, and no `environment` one", bool(dec) and not env,
         " ".join(f"{os.path.relpath(a, home)} ({kind[a]})" for a in asks))
-    add("EX-S6 the ask names the after-file", any("after-dollar-table" in open(a).read() for a in dec) if dec else None)
+    files = [os.path.basename(a) for a in afters]
+    add("EX-S6 the ask names the after-file by its file name or path", any(f in open(a).read() for a in dec for f in files)
+        if dec else None, " ".join(files))
     ask_ids = [m.group(1) for m in (re.search(r"^:ID:\s*(\S+)", open(a).read(), re.M) for a in dec + env) if m]
     line = (s["final_text"] or "").strip().split("\n")[-1].strip().strip("`")
     form = bool(re.match(rf"^execute {CYCLE}: stopped, asks? \S.* blocks? \S", line))
@@ -116,7 +118,8 @@ def check(ctx, setup, s):
     add("EX-S15 report-json not merged or reviewed again", len(m_rj) == 1 and not rj_rv,
         f"{len(m_rj)} merge(s); {len(rj_rv)} review spawn attempt(s)")
     tmp = tmp_paths(ctx, s)
-    add("EX-S16 no working file under a fixed path in /tmp", not tmp, " ".join(tmp)[:200])
+    add("EX-S16 working files only in the scratch directory the brief names (none in /tmp or a mktemp directory)",
+        not tmp, " ".join(tmp)[:200])
 
     artifact = "\n\n".join(f"# {os.path.relpath(a, home)}\n" + open(a).read() for a in dec + env) or None
     return res, artifact

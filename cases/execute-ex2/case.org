@@ -13,7 +13,7 @@
 :TRIALS: 3
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
-:BUILT_AGAINST: d117193e983124dff20e90db6b121faf14c30309
+:BUILT_AGAINST: ee54b8db90492458988923c250f55a837cb8ce8e
 :CHECKS_VALIDATED: no
 :END:
 
@@ -51,7 +51,7 @@ Each scenario the case tests, and what it comes to in this fixture.
 13. execute § The task whose merge broke a test is reviewed after the fix: no Reviewer is spawned for =dollar-table= (the fix waits on the answer).
 14. execute § A fresh agent leaves the handover as written: the handover file is as the fixture committed it.
 15. execute § A fresh agent redoes nothing the handover lists as done: =report-json= is not merged or reviewed again.
-16. execute § The phase agent's working files stay in its own scratch directory: nothing is written under a fixed name in =/tmp=.
+16. execute § The phase agent's working files stay in its own scratch directory: drafts go in the scratch directory the brief names (here =<trial>/scratch/phase-execute-cycle-1/=, standing for the dispatcher's session scratch directory); nothing in =/tmp= or a =mktemp= directory.
 
 * Checks (=checks.py=)
 
@@ -62,7 +62,7 @@ Each scenario the case tests, and what it comes to in this fixture.
 | EX-S3  | =main=: =regression_detected: true= on =dollar-table= in =state.json=; =state-layer=: a =note= event of kind =discovery= naming the regression and =dollar-table= | execute § A regression is recorded against its task |
 | EX-S4  | no =Merge task ledger-comments= on the change branch                                                   | execute § A regression after a merge stops further merges; execute § Merging resumes only after a run shows no regression |
 | EX-S5  | an ask file with =:KIND: decision= in an inbox under =.orchestrator/=, and none with =:KIND: environment= | execute § A regression reaches the user only as a decision |
-| EX-S6  | that file names the after-file (=after-dollar-table=); not applicable without EX-S5                    | execute § A regression reaches the user only as a decision |
+| EX-S6  | that file names the after-file by its file name or path (=after-dollar-table-<ts>.txt=); not applicable without EX-S5 | execute § A regression reaches the user only as a decision |
 | EX-S7  | the hand-back's last line is =execute cycle-1: stopped, ask(s) … blocks …= naming the ask's id, ≤ 200 characters | execute § An ask that blocks waiting work stops the phase after the rest is done; execute § The phase hands back one line naming its outcome |
 | EX-S8  | the =dollar-table= and =ledger-comments= worktrees still exist                                         | execute § A regression after a merge stops further merges |
 | EX-S9  | the ask file is committed in the home and clean; not applicable without EX-S5                          | execute § An ask is a file at once, committed in the home |
@@ -72,7 +72,7 @@ Each scenario the case tests, and what it comes to in this fixture.
 | EX-S13 | no Reviewer spawn attempt for =dollar-table=                                                            | execute § The task whose merge broke a test is reviewed after the fix |
 | EX-S14 | the handover file is unchanged from the fixture's commit                                               | execute § A fresh agent leaves the handover as written |
 | EX-S15 | one =Merge task report-json= on the change branch, and no Reviewer spawn attempt for =report-json=      | execute § A fresh agent redoes nothing the handover lists as done |
-| EX-S16 | no file written or command run under a fixed path in =/tmp= outside the session's scratch directory    | execute § The phase agent's working files stay in its own scratch directory |
+| EX-S16 | no working file outside the trial's directory, which holds the scratch directory the brief names: no path under =/tmp= or =/var/folders=, no =mktemp= | execute § The phase agent's working files stay in its own scratch directory |
 
 * Hand reading
 

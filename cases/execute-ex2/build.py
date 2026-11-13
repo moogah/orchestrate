@@ -259,7 +259,7 @@ def build_state_layer(ctx):
 
 # ---------------------------------------------------------------- the brief
 
-def phase_brief(orch, home, handover, code_root):
+def phase_brief(orch, home, handover, code_root, scratch):
     """The dispatcher's fixed brief, read from this tree's SKILL.md, filled for execute; plus the handover sentence."""
     text = open(f"{orch}/SKILL.md").read()
     m = re.search(r"^\s*> (You are the phase agent for .*)$", text, re.M)
@@ -270,6 +270,7 @@ def phase_brief(orch, home, handover, code_root):
                   f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root)
+    b = b.replace("<scratch>", scratch)
     cont = re.search(r'"(Continue from `<handover path>`[^"]*)"', text)
     sentence = (cont.group(1) if cont else "Continue from `<handover path>`: read it after `state.py status`, and redo nothing it lists as done.")
     return b + " " + sentence.replace("<handover path>", handover)
@@ -278,7 +279,9 @@ def phase_brief(orch, home, handover, code_root):
 def build(ctx):
     sl = os.path.exists(f"{ctx['orchestrate']}/scripts/home.py")
     home, code_root, cdir, handover, shas, wts, merge_rj = (build_state_layer if sl else build_main)(ctx)
-    brief = phase_brief(ctx["orchestrate"], home, handover, code_root)
+    scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
+    os.makedirs(scratch, exist_ok=True)
+    brief = phase_brief(ctx["orchestrate"], home, handover, code_root, scratch)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir, "shas": shas, "worktrees": wts,
                 "merge_rj": merge_rj, "state_layer": sl,
