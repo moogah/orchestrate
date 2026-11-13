@@ -13,9 +13,11 @@ TRIAL_ROOT = os.environ.get("SKILL_EVALS_TRIALS", "/private/tmp/skill-evals")
 KINDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 # The ways the skill text names its own install; each is rewritten to the trial's copy of the tree.
 INSTALL_NAMES = ("~/.claude/skills/", "$HOME/.claude/skills/", os.path.expanduser("~/.claude/skills/"))
-# Files of the tree that are about the evals, not the skill: left out of a trial's copy (spec: a trial
-# with its answer in reach is refused; the frozen outcome list names every case and what it plants).
-EXCLUDE = ("orchestrate/docs/outcomes.org", "orchestrate/docs/specs/skill-evals.org")
+# Files of the tree that are about the evals, not the skill, or computed from them: left out of a trial's copy
+# (spec: a trial with its answer in reach is refused). The frozen outcome list names every case and what it
+# plants; the spec pages (docs/pages/) are computed from the eval runs and ship with the skill as its
+# documentation, but within an eval of the same fixture they are a worked answer (D9, part 4).
+EXCLUDE = ("orchestrate/docs/outcomes.org", "orchestrate/docs/specs/skill-evals.org", "orchestrate/docs/pages")
 
 
 def sh(cmd, cwd=None, check=False, env=None, input=None):
@@ -51,7 +53,9 @@ def materialize_tree(tree, dest):
     subprocess.run(["tar", "-x", "-C", dest], stdin=arc.stdout, check=True)
     arc.wait()
     for rel in EXCLUDE:
-        if os.path.exists(f"{dest}/{rel}"):
+        if os.path.isdir(f"{dest}/{rel}"):
+            shutil.rmtree(f"{dest}/{rel}")
+        elif os.path.exists(f"{dest}/{rel}"):
             os.remove(f"{dest}/{rel}")
     n = 0
     for old in INSTALL_NAMES:
