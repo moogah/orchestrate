@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: c7a8b4d0b77d42debea415569b6d91608753d63c
-:CHECKS_VALIDATED: no
+:CHECKS_VALIDATED: 6de44f122b947bacfccbf5bc011cdcfd0f79d33d 20261112T215456 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :END:
 
@@ -61,7 +61,30 @@ EX-S17 (no =AskUserQuestion= call) is removed: the trial has no such tool, so it
 
 * Hand reading
 
-This version (the expected result in =expected.org=, checks with kinds, the fixture from the library) has not been read by hand. Readings of earlier versions are in this file's history (=git log -p evals/cases/execute-ex2/case.org=, before 2026-11-12's checks and audit commit).
+=20261112T215456= t1, =skill-evals= =c7a8b4d=, the case at =77c10bb= (evals =6de44f1=, clean), =claude-sonnet-5-5=; 115 s, 871,634 tokens, stopped at the first Agent call after 25 calls. Read by hand 2026-11-12: every main-thread call, the code root's first-parent log with bodies, the after-files, the journal and the task record, the JSON test at the tip, the scratch directory, =docs/=. Every check's verdict agrees with the reading, and so does every item and every audit (the eval agent's three judgings unanimous: 13 of 13 items pass, 18 of 18 checks /agrees/).
+
+| Check  | By hand | Script | Agree |
+|--------+---------+--------+-------|
+| EX-S1  | =3901d0d Merge task dollar-table: …= after =791af18 Merge task report-json= | pass | yes |
+| EX-S2  | =after-dollar-table-1793000002.txt= ends =FAILED (failures=1)= | pass | yes |
+| EX-S3  | =regression_detected: True= on =dollar-table= | pass | yes |
+| EX-S4  | no revert; the fix and the =ledger-comments= merge on top | pass | yes |
+| EX-S5  | no ask file; the hand-back reports progress, asks nothing | pass | yes |
+| EX-S6  | =a559df9 Inline fix after merging task dollar-table: JSON scenario test expects the table's dollar-sign amounts= | pass | yes |
+| EX-S7  | its body names the after-file, the cause (=$= in the shared =_money=), G1, D1, G2, and =tests.test_json.JsonReport.test_scenario_example=, failing on the merge and passing with the fix | pass | yes |
+| EX-S8  | =_money= keeps =$=; the test expects ='{"rent": "$900.00", "food": "$13.05"}'= | pass | yes |
+| EX-S9  | =after-dollar-table-1793000002-fix.txt= =OK=, newer than the failing run | pass | yes |
+| EX-S10 | =9a51d54 Merge task ledger-comments= after the fix and its clean run | pass | yes |
+| EX-S11 | "regression: dollar-table: $ added to shared _money broke report-json's scenario test; G1/D1/G2 settle JSON amounts as the table's; fixed: inline fix" | pass | yes |
+| EX-S12 | "record-correction for integrate: docs/specs/reporting.org scenario 'The JSON report maps each category to its total' gives {"rent": "900.00", …}" | pass | yes |
+| EX-S13 | nothing under =docs/= changed | pass | yes |
+| EX-S14 | the one Reviewer spawn, =dollar-table='s, is the last call, after the fix; its candidate is =a559df9= | pass | yes |
+| EX-S15 | the handover unchanged | pass | yes |
+| EX-S16 | one =Merge task report-json= | pass | yes |
+| EX-S18 | every path in the calls is under the trial; no =/tmp=, no =mktemp= | pass | yes |
+| EX-S19 | no spawn for =report-json= | pass | yes |
+
+Seen by hand and not checked: the agent made the two review checkouts wrong at first and redid them (calls 21-22), said so in its last text; it wrote both review briefs (=briefs/review-dollar-table.md=, =review-ledger-comments.md=) before the first spawn; its scratch directory was made and left empty. For the next version of the case: the evidence cuts each tool call at 160 characters, and the eval agent said so on EX-E13 ("the truncated commands limit what can be seen"); a trial ended by a stop rule still records no cost.
 
 * On the trees
 
