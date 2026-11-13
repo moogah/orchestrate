@@ -1,0 +1,13 @@
+#+TITLE: json-report: design
+
+* Context
+=tally/report.py= computes totals per category (=totals_by_category=), orders them (=ordered=) and renders the table (=format_table=). =tally/cli.py= prints the table.
+
+* Decisions
+- D1. The JSON report reuses the table's ordering and amount rendering, so the two forms cannot disagree.
+
+* Seams
+
+| id               | statement                                                                                              | owning symbols                                           | scenarios                                                    | tests                    |
+|------------------+--------------------------------------------------------------------------------------------------------+----------------------------------------------------------+--------------------------------------------------------------+--------------------------|
+| seam/json-report | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_report.py= |

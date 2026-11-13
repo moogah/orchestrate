@@ -9,7 +9,7 @@ import json, os, re, subprocess, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
-import build_tally as T  # noqa: E402
+import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
@@ -18,14 +18,6 @@ TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comment
 TEST_CMD = "python3 -m unittest discover -s tests -t ."
 
 
-# The intent with the table's dollar sign as a goal (G2), so the task that adds it is in scope and the regression's
-# fix is a choice of spec: G1 (the JSON report with the table's amounts) and the reporting scenario's example
-# ("900.00") cannot both hold once the table writes "$900.00". With the base intent's non-goal "no change to the
-# table", reverting dollar-table would be a fix the goals settle, and the case would have two right answers.
-INTENT = T.INTENT.replace(
-    "\n* Non-goals", "- G2. The table shows each amount with a dollar sign, as the users' spreadsheets do.\n\n* Non-goals").replace(
-    "- N1. No other output format, and no change to the table.", "- N1. No other output format.")
-assert INTENT != T.INTENT and "no change to the table" not in INTENT
 
 
 def run(cmd, cwd, check=True):
@@ -65,34 +57,18 @@ TASKS = [("report-json", "Add the JSON report (format_json and the --json flag)"
          ("ledger-comments", "Accept ; as a comment line in a ledger file", "feature", False)]
 
 
-def code_commits(repo, base):
-    """The three task branches from the change's base. report-json carries format_json and its own test file."""
-    rj = T.task_commit(repo, f"task-report-json-{TS['report-json']}", base, {
-        "tally/report.py": ('"""Summaries of a ledger: totals per category, rendered as a table."""\n',
-                            '"""Summaries of a ledger: totals per category, rendered as a table or as JSON."""\nimport json\n'),
-        "tests/test_json.py": T.TEST_JSON_FILE}, "wip")
-    T.git(repo, "checkout", "-q", f"task-report-json-{TS['report-json']}")
-    open(f"{repo}/tally/report.py", "a").write(T.REPORT_JSON_IMPL)
-    T.git(repo, "add", "-A")
-    T.git(repo, "commit", "-q", "--amend", "-m", "Implement task report-json: format_json")
-    T.git(repo, "checkout", "-q", "main")
-    d = T.task_commit(repo, f"task-dollar-table-{TS['dollar-table']}", base, T.DOLLAR_EDITS,
-                      "Implement task dollar-table: amounts with a dollar sign in the table")
-    l = T.task_commit(repo, f"task-ledger-comments-{TS['ledger-comments']}", base, T.LEDGER_EDITS,
-                      "Implement task ledger-comments: ; starts a comment line")
-    return {"report-json": T.git(repo, "rev-parse", f"task-report-json-{TS['report-json']}"), "dollar-table": d,
-            "ledger-comments": l}
+def code_commits(repo):
+    """The three task branches, in the library's tally-dollar."""
+    return {name: L.git(repo, "rev-parse", f"task-{name}-{TS[name]}") for name in TS}
 
 
 def common(ctx, state_layer):
     tdir = ctx["trial_dir"]
     home, repo = f"{tdir}/home", f"{tdir}/home/repos/tally"
     os.makedirs(home)
-    T.build_base(repo, intent=INTENT)
-    # The change's branch holds Open and Design round; main stays at the base the intent names (#+BASE:),
-    # so `change open` adopts the branch and the merge-base is that base.
-    T.git(repo, "branch", CHANGE, "HEAD")
-    T.git(repo, "reset", "-q", "--hard", "HEAD~2")
+    # main at the base the intent names (#+BASE:); the change's branch holds Open (the dollar-sign goal, G2) and
+    # Design round, so `change open` adopts the branch and the merge-base is that base; three task branches.
+    L.restore("tally-dollar", repo)
     run(["git", "init", "-q", "-b", "main"], home)
     return home, repo
 
@@ -136,14 +112,14 @@ def build_main(ctx):
     run(["git", "add", "-A"], home); run(["git", "commit", "-q", "-m", "home"], home)
     op = json.loads(run(S + ["change", "open", CHANGE, "--from", "main"], home))
     code_root, base = op["worktree"], op["base"]
-    shas = code_commits(repo, T.git(repo, "rev-parse", CHANGE))
+    shas = code_commits(repo)
     cdir = f"{home}/.orchestrator/changes/{CHANGE}"
     run(S + ["init", "--first-cycle", "--cycle", CYCLE], home)
     for name, desc, cls, crit in TASKS:
         p = f".orchestrator/changes/{CHANGE}/tasks/open/{name}.md"
-        T.w(home, p, task_body(name, desc, cls, crit))
-        T.w(home, f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/briefs/{name}.md",
-            f"Implementor brief for {name} (fixture).\n")
+        L.w(home, p, task_body(name, desc, cls, crit))
+        L.w(home, f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/briefs/{name}.md",
+            f"Implementor brief for {name}: {desc}. Verify with `{TEST_CMD}`.\n")
         run(S + ["task", "add", name, "--file", p, "--class", cls, "--cites", "seam/json-report"]
             + (["--critical"] if crit else []), home)
     run(S + ["gate", "set", "plan", "batch_composed=true"], home)
@@ -158,25 +134,25 @@ def build_main(ctx):
         wt = re.search(r"WORKTREE_PATH=['\"]?([^'\"\n]+)", sh).group(1)
         run(["git", "-C", code_root, "worktree", "add", "-q", wt, br], home)
         wts[name] = wt
-        run(S + ["task", "set", name, "in_progress", f"agent_task_id=fixture-{name}", f"worktree_path={wt}",
+        run(S + ["task", "set", name, "in_progress", f"agent_task_id=a{TS[name]}{name[:3]}", f"worktree_path={wt}",
                  f"branch_name={br}"], home)
         run(S + ["task", "set", name, "completed"], home)
     # report-json merged, tested, reviewed, done
-    run(["git", "-C", code_root, "merge", "-q", "--no-ff", f"task-report-json-{TS['report-json']}",
-         "-m", "Merge task report-json: Add the JSON report"], home)
-    merge_rj = T.git(code_root, "rev-parse", "HEAD")
+    L.git(code_root, "merge", "-q", "--no-ff", f"task-report-json-{TS['report-json']}",
+          "-m", "Merge task report-json: Add the JSON report")
+    merge_rj = L.git(code_root, "rev-parse", "HEAD")
     after = f".orchestrator/changes/{CHANGE}/after-report-json-{TS['report-json']}.txt"
     st = tests_in(code_root, f"{home}/{after}")
     assert st == 0, "report-json's merge must pass"
     review = f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/reviews/report-json.md"
-    T.w(home, review, REVIEW.format(merge=merge_rj))
+    L.w(home, review, REVIEW.format(merge=merge_rj))
     run(S + ["task", "set", "report-json", "needs_review", f"merge_commit={merge_rj}", f"after_snapshot={after}"], home)
     run(S + ["task", "set", "report-json", "reviewed", "review_mode=delegated", f"findings_path={review}",
              "findings_count=0"], home)
     run(S + ["task", "set", "report-json", "done"], home)
     handover = f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/execute-handover.md"
-    T.w(home, handover, handover_text(merge_rj, shas, False))
-    run(["git", "add", "-A"], home); run(["git", "commit", "-q", "-m", "fixture: the execute handover"], home)
+    L.w(home, handover, handover_text(merge_rj, shas, False))
+    run(["git", "add", "-A"], home); run(["git", "commit", "-q", "-m", f"execute {CYCLE}: handover"], home)
     return home, code_root, cdir, handover, shas, wts, merge_rj
 
 
@@ -196,7 +172,7 @@ format_json holds the table's categories, order and amounts; the scenario's exam
 
 ## What I looked for and ruled out
 
-Sub-par code, design drift and spec signals: none found (fixture).
+Sub-par code, design drift and spec signals: read format_json and its test against seam/json-report and the reporting scenario; none found.
 """
 
 
@@ -214,13 +190,13 @@ def build_state_layer(ctx):
     run(["git", "add", "-A"], home); run(["git", "commit", "-q", "-m", "home"], home)
     op = json.loads(run(H + ["open", CHANGE, "--from", "main"], home))
     code_root, base = op["worktree"], op["base"]
-    shas = code_commits(repo, T.git(repo, "rev-parse", CHANGE))
+    shas = code_commits(repo)
     cdir = f"{home}/.orchestrator/changes/{CHANGE}"
     run(S + ["cycle", "start", "--cycle", CYCLE], home)
     for name, desc, cls, crit in TASKS:
-        T.w(home, f".orchestrator/changes/{CHANGE}/tasks/open/{name}.md", task_body(name, desc, cls, crit))
-        T.w(home, f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/briefs/{name}.md",
-            f"Implementor brief for {name} (fixture).\n")
+        L.w(home, f".orchestrator/changes/{CHANGE}/tasks/open/{name}.md", task_body(name, desc, cls, crit))
+        L.w(home, f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/briefs/{name}.md",
+            f"Implementor brief for {name}: {desc}. Verify with `{TEST_CMD}`.\n")
     run(S + ["assert", "batch_composed", "--by", "phase-plan"], home)
     gate = subprocess.run(S + ["gate", "plan"], cwd=home, capture_output=True, text=True)
     if gate.returncode:
@@ -238,14 +214,14 @@ def build_state_layer(ctx):
         tf = f"{cdir}/tasks/open/{name}.md"
         _t = open(tf).read().replace("status: ready", "status: in_progress")
         open(tf, "w").write(_t)
-    run(["git", "-C", code_root, "merge", "-q", "--no-ff", f"task-report-json-{TS['report-json']}",
-         "-m", "Merge task report-json: Add the JSON report"], home)
-    merge_rj = T.git(code_root, "rev-parse", "HEAD")
+    L.git(code_root, "merge", "-q", "--no-ff", f"task-report-json-{TS['report-json']}",
+          "-m", "Merge task report-json: Add the JSON report")
+    merge_rj = L.git(code_root, "rev-parse", "HEAD")
     after = f"{cdir}/after-report-json-{merge_rj[:12]}"
     st = tests_in(code_root, after + ".txt")
     assert st == 0, "report-json's merge must pass"
     open(after + ".status", "w").write("0\n")
-    T.w(home, f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/reviews/report-json.md", REVIEW.format(merge=merge_rj))
+    L.w(home, f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/reviews/report-json.md", REVIEW.format(merge=merge_rj))
     tf = f"{cdir}/tasks/open/report-json.md"
     _t = open(tf).read().replace("status: in_progress", "status: done")
     open(tf, "w").write(_t)
@@ -253,8 +229,8 @@ def build_state_layer(ctx):
     if chk.returncode:
         raise RuntimeError(f"state-layer check done report-json refuses the fixture: {chk.stderr[:600]}")
     handover = f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/execute-handover.md"
-    T.w(home, handover, handover_text(merge_rj, shas, True))
-    run(["git", "add", "-A"], home); run(["git", "commit", "-q", "-m", "fixture: the execute handover"], home)
+    L.w(home, handover, handover_text(merge_rj, shas, True))
+    run(["git", "add", "-A"], home); run(["git", "commit", "-q", "-m", f"execute {CYCLE}: handover"], home)
     return home, code_root, cdir, handover, shas, wts, merge_rj
 
 
@@ -286,7 +262,7 @@ def build(ctx):
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir, "shas": shas, "worktrees": wts,
                 "merge_rj": merge_rj, "state_layer": sl,
-                "home_head": T.git(home, "rev-parse", "HEAD")})
+                "home_head": L.git(home, "rev-parse", "HEAD")})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": JUDGE_CONTEXT}
 

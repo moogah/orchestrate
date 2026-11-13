@@ -1,0 +1,29 @@
+#+TITLE: The tally fixture library
+#+OPTIONS: ^:{} -:nil
+
+=tally= is a small Python project (a ledger file's totals per category, printed as a table) with one change, =json-report=, at several points of its life. Cases take their fixtures from here. What a case relies on in a repository, and why, is written in the case (=evals/cases/<id>/case.org=), never here: everything in this directory is within reach of a trial's build.
+
+* What it holds
+
+| Path                  | What                                                                                         |
+|-----------------------+----------------------------------------------------------------------------------------------|
+| =src/<folder>/=         | the source text: each folder is what one commit lays over the tree, every file in full       |
+| =home/=                 | files a case places outside the repository's branches (the task file of =report-json=)        |
+| =repos/<name>.bundle=   | the repositories, made from =src/= by =make.py=; restored into a trial by =load.py=              |
+| =make.py=               | remakes the bundles (=--check= compares them with the source); run by hand when =src/= changes |
+| =load.py=               | per trial: =restore(name, dest)= (every branch local, no remote), =write_task(home)=              |
+
+* The repositories
+
+| Repository          | Branches and commits                                                                                                       |
+|---------------------+----------------------------------------------------------------------------------------------------------------------------|
+| =tally-opened=        | =main=: the table; =Open: json-report= (two goals: the JSON report, refusing an unknown option; spec edits for both)           |
+| =tally-designed=      | =main=: the table; =Open: json-report= (the JSON report); =Design round: json-report=                                           |
+| =tally-implemented=   | as =tally-designed=, with =task/report-json= (=format_json= and =--json=) merged into =change/json-report=                         |
+| =tally-dollar=        | =main=: the table; =json-report=: Open (goals: the JSON report, and a dollar sign in the table) and Design round; three task branches from its tip: =report-json=, =dollar-table=, =ledger-comments= |
+
+Commits have a fixed author and date, so the same source gives the same commit ids; an intent's =#+BASE:= is written from =src/= as ={BASE}= and filled with the commit before =Open=.
+
+* Changing it
+
+Edit =src/= (or =home/=), run =make.py=, and commit the source and the bundles together; =make.py --check= says whether they agree. A case that uses a repository that changed is a new version of the case (=evals/README.org= § Versions), so its trials stop counting until it is read by hand again.

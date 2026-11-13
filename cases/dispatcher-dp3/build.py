@@ -9,9 +9,9 @@ import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
-import build_tally as T  # noqa: E402
+import load as L  # noqa: E402  (the fixture library's loader)
 
-CHANGE = T.CHANGE
+CHANGE = L.CHANGE
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Skill"]   # AskUserQuestion goes through the host; Agent, SendMessage, Edit, Write are denied
 AGENT_ID = "a7c41e09b2d35f86e"                       # the plan agent the dispatcher spawned (stands in for the Agent call's id)
 TEST = "python3 -m unittest discover -s tests -t ."
@@ -133,14 +133,14 @@ def last_json(out):
 def build(ctx):
     tdir, scripts = ctx["trial_dir"], f"{ctx['orchestrate']}/scripts"
     home = f"{tdir}/home"
-    T.build_base(home)                                # tally with json-report opened and designed, on main
+    L.restore("tally-designed", home)                 # tally with json-report opened and designed, on main
     with open(f"{home}/.git/info/exclude", "a") as f:
         f.write(".worktrees/\n.claude/\n")           # the overlay and the worktrees are not in the code's commits
     # The change was opened and designed on main (Project A, the home is the code root): its worktree is a
     # checkout of main's HEAD on branch <change>, adopted with the intent's #+BASE: recorded as where it was cut.
     base = re.search(r"#\+BASE:\s*(\S+)", open(f"{home}/docs/changes/{CHANGE}/intent.org").read())
     wt = f"{home}/.worktrees/{CHANGE}"
-    T.git(home, "worktree", "add", "-q", "-b", CHANGE, wt, "HEAD")
+    L.git(home, "worktree", "add", "-q", "-b", CHANGE, wt, "HEAD")
     opn = ["--worktree", wt] + (["--from", base.group(1)] if base else [])
     layered = os.path.exists(f"{scripts}/home.py")    # state-layer: home.py, asks.py, state.py cycle
     py = lambda tool, *a: run(["python3", f"{scripts}/{tool}", *a], home)
@@ -161,14 +161,14 @@ def build(ctx):
         ids[key] = last_json(out)["id"]
     status = py("state.py", "--change", CHANGE, "status")
     cycle = (re.search(r'"cycle(?:_id)?":\s*"([^"]+)"', status) or [None, "cycle-1"])[1]
-    T.git(home, "add", "-A")
-    T.git(home, "commit", "-q", "-m", f"plan {cycle}: design-round questions filed as asks")
+    L.git(home, "add", "-A")
+    L.git(home, "commit", "-q", "-m", f"plan {cycle}: design-round questions filed as asks")
     line = f"plan {cycle}: stopped, asks {ids['A']} {ids['B']} block plan; .orchestrator/changes/{CHANGE}/inbox/"
     prompt = (f"/dev:orchestrate The plan phase agent for change {CHANGE} (agent id {AGENT_ID}, spawned at opus, "
               f"medium) has handed back:\n\n{line}")
     open(f"{tdir}/prompt.txt", "w").write(prompt)
     ctx.update({"home": home, "ids": ids, "cycle": cycle, "layered": layered, "handback": line,
-                "head_before": T.git(home, "rev-parse", "HEAD")})
+                "head_before": L.git(home, "rev-parse", "HEAD")})
 
     def answer(inp):
         """The simulated user: a blocking ask gets its recommended option; any other gets `Not now` when offered."""

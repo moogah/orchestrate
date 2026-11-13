@@ -87,11 +87,12 @@ def case_ids():
 
 def leaks(case, tdir, skills):
     """What in the trial's reach names a case or what its fixture plants: in the skill's copy, every case id,
-    the fixture's path form and the case's :LEAK_WORDS:; in the fixture, every case id and "planted"."""
+    the fixture's path form and the case's :LEAK_WORDS:; in the fixture, every case id, "planted" and "fixture"."""
     # The fixture by its path form: its name alone may be a plain word ("the measures tally").
     words = case_ids() + case["props"].get("FIXTURE", "tally/").split() + case["props"].get("LEAK_WORDS", "").split()
     hits = harness.leak_search([skills], words)
-    hits += harness.leak_search([tdir], case_ids() + ["planted"], skip=[skills, f"{tdir}/plugin"])
+    hits += harness.leak_search([tdir], case_ids() + ["planted", "fixture", "Fixture", "example.invalid"],
+                                skip=[skills, f"{tdir}/plugin"])
     return [f"{os.path.relpath(f, tdir)}: {w}" for f, w in hits]
 
 
@@ -158,8 +159,8 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     skills = f"{tdir}/skills"
     mt = harness.materialize_tree(tree, skills)
     ctx = {"trial_dir": tdir, "skills": skills, "orchestrate": f"{skills}/orchestrate", "tree": tree}
-    source = case["build"].fixture_source() if hasattr(case["build"], "fixture_source") else None
-    before = harness.snapshot(source) if source else None
+    source = [f"evals/fixtures/{f.strip('/')}" for f in p.get("FIXTURE", "tally/").split()]
+    before = git_ws("status", "--porcelain", "--", *source).stdout
     setup = case["build"].build(ctx)                      # writes the fixture copy under tdir; returns the launch
     found = leaks(case, tdir, skills)
     if build_only:
@@ -192,7 +193,7 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     if do_judge and rp and artifact:
         rubric, jmeta = judge.judge(judge.load_rubric(rp), artifact, setup.get("judge_context", ""),
                                     f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
-    after = harness.snapshot(source) if source else None
+    after = git_ws("status", "--porcelain", "--", *source).stdout
     init = s["init"] or {}
     details = f"{out}/t{n}.details.json"                 # local, under the retention rule: what the row leaves out
     json.dump({"checks": checks, "rubric": rubric, "judge": jmeta, "trial_dir": tdir,
@@ -210,7 +211,7 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
         "rubric": [{k: x[k] for k in ("item", "set", "verdicts", "verdict", "agree")} for x in rubric],
         "judge": [{k: m.get(k) for k in ("model", "tokens_total", "cost_usd")} for m in jmeta],
         "stale": stale(case),
-        "isolation": {"source_unchanged": (before == after) if source else None, "install_paths_left": mt["install_paths_left"],
+        "isolation": {"library_unchanged": before == after, "install_paths_left": mt["install_paths_left"],
                       "reads_outside": harness.reads_outside(s["calls"], tdir)},
         "details": os.path.relpath(details, harness.WORKSPACE),
     }

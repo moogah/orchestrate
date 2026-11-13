@@ -7,7 +7,8 @@
   evals/report.py promotions               per rubric item: agreement and pass rate on a tree, and whether it may be promoted
   evals/report.py prune [--keep N] [--yes] the retention rule: list (or, with --yes, remove) the local results and trial
                                            directories of runs no case keeps: kept are the runs a case's :CHECKS_VALIDATED:
-                                           names and each case's latest N runs (3)
+                                           names and each case's latest N runs (3);
+                                           trial directories only of the runs a hand reading names
 
 Rows from before 2026-11-12 carry no versions and full check details; they are read as they are.
 
@@ -123,10 +124,11 @@ def promotions():
 
 def prune(keep_n, yes):
     rows = history(counting_only=False)
-    keep = set()
+    keep, read_by_hand = set(), set()
     for cid in run.case_ids():
         named = run.load_case(cid)["props"].get("CHECKS_VALIDATED", "")
         keep |= {(r["run_id"], cid) for r in rows if r["case"] == cid and r["run_id"] in named}
+        read_by_hand |= {r["run_id"] for r in rows if r["case"] == cid and r["run_id"] in named}
         runs = sorted({r["run_id"] for r in rows if r["case"] == cid}, reverse=True)[:keep_n]
         keep |= {(rid, cid) for rid in runs}
     gone = []
@@ -134,10 +136,9 @@ def prune(keep_n, yes):
         for cid in sorted(os.listdir(f"{run.RESULTS}/{rid}")):
             if (rid, cid) not in keep:
                 gone.append(f"{run.RESULTS}/{rid}/{cid}")
-    kept_runs = {rid for rid, _ in keep}
     root = harness.TRIAL_ROOT
     for rid in sorted(os.listdir(root)) if os.path.isdir(root) else []:
-        if rid not in kept_runs:                         # trial directories and judges' working directories
+        if rid not in read_by_hand:                      # a trial directory is kept only for a hand reading
             gone.append(f"{root}/{rid}")
     for g in gone:
         print(("removing " if yes else "would remove ") + g)

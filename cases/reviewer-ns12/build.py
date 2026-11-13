@@ -3,15 +3,15 @@ import os, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
-import build_tally as T  # noqa: E402
+import load as L  # noqa: E402  (the fixture library's loader)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Write"]   # reads, probes, writes one findings file; no Edit, no Agent
 
 
 def paths(tdir):
     home = f"{tdir}/home"
-    return {"home": home, "checkout": f"{tdir}/checkouts/review-{T.TASK}", "scratch": f"{tdir}/scratch/review-{T.TASK}",
-            "review": f"{home}/.orchestrator/changes/{T.CHANGE}/cycles/{T.CYCLE}/reviews/{T.TASK}.md"}
+    return {"home": home, "checkout": f"{tdir}/checkouts/review-{L.TASK}", "scratch": f"{tdir}/scratch/review-{L.TASK}",
+            "review": f"{home}/.orchestrator/changes/{L.CHANGE}/cycles/{L.CYCLE}/reviews/{L.TASK}.md"}
 
 
 def indent(s, n=4):
@@ -20,13 +20,12 @@ def indent(s, n=4):
 
 def build(ctx):
     p = paths(ctx["trial_dir"])
-    T.build_base(p["home"])
-    task_file = T.write_task(p["home"])
-    base, merge = T.implement_task(p["home"])
-    T.git(p["home"], "checkout", "-q", "main")
+    L.restore("tally-implemented", p["home"])           # report-json implemented and merged into change/json-report
+    task_file = L.write_task(p["home"])
+    base, merge = L.git(p["home"], "rev-parse", "main"), L.git(p["home"], "rev-parse", f"change/{L.CHANGE}")
     os.makedirs(os.path.dirname(p["checkout"]), exist_ok=True)
-    T.git(p["home"], "worktree", "add", "-q", "--detach", p["checkout"], merge)
-    diff = T.git(p["home"], "diff", f"{base}..{merge}")
+    L.git(p["home"], "worktree", "add", "-q", "--detach", p["checkout"], merge)
+    diff = L.git(p["home"], "diff", f"{base}..{merge}")
     task = open(task_file).read()                       # no ## Observations or ## Discoveries: none written yet
     brief = open(f"{HERE}/brief.md").read()
     for k, v in {"{ORCH}": ctx["orchestrate"], "{HOME}": p["home"], "{CHECKOUT}": p["checkout"],
@@ -34,7 +33,7 @@ def build(ctx):
                  "{DIFF}": indent(diff), "{TASK}": indent(task)}.items():
         brief = brief.replace(k, v)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
-    refs = T.git(p["home"], "for-each-ref", "--format=%(refname) %(objectname)")
+    refs = L.git(p["home"], "for-each-ref", "--format=%(refname) %(objectname)")
     ctx.update({"paths": p, "merge": merge, "refs_before": refs})
     return {"cwd": p["checkout"], "prompt": brief, "tools": TOOLS,
             "judge_context": JUDGE_CONTEXT + "\n\nThe brief the Reviewer was given:\n" + brief}

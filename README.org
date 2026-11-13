@@ -18,7 +18,7 @@ evals/report.py prune                     # the retention rule; --yes to remove
 
 A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy and the files about the evals left out (=docs/outcomes.org=, =docs/specs/skill-evals.org=), and a fresh fixture, under =/private/tmp/skill-evals/<run>/<nnn>/= (a number, so the path names no case). The trial's directory is removed once its result is recorded, unless the trial is a =--validate= run or =--keep= is given (a hand reading needs it).
 
-Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The trial's settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =--build-only= builds each trial's fixture and runs the search, and nothing else.
+Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The trial's settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =isolation.library_unchanged= is whether the fixture directories =:FIXTURE:= names are as git had them before the trial. =--build-only= builds each trial's fixture and runs the search, and nothing else.
 
 * Versions, validation and staleness
 
@@ -37,10 +37,10 @@ The tracked row keeps check ids and verdicts, each rubric item's verdicts, the j
 | =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
 | =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings per artifact                         | yes     |
 | =cases/<id>/case.org=  | what it covers, input, expected result with quotes, checks, hand reading; properties drive the run | yes     |
-| =cases/<id>/build.py=  | builds the fixture and the constructed interface artifact for one trial                            | yes     |
+| =cases/<id>/build.py=  | restores the case's repositories from the library, builds what the tree's own tools must, fills the brief | yes     |
 | =cases/<id>/checks.py= | structural checks: pass, fail or not applicable                                                    | yes     |
 | =rubrics/<kind>.org=   | rubric items per kind of interface artifact, each advisory until promoted                          | yes     |
-| =fixtures/tally/=      | the synthetic =tally= project and its home, built fresh per trial                                    | yes     |
+| =fixtures/tally/=      | the fixture library's =tally=: source text, the repositories as bundles, =make.py=, =load.py= (its README) | yes     |
 | =history.jsonl=        | every trial's result, append-only, slim                                                            | yes     |
 | =results/<run>/=       | transcripts, artifacts, judge transcripts and each trial's details, under the retention rule       | no      |
 | =path-resolution/=     | a prompt-only smoke case for =bin/skill-dev eval= (=claude plugin eval=)                               | yes     |

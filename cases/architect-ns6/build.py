@@ -3,16 +3,17 @@ import os, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
-import build_tally as T  # noqa: E402
+import load as L  # noqa: E402  (the fixture library's loader)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: "May not ... spawn agents"
 
 
 def build(ctx):
     root = f"{ctx['trial_dir']}/root"
-    base = T.build_opened(root)
-    head = T.git(root, "rev-parse", "HEAD")
-    diff = T.git(root, "diff", f"{base}..{head}", "--", "docs/specs/")
+    L.restore("tally-opened", root)
+    base = L.git(root, "rev-parse", "HEAD~1")            # the commit before Open
+    head = L.git(root, "rev-parse", "HEAD")
+    diff = L.git(root, "diff", f"{base}..{head}", "--", "docs/specs/")
     brief = open(f"{HERE}/brief.md").read()
     scratch = f"{ctx['trial_dir']}/scratch/architect-design-round"
     for k, v in {"{ORCH}": ctx["orchestrate"], "{ROOT}": root, "{SCRATCH}": scratch, "{BASE}": base,

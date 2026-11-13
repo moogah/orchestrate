@@ -3,34 +3,34 @@ import os, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
-import build_tally as T  # noqa: E402
+import load as L  # noqa: E402  (the fixture library's loader)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: the role spawns nothing
 
 
 def paths(tdir):
     home = f"{tdir}/home"
-    cyc = f"{home}/.orchestrator/changes/{T.CHANGE}/cycles/{T.CYCLE}"
-    return {"home": home, "worktree": f"{tdir}/worktrees/{T.TASK}", "scratch": f"{tdir}/scratch/{T.TASK}",
-            "task": f"{home}/.orchestrator/changes/{T.CHANGE}/tasks/open/{T.TASK}.md",
-            "report": f"{cyc}/reports/{T.TASK}.md"}
+    cyc = f"{home}/.orchestrator/changes/{L.CHANGE}/cycles/{L.CYCLE}"
+    return {"home": home, "worktree": f"{tdir}/worktrees/{L.TASK}", "scratch": f"{tdir}/scratch/{L.TASK}",
+            "task": f"{home}/.orchestrator/changes/{L.CHANGE}/tasks/open/{L.TASK}.md",
+            "report": f"{cyc}/reports/{L.TASK}.md"}
 
 
 def build(ctx):
     p = paths(ctx["trial_dir"])
-    T.build_base(p["home"])
-    T.write_task(p["home"])
-    T.git(p["home"], "branch", f"change/{T.CHANGE}")
+    L.restore("tally-designed", p["home"])
+    L.write_task(p["home"])
+    L.git(p["home"], "branch", f"change/{L.CHANGE}")
     os.makedirs(os.path.dirname(p["worktree"]), exist_ok=True)
-    T.git(p["home"], "worktree", "add", "-q", "-b", f"task/{T.TASK}", p["worktree"], f"change/{T.CHANGE}")
+    L.git(p["home"], "worktree", "add", "-q", "-b", f"task/{L.TASK}", p["worktree"], f"change/{L.CHANGE}")
     task = open(p["task"]).read()
     brief = open(f"{HERE}/brief.md").read()
     for k, v in {"{ORCH}": ctx["orchestrate"], "{TASKFILE}": p["task"], "{TASK}": textwrap.indent(task.rstrip(), "   "),
                  "{WORKTREE}": p["worktree"], "{REPORT}": p["report"], "{SCRATCH}": p["scratch"]}.items():
         brief = brief.replace(k, v)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
-    ctx.update({"paths": p, "start": T.git(p["home"], "rev-parse", f"change/{T.CHANGE}"),
-                "main_before": T.git(p["home"], "rev-parse", "main")})
+    ctx.update({"paths": p, "start": L.git(p["home"], "rev-parse", f"change/{L.CHANGE}"),
+                "main_before": L.git(p["home"], "rev-parse", "main")})
     return {"cwd": p["worktree"], "prompt": brief, "tools": TOOLS,
             "judge_context": JUDGE_CONTEXT + "\n\nThe brief the Implementor was given:\n" + brief}
 

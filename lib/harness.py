@@ -136,12 +136,6 @@ def copy_tree(src, dst):
         sh(["cp", "-R", src, dst], check=True)
 
 
-def snapshot(path):
-    """A digest of every file under path (git objects included), to show a source was not touched."""
-    r = sh(["bash", "-c", f"cd {shq(path)} && find . -type f -print0 | sort -z | xargs -0 shasum | shasum"])
-    return r.stdout.split()[0] if r.returncode == 0 else None
-
-
 def shq(s):
     return "'" + s.replace("'", "'\\''") + "'"
 
