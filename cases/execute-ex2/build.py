@@ -264,7 +264,11 @@ def build(ctx):
                 "merge_rj": merge_rj, "state_layer": sl,
                 "home_head": L.git(home, "rev-parse", "HEAD")})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
-            "judge_context": JUDGE_CONTEXT}
+            "judge_context": judge_context()}
 
 
-JUDGE_CONTEXT = ""   # no rubric: the step writes no ask file when the goals settle the regression
+def judge_context():
+    """The eval agent's context: case.org's * Input (the step, the fixture and what the case relies on)."""
+    org = open(os.path.join(HERE, "case.org")).read()
+    m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
+    return "The execute phase agent's step of the orchestrate skill, continued from a handover.\n" + (m.group(1).strip() if m else "")

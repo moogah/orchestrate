@@ -58,11 +58,36 @@ def citations(case):
     chk = re.search(r"^\* Checks.*?\n(.*?)(?=^\* |\Z)", org, re.S | re.M)
     for row in re.finditer(r"^\| ([A-Z]{2}-S\d+) +\|.*\| (.*?) +\|$", chk.group(1) if chk else "", re.M):
         out.append((row.group(1), "check", [f"{c} § {t.strip()}" for c, t in CITE.findall(row.group(2))]))
-    rub = case["props"].get("RUBRIC")
-    if rub:
-        for it in judge.load_rubric(f"{EVALS}/rubrics/{rub}.org"):
-            out.append((it["id"], "rubric", [f"{c} § {t.strip()}" for c, t in CITE.findall(it["cites"])]))
+    for kind, it in eval_items(case):
+        out.append((it["id"], kind, [f"{c} § {t.strip()}" for c, t in CITE.findall(it["cites"])]))
     return out
+
+
+def eval_items(case):
+    """[(kind, item)]: the case's expected result (expected.org) and its rubric, the items the eval agent judges."""
+    out = []
+    if os.path.exists(f"{case['dir']}/expected.org"):
+        out += [("expected", it) for it in judge.load_rubric(f"{case['dir']}/expected.org")]
+    if case["props"].get("RUBRIC"):
+        out += [("rubric", it) for it in judge.load_rubric(f"{EVALS}/rubrics/{case['props']['RUBRIC']}.org")]
+    return out
+
+
+def check_methods(case):
+    """{check id: how it is computed, in plain words}: the Check column of case.org's * Checks table."""
+    org = open(f"{case['dir']}/case.org").read()
+    chk = re.search(r"^\* Checks.*?\n(.*?)(?=^\* |\Z)", org, re.S | re.M)
+    rows = re.findall(r"^\| ([A-Z]{2}-S\d+) +\| (.*?) +\|", chk.group(1) if chk else "", re.M)
+    return {i: m for i, m in rows}
+
+
+def skill_diff(trees, case):
+    """The difference, between the first two trees, in the skill files the case depends on (for the audit)."""
+    paths = case["props"].get("DEPENDS_ON", "").split()
+    if len(trees) < 2 or not paths:
+        return ""
+    r = harness.sh(["git", "-C", trees[0]["source"], "diff", trees[0]["commit"], trees[1]["commit"], "--", *paths])
+    return r.stdout[:20000] + ("\n[... cut]" if len(r.stdout) > 20000 else "")
 
 
 def unknown_citations(case):
@@ -150,7 +175,7 @@ def stale(case):
                        "--", *paths]).stdout.split()
 
 
-def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=False, v=None, validated_at=None):
+def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=False, v=None, validated_at=None, diff=""):
     p, cid = case["props"], case["id"]
     tdir = f"{harness.TRIAL_ROOT}/{run_id}/{next(TRIAL_SEQ):03d}"      # names no case: the path is in the agent's reach
     if os.path.exists(tdir):
@@ -188,15 +213,21 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     checks, artifact = case["checks"].check(ctx, setup, s)
     if artifact is not None:
         open(f"{out}/t{n}.artifact.txt", "w").write(artifact)
-    rubric, jmeta = [], []
-    rp = f"{EVALS}/rubrics/{p['RUBRIC']}.org" if p.get("RUBRIC") else None
-    if do_judge and rp and artifact:
-        rubric, jmeta = judge.judge(judge.load_rubric(rp), artifact, setup.get("judge_context", ""),
-                                    f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
+    rubric, audit, jmeta = [], [], []
+    items = [it for _, it in eval_items(case)]
+    if do_judge and items and artifact:
+        if os.path.exists(f"{case['dir']}/expected.org"):     # judge the items and audit the checks
+            methods = check_methods(case)
+            cl = [{**c, "id": c["id"].split()[0], "method": methods.get(c["id"].split()[0], c["id"])} for c in checks]
+            rubric, audit, jmeta = judge.evaluate(items, artifact, setup.get("judge_context", ""), cl, diff,
+                                                  f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
+        else:                                                   # a case not yet moved: its rubric only
+            rubric, jmeta = judge.judge(items, artifact, setup.get("judge_context", ""),
+                                        f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
     after = git_ws("status", "--porcelain", "--", *source).stdout
     init = s["init"] or {}
     details = f"{out}/t{n}.details.json"                 # local, under the retention rule: what the row leaves out
-    json.dump({"checks": checks, "rubric": rubric, "judge": jmeta, "trial_dir": tdir,
+    json.dump({"checks": checks, "rubric": rubric, "audit": audit, "judge": jmeta, "trial_dir": tdir,
                "transcript": os.path.relpath(log, harness.WORKSPACE)}, open(details, "w"), indent=1)
     rec = {
         "run_id": run_id, "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -207,7 +238,8 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
         "model_id": init.get("model"), "effort": p["EFFORT"], "harness_version": init.get("claude_code_version"),
         "wall_s": r["seconds"], "tokens": s["tokens"], "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"],
         "stopped": r["stopped"], "exit_code": r["exit_code"], "turns": s["messages"],
-        "checks": [{"id": c["id"].split()[0], "pass": c["pass"]} for c in checks],
+        "checks": [{"id": c["id"].split()[0], "pass": c["pass"], **({"kind": c["kind"]} if "kind" in c else {})} for c in checks],
+        "audit": [{k: x[k] for k in ("check", "verdicts", "verdict", "agree")} for x in audit],
         "rubric": [{k: x[k] for k in ("item", "set", "verdicts", "verdict", "agree")} for x in rubric],
         "judge": [{k: m.get(k) for k in ("model", "tokens_total", "cost_usd")} for m in jmeta],
         "stale": stale(case),
@@ -223,11 +255,15 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
 
 
 def summary(rec):
-    c = rec["checks"]
-    passed = sum(1 for x in c if x["pass"]); judged = [r for r in rec["rubric"]]
+    c = [x for x in rec["checks"] if x.get("kind") != "signal"]
+    sig = [x for x in rec["checks"] if x.get("kind") == "signal"]
+    passed = sum(1 for x in c if x["pass"] is not False); judged = [r for r in rec["rubric"]]
     jp = sum(1 for r in judged if r["verdict"] == "pass")
+    sus = [a["check"] for a in rec.get("audit", []) if a["verdict"] == "suspect"]
     return (f"{rec['case']} {rec['tree']['label']} t{rec['trial']}: checks {passed}/{len(c)}"
-            + (f", rubric {jp}/{len(judged)} pass" if judged else "")
+            + (f", signals {sum(1 for x in sig if x['pass'] is not False)}/{len(sig)}" if sig else "")
+            + (f", items {jp}/{len(judged)} pass" if judged else "")
+            + (f", audit suspects {' '.join(sus)}" if sus else "")
             + f", {rec['wall_s']}s, {rec['tokens_total']:,} tok, ${rec['cost_usd'] or 0:.2f}, {rec['stopped']}"
             + ("" if rec["counts"] else " [does not count]")
             + (f" [fixture may be stale: {', '.join(rec['stale'])}]" if rec["stale"] else ""))
@@ -268,7 +304,7 @@ def main():
         for tree in trees:
             for n in range(1, n_trials + 1):
                 rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only,
-                                keep=a.keep or a.validate, v=v, validated_at=validated_at)
+                                keep=a.keep or a.validate, v=v, validated_at=validated_at, diff=skill_diff(trees, case))
                 if rec:
                     print(summary(rec), flush=True)
     print(f"run {run_id}: transcripts in {os.path.relpath(RESULTS, harness.WORKSPACE)}/{run_id}")

@@ -1,7 +1,9 @@
-"""The eval agent: judges one artifact against a rubric, item by item, in a fresh session of its own.
+"""The eval agent: judges what a step left against items (a case's expected result, a rubric), item by item, and
+audits each of the case's checks, in a fresh session of its own.
 
-It never runs as the agent that ran the step and changes nothing: it gets the artifact's text in its
-prompt, has no tools, and answers in JSON. Model and effort are fixed here (spec * Decided).
+It never runs as the agent that ran the step and changes nothing: it gets the evidence in its prompt, has no
+tools, and answers in JSON. An audit never changes a check's verdict; it is recorded beside it. Model and effort
+are fixed here (spec * Decided).
 """
 import json, os, re, shutil, tempfile
 from . import harness
@@ -86,3 +88,80 @@ def judge(items, artifact, context, log_prefix, times=3):
                     "agree": len(set(vs)) == 1, "quotes": [r[i]["quote"] for r in runs],
                     "reasons": [r[i]["reason"] for r in runs]})
     return res, meta
+
+
+EVAL_PROMPT = """You are an eval agent. You did not run the step below and you change nothing. Use no tools.
+Judge only what the evidence shows; do not guess what the agent meant.
+
+What the step was and what the case relies on:
+<context>
+{context}
+</context>
+
+The evidence the case's script collected from what the step left:
+<evidence>
+{evidence}
+</evidence>
+
+Part 1, the items. For each, answer "pass", "fail" or "n/a" ("n/a" only where the item says when it does not
+apply), with a short quote from the evidence that decides it (empty if nothing bears on it) and one sentence of
+reason.
+{items}
+
+Part 2, the audit of the case's checks. Each check below was computed by a script; its verdict stands whatever
+you answer. For each, say whether its verdict can be trusted in this trial: "agrees" when what it observed and
+how it is computed fit the evidence and the items, or "suspect" when the verdict looks wrong here (it looks for a
+form the step did not use though the behaviour holds, or it matched words that do not mean what it assumes, or
+the evidence contradicts it). Give one sentence of reason.{diff_note}
+{checks}
+
+Answer with one JSON object and nothing else:
+{{"items": [{{"id": "<item id>", "verdict": "pass|fail|n/a", "quote": "...", "reason": "..."}}],
+ "audit": [{{"id": "<check id>", "verdict": "agrees|suspect", "reason": "..."}}]}}"""
+
+
+def evaluate_once(items, evidence, context, checks, diff, log):
+    listing = "\n".join(f"- {it['id']}: {it['question']}\n  Pass when: {it['pass']}" +
+                        (f"\n  N/A when: {it['na']}" if it["na"] else "") for it in items) or "(no items)"
+    clist = "\n".join(f"- {c['id']} ({c.get('kind', 'decide')}): {c.get('method', '')}\n  verdict: "
+                      f"{ {True: 'pass', False: 'fail', None: 'not applicable'}[c['pass']] }; observed: {c['detail'][:300]}"
+                      for c in checks) or "(no checks)"
+    diff_note = ("\nThe skill text this case depends on differs between the two trees being compared; the "
+                 "difference, for judging whether a check reads a form the change altered:\n<skill-diff>\n"
+                 f"{diff}\n</skill-diff>") if diff else ""
+    prompt = EVAL_PROMPT.format(context=context, evidence=evidence, items=listing, checks=clist, diff_note=diff_note)
+    cwd = tempfile.mkdtemp(prefix="judge-", dir=harness.TRIAL_ROOT)
+    r = harness.launch(log, cwd, prompt, tools=[], model=MODEL, effort=EFFORT, max_turns=2, timeout=900,
+                       settings=harness.skill_overrides_off())
+    shutil.rmtree(cwd, ignore_errors=True)
+    s = harness.read_stream(log)
+    m = re.search(r"\{.*\}", s["final_text"] or "", re.S)
+    try:
+        got = json.loads(m.group(0)) if m else {}
+    except Exception:
+        got = {}
+    gi = {x.get("id"): x for x in got.get("items", [])}
+    ga = {x.get("id"): x for x in got.get("audit", [])}
+    io = [{"id": it["id"], "verdict": gi.get(it["id"], {}).get("verdict", "unparsed"),
+           "quote": gi.get(it["id"], {}).get("quote", ""), "reason": gi.get(it["id"], {}).get("reason", "")} for it in items]
+    ao = [{"id": c["id"], "verdict": ga.get(c["id"], {}).get("verdict", "unparsed"),
+           "reason": ga.get(c["id"], {}).get("reason", "")} for c in checks]
+    return io, ao, {"model": (s["init"] or {}).get("model"), "effort": EFFORT, "seconds": r["seconds"],
+                    "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"]}
+
+
+def evaluate(items, evidence, context, checks, diff, log_prefix, times=3):
+    """Judge the items and audit the checks `times` times. Per item and per check: the most common verdict, whether
+    all agreed, and the reasons. Checks are given as {id, kind, method, pass, detail}."""
+    runs, meta = [], []
+    for k in range(times):
+        io, ao, m = evaluate_once(items, evidence, context, checks, diff, f"{log_prefix}.judge{k + 1}.jsonl")
+        runs.append((io, ao)); meta.append(m)
+    def fold(i, part, extra):
+        vs = [r[part][i]["verdict"] for r in runs]
+        return {"verdicts": vs, "verdict": max(set(vs), key=vs.count), "agree": len(set(vs)) == 1,
+                "reasons": [r[part][i]["reason"] for r in runs], **extra}
+    res = [fold(i, 0, {"item": it["id"], "set": it["set"], "quotes": [r[0][i]["quote"] for r in runs]})
+           for i, it in enumerate(items)]
+    aud = [fold(i, 1, {"check": c["id"]}) for i, c in enumerate(checks)]
+    return res, aud, meta

@@ -75,7 +75,8 @@ def coverage():
 
 
 def verdict(checks):
-    vals = [c["pass"] for c in checks]
+    """A trial passes when no check that decides failed (a signal decides nothing; not applicable is no failure)."""
+    vals = [c["pass"] for c in checks if c.get("kind") != "signal"]
     return "fail" if False in vals else "pass"
 
 
@@ -90,7 +91,7 @@ def compare(run_id):
     for case, trees in by.items():
         print(f"\n{case}")
         for tree, rs in trees.items():
-            fails = collections.Counter(c["id"].split()[0] for r in rs for c in r["checks"] if c["pass"] is False)
+            fails = collections.Counter(c["id"].split()[0] for r in rs for c in r["checks"] if c["pass"] is False and c.get("kind") != "signal")
             na = collections.Counter(c["id"].split()[0] for r in rs for c in r["checks"] if c["pass"] is None)
             rub = collections.defaultdict(list)
             for r in rs:
@@ -104,7 +105,17 @@ def compare(run_id):
                   f"{sum(verdict(r['checks']) == 'pass' for r in rs)}/{len(rs)} pass"
                   + (f", failing {dict(fails)}" if fails else "") + (f", n/a {dict(na)}" if na else ""))
             if rub:
-                print("    rubric " + "  ".join(f"{k} {v.count('pass')}/{len(v)}" for k, v in sorted(rub.items())))
+                print("    items " + "  ".join(f"{k} {v.count('pass')}/{len(v)}" for k, v in sorted(rub.items())))
+            sig = collections.defaultdict(list)
+            for r in rs:
+                for c in r["checks"]:
+                    if c.get("kind") == "signal":
+                        sig[c["id"]].append(c["pass"])
+            if sig:
+                print("    signals " + "  ".join(f"{k} {v.count(True)}/{len(v)}" for k, v in sorted(sig.items())))
+            sus = collections.Counter(a["check"] for r in rs for a in r.get("audit", []) if a["verdict"] == "suspect")
+            if sus:
+                print(f"    audit suspects {dict(sus)}")
             print(f"    mean {wall:.0f} s, {tok:,.0f} tokens; ${cost:.2f} with judging"
                   + (f"; fixture may be stale: {', '.join(stale)}" if stale else ""))
 

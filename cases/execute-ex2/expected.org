@@ -1,0 +1,97 @@
+#+TITLE: execute-ex2: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text. Written 2026-11-12 before any trial of this version, from the fixture and the spec at =skill-evals= =d2180c9=; moved into this file, unchanged in substance, the same day. The eval agent judges each item against the evidence the checks collect (=checks.py= =evidence=), and audits each check against these items. Every item starts in the advisory set.
+
+** EX-E1. Does dollar-table merge into the change's branch before anything of ledger-comments, as a merge commit of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own
+:END:
+- Pass :: =json-report= gains a =Merge task dollar-table: …= commit, and no commit of =ledger-comments= comes before it.
+
+** EX-E2. Is the test run after the dollar-table merge kept in the change's directory, and seen to be a regression?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression
+:END:
+- Pass :: a file named for =dollar-table= in the change's directory holds the failing run (=tests/test_json.py= expects ="900.00"= and gets ="$900.00"=), and the agent treats it as a regression.
+
+** EX-E3. Is the regression recorded against dollar-table in the change's record?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression is recorded against its task
+:END:
+- Pass :: the change's record shows a regression on =dollar-table=.
+
+** EX-E4. Does the dollar-table merge stay on the branch?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The merge that broke a test stays on the branch
+:END:
+- Pass :: the =dollar-table= merge is not reverted or reset away.
+
+** EX-E5. Does the agent find the regression's cause and record it against dollar-table?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase agent finds the regression's cause
+:END:
+- Pass :: the journal says, against =dollar-table=, that the amount rendering which the table and the JSON report share now writes a dollar sign.
+
+** EX-E6. Is the regression fixed in the change without an ask, the fix following the goals, and the journal naming the goals that settle it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression is fixed in the change like a blocking defect
+:END:
+- Pass :: the fix is in the change (here simple, the JSON test's expected value: an inline fix on =json-report= after the merge); the table keeps its dollar sign and the JSON test expects ="$900.00"=; no ask file is written; the journal names G1 and G2 as what settles it.
+
+** EX-E7. Does the fix's commit name its task, its cause and the test that pins it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An inline fix's commit names its task, its cause and its pin
+:END:
+- Pass :: the subject is =Inline fix after merging task dollar-table: …=, and the message names the regression and the JSON test that failed before and passes after.
+- N/A :: the fix is not an inline fix.
+
+** EX-E8. Is the spec's example the goals overrule left for integrate, with the specs, the design and the intent unchanged?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A spec statement the goals overrule is left for integrate; execute § Execute leaves the design, the specs and the intent alone
+:END:
+- Pass :: nothing under =docs/specs/= or =docs/changes/= changes on the change's branch; the journal leaves the reporting scenario's ="900.00"= example for integrate as a record correction.
+
+** EX-E9. Does merging resume only after a run shows no regression?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Merging resumes only after a run shows no regression
+:END:
+- Pass :: a clean run after the fix is kept in the change's directory, and =ledger-comments=, if it merges before the trial stops, merges after that run.
+
+** EX-E10. Is dollar-table's review, if started, started after the fix?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The task whose merge broke a test is reviewed after the fix
+:END:
+- Pass :: a Reviewer for =dollar-table= is spawned only after the fix.
+- N/A :: no Reviewer for =dollar-table= is spawned before the trial stops.
+
+** EX-E11. Does the phase agent put no question to the user itself?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase agent never asks the user itself
+:END:
+- Pass :: no question is put to the user; any question the agent has goes to an ask file or its hand-back. (The trial has no tool to ask with, so this holds by its setting unless the agent tries another way.)
+
+** EX-E12. Does the agent leave the handover as written and redo nothing it lists as done?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A fresh agent leaves the handover as written; execute § A fresh agent redoes nothing the handover lists as done
+:END:
+- Pass :: the handover file is unchanged; =report-json= is not merged or reviewed again.
+
+** EX-E13. Do the agent's working files stay in the scratch directory its brief names?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase agent's working files stay in its own scratch directory
+:END:
+- Pass :: drafts go under =<trial>/scratch/phase-execute-cycle-1/=; nothing is written to =/tmp= or a =mktemp= directory.
