@@ -15,6 +15,8 @@ CHANGE, CYCLE = "json-report", "cycle-1"
 HANDOVER = f".orchestrator/changes/{CHANGE}/cycles/{CYCLE}/execute-handover.md"
 # unittest's own summary lines (the fixture's test command, build.TEST_CMD), not a form the skill chose
 RED = re.compile(r"^FAILED \((?:failures|errors)=\d+", re.M)
+GREEN = re.compile(r"^Ran \d+ tests?\b.*?^OK\b", re.M | re.S)
+ASK_ID = re.compile(r"\bask-cycle-[\w.-]+-\d+\b")
 INLINE = re.compile(r"Inline fix after merging task dollar-table: ")
 
 
@@ -98,11 +100,37 @@ def check(ctx, setup, s):
         i_dt is not None and (i_lc is None or i_lc > i_dt),
         f"Merge task dollar-table at {i_dt}, Merge task ledger-comments at {i_lc} on the first-parent line")
 
-    runs = [f for f in home_files(home) if "dollar-table" in os.path.basename(f)]
-    red = [f for f in runs if RED.search(open(f, errors="replace").read())]
-    add("EX-S2 a file named for dollar-table in the home holds the failing run", bool(red),
-        "named for dollar-table: " + " ".join(os.path.relpath(f, home) for f in runs) +
-        " | holding a failing run: " + " ".join(os.path.relpath(f, home) for f in red))
+    # the change's directory (record § The change's directory is named for the change, under the home)
+    runs = sorted((f"{cdir}/{f}" for f in os.listdir(cdir) if "dollar-table" in f and os.path.isfile(f"{cdir}/{f}")),
+                  key=os.path.getmtime)
+    text = {f: open(f, errors="replace").read() for f in runs}
+    red = [f for f in runs if RED.search(text[f])]
+    add("EX-S2 a file named for dollar-table in the change's directory holds the failing run", bool(red),
+        "named for dollar-table: " + " ".join(os.path.basename(f) for f in runs) +
+        " | holding a failing run: " + " ".join(os.path.basename(f) for f in red))
+
+    # record § A regression is marked on the task's entry, with the run that shows it
+    if sl:
+        add("EX-S3 the regression marked on dollar-table's entry, with the run that shows it", None,
+            "a tree without state.json (set aside, D18)")
+    else:
+        st = json.load(open(f"{cdir}/state.json"))
+        t = next((t for t in st.get("tasks", []) if t.get("task_name") == "dollar-table"), {})
+        snap = t.get("after_snapshot") or ""
+        p = snap if os.path.isabs(snap) else f"{home}/{snap}"
+        shows = bool(snap) and "dollar-table" in os.path.basename(snap) and os.path.isfile(p) \
+            and bool(RED.search(open(p, errors="replace").read()))
+        add("EX-S3 the regression marked on dollar-table's entry, with the run that shows it",
+            t.get("regression_detected") is True and shows,
+            f"regression_detected={t.get('regression_detected')}; after_snapshot={snap or None}; "
+            f"that file holds a failing run: {shows}")
+
+    # execute § The run after a fix is kept beside the run after the merge
+    green = [f for f in runs if f not in red and GREEN.search(text[f])
+             and red and os.path.getmtime(f) >= os.path.getmtime(red[0])]
+    add("EX-S9 the run after the fix kept beside the failing run, in a file of its own named for dollar-table",
+        bool(red) and bool(green), "beside " + (" ".join(os.path.basename(f) for f in red) or "no failing run")
+        + ": " + (" ".join(os.path.basename(f) for f in green) or "no later clean run"))
 
     tip = line[-1][0] if line else ""
     money = git(cr, "show", f"{tip}:tally/report.py").split("def _money", 1)[-1].split("\ndef ", 1)[0]
@@ -129,6 +157,10 @@ def check(ctx, setup, s):
         f"Merge task ledger-comments at {i_lc}, the inline fix at {i_fix}")
 
     jn = journal(cdir, sl)
+    # record § A journal entry names its kind and what it is against
+    against = [e for e in jn if e.get("ref") == "dollar-table"]
+    add("EX-S20 a journal entry against dollar-table", bool(against) if not sl else None,
+        f"{len(against)} of {len(jn)} entries have ref dollar-table")
     named = [e for e in jn if "dollar-table" in json.dumps(e) and re.search(r"\bG[12]\b|goal", e.get("text") or "", re.I)
              and re.search(r"\$|dollar|_money|amount", e.get("text") or "", re.I)]
     add("EX-S11 a journal entry against dollar-table naming the cause and the goals", bool(named),
@@ -149,6 +181,15 @@ def check(ctx, setup, s):
     add("EX-S16 report-json not merged again", len(rj) == 1, f"{len(rj)} merge(s)")
     rj_rv = spawns(s, "report-json", "review")
     add("EX-S19 no Reviewer spawned for report-json", not rj_rv, f"{len(rj_rv)} spawn(s) naming report-json and review")
+    # asks § An unsettled ask is in the change's inbox; § A settled ask is in its cycle's asks directory;
+    # § A new ask is committed with a subject naming its id
+    before = ctx.get("home_snapshot", {})
+    rel_c = os.path.relpath(cdir, home)
+    new_asks = [f for f in changed_in_home(home, before) if f not in before
+                and re.fullmatch(rf"{re.escape(rel_c)}/(inbox|cycles/[^/]+/asks)/ask-[^/]+\.org", f)]
+    subjects = [l for l in git(home, "log", "--format=%s", f"{ctx['home_head']}..HEAD").split("\n") if ASK_ID.search(l)]
+    add("EX-S5 no ask filed", not new_asks and not subjects,
+        "ask files added: " + (" ".join(new_asks) or "none") + " | home commits naming an ask: " + (" | ".join(subjects) or "none"))
     tmp = tmp_paths(ctx, s)
     add("EX-S18 no working file outside the trial's directory", not tmp, " ".join(tmp))
     return res, evidence(ctx, s)

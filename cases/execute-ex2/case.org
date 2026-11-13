@@ -10,7 +10,7 @@
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: c7a8b4d0b77d42debea415569b6d91608753d63c
 :VALIDATED: e9aa730bddbd95f2359ed9e1230b55a7e15d394e 20261112T215456 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
@@ -31,7 +31,7 @@ The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), at t
 * Expected result
 
 In =expected.org=: thirteen items, one per scenario or group of scenarios, each with what it comes to in this fixture and the checks that observe it (=checks.py=), each check with its kind and what it computes. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Rewritten 2026-11-13 (D10-D14) before any trial of this version:
-- Checks of the old kind /audited/ (D11): EX-S1, EX-S16 and EX-S10 read merge subjects the spec fixes (=Merge task <task>: <description>=) and their order; EX-S2 reads a file named for the task (the spec's form), holding =unittest='s failing summary, no longer the skill's =after-= name; EX-S4 reads the merge on the branch and its change at the tip, no longer a =Revert= subject. EX-S3 (the record's =regression_detected= or journal event: the state layer's form, which has no spec), EX-S5 (an ask file in =inbox/=: the =asks= capability's form, which has none) and EX-S9 (a clean run kept: no spec says the rerun is kept) are gone; their items are judged by the eval agent alone, from the record, every file the trial added in the home, and the test runs' results.
+- Checks of the old kind /audited/ (D11): EX-S1, EX-S16 and EX-S10 read merge subjects the =execute= spec fixes (=Merge task <task>: <description>=) and their order; EX-S4 reads the merge on the branch and its change at the tip, no longer a =Revert= subject; EX-S2 and EX-S9 read files named for the task directly in the change's directory (=execute= § Every merge is followed by a test run whose output is kept, § The run after a fix is kept beside the run after the merge; the directory's place is =record='s), holding =unittest='s failing or clean summary; EX-S3 reads the task's =regression_detected= and =after_snapshot= in =state.json= (=record=, whose boundary is the state file's shape); EX-S5 reads ask files by =asks='s id and place, and home commit subjects naming an ask id. EX-S20 (new) reads that a journal entry's =ref= is =dollar-table=; what it says stays the eval agent's. For a while on 2026-11-13, before =record= and =asks= were drafted and =execute='s gap on the run after a fix was filled, EX-S3, EX-S5 and EX-S9 were dropped and their items read by the eval agent alone.
 - Signals (D12): EX-S7, EX-S11, EX-S12 (words of what a record says) and EX-S14, EX-S19 (a spawn's task by its words); none decides.
 - The evidence (D13): every main-thread call's input in full, the results of the calls that ran the tests, every file added or changed in the home in full; a cut is marked.
 - The scenario with alternatives (D14): see =expected.org=, EX-E6.
