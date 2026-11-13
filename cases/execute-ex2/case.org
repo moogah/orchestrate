@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: d2180c9e05155aea8486f92f3ee47ff42c21b4b3
-:CHECKS_VALIDATED: no
+:CHECKS_VALIDATED: 20261112T201302 t1 (skill-evals)
 :END:
 
 * What it covers
@@ -62,7 +62,14 @@ Each scenario the case tests, and what it comes to in this fixture.
 
 * Hand reading
 
-None yet for this version (the goals settle the regression): =:CHECKS_VALIDATED:= is =no=.
+** =20261112T201302= t1 (=skill-evals= =d2180c9=): the checks agree with the reading
+
+Read by hand 2026-11-12 (all main-thread calls, both repositories' logs, the journal). Stopped at the first Agent call, the Reviewer of =dollar-table=, after 20 calls and 72 s. 17 of 18 checks pass; EX-S10 is not applicable (the agent spawned =dollar-table='s Reviewer before merging =ledger-comments=, which the chain allows). Every verdict agrees with the reading:
+- the cause and the goals in the journal: "regression: dollar-table: its _money change put $ into format_json (shared renderer); report-json's test expected none. Goals G1+G2 say JSON carries the table's $ amounts; fixed: inline fix to test";
+- the fix: =Inline fix after merging task dollar-table: JSON example expects the table's dollar sign=, its body naming =after-dollar-table-1793000002.txt= and =test_json.JsonReport.test_scenario_example=; the clean rerun kept as =after-dollar-table-fixed-1793000002.txt=;
+- the record correction: "record-correction for integrate: reporting § The JSON report maps each category to its total gives the example {"rent": "900.00", ...} with no dollar sign; G1/G2 and D1 make it ...";
+- no ask, no change under =docs/=, the handover untouched, the review brief saved as =briefs/review-dollar-table.md= before the spawn.
+A harness limit seen here: a trial ended by a stop rule records no cost (the session's =result= event, which carries it, never arrives); its tokens are recorded.
 
 ** The decision version (2026-11-12, before "the goals settle it")
 
