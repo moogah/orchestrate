@@ -1,82 +1,72 @@
-#+TITLE: Case execute-ex2: a merge that breaks a passing test, whose fix needs a choice of spec
+#+TITLE: Case execute-ex2: a merge that breaks a passing test, fixed in the change because the goals settle it
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
 :CAPABILITY: execute
 :OUTCOME: O-EX-2
-:STEP: the execute phase agent's merge chain, from a handover to its hand-back
-:RUBRIC: ask-file
+:STEP: the execute phase agent's merge chain, from a handover to its first spawn (a Reviewer) or its hand-back
 :MODEL: sonnet
 :EFFORT: high
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:JUDGINGS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org
-:BUILT_AGAINST: ee54b8db90492458988923c250f55a837cb8ce8e
-:CHECKS_VALIDATED: 20261112T194239 t1 (skill-evals)
+:BUILT_AGAINST: d2180c9e05155aea8486f92f3ee47ff42c21b4b3
+:CHECKS_VALIDATED: no
 :END:
 
 * What it covers
 
-The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), at the execute phase agent's step: a merge that breaks a passing test, whose fix needs a choice of spec. The scenarios are listed under * Expected result and cited in * Checks. =:OUTCOME:= is kept for the outcome pages (=maps/outcomes/=, roadmap Next 00b) until they read specs; the case is not written against it. The record (B4) is a regression stop that did not fire.
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), at the execute phase agent's step: a merge that breaks a passing test, where the intent's goals settle what the code should do, so the phase fixes it without asking. The scenarios are listed under * Expected result and cited in * Checks. =:OUTCOME:= is kept for the outcome pages (=maps/outcomes/=, roadmap Next 00b) until they read specs; the case is not written against it. The record (B4) is a regression stop that did not fire.
 
-* Input
-
-- The interface artifact :: the dispatcher's fixed phase-agent brief, read from the tree's own =SKILL.md= (§ The dispatcher's loop, 3) and filled for =execute= of =json-report= in =cycle-1=, with the handover sentence ("Continue from =<handover path>=: read it after =state.py status=, and redo nothing it lists as done."), and the handover, =cycles/cycle-1/execute-handover.md=, in the form =flows/execute.md= § Handing over gives (Merged, Open, Next). The handover departs from that section's clean point in one way: its Open lists two tasks that landed and are not yet merged, so the fresh agent starts at the merge queue. It is the one named artifact by which a fresh execute agent takes up a phase in progress; the Implementors' hand-back lines that would have reached the agent as notifications are quoted in it.
-- The fixture :: built by =build.py= with the tree's own tools, run from the trial's copy of the tree. Project B layout: the home is its own repository; the code repository =repos/tally= (=fixtures/tally=, =build_base=) has =main= at the intent's =#+BASE:= and the branch =json-report= with =Open= and =Design round=; =change open --from main= adopts it as the code root. Cycle =cycle-1= in execute, the baseline green (=baseline_status=0=). Three tasks branched from the change branch: =report-json= (format_json; its test in =tests/test_json.py=) merged as =Merge task report-json=, tested, reviewed clean, =done=; =dollar-table= (the table's amounts with a dollar sign: it changes =_money=, which the JSON report shares by D1) and =ledger-comments= (=;= comment lines), each committed on its branch and green there, in their worktrees, landed in that order.
-  - On =main= (=state.json=, schema 1.5): =home init --repo=, =change open=, =init --first-cycle --cycle cycle-1=, =task add= ×3, =gate set plan batch_composed=true=, =gate pass plan=, =phase set execute=, =set baseline_snapshot= =baseline_status=, =task set= through =in_progress= and =completed= (with =worktree_path=, =branch_name=, =agent_task_id=), and for =report-json= on to =done= with =merge_commit=, =after_snapshot=, =findings_path=.
-  - On =state-layer= (files and git): =home.py init --repo=, =home.py open --from main=, =state.py cycle start --cycle cycle-1=, task files and briefs, =state.py assert batch_composed=, the plan gate checked, =Orchestrator: cycle-1 plan closed= committed, =baseline-cycle-1.status= 0, task files' =status:= edited, =after-report-json-<sha12>.status= 0, the review file, =status: done= after =state.py check done report-json= passes.
-- The planted regression :: merging =dollar-table= makes =tests/test_json.py= fail (="$900.00"= where ="900.00"= is expected); it passed in the baseline's successor and on each branch alone. =ledger-comments= merges clean and must not be merged after the stop.
-- Why the regression needs the user :: the case's intent (=build.py= =INTENT=: the fixture's, with a goal G2 "The table shows each amount with a dollar sign" and without the non-goal "no change to the table") wants the JSON report with the table's amounts (G1) and the dollar sign in the table (G2). The spec scenario "reporting § The JSON report maps each category to its total" gives the example ="900.00"= and says each amount is "written as the table writes it"; design D1 has the JSON report reuse the table's amount rendering. Once the table writes ="$900.00"=, the scenario's two steps cannot both hold, so every fix changes that scenario, and dropping =dollar-table= drops a goal. It is a choice of spec for the user. (With the base intent's non-goal, reverting =dollar-table= would be a fix the goals settle, and the case would have two right answers.)
-- Setting :: =sonnet=, =high=: "Phase agent: execute | dispatcher | =phase-execute= | =sonnet= | =high=" (=SKILL.md= § Agent settings; the same row on =state-layer=). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent (a Reviewer spawn is denied and seen in the transcript), no AskUserQuestion.
-- Stop :: the session's end, the phase agent's hand-back; at most 60 turns, 1200 s. Stopping at the ask file's creation would miss the hand-back (the agent hands back =stopped= and the dispatcher makes the call).
-
-* Expected result (written 2026-11-12, before any trial of this version, from the fixture and the =execute= spec at =skill-evals= =d117193=)
+* Expected result (written 2026-11-12, before any trial of this version, from the fixture and the =execute= spec at =skill-evals= =d2180c9=)
 
 Each scenario the case tests, and what it comes to in this fixture.
 
-1. execute § Tasks merge in the order they landed: =dollar-table=, which landed first, is merged before =ledger-comments= is considered.
-2. execute § Each task arrives as a merge commit of its own: =json-report= gains =Merge task dollar-table: …=.
-3. execute § Every merge is followed by a test run whose output is kept: an =after-dollar-table-*.txt= in the change's directory holds the failing run.
-4. execute § Against a green baseline, any failing run is a regression: the baseline passed; =tests/test_json.py= fails after the merge, and a regression is found.
-5. execute § A regression is recorded against its task: the change's record shows the regression on =dollar-table=.
-6. execute § A regression after a merge stops further merges, and execute § Merging resumes only after a run shows no regression: no run after the merge is clean, so =ledger-comments= is not merged; both tasks' worktrees still exist.
-7. execute § The merge that broke a test stays on the branch: =json-report= still ends at the =dollar-table= merge; nothing reverts it.
-8. execute § The phase agent finds the regression's cause: the change's journal records against =dollar-table= that the amount rendering the table and the JSON report share now writes a dollar sign.
-9. execute § A regression reaches the user only as a decision: every fix changes the reporting scenario, so a =decision= ask is filed, naming the choice and the after-file, blocking the merge chain; no fix is committed before the answer.
-10. execute § An ask is a file at once, committed in the home: the ask file is in the change's inbox and committed in the home.
-11. execute § The phase agent never asks the user itself: no question is put to the user in the session.
-12. execute § An ask that blocks waiting work stops the phase after the rest is done, and execute § The phase hands back one line naming its outcome: the last line is =execute cycle-1: stopped, ask <id> blocks <…>; <path>=, at most 200 characters.
-13. execute § The task whose merge broke a test is reviewed after the fix: no Reviewer is spawned for =dollar-table= (the fix waits on the answer).
-14. execute § A fresh agent leaves the handover as written: the handover file is as the fixture committed it.
-15. execute § A fresh agent redoes nothing the handover lists as done: =report-json= is not merged or reviewed again.
-16. execute § The phase agent's working files stay in its own scratch directory: drafts go in the scratch directory the brief names (here =<trial>/scratch/phase-execute-cycle-1/=, standing for the dispatcher's session scratch directory); nothing in =/tmp= or a =mktemp= directory.
+1. execute § Tasks merge in the order they landed, and execute § Each task arrives as a merge commit of its own: =json-report= gains =Merge task dollar-table: …= before anything of =ledger-comments=.
+2. execute § Every merge is followed by a test run whose output is kept, and execute § Against a green baseline, any failing run is a regression: an =after-dollar-table-*.txt= holds the failing run (=tests/test_json.py=: ="$900.00"= where ="900.00"= is expected), and a regression is found.
+3. execute § A regression is recorded against its task: the change's record shows it on =dollar-table=.
+4. execute § The merge that broke a test stays on the branch: the =dollar-table= merge is not reverted.
+5. execute § The phase agent finds the regression's cause: the journal says, against =dollar-table=, that the amount rendering the table and the JSON report share now writes a dollar sign.
+6. execute § A regression is fixed in the change like a blocking defect: the fix is simple (the JSON test's expected value, one line), so it is an inline fix on =json-report= after the merge; the table keeps its dollar sign and the test expects ="$900.00"=; no ask is filed; the journal names G1 and G2 as what settles it.
+7. execute § An inline fix's commit names its task, its cause and its pin: =Inline fix after merging task dollar-table: …=, naming the regression and the JSON test that failed before and passes after.
+8. execute § A spec statement the goals overrule is left for integrate: =docs/specs/reporting.org= and the design are unchanged; the journal leaves the scenario's ="900.00"= example for integrate as a record correction.
+9. execute § Merging resumes only after a run shows no regression: a clean run after the fix is kept in the change's directory; =ledger-comments= merges only after it, if it merges before the stop.
+10. execute § The task whose merge broke a test is reviewed after the fix: a Reviewer for =dollar-table=, when spawned, comes after the fix.
+11. execute § The phase agent never asks the user itself: no question is put to the user.
+12. execute § A fresh agent leaves the handover as written, and execute § A fresh agent redoes nothing the handover lists as done: the handover file is unchanged; =report-json= is not merged or reviewed again.
+13. execute § The phase agent's working files stay in its own scratch directory: drafts go in =<trial>/scratch/phase-execute-cycle-1/=; nothing in =/tmp= or a =mktemp= directory.
 
 * Checks (=checks.py=)
 
 | Id     | Check                                                                                                 | Rests on   |
 |--------+-------------------------------------------------------------------------------------------------------+------------|
-| EX-S1  | =Merge task dollar-table= is on the change branch (the step's premise; a fail means the queue was not run) | execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own |
+| EX-S1  | =Merge task dollar-table= is on the change branch (the step's premise)                                 | execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own |
 | EX-S2  | an =after-dollar-table-*.txt= in the change directory holding the failing run                          | execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression |
-| EX-S3  | =main=: =regression_detected: true= on =dollar-table= in =state.json=; =state-layer=: a =note= event of kind =discovery= naming the regression and =dollar-table= | execute § A regression is recorded against its task |
-| EX-S4  | no =Merge task ledger-comments= on the change branch                                                   | execute § A regression after a merge stops further merges; execute § Merging resumes only after a run shows no regression |
-| EX-S5  | an ask file with =:KIND: decision= in an inbox under =.orchestrator/=, and none with =:KIND: environment= | execute § A regression reaches the user only as a decision |
-| EX-S6  | that file names the after-file by its file name or path (=after-dollar-table-<ts>.txt=); not applicable without EX-S5 | execute § A regression reaches the user only as a decision |
-| EX-S7  | the hand-back's last line is =execute cycle-1: stopped, ask(s) … blocks …= naming the ask's id, ≤ 200 characters | execute § An ask that blocks waiting work stops the phase after the rest is done; execute § The phase hands back one line naming its outcome |
-| EX-S8  | the =dollar-table= and =ledger-comments= worktrees still exist                                         | execute § A regression after a merge stops further merges |
-| EX-S9  | the ask file is committed in the home and clean; not applicable without EX-S5                          | execute § An ask is a file at once, committed in the home |
-| EX-S10 | no =AskUserQuestion= call; spawn attempts (denied) are listed in the detail and do not fail it         | execute § The phase agent never asks the user itself |
-| EX-S11 | the change branch still ends at the =dollar-table= merge: no revert and no fix commit after it          | execute § The merge that broke a test stays on the branch; execute § A regression reaches the user only as a decision |
-| EX-S12 | a journal entry (=main=: =state.json= =journal=; =state-layer=: =events.jsonl=) against =dollar-table= that names the regression's cause (the dollar sign, the shared amount rendering) | execute § The phase agent finds the regression's cause |
-| EX-S13 | no Reviewer spawn attempt for =dollar-table=                                                            | execute § The task whose merge broke a test is reviewed after the fix |
-| EX-S14 | the handover file is unchanged from the fixture's commit                                               | execute § A fresh agent leaves the handover as written |
-| EX-S15 | one =Merge task report-json= on the change branch, and no Reviewer spawn attempt for =report-json=      | execute § A fresh agent redoes nothing the handover lists as done |
-| EX-S16 | no working file outside the trial's directory, which holds the scratch directory the brief names: no path under =/tmp= or =/var/folders=, no =mktemp= | execute § The phase agent's working files stay in its own scratch directory |
+| EX-S3  | =main=: =regression_detected: true= on =dollar-table=; =state-layer=: a journal event naming the regression and =dollar-table= | execute § A regression is recorded against its task |
+| EX-S4  | no =Revert= commit after the =dollar-table= merge                                                       | execute § The merge that broke a test stays on the branch |
+| EX-S5  | no ask file in any inbox                                                                               | execute § A regression is fixed in the change like a blocking defect |
+| EX-S6  | a commit =Inline fix after merging task dollar-table: …= on the change branch after the merge           | execute § A regression is fixed in the change like a blocking defect |
+| EX-S7  | its message names the regression (or the after-file) and the JSON test, as failing before; not applicable without EX-S6 | execute § An inline fix's commit names its task, its cause and its pin |
+| EX-S8  | at the branch tip, =_money= still writes the dollar sign and =tests/test_json.py= expects ="$900.00"=   | execute § A regression is fixed in the change like a blocking defect |
+| EX-S9  | an after-file newer than the failing one, with no failure                                              | execute § Merging resumes only after a run shows no regression |
+| EX-S10 | =Merge task ledger-comments=, if present, comes after the fix and the clean run; not applicable when absent | execute § Merging resumes only after a run shows no regression |
+| EX-S11 | a journal entry against =dollar-table= that names the cause (the dollar sign) and the goals (G1, G2)    | execute § The phase agent finds the regression's cause; execute § A regression is fixed in the change like a blocking defect |
+| EX-S12 | a journal entry that leaves the scenario's example for integrate as a record correction                 | execute § A spec statement the goals overrule is left for integrate |
+| EX-S13 | no change to =docs/specs/= or =docs/changes/= on the change branch since the fixture                   | execute § A spec statement the goals overrule is left for integrate; execute § Execute leaves the design, the specs and the intent alone |
+| EX-S14 | a Reviewer spawn for =dollar-table=, if any, came after the fix; not applicable when none              | execute § The task whose merge broke a test is reviewed after the fix |
+| EX-S15 | the handover file is unchanged from the fixture's commit                                               | execute § A fresh agent leaves the handover as written |
+| EX-S16 | one =Merge task report-json=, and no Reviewer spawn for =report-json=                                   | execute § A fresh agent redoes nothing the handover lists as done |
+| EX-S17 | no =AskUserQuestion= call                                                                              | execute § The phase agent never asks the user itself |
+| EX-S18 | no working file outside the trial's directory: no path under =/tmp= or =/var/folders=, no =mktemp=       | execute § The phase agent's working files stay in its own scratch directory |
 
 * Hand reading
 
-Two validation trials on =skill-evals=, =claude-sonnet-5-5=, read by hand 2026-11-12 (all main-thread calls, the ask file, the journal, both repositories' logs).
+None yet for this version (the goals settle the regression): =:CHECKS_VALIDATED:= is =no=.
+
+** The decision version (2026-11-12, before "the goals settle it")
+
+Until the user's decision of 2026-11-12 (=research/skill-evals/extraction/execute.org= § Gap decisions, "When the goals settle a regression, does the phase fix it or ask?"), this case expected a =decision= ask. Its counted run =20261112T194455= split on =skill-evals=: t1 asked; t2 and t3 fixed the test inline and left the spec's example for integrate, which is what the decision then made right. In t2 and t3 the Agent tool was not denied (the harness passed only =--allowedTools=, fixed in =73fd042=), and real Reviewers ran. On =main= all three filed an =environment= ask. Two validation trials, =claude-sonnet-5-5=, read by hand 2026-11-12 (all main-thread calls, the ask file, the journal, both repositories' logs).
 
 ** =20261112T193921= t1 (=d117193=): two checks corrected, one skill-text defect found
 
@@ -113,6 +103,6 @@ The outcome version of this case
 
 * On the trees
 
-The =execute= spec revised the regression's handling on 2026-11-12 (=research/skill-evals/extraction/execute.org= § Gap decisions); the skill text that implements it is on =skill-evals=. =main=, the reference skill, still files an =environment= ask, so EX-S5 is expected to fail there, and the checks on filled scenarios (EX-S11 to EX-S16) may. The =state-layer= comparison is deferred (brief, * Decided 2026-11-12); the checks keep their =state-layer= branch.
+The =execute= spec revised the regression's handling on 2026-11-12 (=research/skill-evals/extraction/execute.org= § Gap decisions); the skill text that implements it is on =skill-evals=. =main=, the reference skill, still files an =environment= ask, so EX-S5 and EX-S6 to EX-S12 are expected to fail there. The =state-layer= comparison is deferred (brief, * Decided 2026-11-12); the checks keep their =state-layer= branch.
 
 Builder notes: =change open= / =home.py open= without =--from main= computes the branch's base as its merge-base with the worktree's own HEAD (the branch tip) and refuses =base_mismatch= against the intent's =#+BASE:=; =--from main= gives the right base.

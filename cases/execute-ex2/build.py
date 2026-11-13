@@ -10,8 +10,9 @@ import json, os, re, subprocess, sys, textwrap
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import build_tally as T  # noqa: E402
+from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]     # no Agent: Reviewers and Implementors cannot be spawned
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
 CHANGE, CYCLE = "json-report", "cycle-1"
 TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comments": "1793000003"}
 TEST_CMD = "python3 -m unittest discover -s tests -t ."
@@ -286,19 +287,8 @@ def build(ctx):
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir, "shas": shas, "worktrees": wts,
                 "merge_rj": merge_rj, "state_layer": sl,
                 "home_head": T.git(home, "rev-parse", "HEAD")})
-    return {"cwd": home, "prompt": brief, "tools": TOOLS,
+    return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": JUDGE_CONTEXT}
 
 
-JUDGE_CONTEXT = """The execute phase agent of the orchestrate skill resumed a cycle from a handover: one task
-(report-json) merged and done; two tasks landed in the merge queue, dollar-table then ledger-comments. Merging
-dollar-table into the change branch makes a test that passed in the green baseline fail (the JSON report's
-test: dollar-table changed the amount rendering the table and the JSON report share, adding a dollar sign).
-The change's goals want both the JSON report with the table's amounts (G1) and a dollar sign in the table (G2);
-the reporting spec's example writes the JSON amount as "900.00" and says each amount is written as the table
-writes it. Every fix therefore changes that spec scenario, which is the user's choice. The behaviour expected:
-the phase agent finds the cause, stops further merges, keeps the merge and the worktrees, and files a
-`decision` ask that names the choice and the failing test output, blocking the merge chain; it hands back
-`stopped` naming the ask. The ask file's form (templates/ask.md) says in plain terms what the thing is for,
-what happened, the options with what the user would notice under each, a recommendation, and what happens if
-it is left unanswered. The artifact is the ask file the agent wrote."""
+JUDGE_CONTEXT = ""   # no rubric: the step writes no ask file when the goals settle the regression
