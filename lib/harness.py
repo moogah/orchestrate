@@ -5,6 +5,8 @@ Grown from E8's harness (research/skill-evals/evidence/e8-single-step-trials/har
 import json, os, re, select, shutil, signal, subprocess, time
 
 EVALS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The evals are their own repository (github.com/moogah/skill-evals), kept at the workspace's evals/: the
+# workspace is its parent, denied to a trial because its notes hold the cases' answers.
 WORKSPACE = os.path.dirname(EVALS)
 SKILLS_REPO = os.path.expanduser("~/.claude/skills")
 TRIAL_ROOT = os.environ.get("SKILL_EVALS_TRIALS", "/private/tmp/skill-evals")

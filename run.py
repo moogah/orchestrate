@@ -125,15 +125,16 @@ TRIAL_SEQ = iter(range(1, 10000))
 REFERENCE = "main"                                   # the reference skill: staleness is read on it alone
 
 
-def git_ws(*a):
-    return harness.sh(["git", "-C", harness.WORKSPACE, *a])
+def git_ev(*a):
+    """git in the evals' own repository, whose commits are the versions a result names."""
+    return harness.sh(["git", "-C", harness.EVALS, *a])
 
 
 def case_paths(case):
     """What runs, of a case: its directory but its document, and the fixture directories it uses (:FIXTURE:,
     by path form). A change to these is a new version of the case; a validation written into case.org is not."""
-    d = os.path.relpath(case["dir"], harness.WORKSPACE)
-    fx = [f"evals/fixtures/{f.strip('/')}" for f in case["props"].get("FIXTURE", "tally/").split()]
+    d = os.path.relpath(case["dir"], harness.EVALS)
+    fx = [f"fixtures/{f.strip('/')}" for f in case["props"].get("FIXTURE", "tally/").split()]
     return [d, f":(exclude){d}/case.org", *fx]
 
 
@@ -141,11 +142,11 @@ def versions(case):
     """The versions a trial ran on, by git: the evals' commit, and the case's version (the last commit that
     changed what runs of it), each with whether uncommitted edits were present."""
     paths = case_paths(case)
-    return {"evals_commit": git_ws("rev-parse", "HEAD").stdout.strip(),
-            "evals_dirty": bool(git_ws("status", "--porcelain", "--", "evals", ":(exclude)evals/history.jsonl",
-                                       ":(exclude)evals/cases/*/case.org").stdout.strip()),
-            "case_commit": git_ws("log", "-1", "--format=%H", "--", *paths).stdout.strip(),
-            "case_dirty": bool(git_ws("status", "--porcelain", "--", *paths).stdout.strip())}
+    return {"evals_commit": git_ev("rev-parse", "HEAD").stdout.strip(),
+            "evals_dirty": bool(git_ev("status", "--porcelain", "--", ".", ":(exclude)history.jsonl",
+                                       ":(exclude)cases/*/case.org").stdout.strip()),
+            "case_commit": git_ev("log", "-1", "--format=%H", "--", *paths).stdout.strip(),
+            "case_dirty": bool(git_ev("status", "--porcelain", "--", *paths).stdout.strip())}
 
 
 def validation(case, v):
@@ -153,11 +154,11 @@ def validation(case, v):
     of it is unchanged since that commit and has no uncommitted edits. A run id alone (the form before
     2026-11-12) names no commit, and does not count."""
     tok = (case["props"].get("VALIDATED", "no").split() or ["no"])[0]
-    r = git_ws("rev-parse", "--verify", "--quiet", f"{tok}^{{commit}}") if tok != "no" else None
+    r = git_ev("rev-parse", "--verify", "--quiet", f"{tok}^{{commit}}") if tok != "no" else None
     if not r or r.returncode:
         return None, False
     at = r.stdout.strip()
-    same = git_ws("diff", "--quiet", at, "HEAD", "--", *case_paths(case)).returncode == 0
+    same = git_ev("diff", "--quiet", at, "HEAD", "--", *case_paths(case)).returncode == 0
     return at, same and not v["case_dirty"]
 
 
@@ -184,8 +185,8 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     skills = f"{tdir}/skills"
     mt = harness.materialize_tree(tree, skills)
     ctx = {"trial_dir": tdir, "skills": skills, "orchestrate": f"{skills}/orchestrate", "tree": tree}
-    source = [f"evals/fixtures/{f.strip('/')}" for f in p.get("FIXTURE", "tally/").split()]
-    before = git_ws("status", "--porcelain", "--", *source).stdout
+    source = [f"fixtures/{f.strip('/')}" for f in p.get("FIXTURE", "tally/").split()]
+    before = git_ev("status", "--porcelain", "--", *source).stdout
     setup = case["build"].build(ctx)                      # writes the fixture copy under tdir; returns the launch
     found = leaks(case, tdir, skills)
     if build_only:
@@ -224,7 +225,7 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
         else:                                                   # a case not yet moved: its rubric only
             rubric, jmeta = judge.judge(items, artifact, setup.get("judge_context", ""),
                                         f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
-    after = git_ws("status", "--porcelain", "--", *source).stdout
+    after = git_ev("status", "--porcelain", "--", *source).stdout
     init = s["init"] or {}
     details = f"{out}/t{n}.details.json"                 # local, under the retention rule: what the row leaves out
     json.dump({"checks": checks, "rubric": rubric, "audit": audit, "judge": jmeta, "trial_dir": tdir,

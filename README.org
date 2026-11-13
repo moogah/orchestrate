@@ -22,7 +22,9 @@ Before each trial the skill's copy is searched for every case id, the fixture's 
 
 * Versions, validation and staleness
 
-Each row records =versions=: the evals' commit, and the case's version (=case_commit=, the last commit that changed what runs of the case: its directory but =case.org=, and the fixture directories =:FIXTURE:= names), each with whether uncommitted edits were present. =:VALIDATED: <commit> <run> t<n> (<tree>)= names the commit the validation was made at; a trial counts only when what runs of the case is unchanged since that commit and has no uncommitted edits. A =:VALIDATED:= that names a run and no commit (the form before 2026-11-12) does not count. The expected result in =case.org= joins the version when the eval agent reads it (roadmap 00a, the checks and audit).
+The evals are their own git repository (=github.com/moogah/skill-evals=), kept at the skills workspace's =evals/= and ignored by the workspace's own. Its history is never rewritten (no rebase, amend or squash once committed; a second machine's work is merged), because the commit ids it records are how a result names what it ran on.
+
+Each row records =versions=: the evals' commit (of this repository), and the case's version (=case_commit=, the last commit that changed what runs of the case: its directory but =case.org=, and the fixture directories =:FIXTURE:= names), each with whether uncommitted edits were present. =:VALIDATED: <commit> <run> t<n> (<tree>)= names the commit the validation was made at; a trial counts only when what runs of the case is unchanged since that commit and has no uncommitted edits. A =:VALIDATED:= that names a run and no commit (the form before 2026-11-12) does not count. The expected result in =case.org= joins the version when the eval agent reads it (roadmap 00a, the checks and audit).
 
 =stale= lists the =DEPENDS_ON= files that changed on =main=, the reference skill, since =BUILT_AGAINST= (from where it meets =main=); it is the same for every tree a case runs on.
 
