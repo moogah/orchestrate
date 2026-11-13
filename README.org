@@ -7,7 +7,7 @@ The spec of the evals is =orchestrate/docs/specs/skill-evals.org= on branch =ski
 
 #+begin_src sh
 evals/run.py reviewer-ns12 --tree main --tree state-layer          # 3 trials per tree (the case's TRIALS)
-evals/run.py architect-ns6 --tree main --validate                  # one trial for a hand reading; does not count
+evals/run.py architect-ns6 --tree main --validate                  # one trial for a validation; does not count
 evals/run.py implementor-ns12 --tree .worktrees/skill-evals --no-judge
 evals/run.py execute-ex2 --tree main --tree .worktrees/skill-evals --build-only   # build and search for leaks; run nothing
 evals/report.py compare --run 20261112T115800
@@ -16,17 +16,17 @@ evals/report.py promotions
 evals/report.py prune                     # the retention rule; --yes to remove
 #+end_src
 
-A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy and the files about the evals left out (=docs/outcomes.org=, =docs/specs/skill-evals.org=), and a fresh fixture, under =/private/tmp/skill-evals/<run>/<nnn>/= (a number, so the path names no case). The trial's directory is removed once its result is recorded, unless the trial is a =--validate= run or =--keep= is given (a hand reading needs it).
+A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy and the files about the evals left out (=docs/outcomes.org=, =docs/specs/skill-evals.org=), and a fresh fixture, under =/private/tmp/skill-evals/<run>/<nnn>/= (a number, so the path names no case). The trial's directory is removed once its result is recorded, unless the trial is a =--validate= run or =--keep= is given (a validation needs it).
 
 Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The trial's settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =isolation.library_unchanged= is whether the fixture directories =:FIXTURE:= names are as git had them before the trial. =--build-only= builds each trial's fixture and runs the search, and nothing else.
 
 * Versions, validation and staleness
 
-Each row records =versions=: the evals' commit, and the case's version (=case_commit=, the last commit that changed what runs of the case: its directory but =case.org=, and the fixture directories =:FIXTURE:= names), each with whether uncommitted edits were present. =:CHECKS_VALIDATED: <commit> <run> t<n> (<tree>)= names the commit the hand reading was made at; a trial counts only when what runs of the case is unchanged since that commit and has no uncommitted edits. A =:CHECKS_VALIDATED:= that names a run and no commit (the form before 2026-11-12) does not count. The expected result in =case.org= joins the version when the eval agent reads it (roadmap 00a, the checks and audit).
+Each row records =versions=: the evals' commit, and the case's version (=case_commit=, the last commit that changed what runs of the case: its directory but =case.org=, and the fixture directories =:FIXTURE:= names), each with whether uncommitted edits were present. =:VALIDATED: <commit> <run> t<n> (<tree>)= names the commit the validation was made at; a trial counts only when what runs of the case is unchanged since that commit and has no uncommitted edits. A =:VALIDATED:= that names a run and no commit (the form before 2026-11-12) does not count. The expected result in =case.org= joins the version when the eval agent reads it (roadmap 00a, the checks and audit).
 
 =stale= lists the =DEPENDS_ON= files that changed on =main=, the reference skill, since =BUILT_AGAINST= (from where it meets =main=); it is the same for every tree a case runs on.
 
-The tracked row keeps check ids and verdicts, each rubric item's verdicts, the judgings' cost, versions, tokens, cost and isolation. =results/<run>/<case>/<tree>/t<n>.details.json= keeps the checks' details, the rubric's quotes and reasons and the paths; =report.py prune= keeps the runs a case's =:CHECKS_VALIDATED:= names and each case's latest three, and removes the rest, with the trial directories of runs it does not keep. Rows from before 2026-11-12 carry full details and no versions; =report.py compare= tells their case versions apart by their number of checks.
+The tracked row keeps check ids and verdicts, each rubric item's verdicts, the judgings' cost, versions, tokens, cost and isolation. =results/<run>/<case>/<tree>/t<n>.details.json= keeps the checks' details, the rubric's quotes and reasons and the paths; =report.py prune= keeps the runs a case's =:VALIDATED:= names and each case's latest three, and removes the rest, with the trial directories of runs it does not keep. Rows from before 2026-11-12 carry full details and no versions; =report.py compare= tells their case versions apart by their number of checks.
 
 * Checks, items and the audit
 
@@ -40,7 +40,7 @@ A case on a spec has =expected.org=: its expected result as items (=EX-E1= …),
 | =report.py=            | coverage, side-by-side comparison, promotion readiness                                             | yes     |
 | =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
 | =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items and audits each check | yes     |
-| =cases/<id>/case.org=  | what it covers, input, expected result with quotes, checks, hand reading; properties drive the run | yes     |
+| =cases/<id>/case.org=  | what it covers, input, expected result with quotes, checks, validation; properties drive the run | yes     |
 | =cases/<id>/build.py=  | restores the case's repositories from the library, builds what the tree's own tools must, fills the brief | yes     |
 | =cases/<id>/checks.py= | checks (pass, fail or not applicable; each of a kind: decide, audited, signal) and the evidence the eval agent reads | yes     |
 | =cases/<id>/expected.org= | the case's expected result as items the eval agent judges; part of the case's version | yes     |

@@ -7,8 +7,8 @@ A tree is a ref of ~/.claude/skills (main, state-layer, a sha) or a worktree pat
 A case names a capability (:CAPABILITY:) and its checks and rubric items cite that spec's scenarios
 (`<capability> § <title>`); the run refuses a case that cites a scenario the spec does not have. A case
 not yet on a spec names an outcome (:OUTCOME:) from the frozen outcome list instead.
---validate runs one trial whose result is kept but does not count, for the hand reading a new check
-needs (spec: "A check is tried against a run read by hand before it counts").
+--validate runs one trial whose result is kept but does not count, for the validation a new or changed case
+needs (spec: "A case is validated before its trials count").
 Spec: orchestrate/docs/specs/skill-evals.org on branch skill-evals.
 """
 import argparse, datetime, importlib.util, json, os, re, shutil, sys, time
@@ -131,7 +131,7 @@ def git_ws(*a):
 
 def case_paths(case):
     """What runs, of a case: its directory but its document, and the fixture directories it uses (:FIXTURE:,
-    by path form). A change to these is a new version of the case; a hand reading written into case.org is not."""
+    by path form). A change to these is a new version of the case; a validation written into case.org is not."""
     d = os.path.relpath(case["dir"], harness.WORKSPACE)
     fx = [f"evals/fixtures/{f.strip('/')}" for f in case["props"].get("FIXTURE", "tally/").split()]
     return [d, f":(exclude){d}/case.org", *fx]
@@ -149,10 +149,10 @@ def versions(case):
 
 
 def validation(case, v):
-    """(validated_at, counts): the commit :CHECKS_VALIDATED: names, and whether the case's trials count: what runs
+    """(validated_at, counts): the commit :VALIDATED: names, and whether the case's trials count: what runs
     of it is unchanged since that commit and has no uncommitted edits. A run id alone (the form before
     2026-11-12) names no commit, and does not count."""
-    tok = (case["props"].get("CHECKS_VALIDATED", "no").split() or ["no"])[0]
+    tok = (case["props"].get("VALIDATED", "no").split() or ["no"])[0]
     r = git_ws("rev-parse", "--verify", "--quiet", f"{tok}^{{commit}}") if tok != "no" else None
     if not r or r.returncode:
         return None, False
@@ -249,7 +249,7 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     }
     with open(HISTORY, "a") as f:
         f.write(json.dumps(rec) + "\n")
-    if not keep:                                         # a validation trial's directory is kept for the hand reading
+    if not keep:                                         # a validation trial's directory is kept for its validation
         shutil.rmtree(tdir, ignore_errors=True)
     return rec
 
@@ -298,8 +298,8 @@ def main():
         counts = valid and not a.validate
         if not counts and not a.validate and not a.build_only:
             print(f"{cid}: trials will not count: " + ("uncommitted edits to what runs of it" if v["case_dirty"] else
-                  "no hand reading at a commit (:CHECKS_VALIDATED: <commit> ...)" if not validated_at else
-                  f"what runs of it changed since {validated_at[:7]}, its hand reading"), file=sys.stderr)
+                  "not validated at a commit (:VALIDATED: <commit> ...)" if not validated_at else
+                  f"what runs of it changed since {validated_at[:7]}, its validation"), file=sys.stderr)
         n_trials = 1 if (a.validate or a.build_only) else (a.trials or int(case["props"].get("TRIALS", 3)))
         for tree in trees:
             for n in range(1, n_trials + 1):
