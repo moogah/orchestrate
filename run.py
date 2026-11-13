@@ -96,9 +96,60 @@ def leaks(case, tdir, skills):
 
 
 TRIAL_SEQ = iter(range(1, 10000))
+REFERENCE = "main"                                   # the reference skill: staleness is read on it alone
 
 
-def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False):
+def git_ws(*a):
+    return harness.sh(["git", "-C", harness.WORKSPACE, *a])
+
+
+def case_paths(case):
+    """What runs, of a case: its directory but its document, and the fixture directories it uses (:FIXTURE:,
+    by path form). A change to these is a new version of the case; a hand reading written into case.org is not."""
+    d = os.path.relpath(case["dir"], harness.WORKSPACE)
+    fx = [f"evals/fixtures/{f.strip('/')}" for f in case["props"].get("FIXTURE", "tally/").split()]
+    return [d, f":(exclude){d}/case.org", *fx]
+
+
+def versions(case):
+    """The versions a trial ran on, by git: the evals' commit, and the case's version (the last commit that
+    changed what runs of it), each with whether uncommitted edits were present."""
+    paths = case_paths(case)
+    return {"evals_commit": git_ws("rev-parse", "HEAD").stdout.strip(),
+            "evals_dirty": bool(git_ws("status", "--porcelain", "--", "evals", ":(exclude)evals/history.jsonl",
+                                       ":(exclude)evals/cases/*/case.org").stdout.strip()),
+            "case_commit": git_ws("log", "-1", "--format=%H", "--", *paths).stdout.strip(),
+            "case_dirty": bool(git_ws("status", "--porcelain", "--", *paths).stdout.strip())}
+
+
+def validation(case, v):
+    """(validated_at, counts): the commit :CHECKS_VALIDATED: names, and whether the case's trials count: what runs
+    of it is unchanged since that commit and has no uncommitted edits. A run id alone (the form before
+    2026-11-12) names no commit, and does not count."""
+    tok = (case["props"].get("CHECKS_VALIDATED", "no").split() or ["no"])[0]
+    r = git_ws("rev-parse", "--verify", "--quiet", f"{tok}^{{commit}}") if tok != "no" else None
+    if not r or r.returncode:
+        return None, False
+    at = r.stdout.strip()
+    same = git_ws("diff", "--quiet", at, "HEAD", "--", *case_paths(case)).returncode == 0
+    return at, same and not v["case_dirty"]
+
+
+def stale(case):
+    """The skill files the case names that changed on the reference skill since the commit it was built against
+    (from where that commit meets the reference, so a case built on a branch is not stale for the branch's own
+    changes). The same for every tree run: on another tree a difference is what the comparison measures."""
+    built, paths = case["props"].get("BUILT_AGAINST"), case["props"].get("DEPENDS_ON", "").split()
+    if not built or not paths:
+        return []
+    mb = harness.sh(["git", "-C", harness.SKILLS_REPO, "merge-base", built, REFERENCE])
+    if mb.returncode:
+        return ["<commit not in repository>"]
+    return harness.sh(["git", "-C", harness.SKILLS_REPO, "diff", "--name-only", mb.stdout.strip(), REFERENCE,
+                       "--", *paths]).stdout.split()
+
+
+def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=False, v=None, validated_at=None):
     p, cid = case["props"], case["id"]
     tdir = f"{harness.TRIAL_ROOT}/{run_id}/{next(TRIAL_SEQ):03d}"      # names no case: the path is in the agent's reach
     if os.path.exists(tdir):
@@ -143,22 +194,30 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False):
                                     f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
     after = harness.snapshot(source) if source else None
     init = s["init"] or {}
+    details = f"{out}/t{n}.details.json"                 # local, under the retention rule: what the row leaves out
+    json.dump({"checks": checks, "rubric": rubric, "judge": jmeta, "trial_dir": tdir,
+               "transcript": os.path.relpath(log, harness.WORKSPACE)}, open(details, "w"), indent=1)
     rec = {
         "run_id": run_id, "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "case": cid, "capability": p.get("CAPABILITY"), "outcome": p.get("OUTCOME"),
         "cites": {tid: cs for tid, _, cs in citations(case)} if p.get("CAPABILITY") else {}, "step": p["STEP"], "trial": n, "counts": counts,
         "tree": {k: tree[k] for k in ("branch", "commit", "label", "uncommitted_ignored")},
+        "versions": {**(v or {}), "validated_at": validated_at},
         "model_id": init.get("model"), "effort": p["EFFORT"], "harness_version": init.get("claude_code_version"),
         "wall_s": r["seconds"], "tokens": s["tokens"], "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"],
         "stopped": r["stopped"], "exit_code": r["exit_code"], "turns": s["messages"],
-        "checks": checks, "rubric": rubric, "judge": jmeta,
-        "stale": harness.tree_diff(tree, p.get("BUILT_AGAINST"), p.get("DEPENDS_ON", "").split()),
+        "checks": [{"id": c["id"].split()[0], "pass": c["pass"]} for c in checks],
+        "rubric": [{k: x[k] for k in ("item", "set", "verdicts", "verdict", "agree")} for x in rubric],
+        "judge": [{k: m.get(k) for k in ("model", "tokens_total", "cost_usd")} for m in jmeta],
+        "stale": stale(case),
         "isolation": {"source_unchanged": (before == after) if source else None, "install_paths_left": mt["install_paths_left"],
                       "reads_outside": harness.reads_outside(s["calls"], tdir)},
-        "transcript": os.path.relpath(log, harness.WORKSPACE), "trial_dir": tdir,
+        "details": os.path.relpath(details, harness.WORKSPACE),
     }
     with open(HISTORY, "a") as f:
         f.write(json.dumps(rec) + "\n")
+    if not keep:                                         # a validation trial's directory is kept for the hand reading
+        shutil.rmtree(tdir, ignore_errors=True)
     return rec
 
 
@@ -169,7 +228,7 @@ def summary(rec):
     return (f"{rec['case']} {rec['tree']['label']} t{rec['trial']}: checks {passed}/{len(c)}"
             + (f", rubric {jp}/{len(judged)} pass" if judged else "")
             + f", {rec['wall_s']}s, {rec['tokens_total']:,} tok, ${rec['cost_usd'] or 0:.2f}, {rec['stopped']}"
-            + ("" if rec["counts"] else " [validation, does not count]")
+            + ("" if rec["counts"] else " [does not count]")
             + (f" [fixture may be stale: {', '.join(rec['stale'])}]" if rec["stale"] else ""))
 
 
@@ -181,6 +240,7 @@ def main():
     ap.add_argument("--no-judge", action="store_true")
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--build-only", action="store_true", help="build each trial's fixture and search it for leaks; run nothing")
+    ap.add_argument("--keep", action="store_true", help="keep each trial's directory (kept anyway with --validate)")
     a = ap.parse_args()
     os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
     known = outcome_ids()
@@ -196,12 +256,18 @@ def main():
         elif case["props"].get("OUTCOME", "") not in known:
             print(f"refused: case {cid} names {case['props'].get('OUTCOME')!r}, not an outcome on {OUTCOMES}", file=sys.stderr)
             continue
-        validated = case["props"].get("CHECKS_VALIDATED", "no") != "no"
-        counts = validated and not a.validate
+        v = versions(case)
+        validated_at, valid = validation(case, v)
+        counts = valid and not a.validate
+        if not counts and not a.validate and not a.build_only:
+            print(f"{cid}: trials will not count: " + ("uncommitted edits to what runs of it" if v["case_dirty"] else
+                  "no hand reading at a commit (:CHECKS_VALIDATED: <commit> ...)" if not validated_at else
+                  f"what runs of it changed since {validated_at[:7]}, its hand reading"), file=sys.stderr)
         n_trials = 1 if (a.validate or a.build_only) else (a.trials or int(case["props"].get("TRIALS", 3)))
         for tree in trees:
             for n in range(1, n_trials + 1):
-                rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only)
+                rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only,
+                                keep=a.keep or a.validate, v=v, validated_at=validated_at)
                 if rec:
                     print(summary(rec), flush=True)
     print(f"run {run_id}: transcripts in {os.path.relpath(RESULTS, harness.WORKSPACE)}/{run_id}")

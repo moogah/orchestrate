@@ -3,7 +3,7 @@
 It never runs as the agent that ran the step and changes nothing: it gets the artifact's text in its
 prompt, has no tools, and answers in JSON. Model and effort are fixed here (spec * Decided).
 """
-import json, os, re, tempfile
+import json, os, re, shutil, tempfile
 from . import harness
 
 MODEL, EFFORT = "claude-opus-5-5", "high"
@@ -56,6 +56,7 @@ def judge_once(items, artifact, context, log):
     cwd = tempfile.mkdtemp(prefix="judge-", dir=harness.TRIAL_ROOT)
     r = harness.launch(log, cwd, prompt, tools=[], model=MODEL, effort=EFFORT, max_turns=2, timeout=600,
                        settings=harness.skill_overrides_off())
+    shutil.rmtree(cwd, ignore_errors=True)
     s = harness.read_stream(log)
     text = s["final_text"] or ""
     m = re.search(r"\{.*\}", text, re.S)

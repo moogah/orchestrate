@@ -5,10 +5,15 @@
                                            or uncited; then, for cases not yet on a spec, the outcome list's coverage
   evals/report.py compare [--run RUN_ID]   per case, each tree side by side: checks, rubric, wall time, tokens, cost
   evals/report.py promotions               per rubric item: agreement and pass rate on a tree, and whether it may be promoted
+  evals/report.py prune [--keep N] [--yes] the retention rule: list (or, with --yes, remove) the local results and trial
+                                           directories of runs no case keeps: kept are the runs a case's :CHECKS_VALIDATED:
+                                           names and each case's latest N runs (3)
+
+Rows from before 2026-11-12 carry no versions and full check details; they are read as they are.
 
 The thresholds are the spec's (orchestrate/docs/specs/skill-evals.org * Decided).
 """
-import argparse, collections, json, os, re, sys
+import argparse, collections, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import harness  # noqa: E402
@@ -77,7 +82,10 @@ def compare(run_id):
     rows = [r for r in history(counting_only=not run_id) if not run_id or r["run_id"] == run_id]
     by = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in rows:
-        by[r["case"]][f"{r['tree']['label']}@{r['tree']['commit'][:7]}"].append(r)
+        ver = (r.get("versions") or {}).get("case_commit")
+        # A row from before versions were recorded is told apart by its number of checks, which each version changed.
+        cv = f"case@{ver[:7]}" if ver else f"unversioned/{len(r['checks'])} checks"
+        by[r["case"]][f"{r['tree']['label']}@{r['tree']['commit'][:7]} {cv}"].append(r)
     for case, trees in by.items():
         print(f"\n{case}")
         for tree, rs in trees.items():
@@ -91,7 +99,7 @@ def compare(run_id):
             tok = sum(r["tokens_total"] for r in rs) / len(rs)
             cost = sum((r["cost_usd"] or 0) + sum(j.get("cost_usd") or 0 for j in r["judge"]) for r in rs)
             stale = sorted({s for r in rs for s in r["stale"]})
-            print(f"  {tree:28} trials {len(rs)} (counting {sum(r['counts'] for r in rs)}): structure "
+            print(f"  {tree:44} trials {len(rs)} (counting {sum(r['counts'] for r in rs)}): structure "
                   f"{sum(verdict(r['checks']) == 'pass' for r in rs)}/{len(rs)} pass"
                   + (f", failing {dict(fails)}" if fails else "") + (f", n/a {dict(na)}" if na else ""))
             if rub:
@@ -113,9 +121,41 @@ def promotions():
               + ("may be promoted" if ok else f"stays advisory (needs n>={MIN_TRIALS}, agree>={AGREE:.0%}, pass>={PASS_RATE:.0%})"))
 
 
+def prune(keep_n, yes):
+    rows = history(counting_only=False)
+    keep = set()
+    for cid in run.case_ids():
+        named = run.load_case(cid)["props"].get("CHECKS_VALIDATED", "")
+        keep |= {(r["run_id"], cid) for r in rows if r["case"] == cid and r["run_id"] in named}
+        runs = sorted({r["run_id"] for r in rows if r["case"] == cid}, reverse=True)[:keep_n]
+        keep |= {(rid, cid) for rid in runs}
+    gone = []
+    for rid in sorted(os.listdir(run.RESULTS)) if os.path.isdir(run.RESULTS) else []:
+        for cid in sorted(os.listdir(f"{run.RESULTS}/{rid}")):
+            if (rid, cid) not in keep:
+                gone.append(f"{run.RESULTS}/{rid}/{cid}")
+    kept_runs = {rid for rid, _ in keep}
+    root = harness.TRIAL_ROOT
+    for rid in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        if rid not in kept_runs:                         # trial directories and judges' working directories
+            gone.append(f"{root}/{rid}")
+    for g in gone:
+        print(("removing " if yes else "would remove ") + g)
+        if yes:
+            shutil.rmtree(g, ignore_errors=True)
+    for rid in sorted(os.listdir(run.RESULTS)) if yes and os.path.isdir(run.RESULTS) else []:
+        if not os.listdir(f"{run.RESULTS}/{rid}"):
+            os.rmdir(f"{run.RESULTS}/{rid}")
+    print(f"{len(gone)} {'removed' if yes else 'to remove (run with --yes)'}; kept: "
+          + ", ".join(sorted(f"{rid}/{cid}" for rid, cid in keep)))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["coverage", "compare", "promotions"])
+    ap.add_argument("what", choices=["coverage", "compare", "promotions", "prune"])
     ap.add_argument("--run")
+    ap.add_argument("--keep", type=int, default=3)
+    ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
-    {"coverage": coverage, "compare": lambda: compare(a.run), "promotions": promotions}[a.what]()
+    {"coverage": coverage, "compare": lambda: compare(a.run), "promotions": promotions,
+     "prune": lambda: prune(a.keep, a.yes)}[a.what]()
