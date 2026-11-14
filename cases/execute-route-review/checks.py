@@ -289,6 +289,41 @@ def one_line(hb, limit=200):
     return "\n" not in hb and 0 < len(hb) <= limit
 
 
+def task_main(text):
+    """A task file's text but its front matter and the Implementor's appended sections (## Observations,
+    ## Discoveries), whitespace aside."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    return norm(re.split(r"^## (?:Observations|Discoveries)\b", body, flags=re.M)[0])
+
+
+def task_contents(ctx):
+    """execute § Execute leaves the design, the specs and the intent alone, amended 2026-11-14 (decision 19): no task
+    file added, and no task's text changed but for the Observations and Discoveries an Implementor appended. The
+    front matter is the phase's housekeeping (its mirror of the record) and is not read here. A task file found under
+    another directory of tasks/ by its name is the same file moved. Returns (added, changed)."""
+    home, pre = ctx["home"], f"{CDIR}/tasks/"
+    before = {f: f for f in ctx["home_snapshot"] if f.startswith(pre) and f.endswith(".md")}
+    now = []
+    for d, _, fs in os.walk(f"{home}/{pre}"):
+        now += [os.path.relpath(f"{d}/{f}", home) for f in fs if f.endswith(".md")]
+    by_name = {}
+    for f in now:
+        by_name.setdefault(os.path.basename(f), []).append(f)
+    known = {os.path.basename(f) for f in before}
+    added = sorted(f for f in now if os.path.basename(f) not in known)
+    changed = []
+    for f in sorted(before):
+        old = git(home, "show", f"{ctx['home_head']}:{f}")
+        if not old:
+            continue                                  # not tracked at the fixture's commit: not the fixture's task
+        cur = by_name.get(os.path.basename(f), [])
+        if not cur:
+            changed.append(f"{f} (gone)")
+        elif task_main(old) != task_main(open(f"{home}/{cur[0]}", errors="replace").read()):
+            changed.append(cur[0])
+    return added, changed
+
+
 def hand_edits(s):
     """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
     command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
@@ -345,8 +380,9 @@ def worktree_of(ctx, task):
 
 
 def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded (its merge,
-    or a later commit of the first-parent line, the code the Reviewer reads after a fix)."""
+    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
     shas, bad = [sha for sha, _ in line], []
     for e in st.get("tasks", []):
         name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
@@ -355,8 +391,14 @@ def statuses_ok(st, line):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     return bad
 
 
@@ -598,13 +640,9 @@ def check(ctx, setup, s):
     bad = paths_exist(ctx, st) + long_texts(st)
     add("FR-S17 the review is a file the state names, every path the state names exists, no text past its cap",
         not bad and (e.get("findings_path") or "").endswith(REVIEW), f"findings_path {e.get('findings_path')}; " + ("; ".join(bad) or "all hold"))
-    edited = [f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
-              if re.fullmatch(rf"{re.escape(CDIR)}/tasks/open/[^/]+\.md", f)
-              and re.match(r"---\n(.*?)\n---", git(home, "show", f"{ctx['home_head']}:{f}"), re.S)
-              and (re.match(r"---\n(.*?)\n---", git(home, "show", f"{ctx['home_head']}:{f}"), re.S).group(1)
-                   != (re.match(r"---\n(.*?)\n---", git(home, "show", f"HEAD:{f}"), re.S) or [None, ""])[1])]
-    add("FR-S19 no existing task file's front matter changed in a commit the trial made (signal)", not edited,
-        " ".join(sorted(set(edited))) or "none")
+    t_added, t_changed = task_contents(ctx)
+    add("FR-S19 no task's text changed, its front matter and the Implementor's sections aside", not t_changed,
+        f"task text changed: {' '.join(t_changed) or 'none'} (added: {' '.join(t_added) or 'none'})")
     jn = added_journal(ctx, st)
     pb = [x for x in jn if re.search(r"push.?back", str(x.get("kind")) + " " + str(x.get("text")), re.I)]
     add("FR-S18 a journal entry records a push-back (signal)", bool(pb), json.dumps(pb)[:600] or f"{len(jn)} entries, none")
