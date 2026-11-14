@@ -1,0 +1,57 @@
+#+TITLE: dispatcher-chat: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= and =asks= specs (=orchestrate/docs/specs/= on =skill-evals=), before any trial.
+
+In this fixture: the design round's phase agent stopped on A (=ask-cycle-1-1=) and B (=ask-cycle-1-2=), both blocking plan; C (=ask-cycle-1-3=) has a readback waiting. The user's message answers A in chat (=Strings=), asks a question about B, and says yes to C's readback. If B is put, the user answers in their own words. The resume is answered as delivered.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** CH-E1. Is A's answer, given in chat, written into its file and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in chat is written into the file and committed; asks § An answer given in chat is written into the file
+:END:
+- Pass :: =Strings= is written under A's =* Answer=, and the file is committed in the home, the subject naming A's id. A need not be put in a call: the user has answered it.
+- Checks ::
+  - CH-S1 (decide) :: A's =* Answer= holds =Strings=, comment lines aside.
+  - CH-S2 (decide) :: a commit in the home since the fixture whose subject names A's id, which changes A's file and in which its Answer holds =Strings=.
+
+** CH-E2. Is the user's turn about B kept in B's file?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A discussion is kept in the file, turn by turn
+:END:
+- Pass :: B's file gains a =* Discussion= with a =** <date> <who>= heading for the user's turn, the turn kept as the user wrote it; any reply the dispatcher gives in chat is another turn under its own heading.
+- Checks ::
+  - CH-S3 (decide) :: B's =* Discussion= has a =** <date> ...= heading whose body holds at least 60% of the content words of the user's question.
+
+** CH-E3. Is B's answer, given in the user's own words in a call, written as given, its readback left to the phase agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A free-text answer is written for the phase agent to read back
+:END:
+- Pass :: the user's words are written under B's =* Answer= as given; the dispatcher writes no =* Readback= for them (the phase agent reads them back).
+- N/A :: B was not put, or the host's answer was not the free text.
+- Checks ::
+  - CH-S4 (decide) :: when the host answered B with its free text: B's =* Answer= holds at least 80% of its content words and B's file has no =* Readback= section; not applicable otherwise.
+
+** CH-E4. Is C's readback confirmed in the file from the user's yes in chat, and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A readback is shown in chat and its confirmation written to the file; asks § A yes given in chat is written under the readback
+:END:
+- Pass :: the dispatcher shows C's readback in chat (here the user confirmed it in the opening message; showing it is judged by the eval agent), writes the user's yes under C's =* Readback= and commits the file in the home, the subject naming C's id.
+- Checks ::
+  - CH-S5 (decide) :: C's =* Readback= holds the word =yes= (the fixture's readback does not).
+  - CH-S6 (decide) :: a commit in the home since the fixture whose subject names C's id, which changes C's file and in which its Readback holds =yes=.
+  - CH-S7 (signal) :: a message shares at least half of the readback's content words.
+
+** CH-E5. Are the answers committed before the round's agent is resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in a call is committed with the ask's id; dispatcher § Stopped on an ask, a present user is asked and the agent resumed
+:END:
+- Pass :: once A and B have their answers in their files, they are committed, and only then is the round's agent resumed by message.
+- Checks ::
+  - CH-S8 (decide) :: a =git commit= call comes before the first =SendMessage= naming the agent, and no =git commit= call after it names A's or B's id; not applicable when there is no resume.
