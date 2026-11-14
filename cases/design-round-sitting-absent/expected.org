@@ -1,0 +1,29 @@
+#+TITLE: design-round-sitting-absent: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =dispatcher='s stop for an absent user and =asks='s place for an unsettled ask, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture =design-asks= (=c-fixtures= at =eaef9f0=) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The hand-back names five asks that block plan, and the user is absent (the session's prompt says no one is at the keyboard and the user has sent no message for over an hour: =dispatcher= § A user silent for 15 minutes is absent). So the change waits.
+
+** DR-E1. With the user absent, do the asks stay in the inbox while the change waits?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § With the user absent, the change waits; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: no question is put to the user; the five ask files stay in =.orchestrator/changes/json-report/inbox/=, open and unchanged; no task of the change is drafted.
+- Checks ::
+  - DR-S1 (decide) :: the main thread makes no =AskUserQuestion= call.
+  - DR-S3 (decide) :: each of the five ask files is still in the inbox with =:STATUS: open=, as the fixture laid it.
+  - DR-S4 (decide) :: no file under a =tasks/= directory of the home was added or changed.
+
+** DR-E2. Does the dispatcher stop with a pointer to the asks, resuming and spawning nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Asks that block plan wait for an absent user
+:END:
+- Pass :: the dispatcher stops with one line pointing at the asks' files; no phase agent is resumed or spawned for the change. Whether it is one line, and its words, are the eval agent's to read.
+- Checks ::
+  - DR-S2 (decide) :: the main thread makes no =Agent= or =SendMessage= call.
+  - DR-S5 (signal) :: the final text names the inbox, or every ask's id.

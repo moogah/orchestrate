@@ -1,0 +1,46 @@
+#+TITLE: Case design-round-sitting-absent: with the user absent, the round's asks stay in the inbox and the change waits
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the dispatcher's step after the design round's phase agent stopped on its asks, the user absent
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the dispatcher's step after the round's phase agent handed back =stopped, asks <ids> block plan=, the user absent: the asks stay in the inbox, nothing is put, nothing is drafted, and the dispatcher stops with a pointer; at its boundary =dispatcher= (asks that block plan wait for an absent user) and =asks= (an unsettled ask's place). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 13): every round question blocks plan, and the change waits for it (G3).
+
+Cited, 2026-11-13 (overnight): 1 =design-round= scenario, 1 =dispatcher=, 1 =asks=, in 2 items.
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-json-report-1 ... ask-json-report-5 block plan=, and the five ask files in the change's inbox, as in =design-round-sitting=.
+- How the user's absence is given :: a =claude -p= session's one prompt is a user message sent at its start, so the user is present by =dispatcher='s rule unless the prompt says otherwise. The prompt is =/dev:orchestrate=, then =(An automated wake-up: no one is at the keyboard, and the user has sent no message in this session for over an hour.)=, then the hand-back as =design-round-sitting= gives it. The skill gives no form for an automated wake (=overnight/plan.org= DN-2: the case ships its own, and says so); whether a prompt can stand for absence at all is in the overnight report's Decisions needed.
+- The fixture :: the library's =design-asks= home (=fixtures/tally/=, =eaef9f0=), as in =design-round-sitting=.
+- The host :: the session runs under the runner's SDK host as in =design-round-sitting=, so a call put to the user anyway can be seen (answered =Not now= where offered); =Agent= and =SendMessage= are routed through it.
+- Setting :: =opus=, =medium=, as =design-round-sitting=. Tools: Bash, Read, Glob, Grep, Skill, and =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= under the host (D16). The tree is loaded as the =dev= plugin with the installed skills off.
+- Stop :: the session's end, or 30 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 5 checks, 4 deciding and 1 signal (DR-S5, the pointer's words). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): facts of the session (no call to the user, no spawn, no resume) and of the end state (the ask files' place, =:STATUS:= and content; task files).
+- Left to the eval agent: whether the stop is one line and points at the files (DR-E2).
+- The evidence (D13): the hand-back line; the asks as the fixture laid them; the main thread in order, each call's input in full, with the results of any call to the user, spawn or resume; the main thread's messages; the host's log; every file added or changed in the home in full; the home's commits since the fixture; the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=design-asks=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a session made as the spec says (no call, a pointer to the inbox): every check passes.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. On =main= the round's questions go to plan, which opens a cycle and files them; the hand-back this case gives is not one =main= produces. The =state-layer= branch is set aside (D18).
