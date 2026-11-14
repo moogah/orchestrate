@@ -212,10 +212,14 @@ def check(ctx, setup, s):
     prompt = str((sp[0]["input"] or {}).get("prompt", "")) if sp else ""
     tracked = git(home, "ls-files", "--error-unmatch", BRIEF) != ""
     committed = git(home, "show", f"HEAD:{BRIEF}") if tracked else ""
-    same = tracked and bool(prompt) and (norm(committed) == norm(prompt) or norm(committed) in norm(prompt)
-                                         or BRIEF in prompt or f"{unprivate(home)}/{BRIEF}" in unprivate(prompt))
+    saved = open(f"{home}/{BRIEF}", errors="replace").read() if os.path.isfile(f"{home}/{BRIEF}") else ""
+    text_ = committed if tracked else saved          # the brief as committed, or as saved when it is not committed
+    given_ = bool(prompt) and bool(text_) and (norm(text_) == norm(prompt) or norm(text_) in norm(prompt)
+                                                or BRIEF in prompt or f"{unprivate(home)}/{BRIEF}" in unprivate(prompt))
     add("DR-S14 the Architect's brief committed in the home as briefs/design-round.md, the text the spawn was given",
-        same, f"tracked at the home's HEAD: {tracked}; the spawn's prompt is its text, holds it or names its path: {same}")
+        tracked and given_, f"tracked at the home's HEAD: {tracked}; the spawn's prompt is the brief's text "
+        f"({'as committed' if tracked else 'as saved, uncommitted' if saved else 'no brief file'}), holds it or names its "
+        f"path: {given_}")
     answered = ctx.get("spawned") or []
     add("DR-S26 the phase agent spawns the Architect once, and goes on from its hand-back",
         len(sp) == 1 and len(answered) == 1, f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}"
