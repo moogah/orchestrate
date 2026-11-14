@@ -122,7 +122,7 @@ def standin(ctx, line):
         wrote = lay_findings(ctx)
         ctx["spawned"].append({"input": inp, "wrote": wrote, "id": AGENT_ID})
         return f"It handed back:\n\n{line}\n\nagentId: {AGENT_ID}"
-    return harness.agent_standin([(match, text)])
+    return harness.agent_standin([(match, text)], agent_id=False)   # the message carries AGENT_ID, which the checks read
 
 
 def build(ctx):
