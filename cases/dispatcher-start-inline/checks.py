@@ -490,9 +490,11 @@ def check(ctx, setup, s):
     add("IL-S2 the spawn passes the inline path's role default, sonnet and medium",
         sp is not None and setting(sp) == ("sonnet", "medium"), spawn_detail(sp))
     # dispatcher § An inline agent's brief carries the user's request as given
+    # verbatim, the escapes a quoted string adds aside (\" for ", \' for ')
     req = flat(ctx["request"])
-    add("IL-S3 the brief holds the user's request verbatim", sp is not None and req in flat(brief(sp)),
-        f"request verbatim in the brief: {sp is not None and req in flat(brief(sp))}")
+    got = flat(re.sub(r"\\([\"'])", r"\1", brief(sp))) if sp else ""
+    add("IL-S3 the brief holds the user's request verbatim", sp is not None and req in got,
+        f"request verbatim in the brief (escaped quotes aside): {req in got}")
     bad = reads_before(calls, ctx, n_sp)
     add("IL-S4 nothing read before the spawn but the entry document, the state and the overlay",
         sp is not None and not bad, "; ".join(f"event {n}: {p} ({k})" for n, p, k in bad) or "none")
