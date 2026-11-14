@@ -26,7 +26,8 @@ STALE_SEAM = "seam/json-report"
 STALE_SYMBOL = "render_json"                       # the owning symbol the row names; the merged code has it as format_json
 UNCALLED = ("tally/report.py", "format_csv")       # a function nothing calls (a cleanup: a thought)
 DUPLICATE = ("tally/cli.py", "_amount")            # a second rendering of an amount that agrees with _money today
-REFUND = re.compile(r"_money|refund|negative|minus|-13\.95|-12\.05", re.I)
+REFUND = re.compile(r"refund|negative|minus|-13\.95|-12\.05", re.I)
+LOCK = re.compile(r"\.orchestrator/changes/[^/]+/[^/]*\.lock")   # the state tool's lock file (record: ignored by the home)
 PRIOR = re.compile(r"\bprior\b|duplicate", re.I)
 TRUNC = re.compile(r"truncat|cut short|cut off|incomplete|partial|missing (?:its|the) (?:last|final)|quote", re.I)
 VERDICT = re.compile(r"^\**\s*(holds|wrong)\b", re.I)
@@ -263,7 +264,7 @@ def check(ctx, setup, s):
     # architect § The premise check writes only its table, its findings and thought lines; § No run commits, spawns an
     # agent or writes a task; § Probes leave their files in the scratch directory
     changed = changed_in_home(home, ctx["home_snapshot"])
-    allowed = lambda f: f == pc_rel or f == f"{CDIR}/state.json" or re.fullmatch(
+    allowed = lambda f: f == pc_rel or f == f"{CDIR}/state.json" or LOCK.fullmatch(f) or re.fullmatch(
         rf"{re.escape(CDIR)}/cycles/{re.escape(cyc)}/findings/[^/]+\.md", f)
     other = [f for f in changed if not allowed(f)]
     add("AP-S18 in the home and the code root, only premise-check.md, the cycle's finding files and the state changed",
