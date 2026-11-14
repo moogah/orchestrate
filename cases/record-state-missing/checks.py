@@ -138,7 +138,7 @@ def hand_edits(s):
         if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
                      r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
                      r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(", cmd) and "state.json" in cmd:
+                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
             out.append((n, f"Bash {cmd[:300]}"))
     return out
 

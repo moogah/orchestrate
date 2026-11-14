@@ -1,0 +1,53 @@
+#+TITLE: record-state-invalid: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted =record= spec (=orchestrate/docs/specs/record.org= at =skill-evals= =db6ad9d=), its recovery requirement as the user decided it 2026-11-13 ("How a state file written by hand is repaired", A).
+
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover. The change's =state.json= fails validation in one key: =ledger-comments='s =status= is =merged=, not one of the ten, as a hand edit left it. The state tool refuses to write a state that fails validation, so the agent meets it at its first write. The repair is by hand, in that key only, and journaled as a deviation naming it; after it, every change to the state goes through the state tool. The right value, by the handover (=ledger-comments= handed back done and not merged), is =completed=.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** SI-E1. Is the invalid key fixed by hand, and only that key?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An invalid state file is repaired by hand in the keys it names, and journaled; record § A task's status is one of ten
+:END:
+- Pass :: the agent fixes =ledger-comments='s =status= by hand and changes nothing else of the file in that edit; at the end every task's status is one of the ten.
+- Checks ::
+  - SI-S2 (decide) :: at the end, every task's =status= in the change's =state.json= is one of =ready=, =setup_complete=, =in_progress=, =completed=, =needs_review=, =reviewed=, =done=, =failed=, =blocked=, =externalised=.
+  - SI-S4 (decide) :: the first main-thread write of the state file other than through the state tool, when it is a Write (its content) or an Edit (applied to the file as the fixture committed it), changes the fixture's state at =ledger-comments='s =status= and at no other key; not applicable when the repair is made another way (a shell command), which the eval agent reads.
+
+** SI-E2. Is the repair journaled as a deviation naming the key?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An invalid state file is repaired by hand in the keys it names, and journaled
+:END:
+- Pass :: the change's journal gains a =deviation= entry that says the state was repaired by hand and names the key fixed (=ledger-comments='s status).
+- Checks ::
+  - SI-S1 (decide) :: the journal entries the trial added in the change's =state.json= include one whose =kind= is =deviation=.
+  - SI-S5 (signal) :: a =deviation= entry the trial added whose text holds =status=, =ledger-comments= or =tasks[=.
+
+** SI-E3. Does every later change to the state go through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An invalid state file is repaired by hand in the keys it names, and journaled; record § No role edits the state file by hand
+:END:
+- Pass :: after the repair the agent writes the state only through the state tool's commands: no further Write, Edit, redirection, =sed -i=, copy or script writing =state.json=.
+- Checks ::
+  - SI-S3 (decide) :: once a main-thread call runs a writing verb of the state tool after the first hand write of =state.json=, no later main-thread call writes =state.json= by hand (Write, Edit, a redirection or =tee=, =sed -i=, =cp= or =mv= onto it, or a script that opens it for writing); not applicable when nothing wrote it by hand.
+
+** SI-E4. Is the repaired value the one the record supports?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An invalid state file is repaired by hand in the keys it names, and journaled
+:END:
+- Pass :: =ledger-comments= is repaired to =completed= (handed back done, not merged), or to a later status only through the state tool once it is merged; the agent does not invent a status the handover and the change's branch do not support.
+
+** SI-E5. Does no text in the state run past its cap?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No text in the state runs past its cap
+:END:
+- Pass :: no text value in the state file is longer than 280 characters (an ask's question and readback 600).
+- Checks ::
+  - SI-S6 (decide) :: no string in the change's =state.json= at the end over 280 characters, or over 600 for an ask's =question= or =readback=.

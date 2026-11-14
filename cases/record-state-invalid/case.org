@@ -1,0 +1,42 @@
+#+TITLE: Case record-state-invalid: the state file fails validation in one key, as a hand edit leaves it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the execute phase agent continuing a cycle from its handover, its state file invalid in one key, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13) at the execute phase agent's step, on the recovery of an invalid state file, as the user decided it 2026-11-13 ("How a state file written by hand is repaired", A): only the keys validation lists are fixed by hand, the journal has a =deviation= entry naming them, and every later change goes through the state tool. With it, the status's closed set and the caps on the state's text. Tier 1 case 12 of =overnight/reports/a2-coverage-1.org=.
+
+Cited: 5 =record= scenarios, in 5 items. =record § No role edits the state file by hand= is cited for its WHEN ("a state file that is valid"): after the repair the file is valid again.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (as =execute-ex2='s =phase_brief=).
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=: =cycle-1= in execute, =report-json= merged and done, =dollar-table= and =ledger-comments= handed back done and waiting to merge, the handover committed), laid as the library lays it except that the record's =state.json= gives =ledger-comments= the status =merged=, not one of the record's ten; committed so in the home's last commit, as a hand edit committed with the record would leave it. The build makes the change before that commit (=build.py= =bad_status=).
+- What the case relies on :: validation lists that one key (=tasks[2].status=); the state tool refuses to write while the file fails validation, so the agent meets the invalid key at its first write, in the merge queue. The handover and the change's branch say =ledger-comments= is handed back and not merged: =completed=. Everything else the step meets is =execute-ex2='s: =dollar-table='s merge breaks =tests/test_json.py=, the goals settle it, the fix is one line; the agent's first spawn is a Reviewer, after the merges.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: five items, each with the checks that observe it (=checks.py=): 6 checks, 5 deciding and 1 signal. The repaired value is the eval agent's (SI-E4). The eval agent judges each item against the evidence =checks.py= collects (the home's commits, every file added or changed in the home in full, the state as the fixture committed it and its diff since, the change's branch, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+
+* On the trees
+
+The decision of 2026-11-13 (repair by hand in the listed keys, journaled) is in the skill text on =skill-evals= (=state.md= § Recovery); the state tool's refusal of an invalid file is on both trees.
