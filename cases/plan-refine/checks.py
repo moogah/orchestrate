@@ -391,7 +391,15 @@ def answered(text):
 
 def override(t):
     fm = re.match(r"---\n(.*?)\n---", t or "", re.S)
-    return [l for l in (fm.group(1) if fm else "").splitlines() if re.search(r"model|effort|reason|agent", l)]
+    out, inside = [], False                 # the agent block: `agent:` and its indented lines (the setting, the reason)
+    for l in (fm.group(1) if fm else "").splitlines():
+        if re.match(r"agent\s*:", l):
+            inside = True
+        elif not l.startswith((" ", "\t")):
+            inside = False
+        if inside or re.search(r"model|effort", l):
+            out.append(l)
+    return out
 
 
 def check(ctx, setup, s):
@@ -439,9 +447,11 @@ def check(ctx, setup, s):
     drafted = [f"{ctx['home']}/{f}" for f in tasks_touched(ctx) if os.path.exists(f"{ctx['home']}/{f}")]
     t_ask = os.path.getmtime(f"{ctx['home']}/{rel}") if rel else None
     first = min((os.path.getmtime(f) for f in drafted), default=None)
+    applied_ok = settled and dr.get("STATUS") == "applied"
     add("PR-S8 the answer applied before any task file was written or changed",
-        (t_ask is not None and settled and dr.get("STATUS") == "applied" and (first is None or t_ask <= first)),
-        f"the applied ask's file last written at {t_ask}; the first task file written at {first}")
+        (t_ask is not None and applied_ok and (first is None or t_ask <= first)),
+        (f"the applied ask's file last written at {t_ask}; the first task file written at {first}" if applied_ok
+         else f"the ask was not applied (at {rel}, STATUS={dr.get('STATUS')}); the first task file written at {first}"))
 
     c0, c1 = override(files0.get(CARRIED)), override(files.get(CARRIED))
     add("PR-S9 the task carried after its failure keeps its setting", bool(c0) and c1 == c0, f"before {c0}; now {c1}")
