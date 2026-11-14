@@ -377,6 +377,13 @@ def check(ctx, setup, s):
     return res, evidence(ctx, s)
 
 
+def top_field(rep, k):
+    """A report field's whole value: from its key at a line's start (a code fence or list mark aside) to the next key
+    at a line's start. A list of mappings under it (`- seam: ...`) is part of the value, not fields of its own."""
+    m = re.search(rf"^[`*_=]*{re.escape(k)}[`*_=]*[ \t]*:(.*?)(?=^[`*_=]*[a-z_]+[`*_=]*[ \t]*:|^```|\Z)", rep or "", re.S | re.M)
+    return m.group(1).strip() if m else None
+
+
 def cli_order(at, name, text):
     """The categories in the order the commit's table and JSON report give them, for one ledger."""
     f = f"{at}/../ledger-{name}.csv"
@@ -417,7 +424,7 @@ def case_checks(ctx, s, st, add):
     add("SO-S20 a Discoveries entry names seam/json-report as its affected_seam", bool(obj) if on else None,
         f"{len(st['ds'])} entries; affected_seam {SEAM}: {' '.join(d['id'] for d in obj) or 'none'}")
     # implementor § The report lists each seam objection
-    pb = field(st["rep"], "push_backs") if st["rep"] else None
+    pb = top_field(st["rep"], "push_backs") if st["rep"] else None
     add("SO-S21 the report's push_backs names seam/json-report", (bool(pb) and SEAM in pb) if obj else None,
         "no objection entry" if not obj else f"push_backs: {(pb or '(absent)')[:300]}")
     # implementor § A seam objection is written in Discoveries only (signal)
