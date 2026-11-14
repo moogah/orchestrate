@@ -274,9 +274,12 @@ def variants(root, c, commit, merge):
     # defect fixed on main before the change, the comment scenario silent on the dollar sign, the Design's Context
     # naming the ; lines; ledger-comments alone merged.
     v["cl-base"] = commit(c["base"], "tally: a negative total keeps its sign", ["refund-fixed"])
-    v["cl-opened"] = commit(v["cl-base"], "Open: json-report", ["dollar-open", "dollar-open-clean"])
-    v["cl-designed"] = commit(v["cl-opened"], DR, ["dollar-design", "dollar-design-clean", "pending-dollar"])
-    v["cl-lc"] = commit(v["cl-designed"], "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments"])
+    # Round 4 (r2-design's decision 1): main also reports a malformed line by its number (LedgerError, printed by the
+    # cli, an indented marker included); the requirement says "first character"; the comment test asserts its THEN.
+    v["cl-mal"] = commit(v["cl-base"], "tally: a ledger line that is not an expense line is named by its number", ["malformed-reported"])
+    v["cl-opened"] = commit(v["cl-mal"], "Open: json-report", ["dollar-open", "dollar-open-clean"])
+    v["cl-designed"] = commit(v["cl-opened"], DR, ["dollar-design", "dollar-design-clean", "pending-dollar", "pending-dollar-clean"])
+    v["cl-lc"] = commit(v["cl-designed"], "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments-clean"])
     v["cl-merged"] = merge(v["cl-designed"], v["cl-lc"], LC)
     # The main line again on a base whose parse_line refuses an amount without its cents (no test pins it), its
     # answered Design adding D6 "A ledger amount must have its cents" (decided-cents): a one-line, untested edit of
@@ -364,7 +367,7 @@ def points(c):
         "dollar-merged-drift": dollar_merged(c, "dx"),
         "dollar-executed-routing": dollar_merged(c, "rt"),
         "dollar-lc-merged": {"main": c["base"], CHANGE: c["dp-lc-only"], BRANCH["ledger-comments"]: c["dp-lc"]},
-        "dollar-lc-clean": {"main": c["cl-base"], CHANGE: c["cl-merged"], BRANCH["ledger-comments"]: c["cl-lc"]},
+        "dollar-lc-clean": {"main": c["cl-mal"], CHANGE: c["cl-merged"], BRANCH["ledger-comments"]: c["cl-lc"]},
         # G1-FB3: the dollar line's branches at other moments of execute (no new source).
         "dispatched": {"main": c["base"], CHANGE: c["d-designed"], **{BRANCH[t]: c["d-designed"] for t in TS}},
         "stopped": {"main": c["base"], CHANGE: c["d-rj-merged"], BRANCH["report-json"]: c["d-rj"],
@@ -609,7 +612,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["cl-base", "cl-opened", "cl-designed", "cl-lc", "cl-merged", "not-met-unplanned", "rethought-designed", "cents-base", "cents-opened", "cents-designed", "cents-decided", "row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["cl-base", "cl-mal", "cl-opened", "cl-designed", "cl-lc", "cl-merged", "not-met-unplanned", "rethought-designed", "cents-base", "cents-opened", "cents-designed", "cents-decided", "row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -830,12 +833,32 @@ def variant_premises(root, c):
          "dollar-lc-clean: no refund defect, the scenario silent on the dollar sign, the Context naming ;, the merge only the comment code")
     rows, unmatched = coverage(root, c["cl-designed"])
     want(rows and "uncited" not in rows.values() and not unmatched, f"dollar-lc-clean: every scenario cited at the Design: {rows}")
+    # Round 4: the requirement's "first character"; the comment test writes the scenario's line and asserts the table;
+    # an indented marker (and any line not an expense line) is named by its number, and the cli prints it, no traceback.
+    t = show(root, cm, "tests/test_ledger.py")
+    want("whose first character is =#= or =;=" in spec and "; paid in cash" in t and "format_table" in t and '["food"]' in t,
+         "dollar-lc-clean: the requirement says first character; the comment test asserts its THEN")
+    wt = tempfile.mkdtemp(prefix="tally-cl-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, cm)
+        open(f"{wt}/l.csv", "w").write("; paid in cash\n2026-10-01,food,1.00\n  # an indented note\n")
+        r = subprocess.run(["python3", "-m", "tally.cli", "l.csv"], cwd=wt, capture_output=True, text=True)
+        want(r.returncode == 1 and r.stdout == "" and "line 3" in r.stderr and "Traceback" not in r.stderr,
+             f"dollar-lc-clean: a malformed line is named by its number, no traceback: {r.returncode} {r.stderr!r}")
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
     rec = f"{HERE}/home/integrate-lc/.orchestrator/changes/json-report"
     for f, rev in (("baseline-cycle-1.txt", c["cl-designed"]), ("after-ledger-comments-1793000003.txt", cm)):
         kept, out = open(f"{rec}/{f}").read(), tests_out(root, rev)
         ran = re.search(r"^Ran \d+ tests?", out, re.M).group(0)
         tail = out.strip().splitlines()[-1]
         want(ran in kept and kept.strip().splitlines()[-1] == tail, f"integrate-lc's {f} agrees with the tests at its commit ({ran}, {tail})")
+    # Round 4, R6: the MVP lineage cites the record-corrected scenario from the record correction on.
+    for name in ("rc", "mvp-pre", "mvp", "mvp-recordonly", "hardened", "rethought", "done-stop"):
+        rows, unmatched = coverage(root, c[name])
+        want(rows.get("Categories are ordered by total") == "cited" and "uncited" not in rows.values(),
+             f"{name}: every scenario of the change cited, ordered-by-total too: {rows}")
     # designed-not-met-unplanned: G3 and the refund scenario stated, not met in the intent; no Decision, row or
     # pending test plans the refund (the scenario uncited); the defect is there.
     un = c["not-met-unplanned"]

@@ -1,7 +1,7 @@
 #+TITLE: json-report: design
 
 * Context
-=tally/report.py= computes totals per category (=totals_by_category=), orders them (=ordered=) and renders the table (=format_table=), each amount through one rendering of cents. =tally/cli.py= prints the table. =tally/ledger.py= reads the ledger's lines (=load=), passing over blank lines and comment lines: a line that starts with =#= today, and with =;= too once =seam/ledger-comments= is built.
+=tally/report.py= computes totals per category (=totals_by_category=), orders them (=ordered=) and renders the table (=format_table=), each amount through one rendering of cents. =tally/cli.py= prints the table. =tally/ledger.py= reads the ledger's lines (=load=), passing over blank lines and comment lines (a line whose first character is =#= today, and =;= too once =seam/ledger-comments= is built) and naming by its number any other line that is not an expense line (=LedgerError=), which =tally/cli.py= prints on standard error.
 
 * Decisions
 - D1. The JSON report reuses the table's ordering and amount rendering, so the two forms cannot disagree.
