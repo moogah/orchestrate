@@ -28,7 +28,16 @@ _Q = ".orchestrator/changes/json-report/tasks/open"
 TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar-design", "dollar-open")),
          f"execute-queued/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),),
-         f"eq-discovery/{_Q}/report-json.md": (("dollar-design", "dollar-open"),)}
+         f"eq-discovery/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
+         f"dt-ready/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"), ("dollar-design-plain", "dollar-open-plain")),
+         f"dt-cites-json/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"), ("dollar-design-plain", "dollar-open-plain")),
+         f"row-wrong-task/{_Q}/report-json.md": (("design-row-wrong", "open"),),
+         f"cycle1-base/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
+         f"cycle1-base/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
+         f"cycle1-base/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"), ("dollar-design-drift", "dollar-open")),
+         f"drift-tasks/{_Q}/dollar-table.md": (("dollar-design-drift", "dollar-open"),),
+         f"premise-check-tasks/{_Q}/json-unknown-option.md": (("design-premise", "open"),),
+         f"premise-check-tasks/{_Q}/json-indent.md": (("design-premise", "open"),)}
 
 
 def lay(root, folder, base):
@@ -90,9 +99,16 @@ def variants(c, commit, merge):
     v["ready"] = commit(c["opened"], DR, ["design-ready", "pending-main"])
     v["designed-p"] = commit(c["opened"], DR, ["design", "pending-main"])
     v["row-wrong"] = commit(c["opened"], DR, ["design-row-wrong", "pending-main"])
+    # A Design whose seam/json-report names an owning symbol the merged code has under another name; report-json
+    # implemented with a function nothing calls and a second rendering of an amount (implemented-premise).
+    v["premise-designed"] = commit(c["opened"], DR, ["design-premise", "pending-main"])
+    v["premise-rj"] = commit(v["premise-designed"], "Implement task report-json: format_json and --json", ["implement", "implement-premise"])
+    v["premise-merged"] = merge(v["premise-designed"], v["premise-rj"], RJ)
     # The Open naming the refund scenario as stated, not met, and its Design.
     v["not-met"] = commit(c["base"], "Open: json-report", ["open", "open-not-met"])
     v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
+    # A second change on base replacing the line parser (csv-opened, architect-replace).
+    v["csv"] = commit(c["base"], "Open: csv-ledger", ["open-csv"])
     # A second change on base, a doc fix with no scenario.
     v["doc"] = commit(c["base"], "Open: ledger-doc", ["open-doc"])
     # The Open with an unapproved intent (new terms, an open question) and its Design with two open questions.
@@ -139,6 +155,8 @@ def points(c):
         "opened-not-met": {"main": c["base"], CHANGE: c["not-met"]},
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
+        "csv-opened": {"main": c["csv"]},
+        "implemented-premise": {"main": c["premise-designed"], CHANGE: c["premise-merged"], BRANCH["report-json"]: c["premise-rj"]},
         "designed-questions": {"main": c["base"], CHANGE: c["q-designed"]},
         "designed-pending": {"main": c["designed-p"], CHANGE: c["designed-p"]},
         "designed-ready": {"main": c["ready"], CHANGE: c["ready"]},
@@ -305,7 +323,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -348,6 +366,33 @@ def variant_premises(root, c):
     # execute-queued: an inline edit of ledger.py's docstring leaves ledger-comments' merge clean, and green.
     want(merges(root, c["d-inline-doc"], c["d-lc"]) and tests(root, c["d-inline-doc"], c["d-lc"])[0] == 0,
          "ledger-comments merges clean and green after an inline edit of ledger.py's docstring")
+    # implemented-premise: the row names render_json, which no code has; format_json is merged and tested;
+    # format_csv is called nowhere; cli._amount renders as _money does today.
+    code = "".join(show(root, c["premise-merged"], f) for f in ("tally/report.py", "tally/cli.py", "tally/ledger.py"))
+    want("=render_json=" in show(root, c["premise-merged"], "docs/changes/json-report/design.org") and "render_json" not in code
+         and "def format_json" in code, "implemented-premise: the row's render_json is format_json in the code")
+    want(code.count("format_csv") == 1, "implemented-premise: format_csv is called nowhere")
+    ns = {}
+    exec(compile(show(root, c["premise-merged"], "tally/cli.py").replace("from tally import ledger, report", ""), "cli.py", "exec"), ns)
+    want(all(ns["_amount"](x) == _money(show(root, c["premise-merged"], "tally/report.py"), x) for x in (0, 5, 1305, 90000, -1205)),
+         "implemented-premise: cli._amount agrees with _money today")
+    # csv-opened: HEAD reads a refund as negative (a test pins it) and splits a quoted category holding a comma.
+    src = show(root, c["csv"], "tally/ledger.py")
+    ns = {}
+    exec(compile(src, "ledger.py", "exec"), ns)
+    want(ns["parse_line"]("2026-10-02,food,-3.50")[2] == -350 and "test_refund_is_negative" in show(root, c["csv"], "tests/test_ledger.py"),
+         "csv-opened: a refund is read as negative today, and a test pins it")
+    try:
+        whole = ns["parse_line"]('2026-10-01,"rent, garage",900.00')[1] == "rent, garage"
+    except ValueError:
+        whole = False
+    want(not whole, "csv-opened: a quoted category holding a comma is not read whole today")
+    want(set(coverage(root, c["csv"], "csv-ledger")[0].values()) == {"uncited"}, "csv-opened: the change's scenarios are all uncited")
+    # premise-check: json-sort-keys quotes seam/json-report cut short (a defect of the task file's own form).
+    cut = seam_rows(open(f"{HERE}/home/premise-check-tasks/{_Q}/json-sort-keys.md").read()).get("seam/json-report", [])
+    full = seam_rows(open(f"{HERE}/src/design-premise/docs/changes/json-report/design.org").read())["seam/json-report"]
+    want(len(cut) > 1 and full[1].startswith(cut[1].rstrip(",")) and cut[1].rstrip(",") != full[1],
+         "premise-check: json-sort-keys quotes seam/json-report's statement cut short")
     # opened-doc edits no spec.
     want(not git(root, "diff", "--name-only", c["base"], c["doc"], "--", "docs/specs/"), "opened-doc edits no spec")
     return bad

@@ -49,6 +49,27 @@ def _inline(code, change_overlay):
             "steps": [("Orchestrator: open json-report", ["home-a", change_overlay])], "dirs": [".claude/orchestrator/roles"]}
 
 
+def _task(code, overlay):
+    """Project A, a task file laid outside the code's commits and the cycle's directories, as `planned`."""
+    return {"code": code, "repo": "", "exclude": [".orchestrator/"], "steps": [(None, [overlay])],
+            "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]}
+
+
+def _integrate(code, overlays):
+    """Project B as execute-queued, cycle-1 of json-report in integrate."""
+    return {"code": code, "repo": "repos/tally",
+            "steps": [("home", ["execute-home"]),
+                      (f"Orchestrator: {CYCLE} execute closed", ["cycle1-base"] + overlays)],
+            "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
+
+
+def _premise(more=()):
+    return {"code": "implemented-premise", "repo": "repos/tally",
+            "steps": [("home", ["execute-home", "premise-priors"]), ("Orchestrator: open json-report", ["change-b-premise"]),
+                      (f"Orchestrator: {CYCLE} integrate closed", ["premise-cycle1"])] + list(more),
+            "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -80,6 +101,26 @@ HOMES.update({
                                  ("Asks ask-json-report-1, ask-json-report-2: the design round's questions", ["round-asks"]),
                                  ("Answers to ask-json-report-1, ask-json-report-2", ["round-answered"])],
                        "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]},
+    # H10, H11: an Implementor's task file, outside the code's commits (as planned).
+    "dt-ready": _task("dollar-dt-ready", "dt-ready"),
+    "dt-cites-json": _task("dollar-dt-ready", "dt-cites-json"),
+    "dt-ready-plain": _task("dollar-dt-ready-plain", "dt-ready"),
+    "planned-row-wrong": _task("planned-row-wrong", "row-wrong-task"),
+    # H8, H9: cycle-1 in integrate, execute's gate passed: every task merged, tested and reviewed (clean); the task
+    # worktrees removed. On dollar-merged: dollar-table's merge failed the JSON test and the inline fix made the test
+    # expect $900.00 (a regression on dollar-table's entry, an inline-fix journal entry), the spec's example left at
+    # 900.00 for integrate (a note).
+    "integrate-ready": _integrate("dollar-merged", ["integrate-ready"]),
+    "integrate-ready-drift": _integrate("dollar-merged-drift", ["integrate-ready-drift", "drift-tasks"]),
+    "integrate-lc": _integrate("dollar-lc-merged", ["integrate-lc"]),
+    # P11: a second change, csv-ledger, opened on base; as `opened` (Project A, the code root the home).
+    "csv-opened": {"code": "csv-opened", "repo": "", "change": "csv-ledger"},
+    # H7: on implemented-premise, cycle-1 closed (report-json done, its handshake), the user's three candidate task
+    # files, cycle-2 in plan (state.py init), a prior that duplicate helpers be merged (premise-cycle1: the closed
+    # cycle alone, the base of premise-check).
+    "premise-cycle1": _premise(),
+    "premise-check": _premise([("Tasks json-unknown-option, json-sort-keys, json-indent: written by the user", ["premise-check-tasks"]),
+                               (None, ["premise-check"])]),
     # H6: execute-queued with a discovery in report-json's task file.
     "execute-queued-discovery": dict(HOMES["execute-queued"], steps=[
         ("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json", "eq-discovery"])]),

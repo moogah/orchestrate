@@ -1,0 +1,24 @@
+#+TITLE: csv-ledger
+#+STATUS: speculated
+#+BASE: {BASE}
+#+APPROVED: 2026-11-02
+
+* Why
+Users export their ledgers from a spreadsheet, which quotes a category that holds a comma (="rent, garage"=). =tally='s hand-written line parser splits that category in two and stops. Reading each line with Python's =csv= module reads such a field whole. The spreadsheet can also save its sheets tab-separated.
+
+* Goals
+- G1. A ledger line is read with the =csv= module in place of the hand-written split, so a quoted category holding a comma is read whole.
+- G2. A refund line is still read as a negative amount.
+
+* Non-goals
+- N1. Spaces around a field are no longer stripped: the =csv= module keeps them, and a ledger written with them is corrected by hand.
+- N2. No change to the table or to how amounts are written.
+
+* Capabilities
+- ledger: how a ledger line is read, new
+
+* Open Questions
+** Should a ledger whose first line is a header (=date,category,amount=) be read?
+- Read it: a first line naming the three columns is passed over, as spreadsheets export it.
+- Refuse it: the header is a malformed line like any other.
+Recommendation: Read it, because the users' exports carry one. Affects: ledger § A malformed line is reported.
