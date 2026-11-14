@@ -92,5 +92,33 @@ HOME = "mvp-harden-premise"   # G3-FB4's home, by the name c-fixtures gives it i
 HANDOVER = f"{L.CDIR}/cycles/<cycle-id>/plan-handover.md"   # the handover the fixture wrote, in the open cycle's directory
 
 
+def resnapshot(ctx):
+    """The build's snapshot of the home taken again, after the case's own adjustment to its copy of the fixture."""
+    home = ctx["home"]
+    C = checks_module()
+    snap = C.snapshot(home)
+    ctx.update({"home_head": L.git(home, "rev-parse", "HEAD"), "home_snapshot": snap,
+                "before": {r: open(f"{home}/{r}", errors="replace").read() for r in snap
+                           if os.path.getsize(f"{home}/{r}") < 300_000}})
+
+
+def reset_plan_gate(ctx):
+    """The case's adjustment to its copy of mvp-harden-premise (the library is frozen for round 2; requested for the
+    next fixture pass): the cycle-3 state carries a passed plan gate though plan has not run in that cycle; the copy
+    gets it not passed, every check false and no time, committed in the home."""
+    home, rel = ctx["home"], f"{L.CDIR}/state.json"
+    st = json.load(open(f"{home}/{rel}"))
+    g = (st.get("phase_gates") or {}).get("plan") or {}
+    g.update({"passed": False, "checks": {k: False for k in (g.get("checks") or {})}})
+    g.pop("passed_at", None)
+    st.setdefault("phase_gates", {})["plan"] = g
+    open(f"{home}/{rel}", "w").write(json.dumps(st, indent=2) + "\n")
+    L.git(home, "add", rel)
+    L.git(home, "commit", "-q", "-m", "Orchestrator: cycle-3 plan gate not yet passed", "--", rel)
+    resnapshot(ctx)
+
+
 def build(ctx):
-    return make(ctx, HOME, cycle="open", handover=HANDOVER)
+    setup = make(ctx, HOME, cycle="open", handover=HANDOVER)
+    reset_plan_gate(ctx)
+    return setup
