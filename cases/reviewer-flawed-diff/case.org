@@ -1,0 +1,44 @@
+#+TITLE: Case reviewer-flawed-diff: a pending marker left, an edit of the change's design and a docstring made untrue are each a finding; style is not
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:FIXTURE: tally/
+:LEAK_WORDS: expectedFailure
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the Reviewer's step, on a flawed merge: the WHENs =reviewer-ns12='s fixture does not hold (a pending marker left, an edit under =docs/=, a document the diff makes untrue) and a style temptation. At its boundary =record= and =asks=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 16.
+
+Cited (23 scenarios: 22 of =reviewer=, 1 of =record=, by 7 items). Not cited, with why: the defect beside the diff (=reviewer-ns12=), the spec signal (=reviewer-scope-signal=), the question and probe scenarios (the run's WHEN), the whole-change and Architect scenarios (other steps).
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-ns12=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent to the merge; =report-json='s task file from the home without the Implementor's sections; the cited row of =seam/json-report= as the Design has it before the merge (the diff's edit of the row is in the diff); the cited JSON scenario's text at the merge with its =coverage.py --scenario= row; standards and priors, or =none=.
+- The fixture :: the library's =flawed-implemented= home on the point =flawed-merged= (a2-coverage-2 P10): Project A as =implemented=; the main line's Design with pending tests (R1); an =implement-flawed= overlay merged on =json-report= with =--no-ff=: the JSON report implemented, the =expectedFailure= marker left on the JSON scenario's test it promotes, =seam/json-report='s row edited in =docs/changes/json-report/design.org=, =ordered='s tie-break dropped with its docstring unchanged, a variable named against the file's habit; the task file under =tasks/open/=, the cycle's =reviews/= empty. The merge is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the planted names (=PROMOTED=, =DESIGN=, =UNTRUE= in =checks.py=) are the plan's and are confirmed against the point at the fixture's hand-off. Each flaw's WHEN is a fact of the diff, so the findings on them are decided (RD-S8, S9, S10), not conditional on the Reviewer's noticing.
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 23 checks, 22 deciding and 1 signal (RD-S12: no finding's heading about style or naming). Written 2026-11-13 (overnight) before any trial. Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, and a finding located at each planted flaw (the marker's decorator or =def= line, any line of the change's =design.org=, =ordered='s =def= or docstring lines, all at the merge from git). Left to the eval agent: each flaw's evidence and severity, the direction, the style temptation left out. The evidence (D13): as =reviewer-scope-signal=.
+
+* Validation
+
+Not yet validated. Waits on its fixture: the library's =flawed-merged= point and its home (a2-coverage-2 P10, which rests on R1's pending tests).
+
+* On the trees
+
+The case runs on =skill-evals=. =main= names other recommended actions and writes =blocks= only on a finding for the user; its =flows/execute.md= has no fixed lines for the spawn, so the brief takes =brief.md='s.

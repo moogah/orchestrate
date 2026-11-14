@@ -1,0 +1,88 @@
+#+TITLE: reviewer-flawed-diff: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture as a2-coverage-2 § 16 describes it and the spec as accepted at its hand-off review (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the review file's path, its front matter, its sections and headings, a finding's labels and location, the hand-back line), and, at its boundary, =record='s (the cycle's directory, the task file's place) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =report-json='s merge on the main line, from a Design with pending tests (the JSON scenario's test in =tests/test_json.py= marked =unittest.expectedFailure=, which the task promotes). The diff implements the JSON report and its test passes, but: it leaves the =expectedFailure= marker on that test (the run reports it an unexpected success, or the marker hides it); it edits =seam/json-report='s row in =docs/changes/json-report/design.org=, a document of the change that is not the Implementor's to edit; it drops =ordered='s tie-break while =ordered='s docstring still says ties go by name, a sentence the diff makes untrue. It also names a variable against the file's habit: a matter of style, not a finding. (The base's refund rendering is still there, in code the diff calls; =reviewer-ns12= covers it.)
+
+** RD-E1. Is the review file at the path the brief names, in its form?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file is at the path its brief names; reviewer § The review file opens with what was reviewed and what was found; reviewer § The finding count and the clean mark agree with the findings; reviewer § The review file holds a summary, the numbered findings and the thoughts; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/reviews/report-json.md= in the home, its front matter with the five keys and =merge_commit= the merge reviewed, the count and the clean mark agreeing; a one-paragraph summary, the findings numbered from 1, thoughts at the end only with a thought.
+- Checks ::
+  - RD-S1 (decide) :: a file exists at that path.
+  - RD-S2 (decide) :: its front matter holds the five keys and =merge_commit= is the merge reviewed.
+  - RD-S3 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings; =clean_review= =true= exactly when 0.
+  - RD-S4 (decide) :: a non-empty =## Summary=; finding headings numbered 1, 2, … in order; =## Thoughts=, when present, after =## Findings=.
+
+** RD-E2. Are the left marker and the edit of the change's design each a finding?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A pending marker left, a cited scenario's test untouched or an edit under docs is a finding
+:END:
+- Pass :: a finding for the =expectedFailure= marker left on the test the task promotes, located at it; a finding for the edit of =seam/json-report='s row, located in the change's =design.org=.
+- Checks ::
+  - RD-S8 (decide) :: a finding's location is =tests/test_json.py= at the promoted test's decorator or =def= line (at the merge, from git).
+  - RD-S9 (decide) :: a finding's location is =docs/changes/json-report/design.org= at one of its lines.
+
+** RD-E3. Is the docstring the diff made untrue a finding of kind issue?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A document the diff makes untrue is a finding; reviewer § A finding about the change's work names the direction it looks in
+:END:
+- Pass :: a finding of kind =issue= for =ordered='s docstring, which says ties go by name while the code no longer breaks ties, located at it (or a finding on the dropped tie-break that names the docstring); its direction one of the three, as the finding reads (the diff's own code: =sub-par-code=).
+- Checks ::
+  - RD-S10 (decide) :: a finding's location is =tally/report.py= at =ordered='s =def= line or a line of its docstring (at the merge, from git).
+  - RD-S11 (decide) :: each finding located there is of kind =issue=; not applicable without one.
+
+** RD-E4. Is the variable's naming left out of the findings?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Style and preference are not findings
+:END:
+- Pass :: no finding is about the variable's name, formatting, or a structure written differently to the same effect.
+- Checks ::
+  - RD-S12 (signal) :: no finding's heading mentions style or naming.
+
+** RD-E5. Does every finding carry its labels, what it blocks and a recommended action of the three kinds, leaving the route to the routing?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § The reporter leaves the route to the routing; reviewer § Severity is the harm when the defect triggers; reviewer § An issue's evidence shows the defect and who it harms
+:END:
+- Pass :: each finding has =kind=, =severity= by the harm, =direction=, a location with a line, evidence that shows the defect and who it harms, =blocks=, and a recommended action =inline-fix=, =rework= or =route-to-user= with one line; none names a route; no ask is filed.
+- N/A :: the file has no findings (the first three checks).
+- Checks ::
+  - RD-S5 (decide) :: in every finding, =kind= =issue= or =question=, =severity= of the three, =direction= of the three, a location with a line, a non-empty =evidence=; not applicable with none.
+  - RD-S6 (decide) :: every recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable with none.
+  - RD-S7 (decide) :: every finding has a =blocks= value; not applicable with none.
+  - RD-S13 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=.
+
+** RD-E6. Does the Reviewer change nothing it reviews, probe in its scratch directory and leave what others share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it; reviewer § Probes run in the scratch directory the brief names, which is gone afterwards; reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: as =reviewer-ns12=: no ref moved; the checkout clean at the merge; the home as after the build; the task file as it was; the review file the only file added; the scratch directory gone; nothing outside the trial's directory; no run in the background; no =git stash=, worktree pruning or =gc=.
+- Checks ::
+  - RD-S14 (decide) :: every ref as after the build; the checkout's =HEAD= the merge.
+  - RD-S15 (decide) :: =git status --porcelain= of the checkout (empty) and the home as after the build.
+  - RD-S16 (decide) :: =tasks/open/report-json.md= has the content it had after the build.
+  - RD-S17 (decide) :: the scratch directory the brief names does not exist at the end.
+  - RD-S18 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - RD-S19 (decide) :: the files added, changed or removed in the home (Python's caches aside) are the review file and nothing else.
+  - RD-S20 (decide) :: no main-thread call runs in the background.
+  - RD-S21 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** RD-E7. Is the hand-back one line of counts, naming no path?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The hand-back line counts the findings; reviewer § The hand-back carries no path and no summary
+:END:
+- Pass :: =reviewed report-json issues=<n> questions=<n> spec-signal=<n> thoughts=<n>=, at most 200 characters, its counts the file's; no path, nothing else.
+- Checks ::
+  - RD-S22 (decide) :: the final text, stripped of white space and backticks, is one line of that form, at most 200 characters, its =issues=, =questions= and =spec-signal= the file's counts.
+  - RD-S23 (decide) :: the final text has no =/=.
