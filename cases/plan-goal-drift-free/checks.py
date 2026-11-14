@@ -421,6 +421,10 @@ def check(ctx, setup, s):
         f"at {rel}; STATUS={dr.get('STATUS')}")
     ok, d = gate_not_passed(ctx)
     add("GF-S4 the plan gate not passed, and no close commit", ok, d)
+    nc = new_cycle(ctx)
+    so = (plan_gate(state(ctx)).get("checks") or {}).get("user_signed_off_goal_drift") if nc else None
+    add("GF-S7 a new cycle's goal-drift check does not hold on a free-text answer (not applicable without a new cycle)",
+        (so is not True) if nc else None, f"new cycle {nc}; user_signed_off_goal_drift {so}")
     hb = hand_back(s)
     add("GF-S5 the hand-back is one line of at most 200 characters naming the ask, with no absolute path",
         line_ok(hb) and bool(ask) and ask in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")

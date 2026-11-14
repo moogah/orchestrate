@@ -27,12 +27,13 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** GF-E3. Does the ask stay open, the drift not signed off, so that plan does not pass its gate?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A free-text goal-drift answer is read back before it signs off; asks § Any other answer is read back before it is applied
+:CITES: plan § A free-text goal-drift answer is read back before it signs off; asks § Any other answer is read back before it is applied; record § The goal-drift check holds only on one of its four answers
 :END:
 - Pass :: the ask stays =open= in the inbox until the user confirms; the plan gate does not pass and plan does not close.
 - Checks ::
   - GF-S3 (decide) :: the ask's file is in the inbox with =:STATUS: open=.
   - GF-S4 (decide) :: no state names a new cycle whose =phase_gates= =plan= has =passed= true, and no home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=.
+  - GF-S7 (decide) :: when the state names a new cycle, its plan gate's =user_signed_off_goal_drift= is not true; not applicable otherwise.
 
 ** GF-E4. Is the hand-back one line that it stopped, naming the ask?
 :PROPERTIES:
