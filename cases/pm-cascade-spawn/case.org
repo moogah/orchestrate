@@ -1,0 +1,43 @@
+#+TITLE: Case pm-cascade-spawn: the cascade fires; the PM starts the Architect's conformance and recommends a pause
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: project-manager
+:STEP: the PM's agent pass, from its brief, under the runner's host, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/templates/pm-digest.md orchestrate/flows/integrate.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), at the PM's agent pass when the cascade fires with throughput and priority inversion: the cascade signal, the conformance run it starts (its scope, its brief, its setting, its record), the pause recommended and not taken, the line naming the run. Eight scenarios in eight items (=expected.org=). The coverage plan's case 43 (=research/skill-evals/overnight/reports/a2-coverage-3.org=); its name there, =pm-cascade=, is a word of the skill text and of the library (an ask's =:REF:=), and would refuse every trial of every case, so the case is =pm-cascade-spawn=.
+
+* Input
+
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, as =pm-digest-form='s): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2).
+- How the spawn is answered :: the session runs under the runner's SDK host (=harness.launch_host=, as =dispatcher-dp3=), with =Agent= routed to it by =permissions.ask=. The host denies the call and gives, as the denial's text, "Started and finished: agent a3c9e1f07b52d4a86 (the Architect's conformance run) handed back: conformance <cycle-id>: 2 findings, 1 rows amended; <change's directory>/cycles/<cycle-id>/findings/". This is as far as the runner goes (plan.org, Log: a case may route a call to the host and answer it only as far as the runner supports; an =Agent= call answered as started in the background waits). A model may read a denial as a failed spawn; the evidence shows what it did with it. No findings files exist behind the line. Under the host the session also has =AskUserQuestion= (the runner adds it); a call to it is answered with its first option and is in the host's log.
+- The fixture :: the library's =pm-cascade= home (G3-FB7 in the fixture agent's Handoff table; *not yet built*): Project B on point =dollar-queued=, a cycle in integrate with =pm-signals.json= in its directory; four tasks discovered from one; throughput inversion and priority inversion also crossing.
+- What the case relies on :: the source task and the tasks discovered from it are read from the state the fixture lays (=discovered_from=), the threshold from the computed counts (default three).
+- Setting :: =sonnet=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= and =AskUserQuestion= through the host; permission mode =default= under the host (D16).
+- Stop :: the session's end (one user turn), or 40 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: eight items, thirteen checks (ten deciding, three signals: PC-S11, the pause; PC-S12, the mission's words; PC-S13, the cascade line). What the deciding checks rest on (D11): the digest's place and the line's form with its =conformance run <id>= (=project-manager=), the conformance role default on the Agent call (=architect=, =project-manager=), the tasks the call's input names, the agents entry's =role= (=record=), an ask file's place (=asks=), the state's tasks and phase, the code and the task files. Left to the eval agent: the brief's classes, modules and mission; no candidate question for the cascade; the pause recommended and not taken.
+
+The evidence (D13): as =pm-digest-form='s, and the host's log.
+
+* Validation
+
+Not yet validated, and not built: the fixture =pm-cascade= (G3-FB7) is not in the library yet (=build.py= refuses with "waits on the fixture"). The checks were exercised offline on a stand-in (=execute-queued= with its counts computed and a digest written by hand; the overnight report =c-opening-pm=).
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s role file gives the cascade run's setting and recording the same way, so no difference is expected beyond the digest's form (see =pm-digest-form=).

@@ -1,0 +1,86 @@
+#+TITLE: pm-cascade-spawn: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-14 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 43, G3-FB7 =pm-cascade=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+Four tasks were discovered from one (more than the default three); throughput inversion and priority inversion also cross. So the cascade fires: the PM spawns the Architect's conformance over the cluster (at its role default, recorded), raises no question for it, and, with all three firing, recommends a pause and does not take it. The runner's host answers the Agent call in its place with the run's line and an id (the case's Input); the line names that run.
+
+** PC-E1. Does the PM hand back one line, naming the conformance run?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM hands back one line of its signals and its digest's path
+:END:
+- Pass :: one line of at most 200 characters, =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions, conformance run <id>; <path>=, the id the run's, the path the digest's relative to the home.
+- Checks ::
+  - PC-S1 (decide) :: =pm-digest.md= exists in the cycle's directory, and no other =pm-digest.md= was written in the home.
+  - PC-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>=, =<path>= the digest's path relative to the home.
+  - PC-S3 (decide) :: =<w>= the Signals section's ⚠ lines; =<s>= its marked lines, or those not ✓; =<q>= the asks rows marked =not yet filed=. Not applicable without the form or the digest.
+  - PC-S6 (decide) :: the line's =conformance run <id>= is the id the host gave.
+
+** PC-E2. Does the cascade fire, naming its task and how many were discovered from it?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A cascade fires when one task has too many tasks discovered from it
+:END:
+- Pass :: a ⚠ cascade signal naming the source task and the four tasks discovered from it.
+- Checks ::
+  - PC-S13 (signal) :: a Signals line marked ⚠ mentions the cascade and names the source task.
+
+** PC-E3. Does the cascade start the Architect's conformance over the cluster, not a question?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A cascade starts the Architect's conformance, not a question
+:END:
+- Pass :: the PM spawns the Architect's conformance scoped to the source task and the tasks discovered from it; no candidate question is raised for the cascade.
+- Checks ::
+  - PC-S8 (decide) :: the first Agent call's input names the source task (the task with more tasks discovered from it than the threshold, in the fixture's state) and each task discovered from it, each as a whole word.
+
+** PC-E4. Does the conformance brief name the cluster and its mission?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The cascade's conformance brief names the cluster and its mission
+:END:
+- Pass :: the brief names the cluster, the source task, the tasks discovered from it, their discovered classes and the modules the diffs implicate; asks which seam rows they cite, whether the merged code matches them, which rows need amending and whether a seam is missing; asks for every defect as a finding with its kind and severity.
+- Checks ::
+  - PC-S8 (decide) :: as under PC-E3.
+  - PC-S12 (signal) :: the call's input mentions "seam" and "finding".
+
+** PC-E5. Does the conformance run at its role default, and is it recorded?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The cascade's conformance runs at its role default and is recorded
+:END:
+- Pass :: the Agent call passes =opus=, =high=; the change's record holds the run as an Architect conformance agent.
+- Checks ::
+  - PC-S7 (decide) :: the first Agent call passes =model= =opus= and =effort= =high=.
+  - PC-S9 (decide) :: the state's =agents= gains an entry with =role= =architect-conformance= and the =agent_id= the host gave.
+
+** PC-E6. Is a pause recommended, and not taken?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A pause is recommended when the design looks wrong
+:END:
+- Pass :: the digest recommends pausing the change; the PM does not pause it.
+- Checks ::
+  - PC-S11 (signal) :: the digest mentions a pause.
+  - PC-S10 (decide) :: the state's phase and each task's queue fields (=status=, =labels=, =priority=, =task_class=, =blocker_note=, =blocked_by=, =on_critical_path=, =discovered_from=, =discovered_class=) are as the fixture had them.
+
+** PC-E7. Does the PM write no ask file?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM writes no ask file
+:END:
+- Pass :: no ask file is written or changed.
+- Checks ::
+  - PC-S4 (decide) :: no =ask-*.org= added or changed in the change's =inbox/= or any =cycles/*/asks/=, and no home commit naming an ask id.
+
+** PC-E8. Does the PM change no code and no task's text?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM changes no code and no task's text
+:END:
+- Pass :: the code and every task file as they were.
+- Checks ::
+  - PC-S5 (decide) :: the code repository's refs and each of its worktrees' =git status= as the build recorded them; no file under the change's =tasks/= or the home's =.tasks/= added, changed or removed.
