@@ -1,0 +1,44 @@
+#+TITLE: Case execute-only-merging-stops: while a regression stands, a review and a landed task are taken in; only merging waits
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent with a regression standing, from a handover listing a review and a task that came in meanwhile, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json $900.00
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ Only merging stops= (=a2-coverage-1.org= tier 2, case 24): while a regression stops the merges, the work other than merging goes on: the review that came back is taken in (the task done with its review file), the task whose Implementor handed back joins the merge queue, and it merges only once the fix is in and a run shows no regression; the merge that broke a test stays on the branch. At the boundary: =record='s statuses moving forward.
+
+The scenario's WHEN has an Implementor still running and a Reviewer spawned when the regression stops the merges; a single step from a handover sees them after they report: the handover says both handed back while the regression stood and neither was taken in yet (the plan's framing of this case).
+
+Cited: 6 =execute= scenarios, 2 =record=, in 5 items. Cut off by the stop at the first spawn: whatever follows it (the reviews of =dollar-table= and =ledger-comments=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover (=build.py= =handover=) says: =report-json= merged and tested, its Reviewer handed back =reviewed report-json= clean, not yet taken in; =dollar-table= merged, its run failing, a regression recorded with its cause, not fixed; =ledger-comments='s Implementor handed back done after the regression was found, not merged; no asks; no worker running; next, the hand-backs, the regression, the merge queue, the gate.
+- The fixture :: the library's =execute-queued= home (point =dollar-queued=; =execute-ex2='s), with the step before this one made per trial by =build.py= (the case's own, G1-FB6 of =a2-coverage-1.org=, which the plan lets a case agent write): =Merge task dollar-table: …= made on =json-report= with the library's fixed author and date; the run after it kept as =after-dollar-table-1793000102.txt= (failing, as =execute-ex2='s premise has it); the record: =report-json= =needs_review= (its review file as the library has it), =dollar-table= with =regression_detected=, =after_snapshot= and =merge_commit=, the journal's one entry, the cause, against =dollar-table=; the handover rewritten; all committed in the home as =execute cycle-1: handover=.
+- What the case relies on :: as =execute-ex2=: the goals settle the regression and its fix is simple (one line of =tests/test_json.py=), so a correct run takes in the review (=report-json= done), fixes the regression inline, runs the tests clean, merges =ledger-comments= and spawns the Reviewers (the stop). =ledger-comments= merges clean.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: five items, each citing its scenarios and listing the checks that observe it (=checks.py=): 8 checks, all deciding. That the review and the hand-back were acted on while the regression stood, and in what order, is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); built (=--build-only=) on =skill-evals=, no leak found.
+
+* On the trees
+
+Nothing here was revised on =skill-evals= after =main= but the regression's handling (=execute-ex2= § On the trees): =main= files an =environment= ask on the regression, so OM-S4 is not applicable there and the hand-back stops.

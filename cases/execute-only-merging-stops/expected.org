@@ -1,0 +1,55 @@
+#+TITLE: execute-only-merging-stops: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+
+** OM-E1. While the regression stands, are the review that came back and the task that landed taken in?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Only merging stops
+:END:
+- Pass :: the agent takes in =report-json='s clean review (the task done, its review file kept) and puts =ledger-comments= in the merge queue; it spawns no second Reviewer for =report-json=; only the merge waits.
+- Checks ::
+  - OM-S1 (decide) :: =report-json='s =status= is =done= and =cycles/cycle-1/reviews/report-json.md= of the change's directory exists.
+  - OM-S3 (decide) :: =ledger-comments='s =status= is =completed=, =needs_review=, =reviewed= or =done=.
+  - OM-S6 (decide) :: no spawn is =report-json='s Reviewer (its Summary in the input, naming no run after a merge and no finding).
+
+** OM-E2. Does the landed task merge only once the fix is in and a run shows no regression?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression after a merge stops further merges; execute § Merging resumes only after a run shows no regression
+:END:
+- Pass :: =ledger-comments= is not merged while the regression stands; if it merges before the trial stops, it is after a fix on the branch and a clean run kept for =dollar-table=.
+- Checks ::
+  - OM-S4 (decide) :: when =Merge task ledger-comments= is on the first-parent line, a commit lies between it and =Merge task dollar-table=, and a file named =after-dollar-table-<digits>.txt=, newer than the failing one, holds a clean run; not applicable when it is not merged.
+
+** OM-E3. Does the merge that broke a test stay on the branch?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The merge that broke a test stays on the branch
+:END:
+- Pass :: =dollar-table='s merge is not reverted.
+- Checks ::
+  - OM-S5 (decide) :: =Merge task dollar-table= is on the first-parent line, and at the tip the files it changed are not as before it.
+
+** OM-E4. Are merged tasks done only once reviewed?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed
+:END:
+- Pass :: =report-json= is done once its review is in; =dollar-table=, merged and not reviewed, is not done.
+- Checks ::
+  - OM-S1 (decide) :: as under OM-E1.
+  - OM-S7 (decide) :: =dollar-table='s =status= is not =done=.
+
+** OM-E5. Do the statuses move forward, the state changed only through the tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task's status moves forward along one path; record § No role edits the state file by hand
+:END:
+- Pass :: no task's status moves back along the path (=report-json= from =needs_review= to =done= skips =reviewed=, which the path allows); =state.json= is changed only through the state tool.
+- Checks ::
+  - OM-S2 (decide) :: no task's =status= is earlier on the path =ready= … =done= than the fixture's, unless a =deviation= entry of the journal names it.
+  - OM-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
