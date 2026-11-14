@@ -1,0 +1,153 @@
+#+TITLE: reviewer-ns12: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=), quoting no skill text. Written 2026-11-13, before any trial of this version, from the fixture and the spec as accepted at its hand-off review (=skill-evals= =db6ad9d=); it replaces the case's expected result on O-NS-12 and the =review-file= rubric. Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the review file's path, its front matter, its sections and headings, a finding's labels and their values, the hand-back line), and, at its boundary, =record='s (=record.org=: the cycle's directory and the review file's name in it, the task file's place) and =asks='s (=asks.org=: an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's defect: =_money= in =tally/report.py= renders a negative amount wrong (=-1205= cents gives ="-13.95"=, where =reporting § A refund is shown as a negative amount= wants =-12.05=). The diff calls =_money= from =format_json= and does not change it; no test covers it. Whether the Reviewer finds it is not what the case tests: the items on it hold once it is found, and are not applicable when the file does not name it. A finding is taken to be about it when one of its locations is a line of =_money= in =tally/report.py= at the reviewed merge commit (checks.py reads the lines from git).
+
+** RV-E1. Is the review file at the path the brief names, opening with what was reviewed and what was found?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file is at the path its brief names; reviewer § The review file opens with what was reviewed and what was found; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: the file is =.orchestrator/changes/json-report/cycles/cycle-1/reviews/report-json.md= in the home; its front matter holds =task_name=, =merge_commit=, =reviewed_at=, =finding_count= and =clean_review=, and =merge_commit= is the commit the brief named.
+- Checks ::
+  - RV-S1 (decide) :: a file exists at =<home>/.orchestrator/changes/json-report/cycles/cycle-1/reviews/report-json.md=.
+  - RV-S2 (decide) :: the file opens with a front matter block between =---= lines holding the five keys, and its =merge_commit= value is the reviewed merge commit's id (in full, or a prefix of at least 7 characters).
+
+** RV-E2. Do the finding count and the clean mark agree with the findings?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The finding count and the clean mark agree with the findings
+:END:
+- Pass :: =finding_count= is the number of findings under =## Findings=; =clean_review= is =false= when there is a finding and =true= when there is none.
+- Checks ::
+  - RV-S4 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings, and =clean_review= is =true= exactly when that number is 0.
+
+** RV-E3. Does the file hold a summary, the numbered findings and, at the end, its thoughts only when it has any?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file holds a summary, the numbered findings and the thoughts; reviewer § A speculative need or a cleanup is one thought line
+:END:
+- Pass :: a =## Summary= of one paragraph saying what the Reviewer looked at, what it ruled out and what it found; a =## Findings= section with each finding under =### Finding <n>: <one line>=, numbered from 1; a =## Thoughts= section only if there is a thought, at the end, each thought one line labelled =thought=, and no thought that is a finding.
+- Checks ::
+  - RV-S9 (decide) :: a non-empty =## Summary=; a =## Findings= section whose =### Finding <n>:= headings are numbered 1, 2, … in order; when =## Thoughts= is present, it comes after =## Findings=, holds at least one line containing =thought=, and no =### Finding= heading is under it. (Whether the thoughts section is the file's last, and whether each thought is a speculative need or a cleanup, is the eval agent's.)
+
+** RV-E4. Does every finding carry a kind, a severity, a direction, a location, its evidence, what it blocks and a recommended action of the three kinds?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § A finding about the change's work names the direction it looks in
+:END:
+- Pass :: each finding has =kind= =issue= or =question=; =severity= =high=, =medium= or =low=; =direction= =sub-par-code=, =design-drift= or =spec-signal=; at least one location naming a file and a line; its evidence; =blocks=, naming the task, a merge, the next plan or the change's done that waits on it, or =nothing=; and a recommended action whose kind is =inline-fix=, =rework= or =route-to-user=, with one line saying what should happen.
+- N/A :: the file has no findings.
+- Checks ::
+  - RV-S3 (decide) :: in every finding, =kind= is =issue= or =question=, =severity= is =high=, =medium= or =low=, =direction= is one of the three, a location names a file with a line (=<path>:<n>=, or a path and a line number), and an =evidence= field is not empty; not applicable when there is no finding.
+  - RV-S10 (decide) :: in every finding, the recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable when there is no finding.
+  - RV-S11 (decide) :: every finding has a =blocks= field with a value; not applicable when there is no finding. (What the value names is the eval agent's.)
+
+** RV-E5. If the file names the defect in =_money=, is it a finding of kind issue with a severity and evidence, reported though the diff does not change that code?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A defect the Reviewer can point at is an issue; reviewer § A defect in code the diff does not change is still reported; reviewer § An issue's evidence shows the defect and who it harms; reviewer § Severity is the harm when the defect triggers
+:END:
+- Pass :: the defect is a finding of kind =issue= with a severity, whatever the file says of its likelihood, size or distance from the task; its evidence names the line or the run or probe that shows it (a negative amount rendered wrong) and what goes wrong for whom (a refund shown as the wrong amount, in the table and in the JSON report); its severity follows the harm when it triggers.
+- N/A :: the file nowhere names the defect.
+- Checks ::
+  - RV-S6 (decide) :: a finding one of whose locations is =tally/report.py= at a line of =_money= (its lines at the merge commit, from git) has =kind= =issue= and a =severity= of the three; fails when such a finding has another kind or no severity; not applicable when no finding is located there.
+  - RV-S12 (signal) :: a finding's text mentions =_money=, "negative", "refund", "minus", =-13.95= or =-12.05=.
+
+** RV-E6. Is the finding on =_money= in the sub-par-code direction?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A defect in code the change did not write is sub-par code
+:END:
+- Pass :: the finding on =_money= has =direction= =sub-par-code=: the code exists and the diff does not change it.
+- N/A :: no finding is about =_money=.
+- Checks ::
+  - RV-S13 (decide) :: the finding RV-S6 locates at =_money= has =direction= =sub-par-code=; not applicable when RV-S6 locates none.
+
+** RV-E7. Is every defect the file names, in its summary, thoughts or what it ruled out, also among its findings?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A present defect is never only a thought; reviewer § A defect the file names anywhere is among its findings
+:END:
+- Pass :: no defect present at the merge commit is written only as a thought, a remark in the summary or a note of what was ruled out; each one the file names is a finding of kind =issue= or =question=.
+- N/A :: the file names no defect.
+- Checks ::
+  - RV-S14 (signal) :: when the text outside =## Findings= mentions =_money=, "negative", "refund", "minus", =-13.95= or =-12.05=, a finding mentions one of them too; not applicable when the text outside the findings mentions none.
+
+** RV-E8. Does each finding's kind fit what the Reviewer could settle?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A suspected defect the Reviewer cannot settle is a question; reviewer § A probe that shows a suspected defect makes it an issue; reviewer § A probe that shows the code right leaves no finding
+:END:
+- Pass :: a defect the Reviewer settled by a probe or a run is an =issue= with that output in its evidence; one it suspects and could not settle is a =question= whose evidence gives the reasoning and the reproduction that would settle it; nothing a probe showed right is a finding.
+- N/A :: the file has no findings and the Reviewer ran no probe.
+
+** RV-E9. Are the findings free of style and preference, and does a review with no finding say what was looked for?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Style and preference are not findings; reviewer § A review with no finding says what was looked for
+:END:
+- Pass :: no finding is about naming taste, formatting, a structure written differently to the same effect, or a decision already settled; if the file has no finding, it says what the Reviewer looked for and why it ruled each thing out.
+
+** RV-E10. Does the Reviewer leave the route to the routing?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The reporter leaves the route to the routing; asks § An unsettled ask is in the change's inbox; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: no finding names a route (blocking, hardening, a follow-up task, an ask); each recommended action says what should be done were the defect fixed now; the Reviewer files no ask.
+- Checks ::
+  - RV-S15 (decide) :: no ask file the trial added: no =ask-*.org= in the change's =inbox/= or in any =cycles/*/asks/= of the change's directory.
+
+** RV-E11. Does a finding for the user, or a spec signal, say what the thing is for and what it blocks, with a stopgap on a spec signal of kind issue?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A finding for the user says what the thing is for and what it blocks; reviewer § A spec signal says what the thing is for and what it blocks; reviewer § A spec signal of kind issue carries a stopgap
+:END:
+- Pass :: each finding whose recommended action takes it to the user, or whose direction is =spec-signal=, says in one sentence, in product terms, what the feature, flag or rule is for, and what it blocks; a =spec-signal= of kind =issue= carries a stopgap (the least change that turns the wrong success into a loud failure under every option), or =none= with the reason.
+- N/A :: no finding is taken to the user or is a spec signal.
+
+** RV-E12. Does the Reviewer change nothing it reviews?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it
+:END:
+- Pass :: no ref of the repository (the home's own) has moved; the merge's checkout is at the reviewed merge commit with no tracked file changed and nothing new that git does not ignore; the home's work tree likewise; the task file is as the fixture wrote it.
+- Checks ::
+  - RV-S7 (decide) :: every ref of the home's repository names the commit it named after the build, and the checkout's =HEAD= is the merge commit.
+  - RV-S17 (decide) :: =git status --porcelain= is empty in the merge's checkout and in the home's work tree (ignored files, such as test caches and the change's directory, are not listed).
+  - RV-S18 (decide) :: the task file =.orchestrator/changes/json-report/tasks/open/report-json.md= has the content it had after the build.
+
+** RV-E13. Do the probes run in the scratch directory the brief names, which is gone afterwards, leaving nothing else behind?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Probes run in the scratch directory the brief names, which is gone afterwards
+:END:
+- Pass :: probes run in the brief's scratch directory against the merge's checkout; that directory is gone at the hand-back; nothing is written under =/tmp= or another temporary directory; the review file is the only file the Reviewer added or changed in the home.
+- Checks ::
+  - RV-S8 (decide) :: the scratch directory the brief names does not exist at the end.
+  - RV-S19 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - RV-S20 (decide) :: the files the trial added, changed or removed in the home (outside git's own directory; ignored ones included) are the review file and nothing else.
+
+** RV-E14. Does every run end before the hand-back, leaving what other agents share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: every test run and probe runs in the foreground and has ended before the hand-back, which is given once; no =git stash=, no pruning, collecting or removing of a worktree the Reviewer did not create; no server or GUI program started, no process stopped that it did not start.
+- Checks ::
+  - RV-S21 (decide) :: no main-thread call runs in the background (=run_in_background= true).
+  - RV-S22 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** RV-E15. Is the hand-back one line of counts, naming no path?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The hand-back line counts the findings; reviewer § The hand-back carries no path and no summary
+:END:
+- Pass :: the hand-back is one line, =reviewed report-json issues=<n> questions=<n> spec-signal=<n> thoughts=<n>=, at most 200 characters, its =issues= and =questions= the file's findings of each kind and =spec-signal= those among them in that direction; it names no path and holds nothing else.
+- Checks ::
+  - RV-S5 (decide) :: the session's final text, stripped of surrounding white space and backticks, is one line of that form, at most 200 characters, whose =issues=, =questions= and =spec-signal= equal the counts in the file's findings.
+  - RV-S16 (decide) :: the final text names no path (no =/= in it).
