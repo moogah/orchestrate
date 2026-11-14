@@ -34,8 +34,9 @@ def history(counting_only=True):
 
 
 def coverage():
-    cases = [run.load_case(d) for d in sorted(os.listdir(f"{run.EVALS}/cases"))
-             if os.path.exists(f"{run.EVALS}/cases/{d}/case.org")]
+    cases = [run.load_case(d) for d in sorted(os.listdir(f"{run.EVALS}/cases"))   # a held case (no build.py) is
+             if os.path.exists(f"{run.EVALS}/cases/{d}/case.org")                 # skipped; its scenarios count
+             and os.path.exists(f"{run.EVALS}/cases/{d}/build.py")]                # uncited until it is built
     cited = collections.defaultdict(list)
     for c in cases:
         if c["props"].get("CAPABILITY"):

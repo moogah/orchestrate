@@ -209,11 +209,12 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     os.makedirs(out, exist_ok=True)
     log = f"{out}/t{n}.jsonl"
     plugin = harness.plugin_wrapper(skills, f"{tdir}/plugin") if setup.get("plugin") else None
-    if setup.get("answer"):                              # the step asks the user: run as an SDK host that answers
-        r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
-                                int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), setup["answer"],
+    if setup.get("answer") or setup.get("deny") or setup.get("then"):   # run as an SDK host: it answers the user's
+        r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],  # calls,
+                                int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)),  # routed calls, more messages
+                                setup.get("answer") or harness.no_answer,
                                 plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings"), host=True),
-                                env=setup.get("env"), deny=setup.get("deny"))
+                                env=setup.get("env"), deny=setup.get("deny"), then=setup.get("then"))
     else:
         r = harness.launch(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
                            int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), stop=setup.get("stop"),

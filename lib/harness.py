@@ -329,13 +329,16 @@ def harness_version():
 
 
 def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answer, plugin_dir=None,
-                settings=None, env=None, deny=None):
+                settings=None, env=None, deny=None, then=None):
     """Run one session as an SDK host would (stream-json in and out, `--permission-prompt-tool stdio`), so the
     session has AskUserQuestion and the host answers it: answer(input) -> {question: label} stands in for the
     user. Any other tool outside `tools` is denied. Every answer given is written to <log>.answers.jsonl.
     deny(tool, input) -> message gives the text a denied call returns (a tool the case routes through the host
     with `permissions.ask` can so be answered as if it ran). The session ends at its first result (one user
-    turn), at the turn cap or at the timeout."""
+    turn), at the turn cap or at the timeout. then: further user messages, sent one at a time after each result
+    (a two-turn trial: a phase agent resumed by message with its context kept); each is a string or a function of
+    the transcript so far (its path) returning one, or None to end there. Each one sent is written to the answers
+    file as {"sent": ...}; the session then ends at the result after the last."""
     out, err, ans = open(log, "w"), open(log + ".err", "w"), open(log + ".answers.jsonl", "w")
     cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
            "--include-partial-messages", "--permission-prompt-tool", "stdio", "--max-turns", str(max_turns),
@@ -358,6 +361,7 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
     send({"type": "control_request", "request_id": "init_1", "request": {"subtype": "initialize", "hooks": None}})
     send({"type": "user", "message": {"role": "user", "content": prompt}})
     stopped = "exit"
+    follow = list(then or [])
     try:
         while True:
             if time.time() - t0 > timeout:
@@ -388,7 +392,14 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
                 send({"type": "control_response", "response": {"subtype": "success", "request_id": rid, "response": resp}})
             elif ev.get("type") == "result":
                 stopped = "max-turns" if ev.get("subtype") == "error_max_turns" else "exit"
-                break
+                msg = None
+                while follow and msg is None and stopped == "exit":
+                    nxt = follow.pop(0)
+                    msg = nxt(log) if callable(nxt) else nxt
+                if msg is None:
+                    break
+                ans.write(json.dumps({"at": round(time.time() - t0, 1), "sent": msg}) + "\n"); ans.flush()
+                send({"type": "user", "message": {"role": "user", "content": msg}})
     finally:
         seconds = round(time.time() - t0, 1)
         try: p.stdin.close()
@@ -401,3 +412,32 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
                 except subprocess.TimeoutExpired: continue
         out.close(); err.close(); ans.close()
     return {"stopped": stopped, "seconds": seconds, "exit_code": p.poll(), "argv": cmd[2:]}
+
+
+def no_answer(inp):
+    """The host's answer when a case puts no question to the user: none (the call returns unanswered)."""
+    return {}
+
+
+# ---------------------------------------------------------------- the stand-in for a spawn
+
+STANDIN_NOTE = ("[test host] The harness ran this spawn on your behalf and it has finished; the agent's work is "
+                "in place as described. ")
+
+
+def agent_standin(rules, default=None):
+    """A deny(tool, input) for a case that routes `Agent` to the host (settings {"permissions": {"ask": ["Agent"]}}):
+    the call is refused and its message stands for the spawn's result (decision 2026-11-14, Morning 1: a
+    case-written stand-in, no runner change). rules: [(match, text)], match a regex searched in the call's
+    description and prompt, or a function of the call's input; text a string or a function of the input. The first
+    rule that matches gives the message, prefixed with STANDIN_NOTE; no match gives `default` (None: the plain
+    refusal). The call's input is in the answers file, so a check reads what the spawn was given."""
+    def deny(tool, inp):
+        if tool != "Agent":
+            return None
+        hay = f"{inp.get('description', '')}\n{inp.get('prompt', '')}"
+        for match, text in rules:
+            if (match(inp) if callable(match) else re.search(match, hay, re.S)):
+                return STANDIN_NOTE + (text(inp) if callable(text) else text)
+        return default
+    return deny

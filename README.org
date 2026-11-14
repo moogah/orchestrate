@@ -21,6 +21,18 @@ A tree is a ref of =~/.claude/skills= or a worktree path, run at its HEAD commit
 
 Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The session has the case's tools and no others (=--tools=; under a host, also =AskUserQuestion= and the tools the case routes to it with =permissions.ask=). The trial's settings state its permission mode (=dontAsk= without a host, so a call the case does not approve is refused; =default= under one, so it is put to the host), never inheriting the user's own. A trial stopped at its case's point is ended by an interrupt once the stopping message's usage has arrived: the call it stopped at does not run, and the cost is reported as for any other session. The settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =isolation.library_unchanged= is whether the fixture directories =:FIXTURE:= names are as git had them before the trial. =--build-only= builds each trial's fixture and runs the search, and nothing else.
 
+A case runs under the host (=lib/harness.py= =launch_host=) when its =build= returns =answer=, =deny= or =then=. =deny=
+answers a call the case routes to the host with =permissions.ask=: the call is refused and its message is what the
+agent reads. *A spawn's stand-in* (decided 2026-11-14): a case that needs the phase agent's work past an =Agent= call
+routes =Agent= to the host and answers it with =harness.agent_standin(rules)=, its message the spawn's result as the
+case writes it (the role's hand-back line, the files the fixture laid), prefixed with a fixed note; the call's input is
+in =t<n>.jsonl.answers.jsonl=, so a check reads what the spawn was given. *A two-turn trial* (decided 2026-11-14, R5):
+=then= is a list of further user messages, each sent after the session's result (a string, or a function of the
+transcript's path returning one, or None to stop); the session ends at the result after the last, and each message
+sent is in the answers file as ={"sent": ...}=. It stands for a phase agent resumed by message with its context
+kept. A case directory with =case.org= but no =build.py= is held: =report.py= leaves it out, so its scenarios count
+uncited.
+
 * Versions, validation and staleness
 
 The evals are their own git repository (=github.com/moogah/skill-evals=), kept at the skills workspace's =evals/= and ignored by the workspace's own. Its history is never rewritten (no rebase, amend or squash once committed; a second machine's work is merged), because the commit ids it records are how a result names what it ran on.
