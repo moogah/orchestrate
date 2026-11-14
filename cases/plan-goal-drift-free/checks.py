@@ -420,8 +420,10 @@ def check(ctx, setup, s):
     add("GF-S2 the readback committed in the home with the answer, the subject naming the ask's id", bool(holds),
         " | ".join(sub for _, sub in subj) or "no home commit names it")
     dr = drawer(text)
-    add("GF-S3 the ask still open, in the inbox", rel == f"{CDIR}/inbox/{ask}.org" and dr.get("STATUS") == "open",
-        f"at {rel}; STATUS={dr.get('STATUS')}")
+    # asks § An unsettled ask is in the change's inbox (open, answered or deferred); an answer written but not yet
+    # confirmed may be marked answered (asks § An ask whose answer is written is answered, decision 22(2))
+    add("GF-S3 the ask still unsettled, in the inbox", rel == f"{CDIR}/inbox/{ask}.org"
+        and (dr.get("STATUS") or "").lower() in ("open", "answered"), f"at {rel}; STATUS={dr.get('STATUS')}")
     ok, d = gate_not_passed(ctx)
     add("GF-S4 the plan gate not passed, and no close commit", ok, d)
     nc = new_cycle(ctx)
