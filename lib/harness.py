@@ -407,6 +407,12 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
                     send({"type": "control_request", "request_id": "stop_1", "request": {"subtype": "interrupt"}})
                     interrupted_at = time.time()
                     continue
+                if req.get("tool_name") in allowed:    # a tool the case allows, put here by the CLI's own safety check
+                    ans.write(json.dumps({"at": round(time.time() - t0, 1), "allowed": req.get("tool_name"),
+                                          "input": req.get("input", {})}) + "\n"); ans.flush()
+                    send({"type": "control_response", "response": {"subtype": "success", "request_id": rid,
+                          "response": {"behavior": "allow", "updatedInput": req.get("input", {})}}})
+                    continue
                 if req.get("tool_name") == "AskUserQuestion":
                     inp = dict(req["input"])
                     inp["answers"] = answer(inp)
