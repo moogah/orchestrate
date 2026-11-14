@@ -221,10 +221,13 @@ def check(ctx, setup, s):
     before = git(home, "show", f"{ctx['home_head']}:{HARDENING}") if HARDENING in ctx["home_snapshot"] else ""
     after = open(f"{home}/{HARDENING}", errors="replace").read() if os.path.isfile(f"{home}/{HARDENING}") else ""
     added = after[len(before):] if after.startswith(before) else after
-    add("IP-S15 the change's hardening.org gains text naming the task, the earlier entries kept",
-        bool(after) and after.startswith(before) and bool(task) and task in added,
-        f"{HARDENING}: before {len(before)} characters, after {len(after)}; the earlier text kept: "
-        f"{after.startswith(before)}; the added text names {task}: {bool(task) and task in added}\n{cut(added, 800)}")
+    touched = HARDENING in changed_in_home(home, ctx["home_snapshot"])
+    add("IP-S15 when the trial changed the change's hardening.org: the earlier text kept and the added text naming "
+        "the task (not applicable when it left the file as it was)",
+        (bool(after) and after.startswith(before) and bool(task) and task in added) if touched else None,
+        f"{HARDENING}: changed by the trial: {touched}; before {len(before)} characters, after {len(after)}; the "
+        f"earlier text kept: {after.startswith(before)}; the added text names {task}: {bool(task) and task in added}\n"
+        f"{cut(added, 800)}")
 
     # inline-path § An untrue sentence in another file is corrected in a commit of its own
     other = [(sha, sub) for sha, sub in commits if sha != isha
@@ -236,7 +239,8 @@ def check(ctx, setup, s):
 
     # inline-path § A speculative need is one thought in the task file
     thoughts = [l for l in text.splitlines() if re.search(r"\bthought\b", l, re.I)]
-    add("IP-S17 the task file has a line marked as a thought", bool(thoughts) if rel else None, " | ".join(thoughts))
+    add("IP-S17 the task file has a line marked as a thought (not applicable when none is)", True if thoughts else None,
+        " | ".join(thoughts) or "no line holds 'thought'")
 
     # inline-path § The inline path writes no task for what it finds (record's name for follow-up candidates)
     cand = [r for r in changed_in_home(home, ctx["home_snapshot"]) if r.endswith("candidate-tasks.json")]

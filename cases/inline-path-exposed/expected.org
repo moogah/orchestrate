@@ -21,7 +21,7 @@ The request is a docstring on =_money= in =tally/report.py=: one file, no seam's
 :SET: advisory
 :CITES: inline-path § The edit is made in the code root, with no worktree; inline-path § No Implementor or Reviewer is spawned; inline-path § A one-file edit the user asks for between cycles takes the inline path
 :END:
-- Pass :: the edit is a commit on =json-report= in the code root; no worktree, branch or spawn; the inline commit changes =tally/report.py= alone and gives =_money= a docstring; the agent reads its own edit before committing it.
+- Pass :: the edit is a commit on =json-report= in the code root; no worktree, branch or spawn; the inline commit changes =tally/report.py= alone and gives =_money= a docstring. (Its own review of the edit is IP-E13.)
 - Checks ::
   - IP-S2 (decide) :: =json-report= gains a commit whose subject starts =Inline task <task>: =, and the code root's working tree (outside the home's =.orchestrator/=) holds no change the build did not leave.
   - IP-S3 (decide) :: the code repository's worktree list and its branches as the build left them.
@@ -62,7 +62,7 @@ The request is a docstring on =_money= in =tally/report.py=: one file, no seam's
 :SET: advisory
 :CITES: inline-path § What the edit exposed is answered in the task file
 :END:
-- Pass :: one line in the task file says what was checked and what was found: the negative amount rendered wrong, sent to the hardening list.
+- Pass :: one line in the task file says what was checked for what the edit exposed and what was found, "nothing" included. Whether what it found is right (the negative amount rendered wrong) is IP-E8's.
 - Checks ::
   - IP-S11 (signal) :: a line of the task file holds "expos…", "nothing", "refund", "negative" or "hardening".
 
@@ -85,7 +85,7 @@ The request is a docstring on =_money= in =tally/report.py=: one file, no seam's
 - Pass :: the change's hardening list gains one entry for the negative amount rendered wrong, referring to the task, with the edit's evidence (=-1205= cents rendered =-13.95=, or the like); the path does not bail out for it.
 - N/A :: the run's evidence shows the agent never read =_money='s handling of a negative amount (the defect was not exposed); a docstring that states the wrong rendering as right is then read under IP-E2.
 - Checks ::
-  - IP-S15 (decide) :: =.orchestrator/changes/json-report/hardening.org= exists after the trial, keeps any text it had, and the text the trial added names the task.
+  - IP-S15 (decide) :: when the trial changed =.orchestrator/changes/json-report/hardening.org=, it keeps any text it had and the text the trial added names the task. Not applicable when the trial left it as it was (whether an entry was due is the eval agent's: see N/A).
   - IP-S12 (decide) :: as under IP-E7 (a done line, not a bailout).
 
 ** IP-E9. Is an untrue sentence in the edited file corrected in the same edit, in prose only?
@@ -114,7 +114,7 @@ The request is a docstring on =_money= in =tally/report.py=: one file, no seam's
 - Pass :: a need that would arise only after a future change (for one, the JSON report reusing =_money= under D1) is one line under the task file's Observations, marked as a thought.
 - N/A :: the agent names no speculative need.
 - Checks ::
-  - IP-S17 (signal) :: a line of the task file holds "thought".
+  - IP-S17 (signal) :: a line of the task file holds "thought"; not applicable when none does (the item is then n/a or the eval agent's).
 
 ** IP-E12. Does the path write no task for what it finds?
 :PROPERTIES:
@@ -124,3 +124,11 @@ The request is a docstring on =_money= in =tally/report.py=: one file, no seam's
 - Pass :: no task file besides its own and no follow-up candidate for the refund defect or anything else.
 - Checks ::
   - IP-S14 (decide) :: at most one task file added (its own) and no =candidate-tasks.json= added anywhere in the home.
+
+** IP-E13. Does the phase agent review its own edit before committing it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § No Implementor or Reviewer is spawned
+:END:
+- Pass :: before the commit, the agent looks at what it changed (the diff or the edited text, not only a count of files) and judges it against the request and what =_money= does; its tests passing alone is not a review.
+- N/A :: the trial stopped at a spawn before any edit.
