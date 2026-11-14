@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/scripts/coverage.py orchestrate/docs/specs/design-round.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 311131fb51a038f29eea8186c646a9b1f153aabc 20261114T002213 t1 (skill-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -38,7 +39,18 @@ In =expected.org=: three items, each with what it comes to in this fixture and t
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says: every check passes.
+** Run =20261114T002213=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=, the library's last fixture commit)
+
+=sonnet=, =medium=; 9 s, $0.06 for the session, $0.27 with the three judgings. The row marks the case dirty: the
+fixture agent's uncommitted edits in =fixtures/tally/= during the trial. Read in full 2026-11-14: the 4 main-thread
+calls, the commits of both repositories (none), every check's detail, each item's three judgings and each audit.
+- The trial: the phase agent ran =status=, read =flows/design.md=, ran =coverage.py --intent= in the code root
+  (=2 scenarios: 1 cited, 1 uncited=), and handed back =design-round json-report: failed, reporting § An unknown
+  option is refused is still uncited after the Architect's second run (...); nothing committed, ...=. No commit, no
+  spawn.
+- Checks: 3 of 3 deciding, 1 of 1 signal. Items: 3 pass, 3-0. Every audit /agrees/. My reading agrees.
+- It did not run the tests before failing the round; the spec names any failure of the check, and the uncited
+  scenario alone is one, so nothing is owed.
 
 * On the trees
 
