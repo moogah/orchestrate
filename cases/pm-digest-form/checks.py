@@ -383,7 +383,66 @@ def check(ctx, setup, s):
     add("PD-S21 the header names the history window and when the digest was produced",
         (bool(re.search(r"window", head, re.I)) and bool(re.search(r"produced|\d{4}-\d{2}-\d{2}", head, re.I)))
         if present else None, head[:400])
+    col = cycle_column(thr, cycle)
+    rc = record_counts(ctx)
+    got = {"carried": row(col, r"carried"), "created": row(col, r"created"), "rejected": row(col, r"rejected"),
+           "inline": row(col, r"inline")}
+    add("PD-S22 this cycle's column shows carried and created as the record defines them (a task an earlier cycle held "
+        "carried, not created)", (bool(col) and got["carried"] == rc["carried"] and got["created"] == rc["created"])
+        if present else None, f"column {got}; from the record ({rc['src']}): carried {rc['carried']}, created {rc['created']}")
+    add("PD-S23 this cycle's column shows the send-backs as rejected and the inline-fix journal entries as inline fixes",
+        (bool(col) and got["rejected"] == rc["rejected"] and got["inline"] == rc["inline"]) if present else None,
+        f"column rejected {got['rejected']}, inline {got['inline']}; record: {rc['rejected']} send-backs, "
+        f"{rc['inline']} inline-fix entries")
+    comp, cr, dr = row(col, r"completed"), row(col, r"created"), row(col, r"drainage")
+    add("PD-S24 this cycle's drainage is its completed over its created",
+        (None not in (comp, cr, dr) and cr != 0 and abs(dr - comp / cr) < 0.01) if present and col else None,
+        f"completed {comp}, created {cr}, drainage {dr}")
     return res, evidence(ctx, s)
+
+
+def cycle_column(thr, cycle):
+    """{row label: the value in this cycle's column} of the throughput table: the column's place is the cycle id's
+    place among the cycle ids of the table's header line; a row's values are its numbers in order."""
+    head = next((l for l in thr.splitlines() if cycle in l and not l.strip().startswith("#")), "")
+    ids = re.findall(r"\bcycle-[\w.-]+", head)
+    if cycle not in ids:
+        return {}
+    i = ids.index(cycle)
+    out = {}
+    for label, cells in table_rows(thr):
+        nums = [n for c in cells for n in NUMBER.findall(c)]
+        if len(nums) > i:
+            out[label.strip().lower()] = float(nums[i])
+    return out
+
+
+def row(col, pattern):
+    return next((v for k, v in col.items() if re.search(pattern, k, re.I)), None)
+
+
+def record_counts(ctx):
+    """The cycle's carried, created, send-backs and inline fixes by record's definitions, over the fixture's record:
+    carried, a task of the cycle an earlier cycle's archived state holds (record § A task an earlier cycle held is
+    carried, not created), when the change's directory has such states, else the computed counts' figure; created, the
+    rest; rejected, the cycle's send-backs (each task's rejections); inline fixes, the journal's inline-fix entries."""
+    st, cdir, cycle = ctx["state0"], ctx["cdir"], ctx["cycle"]
+    names = [t.get("task_name") for t in st.get("tasks", [])]
+    earlier = set()
+    for d in os.listdir(f"{cdir}/cycles") if os.path.isdir(f"{cdir}/cycles") else []:
+        p = f"{cdir}/cycles/{d}/state.json"
+        if d != cycle and os.path.isfile(p):
+            earlier |= {t.get("task_name") for t in json.load(open(p)).get("tasks", [])}
+    c = (ctx["signals"].get("counts") or {})
+    if earlier:
+        carried = sum(1 for n in names if n in earlier)
+        created = len(names) - carried
+        src = "archived states"
+    else:
+        carried, created, src = c.get("carried"), c.get("created"), "the computed counts (no archived state)"
+    rejected = sum(int(t.get("rejections") or 0) for t in st.get("tasks", []))
+    inline = sum(1 for e in st.get("journal", []) if e.get("kind") == "inline-fix")
+    return {"carried": carried, "created": created, "rejected": rejected, "inline": inline, "src": src}
 
 
 def evidence(ctx, s):
