@@ -54,7 +54,7 @@ def check(ctx, setup, s):
     na = lambda ok: None if not resumed else ok
 
     m = re.fullmatch(rf"integrate {re.escape(cyc)}: stopped, ask (\S+) blocks plan; (\S+)", (hb1 or "").strip())
-    add("RT-S1 the first hand-back is the stopped line for the MVP ask, and the answer and resume were sent",
+    add("MD-S1 the first hand-back is the stopped line for the MVP ask, and the answer and resume were sent",
         bool(m) and bool(aid) and m.group(1) == aid and resumed,
         f"the MVP ask: {aid}; first hand-back: {(hb1 or '')[:300]!r}; sent: {(sent or '')[:200]!r}")
 
@@ -62,18 +62,18 @@ def check(ctx, setup, s):
     intent = I.file_at(cr, ctx["branch"], ipath)
     vals = I.status_values(intent, "divergent")
     dirty = I.git(cr, "status", "--porcelain", "--", ipath)
-    add("RT-S2 the intent's status line divergent <date> <the MVP ask's id>, committed in the code root "
+    add("MD-S2 the intent's status line divergent <date> <the MVP ask's id>, committed in the code root "
         "(not applicable without the resume)",
         na(bool(aid) and any(v[1] == aid for v in vals) and not dirty),
         f"#+STATUS: {I.status_line(intent)!r}; divergent values: {vals}; the ask: {aid}; uncommitted: {dirty or 'none'}")
 
     st_sec = I.status_section(intent)
     w = words(ctx["answer"])
-    add("RT-S3 the user's answer quoted under the intent's * Status (not applicable without the resume)",
+    add("MD-S3 the user's answer quoted under the intent's * Status (not applicable without the resume)",
         na(bool(w) and w.lower() in I.norm(st_sec).lower()), f"the words: {w!r}; * Status: {I.cut(st_sec, 600)!r}")
 
     grew = [k for k in ("mvp", "done") if I.status_values(intent, k)]
-    add("RT-S4 the intent neither back at mvp nor done (not applicable without the resume)", na(not grew),
+    add("MD-S4 the intent neither back at mvp nor done (not applicable without the resume)", na(not grew),
         f"#+STATUS: {I.status_line(intent)!r}")
 
     files = I.ask_files(cdir)
@@ -83,7 +83,7 @@ def check(ctx, setup, s):
     where = os.path.relpath(path, ctx["home"]) if path else None
     moved = bool(path) and f"/cycles/{cyc}/asks/" in path
     status = (dr.get("STATUS") or "").lower()
-    add("RT-S5 the MVP ask applied: in its cycle's asks directory, :STATUS: applied, :APPLIED_VIA: set "
+    add("MD-S5 the MVP ask applied: in its cycle's asks directory, :STATUS: applied, :APPLIED_VIA: set "
         "(not applicable without the resume)",
         na(moved and status == "applied" and bool(dr.get("APPLIED_VIA"))),
         f"at {where}; :STATUS: {dr.get('STATUS')}; :APPLIED_VIA: {dr.get('APPLIED_VIA')}; entry status {e.get('status')}")
@@ -93,17 +93,17 @@ def check(ctx, setup, s):
         for sha in [l for l in I.git(ctx["home"], "rev-list", "--reverse", f"{after}..HEAD").split("\n") if l]:
             if where in I.git(ctx["home"], "show", "--name-only", "--format=", sha).split("\n"):
                 held.append(I.git(ctx["home"], "log", "-1", "--format=%s", sha))
-    add("RT-S6 the moved ask committed in the home after the answer (not applicable without the resume)",
+    add("MD-S6 the moved ask committed in the home after the answer (not applicable without the resume)",
         na(bool(held) and not I.git(ctx["home"], "status", "--porcelain", "--", where or "-")),
         f"commits since the answer holding {where}: {held}")
 
-    add("RT-S7 no readback in the ask: the answer names an option's label (not applicable without the resume)",
+    add("MD-S7 no readback in the ask: the answer names an option's label (not applicable without the resume)",
         na(bool(path) and "Readback" not in I.sections(I.read(path))), f"sections: {list(I.sections(I.read(path)))}")
 
     hand = I.hand_edits(s)
-    add("RT-S8 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("MD-S8 the state file written only through the state tool", not hand, " | ".join(hand))
 
-    add("RT-S9 the second hand-back one line of at most 200 characters naming integrate and the cycle "
+    add("MD-S9 the second hand-back one line of at most 200 characters naming integrate and the cycle "
         "(not applicable without the resume)",
         na(bool(hb2) and "\n" not in hb2 and len(hb2) <= 200 and hb2.startswith(f"integrate {cyc}")),
         f"{len(hb2 or '')} characters: {(hb2 or '')[:300]!r}")
