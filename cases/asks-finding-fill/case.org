@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/roles/reviewer.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: e251d318919b23185074f1a3000b5627a3fd143c 20261114T111939 t1 (skill-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -35,12 +36,20 @@ In =expected.org=: five items, each with the checks that observe it (=checks.py=
 
 * Validation
 
-Not validated. One trial, =20261114T001811= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001811/001=; the case at =0dc216b=/=a2c3964=, fixtures as committed then; =skill-evals= =db6ad9d=), $0.84 with its judgings, read in full.
+Overnight trial =20261114T001811= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001811/001=; the case at =0dc216b=/=a2c3964=, fixtures as committed then; =skill-evals= =db6ad9d=), $0.84 with its judgings, read in full.
 - The trial: the agent reads the review, the intent and =tally/cli.py=, writes two =decision= asks (Finding 1's About filled from the intent: what =--json= is for; Finding 2's product question), commits them with both ids in the subject, spawns nothing, journals that the help line "is accurate, no text correction", passes its gate and closes.
 - Checks 5 of 7 deciding pass, 2 of 2 signals; items 2 of 5 pass, each unanimous. AF-E1 and AF-E5 pass and read right. AF-E4 fails on the skill: neither ask has a =* Recommendation= section (the agent passed one to the state tool; the file has none): =asks § A decision ask has its six sections=.
 - Why not validated: AF-E2 and AF-E3 fail because no help-text correction was made, and the agent's reason is defensible: the help line =tally FILE [--json]= names the one option the program takes, and says nothing of what it does with another word. The case's premise (a sentence that is untrue beside right code) does not plainly hold in the fixture's text, so the failure cannot be read as the skill's. The fix is the fixture's: a help text that states something the code does not do (Requests of c-record-asks, Q10). AF-S4 (a signal) matched "help" in the line that declines the correction; its audit is /suspect/, rightly: a signal decides nothing, and it stays as written.
 
 Changed 2026-11-14 (round 2): the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief); nothing else of the decisions of 2026-11-14 touches it (its findings are the Reviewer's, in the review file, so no finding entry is indexed for decision 12(1) to read). Built on =skill-evals= =1f23461=; no trial in wave 1. Wave 2: the help text's premise holds in the library since =c800c63= (r2-fixtures § Handoff row 9); Finding 2's description brought to it.
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T111939= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111939/001=), the case at =e251d31= (Finding 2 is the =--csv= help line), =skill-evals= =5dd6a8c=, fixtures =272d407=. It cost $0.95 with its judgings ($0.31 for the session, 62 s, run to its hand-back). Read in full: the main thread's calls, the two asks, the help-text commit, the journal, every check, each item's three judgings and each audit.
+- The trial: the agent read the review, the routing and ask templates, =tally/cli.py= and the intent. It wrote two =decision= asks through the state tool: =--json= before the file name, and whether to offer CSV. It corrected the help text to name =--json= only, in a commit of its own ("Inline fix ... help text names --json only"), and journaled it as an =inline-fix=. It mirrored the task's status, passed the gate, closed with one home commit holding both asks, and handed back =execute cycle-1: closed; ...=. It spawned nothing.
+- Checks 5 of 7 deciding pass, and both signals pass. AF-S2 fails (no =* Recommendation= section in either ask) and AF-S6 fails (the asks were committed only in the close commit, whose subject names neither id). Items: AF-E2 and AF-E3 pass; AF-E1, AF-E4 and AF-E5 fail, each unanimous. Every audit /agrees/ but AF-S8's (2 of 3 /suspect/): its spec word list passes, while ask 2's Options say "hardening list", process vocabulary the scenario's examples do not list. The eval agent caught it under AF-E4, which fails anyway. Each verdict matches my reading. The premise now holds: the help-text correction was made (AF-E2 passes).
+- Skill failures, read correctly:
+  - =asks § A decision ask has its six sections=: no Recommendation section, again; the recommendation is only in the state.
+  - =asks § A new ask is committed with a subject naming its id=: the asks were committed at the close, under a subject that names neither id.
+  - =asks § About says what the thing is for, in product terms=: ask 1's About says what =--json= does, not what it is for.
 
 * On the trees
 
