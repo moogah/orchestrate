@@ -16,23 +16,24 @@
 * The history
 
 #+begin_example
-base ── Open{JSON report, unknown options} ── Design ──┬── report-json ── merged on json-report
+base ── Open{JSON report, unknown options} ── Design{Q1, Q2 open} ── answered{D3, D4} ── report-json ── merged on json-report
    │
-   └── Open{JSON report, dollar sign in the table} ── Design ──┬── report-json ── merged on json-report
-                                                                ├── dollar-table
-                                                                └── ledger-comments
+   └── Open{JSON report, dollar sign in the table, comment lines} ── Design ──┬── report-json ── merged on json-report
+                                                                              ├── dollar-table
+                                                                              └── ledger-comments
 #+end_example
 
-The main line's Open carries two goals, the JSON report and refusing an unknown option, with a scenario each; its Design has a seam for each. The dollar line branches at base: its goals are the JSON report (G1), a dollar sign in the table (G2, with no scenario) and comment lines in the ledger skipped (G3), and its Design keeps the JSON report on the table's amount rendering (=seam/json-report=, D1), with =seam/table-amount= and =seam/ledger-comments=; the three tasks cite one seam each. =report-json= is the same commit content (=src/implement/=) on both lines. Branches have the names =main='s =state.py= and execute give them on both lines: the change's integration branch =json-report=, a task's =task-<task>-<ts>= (=load.py= =BRANCH=, with =TS=).
+The main line's Open carries two goals, the JSON report and refusing an unknown option, with a scenario each; its Design has a seam for each and two Open Questions (Q1, amounts as strings or numbers; Q2, where =--json= may go), the questions =plan-asks='s asks A and B put to the user. The next commit is the round after the user answered both as recommended: Decisions D3 and D4, no Open Questions left, the seam rows unchanged (they were drafted for the recommendations); the task branches from it. The dollar line branches at base: its goals are the JSON report (G1), a dollar sign in the table (G2, with no scenario) and comment lines in the ledger skipped (G3), and its Design keeps the JSON report on the table's amount rendering (=seam/json-report=, D1), with =seam/table-amount= and =seam/ledger-comments=; the three tasks cite one seam each. =report-json= is the same commit content (=src/implement/=) on both lines. Branches have the names =main='s =state.py= and execute give them on both lines: the change's integration branch =json-report=, a task's =task-<task>-<ts>= (=load.py= =BRANCH=, with =TS=).
 
 * The points
 
 | Point           | Branches                                                                                                   |
 |-----------------+------------------------------------------------------------------------------------------------------------|
 | =opened=          | =main= at the main line's Open                                                                                 |
-| =designed=        | =main= and =json-report= at its Design                                                                         |
-| =planned=         | =main=, =json-report= and =task-report-json-1793000001= at its Design                                          |
-| =implemented=     | =main= at Design; =task-report-json-1793000001= implemented; =json-report= with it merged (=--no-ff=)           |
+| =designed=        | =main= and =json-report= at its Design, Q1 and Q2 open                                                         |
+| =decided=         | =main= and =json-report= at the Design with Q1 and Q2 answered (D3, D4)                                        |
+| =planned=         | =main=, =json-report= and =task-report-json-1793000001= at =decided='s commit                                   |
+| =implemented=     | =main= at =decided='s commit; =task-report-json-1793000001= implemented; =json-report= with it merged (=--no-ff=) |
 | =dollar-queued=   | =main= at base; =json-report= at the dollar line's Design with =report-json= merged; the three task branches, each from Design |
 
 * The homes
@@ -51,4 +52,4 @@ The record is static, in the form the spec fixes (=record.org=, =asks.org=), and
 
 * Changing it
 
-Edit =src/= or =home/=, run =make.py=, and commit the source and the bundle together; =make.py --check= says whether they agree. =make.py= refuses a bundle whose premises do not hold: the tests pass at every point and on every task branch; on the dollar line =dollar-table='s merge after =report-json= fails a test and =ledger-comments='s passes, =ledger-comments= touches no file another task does and merges clean after both; the record's kept test runs agree with the tests at their commits; each task file quotes the rows of the seams it cites as the Design of every line that uses it has them, and cites scenarios that line's spec has; =execute-queued='s state cites the seams its task files cite; every ={rev:...}= names a branch of its home's point. A case that uses a point or home that changed is a new version of the case (=evals/README.org= § Versions).
+Edit =src/= or =home/=, run =make.py=, and commit the source and the bundle together; =make.py --check= says whether they agree. =make.py= refuses a bundle whose premises do not hold: the tests pass at every point and on every task branch; on the dollar line =dollar-table='s merge after =report-json= fails a test and =ledger-comments='s passes, =ledger-comments= touches no file another task does and merges clean after both; the record's kept test runs agree with the tests at their commits; each task file quotes the rows of the seams it cites as the Design of every line that uses it has them, and cites scenarios that line's spec has; =execute-queued='s state cites the seams its task files cite; every ask of =plan-asks= that cites =design.org § Open Questions= has its entry there under its own question, and the answered Design has none; every ={rev:...}= names a branch of its home's point. A case that uses a point or home that changed is a new version of the case (=evals/README.org= § Versions).

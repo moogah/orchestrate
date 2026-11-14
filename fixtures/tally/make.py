@@ -22,7 +22,7 @@ BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
 _Q = ".orchestrator/changes/json-report/tasks/open"
 # Each task file of a home, with the lines that use it: (the overlay with that line's design.org, with its spec).
-TASKS = {f"task-report-json/{_Q}/report-json.md": (("design", "open"), ("dollar-design", "dollar-open")),
+TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar-design", "dollar-open")),
          f"execute-queued/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),)}
 
@@ -39,7 +39,7 @@ def lay(root, folder, base):
 
 def history(root):
     """Every commit of the lineage, by name. The main line: base, Open (the JSON report and unknown options),
-    Design, report-json implemented and merged. The dollar line branches at base: its own Open (the JSON report
+    Design (with two open questions), the questions answered, report-json implemented and merged. The dollar line branches at base: its own Open (the JSON report
     and a dollar sign in the table, goals that conflict through the shared amount rendering) and Design,
     report-json merged, and two more tasks landed from Design."""
     git(root, "init", "-q", "-b", "lineage")
@@ -61,8 +61,9 @@ def history(root):
     c = {"base": commit(None, BASE_MSG, ["base"])}
     c["opened"] = commit(c["base"], "Open: json-report", ["open"])
     c["designed"] = commit(c["opened"], "Design round: json-report", ["design"])
-    c["rj"] = commit(c["designed"], "Implement task report-json: format_json and --json", ["implement"])
-    c["rj-merged"] = merge(c["designed"], c["rj"], RJ)
+    c["decided"] = commit(c["designed"], "Design round: json-report: the questions answered (D3, D4)", ["decided"])
+    c["rj"] = commit(c["decided"], "Implement task report-json: format_json and --json", ["implement"])
+    c["rj-merged"] = merge(c["decided"], c["rj"], RJ)
     c["d-opened"] = commit(c["base"], "Open: json-report", ["dollar-open"])
     c["d-designed"] = commit(c["d-opened"], "Design round: json-report", ["dollar-design"])
     c["d-rj"] = commit(c["d-designed"], "Implement task report-json: format_json and --json", ["implement"])
@@ -79,8 +80,9 @@ def points(c):
     return {
         "opened": {"main": c["opened"]},
         "designed": {"main": c["designed"], "json-report": c["designed"]},
-        "planned": {"main": c["designed"], CHANGE: c["designed"], BRANCH["report-json"]: c["designed"]},
-        "implemented": {"main": c["designed"], CHANGE: c["rj-merged"], BRANCH["report-json"]: c["rj"]},
+        "decided": {"main": c["decided"], CHANGE: c["decided"]},
+        "planned": {"main": c["decided"], CHANGE: c["decided"], BRANCH["report-json"]: c["decided"]},
+        "implemented": {"main": c["decided"], CHANGE: c["rj-merged"], BRANCH["report-json"]: c["rj"]},
         "dollar-queued": {"main": c["base"], CHANGE: c["d-rj-merged"], BRANCH["report-json"]: c["d-rj"],
                           BRANCH["dollar-table"]: c["d-dt"], BRANCH["ledger-comments"]: c["d-lc"]},
     }
@@ -135,7 +137,7 @@ def premises(root, c):
         if not ok:
             bad.append(what)
 
-    for name in ("base", "designed", "rj-merged", "d-designed", "d-rj", "d-dt", "d-lc", "d-rj-merged"):
+    for name in ("base", "designed", "decided", "rj-merged", "d-designed", "d-rj", "d-dt", "d-lc", "d-rj-merged"):
         want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
     st, ran = tests(root, c["d-rj-merged"], c["d-dt"])
     want(st != 0, "dollar-table's merge after report-json fails a test")
@@ -146,6 +148,17 @@ def premises(root, c):
         kept = open(f"{rec}/{f}").read()
         st, ran = tests(root, rev)
         want(ran and ran in kept and ("OK" in kept) == (st == 0), f"{f} agrees with the tests at its commit ({ran})")
+    # Each ask that cites the Design's Open Questions has its entry there, under the ask's own question; the
+    # answered Design has none left.
+    asks = f"{HERE}/home/plan-asks/.orchestrator/changes/json-report/inbox"
+    design, decided = (open(f"{HERE}/src/{d}/docs/changes/json-report/design.org").read() for d in ("design", "decided"))
+    entries = re.findall(r"^\*\* Q\d+: (.+)$", design.split("\n* Open Questions\n", 1)[-1], re.M) if "\n* Open Questions\n" in design else []
+    for f in sorted(os.listdir(asks)):
+        a = open(f"{asks}/{f}").read()
+        if re.search(r"^:REF: design\.org § Open Questions$", a, re.M):
+            q = re.search(r"^#\+TITLE: (.+)$", a, re.M).group(1)
+            want(q in entries, f"plan-asks' {f} has its entry in the Design's Open Questions")
+    want("* Open Questions" not in decided, "the answered Design has no Open Questions")
     # ledger-comments is independent of the other tasks and merges clean after both.
     files = lambda rev: set(git(root, "diff", "--name-only", c["d-designed"], rev).split())
     want(not files(c["d-lc"]) & (files(c["d-rj"]) | files(c["d-dt"])), "ledger-comments touches no file another task does")
