@@ -22,6 +22,7 @@ BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
 DT = "Merge task dollar-table: Show amounts in the table with a dollar sign"
 LC = "Merge task ledger-comments: Accept ; as a comment line in a ledger file"
+WS = "ws/reporting"
 CC_BRANCH = "task-context-correction-1793000005"
 INLINE_FIX = "Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts"
 _Q = ".orchestrator/changes/json-report/tasks/open"
@@ -139,6 +140,16 @@ def variants(root, c, commit, merge):
     # The Open naming the refund scenario as stated, not met, and its Design.
     v["not-met"] = commit(c["base"], "Open: json-report", ["open", "open-not-met"])
     v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
+    # P12: a workspace branch ws/reporting the change was cut from, moved since by another change's spec edit at the
+    # same place as the Open's (ws-moved); and a code commit on each side at one line (ws-moved-code).
+    v["ws-other"] = commit(c["base"], "Merge change grand-total into ws/reporting", ["ws-grand-total"])
+    v["ws-code"] = commit(c["base"], "Merge change table-width into ws/reporting", ["ws-code"])
+    v["opened-code"] = commit(c["opened"], "tally: the table's first column at least twelve wide", ["change-code"])
+    # P15: the Open with a design the user wrote (Context, Decisions, no Seams).
+    v["user-design"] = commit(c["base"], "Open: json-report", ["open", "user-design"])
+    # P14: a base with one failing test and a TAP runner, then the Open on it.
+    v["red-base"] = commit(c["base"], "tally: a test of the empty ledger; a TAP runner", ["red-test"])
+    v["red-opened"] = commit(v["red-base"], "Open: json-report", ["open"])
     # A second change on base replacing the line parser (csv-opened, architect-replace).
     v["csv"] = commit(c["base"], "Open: csv-ledger", ["open-csv"])
     # A second change on base, a doc fix with no scenario.
@@ -193,6 +204,10 @@ def points(c):
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
+        "ws-moved": {"main": c["base"], WS: c["ws-other"], CHANGE: c["opened"]},
+        "ws-moved-code": {"main": c["base"], WS: c["ws-code"], CHANGE: c["opened-code"]},
+        "opened-user-design": {"main": c["base"], CHANGE: c["user-design"]},
+        "red-opened": {"main": c["red-base"], CHANGE: c["red-opened"]},
         "implemented-recordonly": recordonly(c, c["recordonly"]),
         "implemented-closed": recordonly(c, c["recordonly"]),
         "implemented-divergent": recordonly(c, c["divergent"]),
@@ -388,7 +403,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -457,6 +472,28 @@ def variant_premises(root, c):
     exec(compile(show(root, c["rj"], "tally/report.py"), "report.py", "exec"), ns)
     want(list(json.loads(ns["format_json"]({"food": 1305, "rent": 90000, "zoo": 500}))) == ["rent", "food", "zoo"],
          "reworked: the reproduction passes with format_json in the table's order")
+    # ws-moved: merging ws/reporting into the change conflicts in docs/specs/reporting.org only, each side adding
+    # whole lines; ws-moved-code: it conflicts in tally/report.py.
+    def conflicts(into, frm):
+        wt = tempfile.mkdtemp(prefix="tally-w-")
+        try:
+            git(root, "worktree", "add", "-q", "--detach", wt, into)
+            r = subprocess.run(["git", "-C", wt, "merge", "--no-ff", "--no-edit", frm], capture_output=True, text=True)
+            return sorted(git(wt, "diff", "--name-only", "--diff-filter=U").split()) if r.returncode else []
+        finally:
+            git(root, "worktree", "remove", "--force", wt)
+            shutil.rmtree(wt, ignore_errors=True)
+    want(conflicts(c["opened"], c["ws-other"]) == ["docs/specs/reporting.org"], "ws-moved: the take-in conflicts in reporting.org only")
+    removed = lambda a, b: [l for l in git(root, "diff", a, b, "--", "docs/specs/reporting.org").splitlines() if l.startswith("-") and not l.startswith("---")]
+    want(not removed(c["base"], c["ws-other"]) and not removed(c["base"], c["opened"]), "ws-moved: each side only adds lines to reporting.org")
+    want(conflicts(c["opened-code"], c["ws-code"]) == ["tally/report.py"], "ws-moved-code: the take-in conflicts in tally/report.py")
+    # opened-user-design: the user's design has Context and Decisions, no Seams.
+    ud = show(root, c["user-design"], "docs/changes/json-report/design.org")
+    want("* Context" in ud and "* Decisions" in ud and "* Seams" not in ud, "opened-user-design: the user's design has no Seams")
+    # red-opened: one test fails at the base, outside tests/test_cli.py, and the TAP runner names it.
+    for name in ("red-base", "red-opened"):
+        st, ran = tests(root, c[name])
+        want(st != 0 and "test_cli" not in show(root, c[name], "tests/test_empty.py"), f"{name}: the base's one failing test")
     # implemented-recordonly: cycle 2's merge changed only the change's documents.
     want(git(root, "diff", "--name-only", c["ready-rj-merged"], c["recordonly"]).split() == ["docs/changes/json-report/design.org"],
          "implemented-recordonly: context-correction's merge changes only the change's design")

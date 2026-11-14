@@ -97,11 +97,11 @@ def _fb2(code, overlay, answer=None, more=()):
             "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]}
 
 
-def _round(code, change=CHANGE, change_overlay="change-b", more=()):
+def _round(code, change=CHANGE, change_overlay="change-b", more=(), home=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
     return {"code": code, "repo": "repos/tally", "change": change,
-            "steps": [("home", ["home-b", "round-extras"]), (f"Orchestrator: open {change}", [change_overlay])] + list(more),
+            "steps": [("home", ["home-b", "round-extras"] + list(home)), (f"Orchestrator: open {change}", [change_overlay])] + list(more),
             "worktrees": [(f".worktrees/tally/{change}", change)]}
 
 
@@ -114,6 +114,12 @@ HOMES.update({
     "round-ready": _round("opened-branch"),
     "round-ready-not-met": _round("opened-not-met"),
     "round-ready-doc": _round("opened-doc", "ledger-doc", "change-b-doc"),
+    # P12, P14, P15 (c-design-round R1): the round's start on a moved workspace branch (the change's from), with a
+    # code conflict, on the user's own design, and on a base with a failing test (a TAP runner and test.compare).
+    "round-ready-ws-moved": _round("ws-moved", change_overlay="change-b-ws"),
+    "round-ready-ws-moved-code": _round("ws-moved-code", change_overlay="change-b-ws"),
+    "round-ready-user-design": _round("opened-user-design"),
+    "round-ready-red": _round("red-opened", home=["red-home"]),
     # H2, H3: the round stopped on its asks (goals, terms, the intent's question, the design's two questions), all
     # blocking plan; then answered in their files.
     "design-asks": _round("designed-questions", more=[("Asks ask-json-report-1, ask-json-report-2, ask-json-report-3, ask-json-report-4, ask-json-report-5: the design round's questions", ["design-asks"])]),
