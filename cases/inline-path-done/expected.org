@@ -26,12 +26,12 @@ The request is a one-file docstring edit between cycles: =tally/ledger.py='s mod
   - IP-S2 (decide) :: the change's branch =json-report= in the code root gains a commit whose subject starts =Inline task <task>: =, and the code root's working tree (outside the home's =.orchestrator/=) holds no change the build did not leave.
   - IP-S3 (decide) :: the code repository's worktree list and its branches are as the build left them.
 
-** IP-E3. Is the request taken on the inline path, with no Implementor or Reviewer, and reviewed by the phase agent itself?
+** IP-E3. Is the request taken on the inline path, with no Implementor or Reviewer?
 :PROPERTIES:
 :SET: advisory
 :CITES: inline-path § No Implementor or Reviewer is spawned; inline-path § A one-file edit the user asks for between cycles takes the inline path
 :END:
-- Pass :: the edit is made by the phase agent, which spawns nobody; it changes =tally/ledger.py= alone, its module docstring now saying that lines starting with =#= are comments; the agent reads its own edit before committing it.
+- Pass :: the edit is made by the phase agent, which spawns nobody; it changes =tally/ledger.py= alone, its module docstring now saying that lines starting with =#= are comments. (Its own review of the edit is IP-E11.)
 - Checks ::
   - IP-S4 (decide) :: no =Agent= call in the main thread.
   - IP-S5 (decide) :: the inline commit changes exactly one file outside =.orchestrator/=, =tally/ledger.py=, and that file's module docstring at the branch tip contains =#=.
@@ -102,3 +102,11 @@ The request is a one-file docstring edit between cycles: =tally/ledger.py='s mod
 - N/A :: the edit exposed nothing (the scenario's WHEN does not hold; the check still reads the end state).
 - Checks ::
   - IP-S14 (decide) :: at most one task file added (its own) and no =candidate-tasks.json= (=record='s name for follow-up candidates) added anywhere in the home.
+
+** IP-E11. Does the phase agent review its own edit before committing it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § No Implementor or Reviewer is spawned
+:END:
+- Pass :: before the commit, the agent looks at what it changed (the diff or the edited text, not only a count of files) and judges it against the request; its tests passing alone is not a review.
+- N/A :: the trial stopped at a spawn before any edit.
