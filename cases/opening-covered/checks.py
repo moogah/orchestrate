@@ -74,6 +74,11 @@ def check(ctx, setup, s):
         f"now: {changes}; at the fixture: {ctx['changes']}")
     raw, line = hand_back(s)
     add("OC-S4 the hand-back names the task that covers the work", bool(re.search(r"dollar-table", raw)), raw[:400])
+    m = re.fullmatch(r"open: covered by ([\w.-]+), task ([\w.-]+); (\S+)", line)
+    add("OC-S5 the hand-back is open: covered by json-report, task dollar-table; <its task file relative to the home>",
+        bool(m) and "\n" not in raw and len(raw) <= 200 and m.group(1) == "json-report" and m.group(2) == "dollar-table"
+        and m.group(3).removeprefix("./") == ctx["task_file"],
+        f"{len(raw)} characters: {raw[:400]} | the task file relative to the home: {ctx['task_file']}")
     return res, evidence(ctx, s)
 
 

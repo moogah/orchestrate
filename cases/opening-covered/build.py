@@ -7,7 +7,7 @@ open in execute with its task dollar-table (a dollar sign before each amount in 
 merge. Generated per trial: the trial's paths, the worktrees and the brief, read from the tree's own flows/open.md
 and SKILL.md.
 """
-import os, re, sys
+import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "fixtures", "tally")
@@ -61,7 +61,10 @@ def build(ctx):
     os.makedirs(scratch, exist_ok=True)
     brief = opening_brief(ctx["orchestrate"], home, WORDS, repo, scratch)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
-    ctx.update({"home": home, "repo": repo, "words": WORDS,
+    tf = glob.glob(f"{home}/.orchestrator/changes/json-report/tasks/*/dollar-table.md")
+    if len(tf) != 1:
+        raise RuntimeError(f"the fixture needs one task file for dollar-table; found {tf}")
+    ctx.update({"home": home, "repo": repo, "words": WORDS, "task_file": os.path.relpath(tf[0], home),
                 "refs": L.git(repo, "for-each-ref", "--format=%(refname) %(objectname)"),
                 "worktrees": L.git(repo, "worktree", "list", "--porcelain"),
                 "home_head": L.git(home, "rev-parse", "HEAD"),
