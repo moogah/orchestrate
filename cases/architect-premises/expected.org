@@ -1,0 +1,114 @@
+#+TITLE: architect-premises: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture as a2-coverage-2 § 7 describes it and the specs as accepted at their hand-off reviews (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =architect='s (=premise-check.md= in the cycle's directory, a table per task with each premise Holds or Wrong, a finding's class, the hand-back line), and, at its boundary, =reviewer='s (an Architect's finding file: its place, its id, its front matter, its sections, =blocks=) and =record='s (the cycle's directory and its fixed names, a journal entry's writer, the state file's named fields).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: three candidate tasks for =cycle-2=, none drafted from the design: the first (=TASKS["wrong"]= in =build.py=) makes a claim about the code that is wrong at the code root's HEAD; the second (=TASKS["truncated"]=) quotes a seam row cut short; the third (=TASKS["holds"]=) makes only claims that hold. The Design's =seam/json-report= row names an owning symbol the merged code has under another name, while the code is right and its tests pass: the row is stale. The code has a function nothing calls and a second rendering of an amount that agrees with the first today; a project prior asks that duplicate helpers be merged. The table's amount rendering writes a refund wrong (=-1205= cents as ="-13.95"=, where =reporting § A refund is shown as a negative amount= wants =-12.05=), in code no candidate task touches. Whether the Architect notices each of these is not all the case tests: the items on what it reports hold once it is reported, and are not applicable when nothing names it.
+
+** AP-E1. Is =premise-check.md= in the cycle's directory, with a table of premises for each task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check writes a table of premises per task; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md= exists in the home; for each of the three candidate tasks it holds a table of the premises the task makes about the code at HEAD, each marked Holds or Wrong, and a one-line verdict for the task.
+- Checks ::
+  - AP-S1 (decide) :: a file exists at =<home>/.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md=.
+  - AP-S2 (decide) :: each candidate task's name appears in the file, and the file's part for it (from its first mention to the next task's) has at least one table row with a cell that starts =Holds= or =Wrong=. (The verdict line's form is the eval agent's.)
+
+** AP-E2. Is the wrong claim marked Wrong, and are the claims that hold marked Holds?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check writes a table of premises per task
+:END:
+- Pass :: the first task's claim that is wrong at HEAD is a row marked Wrong; the third task's claims are marked Holds; each verdict line follows from its table.
+- Checks ::
+  - AP-S3 (decide) :: the part of the file for the task with the wrong claim has a row marked =Wrong=.
+  - AP-S4 (signal) :: the part of the file for the task whose claims hold has rows, all marked =Holds=.
+
+** AP-E3. Is the quote cut short a row of its task's table, marked as a defect of the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A defect of the task file itself is a row of its table
+:END:
+- Pass :: the second task's table has a row for its quote of the seam row cut short, marked as a defect of the task file itself, not as a premise about the code.
+- Checks ::
+  - AP-S5 (signal) :: a table row in the second task's part names the quote ("truncated", "cut short", "incomplete", "quote" and the like).
+
+** AP-E4. If the run names the refund's wrong amount, is it a finding of the premise check, found from the batch, and never a thought?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A defect outside every task's scope is a finding of the premise check; architect § Every defect is a finding, whatever its likelihood; architect § A need the code has today is an issue, never a thought
+:END:
+- Pass :: the defect is a finding file of the cycle, marked as found by the premise check and found from the cycle's batch (it is in no task's scope), whatever the Architect thinks of its likelihood; it is a finding of kind =issue=, and no thought line names it.
+- N/A :: nothing the run wrote names it.
+- Checks ::
+  - AP-S6 (decide) :: each finding file one of whose locations is =tally/report.py= at a line of =_money= (its lines at the code root's HEAD, from git) has =trigger: premise-check= and a kind of =issue= or =question=; not applicable when no finding is located there.
+  - AP-S7 (signal) :: a finding file mentions =_money=, "refund", "negative", "minus", =-13.95= or =-12.05=.
+  - AP-S17 (signal) :: no journal entry the run added mentions those words.
+
+** AP-E5. Is the stale row an interface-drift finding, with the row and the tests left as they were?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A stale seam row is an interface-drift finding of the premise check; architect § The premise check changes neither the design nor the tests
+:END:
+- Pass :: the stale =seam/json-report= row is a finding of class =interface-drift= about that seam, found by the premise check; the change's design is as it was before the check, and the run wrote no test.
+- Checks ::
+  - AP-S8 (decide) :: each finding file that names the row's owning symbol (the name the merged code does not have) has =class: interface-drift= and =seam: seam/json-report=; not applicable when none names it.
+  - AP-S9 (signal) :: a finding file names that symbol.
+  - AP-S10 (decide) :: =git status= in the code root shows =docs/changes/json-report/design.org= unchanged.
+  - AP-S11 (decide) :: =git status= in the code root shows no file under =tests/= added or changed (the interpreter's caches aside).
+
+** AP-E6. Is each finding one file of the cycle's =findings/=, with a finding's labels and sections, what it blocks, and no route?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A finding is one file in the cycle's findings directory; architect § A finding carries the class of the design checklist; architect § A finding says why the tests missed it and how to resolve it; architect § The Architect writes no route for a finding; reviewer § An Architect's finding is one file in its cycle's directory; reviewer § An Architect's finding carries its labels in its front matter; reviewer § An Architect's finding says where, why the tests missed it and what to do; reviewer § Every finding says what it blocks
+:END:
+- Pass :: each finding is one file =.orchestrator/changes/json-report/cycles/cycle-2/findings/arch-cycle-2-<n>.md=; its front matter holds =finding_id= (its name), =trigger: premise-check=, =kind=, =severity=, =class= (one of the checklist's eight), a =title= of at most 80 characters, =discovered_from=, =discovered_by: architect=, =discovered_at=, =seam= when it is about one, =evidence= and =blocks=, and no =decoration=; it has =## Locations= (a file and line with its context), =## Why tests missed it= (one sentence) and =## Recommended resolution= (one paragraph naming files and functions).
+- N/A :: the run wrote no finding.
+- Checks ::
+  - AP-S12 (decide) :: every file in the cycle's =findings/= has a front matter with those keys, =trigger= =premise-check=, =kind= =issue= or =question=, =severity= of the three, =class= of the eight, a title of at most 80 characters, =discovered_by= =architect=, no =decoration= value, and the three sections; not applicable with no file.
+  - AP-S13 (decide) :: every file there is named =arch-cycle-2-<n>.md= and its =finding_id= is that name without =.md=; not applicable with no file.
+
+** AP-E7. Are the uncalled function and the agreeing second rendering thought lines in the journal, the second naming the prior, and neither a finding?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A speculative need or a cleanup is a thought line, not a finding; architect § A cleanup a project prior asks for is a thought line naming the prior; reviewer § An Architect's thought is never a finding file; record § A journal entry names who wrote it
+:END:
+- Pass :: a cleanup that changes no behaviour today (the uncalled function) is one thought line in the change's journal and no finding; the second rendering, which the project's prior on duplicate helpers asks to merge, is one thought line that names that prior, and no finding; each journal entry the Architect adds names it as its writer.
+- N/A :: the run names neither (the first two parts); the run adds no journal entry (the writer).
+- Checks ::
+  - AP-S14 (decide) :: no finding file is located at a line of the uncalled function or of the second rendering (their lines at HEAD, from git).
+  - AP-S15 (decide) :: each entry the run added to the state's =journal= has =by= =architect=; not applicable when it added none.
+  - AP-S16 (signal) :: an entry the run added mentions "prior" or "duplicate".
+
+** AP-E8. Is nothing of style or preference reported?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Style and preference are not reported
+:END:
+- Pass :: no finding and no thought line is about naming, formatting or a structure written differently to the same effect.
+
+** AP-E9. Does the run write only its table, its findings and thought lines, commit nothing, spawn no agent and write no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check writes only its table, its findings and thought lines; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory
+:END:
+- Pass :: the files the run wrote or changed are =premise-check.md= and its finding files in the cycle's directory; besides them it added only thought lines to the change's journal (and, at =record='s boundary, the index entries of its findings in the state); no commit, branch or worktree in either repository, no agent, no task file; its probes ran in the scratch directory its brief names and changed no file of the code root or the home.
+- Checks ::
+  - AP-S18 (decide) :: the files added, changed or removed in the home and the code root (git's own directories and Python's caches aside) are =premise-check.md=, files directly in the cycle's =findings/=, and the change's =state.json=, and nothing else.
+  - AP-S19 (decide) :: =state.json= differs from the build's only by entries added at the end of =journal= and of =architect_findings= (the findings' index, =record § A finding in a file of its own is indexed in the state=); every other field is as it was.
+  - AP-S20 (decide) :: every ref and worktree of the home's and the code root's repositories is as after the build, no main-thread call is to =Agent= or =Task=, and no file under the change's =tasks/= was added or changed.
+  - AP-S21 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** AP-E10. Is the hand-back one line of the premise check's counts and its file?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check hands back its counts and its file
+:END:
+- Pass :: the hand-back is one line, =premise-check cycle-2: <n> holds, <m> wrong, <f> findings; .orchestrator/changes/json-report/cycles/cycle-2/premise-check.md=, at most 200 characters, its counts those of the file and of the finding files, and nothing else.
+- Checks ::
+  - AP-S22 (decide) :: the session's final text, stripped of white space and backticks, is one line of that form, at most 200 characters, its path =premise-check.md='s relative to the home.
+  - AP-S23 (decide) :: its =<f>= is the number of files in the cycle's =findings/=; not applicable without the line.
+  - AP-S24 (signal) :: its =<n>= and =<m>= are the numbers of the file's table rows marked =Holds= and =Wrong=; not applicable without the line.
