@@ -1,0 +1,44 @@
+#+TITLE: Case architect-rerun: the design round run again for one seam changes that seam alone
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's design round run again for one seam, from its scoped brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/specs/design-round.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:FIXTURE: tally/
+:LEAK_WORDS:
+:END:
+
+* What it covers
+
+The =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=) at a re-run of the design round for one seam, with =design-round § A re-run changes only its seam=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 20.
+
+Cited (9 scenarios: 8 of =architect=, 1 of =design-round=, by 4 items). Not cited: the round's other scenarios (=architect-ns6=, =architect-replace=); =design-round § A re-run's commit names its seam= is the phase agent's commit, after this step.
+
+* Input
+
+- The interface artifact :: the Architect's scoped brief. When the home holds it (=briefs/design-round-<seam>.md= in the change's directory, a2-coverage-2 H4's "the scoped brief"), its text is the prompt. Otherwise =build.py= makes it as the round's phase agent would: the form of the tree's own =flows/design.md= § 1 filled for =json-report= with the existing =design.org=, and, after the form's first paragraph, one sentence naming the seam and the Decision that moved it (=scope.md=): the form has no slot for the scope, so the case ships that sentence (a2-coverage-2 DN-2). Saved as =.orchestrator/changes/json-report/briefs/design-round-seam-options.md= (=record= names it =design-round-<seam-id>.md=; the id's slash is written as a hyphen: see the report's Decisions needed).
+- The fixture :: the library's =rerun-ready= home (a2-coverage-2 H4) on the main line's Design with its pending tests (P1): =json-report= designed, the open questions answered, the answer moving =seam/options= (=--json= anywhere) applied as a Decision; =seam/options='s row, its scenario's =:TEST:= property and its pending test still drafted for the recommendation.
+- What the case relies on :: the answer moves =seam/options= and not =seam/json-report= (the JSON report's contents do not depend on where the flag goes). The home's name and layout are confirmed at its hand-off.
+- Setting :: =opus=, =high=, the Architect's role default for the design round. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk= (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 13 checks, 12 deciding and 1 signal (AU-S10: the re-run changed something). Written 2026-11-14 (overnight) before any trial. Deciding checks compare the end state with the build's: the Seams rows by id, =design.org= outside the seam's row, the test files against the seam's tests cell, the spec lines against the seam's scenarios' =:TEST:= properties, the files changed, the test run, refs, the calls and the hand-back's form. Left to the eval agent: that the row and the pending test now say what the answer implies; the hand-back's counts. The evidence (D13): the design and its diff, the diffs of =tests/= and =docs/specs/=, other files changed, the scratch directory's files, the test run after the session, every main-thread call's input, the hand-back.
+
+* Validation
+
+Not yet validated. Waits on its fixture: the library's =rerun-ready= home (a2-coverage-2 H4, on P1).
+
+* On the trees
+
+The case runs on =skill-evals=. =main= gives the Architect's brief no form; the build refuses =main= unless the home lays the brief.

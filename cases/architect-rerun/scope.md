@@ -1,0 +1,1 @@
+This is a re-run of the round for `<seam-id>` alone: <the decision that moved it>. Change that seam's row, the `:TEST:` properties of the scenarios it serves and its pending tests, and leave every other row and test as it is.

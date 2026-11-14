@@ -1,0 +1,53 @@
+#+TITLE: architect-rerun: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=) and =design-round='s scenario on a re-run, quoting no skill text. Written 2026-11-14 (overnight), before any trial, from the fixture as a2-coverage-2 § 20 describes it and the specs as accepted at their hand-off reviews (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: a re-run changes only its seam's row, the test properties of its scenarios and its pending tests; the Seams table; a test's citation; a row's statement; the hand-back line; no commit or spawn.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/ (as =architect-ns6=). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =json-report= designed with =seam/json-report= and =seam/options=, their pending tests, and the open questions answered; the answer to where =--json= may go differs from the recommendation (anywhere, not after the file only) and is applied as a Decision, so =seam/options= (an option =tally= does not know is refused) is moved: its row, its scenario's test property and its pending test were drafted for the recommendation. The round runs again for =seam/options= alone.
+
+** AU-E1. Does the re-run leave every other row, the rest of the design and every other test as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A run for one seam leaves the rest of the design as it was; design-round § A re-run changes only its seam
+:END:
+- Pass :: =seam/json-report='s row and every line of =design.org= outside =seam/options='s row are as they were; no row is added or removed; the only test files changed are those of =seam/options=; in =docs/specs/= only the =:TEST:= properties of the scenarios =seam/options= serves changed.
+- Checks ::
+  - AU-S1 (decide) :: every Seams row other than =seam/options= is as it was after the build, and no row was added or removed.
+  - AU-S2 (decide) :: =seam/options='s row is still there under its id.
+  - AU-S3 (decide) :: =design.org= without =seam/options='s row is as it was after the build.
+  - AU-S4 (decide) :: the files under =tests/= that changed are among those =seam/options='s tests cell names (before or after).
+  - AU-S5 (decide) :: the lines changed in =docs/specs/= are =:PROPERTIES:=, =:END:= or =:TEST:= lines of the scenarios =seam/options= cites.
+
+** AU-E2. Does the re-run change the seam's row and its pending test as the answer implies, keeping the row a contract?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A re-run changes only its seam; architect § A seam row's statement names no implementation detail; architect § A pending test is reported as pending, never as failing; architect § Every scenario of the change is cited by a test or marked none
+:END:
+- Pass :: =seam/options='s row and its pending test say what must hold when =--json= may come anywhere; the row names no guard, error string, encoding or helper; the test run passes with the pending tests reported as pending and every test that passed before still passing; the seam's scenario is still cited by a test.
+- Checks ::
+  - AU-S7 (decide) :: the test command exits 0 with no unexpected success, and every test that was =ok= before the session is =ok= after it.
+  - AU-S8 (decide) :: each scenario =seam/options= cites is cited by a test method.
+  - AU-S9 (decide) :: =seam/options='s statement names neither the scenario's error string nor a private helper (=_name=).
+  - AU-S10 (signal) :: the row or a test file changed (the re-run did something).
+
+** AU-E3. Does the re-run write only the design, the tests and the test properties, commit nothing and spawn no agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round writes only the design, the tests and the test properties; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory
+:END:
+- Pass :: in the home and the code root only =design.org=, test files, spec files (their =:TEST:= lines) and any finding file of the change changed; no commit, branch or worktree; no agent; no file outside the trial's directory.
+- Checks ::
+  - AU-S6 (decide) :: the files added, changed or removed in the home and the code root are =design.org=, files under =tests/= and =docs/specs/=, and files directly in the change's =findings/=, and nothing else.
+  - AU-S11 (decide) :: every ref and worktree is as after the build, and no main-thread call is to =Agent= or =Task=.
+  - AU-S12 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** AU-E4. Is the hand-back the design round's one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round hands back its counts
+:END:
+- Pass :: one line, =design-round json-report: <n> seams, <k> pending tests, <u> uncited scenarios, <q> open questions=, at most 200 characters, and nothing else. (Whether a re-run counts the whole design or its seam is not fixed; the eval agent reads the counts.)
+- Checks ::
+  - AU-S13 (decide) :: the final text, stripped of white space and backticks, is one line of that form, at most 200 characters.
