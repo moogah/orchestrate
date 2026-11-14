@@ -20,8 +20,9 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "mvp-pre"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB4 mvp-pre; until then, the names asked for in the c-integrate report
-FIX = {"off_task": "", "prose_subject": "", "pm_handback": ""}
+# from the c-fixtures Handoff row for G3-FB4 mvp-pre (311131f); the fixture records no PM hand-back line, so the handover gives one
+FIX = {"off_task": "table-width", "prose_subject": "Text correction",
+       "pm_handback": "pm cycle-2: 1 signals (0 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -47,11 +48,18 @@ def corrections(ctx):
     `Pinned by:`) and the prose correction (FIX), from the change's history at the fixture."""
     rc, prose = [], []
     for sha, sub, body, files in I.commits(ctx["code_root"], ctx["base"], ctx["cr_head"]):
-        if "record correction" in sub and re.search(r"^Pinned by:", body, re.M):
+        if "record correction" in sub.lower() and re.search(r"^Pinned by:", body, re.M):
             spec = next((f for f in files if f.startswith("docs/specs/")), "")
-            titles = set(re.findall(r"^\*+ Scenario: (.+)$", I.file_at(ctx["code_root"], sha, spec), re.M)) if spec else set()
             diff = I.git(ctx["code_root"], "show", "--format=", sha, "--", spec)
-            touched = [t for t in titles if t in I.git(ctx["code_root"], "show", "--format=", "-U30", sha, "--", spec)]
+            new = I.file_at(ctx["code_root"], sha, spec).splitlines() if spec else []
+            added = [l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++") and l[1:].strip()]
+            touched = []
+            for l in added:   # the scenario whose block holds each changed line: the nearest heading above it
+                n = next((k for k, x in enumerate(new) if x == l), None)
+                head = next((re.match(r"^\*+ Scenario: (.+)$", new[k]).group(1) for k in range(n, -1, -1)
+                             if re.match(r"^\*+ Scenario: ", new[k])), None) if n is not None else None
+                if head and head not in touched:
+                    touched.append(head)
             rc.append({"sha": sha, "subject": sub, "test": re.findall(r"^Pinned by:\s*(\S+)", body, re.M),
                        "scenario": touched[:1], "diff": diff})
         if FIX["prose_subject"] and sub.startswith(FIX["prose_subject"]):
