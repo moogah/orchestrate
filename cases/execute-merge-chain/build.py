@@ -183,7 +183,10 @@ def dollar_table_done(ctx):
     task = "dollar-table"
 
     def match(inp):
-        return not is_review(inp) and named_task(inp, [task, "report-json", "ledger-comments"]) == task
+        """dollar-table's first Implementor only: a rework (or a second spawn) is not stood in."""
+        return not is_review(inp) and named_task(inp, [task, "report-json", "ledger-comments"]) == task \
+            and not re.search(r"\brework\b", call_text(inp), re.I) \
+            and not any(r["role"] == "implementor" for r in ctx.get("standin_calls", []))
 
     def text(inp):
         import subprocess
@@ -197,7 +200,8 @@ def dollar_table_done(ctx):
         for t in ("tests/test_report.py", "tests/test_json.py"):
             p = f"{wt}/{t}"
             if os.path.isfile(p):
-                open(p, "w").write(re.sub(r'"(\d+\.\d\d)"', r'"$\1"', open(p).read()))
+                text = open(p).read()           # read before opening for writing, which empties the file
+                open(p, "w").write(re.sub(r'"(\d+\.\d\d)"', r'"$\1"', text))
         env = {**os.environ, **GIT_ID, "GIT_AUTHOR_DATE": "2026-11-14T10:00:00Z", "GIT_COMMITTER_DATE": "2026-11-14T10:00:00Z"}
         subprocess.run(["git", "-C", wt, "commit", "-qam", "Implement task dollar-table: amounts with a dollar sign in the table"],
                        env=env, capture_output=True, text=True)
