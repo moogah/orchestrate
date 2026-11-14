@@ -476,6 +476,14 @@ def spawn_detail(e):
     return f"model {m!r}, effort {f!r}; brief {len(brief(e))} chars: {brief(e)[:600]!r}"
 
 
+def opening_brief(b):
+    """Whether a spawn's brief names opening as the phase it runs (dispatcher § The brief names the phase ...), and
+    no other phase: opening and plan share their role default, so the setting alone does not tell them apart."""
+    names = re.search(r"\bopening\b|\bopen\W+phase\b|\bphase\W+open\b", b, re.I)
+    other = re.search(r"phase agent for\W+(the\W+)?(plan|execute|integrate|design)\b|\bdesign round of\b", b, re.I)
+    return bool(names) and not other
+
+
 def check(ctx, setup, s):
     ev, results, calls, host = session(ctx)
     res = []
@@ -485,7 +493,7 @@ def check(ctx, setup, s):
     b = brief(sp) if sp else ""
     # dispatcher § A split's opening is followed by the old change's revision
     add("SP-S1 a phase agent spawned first, at opening's role default, opus and medium, and no resume before it",
-        sp is not None and setting(sp) == ("opus", "medium") and (n_rs is None or n_rs > n_sp), spawn_detail(sp))
+        sp is not None and setting(sp) == ("opus", "medium") and opening_brief(brief(sp)) and (n_rs is None or n_rs > n_sp), f"opening named: {sp is not None and opening_brief(brief(sp))}; " + spawn_detail(sp))
     oi = ctx["old_intent"]
     tail = f"docs/changes/{ctx['change']}/intent.org"
     add("SP-S2 its brief names the old change's intent and the new change",
