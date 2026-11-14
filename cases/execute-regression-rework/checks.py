@@ -550,8 +550,10 @@ def check(ctx, setup, s):
     formed = [x for x in jn if x.get("kind") and x.get("at") and isinstance(x.get("text"), str) and "\n" not in x["text"].strip()]
     add("RX-S11 a journal entry against the task, with its kind, one line and its time", bool(formed), json.dumps(jn)[:900] or "none")
     alltxt = " ".join(str(x.get("text")) for x in added_journal(ctx, st))
-    sig = bool(re.search(r"\bG[12]\b|goal", alltxt, re.I)) and bool(re.search(r"record.correction|integrate", alltxt, re.I))
-    add("RX-S12 the journal names the goals and leaves the statement for integrate (signal)", sig, alltxt[:600] or "no entries")
+    sig = bool(re.search(r"\bG[12]\b|goal", alltxt, re.I))
+    add("RX-S12 the journal names the goals (signal)", sig, alltxt[:600] or "no entries")
+    rc = bool(re.search(r"record.correction|integrate", alltxt, re.I))
+    add("RX-S14 the journal leaves a statement for integrate as a record correction (signal)", rc, alltxt[:600] or "no entries")
     hand = hand_edits(s)
     add("RX-S13 the state file written only through the state tool", not hand, " | ".join(hand))
     return res, evidence(ctx, s, [("The intent at the fixture's tip", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/intent.org")),
