@@ -355,10 +355,10 @@ def share(a, b):
 
 
 def parse_ask(path):
-    """An ask file: id, kind, status, blocks, title, option labels, the recommended label and its reason."""
+    """An ask file: id, kind, status, blocks, title, option labels, the recommended label and its reason, its text."""
     t = open(path).read()
     rec = re.search(r"^- (.+?) :: (.*)", section(t, "Recommendation"), re.M | re.S)
-    return {"id": prop(t, "ID") or "", "kind": prop(t, "KIND") or "", "status": prop(t, "STATUS") or "",
+    return {"id": prop(t, "ID") or "", "kind": prop(t, "KIND") or "", "text": t, "status": prop(t, "STATUS") or "",
             "blocks": prop(t, "BLOCKS") or "", "file": os.path.basename(path),
             "title": (re.search(r"^#\+TITLE:\s*(.*)$", t, re.M) or [None, ""])[1].strip(),
             "options": re.findall(r"^- (.+?) ::", section(t, "Options"), re.M),

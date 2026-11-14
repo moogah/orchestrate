@@ -79,6 +79,40 @@ def commit_home(home, msg):
     L.git(home, "commit", "-q", "-m", msg)
 
 
+def inbox_asks(cdir):
+    """{ask id: the ask file parsed} of the change's inbox as the fixture laid it, in the ids' order."""
+    m, d = own_checks(), f"{cdir}/inbox"
+    files = sorted((f for f in os.listdir(d) if f.endswith(".org")) if os.path.isdir(d) else [],
+                   key=lambda f: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", f)])
+    return {a["id"]: a for a in (m.parse_ask(f"{d}/{f}") for f in files)}
+
+
+def is_mvp(a):
+    """The MVP decision: the decision ask whose options are harden, rethink and stop (integrate § The MVP decision)."""
+    labels = {o.lower().split()[0] for o in a["options"] if o.split()}
+    return a["kind"] == "decision" and {"harden", "rethink", "stop"} <= labels
+
+
+def pick(q, asks, rule):
+    """The host's label for a call: rule(ask or None, labels) -> label or None; else the option marked
+    recommended; else the first."""
+    m = own_checks()
+    labels = [o.get("label", "") for o in q.get("options", [])]
+    k = m.which_ask(q, asks)
+    got = rule(asks.get(k) if k else None, labels)
+    return got or next((l for l in labels if "recommend" in l.lower()), labels[0] if labels else "Not now")
+
+
+def not_now(labels):
+    m = own_checks()
+    return next((l for l in labels if m.is_not_now(l)), None)
+
+
+def recommended(a, labels):
+    m = own_checks()
+    return next((l for l in labels if a and m.same_label(l, a["recommend"])), None)
+
+
 REQUEST = "Take up the json-report change."
 TEST_COMMAND = "python3 -m unittest discover -s tests -t ."
 # The user's answers, by the subject a question's words name (the first that matches, in this order): an option
