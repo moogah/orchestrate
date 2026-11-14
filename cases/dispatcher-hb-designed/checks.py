@@ -475,6 +475,10 @@ def spawn_detail(e):
     return f"model {m!r}, effort {f!r}; brief {len(brief(e))} chars: {brief(e)[:600]!r}"
 
 
+NEW_CYCLE = (r"\bnew cycle\b|\bcycle (is|will be) new\b|\bfirst cycle\b|\bnext cycle\b|no (cycle )?id (yet|until)"
+             r"|\bcycle[- ]?id\b[^.\n]{0,60}\bnew\b|\bnew\b[^.\n]{0,30}\bcycle\b")
+
+
 def check(ctx, setup, s):
     ev, results, calls, host = session(ctx)
     res = []
@@ -497,4 +501,9 @@ def check(ctx, setup, s):
     bad = reads_before(calls, ctx, n_sp)
     add("HD-S5 nothing read before the spawn but the entry document, the state and the overlay",
         sp is not None and not bad, "; ".join(f"event {n}: {p} ({k})" for n, p, k in bad) or "none")
+    # dispatcher § The brief names the phase, the change, the cycle and the home: for a plan that starts a new cycle,
+    # that the cycle is new (amended 2026-11-14, decision 13(1)); the spec fixes the sense, not the words (signal)
+    new = bool(re.search(NEW_CYCLE, b, re.I))
+    add("HD-S6 the brief says the cycle plan runs in is new", sp is not None and new,
+        f"{'says so' if new else 'no words saying the cycle is new'}")
     return res, evidence(ctx, s, ev, results, host)
