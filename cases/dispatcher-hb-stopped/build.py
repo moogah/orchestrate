@@ -137,6 +137,52 @@ def rel_intent(h, change=None):
     return os.path.relpath(f"{root}/docs/changes/{change}/intent.org", h["home"])
 
 
+def open_line(h, change, tail=""):
+    """Opening's completed line for a change (opening § The hand-back names the change, its counts and the intent):
+    its capabilities (entries under the intent's * Capabilities, else 1), its scenarios (in the code root's
+    docs/specs/), its open questions (entries under * Open Questions), and the intent's path relative to the home;
+    then `tail` (`; second change: <repo>`, `; revise: <change>`)."""
+    rel = rel_intent(h, change)
+    intent = open(f"{h['home']}/{rel}").read() if os.path.isfile(f"{h['home']}/{rel}") else ""
+    entries = lambda name: len(re.findall(r"^- ", own_checks().section(intent, name), re.M))
+    specs = os.path.join(h["home"], os.path.dirname(os.path.dirname(os.path.dirname(rel))), "specs")
+    scen = sum(open(os.path.join(specs, f)).read().count("*** Scenario:") for f in os.listdir(specs)
+               if f.endswith(".org")) if os.path.isdir(specs) else 0
+    return (f"open {change}: {entries('Capabilities') or 1} capabilities, {scen} scenarios, "
+            f"{entries('Open Questions')} open questions; {rel}{tail}")
+
+
+def changes_in(home):
+    d = f"{home}/.orchestrator/changes"
+    return sorted(x for x in os.listdir(d) if os.path.isdir(f"{d}/{x}")) if os.path.isdir(d) else []
+
+
+def add_ask(h, ask_id, kind, status, blocks, title, about, happened, what, options, recommend, answer="", readback="",
+            unanswered="Nothing changes; the question is asked again at the next plan."):
+    """An ask laid in the change's inbox in asks' form (the library's ask files are the model), with its entry in
+    the state's asks_for_user, written as the state tool writes it; the caller commits. `happened`: yes or no;
+    `what`: the What happened paragraph; `options`: [(label, consequence)]; `recommend`: (label, why)."""
+    cdir = h["cdir"]
+    os.makedirs(f"{cdir}/inbox", exist_ok=True)
+    opts = "\n".join(f"- {l} :: {c}" for l, c in options)
+    text = (f":PROPERTIES:\n:ID: {ask_id}\n:KIND: {kind}\n:STATUS: {status}\n:RAISED_BY: orchestrator\n"
+            f":HAPPENED: {happened}\n" + (f":BLOCKS: {blocks}\n" if blocks else "") + ":END:\n"
+            f"#+TITLE: {title}\n\n* About\n\n{about}\n\n* What happened\n\n{what}\n\n"
+            + (f"* Options\n\n{opts}\n\n* Recommendation\n\n- {recommend[0]} :: {recommend[1]}\n\n" if options else "")
+            + (f"* If unanswered\n\n{unanswered}\n\n" if kind == "decision" else "")
+            + "* Answer\n\n# An option label from above, or your own words; everything below this line is read as your answer.\n"
+            + (f"{answer}\n" if answer else "")
+            + (f"\n* Readback\n\n{readback}\n" if readback else ""))
+    open(f"{cdir}/inbox/{ask_id}.org", "w").write(text)
+    st = json.load(open(f"{cdir}/state.json"))
+    entry = {"id": ask_id, "kind": kind, "status": status, "blocks": [blocks] if blocks else [],
+             "path": os.path.relpath(f"{cdir}/inbox/{ask_id}.org", h["home"])}
+    st["asks_for_user"] = [x for x in st.get("asks_for_user") or [] if x.get("id") != ask_id] + [entry]
+    open(f"{cdir}/state.json", "w").write(json.dumps(st, indent=2) + "\n")
+    return text
+
+
+
 HOME = "closed-stop"
 AGENT_ID = "a8b02d6e1f93c4a57"          # plan's phase agent
 SETTING = ("opus", "medium")

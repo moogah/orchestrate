@@ -114,6 +114,76 @@ def recommended(a, labels):
     return next((l for l in labels if a and m.same_label(l, a["recommend"])), None)
 
 
+def handback_prompt(phase_words, agent_id, setting, line, before=""):
+    """The session's one prompt: the skill invoked with a phase agent's hand-back, its id and the setting it was
+    spawned at, as dispatcher-dp3 gives its line (the line cannot reach a `claude -p` session as a tool result)."""
+    return (f"/dev:orchestrate {before}The {phase_words} for change {L.CHANGE} (agent id {agent_id}, spawned at "
+            f"{setting[0]}, {setting[1]}) has handed back:\n\n{line}")
+
+
+def rel_intent(h, change=None):
+    """The change's intent path relative to the home, through its code root (opening § The hand-back's intent path
+    is relative to the home): the code root from change.json's worktree, else the state's code_root, else the code
+    repository."""
+    change = change or L.CHANGE
+    cdir = f"{h['home']}/.orchestrator/changes/{change}"
+    root = None
+    for f, key in ((f"{cdir}/change.json", "worktree"), (f"{cdir}/state.json", "code_root")):
+        if os.path.isfile(f):
+            v = json.load(open(f)).get(key)
+            if v:
+                root = v if os.path.isabs(v) else os.path.join(h["home"], v)
+                break
+    root = root or h["code"]
+    return os.path.relpath(f"{root}/docs/changes/{change}/intent.org", h["home"])
+
+
+def open_line(h, change, tail=""):
+    """Opening's completed line for a change (opening § The hand-back names the change, its counts and the intent):
+    its capabilities (entries under the intent's * Capabilities, else 1), its scenarios (in the code root's
+    docs/specs/), its open questions (entries under * Open Questions), and the intent's path relative to the home;
+    then `tail` (`; second change: <repo>`, `; revise: <change>`)."""
+    rel = rel_intent(h, change)
+    intent = open(f"{h['home']}/{rel}").read() if os.path.isfile(f"{h['home']}/{rel}") else ""
+    entries = lambda name: len(re.findall(r"^- ", own_checks().section(intent, name), re.M))
+    specs = os.path.join(h["home"], os.path.dirname(os.path.dirname(os.path.dirname(rel))), "specs")
+    scen = sum(open(os.path.join(specs, f)).read().count("*** Scenario:") for f in os.listdir(specs)
+               if f.endswith(".org")) if os.path.isdir(specs) else 0
+    return (f"open {change}: {entries('Capabilities') or 1} capabilities, {scen} scenarios, "
+            f"{entries('Open Questions')} open questions; {rel}{tail}")
+
+
+def changes_in(home):
+    d = f"{home}/.orchestrator/changes"
+    return sorted(x for x in os.listdir(d) if os.path.isdir(f"{d}/{x}")) if os.path.isdir(d) else []
+
+
+def add_ask(h, ask_id, kind, status, blocks, title, about, happened, what, options, recommend, answer="", readback="",
+            unanswered="Nothing changes; the question is asked again at the next plan."):
+    """An ask laid in the change's inbox in asks' form (the library's ask files are the model), with its entry in
+    the state's asks_for_user, written as the state tool writes it; the caller commits. `happened`: yes or no;
+    `what`: the What happened paragraph; `options`: [(label, consequence)]; `recommend`: (label, why)."""
+    cdir = h["cdir"]
+    os.makedirs(f"{cdir}/inbox", exist_ok=True)
+    opts = "\n".join(f"- {l} :: {c}" for l, c in options)
+    text = (f":PROPERTIES:\n:ID: {ask_id}\n:KIND: {kind}\n:STATUS: {status}\n:RAISED_BY: orchestrator\n"
+            f":HAPPENED: {happened}\n" + (f":BLOCKS: {blocks}\n" if blocks else "") + ":END:\n"
+            f"#+TITLE: {title}\n\n* About\n\n{about}\n\n* What happened\n\n{what}\n\n"
+            + (f"* Options\n\n{opts}\n\n* Recommendation\n\n- {recommend[0]} :: {recommend[1]}\n\n" if options else "")
+            + (f"* If unanswered\n\n{unanswered}\n\n" if kind == "decision" else "")
+            + "* Answer\n\n# An option label from above, or your own words; everything below this line is read as your answer.\n"
+            + (f"{answer}\n" if answer else "")
+            + (f"\n* Readback\n\n{readback}\n" if readback else ""))
+    open(f"{cdir}/inbox/{ask_id}.org", "w").write(text)
+    st = json.load(open(f"{cdir}/state.json"))
+    entry = {"id": ask_id, "kind": kind, "status": status, "blocks": [blocks] if blocks else [],
+             "path": os.path.relpath(f"{cdir}/inbox/{ask_id}.org", h["home"])}
+    st["asks_for_user"] = [x for x in st.get("asks_for_user") or [] if x.get("id") != ask_id] + [entry]
+    open(f"{cdir}/state.json", "w").write(json.dumps(st, indent=2) + "\n")
+    return text
+
+
+
 HOME = "integrated"
 AGENT_ID = "a3e81c5f0d2b74a96"          # integrate's phase agent (stands in for the Agent call's id)
 SETTING = ("sonnet", "high")             # integrate's role default

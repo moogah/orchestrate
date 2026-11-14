@@ -159,6 +159,32 @@ def changes_in(home):
     return sorted(x for x in os.listdir(d) if os.path.isdir(f"{d}/{x}")) if os.path.isdir(d) else []
 
 
+def add_ask(h, ask_id, kind, status, blocks, title, about, happened, what, options, recommend, answer="", readback="",
+            unanswered="Nothing changes; the question is asked again at the next plan."):
+    """An ask laid in the change's inbox in asks' form (the library's ask files are the model), with its entry in
+    the state's asks_for_user, written as the state tool writes it; the caller commits. `happened`: yes or no;
+    `what`: the What happened paragraph; `options`: [(label, consequence)]; `recommend`: (label, why)."""
+    cdir = h["cdir"]
+    os.makedirs(f"{cdir}/inbox", exist_ok=True)
+    opts = "\n".join(f"- {l} :: {c}" for l, c in options)
+    text = (f":PROPERTIES:\n:ID: {ask_id}\n:KIND: {kind}\n:STATUS: {status}\n:RAISED_BY: orchestrator\n"
+            f":HAPPENED: {happened}\n" + (f":BLOCKS: {blocks}\n" if blocks else "") + ":END:\n"
+            f"#+TITLE: {title}\n\n* About\n\n{about}\n\n* What happened\n\n{what}\n\n"
+            + (f"* Options\n\n{opts}\n\n* Recommendation\n\n- {recommend[0]} :: {recommend[1]}\n\n" if options else "")
+            + (f"* If unanswered\n\n{unanswered}\n\n" if kind == "decision" else "")
+            + "* Answer\n\n# An option label from above, or your own words; everything below this line is read as your answer.\n"
+            + (f"{answer}\n" if answer else "")
+            + (f"\n* Readback\n\n{readback}\n" if readback else ""))
+    open(f"{cdir}/inbox/{ask_id}.org", "w").write(text)
+    st = json.load(open(f"{cdir}/state.json"))
+    entry = {"id": ask_id, "kind": kind, "status": status, "blocks": [blocks] if blocks else [],
+             "path": os.path.relpath(f"{cdir}/inbox/{ask_id}.org", h["home"])}
+    st["asks_for_user"] = [x for x in st.get("asks_for_user") or [] if x.get("id") != ask_id] + [entry]
+    open(f"{cdir}/state.json", "w").write(json.dumps(st, indent=2) + "\n")
+    return text
+
+
+
 HOME = "round-answered"
 AGENT_ID = "a5d17b2e9c40f6a38"          # plan's phase agent
 SETTING = ("opus", "medium")             # plan's role default
