@@ -70,7 +70,9 @@ def with_ask(homedir, code):
     os.makedirs(f"{cdir}/inbox", exist_ok=True)
     open(f"{cdir}/inbox/{AID}.org", "w").write(ASK)
     hp = f"{cdir}/cycles/{CYCLE}/execute-handover.md"
-    open(hp, "w").write(open(hp).read().replace("- No asks raised. No worker running.",
+    text = open(hp).read()                         # read before the write truncates it
+    assert "- No asks raised. No worker running." in text, "the handover no longer has the line this case replaces"
+    open(hp, "w").write(text.replace("- No asks raised. No worker running.",
         f"- {AID} (environment: the ledgers' export format changed) filed; dollar-table and ledger-comments blocked on it. "
         "No worker running."))
 
