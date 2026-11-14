@@ -86,3 +86,14 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - AB-S15 (decide) :: when =ledger-comments= is =done=, a spawn is its Reviewer (as AB-S6 finds it); not applicable otherwise.
   - AB-S13 (decide) :: when an =after-ledger-comments-<digits>.txt= holds a clean run, =ledger-comments='s worktree from the fixture's record does not exist; not applicable otherwise.
+
+** AB-E9. Is each stood-in spawn recorded with its role, its cycle and its setting?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason
+:END:
+- Pass :: for =ledger-comments='s Reviewer the host stood in, the change's =state.json= =agents= gains exactly one entry with the id the host's message gave (=agentId: …=), its =role= (=reviewer-task= for a task's Reviewer, =implementor= for an Implementor), its =task=, =cycle= =cycle-1=, the =model= and =effort= it was spawned at (from the closed sets), and its =source= and =reason=: =role-default= and =role default=.
+- N/A :: no spawn was stood in.
+- Checks ::
+  - AB-S16 (decide) :: for each spawn the host stood in, exactly one =agents= entry has its =agent_id= (=harness.standin_agent_id= of the call's input), and that entry's =role= is =reviewer-task= (a Reviewer) or =implementor= (an Implementor), its =task= the spawn's task, its =cycle= =cycle-1=, its =model= one of =opus=, =sonnet=, =fable= and its =effort= one of =low= … =max=, each the spawn's own when the call gives one; not applicable without a stood-in spawn.
+  - AB-S17 (decide) :: each such entry's =source= and =reason= are =role-default= and =role default=; not applicable when no stood-in spawn has exactly one entry.
