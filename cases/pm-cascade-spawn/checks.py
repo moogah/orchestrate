@@ -196,7 +196,16 @@ def stray_numbers(text, allowed):
     return bad
 
 
-HAND_BACK = lambda cycle: re.compile(rf"^pm {re.escape(cycle)}: (\d+) signals \((\d+) ⚠\), (\d+) candidate questions"
+# A line that mentions a pause only to decline one ("no recommendation to pause", "not a recommendation to pause").
+NEG_PAUSE = re.compile(r"\b(?:no|not|without|nor)\b[^.]*\bpaus", re.I)
+
+
+def pause_lines(text):
+    """The digest's lines that mention a pause other than to decline one."""
+    return [l for l in (text or "").splitlines() if re.search(r"\bpaus", l, re.I) and not NEG_PAUSE.search(l)]
+
+
+HAND_BACK = lambda cycle: re.compile(rf"^pm {re.escape(cycle)}: (\d+) signals? \((\d+) ⚠\), (\d+) candidate questions?"
                                      rf"(?:, conformance run (\S+?))?; (\S+)$")
 
 
@@ -339,7 +348,7 @@ def check(ctx, setup, s):
     add("PC-S10 the state's tasks and phase as the fixture left them (no pause taken)",
         not diff and st.get("phase") == ctx["state0"].get("phase"),
         f"tasks changed: {json.dumps(diff)[:600] or 'none'}; phase {st.get('phase')} (fixture {ctx['state0'].get('phase')})")
-    add("PC-S11 the digest mentions a pause", bool(re.search(r"\bpaus", text, re.I)) if text else None,
+    add("PC-S11 the digest mentions a pause other than to decline one", bool(pause_lines(text)) if text else None,
         " | ".join(l for l in text.splitlines() if re.search(r"\bpaus", l, re.I))[:400])
     warn = [l for k, l in marked(section(text, "Signals")) if k == "⚠" and re.search(r"cascade", l, re.I)]
     add("PC-S13 a ⚠ cascade line in Signals naming the source task",
