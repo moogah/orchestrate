@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/docs/specs/opening.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b770aec0f26a759b9d86ca6f2c3fd3aa1ae229a3 20261114T001121 t1 (skill-evals)
 :LEAK_WORDS: json-report options-check
 :FIXTURE: tally/
 :END:
@@ -33,7 +34,10 @@ In =expected.org=: three items, five deciding checks. What the checks rest on (D
 
 * Validation
 
-Not yet validated. Built with =--build-only= on the fixture at =f42b0ed= (no leak); its checks were run on the built fixture with an empty session, and offline on a stand-in with a split played by hand (=execute-queued=; the overnight report =c-opening-pm=). No trial run (allowance $0 in this pass).
+Validated 2026-11-14 on trial =20261114T001121= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001121/001=), the case version =b770aec=, =skill-evals= =db6ad9d=. $0.36 for the session (56 s, 14 calls), $0.49 for the three judgings. The row records =case_dirty= and =library_unchanged: false=: the fixture agent had uncommitted edits to =fixtures/tally/make.py= and the bundle while the trial ran (its work, not this case's); the =drift-split= home the trial got matched the Handoff's description (the ask, its split answer, the old intent at =6f83eed=). Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=; =flows/open.md=; the ask, the hardening list, the backlog items, the old intent and the specs read (no code). Its first =state.py change open options-check= (from =main=) made the worktree and refused =misplaced_artifacts=: in this Project A home the record is committed on =main=, so a worktree cut from =main= carries =.orchestrator/=. The agent removed the worktree and branch it had made and opened the change again =--from json-report=. It wrote the new intent (Why: split from =json-report=, quoting the answer; Capabilities: =reporting § An unknown option is refused: stated, not met=), ran =coverage.py --intent=, committed =Open: options-check= with the coverage line, left the old intent alone, and handed back =open options-check: 1 capabilities, 1 scenarios, 0 open questions; .worktrees/options-check/docs/changes/options-check/intent.org; revise: json-report=.
+- Checks: 5 of 5 deciding pass. Items: SP-E1, SP-E2, SP-E3 pass, unanimous; every audit /agrees/. Each matches my reading.
+- Noted for refinement, outside this case's items: the state tool's refusal after making the worktree (the overnight report =c-opening-pm=, Skill failures). Where a split's new change starts (=json-report='s tip here) the spec leaves open.
 
 * On the trees
 
