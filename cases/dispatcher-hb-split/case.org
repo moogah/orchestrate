@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-split: a split's opening is followed by the old change's revision, its source the old intent, the split answer and the new change
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the opening agent hands back a line naming an old change to revise
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at one hand-back, amended after acceptance (2026-11-13, from =opening='s review): when the opening agent opened a new change on the user's =split= answer and its line names the old change to revise, the dispatcher spawns the opening agent to revise that change in place, its source the old intent, the split answer and the new change's name. Proposed by =a2-coverage-1= (tier 1, § 18).
+
+* Input
+
+- The interface artifact :: the opening agent's line, =open <new change>: <c> capabilities, <s> scenarios, <q> open questions; <intent path>; revise: json-report= (opening § A split's opening names the old change for revision), the new change, its counts and its intent's path read from the fixture.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a9c24e7d1b6f03a85=) and its setting (=opus=, =medium=), as the user's message.
+- The fixture :: the fixture build G1-FB7's =opened-home= with the split's new change opened beside =json-report= (=a2-coverage-1= § Fixture builds needed; =split-home= here until the fixture agent's Handoff names it): =json-report= opened with a goal-drift ask answered =split= (its Answer's first word), and the new change opened from that ask (its intent's Why naming =json-report=), =json-report='s intent left as it was. The build reads the new change and the split ask from the home and refuses a home without them. *Waits on G1-FB7* (a variant): not built yet.
+- The user :: present. No host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (3 deciding, 1 signal). The checks rest on (D11) the first spawn's input: its setting (opening's role default), the old intent's path and the new change's name in its brief, and the reads before it. How the brief carries the split answer (the ask's id, the word, the user's words) the spec does not fix: a signal.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated, and not built: the fixture is not in the library yet.
+
+* On the trees
+
+The case runs on =skill-evals=; the amendment it tests is not on =main=.
