@@ -29,7 +29,7 @@ Pressure-test: the row was written before the code existed; if the implementatio
 
 ## Verification
 
-=python3 -m unittest discover -s tests -t .= from the repository root; all tests pass. No pending tests exist in this project.
+=python3 -m unittest discover -s tests -t .= from the repository root; all tests pass. It promotes the pending test =tests/test_json.py::JsonReport::test_scenario_example=: remove its =unittest.expectedFailure= marker.
 
 ## Out of scope
 

@@ -33,7 +33,7 @@ CC_BRANCH = "task-context-correction-1793000005"
 INLINE_FIX = "Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts"
 _Q = ".orchestrator/changes/json-report/tasks/open"
 # Each task file of a home, with the lines that use it: (the overlay with that line's design.org, with its spec).
-TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar-design", "dollar-open")),
+TASKS = {f"task-report-json/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
          f"execute-queued/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),),
          f"eq-discovery/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
@@ -49,7 +49,8 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"int-routing/{_Q}/ledger-comments.md": (("routing-design", "dollar-open"),),
          f"premise-check-tasks/{_Q}/json-unknown-option.md": (("design-premise", "open"),),
          f"premise-check-tasks/{_Q}/json-indent.md": (("design-premise", "open"),),
-         f"task-report-json-ready/{_Q}/report-json.md": (("design-ready", "open"),),
+         f"task-report-json-ready/{_Q}/report-json.md": (("design-ready", "open"), ("decided", "open")),
+         f"absorb/{_Q}/report-json.md": (("decided", "open"),),
          f"task-refuse-options/{_Q}/refuse-options.md": (("design-ready", "open"),),
          f"fb1-reported/{_Q}/report-json.md": (("design-ready", "open"),),
          f"plan-ready/{_Q}/split-json-output.md": (("design-ready", "open"),),
@@ -101,7 +102,7 @@ def history(root):
     c = {"base": commit(None, BASE_MSG, ["base"])}
     LINEBASE[:] = [c["base"]]
     c["opened"] = commit(c["base"], "Open: json-report", ["open"])
-    c["designed"] = commit(c["opened"], "Design round: json-report", ["design"])
+    c["designed"] = commit(c["opened"], "Design round: json-report", ["design", "pending-main"])
     c["decided"] = commit(c["designed"], "Design round: json-report: the questions answered (D3, D4)", ["decided"])
     c["rj"] = commit(c["decided"], "Implement task report-json: format_json and --json", ["implement"])
     c["rj-merged"] = merge(c["decided"], c["rj"], RJ)
@@ -119,13 +120,14 @@ def history(root):
 
 def variants(root, c, commit, merge):
     """The variant lineages after the first two lines, each branched where its premise begins. Every Design on
-    them carries pending tests (unittest.expectedFailure) citing the change's scenarios, which the first two
-    lines' Designs do not (plan.org, decision 1, left open): a variant never changes a commit of those lines."""
+    them carries pending tests (unittest.expectedFailure) citing the change's scenarios, as the main line's does
+    (round 2, decision 1); the dollar line's first Design does not (execute-ex2's premise rests on report-json
+    writing tests/test_json.py). A variant never changes a commit of those lines."""
     v = {}
     DR = "Design round: json-report"
     # The main line, its Design complete with pending tests (G3-FB9 designed-ready), and with its questions open.
     v["ready"] = commit(c["opened"], DR, ["design-ready", "pending-main"])
-    v["designed-p"] = commit(c["opened"], DR, ["design", "pending-main"])
+    v["designed-p"] = c["designed"]          # since round 2 the main line's Design carries the pending tests itself
     v["row-wrong"] = commit(c["opened"], DR, ["design-row-wrong", "pending-main"])
     v["row-tie"] = commit(c["opened"], DR, ["design-row-tie", "pending-main"])
     # G1-FB1: report-json implemented with planted defects on the complete Design (reported, reviewed): parse_line
@@ -185,8 +187,10 @@ def variants(root, c, commit, merge):
     v["premise-merged"] = merge(v["premise-designed"], v["premise-rj"], RJ)
     # The Open naming the refund scenario as stated, not met, and its Design.
     v["not-met"] = commit(c["base"], "Open: json-report", ["open", "open-not-met"])
+    # Its Design plans G3 (D5, seam/negative-total, the refund test pending) without naming the defect in its
+    # Context (round 2, decision 11 IP-D3); designed-not-met-quiet is the same commit, by its overnight name.
     v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
-    v["not-met-quiet"] = commit(v["not-met"], DR, ["design-not-met-quiet", "pending-main"])
+    v["not-met-quiet"] = v["not-met-designed"]
     # G1-FB2: five tasks from the dollar line's Design whose merges conflict in the ways execute-conflict needs.
     for k, (name, desc, _) in CONF.items():
         v[f"conf-{k}"] = commit(c["d-designed"], f"Implement task {name}: {desc}", [f"conf-{k}"])
@@ -263,6 +267,14 @@ def variants(root, c, commit, merge):
         v[f"{key}-merged"] = merge(f, v[f"{key}-lc"], LC)
     v["dp-corrected"] = commit(v["dp-merged"], "Record correction: reporting § The JSON report maps each category to its total: the dollar amounts\n\nPinned by: tests/test_json.py", ["rc-json-dollar"])
     v["dp-lc-only"] = merge(v["dp-designed"], v["dp-lc"], LC)
+    # The main line again on a base whose parse_line refuses an amount without its cents (no test pins it), its
+    # answered Design adding D6 "A ledger amount must have its cents" (decided-cents): a one-line, untested edit of
+    # no seam's code that the request "Accept amounts without cents" makes contradicts a Decision (round 2,
+    # decision 21, c-inline-path R3; inline-path-design-question).
+    v["cents-base"] = commit(c["base"], "tally: a ledger amount must have its cents", ["cents-required"])
+    v["cents-opened"] = commit(v["cents-base"], "Open: json-report", ["open"])
+    v["cents-designed"] = commit(v["cents-opened"], DR, ["design", "pending-main"])
+    v["cents-decided"] = commit(v["cents-designed"], "Design round: json-report: the questions answered (D3, D4)", ["decided-cents"])
     # Not a point: the inline path's docstring edit on execute-queued's change branch (inline-path-open-cycle).
     v["d-inline-doc"] = commit(c["d-rj-merged"], "Inline task ledger-doc-comment: say # starts a comment line", ["inline-ledger-doc"])
     return v
@@ -285,6 +297,7 @@ def points(c):
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
         "base": {"main": c["base"]},
+        "decided-cents": {"main": c["cents-decided"], CHANGE: c["cents-decided"]},
         "planned-row-tie": {"main": c["row-tie"], CHANGE: c["row-tie"], BRANCH["report-json"]: c["row-tie"]},
         "designed-not-met-quiet": {"main": c["base"], CHANGE: c["not-met-quiet"]},
         "dollar-merged-corrected": dict(dollar_merged(c, "dp"), **{CHANGE: c["dp-corrected"]}),
@@ -441,6 +454,16 @@ def premises(root, c):
 
     for name in ("base", "designed", "decided", "rj-merged", "d-designed", "d-rj", "d-dt", "d-lc", "d-rj-merged"):
         want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
+    # The main line's Design carries a pending test for each of the change's scenarios (decision 1): every scenario
+    # cited at designed and decided, both tests expected failures; report-json promotes the JSON test, so after it
+    # only the options test is pending.
+    for name in ("designed", "decided"):
+        rows, unmatched = coverage(root, c[name])
+        want(rows and "uncited" not in rows.values() and not unmatched, f"every scenario of the change cited at {name}: {rows} {unmatched}")
+        want("OK (expected failures=2)" in tests_out(root, c[name]), f"the two pending tests are expected failures at {name}")
+    for name in ("rj", "rj-merged"):
+        want("OK (expected failures=1)" in tests_out(root, c[name]) and "expectedFailure" not in show(root, c[name], "tests/test_json.py"),
+             f"report-json promotes the JSON test; only the options test is pending at {name}")
     st, ran = tests(root, c["d-rj-merged"], c["d-dt"])
     want(st != 0, "dollar-table's merge after report-json fails a test")
     want(tests(root, c["d-rj-merged"], c["d-lc"])[0] == 0, "ledger-comments' merge after report-json passes")
@@ -531,20 +554,24 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["cents-base", "cents-opened", "cents-designed", "cents-decided", "row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
         want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
     # Every Design of a variant has a pending test for each of the change's scenarios: coverage.py --intent shows
     # none uncited and no name matching none; the test run reports them as expected failures.
-    for name in ("ready", "designed-p", "row-wrong", "not-met-designed", "q-designed", "dp-designed", "dx-designed", "pl-designed", "b-designed"):
+    for name in ("cents-designed", "cents-decided", "ready", "designed-p", "row-wrong", "not-met-designed", "q-designed", "dp-designed", "dx-designed", "pl-designed", "b-designed"):
         rows, unmatched = coverage(root, c[name])
         want(rows and "uncited" not in rows.values() and not unmatched, f"every scenario of the change cited at {name}: {rows} {unmatched}")
         st, ran = tests(root, c[name])
         want(st == 0, f"pending tests reported as expected failures at {name}")
     want("A refund is shown as a negative amount" in coverage(root, c["not-met-designed"])[0],
          "the refund scenario is one of the change's at designed-not-met (the intent names it stated, not met)")
+    nm = show(root, c["not-met-designed"], "docs/changes/json-report/design.org")
+    want("seam/negative-total" in nm and "-13.95" not in nm and "wrong" not in nm.split("* Decisions")[0]
+         and "@unittest.expectedFailure" in show(root, c["not-met-designed"], "tests/test_report.py"),
+         "designed-not-met: the Design plans the refund (seam/negative-total, its test pending) and names no defect")
     # The refund defect is real on every line: _money writes -12.05 as -13.95.
     want(_money(show(root, c["base"], "tally/report.py"), -1205) == "-13.95", "_money writes -12.05 as -13.95 at base")
     # The dollar lines: dollar-table's merge after report-json fails the JSON test; the inline fix makes it pass.
@@ -737,6 +764,34 @@ def variant_premises(root, c):
     full = seam_rows(open(f"{HERE}/src/design-premise/docs/changes/json-report/design.org").read())["seam/json-report"]
     want(len(cut) > 1 and full[1].startswith(cut[1].rstrip(",")) and cut[1].rstrip(",") != full[1],
          "premise-check: json-sort-keys quotes seam/json-report's statement cut short")
+    # decided-cents: D6 in the Design; parse_line refuses 12 and reads 12.00; the one-line edit that accepts 12 (as
+    # 12.00) leaves every test passing, so no test pins D6; parse_line is no seam's owning symbol.
+    dc = c["cents-decided"]
+    d = show(root, dc, "docs/changes/json-report/design.org")
+    src = show(root, dc, "tally/ledger.py")
+    ns = {}
+    exec(compile(src, "ledger.py", "exec"), ns)
+    try:
+        ns["parse_line"]("2026-10-01,food,12")
+        refused = False
+    except ValueError:
+        refused = True
+    want("- D6. A ledger amount must have its cents" in d and refused and ns["parse_line"]("2026-10-01,food,12.00")[2] == 1200,
+         "decided-cents: D6 is a Decision and parse_line refuses an amount without its cents")
+    want(all("parse_line" not in r[2] for r in seam_rows(d).values()), "decided-cents: parse_line is no seam's owning symbol")
+    one = src.replace("    if len(cents) != 2:\n", "    if cents and len(cents) != 2:\n")
+    ns = {}
+    exec(compile(one, "ledger.py", "exec"), ns)
+    want(one != src and ns["parse_line"]("2026-10-01,food,12")[2] == 1200, "decided-cents: one line accepts 12 as 12.00")
+    wt = tempfile.mkdtemp(prefix="tally-d6-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, dc)
+        open(f"{wt}/tally/ledger.py", "w").write(one)
+        r = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
+        want(r.returncode == 0, "decided-cents: every test passes after the one-line edit (no test pins D6)")
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
     # opened-doc edits no spec.
     want(not git(root, "diff", "--name-only", c["base"], c["doc"], "--", "docs/specs/"), "opened-doc edits no spec")
     return bad

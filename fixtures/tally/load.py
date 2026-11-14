@@ -26,10 +26,10 @@ CDIR = f".orchestrator/changes/{CHANGE}"
 HOMES = {
     "opened": {"code": "opened", "repo": ""},
     "planned": {"code": "planned", "repo": "", "exclude": [".orchestrator/"],
-                "steps": [(None, ["task-report-json"])],
+                "steps": [(None, ["task-report-json-ready"])],
                 "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]},
     "implemented": {"code": "implemented", "repo": "", "exclude": [".orchestrator/"],
-                    "steps": [(None, ["task-report-json"])],
+                    "steps": [(None, ["task-report-json-ready"])],
                     "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]},
     "plan-asks": {"code": "designed", "repo": "", "exclude": [".worktrees/", ".claude/"],
                   "steps": [("Asks ask-cycle-1-1, ask-cycle-1-2, ask-cycle-1-3: the design round's questions", ["plan-asks"])],
@@ -136,7 +136,10 @@ HOMES.update({
     # group 2 (a2-coverage-2.org § Fixture builds), H5: between cycles, the design complete.
     "designed-home": _inline("decided", "change-a-decided"),
     "designed-home-implemented": _inline("implemented", "change-a-decided"),
-    "designed-home-not-met": _inline("designed-not-met-quiet", "change-a-not-met"),
+    "designed-home-not-met": _inline("designed-not-met", "change-a-not-met"),
+    # Round 2 (decision 21, c-inline-path R3): as designed-home, on the Design whose D6 says a ledger amount must have
+    # its cents, the code refusing one without them and no test pinning it.
+    "designed-home-cents": _inline("decided-cents", "change-a-decided"),
     # H1: the design round's start.
     "round-ready": _round("opened-branch"),
     "round-ready-not-met": _round("opened-not-met"),
@@ -259,7 +262,9 @@ HOMES.update({
     "ws-moved-clean": _ws("ws-moved-clean"),
     "ws-moved-settled": _ws("ws-moved-settled"),
     "ws-moved-unsettled": _ws("ws-moved-unsettled"),
-    "ws-handoff": {"code": "ws-handoff", "repo": "repos/tally", "steps": [("home", ["home-b"])], "dirs": [".claude/orchestrator/roles"]},
+    "ws-handoff": {"code": "ws-handoff", "repo": "repos/tally",
+                   "steps": [("home", ["home-b"]), ("research json-report: handed off, done", ["ws-handoff-research"])],
+                   "dirs": [".claude/orchestrator/roles"]},
     # G3-FB8: Project B, one repository at the glossary point, no change; backlog adds two .tasks/ items.
     "fresh-b": {"code": "glossary", "repo": "repos/tally", "steps": [("home", ["home-b"])], "dirs": [".claude/orchestrator/roles"]},
     "backlog": {"code": "glossary", "repo": "repos/tally", "steps": [("home", ["home-b", "backlog"])], "dirs": [".claude/orchestrator/roles"]},
@@ -271,7 +276,7 @@ HOMES.update({
     # H12, H15, P10's home: as planned.
     "planned-absorb": {"code": "planned", "repo": "", "exclude": [".orchestrator/", ".claude/"], "steps": [(None, ["absorb"])],
                        "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]},
-    "planned-flaky": _task("planned-flaky", "task-report-json"),
+    "planned-flaky": _task("planned-flaky", "task-report-json-ready"),
     "flawed-implemented": _task("flawed-merged", "task-report-json-ready"),
     # H14: cycle-1 in execute on the pending dollar Design, three tasks ready, nothing merged, no brief.
     "execute-ready": {"code": "dollar-planned", "repo": "repos/tally",

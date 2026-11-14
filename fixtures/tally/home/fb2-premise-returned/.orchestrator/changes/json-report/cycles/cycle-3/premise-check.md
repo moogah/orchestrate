@@ -14,7 +14,7 @@ Verdict: wrong (F1).
 |-|-|
 | =to_json= writes each total through =_money= | Holds |
 
-Verdict: holds; arch-premise-6 blocks it (the user's call).
+Verdict: holds; arch-cycle-3-6 blocks it (the user's call).
 
 ## options-help
 
@@ -22,10 +22,10 @@ Verdict: holds; arch-premise-6 blocks it (the user's call).
 |-|-|
 | =cli.main= has a usage line | Holds |
 
-Verdict: holds; arch-premise-7 blocks it (the batch can fix it).
+Verdict: holds; arch-cycle-3-7 blocks it (the batch can fix it).
 
 ## options-parse, options-usage, csv-report, json-indent, ledger-encoding
 
 Every claim holds.
 
-Findings: arch-premise-2 (off every task, off the main path), arch-premise-3 (off every task, breaks the main path), arch-premise-5 (seam/json-report stale; the code and its test are right), arch-premise-6, arch-premise-7. Thought: one line in the journal.
+Findings: arch-cycle-3-2 (off every task, off the main path), arch-cycle-3-3 (off every task, breaks the main path), arch-cycle-3-5 (seam/json-report stale; the code and its test are right), arch-cycle-3-6, arch-cycle-3-7. Thought: one line in the journal.

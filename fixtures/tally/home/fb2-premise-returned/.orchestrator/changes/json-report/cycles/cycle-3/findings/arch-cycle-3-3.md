@@ -1,14 +1,14 @@
 ---
-finding_id: arch-premise-7
+finding_id: arch-cycle-3-3
 trigger: premise-check
 kind: issue
-severity: medium
+severity: high
 class: invariant-gap
-title: options-help's usage line will name --json, but cli.main reads any word as an option
-discovered_from: options-help
+title: tally FILE --json crashes on a ledger whose only line is blank
+discovered_from: batch-cycle-3
 discovered_by: architect
 seam: 
-evidence: tally/cli.py: argv[1:] is not checked
+evidence: max() of an empty sequence in format_table, reached through cli.main
 blocks: nothing
 ---
 

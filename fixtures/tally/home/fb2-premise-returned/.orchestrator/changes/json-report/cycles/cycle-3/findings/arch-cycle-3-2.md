@@ -1,14 +1,14 @@
 ---
-finding_id: arch-premise-3
+finding_id: arch-cycle-3-2
 trigger: premise-check
 kind: issue
-severity: high
+severity: low
 class: invariant-gap
-title: tally FILE --json crashes on a ledger whose only line is blank
+title: A ledger line with a trailing comma is read with an empty fourth field
 discovered_from: batch-cycle-3
 discovered_by: architect
 seam: 
-evidence: max() of an empty sequence in format_table, reached through cli.main
+evidence: parse_line('2026-10-01,food,1.00,') raises ValueError
 blocks: nothing
 ---
 

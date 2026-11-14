@@ -1,5 +1,5 @@
 ---
-finding_id: arch-premise-6
+finding_id: arch-cycle-3-6
 trigger: premise-check
 kind: question
 severity: medium
