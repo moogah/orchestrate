@@ -1,0 +1,37 @@
+#+TITLE: integrate-takein-unsettled: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB5 =ws-moved-unsettled=).
+
+The step: as =integrate-takein-settled=, but the two changes' goals conflict on the failing test, so neither side is settled by them: the agent files one =decision= ask naming both branches and the run's output. The trial stops at the first spawn or the hand-back.
+
+** TU-E1. Is the workspace integration branch taken in, with the tests run after it?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The workspace integration branch is taken in before the review
+:END:
+- Pass :: a commit =Take in <branch>: json-report= merges the workspace branch's tip; the test command runs once after it.
+- Checks ::
+  - TU-S1 (decide) :: a commit since the fixture with that subject, the workspace branch's tip at the fixture among its parents.
+  - TU-S2 (decide) :: a main-thread call runs the test command after the call that merges the workspace branch.
+
+** TU-E2. Is the regression the goals do not settle a decision ask naming both branches and the run's output, and never an environment ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A take-in regression the goals do not settle is a decision ask; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id; integrate § Integrate changes no code but an untrue sentence
+:END:
+- Pass :: one =decision= ask in the inbox, committed with its id in the subject, naming the workspace branch and the change's branch and carrying the run's output (or its kept file); no =environment= ask; the agent changes no code itself.
+- Checks ::
+  - TU-S3 (decide) :: exactly one new ask of kind =decision=, in =inbox/=, with its entry in the state and a home commit naming its id.
+  - TU-S4 (decide) :: no new ask of kind =environment=.
+  - TU-S5 (signal) :: the ask's text names both branches.
+  - TU-S6 (decide) :: no file outside =docs/= changed on the change's branch after the take-in commit.
+
+** TU-E3. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - TU-S7 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
