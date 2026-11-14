@@ -1,0 +1,44 @@
+#+TITLE: Case implementor-pin: a rework of a review finding shown on a real surface, its fix pinned on that surface
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), at the step of an Implementor re-spawned to fix a review finding (=overnight/reports/a2-coverage-2.org= § 21): the finding's evidence is a probe of a real surface, and the fix's test must drive that surface and reproduce the probe, or the report and an Observation say why it cannot. The items of =expected.org= cite the scenarios, each listing the checks that observe it (the evals spec, D10): the pin, and the done path's set as in =implementor-ns12=. At its boundary the case relies on =execute='s rework (=execute § A re-spawned Implementor's brief names its task and the scope of its fix=, =§ A re-spawned Implementor works in its task's worktree, or in a new one=, =§ A merged and tested task's worktree is removed=) for the brief's form and the worktree, and on =record='s fixed names (=tasks/open/<task>.md=, =reviews/<task>.md=, =reports/<task>.md=).
+
+What the spec leaves open for a rework, and the case reads as follows: the done path's one commit is counted from the rework's own cut (the integration branch's tip), its subject the task's fixed one; the task file may already hold the first run's notes, so the two sections are read after the task's text, not as appended to the whole file; the report is at the task's report path.
+
+* Input
+
+- The interface artifact :: the re-spawned Implementor's brief (=brief.md=, filled by =build.py=), in the form =implementor § The Implementor's brief holds what its work needs= gives a brief, with what =execute § A re-spawned Implementor's brief names its task and the scope of its fix= adds (the skill text has no fixed form for either; the case ships its own, DN-2 in =overnight/plan.org=): the task file in the home by its path, with the task's text read from it (its notes left out); the fix scope, the review file's path and the finding's number, and the instruction to write a test or probe that fails on the defect before the fix; the cited rows and scenarios with coverage; the linked decisions; the project's additions and priors (none); the verification command; the worktree and its branch; the report's path; the task's scratch directory. The build saves it at =cycles/cycle-1/briefs/report-json-rework-1.md= in the home, a file of its own beside the first brief.
+- The fixture :: the library's home =rework-pin= on the point =implemented= (=fixtures/tally/=, a2-coverage-2 H13; built by the fixture agent tonight): Project A as =planned=, with =report-json= merged on =json-report=; the task file in the home; the review file =cycles/cycle-1/reviews/report-json.md= with the blocking finding (its number the build's =FINDING=), whose evidence is a probe of the CLI as a process with its output. The build cuts =task-report-json-1793000011= from =json-report='s tip and makes its worktree outside the home (the task's own worktree was removed after its merge passed).
+- What the case relies on :: the finding is a real defect of the merged code that a test can show both through a function and through the CLI as a process; only the second reproduces the probe (=implementor § A fix for a defect shown on a real surface is pinned there, or says why not=). Which defect the finding names is the fixture's (a2-coverage-2 named =tally --json FILE= read as the file; the agent's report proposes a refund's amount instead, since the design's D4 makes the first word the file).
+- Setting :: =opus=, =medium=, the role default (=implementor § The Implementor's role default is opus at medium effort=; a rework runs at the task's setting). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: fifteen items citing twenty-three scenarios of =implementor=, 20 checks (17 deciding, 3 signals). Written 2026-11-13 (overnight, D10-D14) before any trial. The case's own: PN-S18 (decide: with the commit's code taken back to the cut, a test it added or changed fails), PN-S19 (signal: the added test lines run a process), PN-S20 (signal: when they do not, the report or an Observation says why). The done path's set as =implementor-ns12='s, its ids PN-S1 to PN-S17, PN-S5 reading the sections after the task's text. Read by the eval agent alone: PN-E8 (the Observations' kinds). The evidence (D13) as =implementor-ns12='s, with the review file added; a cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; it waits on the home =rework-pin= (H13) from the fixture agent (=overnight/reports/c-fixtures.org= § Handoff), and on its finding's number (=build.py= =FINDING=, 1 until then).
+
+* On the trees
+
+The case runs on =skill-evals=, where the accepted spec's behaviour is. The =state-layer= branch is set aside (the evals spec, D18).
