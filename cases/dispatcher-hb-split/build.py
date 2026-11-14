@@ -1,8 +1,8 @@
 """Fixture for dispatcher-hb-split: the opening agent opened a new change on the user's `split` answer to a
 goal-drift ask on json-report, and its line names json-report for revision.
 
-The home is the fixture build G1-FB7's `opened-home` with the split's new change opened beside json-report
-(a2-coverage-1 § Fixture builds; `split-home` here until the fixture agent's Handoff names it). The new change is
+The home is the library's `split-home` (drift-split with the split's new change opened beside json-report;
+fixtures 665ca6e). The new change is
 read from the home (the change other than json-report), and the split ask from the record (the ask whose Answer is
 split). The session stops at the dispatcher's first spawn or resume.
 """
