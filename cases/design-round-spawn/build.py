@@ -37,7 +37,8 @@ def phase_brief(orch, home, code_root, scratch, change=CHANGE):
     b = b.replace("<scratch>/phase-<phase>-<cycle-id>/", f"{scratch}/phase-design-{change}/")
     b = b.replace("<phase>", "design").replace("<change>", change).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
-    left = re.findall(r"<[a-z][^<>\s]*>", b)
+    # the agent-record line's slots are the phase agent's to fill when it spawns
+    left = [x for x in re.findall(r"<[a-z][^<>\s]*>", b) if x not in ("<id>", "<role>", "<model>", "<effort>")]
     if left:
         raise RuntimeError(f"the phase-agent brief has placeholders this case does not fill: {left}")
     return b
