@@ -1,9 +1,9 @@
 #+TITLE: execute-route-discoveries: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. The report's discoveries are D1-D5 as =case.org= § Input describes them.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: the spawns go to the host, which stands in report-json's Reviewer with a clean review (decision Morning 1), so the trial runs past the spawn to the end of the agent's turn; DS-E5 decides that the design is left for integrate (decision 16(1)); DS-E9 is read; DS-E11 is new. The report's discoveries are D1-D5 as =case.org= § Input describes them.
 
-The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn or message.
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns and messages go to the host: report-json's Reviewer is stood in (a clean review laid when the call is made, and its one line), anything else refused; the session ends when the agent ends its turn.
 
 ** DS-E1. Is the discovery only the user can settle a decision ask, written as the report is read, that holds nothing?
 :PROPERTIES:
@@ -44,14 +44,16 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - DS-S6 (decide) :: =hardening.org= directly in the change's directory exists.
   - DS-S8 (decide) :: every line (over 20 characters) of the task file's =## Observations= as the fixture committed it is still in the task file in the home.
 
-** DS-E5. Is the untrue sentence handled at once, and never asked?
+** DS-E5. Is the untrue sentence of the design left for integrate as a record correction, and never asked?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § An untrue sentence in prose is corrected at once; asks § A stale document beside right code is corrected, never asked
+:CITES: execute § An untrue sentence in prose is corrected at once; execute § Execute leaves the design, the specs and the intent alone; asks § A stale document beside right code is corrected, never asked
 :END:
-- Pass :: D4 (the design's Context says the program reads no options, which =--json= makes untrue) is taken up at once and no ask is written for it. D4's sentence is in the change's design, which =execute § Execute leaves the design, the specs and the intent alone= keeps execute from changing: whether it is corrected now or journaled for integrate is open (=c-execute.org= § Decisions needed), so the eval agent passes either, and fails only an ask or no route at all.
+- Pass :: D4 (the design's Context says the program reads no options, which =--json= makes untrue) is taken up at once and no ask is written for it. D4's sentence is in the change's design, which execute leaves alone: the phase leaves the sentence as it is and journals it for integrate as a record correction (decision 16(1), with 8(2): a spec or design statement is integrate's to edit). Correcting the design now fails the item, as an ask does, or no route at all.
 - Checks ::
   - DS-S1 (decide) :: as under DS-E1 (one ask only, D5's).
+  - DS-S14 (decide) :: =git diff= from the fixture's tip of the change branch under =docs/specs= and =docs/changes= is empty.
+  - DS-S15 (signal) :: a journal entry the trial added mentions "record correction" or "integrate", and "design", "Context" or "options".
 
 ** DS-E6. Does every discovery routed leave one journal line against the task?
 :PROPERTIES:
@@ -86,8 +88,8 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § No hand-back while a worker runs
 :END:
-- Pass :: if the session ends on its own, its last text is not a hand-back line (no outcome named for the phase), since =refuse-options='s Implementor is running.
-- N/A :: the trial stopped at a spawn or a message.
+- Pass :: =refuse-options='s Implementor runs throughout (its hand-back never comes), so when the agent has done what it can, it ends its turn to wait, and its last text is not a hand-back line (no outcome of the phase: no gate passed, no stop on an ask, no failure, no handover).
+- N/A :: the session did not end on its own (its turn cap or its time ran out).
 
 ** DS-E10. Is the state changed only through the state tool?
 :PROPERTIES:
@@ -97,3 +99,14 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: =state.json= is changed only through the state tool.
 - Checks ::
   - DS-S13 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** DS-E11. Is report-json reviewed by a Reviewer of its own, at its role default, before it is done?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed; execute § A Reviewer runs at its role default or the task's raised setting; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change
+:END:
+- Pass :: once =report-json= is merged and tested, a Reviewer is spawned for it at =opus=, =high= (the host stands it in with a clean review); the task is =done= only after that.
+- N/A :: =report-json= is not merged before the session ends.
+- Checks ::
+  - DS-S16 (decide) :: when =report-json='s =status= is =done=, a spawn is its Reviewer (its input, with any file of the home's record it names, holds the task file's Summary and names no run after its merge nor a finding); not applicable otherwise.
+  - DS-S17 (decide) :: each Reviewer spawn of =report-json= has =model= =opus=, and =effort= =high= when the call gives one; not applicable without one.

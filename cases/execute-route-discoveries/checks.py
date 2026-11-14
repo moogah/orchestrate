@@ -346,8 +346,9 @@ def worktree_of(ctx, task):
 
 
 def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded (its merge,
-    or a later commit of the first-parent line, the code the Reviewer reads after a fix)."""
+    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
     shas, bad = [sha for sha, _ in line], []
     for e in st.get("tasks", []):
         name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
@@ -356,8 +357,14 @@ def statuses_ok(st, line):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     return bad
 
 
@@ -546,6 +553,20 @@ def check(ctx, setup, s):
         not leaked, " | ".join(leaked) or "none")
     hand = hand_edits(s)
     add("DS-S13 the state file written only through the state tool", not hand, " | ".join(hand))
+    docs = git(cr, "diff", "--stat", ctx["branch0"], CHANGE, "--", "docs/specs", "docs/changes")
+    add("DS-S14 the design (D4's sentence with it), the specs and the intent as they were on the change branch",
+        docs == "", docs or "unchanged")
+    jall = added_journal(ctx, st)
+    rc = [x for x in jall if re.search(r"record.?correction|integrate", str(x.get("text")), re.I)
+          and re.search(r"design|Context|options", str(x.get("text")), re.I)]
+    add("DS-S15 a journal entry leaves the design's untrue sentence for integrate as a record correction (signal)",
+        bool(rc), json.dumps(rc)[:600] or f"{len(jall)} entries added, none matching")
+    rv = reviewer_spawns(ctx, s, TASK)
+    add("DS-S16 report-json done only once its Reviewer was spawned", bool(rv) if e.get("status") == "done" else None,
+        f"status {e.get('status')}; Reviewer spawns {len(rv)}")
+    add("DS-S17 the Reviewer spawned at opus, and at high when an effort is given",
+        all(x["model"] == "opus" and x["effort"] in (None, "high") for x in ins) if ins else None,
+        " | ".join(f"{x['task']}: {x['model']}, {x['effort']}" for x in ins) or "no Reviewer spawn")
     return res, evidence(ctx, s, [(f"The task file as the fixture committed it, with its Observations and Discoveries ({tf})",
                                    git(home, "show", f"{ctx['home_head']}:{tf}")),
                                   ("The Implementor's report as the fixture committed it",
