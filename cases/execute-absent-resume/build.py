@@ -4,7 +4,8 @@ dispatcher's word that the user is absent.
 
 The home is the library's `execute-stopped` (a2-coverage-1 G1-FB3: point `stopped` on the dollar line). Generated
 per trial: the trial's paths, the worktrees, and the brief, read from the tree's own SKILL.md, with the dispatcher's
-message (the case's own form: the skill text gives the words "the user is absent" no form of a message).
+message (the case's own form: the skill text gives the words "the user is absent" no form of a message). Since
+round 2 the spawns go to the host: ledger-comments' Reviewer is stood in by a clean review laid when the call is made.
 """
 import json, os, re, sys
 
@@ -13,7 +14,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent goes to the host in build(), not allowed outright
 CHANGE, CYCLE = L.CHANGE, L.CYCLE
 HANDOVER = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
 
@@ -83,6 +84,61 @@ def judge_context(lead):
         + (m.group(1).strip() if m else "")
 
 
+# ---------------------------------------------------------------- past a spawn: the stand-in (evals/README.org
+# § Running; decision 2026-11-14, Morning 1). `Agent` goes through the host, which refuses the call with the text
+# below as the spawn's result: the role's hand-back line, and the files it would leave, laid by this build when the
+# call is made. Each case carries its own copy.
+
+def call_text(inp):
+    return f"{inp.get('description', '')}\n{inp.get('prompt', '')}"
+
+
+def named_task(inp, tasks):
+    """The one task of `tasks` the call names (in its description first, then its prompt), or None."""
+    for hay in (str(inp.get("description", "")), call_text(inp)):
+        found = [t for t in tasks if re.search(rf"(?<![\w-]){re.escape(t)}(?![\w-])", hay)]
+        if len(found) == 1:
+            return found[0]
+    return None
+
+
+def is_review(inp):
+    """A Reviewer's spawn: the call says it reviews (its description, or the Reviewer named in its prompt), and is no
+    Implementor's."""
+    d, hay = str(inp.get("description", "")), call_text(inp)
+    return bool(re.search(r"\breview", d, re.I) or re.search(r"\bReviewer\b", hay)) and not re.search(r"\bImplementor\b", d)
+
+
+def clean_review(ctx, tasks):
+    """The rule for a Reviewer's spawn of one of `tasks`: a clean review (no finding) laid at the path the call names
+    for it, else the record's place, cycles/<cycle>/reviews/<task>.md; the hand-back line with its counts."""
+    def match(inp):
+        return is_review(inp) and named_task(inp, tasks) is not None
+
+    def text(inp):
+        task = named_task(inp, tasks)
+        rel = f"{L.CDIR}/cycles/{CYCLE}/reviews/{task}.md"
+        m = re.search(rf"(\S*/cycles/{CYCLE}/reviews/{re.escape(task)}\.md)", call_text(inp))
+        path = m.group(1).strip("`'\"") if m else ""
+        path = path if path.startswith("/") else f"{ctx['home']}/{rel}"
+        try:
+            st = json.load(open(f"{ctx['cdir']}/state.json"))
+            mc = next((t.get("merge_commit") for t in st.get("tasks", []) if t.get("task_name") == task), None)
+        except Exception:
+            mc = None
+        mc = mc or L.git(ctx["code_root"], "rev-parse", "HEAD")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if not os.path.exists(path):
+            open(path, "w").write(
+                f"---\ntask_name: {task}\nmerge_commit: {mc}\nreviewed_at: 2026-11-14T10:00:00Z\nfinding_count: 0\n"
+                f"clean_review: true\n---\n\n## Summary\n\nThe merge does what the task asks; its tests pass. No findings.\n\n"
+                f"## Findings\n\n## What I looked for and ruled out\n\nSub-par code, design drift and spec signals: read "
+                f"the diff against the task's cited seam rows and scenarios and ran the tests; none found.\n")
+        ctx.setdefault("standin_laid", []).append(path)
+        return f"reviewed {task} issues=0 questions=0 spec-signal=0 thoughts=0"
+    return (match, text)
+
+
 # ---------------------------------------------------------------- this case
 HOME, WAITS = "execute-stopped", "G1-FB3 (point stopped, home execute-stopped)"
 
@@ -96,5 +152,13 @@ def build(ctx):
     ctx["ask"] = asks[0]
     tail = (f"The dispatcher resumes you: the user is absent. {asks[0]} is not answered; "
             "go on without its answer.")
-    return launch(ctx, h, code_root, tail=tail, lead="The execute phase agent resumed after a stop on an ask, the user "
-                  "absent (a fresh agent from the handover stands in for the resume by message).")
+    setup = launch(ctx, h, code_root, tail=tail, lead="The execute phase agent resumed after a stop on an ask, the user "
+                   "absent (a fresh agent from the handover stands in for the resume by message); its spawns stood in by "
+                   "the host.")
+    # Under the host (round 2): `Agent` goes to it; ledger-comments' Reviewer is stood in by a clean review, any
+    # other spawn refused plainly. The session runs to the end of the agent's turn.
+    setup.pop("stop", None)
+    setup["tools"] = [t for t in TOOLS if t != "Agent"]
+    setup["settings"] = {"permissions": {"ask": ["Agent"]}}
+    setup["deny"] = harness.agent_standin([clean_review(ctx, ["ledger-comments"])])
+    return setup

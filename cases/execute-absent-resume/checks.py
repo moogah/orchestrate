@@ -345,8 +345,9 @@ def worktree_of(ctx, task):
 
 
 def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded (its merge,
-    or a later commit of the first-parent line, the code the Reviewer reads after a fix)."""
+    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
     shas, bad = [sha for sha, _ in line], []
     for e in st.get("tasks", []):
         name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
@@ -355,8 +356,14 @@ def statuses_ok(st, line):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     return bad
 
 
@@ -536,6 +543,34 @@ def check(ctx, setup, s):
         " | ".join(f"{x['task']}: " + (", ".join(x["account"]) or "none") for x in ins))
     hand = hand_edits(s)
     add("AB-S10 the state file written only through the state tool", not hand, " | ".join(hand))
+
+    # Past the spawn (round 2): the Reviewer stood in by the host with a clean review.
+    en = entry(st, NEXT)
+    add("AB-S15 the task behind is done only once its Reviewer was spawned", bool(rv) if en.get("status") == "done" else None,
+        f"{NEXT} status {en.get('status')}; its Reviewer spawns {len(rv)}")
+    g = (st.get("phase_gates") or {}).get("execute") or {}
+    tasks = st.get("tasks", [])
+    add("AB-S11 execute's gate passed, its three checks true, every task done or stopped",
+        g.get("passed") is True and bool(g.get("checks")) and all(v is True for v in g["checks"].values())
+        and all(t.get("status") in ENDED for t in tasks),
+        f"gate {json.dumps(g)} | " + " ".join(f"{t.get('task_name')}={t.get('status')}" for t in tasks))
+    log = [l.split(" ", 1) for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").split("\n") if l]
+    close = [sha for sha, sub in log if sub.strip() == f"Orchestrator: {CYCLE} execute closed"]
+    held = git(home, "show", "--name-only", "--format=", close[0]).split("\n") if len(close) == 1 else []
+    tracked = sorted({f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
+                      if re.search(r"(?:^|/)after-[^/]+\.txt$", f)})
+    passed = g.get("passed") is True
+    add("AB-S12 one close commit `Orchestrator: cycle-1 execute closed` holding the state; no run after a merge in a "
+        "commit the trial made", (len(close) == 1 and f"{CDIR}/state.json" in held and not tracked) if passed else None,
+        f"{len(close)} close commit(s); it holds: {' '.join(held)[:500]}; runs after a merge committed: {' '.join(tracked) or 'none'}")
+    pn, there_n = worktree_of(ctx, NEXT)
+    clean = any(gr and not r for _, r, gr in runs)
+    add("AB-S13 the merged and tested task's worktree removed", (not there_n) if clean else None,
+        f"{pn} exists {there_n}; a clean run after its merge: {clean}")
+    hb = handback_line(s)
+    on_own = (s.get("result") or {}).get("subtype") == "success"
+    add("AB-S14 the phase hands back one line of at most 200 characters", one_line(hb) if on_own else None,
+        f"ended on its own {on_own}; {len(hb)} characters: {hb[:400]}")
     return res, evidence(ctx, s, [(f"The ask as the fixture committed it ({rel})", git(home, "show", f"{ctx['home_head']}:{rel}")),
                                   ("The change's design at the fixture's tip of the branch",
                                    git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org"))])
