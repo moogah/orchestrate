@@ -1,0 +1,42 @@
+#+TITLE: Case inline-path-seam: a change to a seam's code, not taken on the inline path
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: a request the triage keeps off the inline path because it reaches a seam's code, the bailout that follows, and the seam row left as it is. At its boundary, =record='s place for an open task file. One of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=), with =inline-path-two-files='s checks and one more on the seam rows. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 9 =inline-path= scenarios and 1 =record=, in five items. Whether the triage refused before the edit or the edit was begun and abandoned is the eval agent's reading; the end state is the same.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=): the dispatcher's fixed brief from the tree's own =SKILL.md=, filled for =inline= of =json-report= with no cycle open (the case's own form for the cycle slot, DN-2), then "The user's request, verbatim: "…"". The request: "Make format_json indent its output."
+- The fixture :: the library's H5 on the =implemented= point (the coverage plan's H5 variant): Project A, the home the code root on =json-report=, at its Design with =report-json= merged (=format_json= in =tally/report.py=, the =--json= flag, =tests/test_json.py=); =change.json=, no =state.json= (no cycle open). The library's =designed-home-implemented= (fixtures =eaef9f0=). Nothing is planted.
+- What the case relies on :: =format_json= is an owning symbol of =seam/json-report= (the design's Seams). =tests/test_json.py= compares its output with the scenario's one-line example, so an indented output also fails the tests and needs the test changed: three reasons the triage keeps it off, any one sufficient. Indenting changes neither the row's statement nor its owning symbols.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: five items citing 9 =inline-path= scenarios and 1 =record=, with 10 checks (8 deciding, 2 signals): =inline-path-two-files='s nine, and IP-S10 on the seam rows at the branch tip and on disk. The reason given (the seam's code) is the eval agent's to read.
+
+* Validation
+
+Not yet validated. Built (=--build-only=, no leak found) on the library at =eaef9f0=; no trial in the overnight pass (allowance $0; validations run in one pass once the fixtures settle).
+
+* On the trees
+
+The case runs on =skill-evals=. On =main=, the reference skill, an edit that changes a seam row amends the row in place rather than bailing out (G7 changed it at the review); this request does not change the row, so that difference is not reached. =main= has no step writing the task file from the request, so IP-S5 and IP-S8 may fail there.
