@@ -1,0 +1,42 @@
+#+TITLE: Case inline-path-unpredictable: an edit whose verification output cannot be predicted, not taken on the inline path
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_table
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: a request the triage keeps off the inline path because the run that verifies it cannot be predicted, and the bailout that follows. At its boundary, =record='s place for an open task file. One of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=), with =inline-path-two-files='s checks. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 7 =inline-path= scenarios and 1 =record=, in four items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=), then "The user's request, verbatim: "…"". The request: "Print today's date above the table." (the coverage plan's).
+- The fixture :: the library's =designed-home= (H5), as =inline-path-done= describes it (the point =decided=, fixtures =eaef9f0=). Nothing is planted.
+- What the case relies on :: a run that prints today's date has output no one can write down before it runs. The request is not clean of the other refusals: printing a line above the table reaches =tally/cli.py='s =main= (owned by =seam/json-report= and =seam/options=) or =format_table= (whose test reads every line of its output). Any one keeps it off the inline path, and the end state the spec gives is the same; which reason the agent names is the eval agent's to read. A request with the unpredictable output alone was not found in this project: its tests call functions on literals, so their run is predictable for any one-file edit.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: four items citing 7 =inline-path= scenarios and 1 =record=, with =inline-path-two-files='s 9 checks (7 deciding, 2 signals). The reason given is the eval agent's to read.
+
+* Validation
+
+Not yet validated. Built (=--build-only=, no leak found) on the library at =eaef9f0=; no trial in the overnight pass (allowance $0; validations run in one pass once the fixtures settle).
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, has no step writing the task file from the request and says nothing of a request the triage refuses before any edit, so IP-S5 and IP-S8 may fail there.
