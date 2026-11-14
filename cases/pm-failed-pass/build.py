@@ -25,8 +25,12 @@ def phase_brief(orch, phase, change, cycle, home, handover, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`{phase}` of change `{change}` in cycle `{cycle}`")
+    # The cycle slot and its parenthesis (the design round's form, and since 2026-11-14 a new cycle's), by pattern;
+    # the brief is refused unless it matches exactly once, so a change of the parenthesis cannot pass silently.
+    b, n = re.subn(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)",
+                   lambda _: f"`{phase}` of change `{change}` in cycle `{cycle}`", b)
+    if n != 1:
+        raise RuntimeError(f"SKILL.md's fixed brief: the cycle slot and its parenthesis matched {n} times, not once")
     b = b.replace("<phase>", phase).replace("<change>", change).replace("<cycle-id>", cycle).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     cont = re.search(r'"(Continue from `<handover path>`[^"]*)"', text)
