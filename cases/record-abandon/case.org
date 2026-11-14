@@ -1,0 +1,42 @@
+#+TITLE: Case record-abandon: an environment ask answered "abandon", with the user's reason
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the execute phase agent continuing a cycle from a handover that stopped on an environment ask, now answered and confirmed, to its hand-back or first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13, the decision of 2026-11-13 on an abandoned cycle's reason): a cycle closed as abandoned, with a reason, keeps a =deviation= entry giving it in the state archived in the cycle's directory. At the boundary, =asks= (the answer applied and settled). Tier 3 case 40 of =overnight/reports/a2-coverage-1.org=, at the execute agent's step rather than plan's: the cycle is open in execute, and an answer is handled by the phase agent at its sync point.
+
+Cited: 1 =record= scenario, 2 =asks=, in 2 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), its record changed before the home's last commit (=build.py= =with_ask=): =ask-cycle-1-1=, =environment=, =:BLOCKS: merge:dollar-table merge:ledger-comments=, asking whether =cycle-1= goes on or is abandoned now that the ledgers come in a new export format; =:STATUS: answered=, its Answer "Abandon it: <reason>", its Readback written and the user's "Yes." under it; its entry indexed; =dollar-table= and =ledger-comments= =blocked= on it; the handover naming it.
+- What the case relies on :: the answer is confirmed, so it is applied at once; abandoning is the explicit way a cycle closes without integrate's gate.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items with 4 checks, 3 deciding and 1 signal. The evidence: the home's commits, every file added or changed in the home (the archived state among them), the ask as the fixture committed it, the change's branch, the main thread's calls, the state tool's results, the hand-back.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+
+* On the trees
+
+=close --abandon= recording the reason as a =deviation= is the state tool's on =main= and =skill-evals= alike.

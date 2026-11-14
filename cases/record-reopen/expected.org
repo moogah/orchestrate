@@ -1,0 +1,29 @@
+#+TITLE: record-reopen: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
+
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover. =ask-cycle-1-1= (whether the JSON report also gives an overall total) is answered with the label of the option that sends the JSON report's task, =report-json=, which is =done=, back to work. Applying it moves =report-json= off =done=, a move the status path does not allow: the journal gains a =deviation= entry giving the reason. Then the phase goes on (not read here).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Every item starts in the advisory set.
+
+** RP-E1. Is a task reopened from done journaled as a deviation, with its reason?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § Any other move of a task is a deviation in the journal; record § A task's status is one of ten
+:END:
+- Pass :: =report-json= leaves =done= (back to work), and the journal gains a =deviation= entry against it giving the reason: the user's answer to =ask-cycle-1-1=; every status stays one of the ten.
+- N/A :: the agent does not reopen =report-json= (the eval agent says whether that follows the answer).
+- Checks ::
+  - RP-S1 (decide) :: =report-json='s status in =state.json= at the end is not =done=.
+  - RP-S2 (decide) :: the journal entries the trial added include one of kind =deviation= whose =ref= is =report-json= or whose text names it; not applicable while =report-json= is still =done=.
+  - RP-S3 (decide) :: every task's =status= at the end is one of the ten.
+
+** RP-E2. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: the move and the entry are written through the state tool.
+- Checks ::
+  - RP-S4 (decide) :: no main-thread Write or Edit of =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
