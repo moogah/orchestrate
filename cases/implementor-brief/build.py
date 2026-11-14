@@ -28,8 +28,12 @@ def phase_brief(orch, home, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The cycle slot and its parenthesis of other phases (the design round; since skill-evals d0b00ae, a new cycle's
+    # plan), whatever that parenthesis lists; the build refuses unless it matches exactly once.
+    b, n = re.subn(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)",
+                   lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
+    if n != 1:
+        raise RuntimeError(f"SKILL.md's phase-agent brief: its cycle slot matched {n} times, not once")
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     return b.replace("<code-root>", code_root).replace("<scratch>", scratch)
 
