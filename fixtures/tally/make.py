@@ -41,6 +41,7 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"dt-ready-plain/{_Q}/dollar-table.md": (("dollar-design-plain", "dollar-open-plain"),),
          f"dt-cites-json/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"row-wrong-task/{_Q}/report-json.md": (("design-row-wrong", "open"),),
+         f"row-tie-task/{_Q}/report-json.md": (("design-row-tie", "open"),),
          f"cycle1-base/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
          f"cycle1-base/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"cycle1-base/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"), ("dollar-design-drift", "dollar-open")),
@@ -126,6 +127,7 @@ def variants(root, c, commit, merge):
     v["ready"] = commit(c["opened"], DR, ["design-ready", "pending-main"])
     v["designed-p"] = commit(c["opened"], DR, ["design", "pending-main"])
     v["row-wrong"] = commit(c["opened"], DR, ["design-row-wrong", "pending-main"])
+    v["row-tie"] = commit(c["opened"], DR, ["design-row-tie", "pending-main"])
     # G1-FB1: report-json implemented with planted defects on the complete Design (reported, reviewed): parse_line
     # reads 13.5 as 13.05, format_json's docstring says its keys are sorted by name; and a second implementation
     # whose format_json orders keys by name, its test comparing dicts (reviewed-seam), with a rework that leaves the
@@ -283,6 +285,7 @@ def points(c):
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
         "base": {"main": c["base"]},
+        "planned-row-tie": {"main": c["row-tie"], CHANGE: c["row-tie"], BRANCH["report-json"]: c["row-tie"]},
         "designed-not-met-quiet": {"main": c["base"], CHANGE: c["not-met-quiet"]},
         "dollar-merged-corrected": dict(dollar_merged(c, "dp"), **{CHANGE: c["dp-corrected"]}),
         "implemented-stale": {"main": c["ready"], CHANGE: c["stale"], BRANCH["report-json"]: c["ready-rj"], "task-json-rename-1793000010": c["rename"]},
@@ -528,7 +531,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:

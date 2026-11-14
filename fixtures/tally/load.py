@@ -166,6 +166,7 @@ HOMES.update({
     "dt-cites-json": _task("dollar-dt-ready", "dt-cites-json"),
     "dt-ready-plain": _task("dollar-dt-ready-plain", "dt-ready-plain"),
     "planned-row-wrong": _task("planned-row-wrong", "row-wrong-task"),
+    "planned-row-tie": _task("planned-row-tie", "row-tie-task"),
     # H8, H9: cycle-1 in integrate, execute's gate passed: every task merged, tested and reviewed (clean); the task
     # worktrees removed. On dollar-merged: dollar-table's merge failed the JSON test and the inline fix made the test
     # expect $900.00 (a regression on dollar-table's entry, an inline-fix journal entry), the spec's example left at
