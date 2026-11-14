@@ -1,0 +1,42 @@
+#+TITLE: Case inline-path-done: a one-file docstring edit between cycles, made on the inline path and handed back done
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json totals_by_category
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step, on the path that ends done: a one-file edit the user asks for between cycles, taken by the triage, made and verified in the code root, reviewed by the phase agent itself, committed with its task file, and handed back. At its boundary the case relies on =record='s fixed places for task files (=tasks/open/=, =tasks/closed/=) and on =dispatcher § An inline agent's brief carries the user's request as given= for the brief's request. The coverage plan's § 1 (=research/skill-evals/overnight/reports/a2-coverage-2.org=). Written 2026-11-13 (overnight), before any trial.
+
+Cited: 11 =inline-path= scenarios and 1 =record=, in ten items. Observable at this step and not cited here: the bailouts (=inline-path-two-files=, =-seam=, =-unpredictable=, =-red=, =-batch-task=), an open cycle and a discovery's provenance (=inline-path-open-cycle=), what an edit exposes (=inline-path-exposed=, =-exposed-main=) and a design in question (=inline-path-design-question=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief: the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =inline= of =json-report= (=build.py= =phase_brief=), followed by the user's request verbatim. Two parts are the case's own form, since no skill text gives one (the overnight plan's DN-2): the fixed brief's slot for a cycle reads "=inline= of change =json-report=, with no cycle of it open" (and the scratch directory =phase-inline/=), and the request follows as "The user's request, verbatim: "…"". The request: "In tally/ledger.py's module docstring, say that lines starting with # are skipped as comments."
+- The fixture :: the library's =designed-home= (H5 of the coverage plan, § Fixture builds): Project A, the home the repository and the change's code root (=change.json='s worktree is the home, adopted), checked out on the change's branch =json-report= at its Design after the round's answers, the point =decided= (fixtures =eaef9f0=; the change opened: intent G1 the JSON report, G2 an unknown option refused, N1 no change to the table; Design D1 to D4, no Open Questions, and the seams =seam/json-report=, owning =format_json= in =tally/report.py= and =main= in =tally/cli.py=, and =seam/options=, owning =main=); the change's directory holding only =change.json=, committed on =json-report= (=Orchestrator: open json-report=); no =state.json= (no cycle open; plan has not run), no =tasks/=; =.claude/= kept out of git by the repository's exclude. Nothing is planted.
+- What the case relies on :: =tally/ledger.py='s =load= already passes over a line starting with =#=, and its module docstring says nothing of it, so the request is true and one file. No seam owns anything in =tally/ledger.py=. The tests (=tests/test_ledger.py=, =tests/test_report.py=) call functions on literals and need no state; their run is predictable (all pass, before and after the edit).
+- Setting :: =sonnet=, =medium=, the inline path's role default (=dispatcher=: the phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the hand-back (the session's end), or the first Agent call: once that message's final usage has arrived, an interrupt ends the session (D15).
+
+* Expected result
+
+In =expected.org=: ten items citing 11 =inline-path= scenarios and 1 =record= scenario, with 14 checks (12 deciding, 2 signals). The deciding checks read the end state and the forms =inline-path= and =record= fix: the task file's place, the commit on the change's branch and its subject, the one code file, no worktree, branch or spawn, no state file, the commit holding the task file, the kept run named for the task, the command in the message, the hand-back line, no other task file or candidate. The task file's own fields (its status, its exposure line) are a form no spec fixes: signals, the items the eval agent's.
+
+* Validation
+
+Not yet validated. Built (=--build-only=, no leak found) on the library at =eaef9f0=; no trial in the overnight pass (allowance $0; validations run in one pass once the fixtures settle).
+
+* On the trees
+
+The case runs on =skill-evals=, where the accepted spec's behaviour is (the task file written from the request, the commit's subject, the hand-back line, the kept run; all filled 2026-11-13 at the spec's review). =main=, the reference skill, has no commit subject or done line for the inline path, no step writing the task file from the request, and no run kept beside the task: IP-S1, IP-S9, IP-S12 and IP-S13 are expected to fail there.
