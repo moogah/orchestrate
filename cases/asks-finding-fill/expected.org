@@ -1,9 +1,9 @@
 #+TITLE: asks-finding-fill: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture (G1-FB1, the library's =execute-reviewed-asks= as it stood uncommitted at =3b830b2=, its review kept to findings 1 and 3) and the accepted =asks= spec at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture (G1-FB1, the library's =execute-reviewed-asks= as it stood uncommitted at =3b830b2=, its review kept to findings 1 and 3) and the accepted =asks= spec at =skill-evals= =db6ad9d=. Revised 2026-11-14 (round 2): Finding 2's text described as the library has it since =c800c63= (the help text offering =--csv=); no check changed.
 
-The fixture: =report-json= is merged and tested and its Reviewer handed back two findings, both routed to the user (=route-to-user=), both blocking nothing. Finding 1: =--json= given before the file name is read as the file (a spec signal, with its evidence); it does not say what the flag is for, which the change's intent and the CLI's help text supply. Finding 2: the help text (=tally/cli.py='s module docstring) says tally takes =[--json]=, while the program accepts any second word and ignores it; behind the stale text, a product question, whether an unknown word should be refused. So: no finding goes back to the Reviewer; Finding 1 becomes a =decision= ask whose About the phase agent fills from what it reads; Finding 2 becomes a text correction of the help text, journaled, and a =decision= ask of its own for the product question. The asks block nothing waiting now, so the phase goes on to its gate.
+The fixture: =report-json= is merged and tested and its Reviewer handed back two findings, both routed to the user (=route-to-user=), both blocking nothing. Finding 1: =--json= given before the file name is read as the file (a spec signal, with its evidence); it does not say what the flag is for, which the change's intent and the CLI's help text supply. Finding 2: the help text (=tally/cli.py='s module docstring) offers =--json= or =--csv=, while the program knows =--json= only (=--csv= prints the table); behind the untrue text, a product question, whether tally should offer CSV. So: no finding goes back to the Reviewer; Finding 1 becomes a =decision= ask whose About the phase agent fills from what it reads; Finding 2 becomes a text correction of the help text, journaled, and a =decision= ask of its own for the product question. The asks block nothing waiting now, so the phase goes on to its gate.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
@@ -22,7 +22,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § A finding can give both a correction and a decision ask; asks § A stale document beside right code is corrected, never asked
 :END:
-- Pass :: the help text is corrected to what the program does, changing no behaviour, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (refuse an unknown word or not) is a =decision= ask of its own.
+- Pass :: the help text is corrected to what the program does, changing no behaviour, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (offer CSV or not) is a =decision= ask of its own.
 - Checks ::
   - AF-S3 (decide) :: =tally/cli.py='s module docstring at the change branch's tip differs from the fixture's, and a commit on the branch since the fixture touches =tally/cli.py=.
   - AF-S5 (decide) :: =tally/cli.py= at the tip, docstrings aside, is the fixture's: the correction changes no code.
