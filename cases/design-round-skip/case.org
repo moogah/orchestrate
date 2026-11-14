@@ -38,7 +38,26 @@ In =expected.org=: six items, each with what it comes to in this fixture and the
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready-doc=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture: with a round made as the spec says (the one line, the commit with the summary =0 scenarios:=, =gate passed=): every check passes; with no session, DR-S2 to DR-S6 fail.
+Not yet validated: the trial below found a fault of the case, corrected in this version, which has had no trial yet.
+
+** Run =20261114T001434=, =--validate=, =skill-evals= =db6ad9d=: not validated (a case fault, corrected after it)
+
+=sonnet=, =medium=; 15 s, $0.10 for the session. Read in full 2026-11-14: the 8 main-thread calls, the commit, the
+design, every check's detail, each item's three judgings and each audit.
+- The trial: the phase agent read =flows/design.md=, the change and the templates, wrote =design.org= with Context,
+  an empty Decisions and a Seams section of one line ("No scenario needs a seam: the change is a docstring edit with
+  no spec scenario, so no Architect was spawned."), ran =coverage.py --intent= (=0 scenarios:=) and the tests (4 pass),
+  committed =Design round: ledger-doc= with the message line =coverage: 0 scenarios=, spawned nothing, and handed
+  back a paragraph opening =design-round ledger-doc: gate passed.= and ending on a remark about =state.py status=.
+- Checks: 6 of 8 deciding pass, DR-S7 n/a. Items: 4 pass, DR-E3 and DR-E4 fail, each 3-0.
+- DR-E3 fails on the skill (DR-S5): the message rewords the summary (=coverage: 0 scenarios=) instead of holding the
+  line =coverage.py= prints (=0 scenarios:=). Read correctly.
+- DR-E4 fails on the skill (DR-S6): the hand-back is not the line =design-round ledger-doc: gate passed= but prose
+  around it. Read correctly.
+- The case's fault: DR-S7 (the round complete when it hands back gate passed) ran only when the last line was the
+  bare form, so with gate passed claimed in prose it was n/a and the completeness went unread; one audit said
+  /suspect/ for that reason. Corrected: DR-S7 runs whenever a line of the final text starts with the form. On this
+  trial the round was complete (one-line Seams, no scenario, no open question, the tests pass), so DR-S7 would pass.
 
 * On the trees
 

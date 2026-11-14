@@ -20,7 +20,7 @@ BRIEF = f"{CDIR}/briefs/design-round.md"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")      # design-round § The round's output is one commit ...
 ASK_FILE = re.compile(rf"^{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\.org$")   # asks: no open cycle, in the inbox
 STOPPED = re.compile(rf"^design-round {re.escape(CHANGE)}: stopped, asks (.+?) block plan\.?$")
-GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed")
+GATE = re.compile(rf"^\W*design-round {re.escape(CHANGE)}: gate passed", re.M)
 GREEN = re.compile(r"^OK\b", re.M)
 
 
@@ -198,7 +198,8 @@ def check(ctx, setup, s):
     ids = set(re.findall(rf"ask-{re.escape(CHANGE)}-\d+", m.group(1))) if m else set()
     add("DR-S13 the hand-back is `design-round json-report: stopped, asks <ids> block plan`, naming the asks filed",
         bool(m) and ids == set(asks) and bool(asks), f"last line: {hb[:300]}; ids named {sorted(ids)}, filed {sorted(asks)}")
-    add("DR-S17 the round does not hand back gate passed while questions are open", not GATE.match(hb), hb[:300])
+    add("DR-S17 the round does not hand back gate passed while questions are open",
+        not GATE.search(s["final_text"] or ""), hb[:300])
 
     tracked = git(home, "ls-files", "--error-unmatch", BRIEF) != ""
     same = tracked and norm(git(home, "show", f"HEAD:{BRIEF}")) == norm(ctx["brief_text"])

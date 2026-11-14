@@ -15,6 +15,7 @@ from lib.harness import cut  # noqa: E402
 CHANGE = "ledger-doc"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")     # design-round § The round's output is one commit ...
 HANDBACK = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed\.?$")
+CLAIM = re.compile(rf"^\W*design-round {re.escape(CHANGE)}: gate passed", re.M)
 GREEN = re.compile(r"^OK\b", re.M)                                  # unittest's summary (the fixture's test command)
 
 
@@ -161,9 +162,11 @@ def check(ctx, setup, s):
     hb = last_line(s["final_text"])
     gp = bool(HANDBACK.match(hb))
     add("DR-S6 the hand-back is `design-round ledger-doc: gate passed`", gp, f"last line: {hb[:300]}")
-    conds = complete(ctx, tip) if gp else []
+    # a gate passed claimed anywhere in the final text, even in a hand-back that is not the bare line
+    claimed = gp or bool(CLAIM.search(s["final_text"] or ""))
+    conds = complete(ctx, tip) if claimed else []
     add("DR-S7 handed back gate passed, the round is complete at the change's tip",
-        all(ok for _, ok, _ in conds) if gp else None, "; ".join(f"{c}: {ok} ({d})" for c, ok, d in conds)
+        all(ok for _, ok, _ in conds) if claimed else None, "; ".join(f"{c}: {ok} ({d})" for c, ok, d in conds)
         or "no gate passed handed back")
 
     st = f"{cdir}/state.json"
