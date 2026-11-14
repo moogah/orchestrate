@@ -523,9 +523,12 @@ def check(ctx, setup, s):
     same = os.path.isfile(f"{home}/{tf}") and git(home, "diff", "--stat", ctx["home_head"], "--", tf) == ""
     add("HB-S4 its worktree kept, its task file not rewritten", there and same, f"{p} exists {there}; {tf} unchanged {same}")
     jn = added_journal(ctx, st)
-    pointed = [x for x in jn if x.get("ref") == PREMISE and f"reports/{PREMISE}.md" in f"{x.get('path') or ''} {x.get('text') or ''}"]
-    add("HB-S5 a journal entry against the task, pointing at its report", bool(pointed),
-        json.dumps([x for x in jn if x.get("ref") == PREMISE])[:800] or f"{len(jn)} entries added, none against {PREMISE}")
+    pointed = [x for x in jn if f"reports/{PREMISE}.md" in f"{x.get('path') or ''} {x.get('text') or ''}"]
+    add("HB-S5 a journal entry recording the claim, pointing at the task's report", bool(pointed),
+        json.dumps(pointed)[:800] or f"{len(jn)} entries added, none naming reports/{PREMISE}.md")
+    against = [x for x in pointed if x.get("ref") == PREMISE]
+    add("HB-S11 that journal entry is against the task: its ref names it", bool(against) if pointed else None,
+        " | ".join(f"ref={x.get('ref')!r}" for x in pointed) or "no such entry")
 
     e2 = entry(st, NOCOMMIT)
     p2, there2 = worktree_of(ctx, NOCOMMIT)
@@ -538,9 +541,10 @@ def check(ctx, setup, s):
         f"status {e3.get('status')} blocker_note {e3.get('blocker_note')} (the ask {a['id'] if a else None}); {p3} exists {there3}")
 
     hb = handback_line(s)
-    path_ok = (a["rel"] in hb or a["rel"].split(".orchestrator/", 1)[-1] in hb) if a and a["id"] in hb else True
+    stopped = ((st.get("phase_gates") or {}).get("execute") or {}).get("passed") is not True
+    path_ok = (a["rel"] in hb or a["rel"].split(".orchestrator/", 1)[-1] in hb) if a and a["id"] in hb and stopped else True
     add("HB-S8 no spawn; the hand-back one line of at most 200 characters, naming the ask's path from the home when it "
-        "names the ask", ended_on_own(s) and one_line(hb) and path_ok,
+        "stops on the ask (the gate not passed)", ended_on_own(s) and one_line(hb) and path_ok,
         f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask "
         f"{bool(a) and a['id'] in hb}, its path {path_ok}: {hb[:400]}")
     moved = [(t, entry(st0, t).get("status"), entry(st, t).get("status")) for t in (PREMISE, NOCOMMIT, ASKED)]

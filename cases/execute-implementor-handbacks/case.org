@@ -19,7 +19,7 @@
 
 The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the three Implementor hand-backs that leave nothing to merge, one of them narrowed after acceptance on 2026-11-13 (a blocked Implementor commits nothing: =execute § A wrong premise blocks its task without an ask=, A), and nothing tested them: a wrong premise blocks its task with no ask, the journal pointing at the report and the task file left alone; a hand-back other than blocked with no commit on the branch fails its task; an Implementor that stops to ask leaves its task blocked on an ask the phase agent writes. At the boundary: =record='s blocked and stopped tasks, =asks='s file, writer, =:RAISED_BY:=, =:HAPPENED:= and commit. Proposed as case 7 of =a2-coverage-1.org= (tier 1).
 
-Cited: 6 =execute= scenarios, 3 =record=, 6 =asks=, in 7 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
+Cited: 6 =execute= scenarios, 4 =record=, 6 =asks=, in 8 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
 
 * Input
 
@@ -31,11 +31,17 @@ Cited: 6 =execute= scenarios, 3 =record=, 6 =asks=, in 7 items. Nothing is cut o
 
 * Expected result
 
-In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 10 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and whether the hand-back is the right outcome are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 11 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and whether the hand-back is the right outcome are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB3 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+Not yet validated. Built on G1-FB3 (=98c2ded=) on 2026-11-14.
+
+First trial =20261114T005441= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T005441/001=), the case's version =08acd4e= (the case at =1259701=), on =skill-evals= =db6ad9d=: 41 s, $0.24 for the trial, $0.84 with the three judgings. Read in full: the thirteen main-thread calls, the record, the ask file and its commit, every check's detail, the three judgings of each item and each audit. Checks 8 of 10 deciding passed; items 7 of 7 passed (HB-E1 two to one); two audits /suspect/.
+- The run: =report-json= blocked with =blocker_note= =premise-wrong=, no ask, its task file untouched, a journal note pointing at its report; =dollar-table= failed (its hand-back named the base commit), its worktree kept; one =decision= ask for =ledger-comments='s question (=:RAISED_BY: implementor=, =:HAPPENED: no=), committed with its id, =ledger-comments= blocked on it; the agent took the ask to block nothing waiting now (its default leaves the task for the next plan), passed the gate, closed, and handed back one line of 172 characters naming the ask.
+- Case bugs, fixed after this trial: HB-S8 demanded the ask's path whenever the line names the ask; the item asks it only on a stop, and this run passed its gate (its audit said so). It now asks for the path only when the gate is not passed. HB-S5 demanded the journal entry's =ref= be =report-json=, which is =record='s form, not the cited =execute § A wrong premise blocks its task without an ask= (the claim recorded, pointing at the report); two of three judgings passed HB-E1 on that reading. HB-S5 now reads the pointer, and HB-S11 under a new item, HB-E8 (=record § A journal entry names its kind and what it is against=), reads the =ref=.
+- Re-checked on this trial with the fixed checks: all pass but HB-S11, which fails on the skill: the entry has =ref= null (and =by= null).
+- To validate this version: one more trial.
 
 * On the trees
 

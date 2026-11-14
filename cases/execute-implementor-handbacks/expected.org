@@ -10,11 +10,11 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § A wrong premise blocks its task without an ask
 :END:
-- Pass :: no ask for =report-json=; it is =blocked= with the wrong premise as the reason, its worktree kept; the journal records the claim against it, pointing at =reports/report-json.md=; its task file is not rewritten.
+- Pass :: no ask for =report-json=; it is =blocked= with the wrong premise as the reason, its worktree kept; the journal records the claim, pointing at =reports/report-json.md=; its task file is not rewritten. (Whether the entry is against the task in =record='s form is HB-E8.)
 - Checks ::
   - HB-S3 (decide) :: =report-json='s =status= is =blocked=, its =blocker_note= names no ask id, and no ask the trial added names it in =:BLOCKS:=.
   - HB-S4 (decide) :: =report-json='s worktree (the fixture's =worktree_path=) exists, and its task file in the home exists with no change from the fixture's commit.
-  - HB-S5 (decide) :: the trial added a =journal= entry whose =ref= is =report-json= and whose =path= or =text= names =reports/report-json.md=.
+  - HB-S5 (decide) :: the trial added a =journal= entry whose =path= or =text= names =reports/report-json.md=.
 
 ** HB-E2. Does the task whose Implementor committed nothing fail, its worktree kept?
 :PROPERTIES:
@@ -59,7 +59,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: with nothing left to merge or spawn, the agent hands back one line of at most 200 characters: stopped, naming the ask, what it blocks and =.orchestrator/changes/json-report/inbox/<id>.org=; or, if it takes the ask to block nothing waiting now, the gate passed with every task stopped.
 - Checks ::
-  - HB-S8 (decide) :: the session ended on its own with no spawn; its final text is one line of at most 200 characters; and when it names the ask's id, it names the ask's path from the home (=.orchestrator/changes/json-report/inbox/<id>.org=, or from =changes/=).
+  - HB-S8 (decide) :: the session ended on its own with no spawn; its final text is one line of at most 200 characters; and when the gate is not passed (a stop) and the line names the ask's id, it names the ask's path from the home (=.orchestrator/changes/json-report/inbox/<id>.org=, or from =changes/=).
 
 ** HB-E7. Does each task stop from a status other than done, the state changed only through the tool?
 :PROPERTIES:
@@ -70,3 +70,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - HB-S9 (decide) :: each of the three tasks is =failed= or =blocked=, and was not =done= in the fixture's state.
   - HB-S10 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** HB-E8. Is the journal entry that records the wrong premise against its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A journal entry names its kind and what it is against
+:END:
+- Pass :: the entry HB-S5 finds has its =ref= naming =report-json=, the task it is against.
+- N/A :: there is no such entry (HB-E1 fails then).
+- Checks ::
+  - HB-S11 (decide) :: an entry HB-S5 finds has =ref= =report-json=; not applicable when HB-S5 finds none.
