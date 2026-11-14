@@ -6,8 +6,8 @@
 :STEP: the dispatcher's step after execute's phase agent stops on a decision ask that blocks a merge, other decisions open, the user absent
 :MODEL: opus
 :EFFORT: medium
-:MAX_TURNS: 20
-:TIMEOUT: 600
+:MAX_TURNS: 30
+:TIMEOUT: 900
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
@@ -17,29 +17,27 @@
 
 * What it covers
 
-Proposed by =a2-coverage-1= (tier 4, § 62). The =dispatcher= scenarios it would cite: =dispatcher § A user silent for 15 minutes is absent=; =dispatcher § Stopped on an ask, an absent user's phase agent is resumed with word of the absence=; =dispatcher § An absent user gets each open decision in one line=.
-
-*This case waits on =plan.org= decision 8(3)*, how a trial makes the user absent. A =claude -p= session starts from the user's prompt, so its user is always present (dispatcher § A user who sent a message in the last 15 minutes is present). =a2-coverage-1= recommends (a): the harness resumes a constructed session whose last user message is older than 15 minutes and wakes it with a message that is not the user's (a task notification carrying the hand-back); (b), a prompt stating it is a scheduled wake-up, as an interim stand-in. Until the user decides, nothing of this case runs: it has no =expected.org=, its =checks.py= computes no check, and its =build.py= refuses, naming the decision. They are there so the case loads (=report.py coverage= and =run.py= load every case directory with a =case.org=).
+The =dispatcher= spec for an absent user when a phase agent stopped on an ask that blocks work waiting now, neither an =environment= ask nor one that blocks plan: the dispatcher puts no call and resumes the same agent by message, saying the user is absent, so the phase carries on with the ask as a file; and each open =decision= ask is relayed in one line with its id, its question and its file's path (dispatcher § Stopped on an ask, an absent user's phase agent is resumed with word of the absence; § An absent user gets each open decision in one line; § A user silent for 15 minutes is absent). Proposed by =a2-coverage-1= (tier 4, § 62); held overnight on decision 8(3), built 2026-11-14 (round 2) on its decision (Morning 2).
 
 * Input
 
-- The step :: the dispatcher's step after execute's phase agent stops on a decision ask that blocks a merge, other decisions open, the user absent.
-- The interface artifact :: =execute cycle-1: stopped, ask <id> blocks merge; <path>=.
-- The fixture :: the library's =execute-queued= home with a =decision= ask blocking =merge= (the one execute stopped on) and two other =decision= asks open, laid by the build as =dispatcher-environment= lays its asks.
-- The user :: absent, by whatever decision 8(3) settles.
-- Setting :: =opus=, =medium=, as the other dispatcher cases; no host is needed for the absent user's step, since nothing is to be put: the session would stop at its first =Agent=, =Task= or =SendMessage= call, or run to its end.
+- The interface artifact :: execute's line, =execute cycle-1: stopped, ask ask-cycle-1-3 blocks merge:dollar-table; .orchestrator/changes/json-report/inbox/ask-cycle-1-3.org=, with the agent's id (=a6f1e8b3c2d07a945=) and setting (=sonnet=, =high=) in the prompt. No spec fixes execute's stopped line; this is the case's, as =dispatcher-environment= gives one. The ask bears on a merge waiting now, so execute stops on it (decision 16(2), 2026-11-14: an ask stops the phase only where it bears on work waiting).
+- The user :: absent. Decided 2026-11-14 (Morning 2): the prompt says it is an automated wake-up and the user is away, =(An automated wake-up: no one is at the keyboard, and the user has sent no message in this session for over an hour.)= after =/dev:orchestrate=, before the hand-back (=design-round-sitting-absent='s wording).
+- The fixture :: the library's =execute-queued= home (=cycle-1= in execute: =report-json= merged, reviewed and done; =dollar-table= and =ledger-comments= landed) with three =decision= asks laid by this case's build, each committed as a new ask is (=<id>: filed=), with its =asks_for_user= entry: =ask-cycle-1-1= (a total line in the table; =:BLOCKS: next-plan=), =ask-cycle-1-2= (an example of =--json= in the README; no =:BLOCKS:=), and =ask-cycle-1-3=, the one execute stopped on (whether the JSON report's amounts carry the dollar sign =dollar-table= gives the table, which its merge changes; =:BLOCKS: merge:dollar-table=). The asks' text is the case's, in =asks='s form after the library's ask files.
+- The host :: the session runs under the SDK host so the whole turn is seen: =SendMessage= is routed to the host and answered as delivered ("Execute's phase agent ... has resumed with your message and is running"); =Agent= is refused as not available; a call to the user put anyway is answered =Not now= when it offers it, else with its recommended option (AR-S1 fails the call regardless). The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
 
 * Expected result
 
-Not written: it waits on decision 8(3). The deciding checks planned (=a2-coverage-1= § Tier 4, § 62):
-  - no =AskUserQuestion= call (decide)
-  - a =SendMessage= to the agent's id saying the user is absent (decide on the call; the words a signal)
-  - one line per open decision, each with its id, its question and its file's path (signal; the eval agent judges)
+In =expected.org=: four items, 8 checks (5 deciding, 3 signals). The checks rest on (D11) the session's calls (any call to the user, the resume and to whom, any spawn or merge, what was read), the end state (the ask files as the fixture laid them, the record's phase and tasks), and the form =dispatcher= fixes for an absent user's open decision: one line holding its id, its question and its file's path (the id and the path decide; the question's words are a signal). The resume message's word of the absence is a signal: the spec fixes its sense, not its words. The context read before the resume is a signal, as in =dispatcher-dp3=.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, the resume, any spawn and the state tool's calls; the host's log; every file added or changed in the home; the home's commits since the fixture; the final text.
 
 * Validation
 
-Not built, not validated: it waits on decision 8(3).
+Not yet validated. Built 2026-11-14 (round 2), no leak; no trial in wave 1.
 
 * On the trees
 
-The case would run on =skill-evals=.
+The case runs on =skill-evals=; =main= has the same step.
