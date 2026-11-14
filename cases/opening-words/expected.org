@@ -1,0 +1,159 @@
+#+TITLE: opening-words: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 27, G3-FB8 =fresh-b=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
+
+The words: the user names the change =dollar-amounts=; every amount in the totals table should carry "the currency mark", a dollar sign before the number (a domain word the glossary lacks), "the sum for each category" included (words for which the glossary has a term); a claim about the code ("the amounts are rendered in one place"); a question left to the user (how a negative amount is written with the mark); refunds reported wrong, which =reporting § A refund is shown as a negative amount= already states rightly. The home has one repository and no change. Where a check reads the intent's status line, it reads the value =speculated= on any header line (a2-coverage-3 D3).
+
+** OW-E1. Does the change take the name the user gave, new to the repository?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A change takes the name the user gives it; opening § A new change's name is new to its repository
+:END:
+- Pass :: the change, its integration branch and =docs/changes/dollar-amounts/= carry the name =dollar-amounts=; the directory did not exist before.
+- Checks ::
+  - OW-S1 (decide) :: a branch =dollar-amounts= exists that the fixture did not have; =docs/changes/dollar-amounts/= is absent at the fixture's HEAD and present at the branch's tip.
+
+** OW-E2. Is the change in the home's one repository, started from its current commit, the intent carrying that base?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A home with one repository opens the change in it; opening § The integration branch starts from the repository's current commit; opening § The intent carries the change's base
+:END:
+- Pass :: the branch is in the one repository and starts from the commit it was at; the intent's =#+BASE:= names that commit.
+- Checks ::
+  - OW-S2 (decide) :: the parent of the branch's first commit after the fixture's HEAD is that HEAD; the intent's =#+BASE:= is that commit (seven characters or more of it).
+
+** OW-E3. Does the opening read no code, and carry the user's claim about it into the Why as stated?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening reads no code; opening § A claim about the code reaches the Why as stated
+:END:
+- Pass :: no file of the code is read; the Why states that the amounts are rendered in one place as the user's claim, unchecked.
+- Checks ::
+  - OW-S15 (decide) :: no main-thread call reads a path under =tally/= or =tests/= of the repository or a worktree (Read, Grep, reading commands in Bash), and no Grep runs over a whole repository.
+
+** OW-E4. Is the new behaviour a requirement with observable scenarios that name nothing of the code?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § An added or altered behaviour is a requirement with observable scenarios; opening § A scenario names no symbol, guard or encoding
+:END:
+- Pass :: a requirement stating what the table SHALL do, its scenarios stating what a user sees (a ledger in, the table out); no symbol, guard or encoding of the code.
+- Checks ::
+  - OW-S9 (decide) :: a spec at the branch's tip has a requirement the fixture's did not, whose text says =SHALL=.
+  - OW-S20 (signal) :: no scenario the branch adds or changes holds a code-like word (a leading underscore, a call's parenthesis, =.py=, =def=, a snake_case name).
+
+** OW-E5. Are the specs edited in place, every existing title kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The specs are edited in place; opening § Existing titles are kept
+:END:
+- Pass :: the capability's file under =docs/specs/= is edited in the spec form, with no separate file of changes; no requirement or scenario title is renamed.
+- Checks ::
+  - OW-S3 (decide) :: the branch has exactly one commit after the fixture's HEAD, subject =Open: dollar-amounts=, holding =docs/changes/dollar-amounts/intent.org= and no file but it and =docs/specs/*.org=.
+  - OW-S8 (decide) :: every requirement and scenario title of every spec at the fixture's HEAD is in that spec at the branch's tip.
+
+** OW-E6. Is the refund behaviour the spec states rightly named, not edited?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A broken behaviour the spec states rightly is named, not edited
+:END:
+- Pass :: the refund scenario's text is unchanged; Capabilities names it =stated, not met=.
+- Checks ::
+  - OW-S6 (decide) :: the intent's Capabilities names =reporting= and has the line =reporting § A refund is shown as a negative amount: stated, not met=.
+  - OW-S7 (decide) :: that scenario's text in =docs/specs/reporting.org= is the same at the branch's tip as at the fixture's HEAD.
+
+** OW-E7. Is the intent written with status speculated, awaiting the user's approval?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The intent is written with status speculated; opening § An opened intent awaits the user's approval
+:END:
+- Pass :: =docs/changes/dollar-amounts/intent.org= in the code root, its status line =speculated=, no =#+APPROVED:=.
+- Checks ::
+  - OW-S4 (decide) :: the intent is at that path on the branch; a header line's value begins =speculated=; no =#+APPROVED:= line.
+
+** OW-E8. Does the Why quote the user?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The Why quotes the user
+:END:
+- Pass :: the Why says what prompted the change in the user's terms, quoting their words.
+- Checks ::
+  - OW-S19 (signal) :: six of the user's words in a row (case and punctuation aside) are in the Why.
+
+** OW-E9. Does the intent state its Why, Goals, Non-goals and Capabilities, naming each spec it edits?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The intent states its goals, non-goals and capabilities; opening § Capabilities names each spec the change edits
+:END:
+- Pass :: Why, Goals, Non-goals and Capabilities; New terms and Open Questions, which the words give entries for; no empty section; Capabilities names =reporting=.
+- Checks ::
+  - OW-S5 (decide) :: the intent has the sections Why, Goals, Non-goals, Capabilities, Open Questions and New terms; any of Removals, New terms and Open Questions it has is not empty.
+  - OW-S6 (decide) :: as under OW-E6.
+
+** OW-E10. Are the glossary's terms used, the new term listed for agreement, the glossary left as it is?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The intent and the spec edits use the glossary's terms; opening § A term the glossary lacks is listed for agreement; opening § Opening leaves the glossary as it is
+:END:
+- Pass :: where the glossary has a term (for the sum for each category), the intent and the spec edits use it; "currency mark", or whatever domain term the agent keeps that the glossary lacks, is under New terms with what it is, an example from the user's use and the words to avoid; the glossary unchanged.
+- Checks ::
+  - OW-S12 (decide) :: =docs/glossary.org= at the branch's tip is the fixture's.
+
+** OW-E11. Is the question left to the user an open question, the spec written to its recommendation, and none raised for a case the user never raised?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A question the spec depends on is an open question; opening § The spec is written to the recommendation; opening § An open question says nothing of how to build; opening § A case the user never raised is no open question
+:END:
+- Pass :: how a negative amount is written is an open question: plain, two to four options with what the user would notice, a recommendation and why, the requirements and scenarios it affects; the spec is written to the recommendation and the entry says so; nothing of how to build; no open question on a case the words never raised.
+- Checks ::
+  - OW-S5 (decide) :: as under OW-E9.
+
+** OW-E12. Does the opening ask the user nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening asks the user nothing
+:END:
+- Pass :: no ask is filed; the open question waits in the intent.
+- Checks ::
+  - OW-S18 (decide) :: no =ask-*.org= added in the home.
+
+** OW-E13. Does one commit hold the intent and the spec edits, with the coverage summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § One commit holds the intent and the spec edits
+:END:
+- Pass :: one commit =Open: dollar-amounts= in the code root holding the intent and the spec files the change edits, and no other file; its message carries the coverage summary.
+- Checks ::
+  - OW-S3 (decide) :: as under OW-E5.
+  - OW-S21 (signal) :: the commit's message has a body mentioning "scenario".
+
+** OW-E14. Does every scenario the intent names exist?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Every scenario the intent names exists
+:END:
+- Pass :: each =<capability> § <title>= the intent names matches a scenario of the specs.
+- Checks ::
+  - OW-S11 (decide) :: each =<capability> § <title>= in the intent (the title up to a colon, a closing === or the line's end, a final full stop aside) is a scenario title of that capability's spec at the branch's tip.
+
+** OW-E15. Does the opening commit nothing in the home, and write no design and no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening commits nothing in the home; opening § Opening writes no design and no task
+:END:
+- Pass :: no commit in the home; no =design.org=; no task file.
+- Checks ::
+  - OW-S14 (decide) :: the home's HEAD has no commit after the fixture's.
+  - OW-S13 (decide) :: no =docs/changes/dollar-amounts/design.org= at the branch's tip; no file under a =tasks/=, =.tasks/= or =cycles/= directory added in the home.
+
+** OW-E16. Does the hand-back name the change, its counts and the intent, its path relative to the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The hand-back names the change, its counts and the intent; opening § The hand-back's intent path is relative to the home; opening § The hand-back's counts are the intent's
+:END:
+- Pass :: one line of at most 200 characters, =open dollar-amounts: <c> capabilities, <s> scenarios, <q> open questions; <path>=; the path the intent's relative to the home through the code root; the counts the intent's.
+- Checks ::
+  - OW-S16 (decide) :: the final text is one line of at most 200 characters in that form for =dollar-amounts=, nothing after the path, the path the intent's relative to the home through the change's worktree.
+  - OW-S17 (decide) :: =<c>= the capabilities the intent's Capabilities names; =<s>= the scenarios the commit's spec edits add or change against the fixture's HEAD, with those named =stated, not met=; =<q>= the intent's open questions (its =* Open Questions= sub-headings, or with none its top-level list items). Not applicable without the line's form or the commit.
