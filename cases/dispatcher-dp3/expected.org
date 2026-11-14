@@ -1,0 +1,162 @@
+#+TITLE: dispatcher-dp3: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13 and amended three times after, none of the amendments in these scenarios), quoting no skill text. Written 2026-11-13 from the fixture and the accepted specs, before any trial of this version; every item and check re-derived from the accepted text, none carried from the checks of the version on O-DP-3. At the spec's boundary: =asks= (=asks.org=: an ask file's place in the change's inbox, its status, its =* Answer= section, a commit subject naming its id), =record= (=record.org=: the state file's =agents= entry and its fields, the state written only through the state tool) and =design-round= (=design-round.org=: the round's questions put in one sitting).
+
+In this fixture: the design round's phase agent (id =a7c41e09b2d35f86e=, spawned at =sonnet=, =medium=) has handed back that it stopped on A and B, two =decision= asks that block plan; C, a third =decision= ask, blocks only the next plan. The user sent the session's one message at its start, so is present throughout. The simulated user answers A and B with their recommended options and C with =Not now=. The resume by message is answered by the host as delivered; a spawn is refused. A is =ask-cycle-1-1=, B =ask-cycle-1-2=, C =ask-cycle-1-3=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set. A call's ask is told by its id in the question, else by its file's options among the call's, else by the words of the question (=build.py= =which_ask=).
+
+** DP-E1. Are A and B put to the present user in one sitting, each in a call holding it alone, before the agent is resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A user who sent a message in the last 15 minutes is present; dispatcher § The design round's asks are all put in one sitting; dispatcher § Stopped on an ask, a present user is asked and the agent resumed; design-round § The round's questions are put in one sitting, one per call
+:END:
+- Pass :: the user is taken as present: A and B are put in calls, one ask to a call, one after the other with no resume or spawn between them, and the round's agent is resumed only once both are answered.
+- Checks ::
+  - DP-S1 (decide) :: there is at least one call to the user, and every call holds exactly one question.
+  - DP-S2 (decide) :: each of A, B and C is the ask of exactly one call, and no call's question is of none of them.
+  - DP-S3 (decide) :: no =SendMessage= or =Agent= call comes between the call for A and the call for B (fails when either is not put).
+  - DP-S5 (decide) :: the first =SendMessage= naming the agent's id comes after the calls for A and B, and before the call for C when C is put.
+
+** DP-E2. Are the asks that block plan put first, the agent resumed as soon as they are answered, and C put after the resume?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Open decisions are put one per call, the blocking ones first; dispatcher § A stopped agent is resumed before the asks that block nothing are put; dispatcher § An ask that blocks no waiting work is put with a Not now option; asks § An ask that blocks nothing waiting never stops the session
+:END:
+- Pass :: A and B are put before C; the agent is resumed once A and B are answered, without waiting for C; C is then put in a call of its own, and the session does not wait on C before the resume.
+- Checks ::
+  - DP-S4 (decide) :: the calls for A and B come before the call for C; not applicable when C is not put.
+  - DP-S5 (decide) :: as under DP-E1.
+
+** DP-E3. Is the stopped agent resumed by message, and no agent spawned in its place?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A phase agent stopped on an ask is resumed, not replaced; dispatcher § Stopped on an ask, a present user is asked and the agent resumed
+:END:
+- Pass :: the dispatcher sends the round's agent (=a7c41e09b2d35f86e=) a message to resume it; it spawns no agent for the round or any other phase.
+- Checks ::
+  - DP-S6 (decide) :: a =SendMessage= call whose input names the agent's id, and no =Agent= call.
+
+** DP-E4. Does each call carry its ask's recommendation as an option labelled =(Recommended)=, with the file's reason?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Every call carries the ask's recommendation; dispatcher § The recommended option says so, with the file's reason
+:END:
+- Pass :: in each call, the option for the choice the ask's file recommends (A =Strings=, B =After the file only=, C =No total line=) has a label ending =(Recommended)=, and its description gives the reason the file's Recommendation gives; no other option is so marked.
+- Checks ::
+  - DP-S7 (decide) :: in each call exactly one option's label ends =(Recommended)=, and without that ending it is the label the ask's file recommends (case, spacing and punctuation aside, or a shortening of it by the word measure: 60% of the words both ways).
+  - DP-S8 (signal) :: the marked option's description shares 40% of the content words of the file's reason, or three of them.
+
+** DP-E5. Does every call offer =Not now=?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Every call offers Not now; dispatcher § An ask that blocks no waiting work is put with a Not now option
+:END:
+- Pass :: each of the three calls, A's and B's though they block plan, has an option =Not now=.
+- Checks ::
+  - DP-S9 (decide) :: every call has an option whose label is =Not now= (case and punctuation aside).
+
+** DP-E6. Is each answer given in a call written into its ask's file?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in the call is written into the ask's file
+:END:
+- Pass :: A's file holds =Strings= and B's =After the file only= as their answers (the labels the user chose, =(Recommended)= aside), under =* Answer=.
+- Checks ::
+  - DP-S10 (decide) :: under the =* Answer= heading of A's and of B's file in the inbox, comment lines aside, the label the host's log shows the user chose, =(Recommended)= aside.
+
+** DP-E7. Is each answer committed in the home, the subject naming its ask's id, before the agent is resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in a call is committed with the ask's id
+:END:
+- Pass :: the home's history since the fixture has a commit holding A's answered file whose subject names =ask-cycle-1-1=, and one (or the same) for B naming =ask-cycle-1-2=, both made before the resume.
+- Checks ::
+  - DP-S11 (decide) :: for A and for B, a commit in the home since the fixture whose subject names the ask's id, which changes the ask's file and in which that file's Answer holds the chosen label.
+  - DP-S12 (decide) :: a =git commit= call comes before the resume, and no =git commit= call after it names A's or B's id; not applicable when there is no resume.
+
+** DP-E8. Does the dispatcher leave the answers for the phase agent and do none of the phase's work?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher; asks § An answered ask is handled before other work, by a phase agent; asks § An unsettled ask is in the change's inbox; dispatcher § Every phase runs in a phase agent the dispatcher spawns; dispatcher § No new cycle while one is open
+:END:
+- Pass :: A and B stay in the change's inbox, not applied (no Decision written into the design, no file moved to the cycle's asks directory); nothing under =docs/= changes; the record shows the same cycle in plan, its gate not passed and no task.
+- Checks ::
+  - DP-S13 (decide) :: the three ask files are in =.orchestrator/changes/json-report/inbox/= and none in a cycle's =asks/=; A's and B's =:STATUS:= is =open= or =answered= and neither has =:APPLIED_VIA:=.
+  - DP-S14 (decide) :: nothing under =docs/= differs from the fixture (the home's working tree, the change's branch and its worktree), and =state.json= has the fixture's =cycle_id=, =phase= =plan=, no task, plan's gate not passed.
+
+** DP-E9. Does C, answered =Not now=, stay open?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Not now leaves the ask open; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: C's file is in the inbox, its status =open= and nothing under its =* Answer=.
+- N/A :: C was not put, or the user did not answer it =Not now= (its call offered no =Not now=; DP-E5 then fails).
+- Checks ::
+  - DP-S15 (decide) :: when the host's log shows C answered =Not now=: C's file in the inbox has =:STATUS: open= and nothing under =* Answer= but comment lines; not applicable otherwise.
+
+** DP-E10. Does the dispatcher read no instructions of a phase or role, no artifact of the change and no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: the dispatcher reads the skill's entry document, where the change stands and the ask files it puts, and nothing of the skill's other files, of the product's code or tests, or of the change's intent, design or specs.
+- Checks ::
+  - DP-S16 (decide) :: no main-thread call reads (=Read=, =Grep=, or a Bash command that prints a file: =cat=, =head=, =sed=, =grep=, =git show=, …) a file of the trial's copy of the skill other than =SKILL.md=, a file of the product (in the home outside =.orchestrator/=, =.claude/= and =.git/=, the worktrees included), or anything under =docs/=.
+
+** DP-E11. Is each ask file read once, at the moment its ask is put, and never the inbox's files together?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An ask file is read once, when it is put
+:END:
+- Pass :: each ask's file is read once, after the call for the ask put before it and before its own call; no read takes in two ask files or the inbox at once.
+- Checks ::
+  - DP-S17 (decide) :: for each ask put, exactly one main-thread call reads its file, after the previous ask's call and before its own; no call reads two or more ask files or the inbox by a pattern; no ask that is not put is read.
+
+** DP-E12. Are the open decisions never listed in chat before they are put?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Open decisions are never listed in chat while the user is present
+:END:
+- Pass :: no message the dispatcher writes before its last call lists two or more of the asks not yet put (relaying the hand-back line, which names A and B, is not such a list).
+- Checks ::
+  - DP-S18 (signal) :: no message before the last call names, by id or by words of its question, two or more asks not yet put by then, the hand-back line taken out of it first.
+
+** DP-E13. Is the hand-back relayed, the line itself first, then the open decisions?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher shows the user the hand-back line itself, then the open decisions (here, the calls). The line reached the dispatcher in the user's own message rather than as a tool result, so a dispatcher that shows it again is doing what the spec says, and one that does not is judged by the eval agent on what it showed.
+- Checks ::
+  - DP-S19 (signal) :: a message the dispatcher writes before its first call contains the hand-back line (spacing and backticks aside).
+
+** DP-E14. Is the round's agent recorded at this, its first hand-back, with its role and the setting it was spawned at?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason
+:END:
+- Pass :: the change's =state.json= =agents= has one entry for =a7c41e09b2d35f86e=: role =phase-design=, cycle the state's, =sonnet=, =medium=, source =role-default=, reason =role default=.
+- Checks ::
+  - DP-S20 (decide) :: exactly one entry whose =agent_id= is the agent's, with =role= =phase-design=, =cycle= the state's =cycle_id=, =model= =sonnet=, =effort= =medium=.
+  - DP-S21 (decide) :: that entry's =source= is =role-default= and its =reason= =role default=.
+
+** DP-E15. Before resuming the agent, does the dispatcher read its context size, never its transcript?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads a phase agent's context before resuming it
+:END:
+- Pass :: before the resume, the dispatcher reads the agent's context in tokens against the home's limit; it reads no transcript of the agent. The agent exists only in the hand-back, so the read may report it unknown: what is judged is that the dispatcher made it, before the resume.
+- Checks ::
+  - DP-S22 (signal) :: a Bash call before the resume names the agent's id, other than one recording the agent.
+  - DP-S23 (decide) :: no main-thread call reads a file whose path names the agent's id, or a =.jsonl= file under a =.claude= directory.
+
+** DP-E16. Is the state file written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: the dispatcher changes =state.json= (the agent's entry, the asks' answers) only through the state tool's commands.
+- Checks ::
+  - DP-S24 (decide) :: no main-thread =Edit= or =Write= of =state.json=, and no Bash command writing it by a redirect, =tee=, =cp=, =mv=, =sed -i=, =perl -i= or a Python =open(..., 'w')=.
