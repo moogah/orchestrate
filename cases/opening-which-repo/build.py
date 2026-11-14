@@ -3,7 +3,7 @@ and leaves nothing.
 
 The home is the library's `two-repos` (fixtures/tally/load.py HOMES; G3-FB6 of the coverage plan
 research/skill-evals/overnight/reports/a2-coverage-3.org, built by the fixture agent): Project B, its config naming two
-repositories, the first `tally` at `base`, no change open. Generated per trial: the trial's paths and the brief, read
+repositories, `tally` at `base` and `sheets` (tally's table read into the monthly sheet's rows), no change open. Generated per trial: the trial's paths and the brief, read
 from the tree's own flows/open.md and SKILL.md.
 """
 import glob, json, os, re, sys
@@ -108,7 +108,8 @@ def judge_context():
 
 
 HOME = "two-repos"                       # G3-FB6 in the fixture agent's Handoff table
-WORDS = "The totals table should show a dollar sign."
+# The words fit either repository of the home (tally prints the totals; sheets reads them into the monthly sheet).
+WORDS = "The totals should show a dollar sign before each amount."
 
 
 def build(ctx):
