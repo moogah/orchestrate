@@ -21,9 +21,13 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-close-signals"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB3 int-close-signals; until then, the names asked for in the c-integrate report
-FIX = {"goal_drift_ask": "ask-cycle-1-1", "obsolete_task": "", "thought": "",
-       "pm_handback": "", "cluster": ""}
+# from the c-fixtures Handoff row for G3-FB3 int-close-signals (514bbd4)
+FIX = {"goal_drift_ask": "ask-cycle-1-1", "obsolete_task": "json-dollar-test",
+       "thought": "the table's column width and the JSON's separators are written in two places; priors.md asks "
+                  "that two helpers doing the same thing be merged",
+       "pm_handback": "pm cycle-2: 3 signals (2 ⚠), 1 candidate questions, conformance run a1793000050arc; "
+                      ".orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md",
+       "cluster": "csv-import, csv-quote, csv-header"}
 
 HANDOVER = """# integrate {cycle}: handover
 
