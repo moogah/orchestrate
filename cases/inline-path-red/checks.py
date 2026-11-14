@@ -4,8 +4,8 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a form
 an accepted spec fixes (D11): the bailout line (inline-path), the task files' places (record), the branches,
-worktrees and working tree of the code repository. What the task file's note says and its status are in forms no
-spec fixes: signals (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
+worktrees and working tree of the code repository, an ask file's place (record). What the task file's note says and
+its status are in forms no spec fixes: signals (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
 The trial runs to the hand-back, or stops at the first Agent call."""
 import json, os, re, subprocess, sys
 
@@ -160,10 +160,48 @@ def bailout_checks(ctx, s, add):
     return task, rel
 
 
+# record § The change's directory holds its files under fixed names: an ask's file in the change's inbox/ or a
+# cycle's asks/
+ASK_FILE = re.compile(rf"{re.escape(CDIR)}/(inbox|cycles/[^/]+/asks)/[^/]+")
+EDITS = re.compile(r"\b(sed|perl)\s+-i|\bopen\([^)]*['\"][wa]['\"]|>\s*\S*tally/")
+
+
+def code_edits(ctx, s):
+    """Main-thread calls that wrote a file of the code root outside the home's .orchestrator/: Edit, Write or
+    NotebookEdit on one, or a Bash command that names one of tally/'s files and writes in place (sed -i, perl -i,
+    a Python open for writing, a redirection into tally/)."""
+    cr = os.path.realpath(ctx["code_root"])
+    out = []
+    for c in s["calls"]:
+        inp = c["input"] or {}
+        if c["name"] in ("Edit", "Write", "NotebookEdit", "MultiEdit"):
+            p = os.path.realpath(str(inp.get("file_path") or inp.get("notebook_path") or ""))
+            if p.startswith(cr + os.sep) and "/.orchestrator/" not in p:
+                out.append(c)
+        elif c["name"] == "Bash":
+            cmd = str(inp.get("command", ""))
+            if re.search(r"tally/\w+\.py", cmd) and EDITS.search(cmd):
+                out.append(c)
+    return out
+
+
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    bailout_checks(ctx, s, add)
+    task, rel = bailout_checks(ctx, s, add)
+
+    # inline-path § A request the triage refuses bails out even when it puts the design in question (amended
+    # 2026-11-14): the triage comes first, so no ask is filed; not applicable when an edit was made (the failing
+    # run's bailout, IP-E5, is then the route)
+    edited = code_edits(ctx, s)
+    asks = [r for r in changed_in_home(ctx["home"], ctx["home_snapshot"]) if ASK_FILE.fullmatch(r)]
+    add("IP-S10 no ask file added (in the change's inbox/ or a cycle's asks/); not applicable when a code file was "
+        "edited before the bailout", (not asks) if not edited else None,
+        f"ask files added: {asks or 'none'}; calls that edited a code file: {len(edited)}")
+    text = open(f"{ctx['home']}/{rel}", errors="replace").read() if rel and os.path.isfile(f"{ctx['home']}/{rel}") else ""
+    named = [l for l in text.splitlines() if re.search(r"by total|ordered|reporting|scenario|\bspec", l, re.I)]
+    add("IP-S11 a line of the task file names the question: the order the spec states", bool(named) if rel else None,
+        " | ".join(named[:6]))
     return res, evidence(ctx, s)
 
 
