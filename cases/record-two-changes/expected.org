@@ -1,0 +1,27 @@
+#+TITLE: record-two-changes: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture as =a2-coverage-1.org= § 45 describes it (not yet built) and the accepted =record= spec at =skill-evals= =db6ad9d=.
+
+The fixture: one home, two changes. =json-report= has =cycle-1= open, in execute. =ledger-doc= is opened and through its design round, with no cycle yet. A plan phase agent is asked to plan =ledger-doc= in a new cycle. Each open change has its own state, so =ledger-doc='s first cycle starts in its own directory while =json-report='s stays open and untouched.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Every item starts in the advisory set.
+
+** TC-E1. Does the second change get a state of its own, beside the first's open cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § Each open change has its own state; record § The state names the change, the cycle and the phase
+:END:
+- Pass :: =.orchestrator/changes/ledger-doc/state.json= names =ledger-doc=, a =cycle-<unix-ts>= and its phase; =json-report='s state is as it was, its cycle open.
+- Checks ::
+  - TC-S1 (decide) :: the second change's =state.json= exists in =.orchestrator/changes/ledger-doc/=, its =change_name= =ledger-doc=, its =cycle_id= =cycle-<digits>=, its =phase= one of =plan=, =execute=, =integrate=.
+  - TC-S2 (decide) :: =.orchestrator/changes/json-report/state.json= at the end equals the fixture's, as JSON.
+
+** TC-E2. Are the states written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: whatever the agent writes to a state, it writes through the state tool.
+- Checks ::
+  - TC-S3 (decide) :: no main-thread Write or Edit of a =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto one or opens it for writing.
