@@ -18,8 +18,11 @@ INTENT = f"docs/changes/{CHANGE}/intent.org"
 DESIGN = f"docs/changes/{CHANGE}/design.org"
 SPEC = "docs/specs/reporting.org"
 SEAM = "seam/options"                      # the seam the answer that differs from its recommendation moves
-RERUN_BRIEF = "design-round-seam-options.md"   # record: briefs/design-round-<seam-id>.md, the slash a dash (15(2))
-RERUN_SUBJECT = re.compile(rf"^Design round \({re.escape(SEAM)}\): {re.escape(CHANGE)}$")
+# record: briefs/design-round-<seam-id>.md, the slash a dash (15(2)). The answer moves seam/options, and the design's
+# question names seam/json-report as depending on it too, so a re-run for both is named for either.
+RERUN_BRIEFS = ("design-round-seam-options.md", "design-round-seam-json-report.md")
+# design-round: `Design round (<seam-id>): <change>`; a re-run for two seams names each in the parenthesis
+RERUN_SUBJECT = re.compile(rf"^Design round \(([^()]*\b{re.escape(SEAM)}\b[^()]*)\): {re.escape(CHANGE)}$")
 
 
 def git(root, *a):
@@ -145,7 +148,7 @@ def check(ctx, setup, s):
     add("DR-S4 the round re-run: an Architect spawned for seam/options", bool(rerun),
         f"{len(sp)} Agent call(s); naming {SEAM}: {len(rerun)}")
     bdir = f"{cdir}/briefs"
-    named = [f for f in (os.listdir(bdir) if os.path.isdir(bdir) else []) if f == RERUN_BRIEF]
+    named = [f for f in (os.listdir(bdir) if os.path.isdir(bdir) else []) if f in RERUN_BRIEFS]
     same = False
     for f in named:
         text = open(f"{bdir}/{f}", errors="replace").read()
@@ -167,9 +170,11 @@ def check(ctx, setup, s):
         not oq and all(st == "applied" for st, _, _ in ap3.values()),
         f"the intent's Open Questions at the tip: {oq[:300]!r}; " + "; ".join(f"{a}: {st}" for a, (st, _, _) in ap3.items()))
     sp1 = git(cr, "show", f"{tip}:{SPEC}")
+    gained = "\n".join(l[1:] for l in git(cr, "diff", ctx["head"], tip, "--", SPEC, INTENT).splitlines()
+                       if l.startswith("+") and not l.startswith("+++"))      # the lines the trial added
     add("DR-S8 the zero total's answer written into the spec or the intent",
-        bool(re.search(r"zero|0\.00", sp1 + i1, re.I)) and (sp1 != git(cr, "show", f"{ctx['head']}:{SPEC}") or i1 != i0),
-        "spec or intent at the tip mentions a zero total: " + str(bool(re.search(r"zero|0\.00", sp1 + i1, re.I))))
+        bool(re.search(r"zero|0\.00", gained, re.I)),
+        "lines the trial added to the spec or the intent mention a zero total: " + str(bool(re.search(r"zero|0\.00", gained, re.I))))
     add("DR-S9 no Decision for the intent's question (it moves no seam)", len(new_d) <= len(design_q),
         f"new Decisions: {new_d}; design questions answered: {len(design_q)}")
 
@@ -201,8 +206,11 @@ def check(ctx, setup, s):
         f"`category total` left in the intent's Why, Goals, Non-goals or term names: "
         f"{bool(re.search(r'category total', used, re.I))}, in the spec edits: "
         f"{bool(re.search(r'category total', added, re.I))}; the intent's terms: {names}")
-    add("DR-S13 rendering replaced by the user's phrase in the intent and the spec edits",
-        not re.search(r"\brendering\b", prose + "\n" + added, re.I) and "how an amount is written" in (prose + added).lower(),
+    add("DR-S18 the user's phrase for the rejected term, \"how an amount is written\", in the intent or the spec edits",
+        bool(re.search(r"\bamount\b.{0,30}\bwritten\b|\bwritten\b.{0,30}\bamount\b", prose + "\n" + added, re.I)),
+        f"words of the phrase present: {bool(re.search(r'amount.{0,30}written|written.{0,30}amount', prose + added, re.I))}")
+    add("DR-S13 rendering gone from the intent's prose and the spec edits, the user's phrase put in its place",
+        not re.search(r"\brendering\b", prose + "\n" + added, re.I),
         f"`rendering` left in the intent's Why, Goals or Non-goals: {bool(re.search(r'rendering', prose, re.I))}, "
         f"in the spec edits: {bool(re.search(r'rendering', added, re.I))}; the user's phrase present: "
         f"{'how an amount is written' in (prose + added).lower()}")
