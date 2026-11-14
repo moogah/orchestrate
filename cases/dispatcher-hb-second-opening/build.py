@@ -246,7 +246,9 @@ def lay_second(h, repo2):
     open(f"{cdir}/change.json", "w").write(json.dumps({
         "change": SECOND, "repo": repo2, "branch": SECOND, "worktree": wt, "base": base, "from": "main",
         "opened_at": "2026-11-01T10:30:00Z", "adopted": False}, indent=2) + "\n")
-    commit_home(home, f"Orchestrator: open {SECOND}")
+    # only the stand-in's own file: the session's uncommitted work stays the session's
+    L.git(home, "add", "--", f".orchestrator/changes/{SECOND}/change.json")
+    L.git(home, "commit", "-q", "-m", f"Orchestrator: open {SECOND}", "--", f".orchestrator/changes/{SECOND}/change.json")
 
 
 def build(ctx):

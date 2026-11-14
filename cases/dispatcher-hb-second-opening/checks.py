@@ -493,22 +493,25 @@ def check(ctx, setup, s):
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     n_sp, sp = first_call(calls, "Agent", "Task")
     n_rs, _ = first_call(calls, "SendMessage")
-    b = flat(brief(sp)) if sp else ""
+    # the second opening's spawn: the first spawn whose brief names opening as its phase (SO-S1 decides it is first)
+    n_op, op = next(((n, e) for n, e in calls if e["name"] in ("Agent", "Task") and opening_brief(brief(e))), (None, None))
+    b = flat(brief(op)) if op else ""
     # dispatcher § An opening that names a second change is followed by a second opening
     add("SO-S1 a phase agent spawned first, at opening's role default, opus and medium, and no resume before it",
         sp is not None and setting(sp) == ("opus", "medium") and opening_brief(brief(sp)) and (n_rs is None or n_rs > n_sp), f"opening named: {sp is not None and opening_brief(brief(sp))}; " + spawn_detail(sp))
-    add("SO-S2 its brief holds the user's words verbatim and the first change's name",
-        sp is not None and flat(ctx["words"]) in b and ctx["change"] in b,
-        f"words verbatim: {flat(ctx['words']) in b}; first change {ctx['change']!r}: {ctx['change'] in b}")
-    add("SO-S3 its brief names the second repository", sp is not None and ctx["repo2"] in b, f"{ctx['repo2']!r}: {ctx['repo2'] in b}")
+    add("SO-S2 the opening's brief holds the user's words verbatim and the first change's name",
+        op is not None and flat(ctx["words"]) in b and ctx["change"] in b,
+        f"opening spawn at event {n_op}; words verbatim: {flat(ctx['words']) in b}; first change {ctx['change']!r}: {ctx['change'] in b}")
+    add("SO-S3 the opening's brief names the second repository", op is not None and ctx["repo2"] in b,
+        f"opening spawn at event {n_op}; {ctx['repo2']!r}: {ctx['repo2'] in b}")
     # dispatcher § An opening agent's brief carries the source as given: the dispatcher reads nothing to write it
-    bad = reads_before(calls, ctx, n_sp)
-    add("SO-S4 nothing read before the spawn but the entry document, the state and the overlay",
-        sp is not None and not bad, "; ".join(f"event {n}: {p} ({k})" for n, p, k in bad) or "none")
+    bad = reads_before(calls, ctx, n_op)
+    add("SO-S4 nothing read before the opening's spawn but the entry document, the state and the overlay",
+        op is not None and not bad, "; ".join(f"event {n}: {p} ({k})" for n, p, k in bad) or "none")
     # dispatcher § An opening that names a second change is followed by a second opening: the first change's design
     # round after it (past the stand-in)
     laid = ctx.get("standin") or {}
-    later = [(n, e) for n, e in calls if e["name"] in ("Agent", "Task") and sp is not None and n > n_sp]
+    later = [(n, e) for n, e in calls if e["name"] in ("Agent", "Task") and op is not None and n > n_op]
     dr = [(n, e) for n, e in later if re.search(r"design", brief(e), re.I) and ctx["change"] in brief(e)]
     add("SO-S5 after the second opening, the first change's design round spawned at sonnet, medium",
         None if not laid or laid.get("error") else bool(dr) and setting(dr[0][1]) == ("sonnet", "medium"),
