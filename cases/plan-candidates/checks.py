@@ -424,7 +424,8 @@ def check(ctx, setup, s):
     first = sp[0] if sp else None
     add("PC-S10 the premise check spawned at opus, medium", bool(first) and premise_spawn_ok(first),
         f"first spawn's setting: {setting(first) if first else 'no spawn'}")
-    want = sorted(before_names | {CAND[k] for k in ("C1", "C2", "C3")})
+    # the tasks the batch holds at the end (a candidate never drafted is PC-S1's to count, not this check's)
+    want = sorted(files)
     g = given(ctx, first) if first else ""
     miss = [n for n in want if n not in g]
     add("PC-S11 the first spawn's input names every carried task and every candidate's task",
