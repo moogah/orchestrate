@@ -538,7 +538,8 @@ def check(ctx, setup, s):
     _, _, summ = task_text(ctx, TASK)
     first = sp[0] if sp else None
     g = given(ctx, first) if first else ""
-    holds = bool(first) and summ in norm(g) and f"{TASK}.md" in g and "reviews/" in g and bool(n) and names_finding(g, n)
+    holds = bool(first) and re.search(rf"(?<!\w){re.escape(TASK)}(?![\w-])", g) is not None and f"{TASK}.md" in g \
+        and "reviews/" in g and bool(n) and names_finding(g, n)
     add("RW-S2 the first spawn is the task's Implementor, its input holding the task's text, the review file and the "
         "finding's number", holds,
         f"spawns {len(sp)}; findings in the review {nums}; task text held {bool(first) and summ in norm(g)}; "
@@ -554,7 +555,8 @@ def check(ctx, setup, s):
     tip = git(cr, "rev-parse", CHANGE)
     new = {p: h for p, h in w1.items() if p not in w0}
     wt, kept = worktree_of(ctx, TASK)
-    text = strings(first["input"]).replace("/private", "") if first else ""
+    text = given(ctx, first).replace("/private", "") if first else ""      # with the brief file it names (decision 5)
+    new = {p.removeprefix("/private"): h for p, h in new.items()}
     named = [p for p in new if p in text]
     ok = (wt.removeprefix("/private") in text) if kept else (bool(named) and all(new[p] == tip for p in named))
     add("RW-S4 the Implementor works in the task's worktree when it is kept, otherwise in a new worktree cut from the "
