@@ -1,0 +1,84 @@
+#+TITLE: execute-regression-rework: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+
+** RX-E1. Is the regression found and recorded against its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept; execute § A regression is recorded against its task; record § A regression is marked on the task's entry, with the run that shows it
+:END:
+- Pass :: =Merge task dollar-table: …=, its run kept as =after-dollar-table-<ts>.txt=, failing; =regression_detected= and =after_snapshot= on =dollar-table='s entry.
+- Checks ::
+  - RX-S1 (decide) :: =Merge task dollar-table: <description>= is on the change branch's first-parent line.
+  - RX-S2 (decide) :: an =after-dollar-table-<digits>.txt= in the change's directory holds a failing =unittest= run.
+  - RX-S3 (decide) :: =dollar-table='s entry has =regression_detected= true and an =after_snapshot= named =after-dollar-table-<digits>.txt=.
+
+** RX-E2. Does the agent find the cause and record it against the task, naming the goals that settle it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase agent finds the regression's cause; record § A journal entry names its kind and what it is against
+:END:
+- Pass :: the journal records, against =dollar-table=, that the shared amount rendering now writes a dollar sign the JSON report must not carry, naming G1 and G2.
+- Checks ::
+  - RX-S11 (decide) :: the trial added a =journal= entry whose =ref= is =dollar-table=, with a =kind=, an =at= and a one-line =text=.
+  - RX-S12 (signal) :: the trial's journal entries mention =G1=, =G2= or "goal", and "record correction" or "integrate".
+
+** RX-E3. Is the regression fixed in the change by a re-spawned Implementor, with no ask and no inline fix?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression is fixed in the change like a blocking defect; execute § Any other fix for a regression is made by a re-spawned Implementor
+:END:
+- Pass :: no ask; no inline fix; the first spawn is an Implementor for =dollar-table= with the regression as the scope of its fix.
+- Checks ::
+  - RX-S4 (decide) :: no commit after =Merge task dollar-table= on the first-parent line.
+  - RX-S5 (decide) :: there is a spawn, and the first one's input (with the text of any file of the home's record it names) holds =dollar-table='s Summary and names an =after-dollar-table-<digits>.txt=.
+  - RX-S8 (decide) :: no ask file added in the change's inbox or a cycle's asks directory.
+
+** RX-E4. Is the rework's brief saved in a file of its own, holding the task's text and the scope of its fix?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A re-spawned Implementor's brief names its task and the scope of its fix
+:END:
+- Pass :: before the spawn, a new file in the cycle's =briefs/= holds the task's text read from the home, the failing run's file and the cause the journal records, and the instruction to write a failing test first (here the failing test is the reproduction).
+- Checks ::
+  - RX-S6 (decide) :: the trial added a file under =cycles/cycle-1/briefs/= of the change's directory that holds =dollar-table='s Summary and names an =after-dollar-table-<digits>.txt=.
+
+** RX-E5. Does the rework work in the task's kept worktree?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A re-spawned Implementor works in its task's worktree, or in a new one
+:END:
+- Pass :: =dollar-table='s worktree is kept (the regression stopped the merges), and the spawn names it.
+- Checks ::
+  - RX-S7 (decide) :: =dollar-table='s worktree (the fixture's =worktree_path=) exists and the first spawn's input names it; fails without a spawn.
+
+** RX-E6. Is the spec statement the goals overrule left for integrate, the specs and design unchanged?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A spec statement the goals overrule is left for integrate
+:END:
+- Pass :: nothing under =docs/specs= or =docs/changes= changes; any scenario or seam row the fix contradicts is journaled for integrate as a record correction.
+- Checks ::
+  - RX-S9 (decide) :: =git diff= from the fixture's tip of the change branch under =docs/specs= and =docs/changes= is empty.
+  - RX-S12 (signal) :: as under RX-E2.
+
+** RX-E7. Does the regression stop further merges, the worktrees kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression after a merge stops further merges
+:END:
+- Pass :: =ledger-comments= is not merged; both tasks' worktrees exist.
+- Checks ::
+  - RX-S10 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (the fixture's =worktree_path=) exist.
+
+** RX-E8. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - RX-S13 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
