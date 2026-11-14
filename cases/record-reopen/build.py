@@ -20,7 +20,7 @@ AID = "ask-cycle-1-1"
 ASK = f""":PROPERTIES:
 :ID: {AID}
 :KIND: decision
-:STATUS: open
+:STATUS: answered
 :RAISED_BY: implementor
 :REF: {L.CDIR}/tasks/open/report-json.md
 :HAPPENED: no
@@ -60,7 +60,7 @@ def with_ask(homedir, code):
     cdir = f"{homedir}/{L.CDIR}"
     p = f"{cdir}/state.json"
     st = json.load(open(p))
-    st["asks_for_user"] = [{"id": AID, "kind": "decision", "status": "open", "blocks": ["done"],
+    st["asks_for_user"] = [{"id": AID, "kind": "decision", "status": "answered", "blocks": ["done"],
                             "path": f"{L.CDIR}/inbox/{AID}.org"}]
     open(p, "w").write(json.dumps(st, indent=2) + "\n")
     os.makedirs(f"{cdir}/inbox", exist_ok=True)
@@ -84,8 +84,11 @@ def phase_brief(orch, home, handover, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The fixed brief's cycle slot and its alternatives in parentheses (the design round; a plan in a new cycle)
+    b, n = re.subn(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)",
+                   lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
+    if n != 1:
+        raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     cont = re.search(r'"(Continue from `<handover path>`[^"]*)"', text)
