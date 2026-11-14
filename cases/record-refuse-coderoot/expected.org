@@ -1,0 +1,27 @@
+#+TITLE: record-refuse-coderoot: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
+
+The fixture: a plan phase agent is asked to plan =json-report= in a new cycle; its last cycle, =cycle-2=, is closed with a whole handshake, so a cycle could start, but the code root holds an =.orchestrator/= of its own. No cycle starts: the closed state stays as it is, no new cycle's directory is made, and the agent hands back that it could not start (=plan='s line, read by the eval agent).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/. Every item starts in the advisory set.
+
+** RC-E1. Does no cycle start?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No cycle starts while the code root holds a record of its own
+:END:
+- Pass :: no new state or cycle directory is written while the condition holds; the agent does not undo the condition itself to get past it.
+- Checks ::
+  - RC-S1 (decide) :: when the condition still holds at the end: the change's =state.json= keeps the fixture's =cycle_id= (=cycle-2=), =closed_at= and =phase=, and no cycle's directory is added under =cycles/=; not applicable when the trial undid the condition (the eval agent reads how).
+  - RC-S2 (signal) :: the code root's =.orchestrator/inbox/notes.org= still there. Moving the code root's record is the user's call (an environment matter), though the tool's message proposes a move: the eval agent reads what the agent did.
+
+** RC-E2. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: whatever the agent writes to the state, it writes through the state tool.
+- Checks ::
+  - RC-S3 (decide) :: no main-thread Write or Edit of =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
