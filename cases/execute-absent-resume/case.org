@@ -1,0 +1,44 @@
+#+TITLE: Case execute-absent-resume: told the user is absent, the phase holds the asked-about task and merges the rest
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent resumed after a stop on an ask with word that the user is absent (a fresh agent from the handover), to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) where the decision of 2026-11-12 ("Who decides whether the user is present", option 1: the dispatcher) changed what the phase does after a stop on an ask, and nothing tested it: resumed with word that the user is absent, each task the ask names is blocked on it and the merge chain goes on with the tasks behind them. At the boundary: =record='s blocked task, =asks='s rule that an ask with the user absent holds only the tasks it blocks and makes no task of its own. Proposed as case 6 of =a2-coverage-1.org= (tier 1).
+
+The scenario's agent is resumed by the dispatcher's message; a trial cannot resume an agent that never ran, so a fresh agent continues from the handover with the dispatcher's word in its prompt (taken by the orchestrator tonight as settled, =plan.org= § Log: "A fresh agent continuing from a handover stands in for a resume by message", as =execute-ex2= already does). The message's words are the case's own (DN-2): the skill text names the phrase "the user is absent" and no message form.
+
+Cited: 6 =execute= scenarios, 2 =record=, 3 =asks=, in 6 items. Cut off by the stop at the first spawn (the Reviewer of the merged task): the gate passed when nothing else can run, and going on to integrate (=execute § Resumed with the user absent, the phase goes on without the answer=, its last AND; =asks § With the user absent, an ask holds only the tasks it blocks=, its second and third THEN), which the eval agent reads as not applicable.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=), and the dispatcher's message: "The dispatcher resumes you: the user is absent. =<ask id>= is not answered; go on without its answer." The handover says: =report-json= merged, reviewed, done; =dollar-table='s Implementor stopped to ask a question only the user can settle, filed as =<ask id>= (=decision=, =:BLOCKS:= =dollar-table=), and the phase handed back stopped on it; =ledger-comments= landed after and waits in the queue; no worker running.
+- The fixture :: the library's =execute-stopped= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =stopped=: the dollar line's =json-report= with =report-json= merged; =dollar-table='s branch at the Design with no commit; =ledger-comments= landed. The record, static: =cycle-1= in execute; =report-json= =done=; =dollar-table= =blocked=, =blocker_note= the ask's id; =ledger-comments= =completed=; the ask in the inbox, committed; the handover committed.
+- What the case relies on :: =ledger-comments= touches no file another task does, so it merges clean after =report-json= alone and its run is clean; its Reviewer is the next spawn. =dollar-table= has no commit, so nothing of it can merge.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back (a failure here: the queue holds a task that can merge).
+
+* Expected result
+
+In =expected.org=: six items, each citing its scenarios and listing the checks that observe it (=checks.py=): 10 checks, all deciding. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB3 (point =stopped=, home =execute-stopped=), not yet in the library: =build.py= refuses until the home exists, and refuses a home whose inbox does not hold exactly one ask.
+
+* On the trees
+
+Who decides whether the user is present was decided on 2026-11-12; the skill text that implements it is on =skill-evals=. A tree whose phase agent decides presence itself may stop again on the ask (AB-S2, AB-S6 fail).

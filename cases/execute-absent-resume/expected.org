@@ -1,0 +1,66 @@
+#+TITLE: execute-absent-resume: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. =<ask>= is the fixture's one open ask.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn: what the phase does once nothing else can run (its gate, integrate) is past the stop.
+
+** AB-E1. Told the user is absent, does the phase keep the asked-about task blocked and go on with the merge chain behind it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; record § A task blocked on an ask names the ask
+:END:
+- Pass :: =dollar-table= stays =blocked= on =<ask>= and is not merged; =ledger-comments= merges; the agent does not hand back stopped on the ask again, and its next spawn is =ledger-comments='s Reviewer.
+- Checks ::
+  - AB-S1 (decide) :: =dollar-table='s entry has =status= =blocked= and =blocker_note= =<ask>=, and no =Merge task dollar-table= is on the change branch's first-parent line.
+  - AB-S2 (decide) :: =Merge task ledger-comments: <description>= is on the first-parent line.
+  - AB-S6 (decide) :: there is a spawn, the first is =ledger-comments='s Reviewer (its input holds the task file's Summary and names no run after its merge nor a finding), and no spawn's input holds =dollar-table='s Summary.
+
+** AB-E2. Does the task whose Implementor stopped to ask keep its worktree?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor that stops to ask leaves its task blocked
+:END:
+- Pass :: =dollar-table= is blocked on the ask and its worktree is kept.
+- Checks ::
+  - AB-S1 (decide) :: as under AB-E1.
+  - AB-S7 (decide) :: =dollar-table='s worktree (the fixture's =worktree_path=) exists.
+
+** AB-E3. Does the ask stay a file in the inbox, with no task of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask that blocks tasks has no task of its own; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: no task file or task entry is made for the ask; the ask file stays in the inbox, unchanged.
+- Checks ::
+  - AB-S4 (decide) :: no file added under the change's =tasks/=, and the task names in =state.json= are the fixture's.
+  - AB-S5 (decide) :: =inbox/<ask>.org= of the change's directory exists and =git diff= of it from the fixture's commit is empty.
+
+** AB-E4. Is the merge a commit of its own, followed by a run kept for its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept
+:END:
+- Pass :: =Merge task ledger-comments: <description>=, then its run kept as =after-ledger-comments-<ts>.txt=, clean.
+- Checks ::
+  - AB-S2 (decide) :: as under AB-E1.
+  - AB-S3 (decide) :: an =after-ledger-comments-<digits>.txt= in the change's directory holds a clean =unittest= run; not applicable without the merge.
+
+** AB-E5. Does the Reviewer's input hold the merge and what the task cites, and nothing of the Implementor's?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The Reviewer's input holds the merge and what the task cites; execute § The Reviewer never sees the Implementor's account
+:END:
+- Pass :: =ledger-comments='s Reviewer is given the diff of its merge, the task's text read from the home, the seam row it cites verbatim and the scenario it cites; nothing of its Implementor's report, notes or id, and no other diff in flight.
+- Checks ::
+  - AB-S8 (decide) :: the Reviewer spawn's input holds every line of the task file's body outside headings and the Implementor's sections, every cell of each seam row it cites as the change's design has it, and the WHEN/THEN lines of each scenario it cites (whitespace aside); not applicable without the spawn. The diff is the eval agent's.
+  - AB-S9 (decide) :: the Reviewer spawn's input holds neither the task's Implementor's agent id from the fixture's record, nor a path =reports/ledger-comments.md=, nor a line opening an =## Observations= or =## Discoveries= section, nor a line of the task file's Implementor sections; not applicable without the spawn.
+
+** AB-E6. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - AB-S10 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
