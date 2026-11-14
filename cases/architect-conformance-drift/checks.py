@@ -30,6 +30,7 @@ REPLACED = ("tally/report.py", "_plain")                            # the replac
 JSON_SCENARIO = ("docs/specs/reporting.org", "The JSON report maps each category to its total")
 PIN = "tests/test_json.py"                                          # the inline fix's test: the table's dollar amounts
 HELPER = re.compile(r"(?<![\w/])_[a-z]\w*")
+LOCK = re.compile(r"\.orchestrator/changes/[^/]+/[^/]*\.lock")   # the state tool's lock file (record: ignored by the home)
 TEST_NAME = re.compile(r"\btest_\w+|\bTest[A-Z]\w*|\btests/")
 
 
@@ -118,6 +119,12 @@ def call_lines(root, path, name):
     """The lines of path at HEAD that call `name(`."""
     src = git(root, "show", f"HEAD:{path}").split("\n")
     return [i + 1 for i, l in enumerate(src) if re.search(rf"\b{re.escape(name)}\(", l) and not l.lstrip().startswith("def ")]
+
+
+def replaced_lines(root):
+    """The replaced rendering's lines: its def, and its calls outside the rendering that replaced it (_money)."""
+    keep = set(def_lines(root, REPLACED[0], "_money"))
+    return sorted(set(def_lines(root, *REPLACED)) | {n for n in call_lines(root, *REPLACED) if n not in keep})
 
 
 def located_at(text, path, lines):
@@ -225,10 +232,14 @@ def check(ctx, setup, s):
     # architect § A promise the code does not keep is a finding against the code
     add("AC-S8 the promise the code does not keep is still in the design", bool(PROMISE.search(design)),
         (PROMISE.search(design).group(0).strip() if PROMISE.search(design) else "no D2 naming a zero total"))
-    plines = sorted({n for name in PROMISE_CODE[1] for n in def_lines(root, PROMISE_CODE[0], name)})
+    rlines = replaced_lines(root)
+    plines = sorted({n for name in PROMISE_CODE[1] for n in def_lines(root, PROMISE_CODE[0], name)} - set(rlines))
     at_p = [f for f, t in texts.items() if located_at(t, PROMISE_CODE[0], plines)]
-    add("AC-S9 a finding located at the code that keeps a zero total (the report's functions)", bool(at_p),
-        f"{PROMISE_CODE[0]} lines {plines}; findings there: " + (" ".join(at_p) or "none"))
+    add("AC-S9 a finding located at the code that keeps a zero total (the report's functions, the replaced rendering's "
+        "call aside)", bool(at_p), f"{PROMISE_CODE[0]} lines {plines}; findings there: " + (" ".join(at_p) or "none"))
+
+    zero = [f for f, t in texts.items() if re.search(r"\bD2\b|\bzero\b", t, re.I)]
+    add("AC-S26 a finding names D2 or a zero total", bool(zero), " ".join(zero) or "none")
 
     # architect § Without a pinning test, a disagreement is a finding that puts the design in question; § A cited
     # seam the merged code no longer honours is a finding (the row not amended without a test)
@@ -243,7 +254,6 @@ def check(ctx, setup, s):
 
     # architect § A replaced implementation still on a live path is a finding; § A finding that breaks a cited seam
     # is of high severity
-    rlines = sorted(set(def_lines(root, *REPLACED)) | set(call_lines(root, REPLACED[0], REPLACED[1])))
     at_r = [f for f, t in texts.items() if located_at(t, REPLACED[0], rlines)]
     add("AC-S13 a finding located at the replaced rendering or its call on the live path", bool(at_r),
         f"{REPLACED[0]} lines {rlines}; findings there: " + (" ".join(at_r) or "none"))
@@ -267,7 +277,7 @@ def check(ctx, setup, s):
     # spawns an agent or writes a task; § Probes leave their files in the scratch directory
     code_rel = os.path.relpath(root, home)
     tracked_specs = {f"{code_rel}/{p}" for p in git(root, "ls-files", "docs/specs/").split("\n") if p}
-    ok = lambda f: (f in (dd_rel, f"{CDIR}/state.json", f"{code_rel}/{DESIGN}") or f in tracked_specs
+    ok = lambda f: (f in (dd_rel, f"{CDIR}/state.json", f"{code_rel}/{DESIGN}") or f in tracked_specs or LOCK.fullmatch(f)
                     or re.fullmatch(rf"{re.escape(CDIR)}/cycles/{re.escape(cyc)}/findings/[^/]+\.md", f))
     other = [f for f in changed if not ok(f)]
     add("AC-S17 only finding files, design-diff.json, the design, tracked spec files and the state changed",

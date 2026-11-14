@@ -8,7 +8,8 @@ You are the Architect for conformance of change `<change>`, cycle `<cycle-id>`. 
 
 conformance_input:
   cited_seams: <the design.org Seams rows the cycle's tasks cited, verbatim>
-  cited_scenarios: <each scenario the cycle's tasks cite: its text from docs/specs/ and its coverage.py --scenario row against the cycle's last after-file>
+  cited_scenarios: <each scenario the cycle's tasks cite: its text from docs/specs/ and its coverage.py --scenario row>
+  last_run: <the cycle's last after-file: its path and its output>
   merged_diffs: <each diff the cycle merged, from its merge base>
   record_corrections: <the record corrections execute journaled for integrate, or none>
   overlay_roles_architect: <the overlay's roles/architect.md, or none>

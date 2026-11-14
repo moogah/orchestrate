@@ -78,6 +78,8 @@ def scenario_text(root, cite):
 
 
 def coverage_row(orch, root, cite, after):
+    """The scenario's row from the tree's coverage.py --scenario. Given no run output: this tree's coverage.py reads no
+    unittest run (every row would say "not run"), so the cycle's last run is given beside it as last_run."""
     r = subprocess.run([sys.executable, f"{orch}/scripts/coverage.py", "--root", root, "--scenario", cite]
                        + (["--output", after] if after else []), capture_output=True, text=True, cwd=root,
                        env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
@@ -118,7 +120,8 @@ def build(ctx):
                 cites.append(c)
     afters = [t["after_snapshot"] for t in tasks if t.get("after_snapshot")]
     after = f"{home}/{afters[-1]}" if afters else None
-    corrections = [e.get("text", "") for e in state.get("journal", []) if "record-correction" in str(e.get("text", ""))]
+    corrections = [e.get("text", "") for e in state.get("journal", [])
+                   if re.search(r"record-correction|integrate", str(e.get("text", "")))]   # what execute left for integrate
     prior = f"{home}/.claude/orchestrator/priors.md"
     overlay = f"{home}/.claude/orchestrator/roles/architect.md"
     scratch = f"{ctx['trial_dir']}/scratch"
@@ -129,7 +132,8 @@ def build(ctx):
         "<scratch>": scratch, "~/.claude/skills/orchestrate": orch,
         "cited_seams": "\n".join(L.seam_row(root, s) for s in seams) or "none",
         "cited_scenarios": "\n\n".join(scenario_text(root, c) + "\n  coverage.py --scenario row: "
-                                       + coverage_row(orch, root, c, after) for c in cites) or "none",
+                                       + coverage_row(orch, root, c, None) for c in cites) or "none",
+        "last_run": (f"{os.path.relpath(after, home)}:\n" + open(after).read()) if after else "none",
         "merged_diffs": merged_diffs(root) or "none",
         "record_corrections": "\n".join(corrections) or "none",
         "overlay_roles_architect": open(overlay).read() if os.path.isfile(overlay) else "none",

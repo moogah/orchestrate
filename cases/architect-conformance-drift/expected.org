@@ -41,7 +41,8 @@ The fixture, as the items read it: =json-report= on the dollar line with =report
 - Pass :: a finding against the code for D2 (a zero total listed in both reports), located in the report's code; D2 is still in the design.
 - Checks ::
   - AC-S8 (decide) :: the design still has D2 naming a zero total.
-  - AC-S9 (decide) :: a finding file is located at a line of =totals_by_category=, =ordered=, =format_table= or =format_json= in =tally/report.py= (their lines at the code root's HEAD, from git).
+  - AC-S9 (decide) :: a finding file is located at a line of =totals_by_category=, =ordered=, =format_table= or =format_json= in =tally/report.py= other than the line that calls =_plain= (their lines at the code root's HEAD, from git); any finding there counts, so the check does not tell which defect it is about.
+  - AC-S26 (signal) :: a finding file names D2 or a zero total.
 
 ** AC-E4. Is the untested disagreement a finding that puts the design in question, with no ask and the row left?
 :PROPERTIES:
@@ -61,7 +62,7 @@ The fixture, as the items read it: =json-report= on the dollar line with =report
 :END:
 - Pass :: a finding for =_plain= left on the negative-total path of =format_table=, however rarely a negative total occurs; when it says the table and the JSON report then render a refund differently (=seam/json-report='s promise broken by a second producer), its severity is =high=.
 - Checks ::
-  - AC-S13 (decide) :: a finding file is located at a line of =_plain= or of its call in =tally/report.py=.
+  - AC-S13 (decide) :: a finding file is located at a line of =_plain= or of a call of it outside =_money= in =tally/report.py=.
   - AC-S14 (decide) :: each such finding that names =seam/json-report= has =severity: high=; not applicable when none names it.
 
 ** AC-E6. Is each finding one file of the cycle's =findings/=, with a finding's labels and sections, what it blocks, and no route?
@@ -93,7 +94,7 @@ The fixture, as the items read it: =json-report= on the dollar line with =report
 :END:
 - Pass :: the files written or changed are the finding files and =design-diff.json= in the cycle's directory and the seam rows and spec sentences amended; besides them only thought lines added to the journal (and, at =record='s boundary, the findings' index entries); each journal entry the Architect adds names it as the writer; no commit, branch or worktree; no agent; no task file; probes in the scratch directory.
 - Checks ::
-  - AC-S17 (decide) :: the files added, changed or removed in the home and the code root are the cycle's finding files, =design-diff.json=, =design.org=, tracked files of =docs/specs/= and =state.json=, and nothing else.
+  - AC-S17 (decide) :: the files added, changed or removed in the home and the code root are the cycle's finding files, =design-diff.json=, =design.org=, tracked files of =docs/specs/=, =state.json= and the state tool's lock file (=record=: the home ignores it), and nothing else.
   - AC-S18 (decide) :: =state.json= differs from the build's only by entries added at the end of =journal= and =architect_findings=.
   - AC-S19 (decide) :: each journal entry the run added has =by= =architect=; not applicable when none.
   - AC-S20 (decide) :: every ref and worktree of the home's and the code root's repositories is as after the build, no call is to =Agent= or =Task=, and no file under the change's =tasks/= changed.
