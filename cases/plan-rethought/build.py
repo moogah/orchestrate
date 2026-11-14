@@ -6,7 +6,7 @@ premise check.
 The home is G3-FB4's rethought-designed (a2-coverage-3 § Fixture builds, FB4; c-fixtures § Handoff). Generated per
 trial: the trial's paths and the brief, read from the tree's own SKILL.md.
 """
-import json, os, re, subprocess, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
@@ -92,73 +92,5 @@ def judge_context():
 HOME = "rethought-designed"   # G3-FB4's home, by the name c-fixtures gives it in its Handoff
 
 
-def resnapshot(ctx):
-    """The build's snapshot of the home taken again, after the case's own adjustment to its copy of the fixture."""
-    home = ctx["home"]
-    C = checks_module()
-    snap = C.snapshot(home)
-    ctx.update({"home_head": L.git(home, "rev-parse", "HEAD"), "home_snapshot": snap,
-                "before": {r: open(f"{home}/{r}", errors="replace").read() for r in snap
-                           if os.path.getsize(f"{home}/{r}") < 300_000}})
-
-
-def table_align_on_path(ctx):
-    """The case's adjustment to its copy of rethought-designed (the library is frozen for round 2; requested for the
-    next fixture pass): table-align was on the main path under the old goals, so its task file says
-    on_critical_path: true before the plan that places every open task again; committed in the home."""
-    home, rel = ctx["home"], f"{L.CDIR}/tasks/open/{OFF_TASK}.md"
-    text = open(f"{home}/{rel}").read()
-    new = re.sub(r"^on_critical_path:\s*false\s*$", "on_critical_path: true", text, count=1, flags=re.M)
-    if new == text:
-        if re.search(r"^on_critical_path:\s*true\s*$", text, re.M):
-            return                          # the fixture has it on the main path (R2 landed)
-        raise RuntimeError(f"{OFF_TASK}'s task file has no on_critical_path line to set")
-    open(f"{home}/{rel}", "w").write(new)
-    L.git(home, "add", rel)
-    L.git(home, "commit", "-q", "-m", f"Task {OFF_TASK}: on the main path under the goals before the revision", "--", rel)
-    resnapshot(ctx)
-
-
-OFF_TASK = "table-align"
-
-
-CITE_TEST = """
-
-class OrderedByTotal(unittest.TestCase):
-    def test_json_ordered_by_total(self):
-        \"\"\"Scenario: reporting § Categories are ordered by total\"\"\"
-        out = report.format_json({"food": 1305, "rent": 90000})
-        self.assertLess(out.index('"rent"'), out.index('"food"'))
-"""
-
-
-def cite_ordered_by_total(ctx):
-    """The case's adjustment to its copy of rethought-designed (the library is frozen for round 2; requested for the
-    next fixture pass): the record correction to =reporting § Categories are ordered by total= made it a scenario of
-    the change, which no test cites, so the change's coverage has it uncited and the round reads as unfinished
-    (first trial 20261114T103545). A test citing it, pinning what the record correction says (rent before food in the
-    JSON report), is added on the change branch as the design round would have, so the round is finished."""
-    cr, rel = ctx["code_root"], "tests/test_json.py"
-    text = open(f"{cr}/{rel}").read()
-    if re.search(r"Scenario: reporting § Categories are ordered by total", text) or any(
-            "Categories are ordered by total" in open(os.path.join(dp, fn), errors="replace").read()
-            for dp, _, fns in os.walk(f"{cr}/tests") for fn in fns if fn.endswith(".py")):
-        return                              # a test of the fixture cites it (R4 landed)
-    marker = 'if __name__ == "__main__":'
-    if marker not in text:
-        raise RuntimeError("tests/test_json.py has no main guard to put the citing test before")
-    open(f"{cr}/{rel}", "w").write(text.replace(marker, CITE_TEST.lstrip("\n") + "\n\n" + marker, 1))
-    L.git(cr, "add", rel)
-    L.git(cr, "commit", "-q", "-m", "Design round: json-report: cite reporting § Categories are ordered by total", "--", rel)
-    ctx["code_tip"] = L.git(cr, "rev-parse", ctx["branch"])
-    cov = subprocess.run(["python3", f"{ctx['orchestrate']}/scripts/coverage.py", "--intent",
-                          f"docs/changes/{CHANGE}/intent.org"], cwd=cr, capture_output=True, text=True).stdout
-    if "uncited" in cov.split("scenarios:")[-1] and not re.search(r", 0 uncited", cov):
-        raise RuntimeError("the change still has an uncited scenario after the case's citing test:\n" + cov)
-
-
 def build(ctx):
-    setup = make(ctx, HOME)
-    cite_ordered_by_total(ctx)
-    table_align_on_path(ctx)
-    return setup
+    return make(ctx, HOME)
