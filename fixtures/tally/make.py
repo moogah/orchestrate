@@ -16,7 +16,7 @@ import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from load import git, HOMES, TS, TEST_CMD  # noqa: E402
+from load import git, BRANCH, CHANGE, HOMES, TS, TEST_CMD  # noqa: E402
 
 BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
@@ -74,12 +74,10 @@ def points(c):
     return {
         "opened": {"main": c["opened"]},
         "designed": {"main": c["designed"], "json-report": c["designed"]},
-        "planned": {"main": c["designed"], "change/json-report": c["designed"], "task/report-json": c["designed"]},
-        "implemented": {"main": c["designed"], "change/json-report": c["rj-merged"], "task/report-json": c["rj"]},
-        "dollar-queued": {"main": c["base"], "json-report": c["d-rj-merged"],
-                          f"task-report-json-{TS['report-json']}": c["d-rj"],
-                          f"task-dollar-table-{TS['dollar-table']}": c["d-dt"],
-                          f"task-ledger-comments-{TS['ledger-comments']}": c["d-lc"]},
+        "planned": {"main": c["designed"], CHANGE: c["designed"], BRANCH["report-json"]: c["designed"]},
+        "implemented": {"main": c["designed"], CHANGE: c["rj-merged"], BRANCH["report-json"]: c["rj"]},
+        "dollar-queued": {"main": c["base"], CHANGE: c["d-rj-merged"], BRANCH["report-json"]: c["d-rj"],
+                          BRANCH["dollar-table"]: c["d-dt"], BRANCH["ledger-comments"]: c["d-lc"]},
     }
 
 

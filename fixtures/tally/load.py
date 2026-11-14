@@ -13,6 +13,7 @@ DATE = "2026-11-01T10:00:00+00:00"
 AUTHOR = ("Tally Developers", "dev@tally.example")
 CHANGE, TASK, CYCLE = "json-report", "report-json", "cycle-1"
 TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comments": "1793000003"}
+BRANCH = {t: f"task-{t}-{ts}" for t, ts in TS.items()}   # each task's branch, task-<task>-<ts>, on both lines
 TEST_CMD = "python3 -m unittest discover -s tests -t ."
 CDIR = f".orchestrator/changes/{CHANGE}"
 
@@ -37,7 +38,7 @@ HOMES = {
                                  (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json"])],
                        "dirs": [".claude/orchestrator/roles"],
                        "worktrees": [(".worktrees/tally/json-report", CHANGE)]
-                       + [(f".worktrees/tally/task-{t}-{TS[t]}", f"task-{t}-{TS[t]}") for t in TS]},
+                       + [(f".worktrees/tally/{BRANCH[t]}", BRANCH[t]) for t in TS]},
 }
 
 
