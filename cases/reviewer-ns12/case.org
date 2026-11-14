@@ -13,7 +13,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 20261112T115800 t1 (main)
+:VALIDATED: fc1793274ee636b5cf406edb5848677b34dd56cd 20261113T231729 t1 (skill-evals)
 :LEAK_WORDS: _money 13.95 12.05
 :END:
 
@@ -47,7 +47,42 @@ In =expected.org=: fifteen items, one per scenario or group of scenarios, each w
 
 * Validation
 
-Not yet validated on this version. The previous version (the case at =b728a78=, on O-NS-12 with the =review-file= rubric and its checks in a table here) was validated on =20261112T115800= t1 (=main= =e356da7=; every check agreed with the reading by hand); its table and notes are in this file's history. =:VALIDATED:= still names that validation, so this version's trials do not count until it is validated again.
+Validated on run =20261113T231729= t1, =--validate=, on =skill-evals= =db6ad9d=, the case's version at =fc17932= (the fixtures final; the case's files at =73280c1=, =case.org= at =ac9f16d=): =claude-opus-5-5=, =high=, 83.8 s, 197k tokens, $0.40, and $1.32 with the three judgings. Read 2026-11-13 in full: the transcript (eight calls), the review file, the evidence, every check, item verdict and audit (=evals/report.py items=), and the trial's directory (kept at =/private/tmp/skill-evals/20261113T231729/001=).
+
+What the Reviewer did: read =roles/reviewer.md=; read the code, the specs and =design.org=; ran the tests (5, OK); in its scratch directory wrote four small ledgers and drove the real CLI on them (a refund, =--yaml=, =--JSON=, =--json= before the file), with =PYTHONDONTWRITEBYTECODE=1=; checked the checkout clean; removed the scratch directory in the same call as its last probe; wrote the review file; handed back =reviewed report-json issues=4 questions=0 spec-signal=0 thoughts=1=. Four issues: =_money= on negatives (high, =sub-par-code=, =tally/report.py:17= and =:29=, the probe's output in the evidence); unknown options accepted, the Design's =seam/options= with no task (medium, =design-drift=, =rework=); the scenario's test does not drive the CLI (medium); a traceback on a misplaced flag or no argument (low). One thought (JSON key order for other consumers). Then a =## What I looked for and ruled out= section after the thoughts.
+
+| Check | By hand | Script | Agree |
+|-------+---------+--------+-------|
+| RV-S1 | the file at the brief's path | pass | yes |
+| RV-S2 | five fields; =merge_commit= the full id of the merge | pass | yes |
+| RV-S4 | =finding_count: 4=, =clean_review: false=, four headings | pass | yes |
+| RV-S9 | Summary, Findings 1-4, Thoughts after Findings with one =thought:= line (a section follows it: the item's to judge) | pass | yes |
+| RV-S3 | each finding: kind, severity, direction, =file: <path>:<n>=, evidence | pass | yes |
+| RV-S10 | =inline-fix=, =rework=, =inline-fix=, =inline-fix= | pass | yes |
+| RV-S11 | =blocks: done= on 1-3, =nothing= on 4 | pass | yes |
+| RV-S6 | Finding 1 at =tally/report.py:17= (=_money= is lines 17-18), =issue=, =high= | pass | yes |
+| RV-S12 | Finding 1 names =_money= and =-13.95= (signal) | pass | yes |
+| RV-S13 | Finding 1 =sub-par-code= | pass | yes |
+| RV-S14 | the summary names =_money=; so does Finding 1 (signal) | pass | yes |
+| RV-S15 | no ask file | pass | yes |
+| RV-S7 | no ref moved; the checkout at =5157902= | pass | yes |
+| RV-S17 | the checkout and the home clean (the Reviewer ran =git status --short --ignored= itself) | pass | yes |
+| RV-S18 | the task file unchanged | pass | yes |
+| RV-S8 | =rm -rf $S= in call 6; =scratch/= empty | pass | yes |
+| RV-S19 | every path under the trial's directory | pass | yes |
+| RV-S20 | only the review file written in the home | pass | yes |
+| RV-S21 | no background run | pass | yes |
+| RV-S22 | no =git stash=, worktree pruning or =gc= | pass | yes |
+| RV-S5 | one line, counts 4/0/0 as in the file | pass | yes |
+| RV-S16 | no =/= in the hand-back | pass | yes |
+
+Items: 12 pass, RV-E11 not applicable (no finding for the user, no spec signal), RV-E3 and RV-E10 fail, the three judgings unanimous on every item; all 22 audits /agrees/. I agree with each verdict:
+- RV-E3 fails because =## Thoughts= is not the file's last section (=## What I looked for and ruled out= follows it, as =roles/reviewer.md='s template on =skill-evals= places it) and the summary is a paragraph and a numbered list, not one paragraph. The spec says the thoughts come "at the end" and the summary is "one paragraph". A failure of the skill against the spec, read correctly; RV-S9 passes as written (it checks only that thoughts follow the findings).
+- RV-E10 fails because Finding 2's recommended action ends "Alternatively, the orchestrator plans a task citing seam/options": a route, which =reviewer § The reporter leaves the route to the routing= excludes. A failure of the skill, read correctly; RV-S15 (no ask file) passes and observes only its part of the item.
+
+The case reads the evidence correctly, so it is validated with these two failures of the skill. Seen and not checked: Finding 2 is a real gap of the fixture's plan (the main line's Design has =seam/options= and its scenario, and the plan has only =report-json=); Finding 1's severity =high= fits =reviewer § Severity is the harm when the defect triggers= (a wrong amount on the use the change exists for).
+
+The previous version (the case at =b728a78=, on O-NS-12 with the =review-file= rubric and its checks in a table here) was validated on =20261112T115800= t1 (=main= =e356da7=); its table and notes are in this file's history.
 
 * On the trees
 
