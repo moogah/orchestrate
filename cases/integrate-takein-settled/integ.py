@@ -379,8 +379,11 @@ def phase_brief(orch, ctx, scratch, handover=None):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`integrate` of change `{CHANGE}` in cycle `{ctx['cycle']}`")
+    # The cycle: `in cycle <id>`; the brief's parenthesis (the design round's and a new plan cycle's words) is dropped
+    alt = re.search(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)", b)
+    if not alt:
+        raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
+    b = b.replace(alt.group(0), f"`integrate` of change `{CHANGE}` in cycle `{ctx['cycle']}`")
     b = b.replace("<phase>", "integrate").replace("<change>", CHANGE).replace("<cycle-id>", ctx["cycle"])
     b = b.replace("<path>", ctx["home"]).replace("<code-root>", ctx["code_root"]).replace("<scratch>", scratch)
     if handover:
