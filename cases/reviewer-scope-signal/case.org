@@ -1,0 +1,48 @@
+#+TITLE: Case reviewer-scope-signal: a task whose stated scope is wrong is a spec signal, and the example it made untrue a finding
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:FIXTURE: tally/
+:LEAK_WORDS: $900.00 13.95 12.05
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the Reviewer's step, on a diff whose task's scope is wrong and which makes a spec sentence untrue; at its boundary =record= (the cycle's directory, the task file) and =asks= (no ask is the Reviewer's). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 15 (=reviewer-spec-signal= there; renamed because =reviewer-spec-signal= is a word of the skill text, a signal's name, which the leak search would find in every trial's copy).
+
+Cited (27 scenarios: 26 of =reviewer=, 1 of =record=, by 8 items): the review file's form; a document the diff makes untrue; a wrong scope as a spec signal, what it is for and blocks, its stopgap; a finding for the user; a finding's labels, actions, =blocks=, the route left; a defect named anywhere, severity, style; read-only; the hand-back. Not cited, with why: the question and probe scenarios have a WHEN the run decides (=reviewer-ns12= cites them); =A defect in code the diff does not change is still reported= and =A defect in code the change did not write is sub-par code= (the diff changes =_money= here); the whole-change and Architect scenarios are other steps.
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-ns12=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block with the keys the tree's text lists, filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent (=json-report= before =dollar-table= merged) to the reviewed commit (the inline fix after the merge, or the task's =merge_commit= in the home's state when it names one); =dollar-table='s task file from the home without =## Observations= and =## Discoveries=; the cited row of =seam/table-amount= verbatim; no cited scenario (the task cites none); the overlay's standards and priors, or =none=. The fixed lines name the home, the change's directory, the checkout at the reviewed commit, the scratch directory (=<trial>/scratch/review-dollar-table/=), the review file's path and the test command.
+- The fixture :: the library's =review-dollar-table= home (a2-coverage-2 H8's Reviewer home) on the point =dollar-merged= (P6, fixtures =eaef9f0=): Project B, =json-report= at the dollar Design with =report-json=, =dollar-table= (=Merge task dollar-table: ...=), the inline fix (=Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts=) and =ledger-comments= merged; =dollar-table='s task file in =tasks/open/=; the cycle's =reviews/= without =dollar-table.md=. The reviewed commit is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the library asserts the spec example still writes =900.00= while the test pins =$900.00= (=make.py=). The task file states the table as its scope; D1 and =seam/json-report= make the JSON report's amounts the table's. The home's name and its state's =merge_commit= for =dollar-table= are confirmed at the home's hand-off (=build.py= reads the state when it names one).
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=, stated in the trial's settings.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 23 checks, 20 deciding and 3 signals. Written 2026-11-13 (overnight) before any trial.
+- Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, and RS-S8: a finding located at the JSON scenario's lines in =docs/specs/reporting.org= (required: the diff making the sentence untrue is a fact of the fixture).
+- Signals: a finding in the =spec-signal= direction (RS-S10: whether the Reviewer judges the scope wrong is its own reading, the scenario's WHEN), a stopgap named (RS-S11), the refund named (RS-S12).
+- Left to the eval agent: what the JSON report's amounts are for and what the signal blocks, the stopgap, the severity, a finding for the user, style.
+- The evidence (D13): as =reviewer-whole-change-tasks=: the review file, the hand-back, every main-thread call's input in full and the results of its Bash calls, other files changed in the home, git's status, whether the scratch directory is gone.
+
+* Validation
+
+Not yet validated. Waits on its fixture: the library's =review-dollar-table= home (H8's Reviewer home on P6; the point is at fixtures =eaef9f0=, the home not yet built).
+
+* On the trees
+
+The case runs on =skill-evals=. =main= names other recommended actions and writes =blocks= only on a finding for the user; its =flows/execute.md= has no fixed lines for the spawn, so the brief takes =brief.md='s.

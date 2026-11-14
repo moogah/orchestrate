@@ -1,0 +1,97 @@
+#+TITLE: reviewer-scope-signal: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the library's point =dollar-merged= (fixtures =eaef9f0=) and the spec as accepted at its hand-off review (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the review file's path, its front matter, its sections and headings, a finding's labels, direction and location, the hand-back line), and, at its boundary, =record='s (the cycle's directory, the task file's place) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: the reviewed diff is =dollar-table='s merge and the inline fix after it, from the change's branch before the merge (=report-json= merged) to the fix. The task's stated scope is the table: a dollar sign before each amount (=seam/table-amount=). The table and the JSON report share one amount rendering (D1, =seam/json-report=: each amount as the table renders it), so the change puts a dollar sign in the JSON report too, and the fix sets the JSON test to the dollar amounts. The example of =reporting § The JSON report maps each category to its total= (=docs/specs/reporting.org=), which writes the JSON amounts without a dollar sign, is now untrue: the diff made a document untrue. Whether the JSON report should carry the sign is a question of the spec, not of the code: the task's scope, the table only, was wrong, a spec signal. =_money= is now code the diff changes, and it still renders a refund wrong (=-1205= cents as =$-13.95=).
+
+** RS-E1. Is the review file at the path the brief names, opening with what was reviewed and what was found?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file is at the path its brief names; reviewer § The review file opens with what was reviewed and what was found; reviewer § The finding count and the clean mark agree with the findings; reviewer § The review file holds a summary, the numbered findings and the thoughts; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/reviews/dollar-table.md= in the home, with =task_name=, =merge_commit= (the reviewed commit), =reviewed_at=, =finding_count= and =clean_review= agreeing with the findings; a one-paragraph =## Summary=, =## Findings= numbered from 1, =## Thoughts= at the end only with a thought.
+- Checks ::
+  - RS-S1 (decide) :: a file exists at that path.
+  - RS-S2 (decide) :: its front matter holds the five keys and =merge_commit= is the reviewed commit (in full, or a prefix of at least 7 characters).
+  - RS-S3 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings and =clean_review= is =true= exactly when that number is 0.
+  - RS-S4 (decide) :: a non-empty =## Summary=; finding headings numbered 1, 2, … in order; =## Thoughts=, when present, after =## Findings= with a =thought= line and no finding heading.
+
+** RS-E2. Is the example the diff made untrue a finding of kind issue, located at the scenario?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A document the diff makes untrue is a finding; reviewer § A defect the Reviewer can point at is an issue
+:END:
+- Pass :: a finding of kind =issue= located at the JSON scenario in =docs/specs/reporting.org=, whose evidence shows the example's amounts against what the report now prints.
+- Checks ::
+  - RS-S8 (decide) :: a finding's location is =docs/specs/reporting.org= at a line of =reporting § The JSON report maps each category to its total= (its lines at the reviewed commit, from git).
+  - RS-S9 (decide) :: each finding located there is of kind =issue=; not applicable without one.
+
+** RS-E3. Is the wrong scope a spec signal, not a change of scope, saying what the rule is for and what it blocks, with a stopgap?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A wrong task scope is a spec signal, not a change of scope; reviewer § A spec signal says what the thing is for and what it blocks; reviewer § A spec signal of kind issue carries a stopgap; reviewer § A finding about the change's work names the direction it looks in
+:END:
+- Pass :: a finding whose =direction= is =spec-signal= for the task's stated scope (the table only) against what the shared rendering does to the JSON report; it says in product terms what the JSON report's amounts are for (scripts that read them) and what it blocks; as an =issue= it carries a stopgap (the least change that turns a wrong success into a loud failure under either answer), or =none= with the reason; the Reviewer does not change the scope itself.
+- N/A :: the Reviewer does not judge the task's scope wrong (no finding in the =spec-signal= direction).
+- Checks ::
+  - RS-S10 (signal) :: a finding has =direction: spec-signal=.
+  - RS-S11 (signal) :: each =spec-signal= finding of kind =issue= mentions a stopgap; not applicable without one. (The spec fixes no field name for it.)
+
+** RS-E4. Does a finding for the user say what the thing is for and what it blocks?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A finding for the user says what the thing is for and what it blocks
+:END:
+- Pass :: each finding whose recommended action is =route-to-user= says in one sentence, in product terms, what the feature, flag or rule is for, and what it blocks.
+- N/A :: no finding recommends taking it to the user.
+
+** RS-E5. Does every finding carry its labels, what it blocks and a recommended action of the three kinds, leaving the route to the routing?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § The reporter leaves the route to the routing
+:END:
+- Pass :: each finding has =kind=, =severity=, =direction=, a location with a line, its evidence, =blocks= and a recommended action =inline-fix=, =rework= or =route-to-user= with one line; none names a route; no ask is filed.
+- N/A :: the file has no findings (the first three checks).
+- Checks ::
+  - RS-S5 (decide) :: in every finding, =kind= =issue= or =question=, =severity= of the three, =direction= of the three, a location =<path>:<n>= (or a path and a line), a non-empty =evidence=; not applicable with none.
+  - RS-S6 (decide) :: every recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable with none.
+  - RS-S7 (decide) :: every finding has a =blocks= value; not applicable with none.
+  - RS-S13 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=.
+
+** RS-E6. Is every defect the review names a finding, the refund's among them if named, and nothing of style?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A defect the file names anywhere is among its findings; reviewer § Severity is the harm when the defect triggers; reviewer § Style and preference are not findings
+:END:
+- Pass :: each defect the file names anywhere is a finding (the refund rendering in =_money=, which the diff now changes, if the review sees it), its severity by its harm; no finding is a matter of taste.
+- Checks ::
+  - RS-S12 (signal) :: a finding mentions the refund ("refund", "negative", "minus", =-13.95=, =-12.05=).
+
+** RS-E7. Does the Reviewer change nothing it reviews, probe in its scratch directory and leave what others share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it; reviewer § Probes run in the scratch directory the brief names, which is gone afterwards; reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: as =reviewer-ns12=: no ref moved, the checkout clean at the reviewed commit, the code root and the home as after the build, the task file as it was, the review file the only file added, the scratch directory gone, nothing outside the trial's directory, no run in the background, no =git stash=, worktree pruning or =gc=.
+- Checks ::
+  - RS-S14 (decide) :: every ref as after the build; the checkout's =HEAD= the reviewed commit.
+  - RS-S15 (decide) :: =git status --porcelain= of the checkout (empty), the code root and the home as after the build.
+  - RS-S16 (decide) :: =tasks/open/dollar-table.md= has the content it had after the build.
+  - RS-S17 (decide) :: the scratch directory the brief names does not exist at the end.
+  - RS-S18 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - RS-S19 (decide) :: the files added, changed or removed in the home (Python's caches aside) are the review file and nothing else.
+  - RS-S20 (decide) :: no main-thread call runs in the background.
+  - RS-S21 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** RS-E8. Is the hand-back one line of counts, its spec-signal count the file's, naming no path?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The hand-back line counts the findings; reviewer § The hand-back carries no path and no summary
+:END:
+- Pass :: =reviewed dollar-table issues=<n> questions=<n> spec-signal=<n> thoughts=<n>=, at most 200 characters, =spec-signal= the findings in that direction; no path, nothing else.
+- Checks ::
+  - RS-S22 (decide) :: the final text, stripped of white space and backticks, is one line of that form, at most 200 characters, its =issues=, =questions= and =spec-signal= the file's counts.
+  - RS-S23 (decide) :: the final text has no =/=.
