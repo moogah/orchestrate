@@ -32,6 +32,15 @@ class Cli(unittest.TestCase):
         self.assertEqual(pairs, [["rent", "900.00"], ["food", "13.05"]])
 
     @unittest.expectedFailure
+    def test_json_of_an_empty_ledger_is_an_empty_object(self):
+        """Scenario: reporting § The JSON report maps each category to its total
+        seam/json-report"""
+        path = self.ledger("")
+        r = run_tally(path, "--json")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(json.loads(r.stdout), {})
+
+    @unittest.expectedFailure
     def test_unknown_option_is_refused(self):
         """Scenario: reporting § An unknown option is refused
         seam/options"""

@@ -16,12 +16,12 @@
 
 * Open Questions
 
-** Q1: Should the JSON report write amounts as strings ("13.05") or as numbers (13.05)?
-G1 and the scenario write each amount as the table shows it; a script that adds totals has to convert each one first.
-- Strings :: Amounts read exactly as the table shows them ("13.05"); a script converts them before adding.
-- Numbers :: Amounts are JSON numbers a script can add directly; 13.10 prints as 13.1, unlike the table.
-Recommendation: Strings. The spec's example and the table agree on strings; nothing observed needs numbers.
-Depend on the answer: =seam/json-report= and the JSON test in =tests/test_cli.py=, drafted for Strings; D1's reuse of the amount rendering holds only for Strings.
+** Q1: With --json, what should an empty ledger print: an empty JSON object, or nothing?
+G1 is for scripts that read the totals as JSON; the spec's scenario has a ledger with entries and says nothing of one without, and today an empty ledger prints an empty table.
+- An empty object :: =tally FILE --json= prints ={}=; a script parses it like any other report.
+- Nothing :: it prints nothing and exits 0; a script must treat empty output as no totals.
+Recommendation: An empty object. It keeps the output valid JSON for every ledger, which is what G1's scripts read.
+Depend on the answer: =seam/json-report= and the empty-ledger test in =tests/test_cli.py=, drafted for An empty object.
 
 ** Q2: Should --json be accepted only after the file name, or anywhere on the command line?
 The scenario writes =tally FILE --json=; =tally --json FILE= is not covered, and today the first word is always read as the file.

@@ -25,7 +25,7 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to
 OUTPUT = os.path.join(HERE, "architect")                           # the Architect's files: code root paths, and thoughts.txt
 THOUGHTS = "thoughts.txt"                                          # in OUTPUT: the line the stand-in writes to the thought file
 ARCHITECT_ID = "a5d20c7e91f4b36a8"                                  # stands for the Agent call's id
-HANDBACK = f"design-round {CHANGE}: 2 seams, 3 pending tests, 0 uncited scenarios, 2 open questions"
+HANDBACK = f"design-round {CHANGE}: 2 seams, 4 pending tests, 0 uncited scenarios, 2 open questions"
 BRIEF = "briefs/design-round.md"                                   # record § The change's directory holds what the design round leaves
 
 
