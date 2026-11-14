@@ -1,11 +1,11 @@
 #+TITLE: pm-goal-drift: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 22, G3-FB7 =pm-drift=) and the spec at =skill-evals= =db6ad9d=. The numbers are read from the computed counts the fixture lays (=pm-signals.json=). Round 2 (2026-11-14): PG-S3 counts every marked line, ⚠, ✓ and ◦, as =project-manager='s amended scenario says (decision 18(2)).
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 22, G3-FB7 =pm-drift=) and the spec at =skill-evals= =db6ad9d=. The numbers are read from the computed counts the fixture lays (=pm-signals.json=). Round 2 (2026-11-14): PG-S3 counts every marked line, ⚠, ✓ and ◦, as =project-manager='s amended scenario says (decision 18(2)). Round 2, after trial =20261114T102053=: PG-E3 n/a when the digest raises a candidate question (the stale main-path task invites one; the case had assumed none); PG-S2 accepts the singular; PG-S8 and PG-S9 read the recommendation's line.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
 
-Over five cycles the main path's completion stays flat while tasks off it complete and drainage stays positive; no ask is open and no task is blocked. So goal drift fires: a ⚠ signal and one recommendation for the intent with a one-line reason, which changes nothing; the asks table is empty and the digest complete.
+Over five cycles the main path's completion stays flat while tasks off it complete and drainage stays positive; no ask is open and no task is blocked. So goal drift fires: a ⚠ signal and one recommendation for the intent with a one-line reason, which changes nothing. The main-path task is also stale, so the digest may raise a candidate question on it; if it raises none, the asks table is empty.
 
 ** PG-E1. Is every number in the digest's tables and main-path readout one the computed counts give?
 :PROPERTIES:
@@ -21,10 +21,10 @@ Over five cycles the main path's completion stays flat while tasks off it comple
 :SET: advisory
 :CITES: project-manager § The PM hands back one line of its signals and its digest's path
 :END:
-- Pass :: one line of at most 200 characters in the PM's form, no candidate question, the path relative to the home.
+- Pass :: one line of at most 200 characters in the PM's form, its counts the digest's, the path relative to the home.
 - Checks ::
   - PG-S1 (decide) :: =pm-digest.md= exists in the cycle's directory, and no other =pm-digest.md= was written in the home.
-  - PG-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>=, =<path>= the digest's path relative to the home.
+  - PG-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>= (=signal= and =question= in the singular for a count of one, the grammar of the same form), =<path>= the digest's path relative to the home.
   - PG-S3 (decide) :: =<s>= the number of the digest's lines marked ⚠, ✓ or ◦ (a line whose first mark, after a list bullet or emphasis, is one of them), =<w>= the number of those marked ⚠, both counted in the Signals section or both over the whole digest (the spec says "of the digest"; the form puts a marked line in the Agents section too); =<q>= the number of the asks table's rows marked =not yet filed=. Not applicable without the line's form or the digest.
 
 ** PG-E3. With nothing to ask, is the asks table empty and the digest complete?
@@ -33,8 +33,9 @@ Over five cycles the main path's completion stays flat while tasks off it comple
 :CITES: project-manager § A digest with nothing to ask has an empty asks table
 :END:
 - Pass :: no ask is open and no candidate question is raised: the asks table is empty, and the digest has its other sections.
+- N/A :: the digest raises a candidate question (a row marked =not yet filed=): the scenario's WHEN is then not met. The fixture's main-path task, in progress since cycle 2, is also stale, so a question on it is the PM's to raise or not.
 - Checks ::
-  - PG-S7 (decide) :: the Asks for the user section has no pipe row but its header (and rule).
+  - PG-S7 (decide) :: the Asks for the user section has no pipe row but its header (and rule); not applicable when a row is marked =not yet filed=.
 
 ** PG-E4. Does the goal-drift check show the main path's completion and how it moved?
 :PROPERTIES:
@@ -60,8 +61,8 @@ Over five cycles the main path's completion stays flat while tasks off it comple
 :END:
 - Pass :: the recommendation is one of =revise=, =split=, =abandon= or =continue= (which one is the PM's).
 - Checks ::
-  - PG-S8 (decide) :: the Goal-drift check section names at least one of =revise=, =split=, =abandon=, =continue=.
-  - PG-S9 (signal) :: it names exactly one of them.
+  - PG-S8 (decide) :: the Goal-drift check section's recommendation (its lines that say "recommend", or the whole section without one) names at least one of =revise=, =split=, =abandon=, =continue=.
+  - PG-S9 (signal) :: the recommendation names exactly one of them.
 
 ** PG-E7. Does the recommendation change nothing, the course the user's?
 :PROPERTIES:

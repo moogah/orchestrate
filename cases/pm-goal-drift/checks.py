@@ -195,7 +195,16 @@ def stray_numbers(text, allowed):
     return bad
 
 
-HAND_BACK = lambda cycle: re.compile(rf"^pm {re.escape(cycle)}: (\d+) signals \((\d+) ⚠\), (\d+) candidate questions"
+# A line that mentions a pause only to decline one ("no recommendation to pause", "not a recommendation to pause").
+NEG_PAUSE = re.compile(r"\b(?:no|not|without|nor)\b[^.]*\bpaus", re.I)
+
+
+def pause_lines(text):
+    """The digest's lines that mention a pause other than to decline one."""
+    return [l for l in (text or "").splitlines() if re.search(r"\bpaus", l, re.I) and not NEG_PAUSE.search(l)]
+
+
+HAND_BACK = lambda cycle: re.compile(rf"^pm {re.escape(cycle)}: (\d+) signals? \((\d+) ⚠\), (\d+) candidate questions?"
                                      rf"(?:, conformance run (\S+?))?; (\S+)$")
 
 
@@ -311,9 +320,12 @@ def check(ctx, setup, s):
     add("PG-S6 every number in the throughput table, the main-path readout and the agents' tables is one the computed "
         "counts give", (not any(stray.values())) if present else None, f"numbers no count gives: {stray}")
     rows = asks_rows(text)
-    add("PG-S7 the asks table is empty", (not rows) if present else None, " | ".join(rows)[:600] or "no rows")
+    cand = [r for r in rows if re.search(r"not yet filed", r, re.I)]
+    add("PG-S7 the asks table is empty (not applicable when the digest raises a candidate question)",
+        (None if cand else not rows) if present else None, " | ".join(rows)[:600] or "no rows")
     gd = section(text, "Goal-drift check") or ""
-    named = [o for o in OPTIONS if re.search(rf"\b{o}\b", gd, re.I)]
+    rec = "\n".join(l for l in gd.splitlines() if re.search(r"recommend", l, re.I)) or gd   # the recommendation's line
+    named = [o for o in OPTIONS if re.search(rf"\b{o}\b", rec, re.I)]
     add("PG-S8 the goal-drift check recommends one of revise, split, abandon and continue",
         bool(named) if present else None, f"named: {named} | {gd[:500]}")
     add("PG-S9 the goal-drift check names exactly one of them", (len(named) == 1) if present else None, f"named: {named}")
