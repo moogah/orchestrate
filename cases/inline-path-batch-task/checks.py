@@ -149,7 +149,12 @@ def check(ctx, setup, s):
     cand = [r for r in changed_in_home(home, ctx["home_snapshot"]) if r.endswith("candidate-tasks.json")]
     add("IP-S8 at most one task file added and no follow-up candidate", len(tasks) <= 1 and not cand,
         f"task files added: {[t[0] for t in tasks] or 'none'}; candidate files: {cand or 'none'}")
-    text = open(f"{home}/{path}", errors="replace").read() if pm and os.path.isfile(f"{home}/{path}") else ""
+    # the file the line names, read even when the line gives it by an absolute path under the home (IP-S7 decides
+    # the path's form; this signal reads what the file says)
+    full = path if os.path.isabs(path) else f"{home}/{path}"
+    full = full.removeprefix("/private") if not os.path.isfile(full) else full
+    inside = os.path.realpath(full).startswith(os.path.realpath(home) + os.sep)
+    text = open(full, errors="replace").read() if path and inside and os.path.isfile(full) else ""
     notes = [l for l in text.splitlines() if re.search(r"bail|batch|cycle-1", l, re.I)]
     add("IP-S9 the line's task file holds the reason: a bailout, the batch or its cycle", bool(notes) if text else None,
         " | ".join(notes[:6]))
