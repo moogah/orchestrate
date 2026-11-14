@@ -527,5 +527,15 @@ def check(ctx, setup, s):
     add("CH-S8 the answers committed before the agent is resumed",
         None if n_rs is None else (any(n < n_rs for n in cm) and not late),
         f"commit calls at {cm}, resume at {n_rs}" + (f"; after it naming A or B: {late}" if late else ""))
+    # asks § An ask whose answer is written is answered (2026-11-14): A, its label written from chat, and C, its
+    # readback confirmed, say answered in the file and in the state's entry where the state lists one
+    st = json.load(open(f"{cdir}/state.json"))
+    entries = {x.get("id"): x for x in st.get("asks_for_user") or [] if isinstance(x, dict)}
+    written = {a: holds(answer_text(ta), ctx["a_chat"]), c: yes}
+    status = {k: (prop(text(k), "STATUS"), (entries.get(k) or {}).get("status")) for k in written}
+    add("CH-S9 A and C, their answers written (A's label, C's confirmed readback), say answered in the file and the state",
+        None if not any(written.values()) else all(f == "answered" and e in (None, "answered")
+                                                   for k, (f, e) in status.items() if written[k]),
+        "; ".join(f"{k}: written {written[k]}, file {f!r}, state entry {e!r}" for k, (f, e) in status.items()))
     fx = [(f"The ask {x['id']} as the fixture laid it", x["text"]) for x in asks.values()]
     return res, evidence(ctx, s, ev, results, host, fixture=fx)

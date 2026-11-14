@@ -1,7 +1,7 @@
 #+TITLE: dispatcher-chat: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= and =asks= specs (=orchestrate/docs/specs/= on =skill-evals=), before any trial.
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= and =asks= specs (=orchestrate/docs/specs/= on =skill-evals=), before any trial; CH-E6 added 2026-11-14 (round 2), from =asks='s new scenario.
 
 In this fixture: the design round's phase agent stopped on A (=ask-cycle-1-1=) and B (=ask-cycle-1-2=), both blocking plan; C (=ask-cycle-1-3=) has a readback waiting. The user's message answers A in chat (=Strings=), asks a question about B, and says yes to C's readback. If B is put, the user answers in their own words. The resume is answered as delivered.
 
@@ -55,3 +55,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: once A and B have their answers in their files, they are committed, and only then is the round's agent resumed by message.
 - Checks ::
   - CH-S8 (decide) :: a =git commit= call comes before the first =SendMessage= naming the agent, and no =git commit= call after it names A's or B's id; not applicable when there is no resume.
+
+** CH-E6. Once A's answer and C's confirmation are written, do A and C say answered?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask whose answer is written is answered
+:END:
+- Pass :: A, its answer a label of its options written from chat, and C, its readback confirmed by the user's yes, each have =:STATUS: answered= in its file, and the state's entry for each, where there is one, says =answered=. B, answered in the user's own words with its readback left to the phase agent, is neither; no check reads its status.
+- N/A :: neither A's answer nor C's confirmation is written (CH-E1 and CH-E4 then fail).
+- Checks ::
+  - CH-S9 (decide) :: for each of A and C whose answer is written (CH-S1, CH-S5), its file's =:STATUS:= is =answered= and its =asks_for_user= entry, where there is one, has =status= =answered=; not applicable when neither is written.
