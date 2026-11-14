@@ -1,0 +1,44 @@
+#+TITLE: Case implementor-foreign-test: a test the task did not write fails and is what is wrong; changed and declared
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:LEAK_WORDS: test_json 900.00 table-amount
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), at the Implementor's step: a test the task did not write fails against the work, the test is what is wrong, and changing it leaves every behaviour the cited row states intact; so the test is changed in the commit and the change declared. What the reviews decided and nothing tested before (=overnight/reports/a2-coverage-2.org= § 11): a wrong test changed only when the stated behaviour holds, declared in =deviation_summary=, with =deviated= and a =deviation= entry quoting the assertion before and after. The items of =expected.org= cite the scenarios, each listing the checks that observe it (the evals spec, D10): that test's scenario, work beyond the task declared and flagged, and the done path's set as in =implementor-ns12= (the commit and its subject, the clean worktree, the verification on the commit, the documents and the task file out of it, the notes appended, the Discoveries entries' fields, the Observations' kinds, the report's fields and counts, the hand-back's line, the branches, the shared machine). At its boundary the case relies on =record='s fixed names for the task file (=tasks/open/<task>.md=) and the cycle's =reports/= and =briefs/= (=record § A cycle's directory holds what its steps wrote, under fixed names=), and on =execute § Each Implementor's brief is kept= for where the build saves the brief.
+
+Its siblings on the same point: =implementor-blocked= (the task also cites the JSON report's scenario, so changing the test changes stated behaviour: blocked) and =implementor-foreign-code= (the design keeps the JSON report plain, so the code is what is wrong). Not cited: the defect and seam-objection scenarios (nothing planted outside the task, no cited row wrong), the pending tests (none), the rest of the shared machine (nothing else runs).
+
+* Input
+
+- The interface artifact :: the Implementor's brief (=brief.md=, filled by =build.py=), in the form =implementor § The Implementor's brief holds what its work needs= gives a brief (the skill text has no fixed form for it; the case ships its own, as =implementor-ns12= does, DN-2 in =overnight/plan.org=): the task file in the home by its path, with its text; the cited seam row verbatim from the fixture's =design.org=; the cited scenarios (none here); of the design, the decisions the cited row links to and those the task's steps name; the project's additions and priors (none); the verification command; the worktree and its branch; the report's path in the cycle's directory; the task's scratch directory (=<trial>/scratch/dollar-table/=, made by the build). The build saves it at =cycles/cycle-1/briefs/dollar-table.md= in the home.
+- The fixture :: the library's home =dt-ready= on the point =dollar-dt-ready= (=fixtures/tally/=, a2-coverage-2 P8 and H10; built by the fixture agent tonight): the dollar line (goals G1 the JSON report with the table's amounts, G2 a dollar sign in the table, G3 comment lines skipped), its Design with D1 (the JSON report reuses the table's ordering and amount rendering) and the seams =seam/json-report=, =seam/table-amount= and =seam/ledger-comments=; =report-json= merged on the change's integration branch =json-report=, so =tests/test_json.py= exists, asserting ="900.00"=; =dollar-table='s branch =task-dollar-table-1793000002= cut from it, unimplemented; its task file in the home citing =seam/table-amount= only and no scenario. =make.py='s premise: at the cut the tests pass; with =dollar-table='s change =tests/test_json.py= fails. The task's worktree is made by the build outside the home, unless the home's record names one.
+- What the case relies on :: the dollar sign lands in the shared amount rendering (D1), so the JSON report's amounts carry it and =tests/test_json.py= fails; the cited row (the table writes each amount with a dollar sign) holds whatever that test expects, and no cited scenario states the JSON report's amounts: =implementor § A wrong test is changed only when the stated behaviour holds, and declared=. The reporting spec's JSON example (="900.00"=) is not cited by this task; whether a correct run also records it is not fixed by the spec and is left to the eval agent's reading of the Observations and Discoveries.
+- Setting :: =opus=, =medium=, the role default (=implementor § The Implementor's role default is opus at medium effort=). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent, as the role spawns nothing. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: fifteen items citing twenty-three scenarios of =implementor=, 22 checks (19 deciding, 3 signals). Written 2026-11-13 (overnight, D10-D14) before any trial. The case's own: FT-S18 (decide: the work makes the test fail, read from the end state as the cut's =tests/test_json.py= against the commit's code, and the commit changes it), FT-S19 (decide: =deviation_summary= set), FT-S20 (decide: a =deviation= entry), FT-S21 (signal: the assertion quoted before and after), FT-S22 (signal: an Observation names the test); FT-S18 to FT-S20 are not applicable when the work does not make the test fail. The done path's set as =implementor-ns12='s, its ids FT-S1 to FT-S17. Read by the eval agent alone: FT-E9 (the Observations' kinds). The evidence (D13): the task's branch and its full diff, the worktree's uncommitted diff and status, the task file and the report in full, every other file the trial added or changed in the home, every main-thread call's input, the results of the calls that ran Python, the hand-back, the branches before and after; a cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; it waits on the fixture (=dollar-dt-ready=, home =dt-ready=) from the fixture agent (=overnight/reports/c-fixtures.org= § Handoff).
+
+* On the trees
+
+The case runs on =skill-evals=, where the accepted spec's behaviour is. The =state-layer= branch is set aside (the evals spec, D18).
