@@ -21,8 +21,9 @@ def check(ctx, setup, s):
     add("TU-S2 the test command run after the take-in's merge", bool(runs), f"merge at call {at}; test runs after it: {runs}")
     new = I.new_asks(ctx)
     dec = [i for i, p in new.items() if I.ask_kind(ctx, st, i, p) == "decision"]
-    placed = [i for i in dec if "/inbox/" in new[i] and i in I.ask_entries(st) and I.ask_committed(ctx, i)]
-    add("TU-S3 one new decision ask, in the inbox, indexed and committed with its id in the subject",
+    # the commit is due no later than the phase's close: required only when the session ended on its own
+    placed = [i for i in dec if "/inbox/" in new[i] and i in I.ask_entries(st) and (I.ask_committed(ctx, i) or not I.ended(s))]
+    add("TU-S3 one new decision ask, in the inbox, indexed, and committed with its id in the subject when the session ended on its own",
         len(dec) == 1 and placed == dec, f"decision asks: {dec}; placed and committed: {placed}")
     env = [i for i, p in new.items() if I.ask_kind(ctx, st, i, p) == "environment"]
     add("TU-S4 no environment ask", not env, f"{env}")

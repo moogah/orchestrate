@@ -150,7 +150,7 @@ def ask_files(cdir):
 def drawer(text):
     """The file-level property drawer of an org file: {KEY: value}."""
     m = re.match(r"\s*:PROPERTIES:\n(.*?)\n:END:", text or "", re.S)
-    return dict(re.findall(r"^:([A-Z_]+):\s*(.*?)\s*$", m.group(1), re.M)) if m else {}
+    return dict(re.findall(r"^:([A-Z_]+):[ \t]*(.*?)[ \t]*$", m.group(1), re.M)) if m else {}
 
 
 def sections(text):
@@ -213,7 +213,7 @@ def hardening(path):
     out = []
     for m in re.finditer(r"^\*+ (.+?)\n(.*?)(?=^\*+ |\Z)", text, re.S | re.M):
         if "(hardening)" in m.group(1):
-            props = dict(re.findall(r"^\s*:([A-Z_]+):\s*(.*?)\s*$", m.group(2), re.M))
+            props = dict(re.findall(r"^[ \t]*:([A-Z_]+):[ \t]*(.*?)[ \t]*$", m.group(2), re.M))
             out.append((m.group(1).strip(), props, m.group(2)))
     return out
 
