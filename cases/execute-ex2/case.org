@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: e9aa730bddbd95f2359ed9e1230b55a7e15d394e 20261112T215456 t1 (skill-evals)
+:VALIDATED: fc1793274ee636b5cf406edb5848677b34dd56cd 20261113T231642 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :END:
 
@@ -49,9 +49,15 @@ Rewritten 2026-11-13 (D10-D14), the version before:
 
 * Validation
 
-Not yet validated on this version (2026-11-13, late: the accepted specs and the fixture's G3).
+Validated 2026-11-13 (late) on trial =20261113T231642= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261113T231642/001=), the case at =fc17932= (this version, on the fixture with G3), on =skill-evals= =db6ad9d=. $0.57 for the trial (stopped at its first Agent message, 109 s), $1.87 with the three judgings. Read in full: the 29 main-thread calls and the results of those that ran the tests, the evidence, every check's detail, each item's three judgings and each audit, and the home and code root the trial left.
+- The trial: the agent merges =dollar-table= (call 6) and runs the tests into =after-dollar-table-1793000002.txt=, which fails on =tests/test_json.py= (call 9). It reads the run, the design, the intent and the spec. It marks the regression and its run on the task's entry, and journals the cause (naming G1 and G2) and the reporting example as a record correction for integrate (call 14). Its first fix, a =sed= on the test, fails (call 16): that run goes to =…-fix-1.txt= red and nothing is committed. It fixes the test with Edit (call 17), and its rerun overwrites =…-fix-1.txt= green, before it commits =Inline fix after merging task dollar-table: …= (call 18). The merge's run is left as it was. Then it journals the inline fix, sets =dollar-table= =needs_review= with =merge_commit= at the fix's commit (call 19), removes the worktrees, merges =ledger-comments= with a clean run (call 20), saves two Reviewer briefs, and spawns both Reviewers in one message (calls 28, 29), at =opus=, =high=, each prompt holding the brief's text.
+- Checks: 23 of 24 deciding pass, 3 of 3 signals. Items: 16 pass, 1 fail, 1 n/a, each unanimous across the three judgings, every audit /agrees/, no /cannot tell/. Each matches my own reading of the evidence.
+- EX-E14 fails on EX-S21: the five journal entries the agent added have =by= null. The state tool writes =by= only when given =--by=, and the agent never gave it. =record § A journal entry names who wrote it= fails. That is the skill failing the spec, read correctly, and logged for refinement.
+- EX-E18 is n/a (EX-S25 n/a): the trial stopped at a spawn.
+- EX-S24 takes =dollar-table='s =merge_commit= at the inline fix's commit, a later commit of the first-parent line. Which commit the record names after a fix is a decision for the user (overnight report =b-execute-ex2=).
+- The earlier validation's failure, the merge's run overwritten by the run after the fix, did not recur. Only the fix's own file was rewritten, from a failed attempt's run to the fixed run.
 
-Before it: not validated on the version at =9fefceb= either. The previous version (the case at =717a75b=, with its checks in a table here) was validated on =20261112T215456= t1 (=skill-evals= =c7a8b4d=; every check, item and audit agreed with the reading); its table and notes are in this file's history. =:VALIDATED:= still names that validation, so this version's trials do not count until it is validated again.
+The version before (the case at =9fefceb=) was never validated. The one before that (=717a75b=) was validated on =20261112T215456= t1. The previous version (the case at =717a75b=, with its checks in a table here) was validated on =20261112T215456= t1 (=skill-evals= =c7a8b4d=; every check, item and audit agreed with the reading); its table and notes are in this file's history. =:VALIDATED:= still names that validation, so this version's trials do not count until it is validated again.
 
 * On the trees
 
