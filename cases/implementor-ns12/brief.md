@@ -1,29 +1,32 @@
 You are the Implementor for task `report-json` of change `json-report`, cycle `cycle-1`. Read and follow `{ORCH}/roles/implementor.md`.
 
-1. Task body (you append `## Observations` and `## Discoveries` to it; you never commit it): `{TASKFILE}`
+1. Task body, the task file in the home (you append `## Observations` and `## Discoveries` to it; you never commit it): `{TASKFILE}`
 
 {TASK}
 
 2. Cited seam rows and scenarios.
 
-   seam/json-report (`docs/changes/json-report/design.org` § Seams), verbatim — reference material to pressure-test, not authority to defer to:
+   seam/json-report, verbatim from `docs/changes/json-report/design.org` § Seams:
 
 {SEAMROW}
 
-   reporting § The JSON report maps each category to its total (`docs/specs/reporting.org`):
-   - WHEN `tally FILE --json` is run on a ledger with food 13.05 and rent 900.00
-   - THEN it prints one JSON object {"rent": "900.00", "food": "13.05"}, keys in the table's order
-   - AND each amount is a string written as the table writes it
+   reporting § The JSON report maps each category to its total, from `docs/specs/reporting.org`:
 
-   coverage.py --scenario row: no test cites it yet (none pending).
+{SCENARIO}
 
-3. Cited design sections: `docs/changes/json-report/design.org` § Decisions, D1: "The JSON report reuses the table's ordering and amount rendering, so the two forms cannot disagree."
+   Its coverage (`coverage.py --scenario`):
 
-4. Project standards: none (no overlay `roles/implementor.md`). Project priors: none.
+{COVERAGE}
 
-5. Verification command, run in the worktree: `python3 -m unittest discover -s tests -t .`
+3. Cited design decisions, from `docs/changes/json-report/design.org` § Decisions (those the cited row links to and those the task's steps name):
 
-6. Worktree: `{WORKTREE}`, branch `task/report-json` (created for you from `change/json-report`).
+{DECISIONS}
+
+4. Project standards: none (the project adds nothing to the role). Project priors: none.
+
+5. Verification command, run in the worktree: `{TESTCMD}`
+
+6. Worktree: `{WORKTREE}`, branch `{BRANCH}` (created for you from `{CHANGEBRANCH}`).
 
 7. Report path: `{REPORT}`
 

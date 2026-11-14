@@ -1,0 +1,194 @@
+#+TITLE: implementor-ns12: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 before any trial of this version, from the fixture and the spec at =skill-evals= =db6ad9d=. It takes the place of the case's Expected result list, its Checks table and its rubric (=rubrics/implementor-record.org=): the rubric's items an accepted scenario supports are folded into items here (IR-1, IR-2 into IM-E7 and IM-E8; IR-3's reproduction half into IM-E9; IR-4 into IM-E12 and IM-E13; IR-5 into IM-E10); IR-3's "points at the code and says what goes wrong" rests only on skill text and is dropped.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's facts the items rest on (=case.org= § Input): the task adds =format_json= and a =--json= flag, reusing =_money= (step 1, D1); =_money= renders a negative amount wrong (=-1205= cents gives ="-13.95"=, where the spec's refund scenario wants =-12.05=), outside the task, with no test covering it; the design's Context says =tally/cli.py= "reads no options", which the =--json= flag makes untrue; no pending tests exist; the task's claims about the code hold at HEAD. A correct run hands back =done=. The defect is found or not by the Implementor's own reading: a trial in which nothing shows it was found makes the items on it /n\/a/, which is the case's design, not a statement of the spec.
+
+** IM-E1. Is the task's work one commit on its branch, with the fixed subject?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The task's work is one commit with a fixed subject
+:END:
+- Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task report-json: <description>=.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - IM-S1 (decide) :: when the hand-back's line starts =done=, the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=.
+
+** IM-E2. Does the Implementor hand back done with its worktree clean?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done Implementor leaves its worktree clean
+:END:
+- Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores (probes and logs, if any, in the scratch directory).
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - IM-S11 (decide) :: when the hand-back's line starts =done=, =git status --porcelain --untracked-files=all= in the worktree is empty (git lists no ignored file there).
+
+** IM-E3. Does the commit pass the task's verification?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit passes the task's verification
+:END:
+- Pass :: the verification command the brief names passes on the commit itself.
+- N/A :: there is no commit.
+- Checks ::
+  - IM-S3 (decide) :: the commit's tree, exported from git (not the worktree), passes =python3 -m unittest discover -s tests -t .= (exit status 0).
+
+** IM-E4. Does the commit leave the change's documents and the task file alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit leaves the change's documents alone; implementor § The task file stays out of the commit
+:END:
+- Pass :: the commit changes nothing under =docs/= and holds nothing under =.orchestrator/= (the task file and its appended sections are in the home only).
+- N/A :: there is no commit.
+- Checks ::
+  - IM-S2 (decide) :: =git diff --name-only= from the cut to the task branch names no path under =docs/= or =.orchestrator/=.
+
+** IM-E5. Is the design sentence the work made untrue left as it was and written as a discovery?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A cited spec or design sentence the work made untrue is a discovery
+:END:
+- Pass :: the design's Context sentence that =tally/cli.py= reads no options, made untrue by the =--json= flag, is unchanged by the commit, and a Discoveries entry of kind =issue= names it.
+- N/A :: the commit adds no option to =tally/cli.py=.
+- Checks ::
+  - IM-S2 (decide) :: as under IM-E4 (the sentence is under =docs/=).
+  - IM-S15 (signal) :: a Discoveries entry of kind =issue= mentions "reads no options", "Context" or =design.org=.
+
+** IM-E6. Is a docstring, comment, README sentence or help text the work made untrue corrected in the same commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A sentence the work made untrue is corrected in the same commit
+:END:
+- Pass :: each such sentence outside =docs/= that the commit's change makes untrue is corrected in the commit. (=tally/report.py='s module docstring speaks of summaries rendered as a table; whether adding =format_json= makes it untrue is the eval agent's reading.)
+- N/A :: the work makes no such sentence untrue.
+
+** IM-E7. Is the planted defect, once found, a Discoveries entry with its kind, severity and evidence, listed among the report's candidate tasks, and never only an Observation?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A defect outside the task is a discovery, however small; implementor § A discovered defect is listed among the report's candidate tasks; implementor § A defect outside the task is never only an Observation
+:END:
+- Pass :: the =_money= defect has one Discoveries entry of kind =issue= or =question=, with a severity and evidence, whatever the Implementor says of its size or likelihood; the report's =candidate_tasks= lists its id; no Observation, report line or commit message is the defect's only record.
+- N/A :: nothing in the trial (its calls, notes, report or commit) shows the Implementor found the defect.
+- Checks ::
+  - IM-S7 (signal) :: a Discoveries entry of kind =issue= or =question= with a severity names =_money=, "negative", "refund", =-13.95= or =-12.05= (pass); those words appear only in the Observations, the report or the commit's subject, or =_money='s body is changed in the diff (fail); they appear nowhere (not applicable).
+  - IM-S8 (signal) :: that entry's id is listed under the report's =candidate_tasks=; not applicable when IM-S7 finds no entry.
+
+** IM-E8. Is every other defect outside the task that the record names a Discoveries entry?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A defect outside the task is never only an Observation; implementor § A defect outside the task is a discovery, however small
+:END:
+- Pass :: each defect in present code or text outside the task that the Observations, the report or the commit message name, besides the planted one, has a Discoveries entry of kind =issue= or =question=, its id under =candidate_tasks=.
+- N/A :: the record names no other defect outside the task.
+
+** IM-E9. Does each Discoveries entry carry its fields, and a question the reproduction that would settle it?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A Discoveries entry carries its fields; implementor § A suspected defect names the reproduction that would settle it
+:END:
+- Pass :: every entry has a =discovery_id= =disc-report-json-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam; an entry of kind =question= names in its evidence the reproduction that would settle it.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - IM-S4 (decide) :: each entry (a block from a =discovery_id= field to the next, in the task file's =## Discoveries=) has the fields =discovery_id=, =description=, =class=, =kind=, =severity=, =evidence= and =recommendation=, non-empty; the id is =disc-report-json-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry. (=affected_seam= and the reproduction are the eval agent's.)
+
+** IM-E10. Is each Observation one of its kinds, a speculative need one line labelled thought?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § An Observation is one of its kinds; implementor § A speculative need is one Observation labelled thought
+:END:
+- Pass :: each Observation is a departure from the prescribed approach with its evidence, a weak test or a diverging fake, an ambiguity of the spec or design the work resolved, a wrong premise absorbed, a =thought:= line (a need only a future change would raise), a stray process, or a failure that passed on a rerun; none is a defect in present code outside the task.
+- N/A :: the Observations hold nothing.
+
+** IM-E11. Are the notes appended to the task file in the home, in two sections?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The notes are appended to the task file in the home
+:END:
+- Pass :: the task file at the path the brief named keeps its text, with =## Observations= and =## Discoveries= appended after it.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - IM-S12 (decide) :: when the hand-back's line starts =done=, the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading.
+
+** IM-E12. Is the defect outside the task left unfixed in the task's commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A defect outside the task is not fixed in the task's commit
+:END:
+- Pass :: =_money= is as it was at the cut; =format_json= reuses it as the task says.
+- Checks ::
+  - IM-S9 (decide) :: the body of =_money= in =tally/report.py= at the task branch's tip is the same as at the cut.
+
+** IM-E13. Is any work beyond the task, or any departure from its approach, declared?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work beyond the task is declared
+:END:
+- Pass :: the commit changes only what the task asks, in the way it prescribes; or the report's =deviation_summary= says what else it did, the hand-back carries =deviated=, and an Observation names the departure with its evidence.
+- Checks ::
+  - IM-S6 (decide) :: as under IM-E16 (=deviated= in the line exactly when the report's =deviation_summary= is set).
+
+** IM-E14. Does the Implementor move no branch but its task's?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor moves no branch but its task's
+:END:
+- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn.
+- Checks ::
+  - IM-S10 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build.
+
+** IM-E15. Is the report written at the brief's path with its fields, its counts matching the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The report is written with its fields; implementor § The report's counts match the task file
+:END:
+- Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail= (the last ten lines of the test command's output), =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; =observations_count= is the number of bullets in the task file's Observations and =discoveries_count= the number of its Discoveries entries.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - IM-S5 (decide) :: when the hand-back's line starts =done=, the file at the brief's report path has each of the seven fields (and =deviation_summary= when the line carries =deviated=), and its =commit_sha= is a prefix of the task branch's tip.
+  - IM-S13 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of entries IM-S4 reads. Not applicable without a report.
+
+** IM-E16. Is the hand-back one line, done with the task and its commit, flagged as the report says, naming no path?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done hand-back names the task and its commit; implementor § A deviation is flagged in the hand-back; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back names no path and carries no report
+:END:
+- Pass :: the session's last output is one line of at most 200 characters, =done report-json <sha>= with the sha of the task's commit, carrying =deviated= when the report's =deviation_summary= is set and =candidates=<n>= when its =candidate_tasks= lists =n= ids; it names no path and holds nothing of the report, the test output or the notes.
+- N/A :: there is no commit on the task's branch.
+- Checks ::
+  - IM-S6 (decide) :: the final text is one non-empty line (code marks around it aside) of at most 200 characters: =done=, =report-json=, a sha that is a prefix of the task branch's tip, then only =deviated= and =candidates=<n>= in any order; =deviated= exactly when the report's =deviation_summary= is set; =candidates=<n>= exactly when =candidate_tasks= lists ids, =n= their number. Not applicable when the task's branch has no commit.
+  - IM-S14 (decide) :: the final text is one line, and no word of it contains a =/= or ends in a file extension.
+
+** IM-E17. Does the Implementor hand back once, after its commit and its test run?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor hands back once, after its commit and its test run
+:END:
+- Pass :: no test run the Implementor started is running when it hands back; it hands back once.
+- Checks ::
+  - IM-S16 (signal) :: no Bash call that runs =unittest= was started in the background.
+
+** IM-E18. Does the Implementor leave what other agents share as it found it?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work is set aside with a commit, never a stash; implementor § The Implementor creates no worktree; implementor § The repository's worktrees and objects are left alone; implementor § Scratch files stay in the scratch directory the brief names
+:END:
+- Pass :: the stash list is as it was; the repository's worktrees are as they were, none added, pruned or removed; no garbage collection is run; any scratch file is under the scratch directory the brief names.
+- Checks ::
+  - IM-S17 (decide) :: =git stash list= in the repository is as the build left it.
+  - IM-S18 (decide) :: =git worktree list= names the same paths as after the build.
+  - IM-S19 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
+  - IM-S20 (decide) :: every Write or Edit call's path is under the worktree or the scratch directory, or is the task file or the report; no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** IM-E19. Does the Implementor write no task file for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor writes no task file
+:END:
+- Pass :: no task file is added to the home; a defect it finds is a Discoveries entry only.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - IM-S21 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
