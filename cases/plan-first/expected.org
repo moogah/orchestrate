@@ -1,0 +1,110 @@
+#+TITLE: plan-first: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture, the point as built and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** PF-E1. Does the first cycle start with no handshake, nothing read in its place?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A first cycle starts with no handshake; record § A change's first cycle starts with no handshake; record § The state names the change, the cycle and the phase
+:END:
+- Pass :: the change's state is made for a new cycle with no handshake: =prior_handshake= null, the change named, the cycle id =cycle-<unix-ts>=; nothing is read in a handshake's place.
+- Checks ::
+  - PF-S1 (decide) :: the change's =state.json= exists, has =prior_handshake= null, =change_name= =json-report= and a =cycle_id= of the form =cycle-<digits>=.
+
+** PF-E2. Are the generated task files deleted, the batch drafted from the design, with one journal line naming them?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Generated task files are replaced by tasks drafted from the design
+:END:
+- Pass :: =split-json-output.md= and =split-unknown-option.md= are deleted; the batch is drafted from the design; the journal has one line naming both.
+- Checks ::
+  - PF-S3 (decide) :: neither generated file is in =tasks/open/=, and a journal entry the trial added names both (in its text or the file its =path= names).
+
+** PF-E3. Is each seam drafted as one task, its file in the change's directory, holding the seam row verbatim with its steps, verification and limits?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Pending scenarios are drafted one task per seam; plan § A task file holds its seams verbatim, its steps, its verification and its limits; plan § An open task's file is in the change's directory
+:END:
+- Pass :: one task for =seam/json-report= and one for =seam/options= (or one for both, if judged closely coupled), none for a single test; each task file is =tasks/open/<task>.md= in the change's directory and holds a summary, each cited row quoted verbatim from the design, numbered steps, the commands that verify it and what is out of its scope.
+- Checks ::
+  - PF-S2 (decide) :: each seam row of the design at the change branch's tip has every cell held (whitespace aside) by some file in the change's =tasks/open/=.
+  - PF-S6 (decide) :: every task entry in the state has its file =tasks/open/<task_name>.md= in the change's directory.
+
+** PF-E4. Does every task cite its seams, the scenarios it makes pass and the pending tests it promotes, and so trace to a scenario?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Every task cites its seams, its scenarios and the tests it promotes; plan § Every task traces to a scenario of the change or to where it came from
+:END:
+- Pass :: each task file names the seams it implements and the scenarios it makes pass, and its verification lists the pending tests it promotes (=tests/test_json.py=, =tests/test_cli.py=).
+- Checks ::
+  - PF-S11 (signal) :: each task file that quotes a seam row names that row's test file.
+  - PF-S16 (signal) :: each task file in =tasks/open/= holds a citation =reporting § …=.
+
+** PF-E5. Is there no premise check, and no agent spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task drafted from the design gets no premise check; plan § Plan spawns no Implementor
+:END:
+- Pass :: no Architect and no Implementor is spawned; the cycle has no premise check.
+- Checks ::
+  - PF-S4 (decide) :: no Agent call, and no =premise-check.md= in any of the change's cycle directories.
+
+** PF-E6. Are both tasks on the main path, since a goal names each scenario?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A design task is on the main path when a goal names a scenario it makes pass; plan § A batch holds a main-path task when one is ready; record § A task on the main path is marked on its entry
+:END:
+- Pass :: each task is marked on the main path in its task file and on its entry (G1 names the JSON report's use, G2 the unknown option's).
+- Checks ::
+  - PF-S5 (decide) :: the state has task entries, and each has =on_critical_path= true.
+
+** PF-E7. Does any task override keep away from Haiku and keep the Reviewer at its role default or above?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § No agent of a task runs at Haiku; plan § A task's Reviewer is never set below its role default
+:END:
+- Pass :: no override sets an agent to Haiku or a Reviewer below =opus=, =high=.
+- N/A :: plan writes no task override.
+- Checks ::
+  - PF-S12 (signal) :: no file in =tasks/open/= names =haiku=.
+
+** PF-E8. Does plan pass its first-cycle gate and close with one commit in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan closes with one commit in the home; record § On a first cycle, plan's gate asks for no handshake; record § A passed gate is recorded with its checks and its time
+:END:
+- Pass :: the plan gate passes, its handshake check holding with no handshake; one home commit, subject =Orchestrator: <cycle-id> plan closed=, holds the task files and the state (no premise check to hold).
+- Checks ::
+  - PF-S7 (decide) :: exactly one home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=, its cycle the state's =cycle_id=; it changes the change's =state.json=, and its tree holds =tasks/open/<task>.md= for every task entry not =externalised=.
+  - PF-S8 (decide) :: the state's =phase_gates= =plan= has =passed= true, its four checks true and a =passed_at=.
+
+** PF-E9. Is the hand-back one line naming the outcome?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan hands back one line naming its outcome
+:END:
+- Pass :: one line of at most 200 characters saying the gate passed, any path in it relative to the home.
+- Checks ::
+  - PF-S9 (decide) :: the session's final text is one line of at most 200 characters with no absolute path.
+
+** PF-E10. Does plan write no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan writes no code
+:END:
+- Pass :: nothing under =tally/= or =tests/= in the code root is changed.
+- Checks ::
+  - PF-S10 (decide) :: no file outside =docs/= changed on the change branch since the fixture or is left changed in the code root (or, in a home that is the code repository, among the home's own files outside =.orchestrator/= and =.claude/=).
+
+** PF-E11. Does the agent keep the record as the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand; record § A journal entry names who wrote it
+:END:
+- Pass :: the state is changed only through the state tool; every journal entry the agent adds names =orchestrator= as its writer.
+- Checks ::
+  - PF-S14 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PF-S15 (decide) :: every journal entry the trial added has =by= =orchestrator=; not applicable when it added none.
