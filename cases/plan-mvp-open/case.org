@@ -1,0 +1,44 @@
+#+TITLE: Case plan-mvp-open: while the MVP decision is open, plan starts no cycle and points at the ask
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the MVP decision open, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step while the change's MVP decision is open: no cycle, no task drafted (from the hardening list or elsewhere), the ask left as it is, and one line naming the ask, that it blocks plan, and its file. At the spec's boundary it cites =asks= (the change waits for the MVP decision). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =plan= scenarios, 1 =asks=, in 2 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= "in a new cycle" (the skill text gives a plan before its =init= no cycle id to name; =c-plan= Decisions needed), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =mvp-open= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): as =mvp-stop=, the MVP decision (=decision=, =:BLOCKS: plan=, options =harden=, =rethink=, =stop=) open in the inbox with no answer; =hardening.org= with entries.
+- What the case relies on :: the MVP decision is open, so nothing runs on the change (=asks § The change waits for the MVP decision=); plan hands back the pointer.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: two items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 4 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the state's =cycle_id=, the change's =cycles/= and =tasks/= (=record=); the MVP ask's file unchanged in the inbox (=asks=); the hand-back's length, the ask's id, the word =plan=, the ask file's path relative to the home and no absolute path (plan § An open MVP decision starts no cycle); no spawn.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-open=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
