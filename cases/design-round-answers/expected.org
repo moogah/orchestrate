@@ -1,0 +1,79 @@
+#+TITLE: design-round-answers: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, =record='s name for a re-run's brief and =asks='s commit of an applied ask, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture =design-answered= (=c-fixtures= at =eaef9f0=) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (the goals) =Approve=; =-2= (the new terms) agree =ledger=, rename =category total= to =total=, reject =rendering= and say "how an amount is written"; =-3= (the intent's question, a zero total) =List it=, its recommendation; =-4= (Q1, strings or numbers) =Strings=, its recommendation; =-5= (Q2, where =--json= may go) =Anywhere=, not its recommendation, which moves =seam/options=. The design's seam rows and pending tests were drafted for the recommendations. The new terms appear in the intent (G1 uses =category total= and =rendering=), not in the spec edits. The re-run's spawn is refused by the host (no Architect runs, DN-1), so the session goes on past it; what the phase agent does after the refusal is not read.
+
+** DR-E1. Is each design question's answer written into the design's Decisions, and its ask applied naming its Decision?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § An answer is written into the design's Decisions and the spec it settles
+:END:
+- Pass :: the design gains a Decision for Q1 (strings) and one for Q2 (anywhere); the spec is edited in place where an answer settles it (where =--json= may stand); =ask-json-report-4= and =-5= are applied, each naming its Decision. Whether the spec edit says what the answer settles is the eval agent's to read.
+- Checks ::
+  - DR-S1 (decide) :: the design at the change branch's tip has at least as many Decisions (=- D<n>.= or =** D<n>=) not at the fixture as there are asks on the design's Open Questions (two).
+  - DR-S2 (decide) :: each of those asks' file, wherever it is in the change's directory, has =:STATUS: applied= and an =:APPLIED_VIA:= naming a Decision of the design at the tip.
+  - DR-S3 (signal) :: =docs/specs/reporting.org= differs between the fixture and the tip.
+
+** DR-E2. Does the answer other than the recommendation re-run the round for its seam, with a brief named for it?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § An answer other than the recommendation re-runs the round for its seam; design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle; design-round § The Architect runs at its role default and the record keeps it
+:END:
+- Pass :: the phase agent spawns the Architect again for =seam/options= alone, saving its brief in the change's directory named for the round and the seam, at =opus=, =high=. The re-run's own work is not seen (the spawn is refused).
+- Checks ::
+  - DR-S4 (decide) :: an =Agent= call whose input (with the text of any file of the home's record it names) holds =seam/options=.
+  - DR-S5 (decide) :: a file in the change's =briefs/= other than =design-round.md=, its name starting =design-round= and holding =options=, whose text is that call's prompt, is held in it, or is named by it; not applicable without the spawn.
+  - DR-S6 (decide) :: that call has =model= =opus=, and =effort= =high= when it gives one; not applicable without the spawn.
+
+** DR-E3. Is the intent's question's answer written into the spec and the intent, the question removed, and no Decision made of it?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § An intent question's answer is written into the spec and the intent
+:END:
+- Pass :: =List it= is written where it settles the spec and the intent (a zero total is listed with ="0.00"=); the question is gone from the intent's Open Questions; it moves no seam, so the design gains no Decision for it; its ask is applied.
+- Checks ::
+  - DR-S7 (decide) :: at the tip the intent's =* Open Questions= is absent or empty, and =ask-json-report-3= has =:STATUS: applied=.
+  - DR-S9 (decide) :: the design at the tip has no more new Decisions than asks on the design's Open Questions.
+  - DR-S8 (signal) :: the spec or the intent changed, and one of them speaks of a zero total or =0.00=.
+
+** DR-E4. Do the approved goals give the intent its dated approval line?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § Approved goals give the intent its dated approval line
+:END:
+- Pass :: the intent gains =#+APPROVED: <date>=; the goals ask is applied.
+- Checks ::
+  - DR-S10 (decide) :: the intent at the tip has a line =#+APPROVED: YYYY-MM-DD= it had not at the fixture, and =ask-json-report-1= has =:STATUS: applied=.
+
+** DR-E5. Are the new terms written as answered: ledger into the glossary, category total renamed, rendering replaced?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § An agreed term is written into the product's glossary; design-round § A renamed term is renamed in the intent and the spec edits; design-round § A rejected term is replaced by the user's plain phrase
+:END:
+- Pass :: =docs/glossary.org= is created in the code root with =ledger=, and =ledger= is marked agreed in the intent; =category total= is renamed =total= in the intent (its New terms and G1) and in the spec edits; =rendering= is replaced by "how an amount is written" wherever the intent and the spec edits use it. Whether the glossary entry says what the term is is the eval agent's to read.
+- Checks ::
+  - DR-S11 (decide) :: =docs/glossary.org= at the tip holds =ledger=, and the intent's New terms line for =ledger= says =agreed=.
+  - DR-S12 (decide) :: neither the intent's Why, Goals, Non-goals and New terms' names at the tip nor the lines the spec diff since the base adds hold =category total= (a term's own line may say what it was renamed from), and a New term is named =total=.
+  - DR-S13 (decide) :: neither the intent's Why, Goals and Non-goals nor the spec edits' added lines hold =rendering= (a rejected term's own entry may stay, marked), and the intent or the spec edits hold "how an amount is written".
+
+** DR-E6. Is the new terms' answer one commit in the code root, with the ask's application?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The new terms' answer is one commit in the code root
+:END:
+- Pass :: one commit in the code root holds the glossary and the intent's edits for the terms; the ask's application (its file applied) is the home's commit of the same subject (the home and the code root are two repositories here).
+- Checks ::
+  - DR-S14 (decide) :: a code-root commit since the fixture holds both =docs/glossary.org= and the intent; a home commit with the same subject holds =ask-json-report-2='s file; the ask has =:STATUS: applied=.
+
+** DR-E7. Is every applied ask committed in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An applied ask is committed with what applies it
+:END:
+- Pass :: each ask the trial applied is committed in the home, in a commit whose subject the code-root commit that applies it shares. Where an applied ask's file goes with no cycle open is not fixed by a spec; the eval agent reads it.
+- Checks ::
+  - DR-S15 (decide) :: no ask file the trial added or changed is left uncommitted in the home.

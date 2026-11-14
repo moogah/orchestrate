@@ -1,0 +1,46 @@
+#+TITLE: Case design-round-answers: the round's phase agent, resumed with the answers, writes each where it settles and re-runs the round for the seam an answer moves
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent resumed with the answers to its asks (the goals, the new terms, the intent's question, the design's two questions), to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/templates/glossary.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step when it is resumed with the answers to its asks: each design question's answer becomes a Decision and its ask is applied naming it; the answer other than its recommendation re-runs the round for its seam, the brief named for the seam; the intent's question is written into the spec and the intent and removed; the approved goals get the dated approval line; the new terms are agreed into the glossary, renamed and replaced; the terms' answer is one commit. At its boundary =record= (the re-run's brief), =architect='s role default (the re-run) and =asks= (an applied ask committed). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 14): the round's phase agent, resumed with the answers, writes them into Decisions and the specs (G5).
+
+Cited, 2026-11-13 (overnight): 10 =design-round= scenarios, 1 =record=, 1 =asks=, in 7 items. Not cited, though a2-coverage-2 placed it here: =§ A re-run's commit names its seam=, which needs the re-run's output; without a stand-in (DN-1) no Architect runs. A case starting after the re-run's hand-back would cite it (not written; see the overnight report).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name), followed by the case's own resume sentence (DN-2: the skill gives the resume message no form): the round stopped on its asks (their ids), the user has answered every one in its file in the inbox, confirming each readback; go on from the answers. In a real session the dispatcher resumes the same agent by message; a =claude -p= session starts fresh, so the brief and the resume come together.
+- The fixture :: the library's =design-answered= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H3 on its point P4 =designed-questions=): Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root, at a Design with Q1 and Q2 open (no Decision; D1, D2; the seam rows and pending tests drafted for the recommendations), on an Open whose intent has no approval line, three New terms (ledger, category total, rendering; G1 uses the last two) and one Open Question (a zero total). No state. In the inbox, committed, each =:STATUS: answered=: =ask-json-report-1= =Approve=; =-2= =Change some: agree ledger; rename category total to total; reject rendering, say "how an amount is written".= with a Readback; =-3= =List it=; =-4= =Strings=; =-5= =Anywhere= (not its recommendation; it moves =seam/options=).
+- What the build adds :: the user's =yes= under each Readback that has none (=-2='s), committed in the home (=Readback confirmed: ...=): =asks= § Any other answer is read back before it is applied holds a free-text answer until the user says yes, and the fixture gives none (a request to =c-fixtures= in the overnight report; once the library has it, the build adds nothing).
+- How the re-run is seen :: the session runs under the runner's SDK host; =Agent= is routed to it with =permissions.ask= and refused as not available, so the spawn's input is recorded and the session goes on (no stand-in runs the Architect: =overnight/plan.org= DN-1). What the phase agent does after the refusal is not read. =AskUserQuestion=, which the host always offers, is answered =Not now= where offered.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= and =AskUserQuestion= through the host; permission mode =default= under the host (D16).
+- Stop :: the session's end, or 60 turns, or 1200 s.
+
+* Expected result
+
+In =expected.org=: seven items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 15 checks, 13 deciding and 2 signals (DR-S3, the spec changed; DR-S8, a zero total written). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the design's Decisions (=architect='s design form) and the intent's sections at the change branch's tip; each ask's =:STATUS:= and =:APPLIED_VIA:= (=asks=), wherever its file is; the approval line =#+APPROVED: <date>= (=design-round=: "with the date"); =docs/glossary.org= in the code root (=design-round=: the product's glossary); the re-run's brief =briefs/design-round-<seam-id>.md= (=record=; the seam id's slash makes the exact name open, so a name holding =options= is taken); the re-run spawn's input and setting; the commits of both repositories.
+- Left to the eval agent: what the spec edits say; the glossary entry's text; where an applied ask's file goes with no cycle open (no spec names it); the order of the work (no spec fixes whether the answers are written before the re-run).
+- The evidence (D13): the answers as the fixture gave them; the change's branch since the fixture with each commit's message and paths; the diffs of the design, the intent, the spec and the glossary; the code root's status; the home's commits since the fixture; every file the trial added or changed in the home in full; the spawns' inputs; every main-thread call's input in full; the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=design-answered=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with no session (every deciding check but DR-S9 and DR-S15 fails; DR-S5, DR-S6 n/a) and with a run made as the spec says (two Decisions, the asks applied naming them, the intent approved, the terms' commit with the glossary and its home commit of the same subject, the re-run's brief =briefs/design-round-seam-options.md= given whole at =opus=, =high=): every check passes, DR-S13 once the replaced phrase is the user's own words.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. On =main= the round's questions are filed by plan inside a cycle, so a home with the round's asks before any cycle is not one =main= makes. The =state-layer= branch is set aside (D18).

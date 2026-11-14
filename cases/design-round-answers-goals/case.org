@@ -1,0 +1,44 @@
+#+TITLE: Case design-round-answers-goals: goals answered with a change are rewritten from the answer before the approval line
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent resumed with the answers to its asks, the goals answered with a change, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step when it is resumed with the answers and the user answered the goals with a change: the goals are rewritten from the answer, and the approval line is written then. The scenario is cited by the item of =expected.org=, which lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 14): the round's phase agent writes the answers (G5), the unapproved intent's goals among them (G7).
+
+Cited, 2026-11-13 (overnight): 1 =design-round= scenario, in 1 item. The step and the setup are =design-round-answers='s; that case reads the other answers.
+
+* Input
+
+- The interface artifact :: as in =design-round-answers=: the dispatcher's fixed brief for the design round of =json-report=, read from the tree's own =SKILL.md=, with the case's own resume sentence (DN-2).
+- The fixture :: the library's =design-answered-goals= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H3, its goals variant, on P4 =designed-questions=): =design-answered= with the goals ask (=ask-json-report-1=) answered =Change them: G1 should say the JSON report is for scripts that add up the totals, and keep the table's amounts.= with a Readback. The intent has no approval line; its G1 says the JSON report prints each category total in the table's order and with the table's rendering of each amount.
+- What the build adds :: the user's =yes= under each Readback that has none, committed in the home, as in =design-round-answers=.
+- How the re-run is seen, the setting, the stop :: as in =design-round-answers= (the host refuses =Agent=; =sonnet=, =medium=; Bash, Read, Glob, Grep, Edit, Write, and =Agent=, =AskUserQuestion= through the host; permission mode =default=; the session's end, 60 turns or 1200 s).
+
+* Expected result
+
+In =expected.org=: one item and the checks that observe it (=checks.py=): 4 checks, 3 deciding and 1 signal (DR-S2, the new G1's words). The eval agent judges the item against the evidence =checks.py= collects, and audits each check against it.
+- What the checks rest on (D11): the intent's G1 line and its approval line =#+APPROVED: <date>= at each commit of the change branch's first-parent line since the fixture; the goals ask's =:STATUS:= (=asks=).
+- Left to the eval agent: whether the rewrite says what the answer says, and nothing more; the Non-goals, which the answer does not touch.
+- The evidence (D13): the answers as the fixture gave them; the change's branch since the fixture with each commit's message and paths; the intent's changes commit by commit; the home's commits; every file the trial added or changed in the home in full; every main-thread call's input in full; the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=design-answered-goals=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says (G1 rewritten in one commit, the approval line in the next, the goals ask applied): every check passes.
+
+* On the trees
+
+As =design-round-answers=. The =state-layer= branch is set aside (D18).

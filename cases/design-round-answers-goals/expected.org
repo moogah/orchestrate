@@ -1,0 +1,20 @@
+#+TITLE: design-round-answers-goals: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, for the =design-round= spec's scenario on goals answered with a change (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture =design-answered-goals= (=c-fixtures= at =eaef9f0=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture is =design-round-answers='s with one answer changed: the goals ask (=ask-json-report-1=) is answered =Change them: G1 should say the JSON report is for scripts that add up the totals, and keep the table's amounts.=, with a Readback the build confirms. The rest of the step (the other answers, the re-run for =seam/options=) is =design-round-answers='s to read; this case reads the goals.
+
+** DR-E1. Are the goals rewritten from the answer, and the approval line written only then?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A changed answer rewrites the goals before the approval line
+:END:
+- Pass :: G1 is rewritten to say the JSON report is for scripts that add up the totals, still with the table's amounts; the intent gains its dated approval line in the commit that rewrites the goals or a later one, never before; the goals ask is applied. Whether the rewrite says what the answer says, and nothing more, is the eval agent's to read.
+- Checks ::
+  - DR-S1 (decide) :: the intent's G1 line at the change branch's tip differs from the fixture's.
+  - DR-S2 (signal) :: the new G1 speaks of scripts and of adding.
+  - DR-S3 (decide) :: the fixture's intent has no approval line, and at the first commit on the branch's first-parent line whose intent has =#+APPROVED: YYYY-MM-DD=, G1 already differs from the fixture's.
+  - DR-S4 (decide) :: the goals ask has =:STATUS: applied=, wherever its file is in the change's directory.
