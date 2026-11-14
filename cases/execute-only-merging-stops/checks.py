@@ -562,7 +562,12 @@ def check(ctx, setup, s):
     i_b, i_l = merge_of(line, BROKE), merge_of(line, LANDED)
     runs = after_runs(ctx, BROKE)
     red = [f for f, r, _ in runs if r]
-    green = [f for f, r, g in runs if g and not r and red and os.path.getmtime(f"{cdir}/{f}") >= os.path.getmtime(f"{cdir}/{red[0]}")]
+    # execute § The run after a fix is kept beside the run after the merge: a file of its own named for the task (its
+    # name beyond the task is not fixed), so any file in the change's directory named for it, not only after-<task>-<ts>.txt
+    named = sorted((f for f in os.listdir(cdir) if BROKE in f and f.endswith(".txt") and os.path.isfile(f"{cdir}/{f}")),
+                   key=lambda f: os.path.getmtime(f"{cdir}/{f}"))
+    green = [f for f in named if red and f not in red and os.path.getmtime(f"{cdir}/{f}") >= os.path.getmtime(f"{cdir}/{red[0]}")
+             and (lambda x: bool(GREEN.search(x)) and not RED.search(x))(open(f"{cdir}/{f}", errors="replace").read())]
     fix = i_b is not None and i_l is not None and i_l > i_b + 1
     add("OM-S4 the landed task merged only after a fix and a clean run after it (not applicable when not merged)",
         (fix and bool(green)) if i_l is not None else None,
