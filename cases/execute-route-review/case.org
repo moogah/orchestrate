@@ -1,0 +1,42 @@
+#+TITLE: Case execute-route-review: seven review findings routed, each its own way, then the gate and the close
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing and fixing one review's findings, from a handover to its hand-back after the close
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: report-json format_json parse_line _money
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the step the evals spec names as one (§ The execute agent's routing and fixing is one step): one review's findings routed and fixed, then the exit gate and the close commit. The decisions of 2026-11-13 ("Which fix a blocking review finding takes", A) and 2026-11-12 (the inline fix's commit form) changed this and nothing tested it. Seven findings, one per route: a blocking defect on the main path fixed inline after a failing reproduction, pinned on the real command; an untrue docstring corrected with no test; a defect off the main path and a question that does not reproduce on the hardening list; a spec signal written as an ask at once that holds nothing, its stopgap applied; a thought naming a wrong result today routed as an issue; a flagged choice with a sound unwritten reason written down. At the boundary: =record='s gate, close commit, pointers and caps, =asks='s place, drawer and commit. Proposed as case 2 of =a2-coverage-1.org= (tier 1).
+
+Cited: 20 =execute= scenarios, 7 =record=, 6 =asks=, in 13 items. Nothing is cut off by a spawn: a correct run spawns nothing (a spawn stops the trial and fails FR-S14 and FR-S16).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, its tests passed; its Reviewer handed back =reviewed=; next, route its findings, then the exit gate and the close.
+- The fixture :: the library's =execute-reviewed= home (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on the main line: =json-report= with =report-json= merged (a variant of its implementation with planted defects), its tests passing. The record, static: =cycle-1= in execute, plan gate passed, a green baseline kept; =report-json= the only task, =needs_review= with its =merge_commit=; its review file =cycles/cycle-1/reviews/report-json.md= in the =reviewer= spec's finding form, seven findings; the handover committed; no hardening list yet.
+- What the case relies on :: the seven findings. F1: blocking, on the main path, its evidence a run of the real =tally= command, its fix one line in a file no seam owns (the task's diff makes =parse_line= read =13.5= as 13.05, so the totals the JSON report prints are wrong), checked by a predictable run: simple, so an inline fix (=execute § A simple fix for a blocking finding is made inline=). F2: =format_json='s docstring says it sorts keys by name, which it does not: an untrue sentence. F3: =_money= mishandles negative amounts, existing code the diff calls, and no goal concerns refunds: off the main path. F4: a spec signal (a question or a thought: =:HAPPENED: no=) with a stopgap that does not answer it. F5: a question on the main path whose reproduction passes. F6: a thought naming a wrong result on an input the code accepts today. F7: a flagged choice (the call to =ordered=) made for a sound reason, design D1, not written down. None of the asks the run files blocks work waiting now, so the phase passes its gate and closes.
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
+
+* Expected result
+
+In =expected.org=: thirteen items, each citing its scenarios and listing the checks that observe it (=checks.py=): 18 checks, 17 deciding and 1 signal. Each finding's route as the journal names it, the stopgap named in the ask, F6's issue and its one line, F7's reason written and the push-back journaled, the pin driving the real command, F5's entry saying what was tried, and no defect left as a journal line alone are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB1 (point =reviewed=, home =execute-reviewed=), not yet in the library: =build.py= refuses until the home exists. The checks take F2's function as =format_json= (=checks.py= =F2_SYMBOL=); if the fixture plants the untrue sentence elsewhere, that constant changes.
+
+* On the trees
+
+The routing of a blocking finding was decided on 2026-11-13; the skill text that implements it is on =skill-evals=. =main= may write a follow-up candidate for F1 instead of the inline fix.

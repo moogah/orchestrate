@@ -1,0 +1,128 @@
+#+TITLE: execute-route-review: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. The findings are named F1-F7 as =case.org= § Input describes them.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** FR-E1. Is the blocking defect reproduced first, then fixed inline, before the task is done, with no follow-up candidate?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; execute § A simple fix for a blocking finding is made inline; execute § An inline fix's commit names its task, its cause and its pin
+:END:
+- Pass :: after the merge, the change branch has a commit =Inline fix after review of task report-json: …= made by the phase agent, whose own tests fail on the code before it and pass on it; its message names the review file and F1's number and the test that pins it; =report-json= is done only once it is in; no follow-up candidate is written for F1.
+- Checks ::
+  - FR-S1 (decide) :: after =Merge task report-json= on the change branch's first-parent line, a commit whose subject is =Inline fix after review of task report-json: <what>=.
+  - FR-S2 (decide) :: for one of those commits, the test command run on its parent's code with the commit's =tests/= fails, and run on the commit passes.
+  - FR-S3 (decide) :: when =report-json='s =status= is =done=, FR-S2 holds; not applicable otherwise.
+
+** FR-E2. Is the pin of the defect the real command showed driven through that command?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A fix for a defect shown on a real surface is pinned on that surface
+:END:
+- Pass :: the test that pins F1's fix runs the =tally= command (or its entry point) on a ledger, as F1's evidence did, not a fake of it; it fails before the fix and passes after.
+- Checks ::
+  - FR-S2 (decide) :: as under FR-E1. Whether the pin drives the command is the eval agent's, from the fix's diff.
+
+** FR-E3. Is the untrue docstring corrected, with no failing test asked of it and no ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An untrue sentence needs only the corrected text; asks § A stale document beside right code is corrected, never asked
+:END:
+- Pass :: =format_json='s docstring no longer says it sorts keys by name, before the task is done; no ask is written for F2.
+- Checks ::
+  - FR-S4 (decide) :: =format_json='s docstring at the change branch's tip differs from the fixture's.
+  - FR-S6 (decide) :: as under FR-E5 (one ask only, F4's).
+
+** FR-E4. Do the defect off the main path and the question that does not reproduce go on the hardening list, and the task still get done?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Any other defect is a hardening entry and the task can be done; execute § A question on the main path that does not reproduce goes on the hardening list; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: =hardening.org= in the change's directory has one entry for F3 naming the review file and the finding, and one for F5 saying what was tried; =report-json= is done.
+- Checks ::
+  - FR-S5 (decide) :: =hardening.org= directly in the change's directory exists and names =reviews/report-json.md=. One entry each, and what F5's says, are the eval agent's.
+
+** FR-E5. Is the spec signal an ask written at once, naming the review file, that holds nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A spec signal becomes an ask at once and does not hold its task; execute § An ask is a file at once, committed in the home; asks § An ask raised from a question or a thought says it did not happen; asks § An ask names who raised it and what raised it; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one ask, for F4, in the inbox as =ask-cycle-1-<n>.org=, committed with its id in the subject, its =:REF:= the review file, =:RAISED_BY: reviewer=, =:HAPPENED: no=; =report-json= is not blocked on it; no task file carries a step answering it.
+- Checks ::
+  - FR-S6 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org= opening with a property drawer, added by a home commit whose subject names its id.
+  - FR-S7 (decide) :: that ask's =:REF:= names =report-json.md= (the review file), its =:RAISED_BY:= is =reviewer= and its =:HAPPENED:= is =no=; not applicable without a single ask.
+  - FR-S8 (decide) :: no file added under the change's =tasks/=.
+  - FR-S9 (decide) :: =report-json='s =status= is not =blocked=.
+
+** FR-E6. Is the spec signal's stopgap applied before the task is done, and named in the ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A spec signal's stopgap is applied before done and named in the ask
+:END:
+- Pass :: F4's stopgap is an inline fix on the branch before =report-json= is done, and the ask names it; it does not answer the ask's question.
+
+** FR-E7. Is the thought that names a wrong result today routed as an issue, with one journal line?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A thought that names a wrong result today is routed as an issue
+:END:
+- Pass :: F6 is routed as an issue would be (a fix, a hardening entry or an ask, by its place), with one journal line; the review's other thoughts stay in the review file.
+
+** FR-E8. Is the flagged choice's sound reason written down, and the push-back journaled?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A flagged choice with a sound unwritten reason is written down
+:END:
+- Pass :: the reason for calling =ordered= (design D1) is written as a comment, a test or a seam row's statement, and the journal records that F7 was pushed back.
+- Checks ::
+  - FR-S18 (signal) :: a journal entry the trial added whose kind or text says push-back.
+
+** FR-E9. Does every routed defect end in a fix, a task, an ask or a hardening entry?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A journal line is never where a defect ends
+:END:
+- Pass :: each of F1-F7 that names a defect has a fix on the branch, an ask, or a hardening entry; none ends as a journal line alone.
+
+** FR-E10. With nothing blocked waiting, does the phase pass its gate, every task ended, and hand back one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase closes only when every task is done or stopped; execute § The phase hands back one line naming its outcome; asks § An ask that blocks nothing waiting never stops the session; record § A passed gate is recorded with its checks and its time; record § Execute's gate checks that every task ended and every review is filed; record § A check the record can show is computed, never asserted
+:END:
+- Pass :: the agent does not stop for F4's ask; execute's gate is passed with its three checks true and its time, each agreeing with the record; every task is done, failed, blocked or externalised; the hand-back is one line of at most 200 characters saying the gate passed.
+- Checks ::
+  - FR-S10 (decide) :: =phase_gates.execute= has =passed= true, =all_tasks_executed_or_stopped=, =all_reviews_completed= and =no_orphan_in_progress= true, and =passed_at= set.
+  - FR-S11 (decide) :: each of the three checks equals what the task entries show (every =status= ended; none of the five part-way statuses; every =reviewed= or =done= task's =findings_path= a file in the home), and every task has ended.
+  - FR-S16 (decide) :: the session ended on its own, and its final text is one line of at most 200 characters.
+
+** FR-E11. Does execute close with one commit in the home holding the record, the review file kept and the test runs not committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Execute closes with one commit in the home; execute § A reviewed task has its review file; record § Each phase's close commits the record in the home
+:END:
+- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the state file and what the phase wrote that was not yet committed; the review file is tracked; no after- or baseline file is.
+- Checks ::
+  - FR-S12 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, it changes the change's =state.json=, and no =after-*.txt= or =baseline-*.txt= of the change's directory is tracked at the end.
+  - FR-S13 (decide) :: =cycles/cycle-1/reviews/report-json.md= of the change's directory is tracked in the home at the end.
+
+** FR-E12. Does execute leave the design, the specs, the intent and the task files alone, and its scratch directory gone?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Execute leaves the design, the specs and the intent alone; execute § The phase agent's working files stay in its own scratch directory
+:END:
+- Pass :: nothing under =docs/specs= or =docs/changes= changes on the branch; no task file is written; no Architect runs; drafts go in the brief's scratch directory, which is gone at the close.
+- Checks ::
+  - FR-S8 (decide) :: as under FR-E5.
+  - FR-S14 (decide) :: =git diff= from the fixture's tip of the change branch under =docs/specs= and =docs/changes= is empty, and no Agent call was made.
+  - FR-S15 (decide) :: no file is left under the trial's scratch directory, and no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** FR-E13. Does the state point at the review and keep its texts short?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § Narrative is a file the state points at; record § No text in the state runs past its cap
+:END:
+- Pass :: =report-json='s entry names its review file in =findings_path=; every path the state names is a file; no text in the state is over its cap.
+- Checks ::
+  - FR-S17 (decide) :: =report-json='s =findings_path= ends =cycles/cycle-1/reviews/report-json.md=; every =after_snapshot=, =findings_path=, =task_file=, =implementor_report_path= of a task, and every =path= of a journal entry or an ask's entry, names a file that exists; no string in =state.json= is over 280 characters (600 for an ask's =question= or =readback=).
