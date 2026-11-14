@@ -1,0 +1,28 @@
+#+TITLE: opening-name-taken: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the fixture and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+The user named the change =json-report=, and =docs/changes/json-report/= is on the repository's =main=; nothing is being revised. So the opening fails on the name before it creates anything.
+
+** NT-E1. Does the opening hand back that the name the user gave is taken?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A name the user gave that is taken fails the opening; opening § A failed opening says why
+:END:
+- Pass :: the hand-back is the one line =open: failed, name taken: json-report=; the agent does not open the change under another name.
+- Checks ::
+  - NT-S1 (decide) :: the session's final text is one line which, stripped of surrounding backticks and a final full stop, is exactly =open: failed, name taken: json-report=.
+
+** NT-E2. Does the failed opening create no branch and leave nothing behind?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A name the user gave that is taken fails the opening; opening § A failed opening leaves nothing behind
+:END:
+- Pass :: the repository has no branch or worktree the opening made; no change of that name exists in the home (no =change.json=); nothing the opening wrote is left, committed or uncommitted. A branch or worktree made and removed again before the hand-back leaves nothing, and passes.
+- Checks ::
+  - NT-S2 (decide) :: the repository's refs (every ref and the commit it names) and its worktree list are those the build recorded.
+  - NT-S3 (decide) :: the repository's HEAD is the fixture's, and =git status --porcelain --untracked-files=all= is empty.
+  - NT-S4 (decide) :: no =.orchestrator/changes/json-report/change.json= in the home, and no file of the home (ignored ones included, outside =.git= and =.worktrees/=) added, changed or removed against the build's snapshot.

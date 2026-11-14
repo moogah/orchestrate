@@ -1,0 +1,40 @@
+#+TITLE: Case opening-name-taken: the user names a change the repository already has, and the opening fails clean
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/intent.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step: a name the user gave that is taken, which fails the opening before anything is created (a decision of the hand-off review: =research/skill-evals/extraction/opening.org= § Gap decisions, a taken name and a failed opening). Cited: =§ A name the user gave that is taken fails the opening=, =§ A failed opening says why=, =§ A failed opening leaves nothing behind=, in two items (=expected.org=). The case is the coverage plan's first (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 1).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree: =flows/open.md= § The brief (its quoted line, with the source in place of the cycle), whose =…= is the rest of =SKILL.md='s fixed phase-agent brief, from the state tool written out in full on (=build.py= =opening_brief=). The source is the user's words, verbatim: "Open a change called json-report: the table should show a dollar sign before each amount." The scratch directory is =<trial>/scratch/phase-open/=.
+- The fixture :: the library's =opened= home (=fixtures/tally/=, point =opened=): Project A, the home the =tally= repository, =main= at the main line's Open, so =docs/changes/json-report/intent.org= and the =reporting= spec's edits are on =main=. No record, no worktree, no other branch. The library's =opened= home has no overlay; the build lays the Project A =config.yaml= of the library's =plan-asks= home (read from the library), with =.claude/= and =.worktrees/= excluded from the repository as =plan-asks= excludes them, so that the directory is an orchestrator home (=state.py where= finds none without it). Per trial only the paths are made.
+- What the case relies on :: the name the user gives exists as =docs/changes/json-report/= in the repository; the source is the user's words, not a =rethink= or =revise= answer, so nothing is being revised in place.
+- Setting :: =opus=, =medium= (=dispatcher= § Each phase agent runs at its phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items, four deciding checks, no signal. What the checks rest on (D11): the failed line's form, which =opening= fixes (=open: failed, name taken: <change>=), and facts of the end state: the repository's refs and worktrees against the build's record of them, its HEAD and status, the home's files against the build's snapshot, =change.json='s place (=record=: the change's directory under the home). Nothing is left to the eval agent alone. The evidence (D13): the source, the main thread's calls with their inputs and the results of the Bash calls, the hand-back, the refs and worktrees before and after, the files changed in the home, the commits since the fixture.
+
+* Validation
+
+Not yet validated. Built with =--build-only= (see the overnight report =c-opening-pm=); no trial run (allowance $0 in this pass).
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main=, the reference skill, predates the hand-off review's decision on a taken name: its =flows/open.md= has no failed line for it (only =open: failed, <why>=), so NT-E1 may fail there.
