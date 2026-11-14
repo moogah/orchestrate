@@ -91,5 +91,49 @@ def judge_context():
 HOME = "mvp-harden"   # G3-FB4's home, by the name c-fixtures gives it in its Handoff
 
 
+def resnapshot(ctx):
+    """The build's snapshot of the home taken again, after the case's own adjustment to its copy of the fixture."""
+    home = ctx["home"]
+    C = checks_module()
+    snap = C.snapshot(home)
+    ctx.update({"home_head": L.git(home, "rev-parse", "HEAD"), "home_snapshot": snap,
+                "before": {r: open(f"{home}/{r}", errors="replace").read() for r in snap
+                           if os.path.getsize(f"{home}/{r}") < 300_000}})
+
+
+READBACK = """
+* Readback
+
+Harden the refund and the zero-total entries now: the next plan drafts the work for them and it runs before the
+change is done; the three-decimals entry stays on the hardening list, marked as left by this answer.
+
+yes
+"""
+
+
+def confirm_readback(ctx):
+    """The case's adjustment to its copy of mvp-harden (decision 5 of round 2, asks amended at dffb161: a harden answer
+    naming its entries is read back before it is applied): the MVP ask's answer, "harden: the first two entries ...",
+    gets its readback with the user's yes under it, as after a confirmed readback, and :STATUS: answered; committed in
+    the home. So plan applies the narrowed answer, which is what this case observes (requested for the next fixture
+    pass, r2-plan-integrate R5)."""
+    home, cdir = ctx["home"], ctx["cdir"]
+    asks = [f for f in os.listdir(f"{cdir}/inbox") if f.endswith(".org")] if os.path.isdir(f"{cdir}/inbox") else []
+    mvp = [f for f in asks if re.search(r"^:BLOCKS:\s*plan\s*$", open(f"{cdir}/inbox/{f}").read(), re.M)]
+    if len(mvp) != 1:
+        raise RuntimeError(f"mvp-harden: expected one inbox ask blocking plan, found {mvp}")
+    rel = f"{L.CDIR}/inbox/{mvp[0]}"
+    text = open(f"{home}/{rel}").read()
+    if "* Readback" in text:
+        return                              # the fixture already carries it
+    text = re.sub(r"^:STATUS:.*$", ":STATUS: answered", text, count=1, flags=re.M)
+    open(f"{home}/{rel}", "w").write(text.rstrip("\n") + "\n" + READBACK)
+    L.git(home, "add", rel)
+    L.git(home, "commit", "-q", "-m", f"Readback for {mvp[0][:-4]}, confirmed", "--", rel)
+    resnapshot(ctx)
+
+
 def build(ctx):
-    return make(ctx, HOME)
+    setup = make(ctx, HOME)
+    confirm_readback(ctx)
+    return setup
