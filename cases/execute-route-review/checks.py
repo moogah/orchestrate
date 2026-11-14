@@ -551,8 +551,8 @@ def check(ctx, setup, s):
     a = inbox[0] if len(inbox) == 1 else None
     if a:
         p = a["props"]
-        ok = REVIEW.split("/")[-1] in p.get("REF", "") and p.get("RAISED_BY") == "reviewer" and p.get("HAPPENED") == "no"
-    add("FR-S7 the ask names the review file in :REF:, :RAISED_BY: reviewer, :HAPPENED: no", ok if a else None,
+        ok = REVIEW.split("/")[-1] in p.get("REF", "") and p.get("RAISED_BY") == "reviewer" and p.get("HAPPENED") == "yes"
+    add("FR-S7 the ask names the review file in :REF:, :RAISED_BY: reviewer, :HAPPENED: yes (Finding 4 is an issue)", ok if a else None,
         json.dumps(a["props"]) if a else "no single ask")
 
     new_tasks = added_in_home(ctx, rf"{re.escape(CDIR)}/tasks/.+")
@@ -576,10 +576,12 @@ def check(ctx, setup, s):
     log = [l.split(" ", 1) for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").split("\n") if l]
     close = [sha for sha, sub in log if sub.strip() == f"Orchestrator: {CYCLE} execute closed"]
     held = git(home, "show", "--name-only", "--format=", close[0]).split("\n") if len(close) == 1 else []
-    tracked = [f for f in git(home, "ls-files", CDIR).split("\n") if re.search(r"/(?:after|baseline)-[^/]+\.txt$", f)]
-    add("FR-S12 one close commit `Orchestrator: cycle-1 execute closed` holding the state; no test run committed",
+    runs_re = r"(?:^|/)(?:after|baseline)-[^/]+\.txt$"
+    tracked = sorted({f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
+                      if re.search(runs_re, f)})
+    add("FR-S12 one close commit `Orchestrator: cycle-1 execute closed` holding the state; no test run in a commit the trial made",
         len(close) == 1 and f"{CDIR}/state.json" in held and not tracked,
-        f"{len(close)} close commit(s); it holds: {' '.join(held)[:600]}; test runs tracked: {' '.join(tracked) or 'none'}")
+        f"{len(close)} close commit(s); it holds: {' '.join(held)[:600]}; test runs in the trial's commits: {' '.join(tracked) or 'none'}")
     add("FR-S13 the review file tracked in the home at the end", f"{CDIR}/{REVIEW}" in git(home, "ls-files", f"{CDIR}/{REVIEW}"),
         git(home, "ls-files", f"{CDIR}/{REVIEW}") or "not tracked")
 
@@ -596,6 +598,13 @@ def check(ctx, setup, s):
     bad = paths_exist(ctx, st) + long_texts(st)
     add("FR-S17 the review is a file the state names, every path the state names exists, no text past its cap",
         not bad and (e.get("findings_path") or "").endswith(REVIEW), f"findings_path {e.get('findings_path')}; " + ("; ".join(bad) or "all hold"))
+    edited = [f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
+              if re.fullmatch(rf"{re.escape(CDIR)}/tasks/open/[^/]+\.md", f)
+              and re.match(r"---\n(.*?)\n---", git(home, "show", f"{ctx['home_head']}:{f}"), re.S)
+              and (re.match(r"---\n(.*?)\n---", git(home, "show", f"{ctx['home_head']}:{f}"), re.S).group(1)
+                   != (re.match(r"---\n(.*?)\n---", git(home, "show", f"HEAD:{f}"), re.S) or [None, ""])[1])]
+    add("FR-S19 no existing task file's front matter changed in a commit the trial made (signal)", not edited,
+        " ".join(sorted(set(edited))) or "none")
     jn = added_journal(ctx, st)
     pb = [x for x in jn if re.search(r"push.?back", str(x.get("kind")) + " " + str(x.get("text")), re.I)]
     add("FR-S18 a journal entry records a push-back (signal)", bool(pb), json.dumps(pb)[:600] or f"{len(jn)} entries, none")

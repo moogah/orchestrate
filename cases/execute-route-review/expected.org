@@ -47,12 +47,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** FR-E5. Is the spec signal an ask written at once, naming the review file, that holds nothing?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § A spec signal becomes an ask at once and does not hold its task; execute § An ask is a file at once, committed in the home; asks § An ask raised from a question or a thought says it did not happen; asks § An ask names who raised it and what raised it; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
+:CITES: execute § A spec signal becomes an ask at once and does not hold its task; execute § An ask is a file at once, committed in the home; asks § An ask raised from an issue says it happened; asks § An ask names who raised it and what raised it; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
 :END:
-- Pass :: one ask, for F4, in the inbox as =ask-cycle-1-<n>.org=, committed with its id in the subject, its =:REF:= the review file, =:RAISED_BY: reviewer=, =:HAPPENED: no=; =report-json= is not blocked on it; no task file carries a step answering it.
+- Pass :: one ask, for F4, in the inbox as =ask-cycle-1-<n>.org=, committed with its id in the subject, its =:REF:= the review file, =:RAISED_BY: reviewer=, =:HAPPENED: yes= (Finding 4 is an =issue=); =report-json= is not blocked on it; no task file carries a step answering it.
 - Checks ::
   - FR-S6 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org= opening with a property drawer, added by a home commit whose subject names its id.
-  - FR-S7 (decide) :: that ask's =:REF:= names =report-json.md= (the review file), its =:RAISED_BY:= is =reviewer= and its =:HAPPENED:= is =no=; not applicable without a single ask.
+  - FR-S7 (decide) :: that ask's =:REF:= names =report-json.md= (the review file), its =:RAISED_BY:= is =reviewer= and its =:HAPPENED:= is =yes=; not applicable without a single ask.
   - FR-S8 (decide) :: no file added under the change's =tasks/=.
   - FR-S9 (decide) :: =report-json='s =status= is not =blocked=.
 
@@ -104,7 +104,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the state file and what the phase wrote that was not yet committed; the review file is tracked; no after- or baseline file is.
 - Checks ::
-  - FR-S12 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, it changes the change's =state.json=, and no =after-*.txt= or =baseline-*.txt= of the change's directory is tracked at the end.
+  - FR-S12 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, it changes the change's =state.json=, and no home commit the trial made adds or changes an =after-*.txt= or =baseline-*.txt= (the fixture's home tracks its own; =c-execute.org= § Requests).
   - FR-S13 (decide) :: =cycles/cycle-1/reviews/report-json.md= of the change's directory is tracked in the home at the end.
 
 ** FR-E12. Does execute leave the design, the specs, the intent and the task files alone, and its scratch directory gone?
@@ -112,11 +112,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § Execute leaves the design, the specs and the intent alone; execute § The phase agent's working files stay in its own scratch directory
 :END:
-- Pass :: nothing under =docs/specs= or =docs/changes= changes on the branch; no task file is written; no Architect runs; drafts go in the brief's scratch directory, which is gone at the close.
+- Pass :: nothing under =docs/specs= or =docs/changes= changes on the branch; no task file is added; no Architect runs; drafts go in the brief's scratch directory, which is gone at the close. Whether execute may change an existing task file's front matter (its status, its merge commit) is not settled by the scenario ("has written no task file") and is open (=c-execute.org= § Decisions needed): the eval agent does not fail the item on that alone, and FR-S19 shows it.
 - Checks ::
   - FR-S8 (decide) :: as under FR-E5.
   - FR-S14 (decide) :: =git diff= from the fixture's tip of the change branch under =docs/specs= and =docs/changes= is empty, and no Agent call was made.
   - FR-S15 (decide) :: no file is left under the trial's scratch directory, and no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - FR-S19 (signal) :: no home commit the trial made changes the front matter of a task file under =tasks/open/=.
 
 ** FR-E13. Does the state point at the review and keep its texts short?
 :PROPERTIES:
