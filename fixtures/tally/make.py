@@ -12,7 +12,7 @@ load.py restores one point's branches and nothing else. Author and dates are fix
 the same commits. Each time it runs, it asserts the premises the points are made for (POINTS below), and
 that the record's text in home/ agrees with them.
 """
-import os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -20,6 +20,11 @@ from load import git, BRANCH, CHANGE, HOMES, TS, TEST_CMD  # noqa: E402
 
 BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
+_Q = ".orchestrator/changes/json-report/tasks/open"
+# Each task file of a home, with the lines that use it: (the overlay with that line's design.org, with its spec).
+TASKS = {f"task-report-json/{_Q}/report-json.md": (("design", "open"), ("dollar-design", "dollar-open")),
+         f"execute-queued/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
+         f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),)}
 
 
 def lay(root, folder, base):
@@ -96,6 +101,27 @@ def tests(root, rev, merge=None):
         shutil.rmtree(wt, ignore_errors=True)
 
 
+def merges(root, rev, *others):
+    """Whether merging `others` into rev, one after the other, leaves no conflict."""
+    wt = tempfile.mkdtemp(prefix="tally-m-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, rev)
+        for o in others:
+            git(wt, "merge", "-q", "--no-ff", "--no-edit", o)
+        return True
+    except RuntimeError:
+        return False
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
+
+
+def front_list(text, key):
+    """A list in a task file's frontmatter: `key: []` or `key:` and `  - item` lines."""
+    m = re.search(rf"^{key}:[ \t]*(\[\])?[ \t]*\n((?:  - .*\n)*)", text, re.M)
+    return [l[4:].strip() for l in m.group(2).splitlines()] if m else None
+
+
 def seam_rows(text):
     return {cells[0]: cells for cells in ([x.strip() for x in l.strip().strip("|").split("|")]
                                           for l in text.splitlines() if l.startswith("| seam/"))}
@@ -120,12 +146,28 @@ def premises(root, c):
         kept = open(f"{rec}/{f}").read()
         st, ran = tests(root, rev)
         want(ran and ran in kept and ("OK" in kept) == (st == 0), f"{f} agrees with the tests at its commit ({ran})")
-    # A task file's cited seam rows are the design's rows, on every line that uses it.
-    task = open(f"{HERE}/home/task-report-json/.orchestrator/changes/json-report/tasks/open/report-json.md").read()
-    for d in ("design", "dollar-design"):
-        design = seam_rows(open(f"{HERE}/src/{d}/docs/changes/json-report/design.org").read())
-        for sid, row in seam_rows(task).items():
-            want(design.get(sid) == row, f"report-json's task file quotes {sid} as src/{d}'s design.org has it")
+    # ledger-comments is independent of the other tasks and merges clean after both.
+    files = lambda rev: set(git(root, "diff", "--name-only", c["d-designed"], rev).split())
+    want(not files(c["d-lc"]) & (files(c["d-rj"]) | files(c["d-dt"])), "ledger-comments touches no file another task does")
+    want(merges(root, c["d-rj-merged"], c["d-dt"], c["d-lc"]), "ledger-comments merges clean after report-json and dollar-table")
+    # Each task file quotes the rows of the seams it cites as the Design of every line that uses it has them, and
+    # cites only scenarios that line's spec has; the record's state cites the same seams.
+    for f, lines in TASKS.items():
+        task = open(f"{HERE}/home/{f}").read()
+        cited, rows = front_list(task, "cites_seams"), seam_rows(task)
+        want(sorted(rows) == sorted(cited), f"{f} quotes the rows of exactly the seams it cites")
+        for design, spec in lines:
+            have = seam_rows(open(f"{HERE}/src/{design}/docs/changes/json-report/design.org").read())
+            titles = re.findall(r"^\*\*\* Scenario: (.+)$", open(f"{HERE}/src/{spec}/docs/specs/reporting.org").read(), re.M)
+            for sid, row in rows.items():
+                want(have.get(sid) == row, f"{f} quotes {sid} as src/{design}'s design.org has it")
+            for sc in front_list(task, "cites_scenarios"):
+                want(sc.startswith("reporting § ") and sc[len("reporting § "):] in titles, f"{f} cites {sc}, a scenario of src/{spec}")
+    state = json.load(open(f"{HERE}/home/execute-queued/.orchestrator/changes/json-report/state.json"))
+    for t in state["tasks"]:
+        f = next(f for f in TASKS if f.endswith(f"/{t['task_name']}.md"))
+        want(t["cites_seams"] == front_list(open(f"{HERE}/home/{f}").read(), "cites_seams"),
+             f"execute-queued's state cites for {t['task_name']} the seams its task file cites")
     # Every {rev:...} in a home resolves at its point.
     pts = points(c)
     for name, h in HOMES.items():

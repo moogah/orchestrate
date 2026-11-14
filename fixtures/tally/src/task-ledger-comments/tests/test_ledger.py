@@ -13,6 +13,7 @@ class ParseLine(unittest.TestCase):
 
 class Load(unittest.TestCase):
     def test_semicolon_comment(self):
+        # reporting § A comment line is skipped
         import os, tempfile
         from tally.ledger import load
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
