@@ -99,6 +99,7 @@ def build(ctx):
     ctx.update({"paths": p, "task_text": task, "start": L.git(home, "rev-parse", TASK_BRANCH),
                 "refs_before": C.branches(home), "worktrees_before": C.worktrees(home),
                 "stash_before": C.stash(home), "home_snapshot": C.snapshot(home),
+                "trial_snapshot": C.trial_snapshot(ctx["trial_dir"]),
                 "change_branch": CHANGE_BRANCH, "task_branch": TASK_BRANCH})
     return {"cwd": p["worktree"], "prompt": brief, "tools": TOOLS, "judge_context": judge_context(brief)}
 

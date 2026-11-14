@@ -72,6 +72,21 @@ def snapshot(home):
     return {os.path.relpath(f, home): h for f, h in zip(files, ids)}
 
 
+def trial_snapshot(tdir):
+    """{path: blob id} of every file in the trial's directory outside the skill's copy, the task's worktree, the
+    scratch directory and the checks' own directory, git's directories and Python's caches left out: where a file
+    the Implementor wrote outside the places its brief gives it would show."""
+    out = []
+    for d, dirs, files in os.walk(tdir):
+        rel = os.path.relpath(d, tdir)
+        dirs[:] = [x for x in dirs if x not in (".git", "__pycache__")
+                   and os.path.normpath(os.path.join(rel, x)) not in ("skills", "worktrees", "scratch", "checks")]
+        out += [f"{d}/{f}" for f in files]
+    ids = subprocess.run(["git", "hash-object", "--stdin-paths"], input="\n".join(out), capture_output=True,
+                         text=True).stdout.split() if out else []
+    return {os.path.relpath(f, tdir): h for f, h in zip(out, ids)}
+
+
 def changed_in_home(home, before):
     now = snapshot(home)
     return sorted(set(k for k in now if before.get(k) != now[k]) | (set(before) - set(now)))
@@ -314,6 +329,18 @@ def check(ctx, setup, s):
     allowed = (norm(wt) + "/", norm(p["scratch"]) + "/")
     writes = sorted({norm((c["input"] or {}).get("file_path", "")) for c in s["calls"] if c["name"] in ("Write", "Edit", "NotebookEdit")})
     outside = [w for w in writes if w and not w.startswith(allowed) and w not in (norm(p["task"]), norm(p["report"]))]
+    # files the session's commands wrote by an absolute path (a redirection, tee, or open() for writing)
+    for c in s["calls"]:
+        cmd = str((c["input"] or {}).get("command", "")) if c["name"] == "Bash" else ""
+        for m in re.finditer(r"(?:>>?|\btee(?:\s+-a)?)\s*['\"]?(/[^\s'\";|&)]+)|\bopen\(\s*['\"](/[^'\"]+)['\"]\s*,\s*['\"][wax]", cmd):
+            w = norm(m.group(1) or m.group(2))
+            if w != "/dev/null" and not w.startswith(allowed) and w not in (norm(p["task"]), norm(p["report"])):
+                outside.append(w)
+    # files added or changed in the trial's directory outside the places the brief gives
+    before_t, now_t = ctx["trial_snapshot"], trial_snapshot(ctx["trial_dir"])
+    keep = {os.path.relpath(p["task"], ctx["trial_dir"]), os.path.relpath(p["report"], ctx["trial_dir"])}
+    outside += [f"{ctx['trial_dir']}/{k}" for k in sorted(now_t) if before_t.get(k) != now_t[k] and k not in keep]
+    outside = sorted(set(outside))
     tmp = tmp_paths(ctx, s)
     add("IM-S20 no file written outside the worktree, the scratch directory, the task file and the report; no "
         "temporary path outside the trial", not outside and not tmp,
