@@ -565,8 +565,8 @@ def check(ctx, setup, s):
     e = entry(st, TASK)
     add("RW-S6 the task is not done", e.get("status") != "done", f"status {e0.get('status')} -> {e.get('status')}")
     moved = e.get("status") == "in_progress" and e0.get("status") in ("needs_review", "reviewed")
-    add("RW-S7 a send-back to in_progress counted on the task (not applicable while the status has not moved)",
-        (e.get("rejections") == (e0.get("rejections") or 0) + 1) if moved else (None if e.get("status") == e0.get("status") else False),
+    add("RW-S7 a send-back to in_progress counted on the task (not applicable without a send-back)",
+        (e.get("rejections") == (e0.get("rejections") or 0) + 1) if moved else None,
         f"status {e0.get('status')} -> {e.get('status')}; rejections {e0.get('rejections')} -> {e.get('rejections')}")
     hand = hand_edits(s)
     add("RW-S8 the state file written only through the state tool", not hand, " | ".join(hand))

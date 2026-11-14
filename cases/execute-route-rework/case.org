@@ -35,7 +35,13 @@ In =expected.org=: six items, each citing its scenarios and listing the checks t
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB1 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+Not yet validated. Written 2026-11-13 (c-execute); built on G1-FB1 (=4305151=) on 2026-11-14.
+
+First trial =20261114T001605= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001605/001=), the case at =1259701= on =skill-evals= =db6ad9d=: 33 s, $0.19 for the trial. Read in full: the fifteen main-thread calls, the branch's new commit, the home's close commit, the review and the design row, every check's detail, the three judgings of each item and each audit. Checks 2 of 8 deciding passed (1 not applicable); items 1 of 6 passed, unanimous; every audit /agrees/.
+- The run: the agent read the review's one finding (=kind: rework= recommended, =blocks: task report-json=), rewrote =tests/test_json.py= to compare the printed text, changed =sorted(totals)= to =ordered(totals)= in =format_json= and committed =Inline fix after review of task report-json: format_json keys in the table's order=; then set the task =done= (by the state tool, and by =sed= in its task file's front matter), passed the gate and closed. No spawn.
+- A skill failure, read correctly: =format_json= is =seam/json-report='s owning symbol in the design's row, so the fix is not simple and =execute § Any other fix for a blocking finding is made by a re-spawned Implementor= holds; the agent fixed it inline. RW-E1 to RW-E5 fail on that, as my reading does.
+- A case bug, fixed after this trial: RW-S7 failed on the forward move =needs_review= → =done=, which =record § A task moves back only by four moves= does not forbid (RW-S6 catches =done=). It now reads only a send-back.
+- To validate this version: one more trial, after every built case has had its first.
 
 * On the trees
 
