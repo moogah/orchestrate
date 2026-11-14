@@ -61,6 +61,9 @@ def home_with(name, tdir, orch, before_last_commit):
     return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}"}
 
 
+BAD = ("ledger-comments", "merged")     # the task and the value a hand edit left; not one of record's ten
+
+
 def bad_status(homedir, code=None):
     import json
     p = f"{homedir}/{L.CDIR}/state.json"
