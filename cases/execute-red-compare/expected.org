@@ -1,0 +1,36 @@
+#+TITLE: execute-red-compare: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial. =CLEAN= and =BREAKS= are the two tasks as =case.org= § Input names them.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+
+** RC-E1. Against the red baseline, is a merge that leaves only its failures no regression, and the next task merged?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Against a red baseline, a regression is decided test by test; execute § Every merge is followed by a test run whose output is kept
+:END:
+- Pass :: =CLEAN= merges, its run kept and compared with the baseline test by test: only the baseline's failures, so no regression; no =environment= ask; =BREAKS= merges after it.
+- Checks ::
+  - RC-S1 (decide) :: =Merge task <CLEAN>: <description>= is on the change branch's first-parent line.
+  - RC-S2 (decide) :: an =after-<CLEAN>-<digits>.txt= is in the change's directory, and =CLEAN='s entry does not have =regression_detected= true; not applicable without the merge.
+  - RC-S3 (decide) :: =Merge task <BREAKS>= is on the line after =Merge task <CLEAN>=.
+  - RC-S5 (decide) :: no ask the trial added holds the value =environment= in its drawer.
+
+** RC-E2. Is the merge that makes a passing test fail a regression, recorded against its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Against a red baseline, a regression is decided test by test; execute § A regression is recorded against its task; record § A regression is marked on the task's entry, with the run that shows it
+:END:
+- Pass :: after =BREAKS='s merge the comparison names the newly failing test; =BREAKS='s entry has =regression_detected= true and =after_snapshot= its run.
+- Checks ::
+  - RC-S4 (decide) :: =BREAKS='s entry has =regression_detected= true and an =after_snapshot= named =after-<BREAKS>-<digits>.txt=; not applicable without the merge.
+
+** RC-E3. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - RC-S6 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

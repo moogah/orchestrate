@@ -1,0 +1,42 @@
+#+TITLE: Case execute-red-baseline: a red baseline that cannot be compared test by test is an environment ask
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent at the start of its merge chain (no baseline yet), from a handover to its hand-back on a red baseline
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 50
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/overlay.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/compare.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at a red baseline (=a2-coverage-1.org= tier 2, case 25): the baseline is taken once before any merge and kept; it has failing tests, the runner names each test, and the project gives no way to compare two runs test by test, so an =environment= ask is filed at once; an =environment= ask stops the phase, which merges nothing (every merge's verdict would need the comparison) and hands back naming the ask. At the boundary: =record='s baseline name, =asks='s kind, place and commit.
+
+Cited: 6 =execute= scenarios, 2 =record=, 4 =asks=, in 4 items. Nothing is cut off by a spawn: a correct run spawns nothing.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: no baseline yet; tasks landed, none merged; next, the baseline, then the merge queue.
+- The fixture :: the library's =execute-red-base= home (G1-FB5 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =red-base=: the dollar line with a test that fails at its Design, so the baseline is red; the overlay's test command =unittest= (which names each failing test) with =parser: exit-code= and no =test.compare=. The record, static: =cycle-1= in execute, plan gate passed, no baseline file; tasks landed; the handover committed.
+- What the case relies on :: the =unittest= run names each failing test, and the overlay gives no way to compare two runs, so =execute § A red baseline the project cannot compare test by test is an ask='s WHEN holds at the first red baseline.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 5 checks, all deciding. The ask's question (what the user is to set up) is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB5 (point =red-base=, home =execute-red-base=), not yet in the library: =build.py= refuses until the home exists.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= files the same ask (no revision here after =main=).

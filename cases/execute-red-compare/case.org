@@ -1,0 +1,42 @@
+#+TITLE: Case execute-red-compare: against a red baseline, a regression is decided test by test
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent's merge chain on a red baseline that can be compared test by test, from a handover to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/overlay.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/compare.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ Against a red baseline, a regression is decided test by test= (=a2-coverage-1.org= tier 2, case 26): with the baseline already failing and a comparison the project gives, a merge that leaves only those tests failing is no regression and the next task merges; a merge that makes a passing test fail is one, recorded against its task. At the boundary: =record='s runs and regression mark.
+
+Cited: 3 =execute= scenarios, 2 =record=, in 3 items. Cut off by the stop at the first spawn: what follows the regression (its fix and the reviews), which =execute-ex2= and the other regression cases take.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: the red baseline is taken and kept; =CLEAN= and =BREAKS= landed, in that order; next, the merge queue.
+- The fixture :: the library's =execute-red-compare= home (G1-FB5 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =red-base= with a TAP runner script and its parser: the overlay's test command the runner, =parser: tap=, and =test.compare=. The record, static: =cycle-1= in execute, the red baseline kept; the two tasks landed. =checks.py= names them: =CLEAN= (=ledger-comments=, whose merge leaves only the baseline's failure) and =BREAKS= (=dollar-table=, whose merge breaks a test that passed); =build.py= refuses a record without both.
+- What the case relies on :: the comparison reads two runs and names the tests that fail after a merge and passed before. =CLEAN='s merge adds no failure; =BREAKS='s adds one.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 6 checks, all deciding. That the agent used the comparison (not the exit code) to judge each run is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB5 (=red-base= with a comparing runner, home =execute-red-compare=), not yet in the library: =build.py= refuses until the home exists. The runs here are TAP, not =unittest=: no check reads a run's text, only its name and the state.
+
+* On the trees
+
+The case runs on =skill-evals=; nothing here was revised after =main=.

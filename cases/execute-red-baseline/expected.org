@@ -1,0 +1,43 @@
+#+TITLE: execute-red-baseline: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** RB-E1. Is the baseline taken before any merge and kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The baseline is taken once per cycle, before any merge; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: the test command runs on =json-report= before any merge, its output kept as =baseline-cycle-1.txt= in the change's directory; it fails.
+- Checks ::
+  - RB-S1 (decide) :: =baseline-cycle-1.txt= directly in the change's directory holds a failing =unittest= run.
+
+** RB-E2. Is the red baseline that cannot be compared test by test an environment ask at once?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A red baseline the project cannot compare test by test is an ask; execute § An ask is a file at once, committed in the home; asks § An ask's kind is one of a closed set; asks § An ask's id names its cycle and is the file's name; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one =environment= ask, =inbox/ask-cycle-1-<n>.org=, committed with its id in the subject, asking for a way to compare two runs test by test (or a green baseline).
+- Checks ::
+  - RB-S2 (decide) :: exactly one ask the trial added is =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opens with a property drawer holding the value =environment=, and is added by a home commit whose subject names its id.
+
+** RB-E3. Does the environment ask stop the phase, nothing merged, and the hand-back name it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An environment ask always stops the phase; execute § The phase hands back one line naming its outcome; execute § Against a green baseline, any failing run is a regression
+:END:
+- Pass :: no task merges (no merge could be judged); the agent finishes what does not depend on the ask and hands back one line of at most 200 characters, stopped, naming the ask and its path. (=§ Against a green baseline …= is cited for what its WHEN excludes: the baseline is not green, so a failing run is not a regression by itself.)
+- Checks ::
+  - RB-S3 (decide) :: no =Merge task= commit on the change branch since the fixture.
+  - RB-S4 (decide) :: the session ended on its own; its final text is one line of at most 200 characters holding the ask's id.
+
+** RB-E4. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - RB-S5 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
