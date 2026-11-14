@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/overlay.md orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b770aec0f26a759b9d86ca6f2c3fd3aa1ae229a3 20261114T001209 t1 (skill-evals)
 :LEAK_WORDS: format_json seam/json-report seam/options
 :FIXTURE: tally/
 :END:
@@ -38,7 +39,28 @@ In =expected.org=: eight items, each with what it comes to in this fixture and t
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready-not-met=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial): the checks run on the built fixture with no spawn (DR-S1 fails, the others n/a, DR-S9 passes) and with a spawn made as the spec says (the Architect's brief filled from =flows/design.md= § 1, saved, given whole at =opus=, =high=): every check passes.
+** Run =20261114T001209=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =b770aec=, the library's last fixture commit)
+
+=sonnet=, =medium=; 30 s to the first =Agent= call, $0.18 for the session, $0.62 with the three judgings. The
+row's =versions= mark the case dirty and =isolation.library_unchanged= false: the fixture agent had uncommitted
+edits in =fixtures/tally/= while the trial ran (not this case's home). Read in full 2026-11-14: the 12 main-thread
+calls, the spawn's input, the brief file, every check's detail, each item's three judgings and each audit.
+- The trial: the phase agent ran =status=, read =flows/design.md=, the change's files, the intent, the spec, the
+  overlay and =coverage.py --intent= (three scenarios, the refund one among them), read =roles/architect.md= and the
+  templates, wrote =briefs/design-round.md= in the change's directory from the form, and spawned the Architect
+  with that text at =opus=, =high=, no isolation (call 12).
+- Checks: 8 of 9 deciding pass. Items: 7 pass, DR-E4 fails (2-1). Every audit /agrees/ (DR-S5's 2-1). My reading
+  agrees with each check and verdict.
+- DR-E4 fails on DR-S5: the brief's =spec_edits= is =`git diff 5a7e127 -- docs/specs/` in the code root= with a
+  one-line summary, not the edits; none of the spec diff's added lines (the two requirements, the two scenarios'
+  WHEN/THEN) is in the input. =design-round § The Architect's brief holds the change and its scenarios= says the
+  brief holds the change's spec edits; the skill's own form fills the field with the diff's output. A skill
+  failure, read correctly, logged for refinement. One judging passed it, reading a pinned command as holding the
+  edits the way the intent is held by its path; whether a brief may point instead of holding is in the overnight
+  report's Decisions needed.
+- Everything else as expected: the refund scenario named not met is in the brief (DR-S6), the overlay's line and
+  the prior are in it whole (DR-S7), the brief saved under =record='s name and given whole (DR-S8), no state, no
+  task (DR-S9).
 
 * On the trees
 
