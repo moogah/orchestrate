@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: ddb3222 20261114T001636 t1 (skill-evals)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -36,7 +37,21 @@ The evidence (D13): the prompt; the two asks as the fixture laid them; the main 
 
 * Validation
 
-Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+** Run =20261114T001636=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =ddb3222=, a fixture commit)
+
+=claude-opus-5-5=, 14 s, 72,054 tokens, $0.32; three judgings $0.28; stopped at the first =Agent= call. The version
+is marked dirty by the fixture agent's uncommitted work in =fixtures/tally/=, which this home (=round-answered=, from
+the committed library) does not use. Read in full 2026-11-14: the transcript, the evidence, every check, verdict and
+audit, the home the trial left (=/private/tmp/skill-evals/20261114T001636/001=).
+
+What the dispatcher did: one Bash call recording plan's agent (=phase-plan=, =opus=, =medium=; the tool put it in
+=agents-pending.json=, no state yet) and running =status= (=not_initialized=); then spawned the design round's phase
+agent at =sonnet=, =medium=, its brief the fixed one for "the design round of =json-report=", the home, no cycle.
+Nothing else: no read, no =init=, the two answered asks untouched.
+
+My reading agrees with every check (5 deciding, 1 signal, all pass), every item verdict (4 of 4 pass, unanimous) and
+every audit (all /agrees/). Seen, not cited: the brief's scratch directory is under =~/.claude/scratch/=, outside
+the trial (the skill's choice of the dispatcher's scratch).
 
 * On the trees
 
