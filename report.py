@@ -33,7 +33,8 @@ def history(counting_only=True):
     return [r for r in rows if r.get("counts") or not counting_only]
 
 
-def coverage():
+def coverage(tree_spec="main"):
+    tree = harness.resolve_tree(tree_spec)
     cases = [run.load_case(d) for d in sorted(os.listdir(f"{run.EVALS}/cases"))   # a held case (no build.py) is
              if os.path.exists(f"{run.EVALS}/cases/{d}/case.org")                 # skipped; its scenarios count
              and os.path.exists(f"{run.EVALS}/cases/{d}/build.py")]                # uncited until it is built
@@ -43,13 +44,12 @@ def coverage():
             for tid, kind, cs in run.citations(c):
                 for s in cs:
                     cited[s].append(f"{c['id']}:{tid}")
-    for f in sorted(os.listdir(run.SPECS)):
-        cap = f[:-4]
-        sc = run.scenarios(cap) if f.endswith(".org") else None
+    for cap in run.spec_names(tree):
+        sc = run.scenarios(cap, tree)
         if not sc or not any(k.startswith(cap + " § ") for k in cited):
             continue
         n_cited = n_none = 0
-        print(f"{cap} ({run.SPECS}/{f})")
+        print(f"{cap} ({run.specs_where(tree)}/{cap}.org)")
         for title, test in sc.items():
             by = cited.get(f"{cap} § {title}")
             if by:
@@ -64,7 +64,7 @@ def coverage():
         print(f"  {n_cited} of {len(sc)} scenarios cited, {n_none} marked none, {len(sc) - n_cited - n_none} uncited\n")
     on_specs = {c["id"] for c in cases if c["props"].get("CAPABILITY")}
     print("Cases not yet on a spec, by outcome:")
-    text = open(run.OUTCOMES).read()
+    text = run.outcomes_text(tree)
     outcomes = re.findall(r"^\*\* (O-[A-Z]+-\d+)\. (.*)$", text, re.M)
     by_outcome = collections.defaultdict(list)
     for c in cases:
@@ -241,6 +241,7 @@ if __name__ == "__main__":
     ap.add_argument("--run")
     ap.add_argument("--keep", type=int, default=3)
     ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--tree", default="main", help="coverage: the tree whose specs are read (a ref or a worktree path)")
     a = ap.parse_args()
-    {"coverage": coverage, "compare": lambda: compare(a.run), "items": lambda: items_report(a.run), "promotions": promotions,
+    {"coverage": lambda: coverage(a.tree), "compare": lambda: compare(a.run), "items": lambda: items_report(a.run), "promotions": promotions,
      "prune": lambda: prune(a.keep, a.yes)}[a.what]()

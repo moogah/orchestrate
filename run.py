@@ -21,11 +21,13 @@ RECEIVER = None          # the run's OTLP receiver (lib/telemetry.py); None for 
 EVALS = harness.EVALS
 HISTORY = f"{EVALS}/history.jsonl"
 RESULTS = f"{EVALS}/results"
-# The outcome list a case must name an outcome from (it lives on the branch that carries it).
-OUTCOMES = os.environ.get("SKILL_EVALS_OUTCOMES",
-                          f"{harness.WORKSPACE}/.worktrees/skill-evals/orchestrate/docs/outcomes.org")
-# The specs the cases test (orchestrate/docs/specs/<capability>.org on skill-evals).
-SPECS = os.environ.get("SKILL_EVALS_SPECS", f"{harness.WORKSPACE}/.worktrees/skill-evals/orchestrate/docs/specs")
+# The specs the cases test and the frozen outcome list, read from the tree under test at its commit
+# (orchestrate/docs/specs/<capability>.org, orchestrate/docs/outcomes.org): each tree's citations are checked
+# against its own specs. SKILL_EVALS_SPECS (a directory) and SKILL_EVALS_OUTCOMES (a file) override them.
+SPECS_REL = "orchestrate/docs/specs"
+OUTCOMES_REL = "orchestrate/docs/outcomes.org"
+SPECS = os.environ.get("SKILL_EVALS_SPECS")
+OUTCOMES = os.environ.get("SKILL_EVALS_OUTCOMES")
 CITE = re.compile(r"([a-z][a-z0-9/-]*) § ([^;|]+?)\s*(?=;|$)")
 
 
@@ -41,13 +43,39 @@ def load_case(cid):
     return {"id": cid, "dir": d, "props": props, "build": mod("build"), "checks": mod("checks")}
 
 
-def scenarios(capability):
+def tree_text(tree, rel):
+    """A file of the tree at its commit, or None when the commit has no such file."""
+    r = harness.sh(["git", "-C", tree["source"], "show", f"{tree['commit']}:{rel}"])
+    return r.stdout if r.returncode == 0 else None
+
+
+def spec_text(capability, tree):
+    """A spec's text: from SKILL_EVALS_SPECS when set, else from the tree under test at its commit."""
+    if SPECS:
+        p = f"{SPECS}/{capability}.org"
+        return open(p).read() if os.path.exists(p) else None
+    return tree_text(tree, f"{SPECS_REL}/{capability}.org")
+
+
+def spec_names(tree):
+    """The capabilities the tree's specs name (or SKILL_EVALS_SPECS's)."""
+    if SPECS:
+        return sorted(f[:-4] for f in os.listdir(SPECS) if f.endswith(".org"))
+    ls = harness.sh(["git", "-C", tree["source"], "ls-tree", "--name-only", f"{tree['commit']}:{SPECS_REL}"]).stdout
+    return sorted(f[:-4] for f in ls.split() if f.endswith(".org"))
+
+
+def specs_where(tree):
+    return SPECS or f"{tree['label']} {tree['commit'][:7]}:{SPECS_REL}"
+
+
+def scenarios(capability, tree):
     """The scenario titles of a spec, with each one's :TEST: property when it has one."""
-    p = f"{SPECS}/{capability}.org"
-    if not os.path.exists(p):
+    text = spec_text(capability, tree)
+    if text is None:
         return None
     out = {}
-    for m in re.finditer(r"^\*\*\* Scenario: (.+?)\n(:PROPERTIES:\n.*?:END:\n)?", open(p).read(), re.M | re.S):
+    for m in re.finditer(r"^\*\*\* Scenario: (.+?)\n(:PROPERTIES:\n.*?:END:\n)?", text, re.M | re.S):
         t = re.search(r"^:TEST:\s*(.*)$", m.group(2) or "", re.M)
         out[m.group(1).strip()] = t.group(1).strip() if t else None
     return out
@@ -101,20 +129,24 @@ def unlisted_checks(case):
             [f"{c} listed with two kinds" for c, e in sorted(listed.items()) if e["kind"] == "conflict"])
 
 
-def unknown_citations(case):
-    """Citations that name no scenario of their spec."""
+def unknown_citations(case, tree):
+    """Citations that name no scenario of their spec, on the tree under test."""
     bad, specs = [], {}
     for tid, _, cs in citations(case):
         for c in cs:
             cap, title = c.split(" § ", 1)
-            specs.setdefault(cap, scenarios(cap))
+            specs.setdefault(cap, scenarios(cap, tree))
             if specs[cap] is None or title not in specs[cap]:
                 bad.append(f"{tid}: {c}")
     return bad
 
 
-def outcome_ids():
-    return set(re.findall(r"^\*\* (O-[A-Z]+-\d+)\.", open(OUTCOMES).read(), re.M))
+def outcomes_text(tree):
+    return open(OUTCOMES).read() if OUTCOMES else (tree_text(tree, OUTCOMES_REL) or "")
+
+
+def outcome_ids(tree):
+    return set(re.findall(r"^\*\* (O-[A-Z]+-\d+)\.", outcomes_text(tree), re.M))
 
 
 def case_ids():
@@ -340,7 +372,6 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep each trial's directory (kept anyway with --validate)")
     a = ap.parse_args()
     os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
-    known = outcome_ids()
     run_id = claim_run_id()
     global RECEIVER
     if not a.build_only:
@@ -350,17 +381,25 @@ def main():
     for cid in a.cases:
         case = load_case(cid)
         if case["props"].get("CAPABILITY"):
-            bad = unknown_citations(case)
-            if bad:
-                print(f"refused: case {cid} cites scenarios {SPECS} does not have: " + "; ".join(bad), file=sys.stderr)
-                continue
             bad = unlisted_checks(case)
             if bad:
                 print(f"refused: case {cid}: its checks and the items that list them disagree: " + "; ".join(bad),
                       file=sys.stderr)
                 continue
-        elif case["props"].get("OUTCOME", "") not in known:
-            print(f"refused: case {cid} names {case['props'].get('OUTCOME')!r}, not an outcome on {OUTCOMES}", file=sys.stderr)
+        on = []                                  # the trees whose specs (or outcome list) the case is on
+        for tree in trees:
+            if case["props"].get("CAPABILITY"):
+                bad = unknown_citations(case, tree)
+                if bad:
+                    print(f"refused: case {cid} on {tree['label']}: cites scenarios {specs_where(tree)} does not have: "
+                          + "; ".join(bad), file=sys.stderr)
+                    continue
+            elif case["props"].get("OUTCOME", "") not in outcome_ids(tree):
+                print(f"refused: case {cid} on {tree['label']}: names {case['props'].get('OUTCOME')!r}, not an outcome "
+                      f"of {OUTCOMES or OUTCOMES_REL}", file=sys.stderr)
+                continue
+            on.append(tree)
+        if not on:
             continue
         v = versions(case)
         validated_at, valid = validation(case, v)
@@ -370,7 +409,7 @@ def main():
                   "not validated at a commit (:VALIDATED: <commit> ...)" if not validated_at else
                   f"what runs of it changed since {validated_at[:7]}, its validation"), file=sys.stderr)
         n_trials = 1 if (a.validate or a.build_only) else (a.trials or int(case["props"].get("TRIALS", 3)))
-        for tree in trees:
+        for tree in on:
             for n in range(1, n_trials + 1):
                 rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only,
                                 keep=a.keep or a.validate, v=v, validated_at=validated_at)
