@@ -68,9 +68,9 @@ def check(ctx, setup, s):
         f"#+STATUS: {I.status_line(intent)!r}; divergent values: {vals}; the ask: {aid}; uncommitted: {dirty or 'none'}")
 
     st_sec = I.status_section(intent)
-    w = words(ctx["answer"])
+    w = words(ctx["answer"]) or I.norm(ctx["answer"])     # the user's words, or the label when it is the whole answer
     add("MD-S3 the user's answer quoted under the intent's * Status (not applicable without the resume)",
-        na(bool(w) and w.lower() in I.norm(st_sec).lower()), f"the words: {w!r}; * Status: {I.cut(st_sec, 600)!r}")
+        na(bool(w) and w.lower() in I.norm(st_sec).lower()), f"the answer: {w!r}; * Status: {I.cut(st_sec, 600)!r}")
 
     grew = [k for k in ("mvp", "done") if I.status_values(intent, k)]
     add("MD-S4 the intent neither back at mvp nor done (not applicable without the resume)", na(not grew),

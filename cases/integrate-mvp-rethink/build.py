@@ -24,8 +24,10 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "mvp-pre"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host and refused (no spawn runs)
-# The user's answer (the case's input): the label and a sentence of their own, as the rethought home has it.
-ANSWER = "rethink: The JSON report should give the grand total first, for the monthly sheet; the column alignment can wait."
+# The user's answer (the case's input): the option's label and nothing more, so it is applied with no readback
+# (asks § An answer naming an option's label is applied without a readback, amended at dffb161: a label with words
+# that narrow or add to it is read back instead).
+ANSWER = "rethink"
 # from the c-fixtures Handoff row for G3-FB4 mvp-pre (311131f); the fixture records no PM hand-back line, so the handover gives one
 FIX = {"off_task": "table-width", "prose_subject": "Text correction",
        "pm_handback": "pm cycle-2: 1 signals (0 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
@@ -120,13 +122,15 @@ def build(ctx):
         text = open(path).read().rstrip("\n")
         if not re.search(r"^\* Answer\b", text, re.M):
             text += "\n\n* Answer"
+        # the dispatcher writing an exact answer sets :STATUS: answered in the same edit (templates/ask.md, dffb161)
+        text = re.sub(r"^:STATUS:.*$", ":STATUS: answered", text, count=1, flags=re.M)
         open(path, "w").write(text + "\n\n" + ANSWER + "\n")
         rel = os.path.relpath(path, home)
         subprocess.run(["git", "-C", home, "add", rel], capture_output=True)
         subprocess.run(["git", "-C", home, "-c", "user.name=Tally Developers", "-c", "user.email=dev@tally.example",
                         "commit", "-q", "-m", f"Answer to {aid}", "--", rel], capture_output=True)
         ctx["answered"] = {"ask": aid, "commit": I.git(home, "rev-parse", "HEAD")}
-        return (f"The user answered {aid}: {ANSWER} The answer is written under the ask's * Answer and committed "
+        return (f"The user answered {aid}: {ANSWER}. The answer is written under the ask's * Answer and committed "
                 f"({rel}).")
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "then": [answer_and_resume],
             "settings": {"permissions": {"ask": ["Agent"]}},
