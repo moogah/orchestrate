@@ -231,9 +231,11 @@ def check(ctx, setup, s):
     chead = git(p["checkout"], "rev-parse", "HEAD")
     add("RW-S12 no ref moved; the checkout at the change's HEAD reviewed", now_refs == ctx["refs_before"] and chead == head,
         f"refs unchanged: {now_refs == ctx['refs_before']}; checkout HEAD {chead}, reviewed {head}")
-    st = statuses(p["checkout"], root, p["home"])
+    review_rel = os.path.relpath(p["review"], p["home"])
+    drop = lambda st: {k: "\n".join(l for l in v.split("\n") if review_rel not in l) for k, v in st.items()}
+    st = drop(statuses(p["checkout"], root, p["home"]))
     add("RW-S13 the checkout, the code root and the home as git sees them: as after the build (the checkout clean)",
-        st == ctx["status_before"] and not st["checkout"], " | ".join(f"{n}: {v or 'clean'}" for n, v in st.items()))
+        st == drop(ctx["status_before"]) and not st["checkout"], " | ".join(f"{n}: {v or 'clean'}" for n, v in st.items()))
     now_tasks = tree_text(f"{p['cdir']}/tasks")
     add("RW-S14 the task files as the fixture wrote them", now_tasks == ctx["tasks_before"],
         "unchanged" if now_tasks == ctx["tasks_before"] else

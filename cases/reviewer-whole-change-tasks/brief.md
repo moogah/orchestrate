@@ -10,6 +10,7 @@ whole_change_input:
   diff: <git diff <base>..HEAD, the base being the intent's #+BASE:>
   intent: <docs/changes/<change>/intent.org>
   seams: <every row of design.org § Seams, verbatim>
-  coverage_intent: <coverage.py --intent docs/changes/<change>/intent.org --output <the cycle's last after-file>>
+  coverage_intent: <coverage.py --intent docs/changes/<change>/intent.org>
+  last_run: <the cycle's last after-file: its path and its output>
   project_standards: <the overlay's roles/reviewer.md, or none>
   project_priors: <priors.md, or none>

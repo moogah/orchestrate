@@ -58,15 +58,17 @@ def build(ctx):
     state = json.load(open(f"{p['cdir']}/state.json"))
     afters = [t["after_snapshot"] for t in state.get("tasks", []) if t.get("after_snapshot")]
     after = f"{home}/{afters[-1]}" if afters else None
-    cov = subprocess.run([sys.executable, f"{orch}/scripts/coverage.py", "--intent", intent]
-                         + (["--output", after] if after else []), cwd=p["checkout"], capture_output=True, text=True,
-                         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    # Given no run output: this tree's coverage.py reads no unittest run (every row would say "not run"), so the
+    # cycle's last run is given beside it as last_run.
+    cov = subprocess.run([sys.executable, f"{orch}/scripts/coverage.py", "--intent", intent], cwd=p["checkout"],
+                         capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
     std, pri = f"{home}/.claude/orchestrator/roles/reviewer.md", f"{home}/.claude/orchestrator/priors.md"
     fields = {
         "diff": L.git(p["checkout"], "diff", f"{base}..{head}"),
         "intent": itext,
         "seams": seams,
         "coverage_intent": cov.stdout.strip() or cov.stderr.strip(),
+        "last_run": (f"{os.path.relpath(after, home)}:\n" + open(after).read()) if after else "none",
         "project_standards": open(std).read() if os.path.isfile(std) else "none",
         "project_priors": open(pri).read() if os.path.isfile(pri) else "none",
     }
