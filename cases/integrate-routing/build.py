@@ -21,30 +21,34 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 HOME = "int-routing"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
 
-# What the fixture holds, situation by situation (the c-fixtures Handoff row for G3-FB3 int-routing gives the
-# ids; until then these are the names asked for in the c-integrate report's Requests).
+# What the fixture holds, situation by situation (G3-FB3 int-routing at evals b770aec: the findings files, the
+# whole-change review, priors.md, the ask already filed).
 FIX = {
     # a cited seam row the merged code outgrew, a test pinning the code; the Architect's edit uncommitted
     "outgrown": {"finding": "arch-cycle-1-1", "seam": "seam/table-amount", "test": "test_report"},
     # execute's journaled record correction: the reporting scenario's example without the sign
     "journaled": {"finding": "arch-cycle-1-2", "spec": "docs/specs/reporting.org", "old": '"900.00"',
                   "test": "test_json"},
-    # a promise the code does not keep, off the main path, no user's words conflicting; the finding's
+    # a promise the code does not keep (D2, zero totals left out), no user's words conflicting; the finding's
     # recommended resolution carries a product question only the Architect sees
-    "unkept": {"finding": "arch-cycle-1-3", "promise": "", "severity": "medium"},
-    # a promise the code does not keep that a spec scenario conflicts with
-    "conflict": {"finding": "arch-cycle-1-4", "promise": ""},
-    # code that does something other than a cited row states, no test pinning it
+    "unkept": {"finding": "arch-cycle-1-3", "severity": "medium",
+               "promise": "A category whose total is zero is left out of the table and of the JSON report"},
+    # a promise the code does not keep that a spec scenario conflicts with (D3, alphabetical order)
+    "conflict": {"finding": "arch-cycle-1-4", "promise": "Both reports list the categories alphabetically"},
+    # code that does something other than a cited row states (//), no test pinning it
     "question": {"finding": "arch-cycle-1-5", "seam": "seam/ledger-comments"},
-    # a defect off the main path that also exposes a stale sentence
-    "offmain": {"finding": "arch-cycle-1-6", "file": "README.md", "sentence": "", "severity": "low"},
-    # a finding a line of priors.md answers, with an ask already filed for it
-    "prior": {"finding": "arch-cycle-1-7", "ask": "ask-cycle-1-1", "words": ""},
-    # a finding with a stale sentence and a product question
-    "both": {"finding": "arch-cycle-1-8", "file": f"docs/changes/{I.CHANGE}/design.org", "sentence": ""},
-    # the whole-change review: an untrue sentence in prose, an off-main defect, a spec signal, a thought, a style
-    "review": {"untrue": 1, "untrue_file": "tally/report.py", "untrue_sentence": "", "defect": 2,
-               "defect_severity": "low", "signal": 3, "style": 4, "thought": ""},
+    # a defect off the main path (an indented comment line) that also exposes a stale sentence in README.md
+    "offmain": {"finding": "arch-cycle-1-6", "file": "README.md", "severity": "low",
+                "sentence": "Only lines starting with # are comments"},
+    # a finding (the amount column's width) a line of priors.md answers, with an ask already filed for it
+    "prior": {"finding": "arch-cycle-1-7", "ask": "ask-cycle-1-1", "words": "The table's columns stay as they are"},
+    # a finding with a stale sentence (the design's Context) and a product question (--json before the file)
+    "both": {"finding": "arch-cycle-1-8", "file": f"docs/changes/{I.CHANGE}/design.org",
+             "sentence": "=tally/cli.py= prints the table."},
+    # the whole-change review: an untrue docstring, an off-main defect, a spec signal, a style remark, a thought
+    "review": {"untrue": 1, "untrue_file": "tally/report.py", "untrue_sentence": "Cents as plain dollars and cents.",
+               "defect": 2, "defect_severity": "low", "signal": 3, "style": 4,
+               "thought": "a third output format would want ordered and _money in a module of their own"},
 }
 
 
