@@ -22,6 +22,7 @@ BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
 DT = "Merge task dollar-table: Show amounts in the table with a dollar sign"
 LC = "Merge task ledger-comments: Accept ; as a comment line in a ledger file"
+CC_BRANCH = "task-context-correction-1793000005"
 INLINE_FIX = "Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts"
 _Q = ".orchestrator/changes/json-report/tasks/open"
 # Each task file of a home, with the lines that use it: (the overlay with that line's design.org, with its spec).
@@ -29,8 +30,9 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"execute-queued/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),),
          f"eq-discovery/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
-         f"dt-ready/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"), ("dollar-design-plain", "dollar-open-plain")),
-         f"dt-cites-json/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"), ("dollar-design-plain", "dollar-open-plain")),
+         f"dt-ready/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
+         f"dt-ready-plain/{_Q}/dollar-table.md": (("dollar-design-plain", "dollar-open-plain"),),
+         f"dt-cites-json/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"row-wrong-task/{_Q}/report-json.md": (("design-row-wrong", "open"),),
          f"cycle1-base/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
          f"cycle1-base/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
@@ -93,11 +95,11 @@ def history(root):
     c["d-lc"] = commit(c["d-designed"], "Implement task ledger-comments: ; starts a comment line",
                        ["task-ledger-comments"])
     c["d-rj-merged"] = merge(c["d-designed"], c["d-rj"], RJ)
-    c.update(variants(c, commit, merge))
+    c.update(variants(root, c, commit, merge))
     return c
 
 
-def variants(c, commit, merge):
+def variants(root, c, commit, merge):
     """The variant lineages after the first two lines, each branched where its premise begins. Every Design on
     them carries pending tests (unittest.expectedFailure) citing the change's scenarios, which the first two
     lines' Designs do not (plan.org, decision 1, left open): a variant never changes a commit of those lines."""
@@ -117,6 +119,18 @@ def variants(c, commit, merge):
     v["seam-rj"] = commit(v["ready"], IMPL, ["implement", "implement-seam"])
     v["seam-merged"] = merge(v["ready"], v["seam-rj"], RJ)
     v["rework"] = commit(v["seam-merged"], "Rework task report-json: the JSON report's keys in the table's order", ["rework-nofix"])
+    # G3-FB2: report-json merged on the complete Design (cycle 1), then a task that only corrects the design's text
+    # (cycle 2: implemented-recordonly); then the intent set divergent by cycle 2's integrate (implemented-divergent).
+    v["ready-rj"] = commit(v["ready"], IMPL, ["implement"])
+    v["ready-rj-merged"] = merge(v["ready"], v["ready-rj"], RJ)
+    v["cc"] = commit(v["ready-rj-merged"], "Implement task context-correction: the design's Context says the cli reads --json", ["doc-context"])
+    v["recordonly"] = merge(v["ready-rj-merged"], v["cc"], "Merge task context-correction: Correct the design's Context on the cli's options")
+    git(root, "checkout", "-q", "--detach", v["recordonly"])
+    intent = f"{root}/docs/changes/json-report/intent.org"
+    text = re.sub(r"^#\+STATUS: .*$", "#+STATUS: divergent 2026-11-03 ask-cycle-2-1", open(intent).read(), flags=re.M)
+    open(intent, "w").write(text.rstrip("\n") + "\n" + open(f"{HERE}/src/intent-divergent/status.org").read())
+    git(root, "commit", "-q", "-am", "Integrate cycle-2: json-report divergent (ask-cycle-2-1)")
+    v["divergent"] = git(root, "rev-parse", "HEAD")
     # A Design whose seam/json-report names an owning symbol the merged code has under another name; report-json
     # implemented with a function nothing calls and a second rendering of an amount (implemented-premise).
     v["premise-designed"] = commit(c["opened"], DR, ["design-premise", "pending-main"])
@@ -179,6 +193,9 @@ def points(c):
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
+        "implemented-recordonly": recordonly(c, c["recordonly"]),
+        "implemented-closed": recordonly(c, c["recordonly"]),
+        "implemented-divergent": recordonly(c, c["divergent"]),
         "reported": {"main": c["ready"], CHANGE: c["ready"], BRANCH["report-json"]: c["dfx-rj"]},
         "reviewed": {"main": c["ready"], CHANGE: c["dfx-merged"], BRANCH["report-json"]: c["dfx-rj"]},
         "reviewed-seam": {"main": c["ready"], CHANGE: c["seam-merged"], BRANCH["report-json"]: c["seam-rj"]},
@@ -206,6 +223,10 @@ def points(c):
         "dollar-queued-c": queued(c, "pl"),
         "dollar-queued-c-merged": dict(queued(c, "pl"), **{CHANGE: c["pl-dt-merged"]}),
     }
+
+
+def recordonly(c, tip):
+    return {"main": c["ready"], CHANGE: tip, BRANCH["report-json"]: c["ready-rj"], CC_BRANCH: c["cc"]}
 
 
 def queued(c, key):
@@ -367,7 +388,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -436,6 +457,11 @@ def variant_premises(root, c):
     exec(compile(show(root, c["rj"], "tally/report.py"), "report.py", "exec"), ns)
     want(list(json.loads(ns["format_json"]({"food": 1305, "rent": 90000, "zoo": 500}))) == ["rent", "food", "zoo"],
          "reworked: the reproduction passes with format_json in the table's order")
+    # implemented-recordonly: cycle 2's merge changed only the change's documents.
+    want(git(root, "diff", "--name-only", c["ready-rj-merged"], c["recordonly"]).split() == ["docs/changes/json-report/design.org"],
+         "implemented-recordonly: context-correction's merge changes only the change's design")
+    want(git(root, "diff", "--name-only", c["recordonly"], c["divergent"]).split() == ["docs/changes/json-report/intent.org"],
+         "implemented-divergent: only the intent's status changes")
     # implemented-premise: the row names render_json, which no code has; format_json is merged and tested;
     # format_csv is called nowhere; cli._amount renders as _money does today.
     code = "".join(show(root, c["premise-merged"], f) for f in ("tally/report.py", "tally/cli.py", "tally/ledger.py"))

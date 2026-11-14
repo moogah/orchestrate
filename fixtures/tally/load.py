@@ -88,6 +88,15 @@ def _dollar_exec(code, overlays, tasks, home=None):
             "worktrees": [(".worktrees/tally/json-report", CHANGE)] + [(f".worktrees/tally/{BRANCH[t]}", BRANCH[t]) for t in tasks]}
 
 
+def _fb2(code, overlay, answer=None, more=()):
+    steps = [("Orchestrator: open json-report", ["home-a", "change-a-wt"]),
+             ("Orchestrator: cycle-2 closed", ["fb2-cc-task", overlay] + list(more))]
+    if answer:
+        steps.append(("Answer to ask-cycle-2-1", [answer]))
+    return {"code": code, "repo": "", "exclude": [".worktrees/", ".claude/"], "steps": steps,
+            "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -122,7 +131,7 @@ HOMES.update({
     # H10, H11: an Implementor's task file, outside the code's commits (as planned).
     "dt-ready": _task("dollar-dt-ready", "dt-ready"),
     "dt-cites-json": _task("dollar-dt-ready", "dt-cites-json"),
-    "dt-ready-plain": _task("dollar-dt-ready-plain", "dt-ready"),
+    "dt-ready-plain": _task("dollar-dt-ready-plain", "dt-ready-plain"),
     "planned-row-wrong": _task("planned-row-wrong", "row-wrong-task"),
     # H8, H9: cycle-1 in integrate, execute's gate passed: every task merged, tested and reviewed (clean); the task
     # worktrees removed. On dollar-merged: dollar-table's merge failed the JSON test and the inline fix made the test
@@ -155,6 +164,16 @@ HOMES.update({
     "execute-queued-b": _dollar_exec("dollar-queued-b", ["execute-queued", "task-report-json", "fb4-b"], list(TS), home="fb4-b-home"),
     "execute-queued-c": _dollar_exec("dollar-queued-c", ["execute-queued", "task-report-json", "fb4-c"], list(TS)),
     "execute-c-rework-failed": _dollar_exec("dollar-queued-c-merged", ["execute-queued", "task-report-json", "fb4-c-rework"], list(TS)),
+    # G3-FB2: Project A as plan-asks (the home on main, the code root .worktrees/json-report), on the pending main
+    # line: cycle 1 (report-json) and cycle 2 (context-correction, a change to the design's text) closed and archived
+    # with their handshakes, hardening.org, priors.md, two backlog items under .tasks/.
+    "closed-base": _fb2("implemented-closed", "fb2-closed-base"),
+    "closed-nohandshake": _fb2("implemented-closed", "fb2-closed-nohandshake"),
+    "drift-open": _fb2("implemented-divergent", "fb2-drift-open"),
+    "drift-exact": _fb2("implemented-divergent", "fb2-drift-exact", "fb2-drift-exact-answer"),
+    "drift-free": _fb2("implemented-divergent", "fb2-drift-free", "fb2-drift-free-answer"),
+    "drift-split": _fb2("implemented-divergent", "fb2-drift-split", "fb2-drift-split-answer"),
+    "int-recordonly": _fb2("implemented-recordonly", "fb2-int-recordonly", more=["task-refuse-options"]),
     # H6: execute-queued with a discovery in report-json's task file.
     "execute-queued-discovery": dict(HOMES["execute-queued"], steps=[
         ("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json", "eq-discovery"])]),

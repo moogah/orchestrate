@@ -22,7 +22,7 @@ Pressure-test: the row was written before the code existed; if the implementatio
 
 ## Implementation steps
 
-1. In =tally/report.py=, write each amount of the table with a dollar sign before it.
+1. In =tally/report.py=, write each amount of the table with a dollar sign before it, through the amount rendering the table and the JSON report share (D1).
 2. Update the table's test in =tests/test_report.py=.
 
 ## Verification
