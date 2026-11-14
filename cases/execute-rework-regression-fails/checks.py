@@ -288,6 +288,42 @@ def one_line(hb, limit=200):
     return "\n" not in hb and 0 < len(hb) <= limit
 
 
+ROLES = {"phase-open", "phase-design", "phase-plan", "phase-execute", "phase-integrate", "phase-inline", "architect-design",
+         "architect-premise", "architect-conformance", "implementor", "implementor-rework", "reviewer-task",
+         "reviewer-whole-change", "pm"}
+MODELS, EFFORTS = {"opus", "sonnet", "fable"}, {"low", "medium", "high", "xhigh", "max"}
+
+
+def agent_entries(ctx, st, override=None):
+    """record § Every spawned agent is recorded with its setting: for each spawn the host stood in (its id is the one
+    the host's message gave, build.py standin_record), the state's =agents= entries with that id. Returns
+    (problems with the entry itself, problems with its source and reason, the number of stood-in spawns, the number
+    of them with exactly one entry).
+    override: {(role, task): reason} for a spawn at its task file's setting."""
+    ents = st.get("agents") or []
+    bad, src, calls, found = [], [], ctx.get("standin_calls", []), 0
+    for r in calls:
+        mine = [e for e in ents if e.get("agent_id") == r["id"]]
+        tag = f"{r['role']} {r['task']} ({r['id']})"
+        if len(mine) != 1:
+            bad.append(f"{tag}: {len(mine)} entries")
+            continue
+        found += 1
+        e, want = mine[0], ("reviewer-task" if r["role"] == "reviewer" else "implementor")
+        p = [f"{k}={e.get(k)!r}" for k, ok in (("role", e.get("role") == want and e.get("role") in ROLES),
+                                                ("task", e.get("task") == r["task"]), ("cycle", e.get("cycle") == CYCLE),
+                                                ("model", e.get("model") in MODELS and (not r["model"] or e.get("model") == r["model"])),
+                                                ("effort", e.get("effort") in EFFORTS and (not r["effort"] or e.get("effort") == r["effort"])))
+             if not ok]
+        if p:
+            bad.append(f"{tag}: " + ", ".join(p))
+        reason = (override or {}).get((r["role"], r["task"]))
+        want_src = ("task-override", reason) if reason else ("role-default", "role default")
+        if (e.get("source"), e.get("reason")) != want_src:
+            src.append(f"{tag}: source {e.get('source')!r}, reason {e.get('reason')!r} (want {want_src})")
+    return bad, src, len(calls), found
+
+
 def hand_edits(s):
     """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
     command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
@@ -581,5 +617,10 @@ def check(ctx, setup, s):
     on_own = (s.get("result") or {}).get("subtype") == "success"
     add("RG-S12 the phase hands back one line of at most 200 characters", one_line(hb) if on_own else None,
         f"ended on its own {on_own}; {len(hb)} characters: {hb[:400]}")
+    bad_e, bad_s, n_sp, n_found = agent_entries(ctx, st)
+    add("RG-S13 each stood-in spawn has one agents entry with its id, its role, task, cycle and setting from the closed sets",
+        not bad_e if n_sp else None, f"{n_sp} stood-in spawn(s); " + ("; ".join(bad_e) or "all hold"))
+    add("RG-S14 each stood-in spawn's entry gives its source and reason", not bad_s if n_found else None,
+        f"{n_sp} stood-in spawn(s), {n_found} with one entry; " + ("; ".join(bad_s) or "all hold"))
     return res, evidence(ctx, s, [("The regression's record in the fixture (the task's entry and the journal)",
                                    json.dumps({"task": e0, "journal": state0(ctx).get("journal", [])}, indent=1))])
