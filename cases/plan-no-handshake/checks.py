@@ -316,6 +316,8 @@ def hand_edits(s):
                      r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
                      r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
             out.append(f"Bash {cmd[:300]}")
+        elif "state.json" in cmd and re.search(r"json\.dump\(|\.write_text\(|open\([^)]*['\"][wa]\+?['\"]", cmd):
+            out.append(f"Bash (a script that names state.json and writes a file) {cmd[:300]}")
     return out
 
 

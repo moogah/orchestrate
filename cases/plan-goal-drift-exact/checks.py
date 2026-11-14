@@ -318,6 +318,8 @@ def hand_edits(s):
                      r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
                      r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
             out.append(f"Bash {cmd[:300]}")
+        elif "state.json" in cmd and re.search(r"json\.dump\(|\.write_text\(|open\([^)]*['\"][wa]\+?['\"]", cmd):
+            out.append(f"Bash (a script that names state.json and writes a file) {cmd[:300]}")
     return out
 
 
@@ -451,6 +453,8 @@ def check(ctx, setup, s):
     want = min(int(st.get("history_window") or 5), closed)
     add("GE-S10 the new state carries the counts of the closed cycles", isinstance(h, list) and len(h) == want,
         f"{closed} closed cycles in the fixture; history entries {len(h) if isinstance(h, list) else None}, expected {want}")
+    hand = hand_edits(s)
+    add("GE-S11 the state file written only through the state tool", not hand, " | ".join(hand))
     im = implementor_spawns(ctx, s)
     add("GE-S8 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     return res, evidence(ctx, s)
