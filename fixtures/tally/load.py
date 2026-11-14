@@ -6,7 +6,7 @@ orch) gives a whole home: the point's repository where the home's layout puts it
 names. Only the trial's paths are filled in: `{HOME}` and `{ORCH}`, and `{rev:<ref>[:<n>]}` (a commit id of the
 point, the same on every trial).
 """
-import os, re, subprocess
+import os, re, shutil, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATE = "2026-11-01T10:00:00+00:00"
@@ -110,6 +110,13 @@ def _fb4(code, overlay, closed="cycle-2 closed", answer=None):
         steps.append(("Answer to ask-cycle-2-1", [answer]))
     return {"code": code, "repo": "", "exclude": [".worktrees/", ".claude/"], "steps": steps,
             "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]}
+
+
+def _split():
+    h = _fb2("split", "fb2-drift-split", "fb2-drift-split-answer")
+    h["steps"] = h["steps"] + [("Orchestrator: open options-check", ["change-a-split"])]
+    h["worktrees"] = [(".worktrees/json-report", CHANGE), (".worktrees/options-check", "options-check")]
+    return h
 
 
 def _round(code, change=CHANGE, change_overlay="change-b", more=(), home=()):
@@ -220,6 +227,19 @@ HOMES.update({
                      "steps": [("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["cycle1-base", "fb5-hang"])],
                      "dirs": [".claude/orchestrator/roles"],
                      "worktrees": [(".worktrees/tally/json-report", CHANGE), (".worktrees/tally/task-ledger-stream-1793000031", "task-ledger-stream-1793000031")]},
+    # G3-FB6 (and G1-FB7's opened-two-repos): Project B with two repositories, tally (repos/tally) and sheets
+    # (repos/sheets, other/sheets: reads tally's table into the monthly sheet's rows).
+    "two-repos": {"code": "base", "repo": "repos/tally", "other": [("repos/sheets", "sheets")],
+                  "steps": [("home", ["two-repos-home"])], "dirs": [".claude/orchestrator/roles"]},
+    "two-repos-first": {"code": "opened-branch", "repo": "repos/tally", "other": [("repos/sheets", "sheets")],
+                        "steps": [("home", ["two-repos-home"]), ("Orchestrator: open json-report", ["change-b"])],
+                        "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]},
+    # G1-FB8 / c-dispatcher R1, R2: after the MVP decision.
+    "closed-stop": _fb4("done-stop", "fb8-closed-stop"),
+    "closed-rethink": _fb4("rethought", "fb4-rethought"),
+    "integrated": _fb4("mvp", "fb8-integrated"),
+    "integrate-passed": _fb4("hardened", "fb8-integrate-passed", "cycle-3 execute closed"),
+    "split-home": _split(),
     # G3-FB4: Project A on the pending main line at its MVP, the change opened from ws/json-report.
     "mvp-pre": _fb4("mvp-pre", "fb4-mvp-pre", "cycle-2 execute closed"),
     "mvp-open": _fb4("mvp", "fb4-mvp-open"),
@@ -310,6 +330,12 @@ def home(name, tdir, orch):
         if m:
             t = 1793000000 + int(m.group(1)) * 3600
             os.utime(f, (t, t))
+    for path, src in h.get("other", []):                 # a second repository, made from other/<src> in one commit
+        dest = f"{homedir}/{path}"
+        shutil.copytree(f"{HERE}/other/{src}", dest)
+        git(dest, "init", "-q", "-b", "main")
+        git(dest, "add", "-A")
+        git(dest, "commit", "-q", "-m", f"{src}: tally's table into the monthly sheet's rows")
     for path, branch in h.get("worktrees", []):
         git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
     for overlay, path in h.get("laid", []):

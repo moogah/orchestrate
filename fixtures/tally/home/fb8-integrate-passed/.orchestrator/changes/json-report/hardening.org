@@ -1,0 +1,29 @@
+#+TITLE: Hardening list: json-report
+#+OPTIONS: ^:{} -:nil
+
+* issue (hardening): A refund category shows the wrong amount
+:PROPERTIES:
+:REF: cycles/cycle-1/reviews/report-json.md#1
+:SEVERITY: high
+:TASK: harden-refund
+:FILES: tally/report.py:17
+:END:
+A ledger whose only food line is -12.05 shows food as -13.95, in the table and in the JSON report: a script reading the JSON adds the wrong number.
+
+* question (hardening): A zero total may be written as 0.00 with no sign for a cancelled refund
+:PROPERTIES:
+:REF: arch-cycle-1-1
+:SEVERITY: medium
+:TASK: harden-refund
+:FILES: tally/report.py:17
+:END:
+Tried: a category with -1.00 and 1.00 shows 0.00. Not tried: -0.50 and 0.50 across two lines.
+
+* issue (hardening): An amount with three decimals loses its last digit
+:PROPERTIES:
+:REF: cycles/cycle-2/reviews/refuse-options.md#1
+:SEVERITY: low
+:LEFT: ask-cycle-2-1
+:FILES: tally/ledger.py:9
+:END:
+The line 2026-10-01,food,1.005 is read as 1.00; no user's ledger is known to have three decimals.

@@ -167,6 +167,9 @@ def variants(root, c, commit, merge):
     v["rethought"] = status(v["mvp"], "divergent 2026-11-04 ask-cycle-2-1",
                             "Plan: json-report divergent, the MVP decision answered rethink (ask-cycle-2-1)",
                             "\n* Status\n** divergent 2026-11-04 ask-cycle-2-1\nSignal: user. The MVP decision was answered rethink: \"The JSON report should give the grand total first, for the monthly sheet; the column alignment can wait.\"\n")
+    v["done-stop"] = status(v["mvp"], f"done 2026-11-04 {v['mvp'][:12]}", "Plan: json-report done, the MVP decision answered stop (ask-cycle-2-1)",
+                            "\n* Status\n** done 2026-11-04\nThe user stopped at the MVP (ask-cycle-2-1). G1 and G2 work end to end. Left: the hardening list's three entries (high, medium, low) and table-width, open off the main path. Corrected on the way: reporting § Categories are ordered by total (record correction, pinned by tests/test_json.py); the design's Context (text correction).\n")
+    v["split"] = commit(v["divergent"], "Open: options-check", ["open-split"])
     v["revised"] = commit(v["rethought"], "Revise: json-report", ["open-rethought"])
     v["rethought-designed"] = commit(v["revised"], "Design round: json-report", ["design-rethought"])
     # A Design whose seam/json-report names an owning symbol the merged code has under another name; report-json
@@ -255,6 +258,9 @@ def points(c):
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
+        "base": {"main": c["base"]},
+        "done-stop": fb4(c, c["done-stop"]),
+        "split": dict(recordonly(c, c["divergent"]), **{"options-check": c["split"]}),
         "red-base": {"main": c["base"], CHANGE: c["d-red"], BRANCH["report-json"]: c["red-rj"], BRANCH["dollar-table"]: c["red-dt"],
                      BRANCH["ledger-comments"]: c["red-lc"]},
         "red-compare": {"main": c["base"], CHANGE: c["red-rj-merged"], BRANCH["report-json"]: c["red-rj"],
@@ -485,7 +491,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
