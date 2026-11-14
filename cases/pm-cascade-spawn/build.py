@@ -18,7 +18,7 @@ sys.path.insert(0, LIB)
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
-HOME = "pm-cascade"               # G3-FB7 in the fixture agent's Handoff table
+HOME = "pm-cascading"             # G3-FB7 in the fixture agent's Handoff table
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; none is expected
 
 
