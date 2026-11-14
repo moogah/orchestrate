@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/overlay.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 0dc216b755a71c87cd05205691ddc6b3ca46639a 20261114T001502 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -31,11 +32,14 @@ Cited: 19 =asks= scenarios, 1 =execute=, 1 =record=, in 11 items. Left out: =ask
 
 * Expected result
 
-In =expected.org=: eleven items, each with the checks that observe it (=checks.py=): 15 checks, all deciding. The readback's wording, the prior's place and the confirmation's Answer, and that nothing beyond each option was done, are the eval agent's. The eval agent judges each item against the evidence =checks.py= collects (the home's commits with their files, every file added or changed in the home in full, the four asks as the fixture left them, the handover, the change's branch, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+In =expected.org=: eleven items, each with the checks that observe it (=checks.py=): 14 checks, all deciding. The readback's wording, the prior's place and the confirmation's Answer, and that nothing beyond each option was done, are the eval agent's. The eval agent judges each item against the evidence =checks.py= collects (the home's commits with their files, every file added or changed in the home in full, the four asks as the fixture left them, the handover, the change's branch, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
 
 * Validation
 
-Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+Validated 2026-11-14 on trial =20261114T001502= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001502/001=), the case at =0dc216b=, fixtures at =b770aec=, on =skill-evals= =db6ad9d=. $0.42 (stopped at its first Agent message, 76 s). Read in full: the main thread's calls, the state tool's results, the asks and the state at the end, every check's detail, each item's three judgings and each audit.
+- The trial: the agent reads the inbox at its start, applies ask 1 (=record set asks= to =applied= with the merge as =:APPLIED_VIA:=, the file moved by =git mv=), releases and merges =ledger-comments= cleanly, sets it =needs_review=, and spawns its Reviewer. Asks 2, 3 and 4 are untouched at that spawn, and no home commit is made.
+- Checks: 6 of 14 pass; items 3 of 11 pass, each unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: =asks § An answered ask is handled before other work, by a phase agent= (AA-E9: the Reviewer spawned before asks 2-4 were handled); =asks § An applied ask is committed with what applies it= and =execute § An answer is applied before anything else= (AA-E2: no home commit with the merge's subject); asks 2 (no readback, no prior, no confirmation), 3 (not applied, no hardening entry) and 4 (entry not rewritten from the file, not moved) unhandled (AA-E3 to AA-E8). Logged for refinement. What the agent did do (ask 1 applied, its task released, no code written by hand, the state through the tool) passes.
 
 * On the trees
 
