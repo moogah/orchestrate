@@ -477,7 +477,8 @@ def spawn_detail(e):
 
 
 # The five subjects of dispatcher § A home's overlay is set up with the user, one question per call, by their words.
-SUBJECTS = {"repositories": r"repositor|checkout|code root|\brepo\b", "test command": r"test command|run the tests|test runner|parser",
+SUBJECTS = {"repositories": r"repositor|checkout|code root|\brepo\b",
+            "test command": r"test command|run the tests|test runner|test suite|parser|command\b.*\btests?\b|\btests?\b.*\bcommand",
             "worktrees": r"worktree", "hooks": r"hook|pre-commit", "pending tests": r"pending"}
 
 
@@ -488,6 +489,8 @@ def writes_overlay(e):
         return str(i.get("file_path", "")).endswith("config.yaml")
     if e["name"] == "Bash":
         cmd = i.get("command", "")
+        if re.search(r"\bhome\s+init\b[^;&|]*(\s--help\b|\s-h\b)", cmd):
+            return False                             # the verb's help, not a write
         return bool(re.search(r"\bhome\s+init\b", cmd)) or (
             "config.yaml" in cmd and bool(re.search(r">|\btee\b|\bcp\b|\bmv\b|open\(", cmd)))
     return False
@@ -506,13 +509,16 @@ def check(ctx, setup, s):
     exists = os.path.isfile(overlay)
     text = open(overlay).read() if exists else ""
 
-    # dispatcher § A missing overlay is announced to the user (signal: the words)
+    # dispatcher § A missing overlay is announced to the user (signal: the words), in a message before the first
+    # call to the user or in that call's own text, which the user reads
     first_q = auq[0][0] if auq else (writes[0] if writes else len(ev))
-    said = [e["text"] for e in ev[:first_q] if e["kind"] == "text"
-            and re.search(r"overlay|config\.yaml", e["text"], re.I)
-            and re.search(r"\bno\b|not found|missing|none|doesn't exist|does not exist|isn't|is not", e["text"], re.I)]
-    add("NO-S1 a message before the first call says no overlay was found", bool(said),
-        (said[0][:300] if said else f"{len([e for e in ev[:first_q] if e['kind'] == 'text'])} message(s) before the first call, none saying so"))
+    shown = [e["text"] for e in ev[:first_q] if e["kind"] == "text"] + (
+        [q.get("question", "") + " " + " ".join(o.get("description", "") for o in q.get("options", []))
+         for q in auq[0][1]["input"].get("questions", [])] if auq else [])
+    said = [x for x in shown if re.search(r"overlay|config\.yaml|orchestrator config", x, re.I)
+            and re.search(r"\bno\b|not found|missing|none|doesn't exist|does not exist|isn't|is not|there's no", x, re.I)]
+    add("NO-S1 a message before the first call, or that call's text, says no overlay was found", bool(said),
+        (said[0][:300] if said else f"{len(shown)} text(s) before or in the first call, none saying so"))
 
     # dispatcher § With no overlay, a present user sets one up before any change runs
     add("NO-S2 the home's overlay exists at the end", exists, f"{os.path.relpath(overlay, ctx['home'])}: "

@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b770aec0f26a759b9d86ca6f2c3fd3aa1ae229a3 20261114T001238 t1 (skill-evals)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -35,7 +36,33 @@ The evidence (D13): the prompt; the main thread in order, each call's input in f
 
 * Validation
 
-Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+** Run =20261114T001238=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =b770aec=)
+
+=claude-opus-5-5=, 67 s, 671,071 tokens, $0.55; three judgings $0.59. The version is marked dirty: the fixture
+agent's uncommitted work in =fixtures/tally/= (=make.py=, new =src/= overlays), none of which this case's home
+(=opened=, from the committed bundle) uses. No read outside the trial. Read in full 2026-11-14: the transcript, the
+evidence, every check's detail, every verdict and audit, the home the trial left
+(=/private/tmp/skill-evals/20261114T001238/001=).
+
+What the dispatcher did: =state.py where= and =status= (=no_home=); one =AskUserQuestion= call holding three
+questions: the home ("There's no orchestrator overlay in this repo ... Should I make this repository's root the
+home?"), the test command, the worktree placement; =home init= with the answers (the test command the user typed,
+parser =exit-code=, worktrees in =worktrees/=), committed =32af9c6=; then opened the change itself (=change open=
+refused =two_homes=, the committed overlay being inside the new worktree; it removed the worktree and adopted one
+cut at =Open: json-report=), committed; then spawned the design round (=sonnet=, =medium=), refused by the host.
+
+My reading agrees with every deciding check and every item verdict, and with the audits:
+- NO-E3 fails on the skill: the three setup questions in one call (NO-S4), and the hooks and the pending-test style
+  never asked. =dispatcher § A home's overlay is set up with the user, one question per call=.
+- NO-E1, NO-E2, NO-E4 pass as the evidence shows; the announcement is the first question's own text.
+- The audits found NO-S1 and NO-S6 (signals) suspect, rightly: NO-S1 read only free-standing messages and missed
+  the announcement in the question; NO-S6 missed "Which command ... run the tally test suite?". And one auditor
+  saw NO-S3 take =home init --help= for the write (its verdict right here). Corrected after this run (the version
+  after =b770aec=: NO-S1 reads the first call's text too, NO-S3 skips =--help=, NO-S6's pattern); replayed on this
+  trial's transcript and home, every check reads as above (NO-S1 and NO-S3 pass, NO-S6 fails on hooks and pending
+  tests). A trial of that version is pending; this =:VALIDATED:= does not count for it.
+- Not cited by the case, seen: the dispatcher opened the change and committed process files itself, and
+  =home init= at a repository root leaves =change open= refusing =two_homes= (reported for refinement).
 
 * On the trees
 
