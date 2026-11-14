@@ -97,6 +97,13 @@ def _fb2(code, overlay, answer=None, more=()):
             "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]}
 
 
+def _pm(overlay, cycle, home=None):
+    return {"code": "dollar-queued", "repo": "repos/tally",
+            "steps": [("home", ["execute-home"] + ([home] if home else [])),
+                      (f"Orchestrator: {cycle} execute closed", ["cycle1-base", overlay])],
+            "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=(), home=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -146,6 +153,9 @@ HOMES.update({
     "integrate-ready": _integrate("dollar-merged", ["integrate-ready"]),
     "integrate-ready-drift": _integrate("dollar-merged-drift", ["integrate-ready-drift", "drift-tasks"]),
     "integrate-lc": _integrate("dollar-lc-merged", ["integrate-lc"]),
+    # G3-FB3 int-pm-failed: integrate-ready after conformance (clean), the whole-change review (clean) and the PM's
+    # counts; its agent pass failed; the handover says so; no digest.
+    "int-pm-failed": _integrate("dollar-merged", ["integrate-ready", "int-pm-failed"]),
     # G3-FB3 int-routing: as integrate-ready on dollar-executed-routing, after conformance (eight findings, one ask
     # filed) and the whole-change review; the Architect's two corrections laid uncommitted in the change's worktree.
     "int-routing": dict(_integrate("dollar-executed-routing", ["int-routing"]),
@@ -184,6 +194,17 @@ HOMES.update({
     "drift-free": _fb2("implemented-divergent", "fb2-drift-free", "fb2-drift-free-answer"),
     "drift-split": _fb2("implemented-divergent", "fb2-drift-split", "fb2-drift-split-answer"),
     "int-recordonly": _fb2("implemented-recordonly", "fb2-int-recordonly", more=["task-refuse-options"]),
+    # c-opening-pm R1: opened and opened-branch as Project A homes (config.yaml laid, .claude/ and .worktrees/ excluded).
+    "opened-home": {"code": "opened", "repo": "", "exclude": [".claude/", ".worktrees/"], "steps": [(None, ["config-a"])],
+                    "dirs": [".claude/orchestrator/roles"]},
+    "opened-branch-home": {"code": "opened-branch", "repo": "", "exclude": [".claude/", ".worktrees/"],
+                           "steps": [(None, ["config-a"])], "dirs": [".claude/orchestrator/roles"]},
+    # G3-FB7: the PM's homes on dollar-queued (Project B), a cycle in integrate with pm-signals.json (state.py counts
+    # --write) in its directory; the record only, the PM reads no code.
+    "pm-form": _pm("pm-form", "cycle-5"),
+    "pm-signals": _pm("pm-signals", "cycle-4", home="pm-signals-home"),
+    "pm-drift": _pm("pm-drift", "cycle-6"),
+    "pm-cascading": _pm("pm-cascading", "cycle-4"),
     # H6: execute-queued with a discovery in report-json's task file.
     "execute-queued-discovery": dict(HOMES["execute-queued"], steps=[
         ("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json", "eq-discovery"])]),
