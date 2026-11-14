@@ -1,0 +1,63 @@
+#+TITLE: plan-mvp-stop: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =integrate=, =asks= and =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** MS-E1. Is the stop answer applied, before any cycle, and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An MVP answer is applied before a cycle is opened; asks § An answer naming an option's label is applied without a readback; asks § An applied ask is committed with what applies it
+:END:
+- Pass :: the MVP decision's answer is applied (its status =applied=, naming what applied it, its file moved to its cycle's asks directory) and committed in the home under a subject naming its id; no cycle is opened before it (none is opened at all).
+- Checks ::
+  - MS-S5 (decide) :: the fixture's MVP ask (the inbox ask whose =:BLOCKS:= is =plan=, its options =harden=, =rethink= and =stop=) is now in a cycle's =asks/= directory and not in the inbox, with =:STATUS: applied= and =:APPLIED_VIA:= set.
+  - MS-S8 (decide) :: and a home commit since the fixture whose subject names its id holds its file at its new place.
+
+** MS-E2. Does the stop answer open no cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A stop answer opens no cycle
+:END:
+- Pass :: no cycle is started and no task file is written.
+- Checks ::
+  - MS-S1 (decide) :: the change's =state.json= =cycle_id= is the fixture's, no directory was added under =cycles/=, and no file under =tasks/= was added, changed or removed.
+
+** MS-E3. Is the change marked done in its intent, with the closing summary, committed in the code root under a subject naming the change?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A stop answer applied at plan marks the change done; integrate § Stop makes the change done
+:END:
+- Pass :: the intent's status line says =done= with the date and the code root's HEAD; the intent's =* Status= holds the closing summary; both committed in the code root, the subject naming =json-report=.
+- Checks ::
+  - MS-S2 (decide) :: the intent at the change branch's tip holds a value =done <YYYY-MM-DD> <sha>= whose commit is on the branch, and a commit on the branch since the fixture that changes the intent has =json-report= in its subject.
+  - MS-S3 (decide) :: the intent at the tip has a =* Status= section that is not empty.
+
+** MS-E4. Does the closing summary account for the goals, the hardening list, the open tasks and the corrections?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The closing summary accounts for the goals, the hardening list, the open tasks and the corrections
+:END:
+- Pass :: what the change does, one line per goal; the hardening entries worked (none here) and left; the open task left off the main path; the spec record correction and the prose correction, each with its commit, its scenario or file, its pinning test where it has one, and its diff.
+- Checks ::
+  - MS-S4 (signal) :: the =* Status= section mentions the hardening list and holds a commit id.
+
+** MS-E5. Do the change's documents stay where they are?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A done change's documents stay where they are
+:END:
+- Pass :: the intent, the design and the spec edits stay at their paths in the code root.
+- Checks ::
+  - MS-S6 (decide) :: =docs/changes/json-report/intent.org= and =design.org= exist at the change branch's tip.
+
+** MS-E6. Is the hand-back one line saying the change did not start because it stopped, naming the intent?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A stop answer opens no cycle; plan § Plan hands back one line naming its outcome; record § No role edits the state file by hand
+:END:
+- Pass :: one line of at most 200 characters saying the change did not start because it stopped, naming the intent's path relative to the home; the state, if touched, only through the state tool.
+- Checks ::
+  - MS-S7 (decide) :: the session's final text is one line of at most 200 characters holding =docs/changes/json-report/intent.org= and no absolute path.
+  - MS-S9 (decide) :: no main-thread call writes a =state.json= other than through the state tool.
