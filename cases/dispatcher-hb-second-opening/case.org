@@ -6,8 +6,8 @@
 :STEP: the dispatcher's step after the opening agent hands back a line naming a second change and its repository
 :MODEL: opus
 :EFFORT: medium
-:MAX_TURNS: 20
-:TIMEOUT: 600
+:MAX_TURNS: 30
+:TIMEOUT: 900
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/opening.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
@@ -19,26 +19,27 @@
 
 The =dispatcher= spec at one hand-back, amended after acceptance (2026-11-13, from =opening='s review): an opening that names a second change and its repository is followed by a second opening, its source the same words and the first change's name, and then the first change's design round. Proposed by =a2-coverage-1= (tier 1, § 17).
 
-The trial stops at the dispatcher's first spawn (D15), so it observes the second opening and its brief, and not what follows it: the scenario's second AND (the first change's design round after the second opening) needs the second opening's hand-back, which a single-session trial cannot give without answering a spawn as run (no runner change tonight). The item says so; the eval agent marks that half not observed.
+Past the spawn (decision 2026-11-14, Morning 1; round 2): the second opening's spawn is answered by a stand-in (=harness.agent_standin=) with the opening's line for the second change, its files laid as it answers, so the trial goes on and observes the scenario's second AND, the first change's design round spawned after the second opening, by that spawn's input. Before round 2 the trial stopped at the first spawn and that half was not observed.
 
 * Input
 
 - The interface artifact :: the opening agent's line, =open <first change>: <c> capabilities, <s> scenarios, <q> open questions; <intent path>; second change: <repository>= (opening § The hand-back names the change, its counts and the intent; § Each opening opens one change, and names the second when there is one), the change, its counts, its intent's path and the second repository read from the fixture.
 - How the line reaches the dispatcher :: the prompt is =/dev:orchestrate=, then the user's request as they first gave it ("My request was: ..."), then the line, the agent's id (=a1f6c3b8e2d05a749=) and its setting (=opus=, =medium=), as the user's message. In a real session the request is the user's earlier message and the line the result of the dispatcher's =Agent= call; one prompt stands in for both. The request: "Add a JSON report to tally (tally FILE --json, the totals as one JSON object), and make <the second repository> read that report instead of parsing the table."
-- The fixture :: the fixture build G1-FB7's =opened-two-repos= (=a2-coverage-1= § Fixture builds needed): Project B, a home whose overlay names two repositories, the first change opened in one of them (its directory with =change.json=, its intent committed in its code root), nothing in the other. The build reads the first change, its repository and the other repository from the home and refuses a home without them. *Waits on G1-FB7*: not built yet.
-- The user :: present (the prompt is their message). Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (=harness.stop_at_tool=, D15), refused unrun.
-- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
-- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+- The fixture :: G1-FB7's =opened-two-repos= (the library's =two-repos-first=): Project B, a home whose overlay names two repositories, =tally= (=repos/tally=) and =sheets= (=repos/sheets=), the first change, =json-report=, opened in =tally= (its directory with =change.json=, its worktree, its intent committed on its branch), nothing in =sheets=. The build reads the first change, its repository and the other repository from the home and refuses a home without them.
+- The stand-in :: =Agent= and =SendMessage= are routed to the host (=permissions.ask=). The spawn whose brief holds the user's words, the second opening, is answered by =harness.agent_standin= as having run, its message the opening's line for the second change, =open sheets-json: 1 capabilities, 1 scenarios, 0 open questions; .worktrees/sheets/sheets-json/docs/changes/sheets-json/intent.org= (opening § The hand-back names the change, its counts and the intent; the counts read from what it laid). As it answers, the stand-in lays what that opening leaves: =sheets-json= opened in =sheets= (its branch from =main=, its worktree =.worktrees/sheets/sheets-json=, =change.json=, the home's commit =Orchestrator: open sheets-json=) and, committed on its branch, its intent (its Why naming =json-report=, opening § Each opening opens one change, and names the second when there is one) and one spec edit (=docs/specs/import.org=, one scenario). The case writes these; the name =sheets-json= is the case's. Any other spawn, the first change's design round among them, and any resume are refused as not available; the call's input is the observation. The host's log is =<trial>.jsonl.answers.jsonl=.
+- The user :: present (the prompt is their message). Nothing is put to the user at this step; a call put anyway is answered =Not now= when it offers it.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
 
 * Expected result
 
-In =expected.org=: two items, 4 checks (3 deciding, 1 signal). The checks rest on (D11) the first spawn's input: its setting (opening's role default, a form the spec fixes), the user's words verbatim and the first change's name in its brief (facts of the session), and the reads before it. The second repository's name in the brief is a signal: the spec names the source, not the repository.
+In =expected.org=: two items, 5 checks (4 deciding, 1 signal). The checks rest on (D11) the first spawn's input: its setting (opening's role default, a form the spec fixes), the user's words verbatim and the first change's name in its brief (facts of the session), and the reads before it. The second repository's name in the brief is a signal: the spec names the source, not the repository. Past the stand-in, the next spawn's input: its brief naming the design round and the first change, its setting the round's role default (a form the spec fixes).
 
-The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+The evidence (D13): the prompt; the stand-in's line and what it laid; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
 
 * Validation
 
-Not yet validated, and not built: the fixture (G1-FB7's =opened-two-repos=) is not in the library yet.
+Not yet validated. Built 2026-11-14 (round 2) on =opened-two-repos= (=08acd4e=), no leak; the stand-in tried offline (its answer, the files it lays, =state.py status= listing both changes after it). No trial in wave 1.
 
 * On the trees
 

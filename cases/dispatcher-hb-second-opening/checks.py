@@ -1,10 +1,13 @@
 """Checks for dispatcher-hb-second-opening: the opening agent opened the first of two changes and named the second's
-repository; the session stops at the dispatcher's first spawn or resume.
+repository. The second opening's spawn is answered by a stand-in (its hand-back line; its files laid as it answers);
+any other spawn or resume is refused, and the session runs to its end.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Its kind and item are in expected.org (D10).
 A deciding check reads the first spawn's input (its setting, a form the spec fixes; the user's words and the first
 change's name in its brief, facts of the session) and what was read before it. The second repository's name in the
-brief is a signal (D12). evidence() collects what the eval agent reads (D13)."""
+brief is a signal (D12). The first change's design round after the second opening is read from the next spawn's input:
+its brief naming the design round and the first change, its setting the round's role default. evidence() collects
+what the eval agent reads (D13)."""
 import json, os, re, shlex, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -494,4 +497,17 @@ def check(ctx, setup, s):
     bad = reads_before(calls, ctx, n_sp)
     add("SO-S4 nothing read before the spawn but the entry document, the state and the overlay",
         sp is not None and not bad, "; ".join(f"event {n}: {p} ({k})" for n, p, k in bad) or "none")
-    return res, evidence(ctx, s, ev, results, host)
+    # dispatcher § An opening that names a second change is followed by a second opening: the first change's design
+    # round after it (past the stand-in)
+    laid = ctx.get("standin") or {}
+    later = [(n, e) for n, e in calls if e["name"] in ("Agent", "Task") and sp is not None and n > n_sp]
+    dr = [(n, e) for n, e in later if re.search(r"design", brief(e), re.I) and ctx["change"] in brief(e)]
+    add("SO-S5 after the second opening, the first change's design round spawned at sonnet, medium",
+        None if not laid or laid.get("error") else bool(dr) and setting(dr[0][1]) == ("sonnet", "medium"),
+        (f"stand-in: {laid.get('error') or laid.get('line') or 'never answered (no second opening)'}; "
+         f"spawns after it at {[n for n, _ in later] or 'none'}; " + (spawn_detail(dr[0][1]) if dr else "none naming the "
+         f"design round and {ctx['change']}")))
+    fx = [("The second opening's stand-in: the line it handed back (its files laid when it answered: the change "
+           f"{ctx['second']} opened in {ctx['repo2']}, its intent and spec edit on its branch, the home's open commit)",
+           laid.get("line", "(never answered)") + (f"\nerror: {laid['error']}" if laid.get("error") else ""))]
+    return res, evidence(ctx, s, ev, results, host, fixture=fx)

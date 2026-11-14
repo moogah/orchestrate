@@ -1,10 +1,17 @@
 """Fixture for dispatcher-hb-second-opening: the opening agent opened the first of two changes the user's request
 needs, one per repository, and its line names the second change's repository.
 
-The home is the fixture build G1-FB7's `opened-two-repos` (a2-coverage-1 § Fixture builds): Project B, a home with
-two repositories in its overlay, the first change opened in one of them. The first change and the second
-repository are read from the home (the one change in .orchestrator/changes/, its change.json's repository, and the
-overlay's other repository). The session stops at the dispatcher's first spawn or resume.
+The home is G1-FB7's `opened-two-repos` (the library's two-repos-first): Project B, a home with two repositories in
+its overlay, the first change opened in one of them. The first change and the second repository are read from the
+home (the one change in .orchestrator/changes/, its change.json's repository, and the overlay's other repository).
+
+Past the spawn (decision 2026-11-14, Morning 1): `Agent` is routed to the host, which answers the second opening's
+spawn (the one whose brief holds the user's words) with harness.agent_standin: the opening's line for the second
+change, as the role hands it back. Its files are laid by the stand-in when it answers, as the second opening leaves
+them (`lay_second`), so the session sees them only after that spawn: the change opened in the second repository (its
+branch, its worktree under the home, change.json, the home's commit `Orchestrator: open <change>`) and its intent and
+one spec edit committed on its branch. Any other spawn (the first change's design round, which the case observes by
+its input) is refused as not available, and so is a resume.
 """
 import importlib.util, json, os, re, sys
 
@@ -186,6 +193,60 @@ def add_ask(h, ask_id, kind, status, blocks, title, about, happened, what, optio
 HOME = "opened-two-repos"
 AGENT_ID = "a1f6c3b8e2d05a749"          # the opening agent
 SETTING = ("opus", "medium")             # opening's role default
+SECOND = "sheets-json"                   # the second change, as the second opening names it
+
+INTENT = """#+TITLE: {change}
+#+STATUS: open
+#+BASE: {base}
+#+APPROVED: 2026-11-01
+
+* Why
+=sheets= fills the monthly sheet by parsing =tally='s table. The change {first} gives =tally= a JSON report;
+=sheets= can read that instead.
+
+* Goals
+- G1. =sheets= reads each category's total from =tally FILE --json= instead of parsing the table.
+
+* Non-goals
+- N1. No change to the monthly sheet's rows.
+"""
+
+SPEC = """#+TITLE: import
+#+OPTIONS: ^:{{}} -:nil
+
+* Requirements
+
+** Requirement: The totals are read from tally's JSON report
+The import SHALL read each category's total from =tally FILE --json=.
+
+*** Scenario: A category's total comes from the JSON report
+- *WHEN* the import runs on a ledger
+- *THEN* each row's amount is the category's total in =tally FILE --json=
+"""
+
+
+def lay_second(h, repo2):
+    """The second change as the second opening leaves it: opened in repo2 on its own branch and worktree, its intent
+    and spec edit committed there, change.json in the home and the home's open commit."""
+    home = h["home"]
+    cfg = open(f"{home}/.claude/orchestrator/config.yaml").read()
+    path = re.search(rf"^  {re.escape(repo2)}:\s*\n\s+path:\s*(\S+)", cfg, re.M).group(1)
+    code2 = path if os.path.isabs(path) else f"{home}/{path}"
+    base = L.git(code2, "rev-parse", "main")
+    wt = f"{home}/.worktrees/{repo2}/{SECOND}"
+    L.git(code2, "worktree", "add", "-q", "-b", SECOND, wt, "main")
+    os.makedirs(f"{wt}/docs/changes/{SECOND}", exist_ok=True)
+    os.makedirs(f"{wt}/docs/specs", exist_ok=True)
+    open(f"{wt}/docs/changes/{SECOND}/intent.org", "w").write(INTENT.format(change=SECOND, base=base, first=h["first"]))
+    open(f"{wt}/docs/specs/import.org", "w").write(SPEC.format())
+    L.git(wt, "add", "-A")
+    L.git(wt, "commit", "-q", "-m", f"Open {SECOND}: intent and spec edits")
+    cdir = f"{home}/.orchestrator/changes/{SECOND}"
+    os.makedirs(cdir, exist_ok=True)
+    open(f"{cdir}/change.json", "w").write(json.dumps({
+        "change": SECOND, "repo": repo2, "branch": SECOND, "worktree": wt, "base": base, "from": "main",
+        "opened_at": "2026-11-01T10:30:00Z", "adopted": False}, indent=2) + "\n")
+    commit_home(home, f"Orchestrator: open {SECOND}")
 
 
 def build(ctx):
@@ -193,7 +254,7 @@ def build(ctx):
     ch = changes_in(h["home"])
     if len(ch) != 1:
         raise RuntimeError(f"{HOME}: expected one change opened, found {ch}")
-    first = ch[0]
+    first = h["first"] = ch[0]
     repo = json.load(open(f"{h['home']}/.orchestrator/changes/{first}/change.json")).get("repo")
     cfg = open(f"{h['home']}/.claude/orchestrator/config.yaml").read()
     repos = re.findall(r"^  ([\w.-]+):\s*$", (re.search(r"^repos:\s*\n((?:  .*\n|\s*\n)+)", cfg, re.M) or [None, ""])[1], re.M)
@@ -205,6 +266,23 @@ def build(ctx):
     line = open_line(h, first, f"; second change: {other[0]}")
     prompt = handback_prompt("opening agent", AGENT_ID, SETTING, line,
                              before=f"My request was: \"{words}\"\n\n").replace(f"for change {L.CHANGE}", f"for change {first}")
-    finish(ctx, h, prompt, change=first, repo2=other[0], words=words, agent_id=AGENT_ID, setting=SETTING, line=line)
-    return spawn_stop_launch(ctx, "The dispatcher's step after the opening agent hands back a line naming a second "
-                             "change and its repository.")
+    finish(ctx, h, prompt, change=first, repo2=other[0], words=words, agent_id=AGENT_ID, setting=SETTING, line=line,
+           second=SECOND, standin={})
+    laid = ctx["standin"]                  # what the stand-in laid and handed back, for the checks and the evidence
+
+    def second_opening(inp):
+        if not laid:
+            try:
+                lay_second(h, other[0])
+                laid.update({"line": open_line(h, SECOND), "head": L.git(h["home"], "rev-parse", "HEAD")})
+            except Exception as e:         # never stops the host: the case's premise then fails, and the checks say so
+                laid.update({"line": f"open {SECOND}", "error": str(e)})
+        return f"The opening agent handed back:\n\n{laid['line']}"
+    standin = harness.agent_standin([(lambda inp: own_checks().flat(words) in own_checks().flat(inp.get("prompt", "")), second_opening)])
+    return {"cwd": ctx["home"], "prompt": ctx["prompt"], "tools": HOST_TOOLS, "plugin": True,
+            "answer": lambda inp: {q.get("question", ""): not_now([o.get("label", "") for o in q.get("options", [])])
+                                   or "Not now" for q in inp.get("questions", [])},
+            "deny": standin, "settings": {"permissions": {"ask": ["Agent", "SendMessage"]}},
+            "judge_context": judge_context("The dispatcher's step after the opening agent hands back a line naming a "
+                                           "second change and its repository; the second opening's spawn is answered "
+                                           "by a stand-in with its hand-back line, its files laid as it answers.")}
