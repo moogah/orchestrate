@@ -1,0 +1,40 @@
+#+TITLE: Case opening-split: on the user's split, the opening opens a new change that names the old, and names the old for revision
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent on a split answer, from its brief (the source the split ask's id and its change), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent on a =split= answer to a goal-drift ask: the new change naming the old, the old intent left for its own revision and named in the line (the hand-off review's decision on the split's old change), and the line's counts. Three scenarios in three items (=expected.org=). The coverage plan's case 17 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=), its source in the form =flows/open.md= § The brief gives for a split: the split ask's id and its change, "<ask id> of json-report". The ask is the fixture's ask whose =* Answer= says =split=.
+- The fixture :: the library's =drift-split= home (G3-FB2 in the fixture agent's Handoff table; *not yet built*): point =implemented-divergent=, Project A, cycles closed and archived; the intent =divergent= after the prior integrate's goal drift; its ask answered =split=, with the user's words saying what splits off; one change open.
+- What the case relies on :: one change open, =json-report=; one ask answered =split=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: three items, five deciding checks. What the checks rest on (D11): the forms =opening= fixes (=Open: <change>=, the integration branch named for the change, the intent's place and its =* Why=, the line with its =; revise: <old change>= ending, its counts and its path) and facts of the end state (the old change's branch, code root and intent). Left to the eval agent: that the new intent is drawn from the old intent and the answer. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repositories' refs, worktrees and commits, the =Open:= commit in full, the old intent as it was, the files changed in the home.
+
+* Validation
+
+Not yet validated, and not built: the fixture =drift-split= (G3-FB2) is not in the library yet (=build.py= refuses with "waits on the fixture"). The checks were exercised offline on a stand-in (=execute-queued= with an ask answered split and a split played by hand; the overnight report =c-opening-pm=).
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= says nothing of the old intent on a split and has no =; revise:= ending (the hand-off review's decision), so SP-E2 may fail there.

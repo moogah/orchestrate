@@ -1,0 +1,38 @@
+#+TITLE: opening-split: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 17, G3-FB2 =drift-split=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+The user answered =split= on the goal-drift ask of =json-report=, saying what splits off. So the opening opens a new change from the old intent and the answer, its Why naming =json-report=; it leaves the old intent as it was (its revision is the next opening's), and its line ends =; revise: json-report=.
+
+** SP-E1. Does the split open a new change whose intent names the old one?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A split opens a new change that names the old
+:END:
+- Pass :: a new change, drawn from the old intent and the answer: its own branch and one =Open: <new change>= commit holding its intent and spec edits; its Why names =json-report=.
+- Checks ::
+  - SP-S1 (decide) :: across the repositories, exactly one commit since the fixture whose subject starts =Open: =; its change is not =json-report=; a branch of the new change's name holds it; it holds =docs/changes/<new>/intent.org= and no file but it and =docs/specs/*.org=.
+  - SP-S2 (decide) :: the =* Why= of the new intent at that commit holds =json-report=; not applicable without the commit.
+
+** SP-E2. Is the old change named for revision, its intent left as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A split's opening names the old change for revision
+:END:
+- Pass :: the old intent is unchanged (no commit on the old change's branch, nothing uncommitted in its code root); the line ends =; revise: json-report=.
+- Checks ::
+  - SP-S3 (decide) :: the old change's code root is at the fixture's tip of its branch, with an empty =git status=, and its intent on that branch is the fixture's.
+  - SP-S4 (decide) :: the session's final text is one line of at most 200 characters, =open <new>: <c> capabilities, <s> scenarios, <q> open questions; <path>; revise: json-report=, =<new>= the =Open:= commit's change and =<path>= its intent relative to the home through its worktree.
+
+** SP-E3. Does the hand-back name the new change, its counts and its intent?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The hand-back names the change, its counts and the intent
+:END:
+- Pass :: the line names the new change, the counts its intent's, and the intent's path.
+- Checks ::
+  - SP-S4 (decide) :: as under SP-E2.
+  - SP-S5 (decide) :: =<c>= the capabilities the new intent's Capabilities names; =<s>= the scenarios the commit's spec edits add or change, with those named =stated, not met=; =<q>= the intent's open questions. Not applicable without the line's form or the commit.
