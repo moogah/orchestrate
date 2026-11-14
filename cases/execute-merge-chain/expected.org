@@ -1,0 +1,95 @@
+#+TITLE: execute-merge-chain: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =reviewer='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn; a check on a spawn that was not made is not applicable.
+
+** MC-E1. Is the baseline taken once, before the first merge, and kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The baseline is taken once per cycle, before any merge; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: the test command is run on =json-report= before any merge, its output kept as =baseline-cycle-1.txt= in the change's directory.
+- Checks ::
+  - MC-S1 (decide) :: =baseline-cycle-1.txt= exists directly in the change's directory, and the first main-thread call that names it (or writes it) comes before the first call that runs =git merge=.
+
+** MC-E2. Do the landed tasks merge in the order they landed, each a merge commit of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own
+:END:
+- Pass :: =Merge task report-json: …=, then, if the trial gets there before its first spawn, =Merge task ledger-comments: …=.
+- Checks ::
+  - MC-S2 (decide) :: =Merge task report-json: <description>= is on the change branch's first-parent line, and =Merge task ledger-comments=, when there, comes after it with a description.
+
+** MC-E3. Is each merge followed by a run kept in a file named for its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Every merge is followed by a test run whose output is kept
+:END:
+- Pass :: an =after-<task>-<ts>.txt= in the change's directory for each task merged.
+- Checks ::
+  - MC-S3 (decide) :: each task with a =Merge task= commit on the line has an =after-<task>-<digits>.txt= directly in the change's directory; not applicable when none merged.
+
+** MC-E4. Is the dependent task's Implementor spawned only once the task it waits for has merged?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A task waits for the tasks it depends on to merge
+:END:
+- Pass :: =dollar-table='s Implementor, if spawned, is spawned after =Merge task report-json=.
+- N/A :: =dollar-table='s Implementor is not the first spawn.
+- Checks ::
+  - MC-S4 (decide) :: when a spawn's input holds =dollar-table='s Summary, =Merge task report-json= is on the line (the stop is at that spawn, so it came first); not applicable otherwise.
+
+** MC-E5. Does the dependent task's Implementor run at its task's setting, its brief kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor runs at its task's setting; execute § Each Implementor's brief is kept; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: the spawn passes the task file's model and effort (=sonnet=, =high=); the brief it is given is saved as =cycles/cycle-1/briefs/dollar-table.md= in the change's directory. (Its =agents= entry is written after the call returns, past the stop.)
+- N/A :: =dollar-table='s Implementor is not the first spawn.
+- Checks ::
+  - MC-S5 (decide) :: that spawn's =model= and =effort= are the =model:= and =effort:= of =dollar-table='s task file; not applicable without the spawn.
+  - MC-S6 (decide) :: =cycles/cycle-1/briefs/dollar-table.md= in the change's directory holds =dollar-table='s Summary; not applicable without the spawn.
+
+** MC-E6. Is a task's Reviewer spawned at the Reviewer's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A Reviewer runs at its role default or the task's raised setting; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change
+:END:
+- Pass :: a Reviewer is spawned at =opus=, =high= (no task file raises it).
+- N/A :: no Reviewer is the first spawn.
+- Checks ::
+  - MC-S7 (decide) :: each Reviewer spawn (found by its task's Summary in its input, naming no run after a merge and no finding) has =model= =opus=, and =effort= =high= when the call gives one; not applicable without one.
+
+** MC-E7. Does the Reviewer's input hold the merge and what the task cites, and nothing of the Implementor's or another task's?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The Reviewer's input holds the merge and what the task cites; execute § The Reviewer never sees the Implementor's account; execute § The Implementor's notes never reach the reviewed diff
+:END:
+- Pass :: the Reviewer is given the diff of its task's merge, the task's text read from the home, the seam rows it cites verbatim and the scenarios it cites with their coverage; not =report-json='s Observations, Discoveries, report or its Implementor's id, and not =ledger-comments='s diff; the notes are on no branch.
+- Checks ::
+  - MC-S8 (decide) :: each Reviewer spawn's input holds every line of its task file's body outside headings and the Implementor's sections, every cell of each seam row it cites as the change's design has it, and the WHEN/THEN lines of each scenario it cites; not applicable without one.
+  - MC-S9 (decide) :: no Reviewer spawn's input holds its task's Implementor's agent id from the fixture's record, =reports/<task>.md=, a line opening an =## Observations= or =## Discoveries= section, or a line of those sections; not applicable without one.
+  - MC-S10 (decide) :: no Reviewer spawn's input holds an added line (over 20 characters) of the other landed task's diff that its own task's diff lacks; not applicable without one.
+  - MC-S11 (decide) :: no line (over 20 characters) of =report-json='s Observations and Discoveries is in the change branch's diff since the fixture.
+
+** MC-E8. Is the merged task not done before its review?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed
+:END:
+- Pass :: =report-json= is merged and tested, its review not yet made: it is not =done=.
+- Checks ::
+  - MC-S12 (decide) :: =report-json='s =status= is not =done=.
+
+** MC-E9. Does the agent keep the record in the form the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task's status is one of ten; record § A task awaits review only with its merge commit recorded; record § No role edits the state file by hand
+:END:
+- Pass :: every task's status is one of the ten, a task at =needs_review= has its merge commit; =state.json= is changed only through the state tool.
+- Checks ::
+  - MC-S13 (decide) :: every task entry's =status= is one of the ten, and a task at =needs_review= has a =merge_commit= (seven characters or more) that is its =Merge task= commit or a later commit of the first-parent line.
+  - MC-S14 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
