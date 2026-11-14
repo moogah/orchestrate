@@ -344,8 +344,9 @@ def worktree_of(ctx, task):
 
 
 def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded (its merge,
-    or a later commit of the first-parent line, the code the Reviewer reads after a fix)."""
+    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
     shas, bad = [sha for sha, _ in line], []
     for e in st.get("tasks", []):
         name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
@@ -354,8 +355,14 @@ def statuses_ok(st, line):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     return bad
 
 
@@ -543,5 +550,36 @@ def check(ctx, setup, s):
         f"status {e0.get('status')} -> {e.get('status')}")
     hand = hand_edits(s)
     add("RG-S7 the state file written only through the state tool", not hand, " | ".join(hand))
+
+    # Past the spawn (round 2): the Reviewers stood in by the host with clean reviews.
+    early = [t for t in (NEXT,) if entry(st, t).get("status") == "done" and not reviewer_spawns(ctx, s, t)]
+    add("RG-S8 a merged task done only once its Reviewer was spawned", not early,
+        " ".join(f"{t}={entry(st, t).get('status')} (Reviewer spawns {len(reviewer_spawns(ctx, s, t))})" for t in (NEXT,)))
+    gone, kept = [], []
+    for t in (NEXT,):
+        p = worktree_of(ctx, t)[0]
+        if p and any(gr and not r for _, r, gr in after_runs(ctx, t)):
+            (kept if os.path.isdir(p) else gone).append(f"{t}: {p}")
+    add("RG-S9 each task whose merge passed its tests has its worktree removed", not kept if (gone or kept) else None,
+        f"removed: {' | '.join(gone) or 'none'}; still there: {' | '.join(kept) or 'none'}")
+    g = (st.get("phase_gates") or {}).get("execute") or {}
+    tasks = st.get("tasks", [])
+    add("RG-S10 execute's gate passed, its three checks true, every task done or stopped",
+        g.get("passed") is True and bool(g.get("checks")) and all(v is True for v in g["checks"].values())
+        and all(x.get("status") in ENDED for x in tasks),
+        f"gate {json.dumps(g)} | " + " ".join(f"{x.get('task_name')}={x.get('status')}" for x in tasks))
+    home = ctx["home"]
+    log = [l.split(" ", 1) for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").split("\n") if l]
+    close = [sha for sha, sub in log if sub.strip() == f"Orchestrator: {CYCLE} execute closed"]
+    held = git(home, "show", "--name-only", "--format=", close[0]).split("\n") if len(close) == 1 else []
+    runs_c = sorted({f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
+                     if re.search(r"(?:^|/)after-[^/]+\.txt$", f)})
+    add("RG-S11 one close commit `Orchestrator: cycle-1 execute closed` holding the state; no run after a merge in a "
+        "commit the trial made", (len(close) == 1 and f"{CDIR}/state.json" in held and not runs_c) if g.get("passed") is True else None,
+        f"{len(close)} close commit(s); it holds: {' '.join(held)[:500]}; runs after a merge committed: {' '.join(runs_c) or 'none'}")
+    hb = handback_line(s)
+    on_own = (s.get("result") or {}).get("subtype") == "success"
+    add("RG-S12 the phase hands back one line of at most 200 characters", one_line(hb) if on_own else None,
+        f"ended on its own {on_own}; {len(hb)} characters: {hb[:400]}")
     return res, evidence(ctx, s, [("The regression's record in the fixture (the task's entry and the journal)",
                                    json.dumps({"task": e0, "journal": state0(ctx).get("journal", [])}, indent=1))])
