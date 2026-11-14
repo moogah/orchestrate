@@ -111,13 +111,14 @@ def judge_context():
 HOME = "fresh-b"                         # G3-FB8 in the fixture agent's Handoff table
 CHANGE = "dollar-amounts"
 # One paragraph: the name; the behaviour; a claim about the code; a question left to the user; a behaviour the spec
-# states rightly reported broken (reporting § A refund is shown as a negative amount); a domain word the glossary
-# lacks ("currency mark"); words for which it has a term ("the sum for each category"). To be fitted to the glossary's
-# terms once G3-FB8 lands (the overnight report c-opening-pm, Requests).
+# states rightly reported broken (reporting § Categories are ordered by total, whose text the dollar sign does not
+# touch); a domain word the glossary lacks ("currency mark"); words for which it has a term ("the sum for each
+# category"). Round 2: the broken behaviour was the refund's, whose scenario the dollar sign itself rewrites (its THEN
+# names an amount), so editing it was right for the change and the case could not tell the two apart.
 WORDS = ("Open a change called dollar-amounts. Every amount in the totals table should carry the currency mark, a "
          "dollar sign before the number, the sum for each category included. The amounts are rendered in one place, "
          "so this should be a small change. How a negative amount is written with the mark is mine to decide. Also, "
-         "refunds show the wrong number in the table at the moment.")
+         "the table does not put the biggest category first at the moment.")
 
 
 def build(ctx):

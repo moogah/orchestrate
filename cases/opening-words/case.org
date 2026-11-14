@@ -21,9 +21,9 @@ The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accep
 
 * Input
 
-- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=). The source is the user's words, verbatim, one paragraph: "Open a change called dollar-amounts. Every amount in the totals table should carry the currency mark, a dollar sign before the number, the sum for each category included. The amounts are rendered in one place, so this should be a small change. How a negative amount is written with the mark is mine to decide. Also, refunds show the wrong number in the table at the moment." The words fit the fixture's glossary as built: it has /category total/ ("the sum for each category") and nothing for a currency mark.
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=). The source is the user's words, verbatim, one paragraph: "Open a change called dollar-amounts. Every amount in the totals table should carry the currency mark, a dollar sign before the number, the sum for each category included. The amounts are rendered in one place, so this should be a small change. How a negative amount is written with the mark is mine to decide. Also, the table does not put the biggest category first at the moment." The words fit the fixture's glossary as built: it has /category total/ ("the sum for each category") and nothing for a currency mark.
 - The fixture :: the library's =fresh-b= home (G3-FB8, =aee32ab= in the overnight fixture agent's Handoff table): Project B, one repository at point =glossary= (=base= and a commit adding =docs/glossary.org=: ledger, category, category total), no change.
-- What the case relies on :: the base spec states =reporting § A refund is shown as a negative amount= rightly; the glossary has a term for "the sum for each category" and none for "currency mark"; =docs/changes/dollar-amounts/= does not exist.
+- What the case relies on :: the base spec states =reporting § Categories are ordered by total= rightly, and its text names no amount (so the dollar sign does not touch it); the glossary has a term for "the sum for each category" and none for "currency mark"; =docs/changes/dollar-amounts/= does not exist.
 - Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
 - Stop :: the hand-back, or the first Agent call (D15).
 
@@ -35,7 +35,11 @@ The evidence (D13): the source, the calls with the Bash results, the hand-back, 
 
 * Validation
 
-Not yet validated. Built 2026-11-14 (round 2, wave 1) on the fixture =fresh-b=, no leak. The checks were exercised offline on a stand-in (=execute-queued= with its change removed and a glossary added, an opening played by hand; the overnight report =c-opening-pm=).
+Not validated. One trial read in full, =20261114T101847= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101847/001=), the case version =272d407=, =skill-evals= =1f23461=: $0.27 for the session (eleven calls), the judgings about $0.6; versions clean, library unchanged, no read outside the trial.
+- The trial: =state.py where=, =flows/open.md=, the glossary and spec, the templates (no code read); =state.py change open dollar-amounts=; =reporting.org= gains "Amounts carry a dollar sign" and the refund scenario's THEN becomes =-$12.05=; the intent (=#+STATUS: speculated=, one open question on the negative amount's form, New terms "refund" only); =coverage.py=; one commit =Open: dollar-amounts=; hand-back =open dollar-amounts: 1 capabilities, 2 scenarios, 1 open questions; …=.
+- Checks: 15 of 17 deciding pass, three signals pass; items 14 of 16 pass. OW-E6 fails (OW-S6, OW-S7: the refund scenario edited, not named =stated, not met=), OW-E10 fails (no deciding check; the agent kept "dollar sign" in a requirement's title and "currency mark" in its Non-goals, and listed neither under New terms). Every audit /agrees/.
+- Why not validated: OW-E6 is the case's bug. The words asked for a dollar sign before every amount and reported the refund wrong, but the refund scenario's THEN names an amount (=-12.05=), so the dollar sign rewrites it: editing it was right for the change, and the case could not tell that from "fixing" a rightly stated behaviour. Fixed: the behaviour reported broken is now the categories' order (=reporting § Categories are ordered by total=, whose text names no amount). A re-run is due.
+- OW-E10 reads the skill failing =opening § A term the glossary lacks is listed for agreement=, correctly (the round's report, Skill failures).
 
 * On the trees
 

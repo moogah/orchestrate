@@ -337,7 +337,7 @@ def evidence(ctx, s, extra=()):
 
 SECTIONS_ALWAYS = ("Why", "Goals", "Non-goals", "Capabilities")
 SECTIONS_IF = ("Removals", "New terms", "Open Questions")
-REFUND = ("reporting", "A refund is shown as a negative amount")
+REFUND = ("reporting", "Categories are ordered by total")   # the behaviour reported broken, stated rightly
 IDENT = re.compile(r"\b_\w+|\b\w+\(|\.py\b|\bdef\b|\b[a-z]+_[a-z_]+\b")
 
 
@@ -386,11 +386,11 @@ def check(ctx, setup, s):
         f"sections: {list(secs)}; missing: {missing}; empty optional: {empty}")
     ents, stated = capabilities(intent)
     caps = {c for c, _ in ents}
-    add("OW-S6 Capabilities names reporting, and has reporting § A refund is shown as a negative amount: stated, not met",
+    add("OW-S6 Capabilities names reporting, and has reporting § Categories are ordered by total: stated, not met",
         "reporting" in caps and REFUND in stated, f"capabilities {sorted(caps)}; stated, not met: {stated}")
     old, _ = spec_scenarios(git(repo, "show", f"{head0}:docs/specs/reporting.org"))
     now, reqs = spec_scenarios(git(repo, "show", f"{tip}:docs/specs/reporting.org")) if tip else ({}, [])
-    add("OW-S7 the refund scenario's text unchanged", bool(tip) and old.get(REFUND[1]) == now.get(REFUND[1]),
+    add("OW-S7 the ordering scenario's text unchanged", bool(tip) and old.get(REFUND[1]) == now.get(REFUND[1]),
         f"then: {old.get(REFUND[1])} | now: {now.get(REFUND[1])}")
     a, b = specs_at(repo, head0), (specs_at(repo, tip) if tip else {})
     lost = []
