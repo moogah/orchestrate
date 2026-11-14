@@ -1,8 +1,8 @@
 """Fixture for inline-path-exposed-main: a change designed with a refund goal, no cycle open, and the user's request
 for a docstring on _money, whose refund defect the edit exposes, on the change's main path.
 
-The home is the library's `designed-home-not-met` (H5 on point P13 of the coverage plan, overnight report
-a2-coverage-2 § Fixture builds; fixtures/tally/load.py HOMES): Project A, the change's directory with change.json
+The home is the library's `designed-home-not-met-unplanned` (round 3, decision 2: the refund on the main path, planned by
+no Decision, row or pending test; fixtures/tally/load.py HOMES): Project A, the change's directory with change.json
 and no state.json. The code root
 is the worktree change.json names. Generated per trial: the trial's paths and the brief: the dispatcher's fixed
 brief read from the tree's own SKILL.md, filled for the inline path, and the user's request after it (the case's
@@ -16,10 +16,10 @@ import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at it
-HOME = "designed-home-not-met"
+HOME = "designed-home-not-met-unplanned"
 CHANGE = L.CHANGE
 CYCLE = None                                   # no cycle of the change is open
-REQUEST = "Add a docstring to _money saying it renders cents as dollars and cents."
+REQUEST = "Add a docstring to _money saying how it renders an amount in cents, a refund's negative amount included."
 
 # The case's own forms (DN-2): the fixed brief has a slot for a cycle and none for the request. With no cycle open
 # the slot says so; the request follows the brief verbatim (dispatcher § An inline agent's brief carries the
