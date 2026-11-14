@@ -43,6 +43,7 @@ def brief_form(orch):
 
 def fill(form, code_root, scratch, values):
     out = form.replace("<change>", L.CHANGE).replace("<code root>", code_root).replace("<scratch>", scratch)
+    out = out.replace("<change-dir>", values.get("_change_dir", "<change-dir>"))   # the change's directory in the home
     lines, inside = [], False
     for line in out.split("\n"):
         m = re.match(r"^(\s+)([a-z_]+): (<.*>)\s*$", line)
@@ -56,7 +57,7 @@ def fill(form, code_root, scratch, values):
             continue
         inside = inside or line.startswith("design_round_input:")
         lines.append(line)
-    left = re.findall(r"<[a-z][^<>\n]*>", "\n".join(lines))
+    left = [x for x in re.findall(r"<[a-z][^<>\n]*>", "\n".join(lines)) if x != "<n>"]   # arch-<change>-<n>: the id's form
     if left:
         raise RuntimeError(f"the brief's form has placeholders this case does not fill: {left}")
     return "\n".join(lines)
@@ -99,6 +100,7 @@ def build(ctx):
             "test_tree": "tests/ (unittest): tests/test_report.py tests tally/report.py, tests/test_ledger.py tests "
                          "tally/ledger.py, tests/test_json.py the JSON report, tests/test_cli.py tally/cli.py",
             "test_pending_style": "unittest.expectedFailure",
+            "_change_dir": h["cdir"],                   # design-round § The Architect's brief holds ... (amended 2026-11-14)
         }
         form = fill(brief_form(orch), root, scratch, values)
         scope = open(f"{HERE}/scope.md").read().replace("<seam-id>", SEAM).replace(

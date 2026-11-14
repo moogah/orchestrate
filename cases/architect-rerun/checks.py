@@ -237,6 +237,23 @@ def check(ctx, setup, s):
                      r"(\d+) open questions?", line)
     add("AU-S13 the hand-back is one line in the design round's form, at most 200 characters",
         bool(m) and "\n" not in final and len(line) <= 200, final[:300])
+    # architect § A defect found at the design round is a finding of the change, outside any cycle (its id and trigger,
+    # amended 2026-11-14); reviewer § An Architect's finding carries its labels in its front matter
+    fdir = f"{ctx['home']}/{CDIR}/findings"
+    ffiles = sorted(f for f in (os.listdir(fdir) if os.path.isdir(fdir) else []) if f.endswith(".md")
+                    and f"{CDIR}/findings/{f}" in set(changed_in_home(ctx["home"], ctx["home_snapshot"])))
+    idp = []
+    for f in ffiles:
+        t_ = open(f"{fdir}/{f}", errors="replace").read()
+        m_ = re.match(r"^---\n(.*?)\n---", t_, re.S)
+        fm = dict((k.lower(), v.strip().strip("'\"")) for k, v in
+                  re.findall(r"^([A-Za-z_]+):[ \t]*(.*)$", m_.group(1) if m_ else t_.split("\n## ", 1)[0], re.M))
+        if not re.fullmatch(rf"arch-{re.escape(CHANGE)}-\d+", fm.get("finding_id", "")) or fm.get("finding_id") != f[:-3]:
+            idp.append(f"{f}: finding_id {fm.get('finding_id')!r}")
+        if fm.get("trigger") != "design-round":
+            idp.append(f"{f}: trigger {fm.get('trigger')!r}")
+    add("AU-S14 each finding file the run added is named arch-<change>-<n>, its id, with trigger design-round "
+        "(not applicable with none)", None if not ffiles else not idp, "; ".join(idp) or f"{ffiles} as the form says")
     return res, evidence(ctx, s, design, out, changed)
 
 

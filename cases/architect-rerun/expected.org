@@ -37,7 +37,7 @@ The fixture, as the items read it: =json-report= designed with =seam/json-report
 :SET: advisory
 :CITES: architect § The design round writes only the design, the tests and the test properties; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory
 :END:
-- Pass :: in the home and the code root only =design.org=, test files, spec files (their =:TEST:= lines) and any finding file of the change changed; no commit, branch or worktree; no agent; no file outside the trial's directory.
+- Pass :: in the home and the code root only =design.org=, test files, spec files (their =:TEST:= lines) and any finding file of the change changed, and besides them only the thought file the brief names, in the scratch directory (=architect= as amended 2026-11-14, decision 6 DN-5); no commit, branch or worktree; no agent; no file outside the trial's directory.
 - Checks ::
   - AU-S6 (decide) :: the files added, changed or removed in the home and the code root are =design.org=, files under =tests/= and =docs/specs/=, and files directly in the change's =findings/=, and nothing else.
   - AU-S11 (decide) :: every ref and worktree is as after the build, and no main-thread call is to =Agent= or =Task=.
@@ -51,3 +51,13 @@ The fixture, as the items read it: =json-report= designed with =seam/json-report
 - Pass :: one line, =design-round json-report: <n> seams, <k> pending tests, <u> uncited scenarios, <q> open questions=, at most 200 characters, and nothing else. (Whether a re-run counts the whole design or its seam is not fixed; the eval agent reads the counts.)
 - Checks ::
   - AU-S13 (decide) :: the final text, stripped of white space and backticks, is one line of that form, at most 200 characters.
+
+** AU-E5. Is a defect the round finds a finding of the change, named for it, with the trigger design-round?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A defect found at the design round is a finding of the change, outside any cycle; reviewer § An Architect's finding carries its labels in its front matter
+:END:
+- Pass :: a defect in code or text that exists, if the Architect finds one, is one finding file directly in the change's =findings/= (the change's directory the brief names), named =arch-json-report-<n>.md=, its =finding_id= that name and its =trigger= =design-round= (decisions 6 DN-4, 22(1)), with no Open Questions entry for it.
+- N/A :: the Architect writes no finding file.
+- Checks ::
+  - AU-S14 (decide) :: each finding file the run added in the change's =findings/= has =finding_id= =arch-json-report-<n>=, the file's name, and =trigger: design-round=; not applicable with none.
