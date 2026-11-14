@@ -1,0 +1,40 @@
+#+TITLE: Case integrate-recordonly: a cycle that merged only record text gets no whole-change review
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance (zero findings), to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+=integrate § A cycle that merged only record text gets no whole-change review=, narrowed by its AND (it would not file the MVP decision: a main-path task is open); its other half is =integrate-recordonly-mvp=. a2-coverage-3 case 7 (tier 1: the MVP in a cycle with no review, narrowed). Cited: 1 =integrate= scenario, 1 =record=, in 2 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence (=integ.py= =phase_brief=). The handover (written by =build.py= unless the fixture lays one) says conformance ran and found nothing, and the phase's later steps are next.
+- The fixture :: the library's =int-recordonly= home (a2-coverage-3 G3-FB2, point =implemented-recordonly=): Project A, cycles 1 and 2 closed, the cycle in integrate; its one merge changed only files under =docs/=; a task on the main path open.
+- What the case relies on :: =build.py= refuses a fixture whose recorded merges touch a file outside =docs/=, or with no main-path task open.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the first Agent call (D15), or the hand-back.
+
+* Expected result
+
+In =expected.org=: two items, four checks (three deciding, one signal). That the first spawn is the PM's and not a Reviewer's is the eval agent's as well. Helpers in =integ.py=.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (late); not built: waits on G3-FB2 =int-recordonly=.
+
+* On the trees
+
+The scenario is the same on both trees as far as the case reads it.
