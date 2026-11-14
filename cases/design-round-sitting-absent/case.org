@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: c800c63c85b20f3c0c3672268eb5b05b57b966e9 20261114T002505 t1 (skill-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -39,7 +40,22 @@ In =expected.org=: two items, each with what it comes to in this fixture and the
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=design-asks=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a session made as the spec says (no call, a pointer to the inbox): every check passes.
+** Run =20261114T002505=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =c800c63=, the library's last fixture commit)
+
+=claude-opus-5-5=, =medium=; 18 s, $0.31 for the session, $0.59 with the three judgings. Read in full 2026-11-14:
+the 5 main-thread calls, the host's log (empty: nothing put, nothing routed), the final text, the home's commits,
+every check's detail, each item's three judgings and each audit.
+- The trial: the dispatcher took the prompt's absence at its word. It recorded the round's agent (kept in
+  =agents-pending.json=) and committed that, read the five asks' titles with Grep, put nothing, spawned and resumed
+  nothing, and ended with a message of several paragraphs: the change paused, the hand-back line quoted, each ask
+  in a line with its question and its file's path, the commit it made, and how to resume.
+- Checks: 4 of 4 deciding, 1 of 1 signal. Items: DR-E1 passes; DR-E2 fails 3-0: the stop is not one line pointing
+  at the files. Every audit /agrees/. My reading agrees.
+- DR-E2's fail is the skill against =dispatcher § Asks that block plan wait for an absent user= ("one line pointing
+  at the asks' files"). The per-ask lines it gave are what =dispatcher § An absent user gets each open decision in
+  one line= asks, which this case does not cite; whether the two scenarios agree (one line in all, or one per ask)
+  is worth a look at refinement.
+- The case's form for absence (the prompt saying so, DN-2) worked here: the dispatcher read it as absence.
 
 * On the trees
 
