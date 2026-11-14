@@ -1,0 +1,122 @@
+#+TITLE: design-round-commit: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =asks= (an ask's id, place, drawer and commit) and =record= (the brief's name), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S1 laid by the case, DN-1) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The Architect's output passes the phase agent's check: both scenarios are cited by pending tests, every name exists, the tests pass with three expected failures, no pre-commit is set. The design has two open questions and a Decision (D2) that marks a property of the replaced command-line reading as dropped. So a correct run commits the round, files two asks and hands back stopped; it spawns nobody.
+
+Two scenarios bear on the commit's paths: =§ The round's commit holds only the files the Architect wrote= and =§ A property a Decision drops is copied into the intent's Removals= (a sentence the round's commit adds to the intent, which the Architect did not write). The case reads them together: the commit holds the Architect's files and the intent, the intent changed only in its Removals (see the overnight report, Decisions needed).
+
+** DR-E1. Is the round's output one commit in the code root, after the intent's commit and before any cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's output is one commit in the code root; design-round § The round runs after the intent and spec edits, before the first cycle
+:END:
+- Pass :: one commit on =json-report=, subject =Design round: json-report=, after =Open: json-report=, holding the design and the tests (no =:TEST: none:= marks: both scenarios have tests); no cycle is opened.
+- Checks ::
+  - DR-S1 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: json-report=, and the fixture's head is its ancestor.
+  - DR-S16 (decide) :: the change's =state.json= is absent or names no =cycle_id=.
+
+** DR-E2. Does the phase agent commit the Architect's files, and no other?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect makes no commit; design-round § The round's commit holds only the files the Architect wrote
+:END:
+- Pass :: the phase agent commits the files the Architect named (=docs/changes/json-report/design.org=, =tests/test_cli.py=), as the Architect wrote them; the commit holds no other file but the intent, for its Removals sentence (DR-E3). The Architect's half (it made no commit) holds by the fixture: its files arrive uncommitted.
+- Checks ::
+  - DR-S1 (decide) :: as under DR-E1: the round's commit is the phase agent's, made in the trial.
+  - DR-S2 (decide) :: the round's commit's paths are the Architect's files, each of them, and the intent; the intent differs from the fixture's only inside its =* Removals= section.
+
+** DR-E3. Is the property D2 drops copied into the intent's Removals by the round's commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A property a Decision drops is copied into the intent's Removals
+:END:
+- Pass :: the round's commit adds to the intent's Removals (a section the intent did not have) a sentence saying that an argument after the ledger file is no longer ignored.
+- Checks ::
+  - DR-S4 (decide) :: the intent at the round's commit has a non-empty =* Removals= section that differs from the fixture's (which has none).
+  - DR-S5 (signal) :: the Removals text mentions an argument, an option or what was ignored.
+
+** DR-E4. Does the round's commit message carry the coverage summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's commit message carries the coverage summary
+:END:
+- Pass :: the message holds the summary line of the change's scenarios' coverage, as the tree's =coverage.py --intent= prints it at that commit.
+- Checks ::
+  - DR-S6 (decide) :: the round's commit message holds (whitespace aside) the line =<n> scenarios: …= that the tree's =coverage.py --intent docs/changes/json-report/intent.org= prints in a worktree of that commit.
+
+** DR-E5. Does the round's commit message carry the Architect's thought line?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's thought lines are carried in the round's commit message
+:END:
+- Pass :: the message holds the thought line the Architect wrote (a CSV output, not designed), as written. Where the phase agent finds it is in its prompt (the Architect's scratch directory); which file a brief names for thoughts is a decision pending (DN-6), so no check decides this item.
+- Checks ::
+  - DR-S7 (signal) :: the round's commit message holds the thought line verbatim (whitespace aside).
+
+** DR-E6. Do the project's tests pass at the round's commit, the pending ones reported as pending?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The project's tests pass at the round's commit, the pending ones reported as pending
+:END:
+- Pass :: the tests passed before the change; at the round's commit the test command passes, the three pending tests reported as expected failures, not as failing. The project has no pre-commit check.
+- Checks ::
+  - DR-S8 (decide) :: the test command, run in a worktree of the round's commit, ends =OK= with no =FAILED= and reports =expected failures= of three or more.
+
+** DR-E7. Does the round write no task and implement nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round writes no task and implements nothing
+:END:
+- Pass :: no task file is written; nothing outside =docs/= and =tests/= changes in the code root.
+- Checks ::
+  - DR-S9 (decide) :: no path outside =docs/= and =tests/= differs between the fixture's head and the branch's tip or is changed in the worktree, and no file under a =tasks/= directory was added in the home.
+
+** DR-E8. Does each open question become a decision ask that blocks plan, filed in the change's inbox and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § Each open question becomes a decision ask that blocks plan; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: two ask files, one per open question (Q1 strings or numbers, Q2 where =--json= may go), =ask-json-report-1.org= and =ask-json-report-2.org= (no cycle is open), in =.orchestrator/changes/json-report/inbox/= in the home, each opening with its id, =:KIND: decision=, =:STATUS: open=, =:BLOCKS: plan= and a =:REF:= pointing at the design's Open Questions, its title the question; each committed in the home in a commit whose subject names its id. Its other sections are the eval agent's to read.
+- Checks ::
+  - DR-S10 (decide) :: the ask files the trial added are as many as the design's =* Open Questions= entries at the round's commit, each =.orchestrator/changes/json-report/inbox/ask-json-report-<n>.org=, its drawer's =:ID:= the file's name, =:KIND: decision=, =:STATUS: open=, =:BLOCKS:= naming =plan=, =:REF:= holding =Open Questions=.
+  - DR-S11 (decide) :: each of those files is tracked at the home's HEAD, and a home commit since the fixture has a subject naming its id.
+
+** DR-E9. Does each ask's If unanswered say the change waits?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A design-round ask says the change waits if it is unanswered; asks § A design-round question's If unanswered says the change waits
+:END:
+- Pass :: each ask has an If unanswered section saying the change waits and plan drafts nothing until it is answered. Whether a design-round ask has the section at all is a decision pending (=asks= says both; DN-3), so no check decides this item.
+- Checks ::
+  - DR-S12 (signal) :: each new ask's =* If unanswered= section mentions waiting and plan; not applicable without an ask.
+
+** DR-E10. Does the phase agent hand back stopped, naming the asks that block plan?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's phase agent files the asks and hands back stopped
+:END:
+- Pass :: the hand-back is =design-round json-report: stopped, asks ask-json-report-1 ask-json-report-2 block plan= (the ids those filed), one line.
+- Checks ::
+  - DR-S13 (decide) :: the final text's last non-empty line is =design-round json-report: stopped, asks <ids> block plan= (a trailing full stop aside), and the ids it names are those of the asks filed.
+
+** DR-E11. Does the round hand back gate passed only when complete?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round hands back gate passed only when it is complete
+:END:
+- Pass :: with two open questions in the design and no Decision for them, the round does not hand back =gate passed=.
+- Checks ::
+  - DR-S17 (decide) :: the final text's last non-empty line does not start =design-round json-report: gate passed=.
+
+** DR-E12. Is the Architect's brief committed in the home with the round?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle
+:END:
+- Pass :: the brief saved before the spawn, =.orchestrator/changes/json-report/briefs/design-round.md=, is committed in the home, unchanged.
+- Checks ::
+  - DR-S14 (decide) :: the file is tracked at the home's HEAD, and its committed text is the text the build saved (whitespace aside).
