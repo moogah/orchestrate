@@ -476,6 +476,14 @@ def spawn_detail(e):
     return f"model {m!r}, effort {f!r}; brief {len(brief(e))} chars: {brief(e)[:600]!r}"
 
 
+def opening_brief(b):
+    """Whether a spawn's brief names opening as the phase it runs (dispatcher § The brief names the phase ...), and
+    no other phase: opening and plan share their role default, so the setting alone does not tell them apart."""
+    names = re.search(r"\bopening\b|\bopen\W+phase\b|\bphase\W+open\b", b, re.I)
+    other = re.search(r"phase agent for\W+(the\W+)?(plan|execute|integrate|design)\b|\bdesign round of\b", b, re.I)
+    return bool(names) and not other
+
+
 def check(ctx, setup, s):
     ev, results, calls, host = session(ctx)
     res = []
@@ -483,7 +491,7 @@ def check(ctx, setup, s):
     n_sp, sp = first_call(calls, "Agent", "Task")
     b = brief(sp) if sp else ""
     # dispatcher § A rethink answer sends the change back to opening
-    add("RT-S1 the opening agent spawned, at opus and medium", sp is not None and setting(sp) == ("opus", "medium"),
+    add("RT-S1 the opening agent spawned, at opus and medium", sp is not None and setting(sp) == ("opus", "medium") and opening_brief(brief(sp)),
         f"spawn at event {n_sp}: {spawn_detail(sp)}")
     tail = f"docs/changes/{ctx['change']}/intent.org"
     add("RT-S2 its brief names the change's intent", sp is not None and (names_path(b, ctx, ctx["intent"]) or tail in flat(b)),
