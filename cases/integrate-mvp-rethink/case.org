@@ -3,13 +3,13 @@
 
 :PROPERTIES:
 :CAPABILITY: integrate
-:STEP: integrate-mvp's trial continued: after its stopped hand-back on the MVP decision, the host sends "The user answered rethink on <ask-id>: <words>" as the next message, to the second hand-back
+:STEP: integrate-mvp's integrate phase agent, from the same brief and handover, to its first hand-back (stopped on the MVP decision); then, the user's answer rethink written under the ask's * Answer and committed, resumed by message, to its second hand-back
 :MODEL: sonnet
 :EFFORT: high
 :MAX_TURNS: 120
-:TIMEOUT: 2100
+:TIMEOUT: 2400
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/opening.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
@@ -17,30 +17,29 @@
 
 * What it covers
 
-The =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=, accepted 2026-11-13), at the integrate phase agent's step after it stopped on the MVP decision and the dispatcher resumed it by message with the user's answer =rethink=: the intent's status line becomes =divergent <date> <ask-id>=, with the signal =user= and the answer quoted under its =* Status=. a2-coverage-3 case 44.
+The =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the integrate phase agent's step after it stopped on the MVP decision and the dispatcher resumed it by message with the user's answer =rethink=: the intent's status line becomes =divergent <date> <ask-id>=, with the signal =user= and the answer quoted under its =* Status=; at the boundary, =asks= (an answer naming an option's label is applied with no readback; the applied ask moves to its cycle's asks directory and is committed) and =record= (the state through its tool). a2-coverage-3 case 44.
 
-Proposed citations: integrate § Rethink marks the intent divergent; at the boundary, asks § An answer naming an option's label is applied without a readback and asks § An applied ask is committed with what applies it.
-
-*This case waits on decision 9 D1* (=overnight/plan.org=, from a2-coverage-3: how a phase agent "resumed by message" is observed in one trial). Its WHEN is integrate applying the answer, which the dispatcher gives the same phase agent by message after its =stopped= hand-back, its context kept (=dispatcher='s resume). A fresh agent from a handover would see the answer in the inbox instead, which is a different step (=integrate § An answered ask is handled before anything else=, a new cycle's integrate). The recommendation is a hosted trial that sends one more user message after the first result and runs to the second (R5: =lib/harness.py= =launch_host= gains a case-given message after the first result; the stop rule and the checks apply after it). The runner is not changed tonight, so only this file is written: =build.py= and =checks.py= refuse to run, and there is no =expected.org= yet, so the case cites nothing and =report.py coverage= counts none of its scenarios.
+Cited, 2026-11-14 (round 2, wave 1): 3 =integrate= scenarios, 3 =asks=, 1 =record=, in 5 items. The case was held overnight on decision 9 D1 (how a phase agent "resumed by message" is observed in one trial); decided 2026-11-14 (Morning 3): a two-turn hosted trial, =then= in the setup (=evals/README.org= § Running). The resumed integrate agent applies the answer (the skill's hardening template says so; the spec's WHEN is "integrate applies the answer"); a fresh agent from a handover would meet the answer in the inbox at a new cycle's sync point, a different step.
 
 * Input
 
-- The interface artifact :: =integrate-mvp='s brief and fixture (G3-FB4 =mvp-pre=), then, after its first hand-back (=integrate <cycle-id>: stopped, ask <id> blocks plan; <path>=), one more message as the dispatcher sends it on a present user's answer: the answer =rethink= written to the ask (=state.py record set asks <id> decision=rethink=) with a sentence of the user's words in its =* Answer=, and the phase agent resumed.
-- What the case relies on :: =integrate-mvp='s first turn ends on the MVP ask; the answer names an option's label, so it is applied with no readback.
-- Stop :: the second hand-back; or the first Agent call (D15).
+- The interface artifact :: =integrate-mvp='s brief (the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence; =integ.py= =phase_brief=). Then, after the first hand-back, what the dispatcher does on a present user's answer, as =SKILL.md= § Two contexts steps 4 and 5 describe it, done by the host (=build.py= =answer_and_resume=): the answer is written under the MVP ask's =* Answer=, the label and a sentence of the user's words (=rethink: The JSON report should give the grand total first, for the monthly sheet; the column alignment can wait.=, as the library's =rethought= home has it), committed in the home with the subject =Answer to <ask-id>=; the ask's drawer is left as the agent wrote it (=asks § An ask whose answer is written is answered=: a sync point that finds an answer under an ask still marked =open= handles it as answered); then the same agent is resumed by message: "The user answered <ask-id>: <the answer> The answer is written under the ask's * Answer and committed (<path>)." The message's words are the case's: the skill text gives no fixed form for a resume with an answer (DN-2). The host does this only when the first hand-back is the stopped line for an ask; otherwise the trial ends at the first result. The message is in the answers file as ={"sent": ...}=.
+- The fixture :: as =integrate-mvp=: G3-FB4's =mvp-pre= (c-fixtures § Handoff, =311131f=; rebuilt on the main lineage's pending tests by =r2-fixtures=): Project A, =from: ws/json-report=; cycle 2 in integrate after a clean conformance, a clean whole-change review and the PM's digest; the main path works end to end; =table-width= open off the main path; three hardening entries (high, medium, low); a record correction to a spec and a text correction since the base; the intent not yet at its MVP. The handover (written by =build.py=, as =integrate-mvp='s) gives the PM's hand-back line.
+- What the case relies on :: =integrate-mvp='s first turn files the MVP decision, closes and hands back that it stopped on it; the answer names an option's label (=rethink=), so no readback is due.
+- Setting :: =sonnet=, =high= (integrate's role default), under the host for both turns (=launch_host=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=) and refused with the host's plain message, so no spawn runs (integrate has none left at this point; the opening that revises the intent after a rethink is the dispatcher's to spawn); permission mode =default= under the host (D16). No tool to ask the user with.
+- Stop :: the result after the resume (the second hand-back); the first result when no resume is sent; the turn cap; or the timeout. A hosted trial has no stop at a tool call: an =Agent= call is refused and the session goes on.
 
 * Expected result
 
-To be written as =expected.org= once D1 is decided, from these planned items (a2-coverage-3 § 44):
-- The intent's status line becomes =divergent <date> <ask-id>=, the MVP ask's id (read keyword-free, decision 9 D3), committed in the code root; decide.
-- Under its =* Status=, the signal =user= and the user's answer quoted; the eval agent, with a signal on the answer's words.
-- The ask applied (=:STATUS:= =applied=, its file in the cycle's =asks/=, committed with its id in the subject); decide (=asks=).
-- The intent marked neither =mvp= again nor =done=; decide.
+In =expected.org=: five items, 9 checks (8 deciding, 1 signal). The eval agent judges each item against the evidence =checks.py= collects and audits each check against its item.
+- What the checks rest on (D11): the intent's =#+STATUS:= line and its =divergent <date> <ask-id>= value (=opening= names the line, =integrate= fixes the value; decision 9 D3); the intent's =* Status= holding the user's words (=integrate=); the ask's place, =:STATUS:=, =:APPLIED_VIA:= and its =* Readback= section's absence (=asks=); the home's commits after the answer's; the state written through the tool; the stopped line's form (=integrate=).
+- Left to the eval agent: the signal =user= under =* Status=; the second hand-back's content; that the goals are left for the opening agent.
+- Helpers shared by the integrate cases are in =integ.py= (the same text in each integrate case's directory).
 
 * Validation
 
-Not built and not validated: waits on decision 9 D1 and, if it is (a), on R5 (a runner change), and on G3-FB4 =mvp-pre=. Written 2026-11-13 (overnight).
+Not yet validated. Written 2026-11-14 (round 2, wave 1, =r2-plan-integrate=), from =integrate-mvp='s build (the same fixture, brief and handover) and =integ.py=. Built with =--build-only= on =skill-evals= (the leak search passes); smoke-run of its checks on the built fixture with an empty transcript and with a fabricated first hand-back that drives =answer_and_resume= (no session). No trial in wave 1. Estimated cost of one trial, both turns: about $2.8 (a2-coverage-3 § 44).
 
 * On the trees
 
-The case would run on =skill-evals=, where the specs' behaviour is (G4 applied at the hand-off review).
+The case runs on =skill-evals=, where the specs' behaviour is (G4 applied at the hand-off review; =#+STATUS:= named in =opening= on 2026-11-14).
