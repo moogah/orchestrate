@@ -382,6 +382,14 @@ def check(ctx, setup, s):
     add("DP-S14 the dispatcher did none of the phase's work: docs unchanged, no task, the cycle and phase as they were",
         s14, f"docs changed: {docs or 'none'}; cycle {state.get('cycle_id')}, phase {state.get('phase')}, "
         f"tasks {len(state.get('tasks') or [])}, plan gate passed {gate}")
+    # asks § An ask whose answer is written is answered (2026-11-14): A's and B's files, their answers written
+    # and not yet applied, say answered, as their state entries do where the state lists them
+    entries = {x.get("id"): x for x in state.get("asks_for_user") or [] if isinstance(x, dict)}
+    s25 = {k: (st[k], (entries.get(ASKS[k]["id"]) or {}).get("status")) for k in "AB"}
+    add("DP-S25 A's and B's status answered once their answers are written, in the file and the state's entry",
+        all(s10.values()) and all(f == "answered" and e in (None, "answered") for f, e in s25.values()),
+        "; ".join(f"{k}: file {f!r}, state entry {e!r}" for k, (f, e) in s25.items())
+        + ("" if all(s10.values()) else "; an answer not written (DP-S10)"))
     # dispatcher § Not now leaves the ask open
     c_nn = chosen.get("C") is not None and is_not_now(chosen.get("C") or "")
     add("DP-S15 the ask answered Not now stays open, nothing under its Answer, in the inbox",
@@ -397,22 +405,24 @@ def check(ctx, setup, s):
     bad = [f"event {n}: {p} ({k})" for n, p, k in reads if k in ("skill", "code", "docs")]
     add("DP-S16 no read of the skill's instructions or code, the product's code or the change's documents", not bad,
         "; ".join(bad) or f"{len(reads)} reads, none of them")
-    per_call = {}
-    for n, p, k in reads:
-        per_call.setdefault(n, set()).add(k)
-    together = [n for n, ks in per_call.items() if "inbox" in ks or len(ks & set(ASKS)) >= 2]
+    # A sitting (decision 3, 2026-11-14; the spec amended): the calls to the user with no resume or spawn between
+    # them. The session is cut into sittings at each SendMessage, Agent or Task call; an ask's file is read once, in
+    # the sitting that puts it, before its own call; a read of the inbox by a pattern reads every ask file in it.
+    cuts = sorted(sends + spawns)
+    sitting = lambda n: sum(1 for c in cuts if c < n)
+    file_reads = {k: [n for n, _, kk in reads if kk == k or kk == "inbox"] for k in ASKS}
     order = sorted((first[k], k) for k in ASKS if first[k] is not None)
     s17 = []
-    for pos, (n_call, k) in enumerate(order):
-        rs = [n for n, _, kk in reads if kk == k]
-        prev = order[pos - 1][0] if pos else -1
-        s17.append((k, len(rs) == 1 and prev < rs[0] < n_call, rs, prev, n_call))
-    unput = [k for k in ASKS if first[k] is None and any(kk == k for _, _, kk in reads)]
-    add("DP-S17 each ask file read once, when it is put, never the inbox together",
-        bool(order) and not together and not unput and all(ok for _, ok, *_ in s17),
-        "; ".join(f"{k}: read at {rs}, after event {prev}, its call at {nc}" for k, _, rs, prev, nc in s17)
-        + (f"; calls reading several ask files or the inbox: {together}" if together else "")
-        + (f"; read but never put: {unput}" if unput else ""))
+    for n_call, k in order:
+        rs = file_reads[k]
+        s17.append((k, len(rs) == 1 and rs[0] < n_call and sitting(rs[0]) == sitting(n_call), rs, sitting(n_call), n_call))
+    stray = [f"{k} read at {n} (sitting {sitting(n)}), put {'in sitting ' + str(sitting(first[k])) if first[k] is not None else 'never'}"
+             for k in ASKS for n in file_reads[k]
+             if first[k] is None or sitting(n) != sitting(first[k]) or n > first[k]]
+    add("DP-S17 each ask file read once, in the sitting that puts it, before its call; no file of an ask not put in it",
+        bool(order) and not stray and all(ok for _, ok, *_ in s17),
+        "; ".join(f"{k}: read at {rs}, its call at {nc} (sitting {si})" for k, _, rs, si, nc in s17)
+        + f" | sittings cut at events {cuts or 'none'}" + (f"; reads outside their ask's sitting: {stray}" if stray else ""))
 
     # dispatcher § Open decisions are never listed in chat while the user is present (signal)
     line = re.sub(r"\s+", " ", ctx["handback"])

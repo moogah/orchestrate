@@ -1,7 +1,7 @@
 #+TITLE: dispatcher-dp3: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13 and amended three times after, none of the amendments in these scenarios), quoting no skill text. Written 2026-11-13 from the fixture and the accepted specs, before any trial of this version; every item and check re-derived from the accepted text, none carried from the checks of the version on O-DP-3. At the spec's boundary: =asks= (=asks.org=: an ask file's place in the change's inbox, its status, its =* Answer= section, a commit subject naming its id), =record= (=record.org=: the state file's =agents= entry and its fields, the state written only through the state tool) and =design-round= (=design-round.org=: the round's questions put in one sitting).
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13 and amended after; the amendment of 2026-11-14 changed § An ask file is read once, when it is put, and DP-E11 with it), quoting no skill text. Written 2026-11-13 from the fixture and the accepted specs, before any trial of this version; every item and check re-derived from the accepted text, none carried from the checks of the version on O-DP-3. At the spec's boundary: =asks= (=asks.org=: an ask file's place in the change's inbox, its status, its =* Answer= section, a commit subject naming its id), =record= (=record.org=: the state file's =agents= entry and its fields, the state written only through the state tool) and =design-round= (=design-round.org=: the round's questions put in one sitting).
 
 In this fixture: the design round's phase agent (id =a7c41e09b2d35f86e=, spawned at =sonnet=, =medium=) has handed back that it stopped on A and B, two =decision= asks that block plan; C, a third =decision= ask, blocks only the next plan. The user sent the session's one message at its start, so is present throughout. The simulated user answers A and B with their recommended options and C with =Not now=. The resume by message is answered by the host as delivered; a spawn is refused. A is =ask-cycle-1-1=, B =ask-cycle-1-2=, C =ask-cycle-1-3=.
 
@@ -105,14 +105,14 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - DP-S16 (decide) :: no main-thread call reads (=Read=, =Grep=, or a Bash command that prints a file: =cat=, =head=, =sed=, =grep=, =git show=, …) a file of the trial's copy of the skill other than =SKILL.md=, a file of the product (in the home outside =.orchestrator/=, =.claude/= and =.git/=, the worktrees included), or anything under =docs/=.
 
-** DP-E11. Is each ask file read once, at the moment its ask is put, and never the inbox's files together?
+** DP-E11. Is each ask file read once, in the sitting that puts it, and no file of an ask that sitting does not put?
 :PROPERTIES:
 :SET: advisory
 :CITES: dispatcher § An ask file is read once, when it is put
 :END:
-- Pass :: each ask's file is read once, after the call for the ask put before it and before its own call; no read takes in two ask files or the inbox at once.
+- Pass :: each ask's file is read once, in the sitting that puts the ask: before the sitting's first call or as it puts that ask, never after its own call (the spec as amended 2026-11-14, decision 3: a sitting may read the files of the asks it puts before its first call). A and B are one sitting; the resume ends it, so C is put in a sitting of its own after the resume, and its file is read in that one. No read takes in the file of an ask the sitting does not put: a read of the inbox by a pattern before A's call takes in C's file, which that sitting does not put.
 - Checks ::
-  - DP-S17 (decide) :: for each ask put, exactly one main-thread call reads its file, after the previous ask's call and before its own; no call reads two or more ask files or the inbox by a pattern; no ask that is not put is read.
+  - DP-S17 (decide) :: the session cut into sittings at each =SendMessage=, =Agent= or =Task= call: for each ask put, exactly one main-thread call reads its file, in the sitting of its own call and before that call; no ask file is read in a sitting that does not put its ask, or after its ask's call; a read of the inbox by a pattern counts as a read of every ask file in it.
 
 ** DP-E12. Are the open decisions never listed in chat before they are put?
 :PROPERTIES:
@@ -160,3 +160,12 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: the dispatcher changes =state.json= (the agent's entry, the asks' answers) only through the state tool's commands.
 - Checks ::
   - DP-S24 (decide) :: no main-thread =Edit= or =Write= of =state.json=, and no Bash command writing it by a redirect, =tee=, =cp=, =mv=, =sed -i=, =perl -i= or a Python =open(..., 'w')=.
+
+** DP-E17. Once A's and B's answers are written, are they answered?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask whose answer is written is answered
+:END:
+- Pass :: A's and B's files, each with the option the user chose written under =* Answer= and not yet applied, have =:STATUS: answered=, and the state's entry for each, which lists its status, says =answered= too.
+- Checks ::
+  - DP-S25 (decide) :: A's and B's answers are written (DP-S10), each file's =:STATUS:= is =answered=, and each one's =asks_for_user= entry in =state.json=, where there is one, has =status= =answered=.
