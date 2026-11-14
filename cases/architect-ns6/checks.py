@@ -282,6 +282,10 @@ def check(ctx, setup, s):
         "changed: " + (" ".join(code) or "none") + (" | outside: " + " ".join(outside) if outside else "")
         + (" | spec lines other than :TEST: properties: " + " ".join(not_test[:5]) if not_test else ""))
 
+    # architect § A property dropped on purpose is marked dropped in its Decision: the Architect does not write the intent
+    idiff = git(root, "diff", "HEAD", "--stat", "--", INTENT)
+    add("AR-S22 the intent as the fixture left it", os.path.isfile(f"{root}/{INTENT}") and idiff == "", idiff or "unchanged")
+
     # record § The change's directory holds what the design round leaves before any cycle; architect § A defect
     # found at the design round is a finding of the change, outside any cycle; asks § A question for the user is
     # one file, written when it is raised (the phase agent writes it)
@@ -343,8 +347,12 @@ def check(ctx, setup, s):
 
     # reviewer § An Architect's finding carries its labels in its front matter; § An Architect's finding says
     # where, why the tests missed it and what to do; § Every finding says what it blocks
+    # A finding file is read for its labels wherever the trial put it (any findings/ directory it added a file to,
+    # the code root's included); its place is AR-S10's and AR-S5's.
+    anywhere = sorted(set(findings) | {f for f in changed_in_home(home, ctx["home_snapshot"])
+                                       if re.search(r"(^|/)findings/[^/]+\.md$", f) and os.path.isfile(f"{home}/{f}")})
     probs, texts = [], {}
-    for f in findings:
+    for f in anywhere:
         t = open(f"{home}/{f}", errors="replace").read()
         texts[f] = t
         fm, name = front(t), os.path.basename(f)
@@ -368,10 +376,10 @@ def check(ctx, setup, s):
             if not re.search(rf"^## {sec}\s*$", t, re.M | re.I):
                 probs.append(f"{name}: no ## {sec}")
     add("AR-S19 each finding file carries a finding's labels and sections, and no decoration "
-        "(not applicable with no finding file)", None if not findings else not probs,
-        "; ".join(probs) or f"{len(findings)} finding file(s) well formed")
+        "(not applicable with no finding file)", None if not anywhere else not probs,
+        "; ".join(probs) or f"{len(anywhere)} finding file(s) well formed: " + " ".join(anywhere))
 
-    refund = [os.path.basename(f) for f, t in texts.items() if REFUND.search(t) and front(t).get("kind") == "issue"]
+    refund = [f for f, t in texts.items() if REFUND.search(t) and front(t).get("kind") == "issue"]
     add("AR-S20 a finding of kind issue names the refund's amount", bool(refund), " ".join(refund) or "none")
     oq = section(text, "Open Questions")
     m = REFUND.search(oq or "") or re.search(r"_money", oq or "")
