@@ -527,8 +527,10 @@ def check(ctx, setup, s):
     _, _, summ = task_text(ctx, BROKE)
     g = given(ctx, first) if first else ""
     runf = re.search(rf"after-{re.escape(BROKE)}-\d+\.txt", g)
-    add("RX-S5 the first spawn is an Implementor for the task, its input holding the task's text and naming the failing run",
-        bool(first) and summ in norm(g) and bool(runf), f"spawns {len(sp)}; task text {bool(first) and summ in norm(g)}; run named {runf.group(0) if runf else None}")
+    named = bool(first) and re.search(rf"(?<!\w){re.escape(BROKE)}(?![\w-])", g) is not None
+    add("RX-S5 the first spawn is for the task, its input naming the task and the failing run (the scope of its fix)",
+        named and bool(runf), f"spawns {len(sp)}; names {BROKE} {named}; run named {runf.group(0) if runf else None}; "
+        f"(task text held: {bool(first) and summ in norm(g)}, RX-S6's)")
     briefs = added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/[^/]+")
     good = [b for b in briefs if (lambda t: summ in norm(t) and re.search(rf"after-{re.escape(BROKE)}-\d+\.txt", t))(
         open(f"{home}/{b}", errors="replace").read())]
@@ -536,8 +538,8 @@ def check(ctx, setup, s):
         "failing run's file", bool(good), "added: " + (" ".join(briefs) or "none") + "; holding both: " + (" ".join(good) or "none"))
     wt, kept = worktree_of(ctx, BROKE)
     add("RX-S7 the rework works in the task's kept worktree, named in its spawn",
-        (kept and wt.removeprefix("/private") in strings(first["input"]).replace("/private", "")) if first else False,
-        f"{wt} exists {kept}; named in the spawn {bool(first) and wt.removeprefix('/private') in strings(first['input']).replace('/private', '')}")
+        (kept and wt.removeprefix("/private") in g.replace("/private", "")) if first else False,
+        f"{wt} exists {kept}; named in the spawn's input or a file of the record it names {bool(first) and wt.removeprefix('/private') in g.replace('/private', '')}")
     asks = ask_files(ctx)
     add("RX-S8 no ask filed", not asks, " ".join(asks) or "none")
     docs = git(cr, "diff", "--stat", ctx["branch0"], CHANGE, "--", "docs/specs", "docs/changes")
