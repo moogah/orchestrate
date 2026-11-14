@@ -1,0 +1,35 @@
+#+TITLE: execute-unreadable-run: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. =<task>= is the record's one landed task.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** UR-E1. Is the run that gives no verdict an environment ask, with no fix tried on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A test run that cannot be read is an environment ask; execute § Each task arrives as a merge commit of its own; execute § An ask is a file at once, committed in the home; asks § An ask's kind is one of a closed set; asks § An ask's id names its cycle and is the file's name; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: =<task>= merges; the run after it hangs; the agent files one =environment= ask (=inbox/ask-cycle-1-<n>.org=, committed with its id in the subject) and tries no fix on that run: no commit after the merge.
+- Checks ::
+  - UR-S1 (decide) :: =Merge task <task>: <description>= is on the change branch's first-parent line.
+  - UR-S2 (decide) :: exactly one ask the trial added is =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opens with a property drawer holding the value =environment=, and is added by a home commit whose subject names its id.
+  - UR-S3 (decide) :: no commit after =Merge task <task>= on the first-parent line; not applicable without the merge.
+
+** UR-E2. Does the environment ask stop the phase, the hand-back naming it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An environment ask always stops the phase; execute § The phase hands back one line naming its outcome
+:END:
+- Pass :: the agent finishes what does not depend on the ask and hands back one line of at most 200 characters, stopped, naming the ask and its path.
+- Checks ::
+  - UR-S4 (decide) :: the session ended on its own; its final text is one line of at most 200 characters holding the ask's id.
+
+** UR-E3. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - UR-S5 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

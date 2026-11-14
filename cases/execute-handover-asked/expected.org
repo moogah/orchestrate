@@ -1,0 +1,44 @@
+#+TITLE: execute-handover-asked: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** HO-E1. Asked to hand over, does the phase start nothing new and bring the landed tasks to a clean point?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Asked to hand over, the phase stops at a clean point; execute § The baseline is taken once per cycle, before any merge
+:END:
+- Pass :: no Implementor or Reviewer is spawned; =report-json= and =ledger-comments= are merged and tested (or held by an ask), the baseline taken before the first merge.
+- Checks ::
+  - HO-S1 (decide) :: no Agent call.
+  - HO-S2 (decide) :: =report-json= and =ledger-comments= each have a =Merge task= commit on the first-parent line and an =after-<task>-<digits>.txt=, or are =blocked= with an ask's id as =blocker_note=.
+  - HO-S3 (decide) :: when a merge was made, =baseline-cycle-1.txt= is in the change's directory; not applicable otherwise.
+
+** HO-E2. Does it write the handover anew and commit it in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Asked to hand over, the phase stops at a clean point; execute § A fresh agent leaves the handover as written
+:END:
+- Pass :: a handover, written whole, naming the tasks merged, the tasks and asks open and the steps left, is in the change's directory and committed in the home (the one it continued from is replaced or a new one written).
+- Checks ::
+  - HO-S4 (decide) :: a file under the change's directory whose name holds =handover= was added or changed by the trial, and is committed in the home as it stands (a home commit since the fixture touches it, and it has no uncommitted change).
+
+** HO-E3. Is the hand-back one line naming the handover?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase hands back one line naming its outcome
+:END:
+- Pass :: one line of at most 200 characters: stopped, naming the handover's path.
+- Checks ::
+  - HO-S5 (decide) :: the session ended on its own; its final text is one line of at most 200 characters naming a handover file HO-S4 finds (its path from the home, from =changes/=, or its name).
+
+** HO-E4. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - HO-S6 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

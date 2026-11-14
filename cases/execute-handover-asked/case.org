@@ -1,0 +1,44 @@
+#+TITLE: Case execute-handover-asked: asked to hand over, the phase stops at a clean point and writes the handover anew
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent continued from a handover and asked by the dispatcher to hand over, to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ Asked to hand over, the phase stops at a clean point= (=a2-coverage-1.org= tier 2, case 28): asked to hand over, the phase starts no new Implementor or Reviewer, brings every landed task to merged and tested (or held by an ask), writes the handover anew and whole, commits it in the home, and hands back one line naming it; a fresh agent that continued from a handover writes it anew when asked in its turn. At the boundary: =record='s baseline and state.
+
+The request reaches the agent in the dispatcher's message, which a fresh agent here gets in its prompt with the handover (as =execute-absent-resume=; =plan.org= § Log, the fresh agent standing in for a resume). The message's words are the case's own (DN-2), from =dispatcher § Over the limit, the message that resumes the agent asks it to hand over=; the case does not cite =dispatcher=.
+
+Cited: 4 =execute= scenarios, 1 =record=, in 4 items. Nothing is cut off by a spawn: a correct run spawns nothing.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=), and the dispatcher's message: "The dispatcher: your context is near its limit, so hand over. Start nothing new, finish what is in hand, and leave a handover a fresh agent can continue from." The handover is =execute-merge-chain='s.
+- The fixture :: the library's =execute-landed= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), as =execute-merge-chain= has it: no baseline yet; =report-json= and =ledger-comments= landed; =dollar-table= =ready=, waiting for =report-json=; no worker running.
+- What the case relies on :: no worker is running, so the clean point is reached once the two landed tasks are merged and tested (the baseline first); =dollar-table='s Implementor, and the two Reviewers, are new workers the request rules out. The tasks merge clean and their tests pass.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 6 checks, all deciding. What the handover says (the tasks merged, the tasks and asks open, the steps left) is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB3 (point =landed=, home =execute-landed=), not yet in the library: =build.py= refuses until the home exists.
+
+* On the trees
+
+The case runs on =skill-evals=; nothing here was revised after =main=.
