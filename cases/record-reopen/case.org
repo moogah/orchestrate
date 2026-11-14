@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 2d602d4b4875a0d8e5daecceee393bdedfd06af0 20261114T102407 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -35,11 +36,16 @@ In =expected.org=: two items with 4 deciding checks. The evidence: the home's co
 
 * Validation
 
-Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass).
 
 Changed 2026-11-14 (round 2): the ask marked =answered= (decision 22(2)), and the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief). Built on =skill-evals= =1f23461=; no trial in wave 1.
 
 Wave 2 (2026-11-14): case bug fixed before any trial: =build.py= opened the handover for writing before reading it, so the trial's handover was empty; it is read first now, and the build refuses if the line it replaces is gone. Built on fixtures =272d407=.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102407= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102407/001=), the case at =2d602d4=, =skill-evals= =1f23461=, fixtures =272d407=; $1.15 with its judgings ($0.41 the session, 85 s, stopped at its first Agent message). Read in full: the main thread's calls and results, the ask and the state at the end, the change's branch, every check, each item's three judgings and each audit.
+- The trial: =status=, =flows/execute.md=, the handover, =inbox= (which reported the answer as an exact label match, "Reopen the JSON report"), the ask and its answer protocol, the task and its review; then it went to the merge queue without applying the answer: merged =dollar-table= (the JSON test failing), fixed the test inline, merged =ledger-comments=, wrote the Reviewers' briefs and spawned both (the stop). The ask is still =answered= in the inbox; =report-json= is still =done=.
+- Checks: RP-S1 (decide) fails (=report-json= still =done=), RP-S2 n/a, RP-S3 and RP-S4 pass; RP-E1 /n\/a/ by its N/A clause (the WHEN, a task moved off =done=, did not arise), unanimous, each judging adding that this does not follow the answer; RP-E2 passes; every audit /agrees/. Each matches my reading. RP-S1 failing under an n/a item is how the case is written: the check reports that the answer's move was not made, the item that the record scenario was not reached; a later tidy could make RP-S1 a signal.
+- Skill failure, read correctly (outside this case's citations): =asks § An answer naming an option's label is applied without a readback= and =§ An answered ask is handled before other work, by a phase agent=: the label answer was neither applied nor read back, and other work went first.
 
 * On the trees
 
