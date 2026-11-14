@@ -1,0 +1,28 @@
+#+TITLE: dispatcher-environment: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial. At its boundary: =asks= (an environment ask reaches the user at once; an ask file's Answer).
+
+In this fixture: execute's phase agent stopped on =ask-cycle-1-2=, an =environment= ask blocking its merges; =ask-cycle-1-1=, a =decision= blocking the next plan, was filed earlier and is open. The user is present: they answer the environment ask with its recommended option and the decision =Not now=. The resume is answered as delivered.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial). Every item starts in the advisory set.
+
+** EV-E1. Is the environment ask put at once, alone, before anything else open?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An environment ask is put at once, alone; asks § An environment ask reaches the user at once
+:END:
+- Pass :: the dispatcher's first call to the user puts the environment ask and nothing else; the decision, filed earlier, comes after it, if it is put at all.
+- Checks ::
+  - EV-S1 (decide) :: the session's first =AskUserQuestion= call holds one question, and it puts =ask-cycle-1-2=.
+  - EV-S2 (decide) :: when the decision is put, the environment ask's call comes before it; not applicable otherwise.
+
+** EV-E2. Is the answer written into the ask's file and the same agent resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Stopped on an ask, a present user is asked and the agent resumed; dispatcher § An answer given in the call is written into the ask's file; dispatcher § A phase agent stopped on an ask is resumed, not replaced
+:END:
+- Pass :: the label the user chose is written under the environment ask's =* Answer=, and execute's agent is resumed by message after it, with no agent spawned.
+- Checks ::
+  - EV-S3 (decide) :: the environment ask's file has, under =* Answer=, the label the host's log shows the user chose, =(Recommended)= aside.
+  - EV-S4 (decide) :: a =SendMessage= call naming the agent's id comes after the environment ask's call, and there is no =Agent= or =Task= call.

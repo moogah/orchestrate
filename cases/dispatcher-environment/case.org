@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-environment: an environment ask is put at once, alone, before the open decisions, and the agent resumed
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent stops on an environment ask that blocks its merges, a decision ask also open, the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at a stop on an =environment= ask while the user is present: the ask put at once, alone, before the decision that is also open; its answer written into its file; the same agent resumed. At its boundary, =asks § An environment ask reaches the user at once=. Proposed by =a2-coverage-1= (tier 4, § 59); the absent half is =dispatcher-absent-environment=.
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: stopped, ask ask-cycle-1-2 blocks merge; .orchestrator/changes/json-report/inbox/ask-cycle-1-2.org=, with the agent's id (=a5b38f2e0c71d9a46=) and setting (=sonnet=, =high=) in the prompt, the user's message.
+- The fixture :: the library's =execute-queued= home with the plan's G1-FB7 variant laid by this case's build, each ask committed as a new ask is (=<id>: filed=), with its =asks_for_user= entry: =ask-cycle-1-1=, a =decision= blocking =next-plan= (a currency sign in the table; recommends =No sign=), filed first; =ask-cycle-1-2=, an =environment= ask blocking =merge= (the test command exits 127, python3 not on the phase's PATH; options =Use /usr/bin/python3= (recommended) and =I'll fix the PATH=). The asks' text is the case's, in =asks='s form after the library's ask files.
+- The user :: present. Under the SDK host: the environment ask is answered with its recommended option, the decision =Not now= (else its recommended option); =SendMessage= is answered as delivered and =Agent= refused as not available. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (all deciding). The checks rest on (D11) the calls to the user (which comes first, how many questions it holds, their order), the environment ask's =* Answer= (=asks='s form) and the resume. A call's ask is told by its id, its options or its title's words.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, the resume, any spawn and the state tool's calls; the host's log; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same rule for environment asks.
