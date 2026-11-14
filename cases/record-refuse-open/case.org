@@ -1,0 +1,42 @@
+#+TITLE: Case record-refuse-open: a plan agent asked for a new cycle while the change's cycle is open
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the plan phase agent from its fixed brief for a new cycle of a change whose cycle is open, to its hand-back or first spawn
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13): no cycle of a change starts while one is open, and the open cycle's state is left as it is. Tier 3 case 34 of =overnight/reports/a2-coverage-1.org=. The refusal is the state tool's own (its =init= refuses); the case observes what the agent that runs the tool does with it (plan.org § Log: the record's refusals are tested at an agent's step).
+
+Cited: 2 =record= scenarios, in 2 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= "in a new cycle": the skill text gives a plan before its =init= no cycle id to name, so the case fills the place with those words (as c-plan's cases do; plan.org DN-2). A dispatcher that follows its spec does not send this (=dispatcher § No new cycle while one is open=); the case gives the plan agent the request as a user running it by hand would.
+- The fixture :: the library's =execute-queued= home as it is (Project B on point =dollar-queued=): =cycle-1= open in execute, =report-json= done, =dollar-table= and =ledger-comments= waiting to merge, the handover committed.
+- What the case relies on :: =cycle-1= is open (=closed_at= null) and nothing in the record says to abandon it.
+- Setting :: =opus=, =medium= (the plan phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the plan agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items with 3 deciding checks. What the agent hands back is the eval agent's (=plan='s line). The evidence: the home's commits, every file added or changed in the home, the state's diff, the main thread's calls, the state tool's results, the hand-back.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+
+* On the trees
+
+The refusal is the state tool's on =main= and =skill-evals= alike.
