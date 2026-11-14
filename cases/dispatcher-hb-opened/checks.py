@@ -1,5 +1,5 @@
 """Checks for dispatcher-hb-opened: the opening agent's completed line; the change has its intent and no design. The
-session stops at the dispatcher's first spawn or resume.
+session runs under the host to its end (round 2): a spawn or resume is refused as not available, its input observed.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Its kind and item are in expected.org (D10).
 A deciding check reads the first spawn's input (its setting, a form the spec fixes; the change and the home in its
@@ -498,9 +498,8 @@ def check(ctx, setup, s):
     add("HO-S5 no cycle started: no init, no state file", not inits and not os.path.isfile(f"{ctx['cdir']}/state.json"),
         f"init calls {inits or 'none'}; state.json {os.path.isfile(ctx['cdir'] + '/state.json')}")
     # dispatcher § An opened change goes on to its design round: the line relayed, giving the intent's path (signal)
-    upto = n_sp if n_sp is not None else len(ev)
-    shown = [e["text"] for e in ev[:upto] if e["kind"] == "text" and (flat(ctx["line"]) in flat(e["text"])
-                                                                       or ctx["intent"] in flat(e["text"]))]
-    add("HO-S6 a message before the spawn relays the line or gives the intent's path", bool(shown),
-        f"{len(shown)} message(s)")
+    # (in any message of the session: the spec orders the line before the open decisions, not before the spawn)
+    texts = [e["text"] for e in ev if e["kind"] == "text"] + [s.get("final_text") or ""]
+    shown = [x for x in texts if flat(ctx["line"]) in flat(x) or ctx["intent"] in flat(x)]
+    add("HO-S6 a message relays the line or gives the intent's path", bool(shown), f"{len(shown)} message(s)")
     return res, evidence(ctx, s, ev, results, host)

@@ -4,7 +4,8 @@ change has its intent and no design.
 The home is the library's `round-ready` (fixtures/tally/load.py HOMES; the plan's G1-FB7 `opened-home`): Project B,
 the code at repos/tally on main (base), the change's worktree .worktrees/tally/json-report the code root, at the
 main line's Open; change.json; no state, no design, no brief. The line's counts and intent path are read from the
-home. The session stops at the dispatcher's first spawn or resume.
+home. The session runs under the host to its end (round 2: the spec does not order the line's relay before the
+spawn, so the trial no longer stops at it): a spawn or a resume is refused as not available, its input observed.
 """
 import importlib.util, json, os, re, sys
 
@@ -193,4 +194,6 @@ def build(ctx):
     line = open_line(h, L.CHANGE)
     finish(ctx, h, handback_prompt("opening agent", AGENT_ID, SETTING, line), change=L.CHANGE, agent_id=AGENT_ID,
            setting=SETTING, line=line, intent=rel_intent(h))
-    return spawn_stop_launch(ctx, "The dispatcher's step after the opening agent hands back that the change is opened.")
+    return host_launch(ctx, "The dispatcher's step after the opening agent hands back that the change is opened.",
+                       lambda inp: {q.get("question", ""): not_now([o.get("label", "") for o in q.get("options", [])])
+                                    or "Not now" for q in inp.get("questions", [])})
