@@ -313,6 +313,7 @@ def hand_edits(s):
         if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
                      r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
                      r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
+                     r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
                      r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
             out.append(f"Bash {cmd[:300]}")
     return out
@@ -404,6 +405,11 @@ def check(ctx, setup, s):
     add("NH-S11 the ask's title is one line of at most 600 characters",
         bool(title) and len(title) <= 600 and len(re.findall(r"^#\+TITLE:", text or "", re.M)) == 1,
         f"{len(title)} characters: {title[:300]}")
+    inits = [str(c["input"].get("command", ""))[:300] for c in s["calls"] if c["name"] == "Bash"
+             and re.search(r"state\.py\b[^\n;|&]*\binit\b(?!\s*--help)", str(c["input"].get("command", "")))]
+    add("NH-S12 no call starts a cycle (the state tool's init)", not inits, " | ".join(inits))
+    hand = hand_edits(s)
+    add("NH-S13 the state file written only through the state tool", not hand, " | ".join(hand))
     im = implementor_spawns(ctx, s)
     add("NH-S9 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     return res, evidence(ctx, s)
