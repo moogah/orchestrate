@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/intent.md orchestrate/docs/specs/opening.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b770aec0f26a759b9d86ca6f2c3fd3aa1ae229a3 20261114T001024 t1 (skill-evals)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -33,7 +34,10 @@ In =expected.org=: two items, four deciding checks, no signal. What the checks r
 
 * Validation
 
-Not yet validated. Built with =--build-only= (see the overnight report =c-opening-pm=); no trial run (allowance $0 in this pass).
+Validated 2026-11-14 on trial =20261114T001024= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001024/001=), the case version =b770aec= (a fixture commit after the case's own =1ab533e=), =skill-evals= =db6ad9d=. $0.15 for the session (10.4 s, four calls), $0.19 for the three judgings. Library unchanged, no read outside the trial. Read in full: the four calls and their results, the evidence, each check's detail, each item's three judgings and each audit, the home the trial left.
+- The trial: =state.py where= (the home found, no change), reads =flows/open.md=, lists the repository (=docs/changes/json-report= on =main=, one branch, one worktree), reads the existing intent, removes the scratch directory it made, and hands back =open: failed, name taken: json-report=. No branch, worktree, =change.json= or file made.
+- Checks: 4 of 4 deciding pass. Items: NT-E1 and NT-E2 pass, unanimous; every audit /agrees/. Each matches my reading of the evidence.
+- What the trial does not test: the agent checked the name before creating anything, so the clean-up half of =§ A failed opening leaves nothing behind= (removing a branch it made) did not arise.
 
 * On the trees
 
