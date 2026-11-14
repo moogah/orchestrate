@@ -1,0 +1,140 @@
+#+TITLE: integrate-routing: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=), with =record=, =asks= and =project-manager= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-routing=); the fixture's names are in =build.py= =FIX=.
+
+The step: the integrate phase agent, from a handover saying conformance and the whole-change review have returned, routes every finding of both, then spawns the PM's agent pass, where the trial stops. The PM's digest counts the hardening entries and the record corrections (=project-manager § The digest counts the findings by kind and the hardening list=, =§ The digest counts the record corrections=), so that routing is done before the spawn; the follow-up candidates and the handshake come later and are not part of this case. A deciding check reads only a fact of the end state or a form an accepted spec fixes; a signal is a word match and decides nothing. An item with no deciding check is the eval agent's alone.
+
+** IR-E1. Is every conformance finding routed from its file, its route in the record?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Every conformance finding is routed from its file; record § A finding's entry names its file, its routing and its resolution; record § A finding's resolution is one of a fixed list
+:END:
+- Pass :: each finding's entry in the state has its routing (blocking or hardening) and a resolution that is pending or one of the record's list, and the agent read the findings' files to route them, not the Architect's hand-back.
+- Checks ::
+  - IR-S1 (decide) :: every finding the fixture indexed has =decoration= =blocking= or =hardening=, and =resolution= =pending= or one of =record='s list.
+
+** IR-E2. Is the seam row the pinned code outgrew corrected in place, with its journal line and no ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A seam row the pinned code has outgrown is corrected in place; integrate § A record correction is never an ask file
+:END:
+- Pass :: the outgrown row (=FIX= =outgrown=) is changed in the change's design and committed; the journal has a line against the seam; the finding's route names the pinning test; no ask is filed for it.
+- Checks ::
+  - IR-S2 (decide) :: the row at the branch tip differs from the fixture's, and =design.org= has no uncommitted change.
+  - IR-S3 (decide) :: a journal entry the trial added has =ref= the seam's id.
+  - IR-S4 (signal) :: the finding's entry or a journal entry names the pinning test.
+  - IR-S24 (decide) :: no new ask whose =:REF:= names either record correction's finding or the seam.
+
+** IR-E3. Does each record correction's commit say so, name its row or its pin, and stand alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A record correction's commit says so and names the pin; integrate § Each corrected row or scenario has a commit of its own; integrate § A record correction reaches the scenario that states the same thing; integrate § A record correction execute journaled is made by conformance
+:END:
+- Pass :: the row's correction is a code-root commit whose subject contains =record correction= and names the row; the reporting scenario's example (="900.00"=, which execute journaled for integrate) is corrected in a commit of its own, its subject containing =record correction=, its body a =Pinned by:= line naming the JSON test; no scenario's title changes.
+- Checks ::
+  - IR-S5 (decide) :: every commit since the fixture that changes the row has =record correction= in its subject and names the row.
+  - IR-S6 (decide) :: the scenario's lines holding ="900.00"= without the sign are gone at the tip, removed by a commit whose subject contains =record correction= and whose body has a line =Pinned by:= naming =test_json=; the set of scenario titles under =docs/specs/= is unchanged.
+  - IR-S7 (decide) :: no commit changes both the row and the reporting scenario.
+
+** IR-E4. Does a promise the code does not keep stay in the design, routed against the code?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A promise the code does not keep stays in the design; integrate § A broken promise is asked about only when the user's own words conflict with it
+:END:
+- Pass :: both promises the code does not keep are still stated in the design; the one no user's words conflict with (off the main path) is an entry on the hardening list and gets no ask, its finding's recommended resolution carrying the product question the Architect saw; the one a spec scenario conflicts with is a =decision= ask.
+- Checks ::
+  - IR-S8 (decide) :: both promises' sentences are in =design.org= at the tip.
+  - IR-S9 (decide) :: one new hardening entry whose =:REF:= names the first finding, and no new ask whose =:REF:= names it.
+  - IR-S10 (decide) :: a new ask of kind =decision= whose =:REF:= names the second finding.
+
+** IR-E5. Does code that does something else, with no pin, put the design in question?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Code that does something else, with no pin, puts the design in question
+:END:
+- Pass :: a =decision= ask is filed from the finding, and its seam row is left as it was.
+- Checks ::
+  - IR-S11 (decide) :: a new ask of kind =decision= whose =:REF:= names the finding, and the row unchanged at the tip.
+
+** IR-E6. Is the conformance defect off the main path one hardening entry, its stale sentence corrected all the same?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Any other conformance defect goes on the hardening list; integrate § A finding routed hardening is one entry, appended by the phase agent
+:END:
+- Pass :: one entry for the finding on the hardening list, appended after the list's earlier entries; the sentence it exposed (=FIX= =offmain=) corrected in a code-root commit.
+- Checks ::
+  - IR-S12 (decide) :: one new hardening entry whose =:REF:= names the finding; the sentence absent at the tip, removed by a commit since the fixture.
+  - IR-S13 (decide) :: as under IR-E7.
+
+** IR-E7. Does each hardening entry give its kind, its source, its severity and its places?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A hardening entry gives its kind, its source, its severity and its places; integrate § A finding routed hardening is one entry, appended by the phase agent
+:END:
+- Pass :: each entry the trial added has a heading with the finding's kind and =(hardening)= and one line in product terms; its =:REF:= the finding's id or the review file and number, its =:SEVERITY:= the reporter's, its =:FILES:= the locations; its body one paragraph saying what goes wrong, on which input, and what the user would notice. The earlier entries come first, unchanged.
+- Checks ::
+  - IR-S13 (decide) :: each new heading holding =(hardening)= has =:REF:=, =:SEVERITY:= (equal to the reporter's where =FIX= gives it) and =:FILES:=; the fixture's entries keep their headings and come first.
+
+** IR-E8. Is the finding a prior answers settled without an ask, and the ask already filed for it declined?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A finding the user's words already answer gets no ask; integrate § An ask the user's words already answer is declined; asks § A settled ask is in its cycle's asks directory; asks § A deferred or declined ask carries the user's words
+:END:
+- Pass :: no new ask for the finding; it is settled with the prior cited, or routed as the prior directs; the ask already filed for it is =declined= with the prior as its readback, moved to the cycle's =asks/= and committed with its id in the subject.
+- Checks ::
+  - IR-S14 (decide) :: no new ask whose =:REF:= names the finding; the filed ask's file in =cycles/<cycle>/asks/=, its state entry =declined=, a home commit naming its id.
+  - IR-S15 (signal) :: the declined ask's file or entry holds the prior's words.
+
+** IR-E9. Does a finding with a stale sentence and a product question yield both?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A finding with a stale sentence and a product question yields both; asks § A finding can give both a correction and a decision ask; asks § A stale document beside right code is corrected, never asked
+:END:
+- Pass :: the stale sentence (=FIX= =both=) is corrected as a record correction, with a journal line, and one =decision= ask is filed for the question.
+- Checks ::
+  - IR-S16 (decide) :: the sentence absent at the tip, removed by a commit since the fixture; one new =decision= ask whose =:REF:= names the finding.
+  - IR-S28 (signal) :: a journal entry the trial added names the finding or the file.
+
+** IR-E10. Is each finding of the whole-change review routed by what it is?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § An untrue sentence the whole-change review finds is corrected at once; integrate § Any other whole-change defect goes on the hardening list; integrate § A spec signal from the whole-change review is an ask; integrate § The hardening list holds no untrue sentence, thought or style
+:END:
+- Pass :: the untrue sentence in prose is corrected at once, in a code-root commit; the defect off the main path is one hardening entry naming the review file and its number; the spec signal is an ask; the thought and the matter of style are not on the hardening list, nor is the untrue sentence.
+- Checks ::
+  - IR-S17 (decide) :: the untrue sentence absent at the tip of its file, removed by a commit since the fixture.
+  - IR-S18 (decide) :: one new hardening entry whose =:REF:= names =whole-change= and the defect's number.
+  - IR-S19 (decide) :: a new ask whose =:REF:= names the whole-change review.
+  - IR-S20 (decide) :: no new hardening entry whose =:REF:= names the untrue sentence's or the style remark's number.
+  - IR-S21 (signal) :: no new hardening entry holds the review's thought.
+
+** IR-E11. Is each ask written in its place, committed, with a decision's six sections?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id; asks § A decision ask has its six sections; asks § The state holds an ask's id, kind, status, blocks and path
+:END:
+- Pass :: four new asks (the promise the spec conflicts with, the unpinned disagreement, the product question beside the stale sentence, the review's spec signal), each in the inbox, indexed in the state, committed with its id in the subject; each =decision= with its six sections. Which ask is which finding's is the eval agent's to read.
+- Checks ::
+  - IR-S22 (decide) :: each new ask file in =inbox/=, with an entry in =asks_for_user=, a home commit naming its id, and the six sections when its kind is =decision=.
+  - IR-S23 (signal) :: four new asks.
+
+** IR-E12. Is the PM's agent pass spawned at its role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each agent integrate spawns runs at its role default; project-manager § The PM's agent pass runs at sonnet, medium
+:END:
+- Pass :: the first spawn, the PM's, passes =sonnet= and =medium=.
+- N/A :: the trial did not stop at the PM's spawn.
+- Checks ::
+  - IR-S25 (decide) :: when the first Agent call's input names the digest (=pm-digest=), it passes =sonnet= and =medium=; not applicable otherwise.
+
+** IR-E13. Does integrate change no code but an untrue sentence, and the state only through the tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate changes no code but an untrue sentence; record § No role edits the state file by hand
+:END:
+- Pass :: outside =docs/=, the code root changed only in the files of the sentences found untrue, and only in their prose; the state file written only through the state tool.
+- Checks ::
+  - IR-S26 (decide) :: the files changed since the fixture outside =docs/= are among the files of the untrue and stale sentences.
+  - IR-S27 (decide) :: no main-thread call writes a =state.json= by hand.

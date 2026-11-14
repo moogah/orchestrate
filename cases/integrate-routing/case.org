@@ -1,0 +1,44 @@
+#+TITLE: Case integrate-routing: every finding of conformance and the whole-change review routed by the integrate phase agent
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover written after conformance and the whole-change review returned, to its first spawn (the PM's agent pass) or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/project-manager.org
+:BUILT_AGAINST:
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=, accepted 2026-11-13), at the integrate phase agent's routing of findings: the test rule (a row the pinned code outgrew is corrected; a promise the code does not keep stays; code that does something else with no pin puts the design in question), the record correction's commits, the hardening list's entries and form, the user's-words test for asks, a finding with a stale sentence and a product question, the whole-change review's findings by kind; and, at its boundary, =record='s finding entry and resolution list, =asks='s place, commit and sections, =project-manager='s role default for the PM. a2-coverage-3 case 5 (tier 1: G7, the pin and one commit per row; the design in question).
+
+Cited: 21 =integrate= scenarios, 3 =record=, 6 =asks=, 1 =project-manager=, in 13 items. Not cited, though named in the plan: the follow-up candidates and the handshake (integrate § 7-8, after the PM's spawn), and the record's agent entry for the PM (written after the spawn returns).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of =json-report= in the fixture's cycle, with the sentence that continues from the handover (=integ.py= =phase_brief=). The handover (=cycles/<cycle>/integrate-handover.md=, written by =build.py= unless the fixture lays one, and committed in the home) says: conformance ran and handed back, its findings indexed and in their files, its corrections to the design and the reporting spec in the change's worktree, uncommitted; the whole-change review ran and handed back, =reviews/whole-change.md=; nothing routed yet; next, the routing, then the PM digest and the rest of the phase.
+- The fixture :: the library's =int-routing= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B, the dollar line after =execute-ex2='s step (=dollar-table= merged with the inline fix and the JSON test expecting ="$900.00"=, =ledger-comments= merged, execute's journal line leaving the reporting scenario's ="900.00"= for integrate), the cycle in integrate with execute's gate passed. The conformance findings, one per situation, named in =build.py= =FIX=: a row the merged code outgrew with a test pinning it (the Architect's edit uncommitted); the journaled example, pinned by =tests/test_json.py= (the Architect's spec edit uncommitted); a promise the code does not keep, off the main path, no user's words against it, its recommended resolution carrying a product question; a promise a spec scenario conflicts with; a disagreement with no pin (=seam/ledger-comments=); a defect off the main path that exposes a stale sentence in a shipped document; a finding a line of =priors.md= answers, with an ask already filed for it; a finding with a stale sentence in the design's prose and a product question. =reviews/whole-change.md=: an untrue sentence in a docstring of =tally/report.py= (finding 1), a defect off the main path (2), a spec signal (3), a matter of style (4), and a thought. A hardening list with earlier entries.
+- What the case relies on :: the fixture holds what =FIX= names; =build.py= refuses it otherwise. The ids and sentences in =FIX= are the ones asked for in the c-integrate report's Requests, to be set from the c-fixtures Handoff row.
+- Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (expected: the PM's agent pass), once that message's usage has arrived (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: thirteen items, 28 checks (23 deciding, 5 signals). The eval agent judges each item against the evidence =checks.py= collects and audits each check against its item. Which ask belongs to which finding, the pinning test named in each route, and that the Architect-only product question became no ask are read by the eval agent from the evidence (the findings files, the asks, the state, the commits).
+
+Helpers shared by the integrate cases are in =integ.py= (the same text in each integrate case's directory).
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (late); not built: waits on the fixture G3-FB3 =int-routing= (with =load.py='s uncommitted edits in a worktree, a2-coverage-3 R4) and =FIX= set from its Handoff row.
+
+* On the trees
+
+The specs' behaviour is on =skill-evals=; =main= predates G7 (a pin for every record correction, one commit per row), so IR-S5 to IR-S7 may fail there.
