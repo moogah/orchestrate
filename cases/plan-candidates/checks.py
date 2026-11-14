@@ -434,6 +434,10 @@ def check(ctx, setup, s):
     refs = [p.get("REF") for p in [dict(re.findall(r"^:([A-Z_]+):[ \t]*(.*?)\s*$", b, re.M))
                                    for b in re.split(r"^\*+ ", before(ctx, f"{CDIR}/hardening.org") or "", flags=re.M)]
             if p.get("REF")]
+    # a ref that is also a handshake candidate's source is the candidate's provenance, not a hardening entry drafted
+    hs_texts = " ".join(v for k, v in ctx["before"].items() if re.search(r"/handshake-[^/]+\.json$", k))
+    sources = set(re.findall(r'"source":\s*"([^"]+)"', hs_texts))
+    refs = [r for r in refs if r not in sources]
     hr = [n for n, t in touched.items() if any(r in t for r in refs)]
     add("PC-S12 no task drafted at this plan names a hardening entry's ref", not hr,
         f"refs {refs}; holding one: {' '.join(hr) or 'none'}")
