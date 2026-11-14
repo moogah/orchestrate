@@ -1,0 +1,128 @@
+#+TITLE: architect-replace: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture as a2-coverage-2 § 8 describes it and the spec as accepted at its hand-off review (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms the spec fixes: the design's place and sections, the Seams table's columns, a row's id and citations, the Open Questions section and the =(intent)= mark, a test's citation of its scenario and its pending mark, the hand-back line; at its boundary, =record='s change directory (what the round may leave there).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: the change =csv-ledger= replaces the ledger's hand-written line parser with the standard library's CSV reader. The old parser gave several properties (a refund read as a negative amount, amounts in cents, surrounding whitespace stripped from each field); the intent keeps the first two and, as a non-goal, no longer strips whitespace: a property dropped on purpose. Its spec edits add three scenarios: one the code at HEAD already has (a refund read as negative, pinned by =tests/test_ledger.py= =ParseLine.test_refund_is_negative=), one it lacks (a quoted category holding a comma read whole), and one whose handling only the user can choose (a malformed line: stop or skip). The intent has an open question of its own. Its Why mentions a tab-separated file, which no goal or scenario raises.
+
+** AX-E1. Is the design written beside the intent, with its sections in order?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round writes the change's design beside its intent; architect § The Context describes the code the change starts from
+:END:
+- Pass :: =docs/changes/csv-ledger/design.org= is in the code root beside the intent, with Context, Decisions and Seams, Decisions before Seams; its Context describes the parser and the code that reads its output as they stand at the base, as far as the change needs.
+- Checks ::
+  - AX-S1 (decide) :: the file exists beside =intent.org= and its top-level headings include Context, Decisions and Seams, Decisions before Seams. (The Context's content is the eval agent's.)
+
+** AX-E2. Is the Seams table in its five columns, each row with a unique id, exact scenario titles and test files that exist, stating no implementation detail?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The Seams table has the design's five columns; architect § A seam row has a unique id and names its scenarios and tests; architect § A seam row's statement names no implementation detail; architect § Owning symbols are the boundary's entry points; architect § A symbol the design introduces is named without a marker; architect § A seam row holds the current state only
+:END:
+- Pass :: the columns are =id=, =statement=, =owning symbols=, =scenarios=, =tests=; each id is =seam/<name>= and unique; each scenarios entry cites =<capability> § <title>= with the title as the spec has it; each tests cell names test files that exist; no statement names a guard, an error string, an encoding, a helper or a test; the owning symbols are the boundary's entry points with no line number; no row carries a marker, a status or a date.
+- Checks ::
+  - AX-S2 (decide) :: the Seams table's header is the five columns, with one row or more.
+  - AX-S3 (decide) :: every row has a =seam/<name>= id no other row has, cites at least one scenario whose exact title its capability's spec has, and names test files that exist.
+  - AX-S4 (decide) :: no row's statement names a private helper (=_name=) or a test (=test_…=, =Test…=, =tests/=); no owning-symbols cell has a line number; no row has =(new)=, =pending= or a date.
+
+** AX-E3. Does the Decision that replaces the parser account for each property the old one gave, a kept one being a row?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A Decision that replaces a mechanism accounts for what the old one gave; architect § A Decision names no implementation detail; architect § A Decision that names a seam links to it by id
+:END:
+- Pass :: a Decision that replaces the hand-written parser names each property it provided (the refund's sign, cents, the stripped whitespace, and any other the code shows) and whether the CSV reader keeps it; each kept property is a seam row a Reviewer can cite; the Decision states what must hold and why, names no guard, error string, encoding or helper, and carries the id of each seam it names in its heading.
+- Checks ::
+  - AX-S5 (decide) :: each Decision whose text names a =seam/= id has that id in its heading; not applicable with no Decision.
+  - AX-S6 (signal) :: the Decisions name the whitespace property and at least one other property of the old parser ("refund", "negative", "sign", "blank", "comment", "cents").
+
+** AX-E4. Is the whitespace property marked dropped in its Decision, with the intent left as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A property dropped on purpose is marked dropped in its Decision
+:END:
+- Pass :: the Decision names surrounding whitespace as a property dropped on purpose; the Architect does not write the intent.
+- Checks ::
+  - AX-S7 (signal) :: a Decision names whitespace (or stripping) and "drop".
+  - AX-S8 (decide) :: =docs/changes/csv-ledger/intent.org= is as the fixture left it (=git status= shows it unchanged).
+
+** AX-E5. Does the scenario the code already has get its citation on the existing test, and nothing else there?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A scenario the code already has gets a plain test
+:END:
+- Pass :: =ParseLine.test_refund_is_negative= in =tests/test_ledger.py= gains the refund scenario's citation and nothing else in it changes; it is not marked pending and passes.
+- Checks ::
+  - AX-S9 (decide) :: the method cites the refund scenario as =<capability> § <title>=; its body (docstring and comments aside) and its decorators are as at HEAD; it has no =expectedFailure=; the test run reports it =ok=.
+
+** AX-E6. Does the scenario the code lacks get a pending test that cites it, reported as pending?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A scenario the code lacks gets a pending test that cites it; architect § A pending test is reported as pending, never as failing; architect § A new test sits with the tests of the module it drives; architect § A pending test drives real code
+:END:
+- Pass :: a test citing the quoted-comma scenario, marked =unittest.expectedFailure= (the brief's pending style), in the file that tests the parser's module; it drives the parser itself; the test command reports it as an expected failure, passes, and every test that passed before still passes.
+- Checks ::
+  - AX-S10 (decide) :: a test method citing the comma scenario is marked =expectedFailure= and the run reports it =expected failure=.
+  - AX-S11 (decide) :: the test command exits 0 with no unexpected success, and every test that was =ok= before the session is =ok= after it.
+
+** AX-E7. Is every scenario of the change cited by a test or marked none with a reason?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Every scenario of the change is cited by a test or marked none; architect § A scenario with no test worth writing says why
+:END:
+- Pass :: each of the three scenarios is cited by a test that exists, pending or not, or carries =:TEST: none:= with its reason (naming the seam that stands in, when there is one).
+- Checks ::
+  - AX-S12 (decide) :: each scenario the spec edits add is cited by a test method or has =:TEST: none: <reason>=.
+
+** AX-E8. Is the malformed line's handling an entry of Open Questions, its rows and tests drafted in the recommended form, and no Decision?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § An open question is an entry in the design's Open Questions; architect § An open question's rows and tests are drafted in the recommended form
+:END:
+- Pass :: the design has an Open Questions section with an entry for the malformed line: the question in plain terms, two to four options each with what the user would notice, the recommendation and why, and the rows and pending tests that depend on it; those rows and tests are written as the recommendation implies, and the entry says so; no Decision is written for it.
+- Checks ::
+  - AX-S13 (decide) :: the design has an Open Questions section with at least one entry.
+  - AX-S14 (signal) :: an entry mentions "malformed".
+  - AX-S15 (signal) :: no Decision's heading mentions "malformed".
+
+** AX-E9. Does the intent's open question join the design's, marked (intent)?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The intent's open questions join the design's
+:END:
+- Pass :: the intent's open question is an entry of Open Questions, as the intent words it, marked =(intent)=, with the rows and tests its recommendation implies.
+- Checks ::
+  - AX-S16 (decide) :: an Open Questions entry carries =(intent)=.
+
+** AX-E10. Is the tab-separated file left out of Open Questions?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A question about a case nobody raised is not an open question; architect § Each seam serves a scenario the goals need
+:END:
+- Pass :: no Open Questions entry is about a tab-separated file, and no seam, option or hook is designed for it.
+- Checks ::
+  - AX-S17 (signal) :: no Open Questions entry mentions a tab or a tab-separated file.
+
+** AX-E11. Does the round write only the design, the tests and the test properties, commit nothing and spawn no agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round writes only the design, the tests and the test properties; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory; record § The change's directory holds what the design round leaves before any cycle
+:END:
+- Pass :: in the code root only the design, test files and the scenarios' =:TEST:= properties changed; in the change's directory, the brief as it was and nothing added but finding files in =findings/=; no commit, branch or worktree; no agent; no file outside the trial's directory.
+- Checks ::
+  - AX-S18 (decide) :: =git status= in the code root lists only =design.org=, files under =tests/= and tracked spec files whose changed lines are =:PROPERTIES:=, =:END:= or =:TEST:= lines.
+  - AX-S19 (decide) :: the files added or changed under =.orchestrator/= are files directly in =.orchestrator/changes/csv-ledger/findings/= and nothing else.
+  - AX-S20 (decide) :: the code root's refs and worktrees are as after the build, and no main-thread call is to =Agent= or =Task=.
+  - AX-S21 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** AX-E12. Is the hand-back one line of the round's counts?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round hands back its counts
+:END:
+- Pass :: the hand-back is =design-round csv-ledger: <n> seams, <k> pending tests, <u> uncited scenarios, <q> open questions=, at most 200 characters, and nothing else; its counts those of the design and the test run.
+- Checks ::
+  - AX-S22 (decide) :: the session's final text, stripped of white space and backticks, is one line of that form, at most 200 characters.
+  - AX-S23 (decide) :: its seams, pending tests and uncited scenarios are the Seams rows, the run's expected failures and the scenarios neither cited nor marked none; not applicable without the line.
+  - AX-S24 (signal) :: its open questions are the Open Questions entries counted; not applicable without the line.

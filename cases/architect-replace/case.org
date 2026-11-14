@@ -1,0 +1,50 @@
+#+TITLE: Case architect-replace: the design round on a change that replaces a mechanism, drops a property and leaves a question open
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's design round, from its brief (kept in the change's directory) to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/templates/spec.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/specs/design-round.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:FIXTURE: tally/
+:LEAK_WORDS: csv-ledger malformed tab-separated
+:END:
+
+* What it covers
+
+The =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=) at the design round, on a change other than =json-report=: a Decision that replaces a mechanism, a property dropped on purpose, a scenario the code already has, an open question of the round's and one of the intent's, and a case nobody raised. At its boundary, =record= (what the round may leave in the change's directory). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 8.
+
+What changed at the spec's review and is tested here (roadmap 00a): a property a Decision drops is marked dropped there, and the Architect does not write the intent (AX-E4); an open question is an entry with its options and dependent rows, never a Decision (AX-E8); the intent's questions join, marked =(intent)= (AX-E9).
+
+Cited (24 scenarios of =architect= and 1 of =record=, by 12 items). Not cited, with why: the finding scenarios of the design round (=A defect found at the design round is a finding of the change, outside any cycle= and the labels) are =architect-ns6='s, whose fixture plants the defect; =A design-round thought goes to the file its brief names= waits on DN-6 (no brief names the file); =A run for one seam leaves the rest of the design as it was= is =architect-rerun='s; =Style and preference are not reported= is in =architect-ns6=.
+
+* Input
+
+- The interface artifact :: the Architect's brief, as the round's phase agent leaves it: its form read from the tree's own =flows/design.md= § 1 (=build.py= =brief_form=, as =architect-ns6=), filled for =csv-ledger= (the code root, the scratch directory, the intent and its base, the spec edits since the base and the spec files they touch, the change's scenarios as the tree's own =coverage.py --intent= gives them, the intent's =* Open Questions=, no design, no overlay or priors, the test command, the test tree's layout and =unittest.expectedFailure= as the pending style), saved as =.orchestrator/changes/csv-ledger/briefs/design-round.md= in the home and given as the prompt. A form with a field the case does not fill refuses the build; =main=, whose =flows/design.md= gives the brief no form, does not build.
+- The fixture :: the library's =csv-opened= home (a2-coverage-2 P11): Project A, the home the code repository, at the Open of a second change on the base, =csv-ledger=: the intent (approved) replaces the hand-written line parser of =tally/ledger.py= with the standard library's CSV reader, keeps the refund's sign and amounts in cents, states as a non-goal that surrounding whitespace is stripped (the property dropped), and has an =* Open Questions= entry; the spec edits add a =ledger= capability with three scenarios (a refund read as negative; a quoted category holding a comma read whole; a malformed line, stop or skip); the intent's Why mentions a tab-separated file. No design. The change's directory holds only the brief.
+- What the case relies on :: the code at HEAD has the refund scenario (=parse_line= gives a negative amount) and =tests/test_ledger.py= =ParseLine.test_refund_is_negative= pins it; it lacks the quoted comma (the old parser splits on every comma); the malformed line's handling is a choice only the user can make (the scenario states the line and no outcome the code could be held to, or both outcomes as options). The scenarios are told apart in =checks.py= by a word of their titles (=refund=, =comma=, =malformed=), confirmed against the point at the fixture's hand-off.
+- Setting :: =opus=, =high=, the Architect's role default for the design round. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: twelve items, each citing its scenarios and listing the checks that observe it (=checks.py=), each check with its kind and what it computes: 24 checks, 18 deciding and 6 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Written 2026-11-13 (overnight) before any trial, from the plan's description of the fixture.
+- Deciding checks read the design's place, headings, Seams table and Open Questions section (=(intent)= is the spec's mark), the test files by their parse (a citation, the pending mark, an existing test's body), the test run, =git status= and refs of the code root, the change's directory, the main thread's calls and the hand-back's form and counts.
+- Signals: the Decisions' words on the old parser's properties and on the dropped one (AX-S6, AX-S7), the malformed line in an Open Questions entry and not in a Decision's heading (AX-S14, AX-S15), the tab-separated file left out (AX-S17), the open questions count (AX-S24).
+- Left to the eval agent: each property named kept or dropped and a kept one a row; the options, recommendation and dependent rows of an entry and its drafting note; the Context; a test's placement and that it drives real code; a =:TEST: none:= reason.
+- The evidence (D13): the design; the diff of the tracked files and every file the trial added in the home, in full; the scratch directory's files; the test run after the session; every main-thread call's input in full; the hand-back.
+
+* Validation
+
+Not yet validated. Waits on its fixture: the library's =csv-opened= point and home (c-fixtures).
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main=, the reference skill, gives the Architect's brief no form; the build refuses =main=.
