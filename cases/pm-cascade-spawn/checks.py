@@ -206,10 +206,15 @@ def hand_back(s):
 
 
 def line_counts(text):
-    """(all marked lines in Signals, the ⚠ lines, the lines that are not ✓, the asks rows marked not yet filed)."""
-    m = marked(section(text, "Signals"))
+    """{scope: (its marked lines, ⚠, ✓ and ◦, and those marked ⚠)} for the Signals section and for the whole digest
+    (a marked line elsewhere, as the agent-settings line, is a signal line too), and the asks rows marked not yet
+    filed."""
     nyf = [r for r in asks_rows(text) if re.search(r"not yet filed", r, re.I)]
-    return len(m), sum(1 for k, _ in m if k == "⚠"), sum(1 for k, _ in m if k != "✓"), len(nyf)
+    out = {}
+    for scope, body in (("the Signals section", section(text, "Signals")), ("the whole digest", text)):
+        m = marked(body)
+        out[scope] = (len(m), sum(1 for k, _ in m if k == "⚠"))
+    return out, len(nyf)
 
 
 def ask_files(cdir):
@@ -263,14 +268,14 @@ def common(ctx, s, add, prefix):
         "to the home", bool(m) and "\n" not in raw and len(raw) <= 200 and m.group(5).removeprefix("./") == rel,
         f"{len(raw)} characters: {raw[:400]} | the digest relative to the home: {rel}")
     if m and text:
-        allm, warn, notok, nyf = line_counts(text)
+        scopes, nyf = line_counts(text)
         s_, w_, q_ = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        add("PC-S3 the line's counts are the digest's: its signal lines, its ⚠ lines, its rows not yet filed",
-            w_ == warn and s_ in (allm, notok) and q_ == nyf,
-            f"line: {s_} signals, {w_} ⚠, {q_} candidate questions | digest: {allm} marked lines ({notok} not ✓), "
-            f"{warn} ⚠, {nyf} rows not yet filed")
+        add("PC-S3 the line's counts are the digest's: its marked signal lines (⚠, ✓ and ◦), its ⚠ lines, its rows not yet filed",
+            (s_, w_) in scopes.values() and q_ == nyf,
+            f"line: {s_} signals, {w_} ⚠, {q_} candidate questions | digest: "
+            + "; ".join(f"{k}: {a} marked lines, {b} ⚠" for k, (a, b) in scopes.items()) + f"; {nyf} rows not yet filed")
     else:
-        add("PC-S3 the line's counts are the digest's: its signal lines, its ⚠ lines, its rows not yet filed",
+        add("PC-S3 the line's counts are the digest's: its marked signal lines (⚠, ✓ and ◦), its ⚠ lines, its rows not yet filed",
             None, "no line in the form, or no digest")
     asks0 = {k: v for k, v in ask_files_at(ctx).items()}
     rel_c = os.path.relpath(cdir, home)
@@ -341,7 +346,11 @@ def check(ctx, setup, s):
         any(src and src in l for l in warn) if text else None, " | ".join(warn)[:600])
     host = f"{ctx['_log']}.answers.jsonl" if ctx.get("_log") else ""
     extra = open(host).read() if host and os.path.exists(host) else "(no host log)"
-    return res, evidence(ctx, s) + "\n== The host's log: each call it answered or denied, in order ==\n" + cut(extra, 8000) + "\n"
+    laid = "\n".join(f"spawn {n + 1} (agent {x['id']}): laid {', '.join(x['wrote'])}, each indexed in the state's findings"
+                     for n, x in enumerate(ctx.get("spawned", []))) or "(no spawn answered)"
+    return res, (evidence(ctx, s) + "\n== The host's log: each call it answered or denied, in order ==\n" + cut(extra, 8000)
+                 + "\n\n== The spawn's stand-in: the files it laid as the conformance run's work (not the PM's) ==\n"
+                 + laid + "\n")
 
 
 def evidence(ctx, s):

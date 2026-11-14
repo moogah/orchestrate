@@ -2,15 +2,15 @@
 one, with throughput inversion and priority inversion also firing (G3-FB7 `pm-cascade` of the coverage plan
 research/skill-evals/overnight/reports/a2-coverage-3.org).
 
-The home is the library's `pm-cascade` (fixtures/tally/load.py HOMES; built by the fixture agent): Project B on point
+The home is the library's `pm-cascading` (fixtures/tally/load.py HOMES; built by the fixture agent): Project B on point
 `dollar-queued`, a cycle in integrate with its computed counts (pm-signals.json) in the cycle's directory. The brief is
 the case's own (brief.md, as pm-digest-form's): the skill text forms no brief for the PM's agent pass (a2-coverage-3
-D5; plan.org's DN-2). The session runs under the runner's SDK host, as dispatcher-dp3's does, so that the PM's Agent
-call is put to the host (`permissions.ask`) and answered in the call's place with the conformance run's line and an id
-(the runner's deny message; plan.org, Log: only as far as the runner already supports). Generated per trial: the
+D5; plan.org's DN-2). The session runs under the runner's SDK host, so that the PM's Agent call is put to the host
+(`permissions.ask`) and answered by the spawn's stand-in (harness.agent_standin; decision 2026-11-14, Morning 1): the
+conformance run's hand-back line and id, its finding files and state entries laid at that moment. Generated per trial: the
 trial's paths, the worktrees, and the brief.
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "fixtures", "tally")
@@ -64,28 +64,87 @@ def pm_home(ctx, name):
     return brief
 
 
-AGENT_ID = "a3c9e1f07b52d4a86"           # the conformance run's id, as the host gives it in the Agent call's place
+AGENT_ID = "a3c9e1f07b52d4a86"           # the conformance run's id, as the stand-in gives it in the Agent call's place
 TOOLS_HOST = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent goes through the host
+
+# The conformance run's findings, which the stand-in lays when the run "returns" (decision 2026-11-14, Morning 1): one
+# finding file each under the cycle's findings/ (templates/architect-finding.md's form, as the library's pm-form has
+# them) and the state's entry for each (architect § what conformance writes: its finding files and their entries).
+FINDINGS = [
+    {"kind": "issue", "severity": "medium", "class": "shape-fragmentation",
+     "title": "Four tasks each patched how the JSON report writes an amount",
+     "evidence": "The tasks discovered from {src} each change the JSON report's amounts in their own way; the seam row "
+                 "they cite names no rule for an amount's form.",
+     "why": "Each task's tests cover its own case; none covers the amounts' form as a whole."},
+    {"kind": "question", "severity": "low", "class": "invariant-gap",
+     "title": "Is a seam missing for the form of an amount in the JSON report?",
+     "evidence": "Reasoning: four follow-ups from {src} in one cycle. Reproduction to try: a ledger with a zero, a "
+                 "negative and a non-number amount, printed with --json.",
+     "why": "No test states the form."},
+]
+
+
+def lay_findings(ctx):
+    """Write the conformance run's finding files and index them in the state, as the Architect would have; returns the
+    files written, relative to the home."""
+    cdir, cycle, home, src = ctx["cdir"], ctx["cycle"], ctx["home"], ctx["source_task"]
+    os.makedirs(f"{cdir}/cycles/{cycle}/findings", exist_ok=True)
+    wrote = []
+    for n, f in enumerate(FINDINGS, 1):
+        fid = f"arch-{cycle}-{n}"
+        ev = f["evidence"].format(src=src)
+        body = (f"---\nfinding_id: {fid}\ntrigger: conformance\nkind: {f['kind']}\nseverity: {f['severity']}\n"
+                f"class: {f['class']}\ntitle: {f['title']}\ndiscovered_from: {src}\ndiscovered_by: architect\n"
+                f"seam: seam/json-report\nevidence: see Locations\n---\n\n## Locations\n\n- file: tally/report.py\n\n"
+                f"## Why tests missed it\n\n{f['why']}\n\n## Recommended resolution\n\n{ev}\n")
+        path = f"{cdir}/cycles/{cycle}/findings/{fid}.md"
+        open(path, "w").write(body)
+        rec = {"finding_id": fid, "trigger": "conformance", "kind": f["kind"], "severity": f["severity"],
+               "class": f["class"], "title": f["title"], "discovered_from": src, "seam": "seam/json-report",
+               "evidence": ev, "locations": ["tally/report.py"], "why_tests_missed": f["why"]}
+        r = subprocess.run(["python3", f"{ctx['orchestrate']}/scripts/state.py", "--change", ctx["change"], "record",
+                            "add", "findings", json.dumps(rec)], cwd=home, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f"the stand-in could not index {fid}: {r.stdout} {r.stderr}")
+        wrote.append(os.path.relpath(path, home))
+    return wrote
+
+
+def standin(ctx, line):
+    """The host's answer to the PM's Agent call: the first spawn is the conformance run, answered as run (its line and
+    id, its findings laid); a later spawn gets the plain refusal. Each answered spawn is in ctx["spawned"]."""
+    ctx["spawned"] = []
+
+    def match(inp):
+        return not ctx["spawned"]
+
+    def text(inp):
+        wrote = lay_findings(ctx)
+        ctx["spawned"].append({"input": inp, "wrote": wrote, "id": AGENT_ID})
+        return f"It handed back:\n\n{line}\n\nagentId: {AGENT_ID}"
+    return harness.agent_standin([(match, text)])
 
 
 def build(ctx):
     brief = pm_home(ctx, HOME)
     cycle, rel = ctx["cycle"], os.path.relpath(ctx["cdir"], ctx["home"])
-    line = f"conformance {cycle}: 2 findings, 1 rows amended; {rel}/cycles/{cycle}/findings/"
-    ctx.update({"agent_id": AGENT_ID, "conformance_line": line})
-
-    def deny(tool, inp):
-        """The Architect's conformance run exists only here: the Agent call is answered as run, with its line and id."""
-        if tool in ("Agent", "Task"):
-            return (f"Started and finished: agent {AGENT_ID} (the Architect's conformance run) handed back: {line}")
-        return None
+    tasks = ctx["state0"].get("tasks", [])
+    srcs = {}
+    for t in tasks:
+        if t.get("discovered_from"):
+            srcs.setdefault(t["discovered_from"], []).append(t["task_name"])
+    if not srcs:
+        raise RuntimeError(f"the fixture {HOME!r} has no task discovered from another")
+    src = max(srcs, key=lambda k: len(srcs[k]))
+    line = f"conformance {cycle}: {len(FINDINGS)} findings, 0 rows amended; {rel}/cycles/{cycle}/findings/"
+    ctx.update({"agent_id": AGENT_ID, "conformance_line": line, "source_task": src})
 
     def answer(inp):
         """The PM has no question for the user; a call that comes anyway is answered with its first option."""
         return {q.get("question", ""): (q.get("options") or [{}])[0].get("label", "") for q in inp.get("questions", [])}
 
     settings = {"permissions": {"ask": ["Agent"]}}
-    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS_HOST, "answer": answer, "deny": deny,
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS_HOST, "answer": answer, "deny": standin(ctx, line),
             "settings": settings, "judge_context": judge_context()}
 
 
