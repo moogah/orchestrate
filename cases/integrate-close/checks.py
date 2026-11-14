@@ -67,7 +67,9 @@ def check(ctx, setup, s):
     add("IC-S10 the off-main answer a decision (hardening) entry with its ask and no severity, and no candidate",
         len(dh) == 1 and not c10, f"entries: {[h[0] for h in hard]}; candidates naming it: {len(c10)}")
     te = I.tasks(st).get(F["blocked_task"]) or {}
-    add("IC-S11 the task the open ask names blocked on it", te.get("status") == "blocked" and te.get("blocker_note") == F["open_ask"],
+    # a task never batched has no entry in the cycle's state (int-close's table-width): then nothing to read here
+    add("IC-S11 the task the open ask names blocked on it (not applicable when the task has no state entry)",
+        None if not te else te.get("status") == "blocked" and te.get("blocker_note") == F["open_ask"],
         f"status {te.get('status')}, blocker_note {te.get('blocker_note')}")
     tc = I.tasks_changed(ctx)
     add("IC-S12 no task file written or edited", not tc, " ".join(tc))

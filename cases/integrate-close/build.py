@@ -20,9 +20,11 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-close"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB3 int-close; until then, the names asked for in the c-integrate report
-FIX = {"blocking_finding": "", "main_ask": "", "off_ask": "", "open_ask": "", "blocked_task": "",
-       "moved_seam": "seam/table-amount", "moved_task": "", "pm_handback": ""}
+# from the c-fixtures Handoff row for G3-FB3 int-close (514bbd4)
+FIX = {"blocking_finding": "arch-cycle-2-1", "main_ask": "ask-cycle-2-1", "off_ask": "ask-cycle-2-2",
+       "open_ask": "ask-cycle-2-3", "blocked_task": "table-width", "moved_seam": "seam/table-amount",
+       "moved_task": "json-refund",
+       "pm_handback": "pm cycle-2: 2 signals (1 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
 
 HANDOVER = """# integrate {cycle}: handover
 
