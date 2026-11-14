@@ -10,6 +10,20 @@ _s = importlib.util.spec_from_file_location("integrate_takein_clean_integ", os.p
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 
+_given = I.given
+
+
+def _given_through_brief(ctx, call):
+    """What a spawn is given, one step further than integ.py reads it: the files a brief file names, when the input
+    hands over a brief file by its path (the whole-change Reviewer's brief names the design whose rows it reviews)."""
+    first = _given(ctx, call)
+    # a brief may name a file under a placeholder root it states elsewhere (`<code root>/docs/...`)
+    return _given(ctx, {"input": re.sub(r"<[^<>\n]*>/(?=(?:docs|\.orchestrator)/)", "", first)})
+
+
+I.given = _given_through_brief          # whole_input reads `given` from integ.py's module
+
+
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", re.S)
 
 
