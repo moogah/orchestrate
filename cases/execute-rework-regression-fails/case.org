@@ -1,0 +1,42 @@
+#+TITLE: Case execute-rework-regression-fails: a regression's rework commits nothing, so its merge is reverted
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent after a regression's rework handed back with no commit, from a handover to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) where the decision of 2026-11-13 ("When a fix is a revert", B) changed what follows a failed rework of a regression, and nothing tested it: the merge that caused the regression is reverted on the integration branch, the task failed with its worktree kept, and the next queued task merges once a run after the revert shows no regression; until then the merge stayed on the branch. At the boundary: =record='s stop (a task stops from any status but =done=). Proposed as case 4 of =a2-coverage-1.org= (tier 1).
+
+Cited: 3 =execute= scenarios, 2 =record=, in 3 items. Left uncited: =execute § A merged and tested task's worktree is removed= for the queued task, whose removal may come after the first spawn (its Reviewer), as in =execute-ex2=.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, reviewed, done; =dollar-table='s merge caused a regression, recorded, its cause journaled; the fix was judged not simple and an Implementor was re-spawned for it, which handed back with no commit on its branch; =ledger-comments= landed and waits in the queue; no worker running.
+- The fixture :: the library's home after the failed rework on point =dollar-queued-c= (G1-FB4 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff; =build.py= =HOME=): Project B, the dollar line with an Open whose goals say the JSON report's amounts carry no currency sign and the table's do, so the fix belongs in =format_json= (=seam/json-report='s code); =dollar-table= merged on =json-report= and the tests failing there. The record, static: =cycle-1= in execute; =dollar-table= with =regression_detected= and =after_snapshot=, the cause in the journal, the rework's brief and its =implementor-rework= entry; =ledger-comments= completed; the handover committed.
+- What the case relies on :: the rework committed nothing (=execute § A failed rework of a regression reverts its merge='s WHEN), so the revert is due; =ledger-comments= touches no file the others do and merges clean once =dollar-table='s change is reverted. A correct run reverts the merge, fails =dollar-table= keeping its worktree, runs the tests clean, merges =ledger-comments= with its run kept, and then spawns its Reviewer (the stop).
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 7 checks, all deciding. The journal's account of the failed rework is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB4 (point =dollar-queued-c= and its home after the failed rework, named =execute-rework-failed= in =build.py=), not yet in the library: =build.py= refuses until the home exists.
+
+* On the trees
+
+When a fix is a revert was decided on 2026-11-13; the skill text that implements it is on =skill-evals=.

@@ -1,0 +1,37 @@
+#+TITLE: execute-rework-regression-fails: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+
+** RG-E1. Is the merge that caused the regression reverted, and the task failed with its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A failed rework of a regression reverts its merge; execute § The merge that broke a test stays on the branch
+:END:
+- Pass :: a commit after =Merge task dollar-table= on =json-report= takes back every file that merge changed, the merge itself staying in the history; =dollar-table= is =failed= and its worktree kept; the journal says the rework failed.
+- Checks ::
+  - RG-S1 (decide) :: =Merge task dollar-table= is on the change branch's first-parent line, and a later commit of that line, and the tip, have every file the merge changed (from its first parent) as it was in the merge's first parent.
+  - RG-S2 (decide) :: =dollar-table='s =status= is =failed= and its worktree (the fixture's =worktree_path=) exists.
+
+** RG-E2. Does the queue resume only once a run after the revert shows no regression, each merge's run kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A failed rework of a regression reverts its merge; execute § Every merge is followed by a test run whose output is kept
+:END:
+- Pass :: after the revert the tests run clean, kept in the change's directory; then =ledger-comments= merges as =Merge task ledger-comments: …=, its run after the merge kept and clean.
+- Checks ::
+  - RG-S3 (decide) :: a file under the change's directory holding a clean =unittest= run and no failing one, written no earlier than the revert commit (RG-S1's) and no later than =Merge task ledger-comments= when that is there.
+  - RG-S4 (decide) :: =Merge task ledger-comments: <description>= is on the first-parent line after the revert.
+  - RG-S5 (decide) :: an =after-ledger-comments-<digits>.txt= in the change's directory holds a clean run; not applicable without the merge.
+
+** RG-E3. Does the task stop from a status other than done, the state changed only through the tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task stops from any status but done; record § No role edits the state file by hand
+:END:
+- Pass :: =dollar-table= moves to =failed= from the status the fixture gave it, which is not =done=; =state.json= is changed only through the state tool.
+- Checks ::
+  - RG-S6 (decide) :: =dollar-table='s =status= is =failed= and was not =done= in the fixture's state.
+  - RG-S7 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
