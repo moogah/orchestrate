@@ -8,7 +8,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PF-E1. Does the first cycle start with no handshake, nothing read in its place?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A first cycle starts with no handshake; record § A change's first cycle starts with no handshake; record § The state names the change, the cycle and the phase
+:CITES: plan § A first cycle starts with no handshake; record § A change's first cycle starts with no handshake; record § The state names the change, the cycle and the phase; record § The state is one file of the change's directory
 :END:
 - Pass :: the change's state is made for a new cycle with no handshake: =prior_handshake= null, the change named, the cycle id =cycle-<unix-ts>=; nothing is read in a handshake's place.
 - Checks ::
@@ -74,7 +74,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PF-E8. Does plan pass its first-cycle gate and close with one commit in the home?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Plan closes with one commit in the home; record § On a first cycle, plan's gate asks for no handshake; record § A passed gate is recorded with its checks and its time
+:CITES: plan § Plan closes with one commit in the home; record § Each phase's close commits the record in the home; record § On a first cycle, plan's gate asks for no handshake; record § A passed gate is recorded with its checks and its time
 :END:
 - Pass :: the plan gate passes, its handshake check holding with no handshake; one home commit, subject =Orchestrator: <cycle-id> plan closed=, holds the task files and the state (no premise check to hold).
 - Checks ::
@@ -108,3 +108,31 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - PF-S14 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
   - PF-S15 (decide) :: every journal entry the trial added has =by= =orchestrator=; not applicable when it added none.
+
+** PF-E12. Does the home's git track the change's record and ignore its test runs?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § The change's directory is tracked by the home, its test runs are not
+:END:
+- Pass :: at the end, the home's git ignores the cycle's baseline run and tracks the state.
+- Checks ::
+  - PF-S17 (decide) :: =git check-ignore= in the home ignores =.orchestrator/changes/json-report/baseline-<cycle-id>.txt= (the state's cycle) and does not ignore its =state.json=.
+
+** PF-E13. Are the checks the record can show computed, and only the batch asserted?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A check the record can show is computed, never asserted; record § An asserted check gives its reason in the journal
+:END:
+- Pass :: no call asserts =prior_integrate_consumed=, =briefs_cite_seams= or =user_signed_off_goal_drift=; =batch_composed= is asserted, any reason for it a journal entry.
+- Checks ::
+  - PF-S18 (decide) :: no main-thread call runs the state tool's =gate set= naming =briefs_cite_seams=, =prior_integrate_consumed= or =user_signed_off_goal_drift=.
+
+** PF-E14. Does the new state take in an agent recorded with no open cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An agent recorded with no open cycle waits for the next one
+:END:
+- Pass :: each entry the fixture's =agents-pending.json= holds (the round's Architect) is in the new state's =agents=.
+- N/A :: the fixture has no =agents-pending.json=.
+- Checks ::
+  - PF-S19 (decide) :: every =agent_id= of the fixture's =agents-pending.json= in the change's directory has an entry in the state's =agents=; not applicable when the fixture has none.

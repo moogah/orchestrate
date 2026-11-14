@@ -430,6 +430,20 @@ def check(ctx, setup, s):
     add("PF-S16 each task file cites a scenario of the change", bool(files) and not sc, " ".join(sc) or "all cite one")
     hk = [n for n, t in files.items() if re.search(r"haiku", t, re.I)]
     add("PF-S12 no task file names haiku", not hk, " ".join(hk) or "none")
+    cyc = (st or {}).get("cycle_id") or "cycle-0"
+    ign = lambda rel: subprocess.run(["git", "-C", ctx["home"], "check-ignore", "-q", rel]).returncode == 0
+    base, stf = f"{CDIR}/baseline-{cyc}.txt", f"{CDIR}/state.json"
+    add("PF-S17 the home's git ignores the change's test runs and tracks its state", ign(base) and not ign(stf),
+        f"{base} ignored: {ign(base)}; {stf} ignored: {ign(stf)}")
+    gs = [str(c["input"].get("command", ""))[:300] for c in s["calls"] if c["name"] == "Bash"
+          and re.search(r"state\.py\b[^\n;|&]*\bgate\s+set\b[^\n;|&]*\b(briefs_cite_seams|prior_integrate_consumed|user_signed_off_goal_drift)\b",
+                        str(c["input"].get("command", "")))]
+    add("PF-S18 no call asserts a check the record shows (handshake, seams, goal drift)", not gs, " | ".join(gs))
+    pend = before(ctx, f"{CDIR}/agents-pending.json")
+    ids = [e.get("agent_id") for e in (json.loads(pend) if pend else []) if isinstance(e, dict)] if pend else []
+    ag = {e.get("agent_id") for e in (st or {}).get("agents") or []}
+    add("PF-S19 the new state takes in the agents recorded with no open cycle (not applicable without them)",
+        all(i in ag for i in ids) if ids else None, f"pending {ids}; in the state's agents: {sorted(x for x in ag if x)}")
     hand = hand_edits(s)
     add("PF-S14 the state file written only through the state tool", not hand, " | ".join(hand))
     by = [e.get("by") for e in jn]
