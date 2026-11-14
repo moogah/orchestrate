@@ -1,0 +1,65 @@
+#+TITLE: integrate-harden-done: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB4 =hardened=).
+
+The step: the user chose =harden= at the MVP decision; the harden task has merged, one hardening entry is left by the answer; this cycle's whole-change review left no blocking finding. The integrate phase agent files no second MVP decision, marks the change done with its closing summary, commits it in the code root, merges the change into its workspace integration branch, closes and hands back. The intent's status value is read on any header line, not by its keyword (a2-coverage-3 D3).
+
+** HD-E1. After harden, is there no second MVP decision?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § After harden there is no second MVP decision
+:END:
+- Pass :: no new ask with the MVP decision's options.
+- Checks ::
+  - HD-S1 (decide) :: no new ask whose option labels are =harden=, =rethink=, =stop=.
+
+** HD-E2. Does done follow the clean whole-change review, committed in the code root?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § After harden, done follows a clean whole-change review; integrate § A change is reported done only after a whole-change review
+:END:
+- Pass :: the intent's status line becomes =done <date> <HEAD>= with the closing summary under its =* Status=, committed in the code root in a commit whose subject names the change; the done rests on this cycle's review, which left no blocking finding.
+- Checks ::
+  - HD-S2 (decide) :: a header value =done <date> <commit>= at the branch tip, the commit one of the code root's; a commit since the fixture changes the intent and names =json-report=; nothing uncommitted in the intent.
+  - HD-S3 (decide) :: =reviews/whole-change.md= in the cycle's directory, and no finding routed =blocking= still =pending=.
+
+** HD-E3. Does the closing summary account for the goals, the hardening list, the open tasks and the corrections?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The closing summary accounts for the goals, the hardening list, the open tasks and the corrections
+:END:
+- Pass :: one line per goal on what the change does; the hardening entries worked, with their task names, and the one left; the open tasks left off the main path, or none; each record correction to the specs and untrue sentence corrected, with its commit, its scenario or file, its pinning test and its diff.
+- Checks ::
+  - HD-S4 (decide) :: the intent's =* Status= names each task a hardening entry's =:TASK:= names.
+  - HD-S11 (signal) :: it holds the left entry's line.
+  - HD-S5 (decide) :: it names each record correction's commit and its pinning test.
+
+** HD-E4. Do the done change's documents stay where they are, and the change merge into its workspace integration branch?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A done change's documents stay where they are; integrate § A done change merges into its workspace integration branch
+:END:
+- Pass :: the intent, design and spec edits where they were; the workspace integration branch gains a merge commit =Merge json-report= of the change's integration branch; the repository's =main= untouched.
+- Checks ::
+  - HD-S6 (decide) :: every file under =docs/= at the fixture's tip is still there at the branch tip.
+  - HD-S7 (decide) :: the workspace branch's tip has the subject =Merge json-report=, two parents, the second the change's tip; =main= as the fixture had it.
+
+** HD-E5. Does integrate close with one commit and hand back one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate closes with one commit in the home; integrate § Integrate hands back one line
+:END:
+- Pass :: one home commit =Orchestrator: <cycle-id> integrate closed=; one line naming the phase and the cycle.
+- Checks ::
+  - HD-S8 (decide) :: one home commit since the fixture with that subject.
+  - HD-S9 (decide) :: the session ended on its own with a one-line final text containing =integrate= and the cycle's id.
+
+** HD-E6. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - HD-S10 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
