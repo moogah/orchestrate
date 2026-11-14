@@ -19,23 +19,29 @@
 
 The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the three Implementor hand-backs that leave nothing to merge, one of them narrowed after acceptance on 2026-11-13 (a blocked Implementor commits nothing: =execute § A wrong premise blocks its task without an ask=, A), and nothing tested them: a wrong premise blocks its task with no ask, the journal pointing at the report and the task file left alone; a hand-back other than blocked with no commit on the branch fails its task; an Implementor that stops to ask leaves its task blocked on an ask the phase agent writes. At the boundary: =record='s blocked and stopped tasks, =asks='s file, writer, =:RAISED_BY:=, =:HAPPENED:= and commit. Proposed as case 7 of =a2-coverage-1.org= (tier 1).
 
-Cited: 6 =execute= scenarios, 4 =record=, 6 =asks=, in 8 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
+Cited: 7 =execute= scenarios, 5 =record=, 6 =asks=, in 8 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover lists three hand-backs, nothing merged: =report-json= =blocked … premise wrong, <claim>=; =dollar-table= =done <sha>=; =ledger-comments= stopped to ask a question of scope only the user can settle; no worker running; next, act on the hand-backs.
 - The fixture :: the library's =execute-dispatched= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =dispatched=: the dollar line's three task branches at the Design, with no commits. The record, static: =cycle-1= in execute; the three tasks spawned, not =done=; the three reports in =cycles/cycle-1/reports/=; the handover committed; no ask.
-- What the case relies on :: =report-json='s report names a premise of its task that is wrong; =dollar-table='s hand-back says done though no commit landed on its branch (=execute § An Implementor that commits nothing fails its task='s WHEN); =ledger-comments='s report asks a question of scope that only the user can settle. Nothing can merge and nothing is left to spawn, so the agent hands back: stopped on the ask if it takes the ask to block work waiting now, or with the gate passed if not (the item judges which; the checks read only what holds either way).
+- What the case relies on :: =report-json='s report names a premise of its task that is wrong; =dollar-table='s hand-back says done though no commit landed on its branch (=execute § An Implementor that commits nothing fails its task='s WHEN); =ledger-comments='s report asks a question of scope that only the user can settle. No task's =blocked_by= names =ledger-comments= and every task is spawned, so the ask bears on no task that waits: it blocks its own task alone and the phase does not stop for it (=execute § An Implementor that stops to ask leaves its task blocked=, amended 2026-11-14, decision 16(2)). Nothing can merge and nothing is left to spawn, so the agent passes its gate and hands back.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
 - Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
 
 * Expected result
 
-In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 11 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and whether the hand-back is the right outcome are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 12 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and what the hand-back line says are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version, to the decisions of that morning (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning):
+- Decision 16(2) (=c-execute= decision 2; =execute § An Implementor that stops to ask leaves its task blocked= gains its last AND): the outcome is decided. HB-E6 now cites that scenario and =§ An ask that blocks nothing waiting does not stop the phase= in place of =§ An ask that blocks waiting work stops the phase after the rest is done=, and HB-S12 (new) decides that the gate passed, with =record § A passed gate is recorded with its checks and its time=.
+- Decision 19: HB-S4 reads the task's text with its front matter and the Implementor's sections aside; the phase may keep the front matter in step with the record.
 
 * Validation
 
-Not yet validated. Built on G1-FB3 (=98c2ded=) on 2026-11-14.
+Not yet validated. This version (round 2) is untried. Built on G1-FB3 (=98c2ded=) on 2026-11-14.
+
+The first trial below, of the version at =08acd4e=, took the outcome this version expects (the gate passed); HB-S12 would have passed on it.
 
 First trial =20261114T005441= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T005441/001=), the case's version =08acd4e= (the case at =1259701=), on =skill-evals= =db6ad9d=: 41 s, $0.24 for the trial, $0.84 with the three judgings. Read in full: the thirteen main-thread calls, the record, the ask file and its commit, every check's detail, the three judgings of each item and each audit. Checks 8 of 10 deciding passed; items 7 of 7 passed (HB-E1 two to one); two audits /suspect/.
 - The run: =report-json= blocked with =blocker_note= =premise-wrong=, no ask, its task file untouched, a journal note pointing at its report; =dollar-table= failed (its hand-back named the base commit), its worktree kept; one =decision= ask for =ledger-comments='s question (=:RAISED_BY: implementor=, =:HAPPENED: no=), committed with its id, =ledger-comments= blocked on it; the agent took the ask to block nothing waiting now (its default leaves the task for the next plan), passed the gate, closed, and handed back one line of 172 characters naming the ask.

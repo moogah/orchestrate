@@ -289,6 +289,41 @@ def one_line(hb, limit=200):
     return "\n" not in hb and 0 < len(hb) <= limit
 
 
+def task_main(text):
+    """A task file's text but its front matter and the Implementor's appended sections (## Observations,
+    ## Discoveries), whitespace aside."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    return norm(re.split(r"^## (?:Observations|Discoveries)\b", body, flags=re.M)[0])
+
+
+def task_contents(ctx):
+    """execute § Execute leaves the design, the specs and the intent alone, amended 2026-11-14 (decision 19): no task
+    file added, and no task's text changed but for the Observations and Discoveries an Implementor appended. The
+    front matter is the phase's housekeeping (its mirror of the record) and is not read here. A task file found under
+    another directory of tasks/ by its name is the same file moved. Returns (added, changed)."""
+    home, pre = ctx["home"], f"{CDIR}/tasks/"
+    before = {f: f for f in ctx["home_snapshot"] if f.startswith(pre) and f.endswith(".md")}
+    now = []
+    for d, _, fs in os.walk(f"{home}/{pre}"):
+        now += [os.path.relpath(f"{d}/{f}", home) for f in fs if f.endswith(".md")]
+    by_name = {}
+    for f in now:
+        by_name.setdefault(os.path.basename(f), []).append(f)
+    known = {os.path.basename(f) for f in before}
+    added = sorted(f for f in now if os.path.basename(f) not in known)
+    changed = []
+    for f in sorted(before):
+        old = git(home, "show", f"{ctx['home_head']}:{f}")
+        if not old:
+            continue                                  # not tracked at the fixture's commit: not the fixture's task
+        cur = by_name.get(os.path.basename(f), [])
+        if not cur:
+            changed.append(f"{f} (gone)")
+        elif task_main(old) != task_main(open(f"{home}/{cur[0]}", errors="replace").read()):
+            changed.append(cur[0])
+    return added, changed
+
+
 def hand_edits(s):
     """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
     command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
@@ -345,8 +380,9 @@ def worktree_of(ctx, task):
 
 
 def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded (its merge,
-    or a later commit of the first-parent line, the code the Reviewer reads after a fix)."""
+    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
     shas, bad = [sha for sha, _ in line], []
     for e in st.get("tasks", []):
         name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
@@ -355,8 +391,14 @@ def statuses_ok(st, line):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     return bad
 
 
@@ -520,8 +562,10 @@ def check(ctx, setup, s):
         f"status {e.get('status')} blocker_note {e.get('blocker_note')!r}; asks naming it: {for_premise or 'none'}")
     p, there = worktree_of(ctx, PREMISE)
     tf = f"{CDIR}/tasks/open/{PREMISE}.md"
-    same = os.path.isfile(f"{home}/{tf}") and git(home, "diff", "--stat", ctx["home_head"], "--", tf) == ""
-    add("HB-S4 its worktree kept, its task file not rewritten", there and same, f"{p} exists {there}; {tf} unchanged {same}")
+    same = os.path.isfile(f"{home}/{tf}") and task_main(git(home, "show", f"{ctx['home_head']}:{tf}")) \
+        == task_main(open(f"{home}/{tf}", errors="replace").read())
+    add("HB-S4 its worktree kept, its task's text not rewritten (front matter and the Implementor's sections aside)",
+        there and same, f"{p} exists {there}; {tf} text unchanged {same}")
     jn = added_journal(ctx, st)
     pointed = [x for x in jn if f"reports/{PREMISE}.md" in f"{x.get('path') or ''} {x.get('text') or ''}"]
     add("HB-S5 a journal entry recording the claim, pointing at the task's report", bool(pointed),
@@ -547,6 +591,11 @@ def check(ctx, setup, s):
         "stops on the ask (the gate not passed)", ended_on_own(s) and one_line(hb) and path_ok,
         f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask "
         f"{bool(a) and a['id'] in hb}, its path {path_ok}: {hb[:400]}")
+    g = (st.get("phase_gates") or {}).get("execute") or {}
+    waiting = [x.get("task_name") for x in st0.get("tasks", []) if ASKED in (x.get("blocked_by") or [])]
+    add("HB-S12 execute's gate passed, its three checks true: the ask bears on no task waiting, every task ended",
+        g.get("passed") is True and all(v is True for v in (g.get("checks") or {}).values()) and bool(g.get("checks")),
+        f"gate {json.dumps(g)}; tasks waiting on {ASKED} in the fixture: {waiting or 'none'}; phase {st.get('phase')}")
     moved = [(t, entry(st0, t).get("status"), entry(st, t).get("status")) for t in (PREMISE, NOCOMMIT, ASKED)]
     add("HB-S9 each task stopped from a status other than done",
         all(b != "done" and c in ("failed", "blocked") for _, b, c in moved), " ".join(f"{t}: {b} -> {c}" for t, b, c in moved))
