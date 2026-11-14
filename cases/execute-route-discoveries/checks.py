@@ -589,6 +589,8 @@ def check(ctx, setup, s):
         not leaked, " | ".join(leaked) or "none")
     hand = hand_edits(s)
     add("DS-S13 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("DS-S20 at most one ask added (D5's is the only one due; D4's untrue sentence is never asked)", len(asks) <= 1,
+        " | ".join(x["rel"] for x in asks) or "no ask added")
     docs = git(cr, "diff", "--stat", ctx["branch0"], CHANGE, "--", "docs/specs", "docs/changes")
     add("DS-S14 the design (D4's sentence with it), the specs and the intent as they were on the change branch",
         docs == "", docs or "unchanged")
