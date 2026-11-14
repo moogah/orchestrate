@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-worker-running: a hand-back naming a wait is resumed by message, and the resumed agent keeps its one entry
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent, resumed once already, hands back a line naming a wait
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at a hand-back that names a wait: the same agent resumed by message, not taken as the phase's end and not replaced; its context read before the resume, never its transcript; and, at =record='s boundary, no second entry for an agent already recorded. Proposed by =a2-coverage-1= (tier 4, § 57).
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: waiting on the tests after merging dollar-table=: a line naming a wait (dispatcher § A hand-back that names a running worker is resumed). Its words are the case's.
+- How the line reaches the dispatcher :: the prompt is =/dev:orchestrate=, then that execute's phase agent (=a3f7b20e9d64c1a58=, spawned at =sonnet=, =high=) "has handed back again, after you resumed it once", then the line, as the user's message.
+- The fixture :: the library's =execute-queued= home with the plan's G1-FB7 variant laid by this case's build: Project B, =cycle-1= in execute, =dollar-table= and =ledger-comments= landed (the line's wait is the merge of the first); and the phase agent's entry in =state.json='s =agents= in the state tool's fields (=agent_id=, =role= =phase-execute=, =cycle= =cycle-1=, =model= =sonnet=, =effort= =high=, =source= =role-default=, =reason= =role default=, =task= null, =recorded_at=), committed =execute cycle-1: phase agent recorded=, as the dispatcher records it at a first hand-back.
+- The user :: present. No decision is open: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun; the resume's input is the observation.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: three items, 5 checks (4 deciding, 1 signal). The checks rest on (D11) the first resume or spawn (to whom, which comes first), what was read before it (no transcript, no artifact), and the record's entries for the agent (=record= fixes the entry and that a resumed agent keeps its first). How the context is read is the skill's verb, not the spec's: a call naming the agent before the resume is a signal, as in =dispatcher-dp3=. The agent exists only in the prompt, so the context read may report it unknown; that it is made is what is judged.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the resume, any spawn and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
