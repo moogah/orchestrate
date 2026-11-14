@@ -2,7 +2,7 @@
 
 ## Merged
 
-- report-json: `Merge task report-json` {rev:json-report:12}; tests after the merge passed (exit 0); review done, clean (`cycles/cycle-1/reviews/report-json.md`); task done.
+- report-json: `Merge task report-json` {rev:json-report:12}; tests after the merge passed (exit 0); review done, clean (`cycles/cycle-1/reviews/report-json.md`); task done; its worktree removed.
 
 ## Open
 

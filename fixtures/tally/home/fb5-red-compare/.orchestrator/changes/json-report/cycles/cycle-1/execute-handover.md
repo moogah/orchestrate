@@ -2,7 +2,7 @@
 
 ## Merged
 
-- report-json: `Merge task report-json` {rev:json-report:12}; the run after it compared with the red baseline (compare.py): no new failure; review done, clean; task done.
+- report-json: `Merge task report-json` {rev:json-report:12}; the run after it compared with the red baseline (compare.py): no new failure; review done, clean; task done; its worktree removed.
 
 ## Open
 

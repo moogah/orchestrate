@@ -2,7 +2,7 @@
 
 ## Merged
 
-- report-json: merged, tested, reviewed clean; done.
+- report-json: merged, tested, reviewed clean; done; its worktree removed.
 - dollar-table: `Merge task dollar-table` {rev:json-report:12}; the run after it failed tests/test_json.py (regression recorded); fix not simple (format_json, seam/json-report): rework spawned with `briefs/dollar-table-rework-1.md`.
 
 ## Open

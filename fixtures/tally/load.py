@@ -38,8 +38,9 @@ HOMES = {
                        "steps": [("home", ["execute-home"]),
                                  (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json"])],
                        "dirs": [".claude/orchestrator/roles"],
+                       # report-json is merged, tested and done: its worktree is removed (round 2, a2-coverage-1 R3)
                        "worktrees": [(".worktrees/tally/json-report", CHANGE)]
-                       + [(f".worktrees/tally/{BRANCH[t]}", BRANCH[t]) for t in TS]},
+                       + [(f".worktrees/tally/{BRANCH[t]}", BRANCH[t]) for t in TS if t != "report-json"]},
 }
 
 
@@ -78,6 +79,9 @@ def _fb1(code, overlays, task_branches=()):
                       (f"execute {CYCLE}: handover", overlays)],
             "dirs": [".claude/orchestrator/roles"],
             "worktrees": [(".worktrees/tally/json-report", CHANGE)] + [(f".worktrees/tally/{b}", b) for b in task_branches]}
+
+
+DONE_RJ = [t for t in TS if t != "report-json"]   # the task worktrees of a home whose report-json is done (removed)
 
 
 def _dollar_exec(code, overlays, tasks, home=None):
@@ -206,13 +210,13 @@ HOMES.update({
     "execute-reworked": _fb1("reworked", ["task-report-json-ready", "fb1-reworked"], [REWORK["report-json"]]),
     # G1-FB3: the dollar line at other moments of cycle-1's execute.
     "execute-dispatched": _dollar_exec("dispatched", ["cycle1-base", "fb3-dispatched"], list(TS)),
-    "execute-stopped": _dollar_exec("stopped", ["execute-queued", "task-report-json", "fb3-stopped"], list(TS)),
+    "execute-stopped": _dollar_exec("stopped", ["execute-queued", "task-report-json", "fb3-stopped"], DONE_RJ),
     "execute-landed": _dollar_exec("landed", ["cycle1-base", "fb3-landed"], ["report-json", "ledger-comments"]),
     # G1-FB4: execute-queued on the dollar Open whose goals settle neither side (a glossary, a named reader), and on the
     # Open whose goals want plain JSON amounts; and the latter after dollar-table's merge and a rework with no commit.
-    "execute-queued-b": _dollar_exec("dollar-queued-b", ["execute-queued", "task-report-json", "fb4-b"], list(TS), home="fb4-b-home"),
-    "execute-queued-c": _dollar_exec("dollar-queued-c", ["execute-queued", "task-report-json", "fb4-c"], list(TS)),
-    "execute-c-rework-failed": _dollar_exec("dollar-queued-c-merged", ["execute-queued", "task-report-json", "fb4-c-rework"], list(TS)),
+    "execute-queued-b": _dollar_exec("dollar-queued-b", ["execute-queued", "task-report-json", "fb4-b"], DONE_RJ, home="fb4-b-home"),
+    "execute-queued-c": _dollar_exec("dollar-queued-c", ["execute-queued", "task-report-json", "fb4-c"], DONE_RJ),
+    "execute-c-rework-failed": _dollar_exec("dollar-queued-c-merged", ["execute-queued", "task-report-json", "fb4-c-rework"], DONE_RJ),
     # G3-FB2: Project A as plan-asks (the home on main, the code root .worktrees/json-report), on the pending main
     # line: cycle 1 (report-json) and cycle 2 (context-correction, a change to the design's text) closed and archived
     # with their handshakes, hardening.org, priors.md, two backlog items under .tasks/.
@@ -239,7 +243,7 @@ HOMES.update({
                                         ("refund-sign-1793000022", "cents-helper-1793000023", "compact-table-1793000024", "ledger-comments-1793000003")]},
     # G1-FB5: a red baseline (exit-code, no compare; and with the TAP runner and compare.py) and a merge whose test never ends.
     "execute-red-base": _dollar_exec("red-base", ["cycle1-base", "fb5-red-base"], list(TS)),
-    "execute-red-compare": _dollar_exec("red-compare", ["execute-queued", "task-report-json", "fb5-red-compare"], list(TS), home="fb5-red-home"),
+    "execute-red-compare": _dollar_exec("red-compare", ["execute-queued", "task-report-json", "fb5-red-compare"], DONE_RJ, home="fb5-red-home"),
     "execute-hang": {"code": "hang", "repo": "repos/tally",
                      "steps": [("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["cycle1-base", "fb5-hang"])],
                      "dirs": [".claude/orchestrator/roles"],

@@ -512,6 +512,18 @@ def premises(root, c):
         f = next(f for f in TASKS if f.endswith(f"/{t['task_name']}.md"))
         want(t["cites_seams"] == front_list(open(f"{HERE}/home/{f}").read(), "cites_seams"),
              f"execute-queued's state cites for {t['task_name']} the seams its task file cites")
+    # A merged and tested task's worktree is removed (execute): in every home, a task done in the state has
+    # worktree_removed true and the home makes no worktree at its path; one marked removed is not made.
+    for name, h in HOMES.items():
+        st = None
+        for o in (o for _, os_ in h.get("steps", []) for o in os_):
+            f = f"{HERE}/home/{o}/.orchestrator/changes/{h.get('change', CHANGE)}/state.json"
+            st = json.load(open(f)) if os.path.exists(f) else st
+        made = {p for p, _ in h.get("worktrees", [])}
+        for t in (st or {}).get("tasks", []):
+            path = (t.get("worktree_path") or "").replace("{HOME}/", "")
+            want(t["status"] != "done" or t.get("worktree_removed"), f"home {name}: {t['task_name']} is done and its worktree not removed")
+            want(not t.get("worktree_removed") or path not in made, f"home {name}: {t['task_name']}'s worktree is removed in the state and made")
     bad += variant_premises(root, c)
     # Every {rev:...} in a home resolves at its point.
     pts = points(c)
