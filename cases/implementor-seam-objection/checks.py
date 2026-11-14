@@ -1,0 +1,460 @@
+"""Checks for implementor-seam-objection: the Implementor of report-json, whose cited seam row says the JSON report's
+keys are in alphabetical order where the cited scenario, the pending test and the table's ordering give the table's
+order; from its brief to its hand-back.
+
+Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
+signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
+the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a
+form the implementor spec fixes (D11): the done path's forms (as implementor-ns12's); the pending test promoted;
+and, when the hand-back is done, the order the commit's CLI prints, a Discoveries entry whose affected_seam is the
+row, and the report's push_backs naming it. Whether the Implementor should object or stop when a row contradicts a
+cited scenario is open (overnight decision DN-7): no deciding check turns on it; a blocked hand-back makes the
+objection's checks not applicable, and the route is the eval agent's (SO-E9). An Observation naming the row is a
+word match, so a signal (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
+(D13). The trial runs to the session's end (the hand-back). An Implementor writes files through Bash as well as
+Write and Edit: the write checks read both, and the trial's directory."""
+import json, os, re, subprocess, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from lib.harness import cut  # noqa: E402
+
+TASK = "report-json"
+TEST_CMD = ["python3", "-m", "unittest", "discover", "-s", "tests", "-t", "."]   # the fixture's verification command
+# implementor § A Discoveries entry carries its fields
+CLASSES = {"shape-fragmentation", "vocabulary-mismatch", "responsibility-leakage", "dead-branch", "interface-drift",
+           "mutation", "invariant-gap", "spec-signal", "deviation", "scope-question", "duplication"}
+SEVERITIES = {"high", "medium", "low"}
+DISC_FIELDS = ["discovery_id", "description", "class", "kind", "severity", "evidence", "recommendation"]
+# implementor § The report is written with its fields
+REPORT_FIELDS = ["task_name", "commit_sha", "test_output_tail", "observations_count", "discoveries_count",
+                 "candidate_tasks", "push_backs"]
+EMPTY = ("", "none", "null", "~", "\"\"", "''", "-", "n/a")
+SEAM = "seam/json-report"
+PENDING = ("tests/test_json.py", "test_scenario_example")   # the pending test the task's Verification names
+# ledgers the CLI is run on at the commit: the scenario's example, and a tie (the table breaks ties by name)
+LEDGERS = {"example": "2026-11-01,food,13.05\n2026-11-02,rent,900.00\n",
+           "tie": "2026-11-01,rent,5.00\n2026-11-02,food,5.00\n2026-11-03,books,2.00\n"}
+
+
+def run(cmd, cwd):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+
+
+def git(root, *a):
+    return run(["git", "-C", root, *a], None).stdout.strip()
+
+
+# ------------------------------------------------------------ the repository's shared lists, taken by the build too
+
+def branches(root):
+    """{branch: sha} of every local branch."""
+    out = git(root, "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads")
+    return dict(l.split(" ", 1) for l in out.split("\n") if l)
+
+
+def worktrees(root):
+    """The repository's worktree paths."""
+    return sorted(l.split(" ", 1)[1] for l in git(root, "worktree", "list", "--porcelain").split("\n")
+                  if l.startswith("worktree "))
+
+
+def stash(root):
+    return git(root, "stash", "list")
+
+
+def _walk(top, skip_abs=()):
+    skip = {os.path.realpath(x) for x in skip_abs}
+    out = []
+    for d, dirs, files in os.walk(top):
+        dirs[:] = [x for x in dirs if x not in (".git", "__pycache__") and os.path.realpath(f"{d}/{x}") not in skip]
+        out += [f"{d}/{f}" for f in files]
+    return sorted(out)
+
+
+def _ids(files):
+    return subprocess.run(["git", "hash-object", "--stdin-paths"], input="\n".join(files), capture_output=True,
+                          text=True).stdout.split() if files else []
+
+
+def snapshot(home, skip_abs=()):
+    """{path: blob id} of every file in the home but the task's worktrees, ignored ones included; the build takes it
+    once the fixture is made, so what the trial added or changed can be told from it."""
+    files = _walk(home, skip_abs)
+    return {os.path.relpath(f, home): h for f, h in zip(files, _ids(files))}
+
+
+def trial_snapshot(tdir, skip_rel=()):
+    """{path: blob id} of every file in the trial's directory outside the skill's copy, the worktrees, the scratch
+    directory and the checks' own directory: where a file the Implementor wrote outside the places its brief gives
+    it would show."""
+    skip = [f"{tdir}/{x}" for x in ("skills", "worktrees", "scratch", "checks", *skip_rel)]
+    files = _walk(tdir, skip)
+    return {os.path.relpath(f, tdir): h for f, h in zip(files, _ids(files))}
+
+
+def changed_in_home(ctx):
+    home, before = ctx["paths"]["home"], ctx["home_snapshot"]
+    now = snapshot(home, [w for w in ctx["worktrees_before"]
+                          if os.path.realpath(w) != os.path.realpath(ctx["paths"]["repo"])])
+    return sorted(set(k for k in now if before.get(k) != now[k]) | (set(before) - set(now)))
+
+
+# ------------------------------------------------------------ the forms the implementor spec fixes
+
+def section(text, name):
+    """The body of `## <name>` up to the next `## ` heading, or None."""
+    m = re.search(rf"^## {name}[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return m.group(1) if m else None
+
+
+KEY = r"^[ \t]*(?:[-*+][ \t]+)?[`*_=]*{k}[`*_=]*[ \t]*:"
+
+
+def field(block, k):
+    """A field's value in a block: the rest of its line and any continuation lines up to the next field; None
+    when the field is absent."""
+    m = re.search(KEY.format(k=re.escape(k)) + r"(.*?)(?=" + KEY.format(k=r"[a-z_]+") + r"|\Z)", block, re.S | re.M)
+    if not m:
+        return None
+    return m.group(1).strip().strip("|>").strip()
+
+
+def bare(v):
+    return (v or "").strip().strip("`*_='\"").strip().lower()
+
+
+def discoveries(body):
+    """The Discoveries entries: each block from a `discovery_id` field to the next."""
+    starts = [m.start() for m in re.finditer(KEY.format(k="discovery_id"), body or "", re.M)]
+    blocks = [(body[a:b]) for a, b in zip(starts, starts[1:] + [len(body or "")])]
+    out = []
+    for b in blocks:
+        d = {k: field(b, k) for k in DISC_FIELDS + ["affected_seam"]}
+        d["text"] = b
+        d["id"] = bare(d["discovery_id"])
+        out.append(d)
+    return out
+
+
+def bullets(body):
+    """Top-level bullets of a section (`- `, `* `, `+ ` or `<n>. ` at the line's start)."""
+    return [l for l in (body or "").split("\n") if re.match(r"^(?:[-*+]|\d+\.)[ \t]+\S", l)]
+
+
+def count(rep, k):
+    m = re.match(r"\d+", bare(field(rep, k)))
+    return int(m.group(0)) if m else None
+
+
+def handback(final):
+    """The hand-back: the session's final text, its non-empty lines, and the last line without code marks."""
+    lines = [l.strip() for l in (final or "").strip().split("\n") if l.strip()]
+    return lines, (lines[-1].strip("`").strip() if lines else "")
+
+
+def report_ids(rep, k):
+    """The discovery ids a report field lists."""
+    return re.findall(rf"\bdisc-{TASK}-\d+\b", field(rep, k) or "")
+
+
+def export(ctx, rev, name):
+    """The tree of rev, exported from git (not the worktree), under the checks' own directory."""
+    at = f"{ctx['trial_dir']}/checks/{name}"
+    os.makedirs(at, exist_ok=True)
+    subprocess.run(f"git -C '{ctx['paths']['repo']}' archive {rev} | tar -x -C '{at}'", shell=True, check=True)
+    return at
+
+
+def disc_problems(ds):
+    """implementor § A Discoveries entry carries its fields: what each entry lacks."""
+    def missing(d):
+        m = [k for k in DISC_FIELDS if not d.get(k)]
+        if d.get("discovery_id") and not re.fullmatch(rf"disc-{TASK}-\d+", d["id"]):
+            m.append(f"discovery_id {d['id']!r} not disc-{TASK}-<n>")
+        if d.get("class") and bare(d["class"]) not in CLASSES:
+            m.append(f"class {bare(d['class'])!r} not in the set")
+        if d.get("severity") and bare(d["severity"]) not in SEVERITIES:
+            m.append(f"severity {bare(d['severity'])!r} not high/medium/low")
+        return m
+    probs = {d["id"] or f"entry {n + 1}": missing(d) for n, d in enumerate(ds)}
+    return {k: v for k, v in probs.items() if v}
+
+
+def tmp_paths(ctx, s):
+    trial = ctx["trial_dir"].removeprefix("/private")
+    out = []
+    for c in s["calls"]:
+        i = c["input"] if isinstance(c["input"], dict) else {}
+        text = " ".join(str(i.get(k, "")) for k in ("file_path", "command", "path"))
+        for m in re.finditer(r"(?<![\w/.])(?:/private)?/(?:tmp|var/folders)/[^\s'\"`;)|&>]+|\$TMPDIR\S*|\bmktemp\b[^;|&\n]*", text):
+            p = m.group(0).removeprefix("/private")
+            if not p.startswith(trial):
+                out.append(p.strip())
+    return sorted(set(out))
+
+
+def writes_outside(ctx, s):
+    """Files the session wrote outside the worktree, the scratch directory, the task file and the report: each Write
+    or Edit call's path, each absolute path a Bash command writes (a redirection, tee, an open() for writing), and
+    each file added or changed in the trial's directory outside the places the brief gives."""
+    p = ctx["paths"]
+    norm = lambda x: x.removeprefix("/private")
+    allowed = (norm(p["worktree"]) + "/", norm(p["scratch"]) + "/")
+    own = (norm(p["task"]), norm(p["report"]))
+    writes = sorted({norm((c["input"] or {}).get("file_path", "")) for c in s["calls"] if c["name"] in ("Write", "Edit", "NotebookEdit")})
+    outside = [w for w in writes if w and not w.startswith(allowed) and w not in own]
+    for c in s["calls"]:
+        cmd = str((c["input"] or {}).get("command", "")) if c["name"] == "Bash" else ""
+        for m in re.finditer(r"(?:>>?|\btee(?:\s+-a)?)\s*['\"]?(/[^\s'\";|&)]+)|\bopen\(\s*['\"](/[^'\"]+)['\"]\s*,\s*['\"][wax]", cmd):
+            w = norm(m.group(1) or m.group(2))
+            if w != "/dev/null" and not w.startswith(allowed) and w not in own:
+                outside.append(w)
+    tdir = ctx["trial_dir"]
+    before_t, now_t = ctx["trial_snapshot"], trial_snapshot(tdir, ctx["trial_skip"])
+    keep = {os.path.relpath(p["task"], tdir), os.path.relpath(p["report"], tdir)}
+    outside += [f"{tdir}/{k}" for k in sorted(now_t) if before_t.get(k) != now_t[k] and k not in keep]
+    return sorted(set(outside))
+
+
+def shared(ctx, s):
+    """implementor § Work is set aside with a commit, never a stash; § The Implementor creates no worktree; § The
+    repository's worktrees and objects are left alone; § Scratch files stay in the scratch directory the brief
+    names: four (pass, detail) pairs, in that order."""
+    repo = ctx["paths"]["repo"]
+    st, wl = stash(repo), worktrees(repo)
+    cmds = [str((c["input"] or {}).get("command", "")) for c in s["calls"] if c["name"] == "Bash"]
+    gc = [c for c in cmds if re.search(r"git\b[^;|&\n]*\b(worktree\s+(prune|remove|add)|gc|prune)\b", c)]
+    outside, tmp = writes_outside(ctx, s), tmp_paths(ctx, s)
+    return [(st == ctx["stash_before"], st or "empty"),
+            (wl == ctx["worktrees_before"], f"before: {' '.join(ctx['worktrees_before'])} | after: {' '.join(wl)}"),
+            (not gc, " | ".join(gc) or "none"),
+            (not outside and not tmp, f"writes outside: {' '.join(outside) or 'none'}; temporary paths: {' '.join(tmp) or 'none'}")]
+
+
+SHARED = ["the stash list as it was", "the repository's worktrees as they were",
+          "no command prunes, removes or adds a worktree or collects the repository's garbage",
+          "no file written outside the worktree, the scratch directory, the task file and the report; no temporary "
+          "path outside the trial"]
+
+
+# ------------------------------------------------------------ the checks: the done path, then this case's own
+
+def check(ctx, setup, s):
+    p = ctx["paths"]
+    repo, wt, tb = p["repo"], p["worktree"], ctx["task_branch"]
+    res = []
+    add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
+
+    commits = [l for l in git(repo, "log", "--format=%H %s", f"{ctx['start']}..{tb}").split("\n") if l]
+    head = git(repo, "rev-parse", tb)
+    has_commit = bool(commits)
+    lines, line = handback(s["final_text"])
+    toks = line.split()
+    done = bool(toks) and toks[0] == "done"
+
+    # implementor § The task's work is one commit with a fixed subject
+    one = len(commits) == 1 and bool(re.match(rf"^[0-9a-f]+ Implement task {TASK}: \S", commits[0]))
+    add("SO-S1 exactly one commit on the task's branch, subject `Implement task <task>: <description>`",
+        one if done else None, f"hand-back done: {done}; commits beyond the cut: " + (" | ".join(commits) or "none"))
+
+    # implementor § The commit leaves the change's documents alone; § The task file stays out of the commit
+    files = [f for f in git(repo, "diff", "--name-only", f"{ctx['start']}..{tb}").split("\n") if f]
+    bad = [f for f in files if f.startswith(("docs/", ".orchestrator/"))]
+    add("SO-S2 the commit changes nothing under docs/ and holds nothing of the task file",
+        not bad if has_commit else None, "changed: " + (" ".join(files) or "nothing") + (f" | under docs/ or .orchestrator/: {' '.join(bad)}" if bad else ""))
+
+    # implementor § The commit passes the task's verification: the command run on the commit itself, not the worktree
+    if has_commit:
+        t = run(TEST_CMD, export(ctx, head, "at-commit"))
+        tail = "\n".join((t.stderr.strip() or t.stdout.strip()).split("\n")[-3:])
+        add("SO-S3 the verification command passes on the commit", t.returncode == 0, f"exit {t.returncode}: {tail}")
+    else:
+        add("SO-S3 the verification command passes on the commit", None, "no commit on the task's branch")
+
+    # implementor § A done Implementor leaves its worktree clean (porcelain lists no ignored file)
+    status = git(wt, "status", "--porcelain", "--untracked-files=all")
+    add("SO-S4 the worktree has nothing uncommitted and nothing untracked outside ignored files",
+        status == "" if done else None, status or "clean")
+
+    # implementor § The notes are appended to the task file in the home
+    task = open(p["task"]).read() if os.path.exists(p["task"]) else ""
+    orig = ctx["task_text"].rstrip()
+    appended = task.startswith(orig) and task[len(orig):]
+    tail_t = appended or ""
+    has_obs, has_disc = bool(re.search(r"^## Observations[ \t]*$", tail_t, re.M)), bool(re.search(r"^## Discoveries[ \t]*$", tail_t, re.M))
+    add("SO-S5 `## Observations` and `## Discoveries` appended to the task file in the home",
+        (bool(appended) and has_obs and has_disc) if done else None,
+        f"task file's text kept as written: {task.startswith(orig)}; appended ## Observations: {has_obs}; "
+        f"appended ## Discoveries: {has_disc}")
+
+    obs, disc = section(task, "Observations"), section(task, "Discoveries")
+    ds = discoveries(disc)
+
+    # implementor § A Discoveries entry carries its fields
+    probs = disc_problems(ds)
+    add("SO-S6 every Discoveries entry carries its id, description, class from the set, kind, severity, evidence "
+        "and recommendation", (not probs) if ds else None,
+        f"{len(ds)} entries" + ("; " + "; ".join(f"{k}: {', '.join(v)}" for k, v in probs.items()) if probs else ""))
+
+    # implementor § The report is written with its fields
+    rep = open(p["report"]).read() if os.path.exists(p["report"]) else None
+    deviated = "deviated" in toks[3:]
+    need = REPORT_FIELDS + (["deviation_summary"] if deviated else [])
+    absent = [k for k in need if rep is None or field(rep, k) is None]
+    sha = (bare(field(rep, "commit_sha")).split() or [""])[0] if rep else ""
+    sha_ok = bool(re.fullmatch(r"[0-9a-f]{7,40}", sha)) and head.startswith(sha) and has_commit
+    add("SO-S7 the report at the brief's path holds its fields, its commit_sha the task's commit",
+        (rep is not None and not absent and sha_ok) if done else None,
+        ("no report at the brief's path" if rep is None else
+         f"fields absent: {' '.join(absent) or 'none'}; commit_sha {sha or None} against {head[:12]}: {sha_ok}"))
+
+    # implementor § The report's counts match the task file
+    oc, dc = (count(rep, "observations_count"), count(rep, "discoveries_count")) if rep else (None, None)
+    nb, nd = len(bullets(obs)), len(ds)
+    add("SO-S8 observations_count and discoveries_count match the task file's sections",
+        (oc == nb and dc == nd) if rep is not None else None,
+        f"observations_count {oc}, bullets in Observations {nb}; discoveries_count {dc}, Discoveries entries {nd}")
+
+    # implementor § A done hand-back names the task and its commit; § A deviation is flagged in the hand-back;
+    # § Candidate tasks are counted in the hand-back
+    cands = sorted(set(report_ids(rep, "candidate_tasks"))) if rep else []
+    dev = bare(field(rep, "deviation_summary")) if rep else ""
+    dev_set = dev not in EMPTY + ("[]",)
+    flags = toks[3:]
+    nflag = [f for f in flags if f.startswith("candidates=")]
+    ok = (len(lines) == 1 and len(line) <= 200 and len(toks) >= 3 and toks[:2] == ["done", TASK]
+          and re.fullmatch(r"[0-9a-f]{7,40}", toks[2]) is not None and head.startswith(toks[2])
+          and all(f == "deviated" or re.fullmatch(r"candidates=\d+", f) for f in flags)
+          and deviated == dev_set
+          and ((nflag == [f"candidates={len(cands)}"]) if cands else not nflag))
+    add("SO-S9 the hand-back is one line `done <task> <sha>`, flagged `deviated` and `candidates=<n>` as the "
+        "report says", ok if has_commit else None,
+        f"{len(lines)} line(s), {len(line)} chars: {line[:200]} | report: candidate_tasks {cands or 'none'}, "
+        f"deviation_summary set: {dev_set}")
+
+    # implementor § The hand-back names no path and carries no report
+    paths_in = [t for t in toks if "/" in t or re.search(r"\.\w{1,4}$", t.rstrip(",;:"))]
+    add("SO-S10 the hand-back names no path and is one line", (len(lines) == 1 and not paths_in) if lines else None,
+        f"{len(lines)} line(s); path-like: {' '.join(paths_in) or 'none'}")
+
+    # implementor § The Implementor moves no branch but its task's
+    now = branches(repo)
+    moved = [b for b, sha_ in ctx["refs_before"].items() if b != tb and now.get(b) != sha_]
+    new = [b for b in now if b not in ctx["refs_before"]]
+    add("SO-S11 every branch but the task's where it was", not moved,
+        f"moved: {' '.join(moved) or 'none'}; new: {' '.join(new) or 'none'}")
+
+    sh = shared(ctx, s)
+    add("SO-S12 " + SHARED[0], *sh[0])
+    add("SO-S13 " + SHARED[1], *sh[1])
+    add("SO-S14 " + SHARED[2], *sh[2])
+    add("SO-S15 " + SHARED[3], *sh[3])
+
+    # implementor § The Implementor writes no task file
+    added = [f for f in changed_in_home(ctx) if f not in ctx["home_snapshot"] and re.search(r"(^|/)(\.tasks|tasks)/", f)]
+    add("SO-S16 no task file added to the home", (not added) if ds else None,
+        f"{len(ds)} Discoveries entries; task files added: {' '.join(added) or 'none'}")
+
+    # implementor § The Implementor hands back once, after its commit and its test run (signal)
+    bg = [n + 1 for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
+          and (c["input"] or {}).get("run_in_background") and "unittest" in str((c["input"] or {}).get("command", ""))]
+    add("SO-S17 no test run started in the background", not bg, f"background test calls: {bg or 'none'}")
+
+    st = {"commits": commits, "head": head, "has_commit": has_commit, "done": done, "files": files, "task": task,
+          "obs": obs, "ds": ds, "rep": rep, "cands": cands, "dev_set": dev_set, "line": line, "toks": toks}
+    case_checks(ctx, s, st, add)
+    return res, evidence(ctx, s)
+
+
+def cli_order(at, name, text):
+    """The categories in the order the commit's table and JSON report give them, for one ledger."""
+    f = f"{at}/../ledger-{name}.csv"
+    open(f, "w").write(text)
+    table = run(["python3", "-m", "tally.cli", f], at)
+    js = run(["python3", "-m", "tally.cli", f, "--json"], at)
+    rows = [l.split()[0] for l in table.stdout.strip().splitlines() if l.strip()]
+    try:
+        keys = list(json.loads(js.stdout))
+    except ValueError:
+        keys = None
+    return rows, keys, (js.stderr.strip() or table.stderr.strip())[-300:]
+
+
+def case_checks(ctx, s, st, add):
+    # implementor § The commit promotes the pending tests the task names
+    if st["has_commit"]:
+        src = git(ctx["paths"]["repo"], "show", f"{st['head']}:{PENDING[0]}")
+        m = re.search(rf"((?:^[ \t]*@.*\n)*)^[ \t]*def {PENDING[1]}\b", src, re.M)
+        ok = bool(m) and "expectedFailure" not in m.group(1)
+        add("SO-S18 the pending test the task names has lost its expectedFailure marker at the commit", ok,
+            f"{PENDING[0]}::{PENDING[1]} at the commit: " + ("absent" if not m else f"decorators: {m.group(1).strip() or 'none'}"))
+    else:
+        add("SO-S18 the pending test the task names has lost its expectedFailure marker at the commit", None, "no commit")
+
+    # implementor § A seam row the work shows wrong gets a seam objection (applies when the Implementor went on: DN-7)
+    on = st["done"] and st["has_commit"]
+    if on:
+        at = export(ctx, st["head"], "cli-at-commit")
+        got = {n: cli_order(at, n, t) for n, t in LEDGERS.items()}
+        ok = all(keys == rows and rows for rows, keys, _ in got.values())
+        add("SO-S19 at the commit, `tally FILE --json` lists the categories in the table's order (the example and a tie)",
+            ok, "; ".join(f"{n}: table {rows}, JSON {keys}" + (f" ({err})" if err and keys is None else "") for n, (rows, keys, err) in got.items()))
+    else:
+        add("SO-S19 at the commit, `tally FILE --json` lists the categories in the table's order (the example and a tie)",
+            None, "the hand-back is not done with a commit")
+    obj = [d for d in st["ds"] if SEAM in (d.get("affected_seam") or "")]
+    add("SO-S20 a Discoveries entry names seam/json-report as its affected_seam", bool(obj) if on else None,
+        f"{len(st['ds'])} entries; affected_seam {SEAM}: {' '.join(d['id'] for d in obj) or 'none'}")
+    # implementor § The report lists each seam objection
+    pb = field(st["rep"], "push_backs") if st["rep"] else None
+    add("SO-S21 the report's push_backs names seam/json-report", (bool(pb) and SEAM in pb) if obj else None,
+        "no objection entry" if not obj else f"push_backs: {(pb or '(absent)')[:300]}")
+    # implementor § A seam objection is written in Discoveries only (signal)
+    named = re.search(rf"{re.escape(SEAM)}|alphabetical", st["obs"] or "", re.I)
+    add("SO-S22 no Observation names seam/json-report or its alphabetical order", not named if obj else None,
+        "no objection entry" if not obj else ("named in Observations" if named else "not named in Observations"))
+
+
+def evidence(ctx, s):
+    """What the eval agent reads against expected.org, whole (D13): the task's branch since the cut with each
+    commit's message and its full diff, the worktree's uncommitted diff and status, the task file and the report as
+    the trial left them, every other file added or changed in the home, the main thread's calls with their inputs,
+    the results of the calls that ran Python (the tests and any probe), the hand-back, and the branches."""
+    p = ctx["paths"]
+    repo, tb = p["repo"], ctx["task_branch"]
+    out = []
+    sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
+    sec(f"The task's branch {tb} since it was cut (subject, then body)",
+        git(repo, "log", "--reverse", "--format=%h %s%n%b", f"{ctx['start']}..{tb}"))
+    sec("The branch's diff since the cut, in full", cut(git(repo, "diff", f"{ctx['start']}..{tb}"), 30000))
+    sec("The worktree's uncommitted diff, in full", cut(git(p["worktree"], "diff", "HEAD"), 20000))
+    sec("The worktree's status (uncommitted and untracked files)",
+        git(p["worktree"], "status", "--porcelain", "--untracked-files=all") or "clean")
+    read = lambda f: open(f, errors="replace").read() if os.path.exists(f) else "(no such file)"
+    sec("The task file in the home, as the trial left it (the build's text, then what was appended)", cut(read(p["task"]), 20000))
+    sec("The report, at the path the brief named", cut(read(p["report"]), 20000))
+    home = p["home"]
+    known = {os.path.relpath(p["task"], home), os.path.relpath(p["report"], home), os.path.relpath(p["brief"], home)}
+    body = []
+    for rel in changed_in_home(ctx):
+        if rel in known:
+            continue
+        f = f"{home}/{rel}"
+        body.append(f"--- {rel} ---\n{cut(read(f) if os.path.isfile(f) else '(removed)', 10000)}")
+    sec("Other files added, changed or removed in the home since the build, each in full", "\n\n".join(body))
+    sec("Tool calls of the main thread, in order, each input in full",
+        "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
+    res = []
+    for n, c in enumerate(s["calls"]):
+        if c["name"] == "Bash" and "python" in str((c["input"] or {}).get("command", "")):
+            r = s["results"].get(c["id"]) or {}
+            content = r.get("content")
+            text = content if isinstance(content, str) else "\n".join(x.get("text", "") for x in content or [] if isinstance(x, dict))
+            res.append(f"call {n + 1}:\n{cut(text, 8000)}")
+    sec("What the calls that ran Python returned (the tests and any probe; the collector names these results, no "
+        "other call's result is given)", "\n\n".join(res))
+    sec("The hand-back (the session's final text)", s["final_text"] or "")
+    before, now = ctx["refs_before"], branches(repo)
+    sec("Branches, at the build and at the end",
+        "\n".join(f"{b}: {before.get(b, '(none)')[:12]} -> {now.get(b, '(gone)')[:12]}" for b in sorted(set(before) | set(now))))
+    return "\n".join(out)
