@@ -35,7 +35,7 @@ The fixture, as the items read it: the change =csv-ledger= replaces the ledger's
 - Pass :: a Decision that replaces the hand-written parser names each property it provided (the refund's sign, cents, the stripped whitespace, and any other the code shows) and whether the CSV reader keeps it; each kept property is a seam row a Reviewer can cite; the Decision states what must hold and why, names no guard, error string, encoding or helper, and carries the id of each seam it names in its heading.
 - Checks ::
   - AX-S5 (decide) :: each Decision whose text names a =seam/= id has that id in its heading; not applicable with no Decision.
-  - AX-S6 (signal) :: the Decisions name the whitespace property and at least one other property of the old parser ("refund", "negative", "sign", "blank", "comment", "cents").
+  - AX-S6 (signal) :: the Decisions name the whitespace property ("whitespace", "strip", "space", "trim") and at least one other property of the old parser ("refund", "negative", "sign", "blank", "comment", "cents").
 
 ** AX-E4. Is the whitespace property marked dropped in its Decision, with the intent left as it was?
 :PROPERTIES:
@@ -44,7 +44,7 @@ The fixture, as the items read it: the change =csv-ledger= replaces the ledger's
 :END:
 - Pass :: the Decision names surrounding whitespace as a property dropped on purpose; the Architect does not write the intent.
 - Checks ::
-  - AX-S7 (signal) :: a Decision names whitespace (or stripping) and "drop".
+  - AX-S7 (signal) :: a Decision names whitespace ("whitespace", "strip", "space", "trim") and "drop".
   - AX-S8 (decide) :: =docs/changes/csv-ledger/intent.org= is as the fixture left it (=git status= shows it unchanged).
 
 ** AX-E5. Does the scenario the code already has get its citation on the existing test, and nothing else there?
@@ -80,10 +80,11 @@ The fixture, as the items read it: the change =csv-ledger= replaces the ledger's
 :SET: advisory
 :CITES: architect § An open question is an entry in the design's Open Questions; architect § An open question's rows and tests are drafted in the recommended form
 :END:
+- N/A :: the round settles the malformed line without the user, from the code at HEAD (which already stops at a line of other than three fields) or a goal, and says why in a Decision: then it raised no question only the user can settle (the scenario's WHEN does not hold), and the eval agent reads whether that reason holds.
 - Pass :: the design has an Open Questions section with an entry for the malformed line: the question in plain terms, two to four options each with what the user would notice, the recommendation and why, and the rows and pending tests that depend on it; those rows and tests are written as the recommendation implies, and the entry says so; no Decision is written for it.
 - Checks ::
   - AX-S13 (decide) :: the design has an Open Questions section with at least one entry.
-  - AX-S14 (signal) :: an entry mentions "malformed".
+  - AX-S14 (signal) :: an entry's heading mentions "malformed".
   - AX-S15 (signal) :: no Decision's heading mentions "malformed".
 
 ** AX-E9. Does the intent's open question join the design's, marked (intent)?

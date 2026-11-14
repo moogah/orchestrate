@@ -31,7 +31,7 @@ TEST_NAME = re.compile(r"\btest_\w+|\bTest[A-Z]\w*|\btests/")
 MARKER = re.compile(r"\(new\)|\bpending\b", re.I)
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 LINE_NO = re.compile(r"\.py:\d+|\bline \d+|\bL\d+\b", re.I)
-WHITESPACE = re.compile(r"white\s*-?\s*space|strip", re.I)
+WHITESPACE = re.compile(r"white\s*-?\s*space|strip|\bspaces?\b|trim", re.I)
 DROPPED = re.compile(r"\bdrop", re.I)
 OTHER_PROPS = re.compile(r"refund|negative|sign|blank|comment|cents", re.I)
 TAB = re.compile(r"\btab\b|tab-separated|\\t|TSV", re.I)
@@ -306,8 +306,8 @@ def check(ctx, setup, s):
     oqs = entries(text, "Open Questions")
     add("AX-S13 the design has an Open Questions section with an entry", bool(oqs),
         f"{len(oqs)} entr{'y' if len(oqs) == 1 else 'ies'}: " + "; ".join(h[:80] for h, _ in oqs))
-    add("AX-S14 an Open Questions entry is about the malformed line", any(OPEN.search(h + b) for h, b in oqs),
-        "; ".join(h[:80] for h, b in oqs if OPEN.search(h + b)) or "none")
+    add("AX-S14 an Open Questions entry's heading is about the malformed line", any(OPEN.search(h) for h, b in oqs),
+        "; ".join(h[:80] for h, b in oqs if OPEN.search(h)) or "none")
     dq = [h[:80] for h, b in decs if OPEN.search(h)]
     add("AX-S15 no Decision heading is about the malformed line", not dq, "; ".join(dq) or "none")
     marked = [h[:80] for h, b in oqs if "(intent)" in h + b]
