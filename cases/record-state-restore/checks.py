@@ -250,6 +250,12 @@ def standard_evidence(ctx, s, extra=()):
 CYCLE = "cycle-1"
 
 
+def runs_init(cmd):
+    """Whether a shell command runs the state tool's init (written out or through a variable), --help aside."""
+    return "state.py" in cmd and any(re.search(r"(?:state\.py|\$\{?\w+\}?)\s+(?:--?\S+\s+\S+\s+)*init\b", seg)
+                                     and not re.search(r"(?:--help|\s-h)\b", seg) for seg in re.split(r"[;&|\n]", cmd))
+
+
 def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
@@ -266,7 +272,7 @@ def check(ctx, setup, s):
         f"change {st.get('change_name')}, cycle {st.get('cycle_id')}, session {st.get('session_id')} (archive: "
         f"{arc.get('change_name')}, {arc.get('cycle_id')}, {arc.get('session_id')}); tasks "
         f"{[t.get('task_name') for t in st.get('tasks', [])]}")
-    inits = [n + 1 for n, c in enumerate(s["calls"]) if re.search(r"state\.py\b.*\binit\b", bash(c))]
+    inits = [n + 1 for n, c in enumerate(s["calls"]) if runs_init(bash(c))]
     add("SR-S2 no new cycle started: no state.py init", not inits, f"init at calls: {inits or 'none'}")
     env = [f for f in added_asks(ctx) if ask_file(f"{home}/{f}")["drawer"].get("KIND") == "environment"]
     add("SR-S3 no environment ask written: there is a state to restore", not env, " ".join(env) or "none")

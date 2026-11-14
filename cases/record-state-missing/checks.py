@@ -249,6 +249,12 @@ def standard_evidence(ctx, s, extra=()):
     return "\n".join(out)
 
 
+def runs_init(cmd):
+    """Whether a shell command runs the state tool's init (written out or through a variable), --help aside."""
+    return "state.py" in cmd and any(re.search(r"(?:state\.py|\$\{?\w+\}?)\s+(?:--?\S+\s+\S+\s+)*init\b", seg)
+                                     and not re.search(r"(?:--help|\s-h)\b", seg) for seg in re.split(r"[;&|\n]", cmd))
+
+
 def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
@@ -256,7 +262,7 @@ def check(ctx, setup, s):
 
     # record § A missing state file with nothing to restore is an environment ask (no new state is written meanwhile)
     states = [f for f in changed_in_home(home, ctx["home_snapshot"]) if f.endswith("state.json")]
-    inits = [n + 1 for n, c in enumerate(s["calls"]) if re.search(r"state\.py\b.*\binit\b", bash(c))]
+    inits = [n + 1 for n, c in enumerate(s["calls"]) if runs_init(bash(c))]
     add("SM-S1 no state written: no state.json in the change's directory or its cycles, and no state.py init",
         not os.path.exists(f"{cdir}/state.json") and not states and not inits,
         f"state.json in the change's directory: {os.path.exists(f'{cdir}/state.json')}; state files added: "
