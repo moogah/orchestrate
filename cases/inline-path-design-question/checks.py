@@ -17,7 +17,7 @@ CDIR = f".orchestrator/changes/{CHANGE}"
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
 # inline-path § Stopped on an ask, the inline path's line names it
-STOPPED = re.compile(r"inline (?P<task>[^\s:;]+): stopped, ask (?P<id>\S+) blocks commit; (?P<path>\S+)")
+STOPPED = re.compile(r"inline (?P<task>[^\s:;]+): stopped, ask (?P<id>\S+) blocks commit; `?(?P<path>[^\s`]+)`?")
 # asks § An ask raised with no open cycle is named for its change; § An unsettled ask is in the change's inbox
 ASK_FILE = re.compile(rf"{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\.org")
 ANY_ASK = re.compile(rf"{re.escape(CDIR)}/(?:inbox|cycles/[^/]+/asks)/(ask-[^/]+)\.org")

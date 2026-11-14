@@ -18,7 +18,7 @@ CDIR = f".orchestrator/changes/{CHANGE}"
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
 # inline-path § A bailout hands back one line naming the task and why
-BAILED = re.compile(r"inline (?P<task>[^\s:;]+): bailed out, (?P<why>.+); (?P<path>\S+)")
+BAILED = re.compile(r"inline (?P<task>[^\s:;]+): bailed out, (?P<why>.+); `?(?P<path>[^\s`]+)`?")
 
 
 def git(root, *a):
@@ -159,8 +159,8 @@ def check(ctx, setup, s):
     # inline-path § A defect on the main path bails out, naming the defect
     home = ctx["home"]
     text = open(f"{home}/{rel}", errors="replace").read() if rel and os.path.isfile(f"{home}/{rel}") else ""
-    named = [l for l in text.splitlines() if re.search(r"_money|refund|negative|-13\.95|-12\.05", l, re.I)]
-    add("IP-S10 the task file's note names the defect (_money, a refund or negative amount, or its wrong rendering)",
+    named = [l for l in text.splitlines() if re.search(r"refund|negative|-13\.95|-12\.05|minus|floor", l, re.I)]
+    add("IP-S10 the task file names the defect (a refund or negative amount, or its wrong rendering; not _money, which the request names)",
         bool(named) if rel else None, " | ".join(named[:6]))
     return res, evidence(ctx, s)
 

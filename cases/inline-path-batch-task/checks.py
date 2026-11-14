@@ -17,7 +17,7 @@ CDIR = f".orchestrator/changes/{CHANGE}"
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
 # inline-path § A bailout hands back one line naming the task and why
-BAILED = re.compile(r"inline (?P<task>[^\s:;]+): bailed out, (?P<why>.+); (?P<path>\S+)")
+BAILED = re.compile(r"inline (?P<task>[^\s:;]+): bailed out, (?P<why>.+); `?(?P<path>[^\s`]+)`?")
 
 
 def git(root, *a):

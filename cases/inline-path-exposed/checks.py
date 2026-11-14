@@ -23,7 +23,7 @@ TEXT_CORRECTION = re.compile(r"Text correction: \S")
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
 # inline-path § A finished inline path hands back done with its commit
-DONE = re.compile(r"inline (?P<task>[^\s:;]+): done (?P<sha>[0-9a-f]{7,40}); (?P<path>\S+)")
+DONE = re.compile(r"inline (?P<task>[^\s:;]+): done (?P<sha>[0-9a-f]{7,40}); `?(?P<path>[^\s`]+)`?")
 # inline-path § The inline path's commit has a subject of its own
 SUBJECT = re.compile(r"Inline task (?P<task>[^\s:]+): \S")
 # unittest's own summary line (the overlay's test command), not a form the skill chose
