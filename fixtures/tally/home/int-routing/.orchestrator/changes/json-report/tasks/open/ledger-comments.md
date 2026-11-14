@@ -17,7 +17,7 @@ Accept ; as a comment line in a ledger file, as # is accepted today.
 
 ## Cited seams
 
-| seam/ledger-comments | A ledger line that starts with =#=, =;= or =//= is a comment and counts in no total | =tally/ledger.py=: =load= | reporting § A comment line is skipped | =tests/test_ledger.py= |
+| seam/ledger-comments | A ledger line that starts with =;= is a comment and counts in no total; one that starts with =#= names the category of the lines after it | =tally/ledger.py=: =load= | reporting § A comment line is skipped | =tests/test_ledger.py= |
 
 Pressure-test: the row was written before the code existed; if the implementation shows it is wrong, push back in =## Discoveries=.
 

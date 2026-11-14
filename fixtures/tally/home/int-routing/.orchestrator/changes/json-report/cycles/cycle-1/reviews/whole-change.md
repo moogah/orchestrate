@@ -40,7 +40,7 @@ Read the change from its base: the intent, the spec edits, every seam row and th
   kind: inline-fix
   detail: Strip spaces after the sign before reading the dollars.
 
-### Finding 3: The JSON report's amounts carry the dollar sign, which the JSON scenario does not show
+### Finding 3: Two categories with the same total are ordered by name, which no goal or scenario chose
 
 - kind: issue
 - severity: medium
@@ -48,13 +48,13 @@ Read the change from its base: the intent, the spec edits, every seam row and th
 - locations:
   - file: docs/specs/reporting.org:24
 - evidence: |
-  Together report-json and dollar-table make =tally FILE --json= print {"rent": "$900.00", "food": "$13.05"}; the scenario's example has no sign, and a script reading numbers now strips it. Neither task's diff alone did this.
+  ordered breaks a tie by the category's name, and the JSON report follows the table; the reporting scenarios have no tie, and no goal says whether a tie should keep the ledger's order (as the users' sheet does) or the name's. A ledger with food 5.00 and bank 5.00 lists bank first in both reports.
 - blocks: done
 - recommended_action:
   kind: route-to-user
-  detail: Ask whether the JSON amounts should carry the table's dollar sign.
-  about: The JSON report gives scripts the totals to read.
-  stopgap: none: both answers keep the test passing; only the scenario text is at stake
+  detail: Ask how two equal totals should be ordered.
+  about: The table and the JSON report list the categories in one order, for reading and for scripts.
+  stopgap: none: both orders keep every test passing; only the spec's text is at stake
 
 ### Finding 4: format_table's loop variable m is unlike the file's names
 

@@ -32,7 +32,7 @@ HOMES = {
                     "steps": [(None, ["task-report-json"])],
                     "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]},
     "plan-asks": {"code": "designed", "repo": "", "exclude": [".worktrees/", ".claude/"],
-                  "steps": [("plan cycle-1: design-round questions filed as asks", ["plan-asks"])],
+                  "steps": [("Asks ask-cycle-1-1, ask-cycle-1-2, ask-cycle-1-3: the design round's questions", ["plan-asks"])],
                   "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]},
     "execute-queued": {"code": "dollar-queued", "repo": "repos/tally",
                        "steps": [("home", ["execute-home"]),
@@ -136,7 +136,7 @@ HOMES.update({
     # group 2 (a2-coverage-2.org § Fixture builds), H5: between cycles, the design complete.
     "designed-home": _inline("decided", "change-a-decided"),
     "designed-home-implemented": _inline("implemented", "change-a-decided"),
-    "designed-home-not-met": _inline("designed-not-met", "change-a-not-met"),
+    "designed-home-not-met": _inline("designed-not-met-quiet", "change-a-not-met"),
     # H1: the design round's start.
     "round-ready": _round("opened-branch"),
     "round-ready-not-met": _round("opened-not-met"),
@@ -175,7 +175,7 @@ HOMES.update({
     "integrate-lc": _integrate("dollar-lc-merged", ["integrate-lc"]),
     # G3-FB3 int-pm-failed: integrate-ready after conformance (clean), the whole-change review (clean) and the PM's
     # counts; its agent pass failed; the handover says so; no digest.
-    "int-pm-failed": _integrate("dollar-merged", ["integrate-ready", "int-pm-failed"]),
+    "int-pm-failed": _integrate("dollar-merged-corrected", ["integrate-ready", "int-pm-failed"]),
     # G3-FB3 int-close, int-close-signals, int-goal-drift: cycle-2 in integrate on dollar-merged (cycle 1, report-json,
     # archived), after conformance, the whole-change review and the PM's digest.
     "int-close": _integrate("dollar-merged", ["int-close"], base="cycle2-base"),

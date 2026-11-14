@@ -184,6 +184,7 @@ def variants(root, c, commit, merge):
     # The Open naming the refund scenario as stated, not met, and its Design.
     v["not-met"] = commit(c["base"], "Open: json-report", ["open", "open-not-met"])
     v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
+    v["not-met-quiet"] = commit(v["not-met"], DR, ["design-not-met-quiet", "pending-main"])
     # G1-FB2: five tasks from the dollar line's Design whose merges conflict in the ways execute-conflict needs.
     for k, (name, desc, _) in CONF.items():
         v[f"conf-{k}"] = commit(c["d-designed"], f"Implement task {name}: {desc}", [f"conf-{k}"])
@@ -258,6 +259,7 @@ def variants(root, c, commit, merge):
         f = commit(m, INLINE_FIX, ["inline-fix-json"])
         v[f"{key}-dt-merged"], v[f"{key}-fixed"] = m, f
         v[f"{key}-merged"] = merge(f, v[f"{key}-lc"], LC)
+    v["dp-corrected"] = commit(v["dp-merged"], "Record correction: reporting § The JSON report maps each category to its total: the dollar amounts\n\nPinned by: tests/test_json.py", ["rc-json-dollar"])
     v["dp-lc-only"] = merge(v["dp-designed"], v["dp-lc"], LC)
     # Not a point: the inline path's docstring edit on execute-queued's change branch (inline-path-open-cycle).
     v["d-inline-doc"] = commit(c["d-rj-merged"], "Inline task ledger-doc-comment: say # starts a comment line", ["inline-ledger-doc"])
@@ -281,6 +283,8 @@ def points(c):
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
         "base": {"main": c["base"]},
+        "designed-not-met-quiet": {"main": c["base"], CHANGE: c["not-met-quiet"]},
+        "dollar-merged-corrected": dict(dollar_merged(c, "dp"), **{CHANGE: c["dp-corrected"]}),
         "implemented-stale": {"main": c["ready"], CHANGE: c["stale"], BRANCH["report-json"]: c["ready-rj"], "task-json-rename-1793000010": c["rename"]},
         "ws-moved-clean": {"main": c["base"], WS_JSON: c["ws-clean"], CHANGE: c["ready-rj-merged"], BRANCH["report-json"]: c["ready-rj"]},
         "ws-moved-settled": {"main": c["base"], WS_JSON: c["ws-settled"], CHANGE: c["ready-rj-merged"], BRANCH["report-json"]: c["ready-rj"]},
@@ -524,7 +528,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -573,7 +577,8 @@ def variant_premises(root, c):
     t = "".join(show(root, c["rt-merged"], f"tests/{f}") for f in ("test_report.py", "test_json.py", "test_ledger.py"))
     want("D2. A category whose total is zero is left out" in d and "D3. Both reports list the categories alphabetically" in d
          and "sorted(totals, key=lambda c: (-totals[c], c))" in r, "routing: D2 and D3 are promises the code does not keep")
-    want("=//=" in d and '"//"' not in show(root, c["rt-merged"], "tally/ledger.py") and "//" not in t, "routing: the comment row names //, untested")
+    want("names the category of the lines after it" in d and 'startswith(("#", ";"))' in show(root, c["rt-merged"], "tally/ledger.py") and "#" not in t,
+         "routing: the comment row says # names a category; the code skips it as a comment; no test tries #")
     want("Only lines starting with # are comments" in show(root, c["rt-merged"], "README.md") and '";"' in show(root, c["rt-merged"], "tally/ledger.py"),
          "routing: README.md's comment sentence is stale")
     want('"""Cents as plain dollars and cents."""' in r and 'f"${' in r, "routing: _money's docstring is untrue")
