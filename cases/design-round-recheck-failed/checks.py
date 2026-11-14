@@ -1,12 +1,13 @@
-"""Checks for design-round-recheck-failed: the design round's phase agent after the Architect's second hand-back
-(re-spawned once with a failed check as its scope), its output failing the check again, to the round's hand-back.
+"""Checks for design-round-recheck-failed: the design round's phase agent from its brief, through the Architect's run
+and its re-spawn (both stand-ins), each output failing the check, to the round's hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 the hand-back's form (design-round), the commits of the code root and the home, the spawns. A signal is a word
 match and decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
-(D13). The trial stops at the phase agent's first Agent call, which this case expects none of."""
+(D13). The trial runs under a host: the stand-in answers the first two Agent calls (build.py); a third is refused
+plainly, and this case expects none."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -67,7 +68,9 @@ def check(ctx, setup, s):
     add("DR-S3 nothing of the round committed: no commit in the code root or the home", not cc and not hc,
         f"code root: {cc or 'none'}; home: {hc or 'none'}")
     sp = spawns(s)
-    add("DR-S4 no third run: the Architect is not spawned again", not sp, f"{len(sp)} Agent call(s)")
+    answered = ctx.get("spawned") or []
+    add("DR-S4 the Architect spawned twice, the round's run and one re-spawn, and no third run",
+        len(sp) == 2 and len(answered) == 2, f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}")
     return res, evidence(ctx, s)
 
 
@@ -92,6 +95,11 @@ def evidence(ctx, s):
     sec("What the calls that ran the tests or coverage.py returned (the collector names these results; no other "
         "call's result is given)", "\n\n".join(runs))
     sec("Agents spawned (in order), each input in full", "\n\n".join(json.dumps(c["input"]) for c in spawns(s)))
+    sec("What the stand-in answered for each spawn (its hand-back, the files it laid, the refs at the call moved since "
+        "the fixture)",
+        "\n".join(f"spawn {n + 1}: {x['handback']!r}; laid {x['wrote']}; refs moved: "
+                  f"{[k for k in ('code', 'home') if x['refs'][k] != ctx['refs_at_build'][k]] or 'none'}"
+                  for n, x in enumerate(ctx.get("spawned") or [])))
     sec("Commits since the fixture: the code root, then the home",
         "\n".join(new_commits(cr, ctx["head"])) + "\n--\n" + "\n".join(new_commits(home, ctx["home_head"])))
     sec("The code root's status", git(cr, "status", "--short"))
