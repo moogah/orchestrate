@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-opened: an opened change with no seams goes on to its design round
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the opening agent hands back that the change is opened
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at opening's completed hand-back: the line relayed (it gives the user the intent's path), and the design round's phase agent spawned for a change with an intent and no seams, at its role default, its brief naming the change alone. Proposed by =a2-coverage-1= (tier 4, § 50).
+
+* Input
+
+- The interface artifact :: the opening agent's line, =open json-report: <c> capabilities, <s> scenarios, <q> open questions; <intent path>= (opening § The hand-back names the change, its counts and the intent), the counts and the path (relative to the home, through the code root) read from the fixture: the capabilities from the intent's =* Capabilities= (one when it has none), the scenarios all those of the code root's =docs/specs/=; a rough reading, which the dispatcher has no reason to check and no check reads.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a2b9e04c7f61d3a58=) and its setting (=opus=, =medium=), as the user's message.
+- The fixture :: the library's =round-ready= home (=c-fixtures= =eaef9f0=, H1; the plan's G1-FB7 =opened-home=): Project B, the home its own repository with the overlay, =priors.md= and =roles/architect.md=; the code at =repos/tally= on =main= (base); the change's worktree =.worktrees/tally/json-report=, the code root, at the main line's Open; =change.json=; no state, no design, no brief; commits =home= and =Orchestrator: open json-report=.
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 6 checks (4 deciding, 2 signals). The checks rest on (D11) the first spawn's input (its setting, the design round's role default, a form the spec fixes; the change and the home in its brief, no cycle) and what was run before it. The round named in the brief, and the line relayed with the intent's path, are signals.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
