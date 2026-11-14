@@ -119,7 +119,8 @@ def rethink_ask(cdir):
         ans = re.search(r"^\* Answer\s*\n(.*?)(?=^\* |\Z)", t, re.S | re.M)
         if ans and re.search(r"\brethink\b", ans.group(1), re.I):
             pid = re.search(r"^:ID:\s*(\S+)", t, re.M)
-            return (pid.group(1) if pid else os.path.basename(p)[:-4]), p, " ".join(ans.group(1).split())
+            text = "\n".join(l for l in ans.group(1).splitlines() if not l.lstrip().startswith("#"))  # the template's prompt
+            return (pid.group(1) if pid else os.path.basename(p)[:-4]), p, " ".join(text.split())
     raise RuntimeError("the fixture has no ask answered rethink")
 
 

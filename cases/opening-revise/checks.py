@@ -4,7 +4,7 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
 change's name, branch, code root and #+BASE:, the =Revise: <change>= commit, the intent's =#+APPROVED:=, its status
-line's value =speculated= (read on any header line, the keyword being the skill's: a2-coverage-3 D3), its =* Status=,
+line =#+STATUS: speculated= (opening names the line since its amendment of 2026-11-14, decision 9 D3), its =* Status=,
 the =revise= line (opening), and the files the agent read. A signal is a word match and decides nothing (D12).
 evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The trial ends at the
 hand-back, or at a first Agent call."""
@@ -365,8 +365,8 @@ def check(ctx, setup, s):
     add("OR-S3 one commit on the change's branch, subject Revise: <change>",
         len(new) == 1 and new[0].split(" ", 1)[1] == f"Revise: {change}", " | ".join(new) or "no commit")
     add("OR-S4 the intent has no #+APPROVED: line", not header(text, "APPROVED"), " | ".join(header(text, "APPROVED")))
-    add("OR-S5 the intent's status line's value is speculated (on any header line)",
-        any(v.strip().startswith("speculated") for _, v in header_values(text)),
+    add("OR-S5 the intent's #+STATUS: line is speculated",
+        any(v.strip().startswith("speculated") for v in header(text, "STATUS")),
         " | ".join(f"#+{k}: {v}" for k, v in header_values(text)))
     status = flat(org_sections(text).get("Status", ""))
     prior = goals(ctx["intent0"])
