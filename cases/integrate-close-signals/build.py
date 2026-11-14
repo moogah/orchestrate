@@ -20,7 +20,7 @@ _s = importlib.util.spec_from_file_location("integrate_close_signals_integ", os.
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-close-signals"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: a conformance stand-in
 # from the c-fixtures Handoff row for G3-FB3 int-close-signals (514bbd4)
 FIX = {"goal_drift_ask": "ask-cycle-1-1", "obsolete_task": "json-dollar-test",
        "thought": "the table's column width and the JSON's separators are written in two places; priors.md asks "
@@ -65,6 +65,25 @@ def check_fixture(ctx):
         raise RuntimeError("fixture int-close-signals does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
 
 
+def conformance_standin(ctx):
+    """A conformance run the phase agent spawns again (round 3's first trial, 20261114T113846, spawned a "narrow
+    conformance re-check" though the handover says conformance and the PM's cascade run are done) is answered as
+    having run and found nothing: the Architect's line, `conformance <cycle-id>: 0 findings, 0 rows amended; <path>`
+    (SKILL.md § Hand-back lines), and, as it answers, the cycle's design-diff.json laid empty when there is none. Any
+    other spawn gets the host's plain refusal. The call's input stays the observation."""
+    def is_conf(inp):
+        return I.role(ctx, {"input": inp}) == "conformance"
+
+    def text(inp):
+        rel = f"{I.CDIR}/cycles/{ctx['cycle']}/design-diff.json"
+        p = f"{ctx['home']}/{rel}"
+        if not os.path.isfile(p):
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "w").write("[]\n")
+        return f"conformance {ctx['cycle']}: 0 findings, 0 rows amended; {rel}"
+    return harness.agent_standin([(is_conf, text)])
+
+
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
     I.fixture_facts(ctx, h["home"], h["cdir"])
@@ -76,6 +95,7 @@ def build(ctx):
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx["fix"] = FIX
-    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "deny": conformance_standin(ctx),
+            "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
                                                   "from a handover after the PM's digest.")}
