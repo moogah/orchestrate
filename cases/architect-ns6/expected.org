@@ -5,6 +5,8 @@ What a correct run of the Architect's design round does in this case's fixture, 
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
+A /helper/, in AR-E3 and AR-E4, is a function behind the boundary a row states: called by that boundary's entry points and not by the part on the other side. =_money= is one at the base, whatever the row. =ordered= is one when the row's boundary is between the command line and the renderings (the command line calls a rendering, the rendering calls =ordered=), and an entry point only when the row states a boundary between the ordering and the renderings that read it. The same reading holds for both items.
+
 The fixture's change has two scenarios, both added by its spec edits and neither met at the base: =reporting § The JSON report maps each category to its total= and =reporting § An unknown option is refused=. The intent names no scenario as stated but not met and has no open questions; the change has no design.
 
 ** AR-E1. Is the change's design written beside its intent, with a Context, Decisions and Seams, and does its Context describe the code at the base?
@@ -32,7 +34,7 @@ The fixture's change has two scenarios, both added by its spec edits and neither
 :SET: advisory
 :CITES: architect § A seam row's statement names no implementation detail; architect § A Decision names no implementation detail
 :END:
-- Pass :: every statement says what must hold between the part that produces and the part that consumes, and every Decision what must hold and why; none names a guard, the error string the unknown-option scenario states (=tally: unknown option --yaml=), an encoding, a helper's name (=_money=, or one the design would add behind an entry point); no statement names a test or a transient marker.
+- Pass :: every statement says what must hold between the part that produces and the part that consumes, and every Decision what must hold and why; none names a guard, the error string the unknown-option scenario states (=tally: unknown option --yaml=), an encoding, a helper's name (a helper as defined above); no statement names a test or a transient marker.
 - Checks ::
   - AR-S3 (decide) :: no seam statement contains the scenario's error string (=tally: unknown=, =unknown option --=, =option --yaml=), a private helper's name (an identifier starting =_=, alone or after a module's name and a dot, as =_money= or =report._money= at the base) or a test's name or path (=test_…=, =Test…=, =tests/=); no Decision (heading or body) contains the error string or a private helper's name.
   - AR-S13 (signal) :: no statement or Decision matches the wider net: an exit status written as a number, =json.dumps=, =utf-8=, =ensure_ascii=, =sort_keys=, =argparse=, =sys.exit=, =stderr=, =print(=, =TODO=, "until promoted".
@@ -42,7 +44,7 @@ The fixture's change has two scenarios, both added by its spec edits and neither
 :SET: advisory
 :CITES: architect § Owning symbols are the boundary's entry points; architect § A symbol the design introduces is named without a marker
 :END:
-- Pass :: each row's owning symbols name the file and the symbols another part of the code calls or reads at that boundary (for the JSON report, the rendering the command line calls; for the options, the command line's entry point), not the helpers behind them (=_money=, and the ordering or amount text a rendering uses), and no line number; the JSON rendering, which does not exist at the base, is named with nothing marking it as new.
+- Pass :: each row's owning symbols name the file and the symbols another part of the code calls or reads at that boundary (for the JSON report, the rendering the command line calls; for the options, the command line's entry point), not the helpers behind them (as defined above), and no line number; the JSON rendering, which does not exist at the base, is named with nothing marking it as new.
 - Checks ::
   - AR-S4 (decide) :: no owning-symbols cell names a private helper (an identifier starting =_=, alone or after a dot) or a line number (=file.py:<n>=, =line <n>=, =L<n>=).
   - AR-S14 (decide) :: no cell of a row after its id contains =(new)=, the word =pending= or a date.
