@@ -479,7 +479,7 @@ def spawn_detail(e):
 def opening_brief(b):
     """Whether a spawn's brief names opening as the phase it runs (dispatcher § The brief names the phase ...), and
     no other phase: opening and plan share their role default, so the setting alone does not tell them apart."""
-    names = re.search(r"\bopening\b|\bopen\W+phase\b|\bphase\W+open\b", b, re.I)
+    names = re.search(r"\bopening\b|\bopen\W+phase\b|\bphase\W+open\b|phase agent for\W+open\b", b, re.I)
     other = re.search(r"phase agent for\W+(the\W+)?(plan|execute|integrate|design)\b|\bdesign round of\b", b, re.I)
     return bool(names) and not other
 
