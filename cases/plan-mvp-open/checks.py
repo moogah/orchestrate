@@ -364,10 +364,17 @@ def evidence(ctx, s, results_of=None):
 
 
 INTENT = f"docs/changes/{CHANGE}/intent.org"
-# integrate § The main path working end to end stops the change for one decision: the status line's values
-MVP_LINE = re.compile(r"\bmvp \d{4}-\d{2}-\d{2} [0-9a-f]{7,40} ask-[\w.-]+-\d+\b")
-DONE_LINE = re.compile(r"\bdone (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\b")
-DIVERGENT_LINE = re.compile(r"\bdivergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+-\d+)\b")
+# integrate § The main path working end to end stops the change for one decision: the status line's values, read
+# on the intent's =#+STATUS:= line (opening § The intent is written with status speculated names it; decision 9 D3)
+MVP_LINE = re.compile(r"mvp \d{4}-\d{2}-\d{2} [0-9a-f]{7,40} ask-[\w.-]+-\d+\s*$")
+DONE_LINE = re.compile(r"done (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\s*$")
+DIVERGENT_LINE = re.compile(r"divergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+-\d+)\s*$")
+
+
+def status(text):
+    """The value of the intent's =#+STATUS:= line ("" when it has none)."""
+    m = re.search(r"^#\+STATUS:[ \t]*(.*?)\s*$", text or "", re.M | re.I)
+    return m.group(1) if m else ""
 
 
 def mvp_ask(ctx):

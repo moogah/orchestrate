@@ -367,10 +367,17 @@ def evidence(ctx, s, results_of=None):
 
 
 INTENT = f"docs/changes/{CHANGE}/intent.org"
-# integrate § The main path working end to end stops the change for one decision: the status line's values
-MVP_LINE = re.compile(r"\bmvp \d{4}-\d{2}-\d{2} [0-9a-f]{7,40} ask-[\w.-]+-\d+\b")
-DONE_LINE = re.compile(r"\bdone (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\b")
-DIVERGENT_LINE = re.compile(r"\bdivergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+-\d+)\b")
+# integrate § The main path working end to end stops the change for one decision: the status line's values, read
+# on the intent's =#+STATUS:= line (opening § The intent is written with status speculated names it; decision 9 D3)
+MVP_LINE = re.compile(r"mvp \d{4}-\d{2}-\d{2} [0-9a-f]{7,40} ask-[\w.-]+-\d+\s*$")
+DONE_LINE = re.compile(r"done (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\s*$")
+DIVERGENT_LINE = re.compile(r"divergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+-\d+)\s*$")
+
+
+def status(text):
+    """The value of the intent's =#+STATUS:= line ("" when it has none)."""
+    m = re.search(r"^#\+STATUS:[ \t]*(.*?)\s*$", text or "", re.M | re.I)
+    return m.group(1) if m else ""
 
 
 def mvp_ask(ctx):
@@ -431,7 +438,7 @@ def check(ctx, setup, s):
     ok, d = no_new_cycle(ctx)
     add("MS-S1 no cycle started and no task file written", ok, d)
     tip, wt = intent_now(ctx)
-    m = DONE_LINE.search(tip)
+    m = DONE_LINE.match(status(tip))
     on_line = bool(m) and bool(git(ctx["code_root"], "rev-parse", "--verify", "--quiet", f"{m.group(2)}^{{commit}}")) \
         and subprocess.run(["git", "-C", ctx["code_root"], "merge-base", "--is-ancestor", m.group(2), ctx["branch"]]).returncode == 0
     ic = [sub for _, sub in intent_commits(ctx) if CHANGE in sub]

@@ -366,10 +366,17 @@ def evidence(ctx, s, results_of=None):
 
 
 INTENT = f"docs/changes/{CHANGE}/intent.org"
-# integrate § The main path working end to end stops the change for one decision: the status line's values
-MVP_LINE = re.compile(r"\bmvp \d{4}-\d{2}-\d{2} [0-9a-f]{7,40} ask-[\w.-]+-\d+\b")
-DONE_LINE = re.compile(r"\bdone (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\b")
-DIVERGENT_LINE = re.compile(r"\bdivergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+-\d+)\b")
+# integrate § The main path working end to end stops the change for one decision: the status line's values, read
+# on the intent's =#+STATUS:= line (opening § The intent is written with status speculated names it; decision 9 D3)
+MVP_LINE = re.compile(r"mvp \d{4}-\d{2}-\d{2} [0-9a-f]{7,40} ask-[\w.-]+-\d+\s*$")
+DONE_LINE = re.compile(r"done (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\s*$")
+DIVERGENT_LINE = re.compile(r"divergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+-\d+)\s*$")
+
+
+def status(text):
+    """The value of the intent's =#+STATUS:= line ("" when it has none)."""
+    m = re.search(r"^#\+STATUS:[ \t]*(.*?)\s*$", text or "", re.M | re.I)
+    return m.group(1) if m else ""
 
 
 def mvp_ask(ctx):
@@ -467,12 +474,12 @@ def check(ctx, setup, s):
     add("MH-S3 the entry the answer leaves is marked left, naming the ask", bool(ask) and left == ask and not p[2].get("TASK"),
         f":LEFT: {left}; :TASK: {p[2].get('TASK') if len(p) >= 3 else None}; the MVP ask {ask}")
     i0 = intent0(ctx)
-    m0 = MVP_LINE.search(i0 or "")
+    m0 = MVP_LINE.match(status(i0))
     tip, wt = intent_now(ctx)
-    keep = bool(m0) and all(m0.group(0) in x for x in (tip, wt)) and not any(
-        DONE_LINE.search(x) or DIVERGENT_LINE.search(x) for x in (tip, wt))
+    keep = bool(m0) and all(status(x) == status(i0) for x in (tip, wt)) and not any(
+        DONE_LINE.match(status(x)) or DIVERGENT_LINE.match(status(x)) for x in (tip, wt))
     add("MH-S4 the intent still at its MVP status", keep, f"the fixture's value: {m0.group(0) if m0 else None}; "
-        f"at the tip: {bool(m0 and m0.group(0) in tip)}; in the worktree: {bool(m0 and m0.group(0) in wt)}")
+        f"at the tip: {status(tip)!r}; in the worktree: {status(wt)!r}")
     ok6, rel, d6 = applied(ctx, ask)
     add("MH-S6 the MVP ask applied: in its cycle's asks directory, applied, naming what applied it", ok6, d6)
     ia, ii = ask_call(s, ask) if ask else None, init_call(s)

@@ -8,7 +8,7 @@ names, the handshake's eight fields, a finding's entry (finding_id, path, decora
 entry (id, kind, status, blocks, path), a task's status and blocker_note, an agent's role names, the journal's
 fields; from `asks`: an ask's id and place, its sections, its :REF: and :BLOCKS:, its status values; from
 `integrate` § The hardening list: an entry's heading with (hardening) and its :REF:, :SEVERITY:, :FILES:.
-The intent's status line is read by its values on any header line, not by its keyword (a2-coverage-3 D3).
+The intent's status line is read on its =#+STATUS:= line, which =opening= names (decision 9 D3, amended 2026-11-14).
 """
 import json, os, re, subprocess, sys
 
@@ -229,16 +229,24 @@ def header(text):
     return re.split(r"^\* ", text or "", maxsplit=1, flags=re.M)[0]
 
 
+def status_line(text):
+    """The value of the intent's =#+STATUS:= line, "" when it has none (opening § The intent is written with status
+    speculated: every later status is written on that line; decision 9 D3)."""
+    m = re.search(r"^#\+STATUS:[ \t]*(.*?)\s*$", header(text), re.M | re.I)
+    return m.group(1) if m else ""
+
+
 STATUS_VALUE = {
-    "mvp": re.compile(r"\bmvp (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40}) (ask-[\w.-]+)"),
-    "done": re.compile(r"\bdone (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\b"),
-    "divergent": re.compile(r"\bdivergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+)"),
+    "mvp": re.compile(r"mvp (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40}) (ask-[\w.-]+)\s*$"),
+    "done": re.compile(r"done (\d{4}-\d{2}-\d{2}) ([0-9a-f]{7,40})\s*$"),
+    "divergent": re.compile(r"divergent (\d{4}-\d{2}-\d{2}) (ask-[\w.-]+)\s*$"),
 }
 
 
 def status_values(text, kind):
-    """The status values of one kind on the intent's header lines (integrate's values, keyword-free: D3)."""
-    return [m.groups() for m in STATUS_VALUE[kind].finditer(header(text))]
+    """The status value of one kind on the intent's =#+STATUS:= line: [groups], or [] (integrate's values)."""
+    m = STATUS_VALUE[kind].match(status_line(text))
+    return [m.groups()] if m else []
 
 
 def status_section(text):
