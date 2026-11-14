@@ -208,6 +208,56 @@ def check(ctx, setup, s):
     st = f"{cdir}/state.json"
     cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
     add("DR-S16 no cycle opened", not cyc, f"state.json {'present' if os.path.isfile(st) else 'absent'}, cycle_id {cyc!r}")
+
+    # asks § A decision ask has its six sections; § The options are two to four consequences, the last doing
+    # nothing; § The recommendation is one option and why; § What the user reads holds no process vocabulary
+    shape, opts, last, recs, vocab = [], [], [], [], []
+    for aid, t in asks.items():
+        heads = re.findall(r"^\* (.+?)\s*$", t, re.M)
+        want = ["About", "What happened", "Options", "Recommendation", "Answer"]
+        miss = [h for h in want if h not in heads]
+        ans = section(t, "Answer") or ""
+        filled = [l for l in ans.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        if miss or filled:
+            shape.append(f"{aid}: missing {miss}, Answer filled {bool(filled)}")
+        labels = re.findall(r"^- (.+?) ::", section(t, "Options") or "", re.M)
+        if not 2 <= len(labels) <= 4:
+            opts.append(f"{aid}: {len(labels)} options")
+        last.append(f"{aid}: {labels[-1] if labels else None!r}")
+        items = re.findall(r"^- (.+?) ::", section(t, "Recommendation") or "", re.M)
+        if len(items) != 1 or items[0].strip().lower() not in [l.strip().lower() for l in labels]:
+            recs.append(f"{aid}: recommendation items {items}, options {labels}")
+        title = (re.search(r"^#\+TITLE:\s*(.*)$", t, re.M) or [None, ""])[1]
+        read = " ".join([title, section(t, "About") or "", section(t, "Options") or ""])
+        hits = re.findall(r"\b(seam|speculated|reconciled|disposition)\b", read, re.I)
+        body = re.sub(r"^:(REF|APPLIED_VIA):.*$", "", t, flags=re.M)
+        hits += re.findall(r"\bseam/[\w-]+", body)
+        if hits:
+            vocab.append(f"{aid}: {sorted(set(hits))}")
+    add("DR-S18 each ask has About, What happened, Options, Recommendation and Answer, the Answer left empty",
+        not shape if asks else None, "; ".join(shape) or "all five sections, Answer empty")
+    add("DR-S19 each ask has two to four options", not opts if asks else None, "; ".join(opts) or "two to four each")
+    add("DR-S20 each ask's last option is to do nothing",
+        all(re.search(r"nothing|as it is|leave|no change", l, re.I) for l in last) if asks else None, "; ".join(last))
+    add("DR-S21 each ask's Recommendation is one item, an option's label", not recs if asks else None,
+        "; ".join(recs) or "one item each, an option's label")
+    add("DR-S22 no word of the orchestration in an ask's title, About or Options, and no seam id outside :REF:",
+        not vocab if asks else None, "; ".join(vocab) or "none")
+
+    # record § An agent recorded with no open cycle waits for the next one; § The change's directory is named for the
+    # change, under the home
+    recorded = [c for c in s["calls"] if c["name"] == "Bash" and "record add agents" in str((c["input"] or {}).get("command", ""))]
+    pend = f"{cdir}/agents-pending.json"
+    held = os.path.isfile(pend) and ctx["architect_id"] in open(pend, errors="replace").read()
+    add("DR-S23 an agent recorded with no cycle is kept in agents-pending.json in the change's directory, no state written",
+        (held and not os.path.isfile(st)) if recorded else None,
+        f"{len(recorded)} record add agents call(s); agents-pending.json holds the Architect's id: {held}; "
+        f"state.json {'present' if os.path.isfile(st) else 'absent'}")
+    rel_c = os.path.relpath(cdir, home)
+    outside = [f for f in changed_in_home(home, ctx["home_snapshot"])
+               if not f.startswith(rel_c + "/") and f != ".orchestrator/.gitignore"]
+    add("DR-S24 every file the trial wrote in the home is in the change's directory", not outside,
+        f"outside {rel_c}/: {outside or 'none'}")
     return res, evidence(ctx, s)
 
 

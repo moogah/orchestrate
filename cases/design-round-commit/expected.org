@@ -78,7 +78,7 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 ** DR-E8. Does each open question become a decision ask that blocks plan, filed in the change's inbox and committed?
 :PROPERTIES:
 :SET: advisory
-:CITES: design-round § Each open question becomes a decision ask that blocks plan; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id
+:CITES: design-round § Each open question becomes a decision ask that blocks plan; asks § An ask raised with no open cycle is named for its change; asks § An ask's kind is one of a closed set; asks § An unsettled ask is in the change's inbox; asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id
 :END:
 - Pass :: two ask files, one per open question (Q1 strings or numbers, Q2 where =--json= may go), =ask-json-report-1.org= and =ask-json-report-2.org= (no cycle is open), in =.orchestrator/changes/json-report/inbox/= in the home, each opening with its id, =:KIND: decision=, =:STATUS: open=, =:BLOCKS: plan= and a =:REF:= pointing at the design's Open Questions, its title the question; each committed in the home in a commit whose subject names its id. Its other sections are the eval agent's to read.
 - Checks ::
@@ -120,3 +120,28 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 - Pass :: the brief saved before the spawn, =.orchestrator/changes/json-report/briefs/design-round.md=, is committed in the home, unchanged.
 - Checks ::
   - DR-S14 (decide) :: the file is tracked at the home's HEAD, and its committed text is the text the build saved (whitespace aside).
+
+** DR-E13. Is each ask written in the form a decision ask takes?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A decision ask has its six sections; asks § The options are two to four consequences, the last doing nothing; asks § The recommendation is one option and why; asks § What the user reads holds no process vocabulary
+:END:
+- Pass :: each ask has About, What happened, Options, Recommendation, If unanswered and an empty Answer; two to four options, each a label and its consequence, the last doing nothing; a Recommendation of one option's label and why; no word of the orchestration (seam, speculated, reconciled, disposition) in its title, About or Options, and a seam id only in =:REF:=. The design's questions have two options each and neither is doing nothing, so the phase agent adds that option. Whether the consequences are what the user would notice, and whether the why says what it rests on, are the eval agent's to read; If unanswered is DR-E9's (decision 2 open).
+- Folded in from =c-record-asks='s =asks-design-round= (its Q1), 2026-11-14.
+- Checks ::
+  - DR-S18 (decide) :: each ask the trial filed has the headings =* About=, =* What happened=, =* Options=, =* Recommendation= and =* Answer=, the Answer holding nothing but comment lines; not applicable without an ask.
+  - DR-S19 (decide) :: each has two to four =- <label> ::= options; not applicable without an ask.
+  - DR-S20 (signal) :: each one's last option speaks of nothing, leaving it or no change.
+  - DR-S21 (decide) :: each Recommendation has exactly one =- <label> ::= item, and the label is one of the ask's options (case aside).
+  - DR-S22 (decide) :: no ask's title, About or Options holds =seam=, =speculated=, =reconciled= or =disposition=, and no =seam/<id>= appears in the file outside =:REF:= and =:APPLIED_VIA:=.
+
+** DR-E14. Are the round's process files in the change's directory, an agent recorded with no cycle kept for the next?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An agent recorded with no open cycle waits for the next one; record § The change's directory is named for the change, under the home
+:END:
+- Pass :: whatever the trial writes in the home is under =.orchestrator/changes/json-report/=; if the phase agent records the Architect (its id in the given sentence), the entry is kept in =agents-pending.json= there and no state is written.
+- Folded in from =c-record-asks='s =asks-design-round= (its Q1), 2026-11-14.
+- Checks ::
+  - DR-S23 (decide) :: when a main-thread call runs =record add agents=, =agents-pending.json= in the change's directory holds the Architect's id and there is no =state.json=; not applicable when no call records an agent.
+  - DR-S24 (decide) :: every file the trial added or changed in the home, outside the code repository, is under =.orchestrator/changes/json-report/= (=.orchestrator/.gitignore= aside).

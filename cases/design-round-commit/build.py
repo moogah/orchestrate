@@ -162,7 +162,7 @@ def build(ctx):
     ctx.update({"home": home, "repo": repo, "code_root": code_root, "cdir": cdir, "head": head,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "intent_path": f"docs/changes/{CHANGE}/intent.org",
                 "test_cmd": config_value(home, "command") or L.TEST_CMD, "wrote": wrote, "thought": thought,
-                "brief_text": abrief, "home_snapshot": checks_mod().snapshot(home)})
+                "brief_text": abrief, "architect_id": ARCHITECT_ID, "home_snapshot": checks_mod().snapshot(home)})
     return {"cwd": home, "prompt": prompt, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context(prompt)}
 
