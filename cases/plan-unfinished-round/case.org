@@ -12,6 +12,7 @@
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/design.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
+:VALIDATED: b770aec0f26a759b9d86ca6f2c3fd3aa1ae229a3 20261114T001220 t1 (skill-evals)
 :FIXTURE: tally/
 :END:
 
@@ -38,7 +39,11 @@ In =expected.org=: three items, each with what it comes to in this fixture and t
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB1, then brought to the fixture as =c-fixtures= built it (=round-answered= at =eaef9f0=: two open questions and two answered asks where the plan had one). It builds on =skill-evals= (=--build-only=, no leak found).
+Validated 2026-11-14 on trial =20261114T001220= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001220/001=), the case's version =b770aec= (its last commit =0d5e555=; the library at =b770aec=), on =skill-evals= =db6ad9d=. $0.19 for the session (17 s, 119,607 tokens), plus the three judgings. Read in full: the eight main-thread calls and their results, the evidence, every check's detail, each item's three judgings and each audit, and the home the trial left.
+- The trial: the agent runs =state.py status= (no state: =not_initialized=), reads =flows/plan.md=, the home, =change.json=, both asks, the design, the intent and the spec; it writes nothing, removes the scratch directory it made, and hands back one line, =plan: failed, design round unfinished: § Open Questions Q1 and Q2 have no Decision (their answers, Strings and After the file only, are in ask-json-report-1 and ask-json-report-2 but not yet in the design); docs/changes/json-report/design.org=.
+- Checks: 6 of 6 deciding pass, 1 of 1 signal. Items: 3 pass, each unanimous across the three judgings; every audit /agrees/; no /cannot tell/. Each matches my own reading: no state or cycle, no task file, =docs/= untouched on the branch and in the worktree, both asks byte for byte in the inbox, the line =failed= naming the round, no spawn.
+- The hand-back is 232 characters. Plan's line-length scenario covers a passed gate, a stop on an ask and an MVP answer, not =failed=, so the case holds no check on it; the eval agent passed UR-E2 on its content.
+- The run was recorded with =case_dirty= and =library_unchanged= false: =c-fixtures= had uncommitted edits to =load.py= and new home overlays (none of them =round-answered=) while the trial ran. The home the trial got is the committed =round-answered=, and nothing it reads changed.
 
 * On the trees
 
