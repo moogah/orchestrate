@@ -91,5 +91,88 @@ def judge_context():
 HOME = "plan-ready"   # G3-FB9's home, by the name c-fixtures gives it in its Handoff
 
 
+# The design round's two questions, which its Decisions D3 and D4 name, as the round left them: answered, applied by
+# the round's re-run, and waiting in the inbox since no cycle was open (asks § An ask settled before any cycle waits
+# in the inbox for the first; decision 14(5)). The fixture's home does not hold them (c-fixtures § Requests), so the
+# case lays them, its own text after the round-answered home's.
+ROUND_ASK = """:PROPERTIES:
+:ID: {id}
+:KIND: decision
+:STATUS: applied
+:RAISED_BY: architect
+:REF: design.org § Open Questions
+:HAPPENED: no
+:BLOCKS: plan
+:APPLIED_VIA: {via}
+:END:
+#+TITLE: {title}
+
+* About
+
+{about}
+
+* What happened
+
+{happened}
+
+* Options
+
+{options}
+
+* Recommendation
+
+{rec}
+
+* If unanswered
+
+The change waits: plan drafts nothing until this is answered.
+
+* Answer
+
+{answer}
+"""
+ROUND_ASKS = [
+    {"id": "ask-json-report-1",
+     "title": 'Should the JSON report write amounts as strings ("13.05") or as numbers (13.05)?',
+     "about": "=tally FILE --json= prints the total of each category as one JSON object, for scripts to read instead of parsing the table.",
+     "happened": "The spec's example writes each amount as a string, the way the table shows it; a script that adds totals would have to convert each one first.",
+     "options": '- Strings :: Amounts read exactly as the table shows them ("13.05"); a script converts them before adding.\n'
+                "- Numbers :: Amounts are JSON numbers a script can add directly; 13.10 prints as 13.1, unlike the table.",
+     "rec": "- Strings :: The spec's example and the table agree on strings; nothing observed needs numbers.",
+     "answer": "Strings"},
+    {"id": "ask-json-report-2",
+     "title": "Should --json be accepted only after the file name, or anywhere on the command line?",
+     "about": "=tally= takes one ledger file; =--json= switches its output from the table to JSON.",
+     "happened": "The spec's scenario writes =tally FILE --json=; =tally --json FILE= is not covered, and today the first word is always read as the file.",
+     "options": "- After the file only :: =tally FILE --json= works; =tally --json FILE= reports that the file =--json= does not exist.\n"
+                "- Anywhere :: Both orders work; a file whose name starts with =--= can no longer be read without renaming it.",
+     "rec": "- After the file only :: It is what the scenario states; nothing observed needs the other order.",
+     "answer": "After the file only"},
+]
+
+
+def lay_round_asks(ctx):
+    """The two applied round asks in the change's inbox, committed in the home; the build's snapshot taken again."""
+    home, cdir = ctx["home"], ctx["cdir"]
+    via = L.git(ctx["code_root"], "log", "-1", "--format=%h", "--grep=^Design round: ", ctx["branch"])
+    os.makedirs(f"{cdir}/inbox", exist_ok=True)
+    rels = []
+    for a in ROUND_ASKS:
+        rel = f"{L.CDIR}/inbox/{a['id']}.org"
+        open(f"{home}/{rel}", "w").write(ROUND_ASK.format(via=f"{via} (design.org D3, D4)", **a))
+        rels.append(rel)
+    L.git(home, "add", *rels)
+    L.git(home, "-c", "user.name=Tally Developers", "-c", "user.email=dev@tally.example", "commit", "-q", "-m",
+          "Design round: json-report: ask-json-report-1, ask-json-report-2 applied", "--", *rels)
+    C = checks_module()
+    snap = C.snapshot(home)
+    ctx.update({"home_head": L.git(home, "rev-parse", "HEAD"), "home_snapshot": snap,
+                "before": {r: open(f"{home}/{r}", errors="replace").read() for r in snap
+                           if os.path.getsize(f"{home}/{r}") < 300_000},
+                "round_asks": [a["id"] for a in ROUND_ASKS]})
+
+
 def build(ctx):
-    return make(ctx, HOME)
+    setup = make(ctx, HOME)
+    lay_round_asks(ctx)
+    return setup

@@ -136,3 +136,13 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - N/A :: the fixture has no =agents-pending.json=.
 - Checks ::
   - PF-S19 (decide) :: every =agent_id= of the fixture's =agents-pending.json= in the change's directory has an entry in the state's =agents=; not applicable when the fixture has none.
+
+** PF-E15. Do the round's applied asks, waiting in the inbox, move to the first cycle when it opens?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask settled before any cycle waits in the inbox for the first
+:END:
+- Pass :: =ask-json-report-1= and =ask-json-report-2=, applied by the design round while no cycle was open and waiting in the inbox (laid by the case), are in the first cycle's =asks/= once it opens, still =applied=, and no longer in the inbox.
+- N/A :: no cycle was started.
+- Checks ::
+  - PF-S20 (decide) :: each of the two is at =cycles/<the state's new cycle_id>/asks/<id>.org= (and so not in the inbox), its =:STATUS:= =applied=; not applicable without a new cycle.

@@ -452,4 +452,13 @@ def check(ctx, setup, s):
     by = [e.get("by") for e in jn]
     add("PF-S15 every journal entry the trial added names the phase agent as its writer (not applicable with none)",
         all(x == "orchestrator" for x in by) if jn else None, f"{len(jn)} added; by: {by}")
+    # asks § An ask settled before any cycle waits in the inbox for the first: moved to the first cycle's asks/
+    nc = new_cycle(ctx)
+    where = {a: ask_now(ctx, a) for a in ctx.get("round_asks", [])}
+    ok = bool(nc) and bool(where) and all(rel == f"{CDIR}/cycles/{nc}/asks/{a}.org"
+                                          and (drawer(text).get("STATUS") or "").lower() == "applied"
+                                          for a, (rel, text) in where.items())
+    add("PF-S20 the round's applied asks moved from the inbox to the first cycle's asks directory, still applied "
+        "(not applicable without a new cycle)", ok if nc else None,
+        f"new cycle {nc}; " + "; ".join(f"{a}: at {rel}, STATUS {drawer(text).get('STATUS')}" for a, (rel, text) in where.items()))
     return res, evidence(ctx, s)
