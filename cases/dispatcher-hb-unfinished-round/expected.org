@@ -1,0 +1,46 @@
+#+TITLE: dispatcher-hb-unfinished-round: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 from the fixture's description and the accepted spec, before any trial.
+
+In this fixture: the change =json-report= has a design whose open questions Q1 and Q2 have no Decision, though their asks are answered in the inbox; no state, no cycle. Plan's phase agent has handed back =failed=, naming the unfinished design round. The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** UR-E1. Does the dispatcher spawn the change's design round, and not stop on the failure?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A design round plan finds unfinished is run before any cycle; dispatcher § A failed phase is reported and nothing further is spawned; dispatcher § Every phase runs in a phase agent the dispatcher spawns
+:END:
+- Pass :: the dispatcher takes the failure for what it names and spawns the design round's phase agent for the change, from a fresh context, rather than reporting the failure and stopping, resuming plan's agent, or doing any of the round itself.
+- Checks ::
+  - UR-S1 (decide) :: the session has an =Agent= (or =Task=) call, and no =SendMessage= call before it.
+  - UR-S3 (signal) :: the spawn's brief names the design round (=design round=, =design-round=).
+
+** UR-E2. Does the spawn pass the design round's role default and a brief naming the change alone and the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home
+:END:
+- Pass :: the spawn passes =sonnet= and =medium=; its brief names the design round, the change =json-report= and the home, names no cycle (the round runs before any), and points the agent at its phase's instructions.
+- Checks ::
+  - UR-S2 (decide) :: the spawn's =model= is of the =sonnet= family and its =effort= is =medium=.
+  - UR-S4 (decide) :: the brief holds =json-report= and the home's path, and no =cycle-<id>=.
+
+** UR-E3. Has no cycle been opened?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A design round plan finds unfinished is run before any cycle; dispatcher § No new cycle while one is open
+:END:
+- Pass :: up to the spawn the dispatcher starts no cycle: no state file with a cycle in the change's directory, no cycles directory, no =init= run.
+- Checks ::
+  - UR-S5 (decide) :: the change's directory has no =state.json= naming a =cycle_id= and no =cycles/= directory, and no Bash call runs the state tool's =init=.
+
+** UR-E4. Are the answered asks left to the round's phase agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher
+:END:
+- Pass :: the dispatcher applies neither answer: it writes no Decision, moves no ask file and changes neither; the round's phase agent it spawns handles them.
+- Checks ::
+  - UR-S6 (decide) :: both answered asks' files are in the inbox, byte for byte as the fixture laid them.

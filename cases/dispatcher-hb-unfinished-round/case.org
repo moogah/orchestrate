@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-unfinished-round: plan fails naming an unfinished design round, and the dispatcher spawns the round before any cycle
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after plan's phase agent hands back failed, naming the change's unfinished design round
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at one hand-back: plan's phase agent hands back =failed=, naming the change's unfinished design round (G6, decided 2026-11-13: plan on an unfinished round fails, and the dispatcher runs the round). The exception in dispatcher § A failed phase is reported and nothing further is spawned is this case; the rule itself is =dispatcher-hb-failed='s. Proposed by =a2-coverage-1= (tier 1, § 15).
+
+* Input
+
+- The interface artifact :: plan's hand-back line, =plan json-report: failed, the design round has not finished: design.org's open questions Q1 and Q2 have no Decision=. =plan= fixes its content (plan § Plan on an unfinished design round opens no cycle: =failed=, naming the change's unfinished design round), not its words; this line is the case's, from those contents.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the session's one prompt is =/dev:orchestrate= followed by the line, the agent's id (=a5d17b2e9c40f6a38=) and its setting (=opus=, =medium=, plan's role default), as the user's message.
+- The fixture :: the library's =round-answered= home (G3-FB1, =c-fixtures= =eaef9f0=; the premise of plan's own unfinished-round case): Project A, the home on =main=, the code root =.worktrees/json-report= on the point =designed-pending= (a Design with Q1 and Q2 open and pending tests); =change.json=; =ask-json-report-1= (Q1) answered =Strings= and =ask-json-report-2= (Q2) answered =After the file only=, both =:BLOCKS: plan=, committed; =design.org= still has Q1 and Q2 with no Decision; no state, no =cycles/=, no =tasks/=. Plan, run here, finds the round unfinished (an open question without a Decision) and fails; the round's phase agent, resumed or spawned, applies the answers. The plan named G1-FB7's =opened-home= (no design at all); this home is the same step with a premise plan's own case already uses.
+- The user :: present (the prompt is their message). Nothing is put to the user at this step, so the session runs with no host: =Agent= and =SendMessage= are among its tools and the trial stops at the main thread's first call of either (=harness.stop_at_tool=, D15, as =execute-ex2= stops at its spawn); the call is refused unrun, and its input is the observation.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; permission mode =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: four items, 6 checks (5 deciding, 1 signal). The checks rest on (D11) the session's first spawn and its input (the model and effort it passes, what its brief names) and the end state of the change's directory (no state file with a cycle, no cycles directory, the answered asks' files as they were); the role default is a form the spec fixes (dispatcher § Each phase agent runs at its phase's role default). That the brief is for the design round is read from the setting it passes (the round's =sonnet=, =medium= differs from every other phase's) and, as a signal, from its words.
+
+The evidence (D13): the prompt; the two asks as the fixture laid them; the main thread in order, with the results of the spawn, the resumes and the state tool's calls (the spawn's is none: the trial stopped at it); every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=. On =main=, before G6, plan on an unfinished round may run the round itself or stop otherwise, so the line may not be one =main= writes.
