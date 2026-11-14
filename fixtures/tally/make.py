@@ -4,6 +4,9 @@
   evals/fixtures/tally/make.py           remake the bundle
   evals/fixtures/tally/make.py --check   remake into a scratch directory and compare its refs with the bundle's;
                                          exit 1 when the bundle no longer matches its source
+  evals/fixtures/tally/make.py --homes [<skills tree>]
+                                         build every home and check its record as the tree's state layer reads it
+                                         (default ~/.claude/skills): exit 1 on a difference
 
 Run by hand when src/ or home/ changes, never per trial. One history of tally through the process: a commit
 is the overlays it lays over its parent, each holding the files it writes in full (`{BASE}` in a file is the
@@ -12,7 +15,7 @@ load.py restores one point's branches and nothing else. Author and dates are fix
 the same commits. Each time it runs, it asserts the premises the points are made for (POINTS below), and
 that the record's text in home/ agrees with them.
 """
-import json, os, re, shutil, subprocess, sys, tempfile
+import glob, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -935,7 +938,81 @@ def heads(bundle):
                                  check=True).stdout.split("\n"))
 
 
+# Homes whose description holds done tasks with no merge in the code (the PM's synthetic histories, several cycles
+# of tasks on one point): `check done` cannot pass on them, and nothing in those homes is read as a task's merge.
+NO_MERGES = {"pm-form", "pm-signals", "pm-drift", "pm-cascading"}
+
+
+def homes(skills, names=None):
+    """Build each home and read it with the tree's own state layer (plan.org § Decided, 2026-11-14: the fixtures
+    converted when a home is built). For each change its overlays describe: `status` reads the cycle and phase the
+    description leaves open (or no open cycle once its last cycle closed); the open phase's gate passes exactly
+    when the description's passed; `conventions` finds no break; every done task passes `check done`, but in
+    NO_MERGES. Returns the number of differences."""
+    import convert
+    sp = f"{skills}/orchestrate/scripts/state.py"
+    made = []
+    init = convert.Converter.__init__
+
+    def keep(self, *a, **k):
+        init(self, *a, **k)
+        made.append(self)
+    convert.Converter.__init__ = keep
+    bad = 0
+
+    def state(home, change, *a):
+        r = subprocess.run(["python3", sp, "--home", home, "--change", change, *a], capture_output=True, text=True)
+        try:
+            return r.returncode, json.loads(r.stdout or r.stderr)
+        except json.JSONDecodeError:
+            return r.returncode, {"message": (r.stdout + r.stderr)[-300:]}
+
+    def want(ok, what):
+        nonlocal bad
+        if not ok:
+            bad += 1
+            print(f"  home {what}")
+    tmp = tempfile.mkdtemp(prefix="tally-h-")
+    try:
+        for i, name in enumerate(names or HOMES):
+            t = f"{tmp}/{i:03d}"
+            os.makedirs(t)
+            made.clear()
+            p = __import__("load").home(name, t, f"{t}/orch")
+            for change, d in made[0].desc.items():
+                exp = convert.expected_stage(d)
+                _, st = state(p["home"], change, "status")
+                got = (st.get("cycle"), st.get("phase")) if st.get("stage") == "cycle open" else None
+                want(got == exp, f"{name}/{change}: status reads {st.get('stage')!r} {got}, the description {exp}")
+                if exp:
+                    _, g = state(p["home"], change, "gate")
+                    passed = bool(d["live"]["phase_gates"][exp[1]].get("passed"))
+                    want(g.get("passes") == passed, f"{name}/{change}: {exp[1]}'s gate passes={g.get('passes')}, "
+                         f"described passed={passed}: " + "; ".join(c["check"] for c in g.get("checks", []) if not c["ok"]))
+                _, c = state(p["home"], change, "conventions")
+                for b in c.get("breaks", []):
+                    want(False, f"{name}/{change}: convention break at {b['where']}: {b['problem']}")
+                if name in NO_MERGES:
+                    continue
+                for f in glob.glob(f"{p['home']}/.orchestrator/changes/{change}/tasks/*/*.md"):
+                    if re.search(r"^status: done$", open(f).read(), re.M):
+                        task = os.path.basename(f)[:-3]
+                        rc, r = state(p["home"], change, "check", "done", task)
+                        want(rc == 0, f"{name}/{change}: {task} is described done; check done: {r.get('message')}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        convert.Converter.__init__ = init
+    return bad
+
+
 def main():
+    if "--homes" in sys.argv:
+        rest = sys.argv[sys.argv.index("--homes") + 1:]
+        skills = os.path.abspath(rest[0]) if rest else os.path.expanduser("~/.claude/skills")
+        bad = homes(skills)
+        print(f"homes: {bad} differences from their descriptions on {skills}" if bad else
+              f"homes: every described record reads as described on {skills}")
+        sys.exit(1 if bad else 0)
     have = f"{HERE}/repos/tally.bundle"
     if "--check" in sys.argv:
         tmp = tempfile.mkdtemp(prefix="tally-check-")

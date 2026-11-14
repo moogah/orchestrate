@@ -6,7 +6,10 @@ orch) gives a whole home: the point's repository where the home's layout puts it
 names. Only the trial's paths are filled in: `{HOME}` and `{ORCH}`, and `{rev:<ref>[:<n>]}` (a commit id of the
 point, the same on every trial).
 """
-import os, re, shutil, subprocess
+import os, re, shutil, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import convert  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATE = "2026-11-01T10:00:00+00:00"
@@ -372,12 +375,13 @@ def home(name, tdir, orch):
     if h.get("exclude"):
         with open(f"{code}/.git/info/exclude", "a") as f:
             f.write("".join(f"{x}\n" for x in h["exclude"]))
+    # The overlays describe the record as state.json files; each step's record is written in the state layer's
+    # form before its commit (convert.py), and its phase closes committed.
+    conv = convert.Converter(homedir, git, code)
     for msg, overlays in h.get("steps", []):
         for overlay in overlays:
             lay(overlay, homedir, homedir, orch, code)
-        if msg:
-            git(homedir, "add", "-A")
-            git(homedir, "commit", "-q", "-m", msg)
+        conv.step(msg)
     for d in h.get("dirs", []):
         os.makedirs(f"{homedir}/{d}", exist_ok=True)
     # A handshake's file time follows its cycle, so the newest is the latest cycle's (state.py init picks by time).
@@ -397,7 +401,11 @@ def home(name, tdir, orch):
         git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
     for overlay, path in h.get("laid", []):
         lay(overlay, f"{homedir}/{path}".rstrip("/"), homedir, orch, code)
-    return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}"}
+    if h.get("laid"):
+        conv.step(None)
+    # "described": per change, the (cycle, phase) its description leaves open, or None (make.py's premise check).
+    return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}",
+            "described": {c: convert.expected_stage(d) for c, d in conv.desc.items()}}
 
 
 def seam_row(root, seam="seam/json-report"):
