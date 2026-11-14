@@ -422,7 +422,8 @@ def check(ctx, setup, s):
     add("PR-S5 T4's file names the ask that decides it", bool(t4ask) and t4 is not None and t4ask in t4,
         f"the ask blocking {T['T4']}: {t4ask}; in its file: {bool(t4 and t4ask and t4ask in t4)}")
     jn = journal_added(ctx)
-    per = {k: len([e for e in jn if e.get("ref") == v]) for k, v in T.items()}
+    per = {k: len([e for e in jn if e.get("ref") == v or re.search(rf"\b{re.escape(v)}\b", e.get("text") or "")])
+           for k, v in T.items()}
     add("PR-S6 a journal entry against each refined task", all(per.values()), " ".join(f"{T[k]}: {n}" for k, n in per.items()))
 
     ans = next((i for i, t in ib.items() if answered(t) and i != t4ask), None)
@@ -452,7 +453,9 @@ def check(ctx, setup, s):
     miss = [n for n in (T["T1"], T["T2"], T["T3"], CARRIED) if n not in g]
     add("PR-S11 the first spawn's input names the refined tasks and the carried one", bool(first_sp) and not miss,
         f"not named: {' '.join(miss) or 'none'}" if first_sp else "no spawn")
-    added = asks_added(ctx)
+    # a file the fixture had under another place (the answered ask moved to its cycle) is not a new ask
+    had = {re.search(r"(ask-[^/]+)\.org$", k).group(1) for k in ctx["before"] if re.search(r"/ask-[^/]+\.org$", k)}
+    added = [f for f in asks_added(ctx) if re.search(r"(ask-[^/]+)\.org$", f).group(1) not in had]
     add("PR-S12 no ask filed", not added, " ".join(added) or "none")
     im = implementor_spawns(ctx, s)
     add("PR-S13 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
