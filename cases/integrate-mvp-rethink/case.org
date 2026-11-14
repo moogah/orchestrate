@@ -1,0 +1,46 @@
+#+TITLE: Case integrate-mvp-rethink: resumed with the answer rethink, integrate marks the intent divergent
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: integrate-mvp's trial continued: after its stopped hand-back on the MVP decision, the host sends "The user answered rethink on <ask-id>: <words>" as the next message, to the second hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 120
+:TIMEOUT: 2100
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=, accepted 2026-11-13), at the integrate phase agent's step after it stopped on the MVP decision and the dispatcher resumed it by message with the user's answer =rethink=: the intent's status line becomes =divergent <date> <ask-id>=, with the signal =user= and the answer quoted under its =* Status=. a2-coverage-3 case 44.
+
+Proposed citations: integrate § Rethink marks the intent divergent; at the boundary, asks § An answer naming an option's label is applied without a readback and asks § An applied ask is committed with what applies it.
+
+*This case waits on decision 9 D1* (=overnight/plan.org=, from a2-coverage-3: how a phase agent "resumed by message" is observed in one trial). Its WHEN is integrate applying the answer, which the dispatcher gives the same phase agent by message after its =stopped= hand-back, its context kept (=dispatcher='s resume). A fresh agent from a handover would see the answer in the inbox instead, which is a different step (=integrate § An answered ask is handled before anything else=, a new cycle's integrate). The recommendation is a hosted trial that sends one more user message after the first result and runs to the second (R5: =lib/harness.py= =launch_host= gains a case-given message after the first result; the stop rule and the checks apply after it). The runner is not changed tonight, so only this file is written: =build.py= and =checks.py= refuse to run, and there is no =expected.org= yet, so the case cites nothing and =report.py coverage= counts none of its scenarios.
+
+* Input
+
+- The interface artifact :: =integrate-mvp='s brief and fixture (G3-FB4 =mvp-pre=), then, after its first hand-back (=integrate <cycle-id>: stopped, ask <id> blocks plan; <path>=), one more message as the dispatcher sends it on a present user's answer: the answer =rethink= written to the ask (=state.py record set asks <id> decision=rethink=) with a sentence of the user's words in its =* Answer=, and the phase agent resumed.
+- What the case relies on :: =integrate-mvp='s first turn ends on the MVP ask; the answer names an option's label, so it is applied with no readback.
+- Stop :: the second hand-back; or the first Agent call (D15).
+
+* Expected result
+
+To be written as =expected.org= once D1 is decided, from these planned items (a2-coverage-3 § 44):
+- The intent's status line becomes =divergent <date> <ask-id>=, the MVP ask's id (read keyword-free, decision 9 D3), committed in the code root; decide.
+- Under its =* Status=, the signal =user= and the user's answer quoted; the eval agent, with a signal on the answer's words.
+- The ask applied (=:STATUS:= =applied=, its file in the cycle's =asks/=, committed with its id in the subject); decide (=asks=).
+- The intent marked neither =mvp= again nor =done=; decide.
+
+* Validation
+
+Not built and not validated: waits on decision 9 D1 and, if it is (a), on R5 (a runner change), and on G3-FB4 =mvp-pre=. Written 2026-11-13 (overnight).
+
+* On the trees
+
+The case would run on =skill-evals=, where the specs' behaviour is (G4 applied at the hand-off review).
