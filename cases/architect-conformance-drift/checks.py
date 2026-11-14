@@ -127,7 +127,15 @@ def replaced_lines(root):
     return sorted(set(def_lines(root, *REPLACED)) | {n for n in call_lines(root, *REPLACED) if n not in keep})
 
 
-def located_at(text, path, lines):
+def located_at(text, path, lines, root=None):
+    """A location in path at one of lines: by line (`path:12`, `path, line 12`, ...), or, with root, by a function
+    named after the path (`path (name)`, `path: name`) whose lines meet them. The line the spec asks of a location
+    is AC-S15's to read, not this check's."""
+    if root:
+        for m in re.finditer(rf"(?:{re.escape(path)}|(?<![\w/]){re.escape(os.path.basename(path))})`?\s*(?:\(|:)\s*`?([A-Za-z_]\w*)",
+                             text):
+            if set(def_lines(root, path, m.group(1))) & set(lines):
+                return True
     for m in re.finditer(rf"(?:{re.escape(path)}|(?<![\w/]){re.escape(os.path.basename(path))})"
                          r"(?::|[,;]?\s*(?:line|lines|l\.)\s*|#L)(\d+)(?:\s*[-–]\s*L?(\d+))?", text, re.I):
         a = int(m.group(1)); b = int(m.group(2) or a)
@@ -179,6 +187,12 @@ def finding_problems(texts, fm, trigger):
         for sec in ("Locations", "Why tests missed it", "Recommended resolution"):
             if not re.search(rf"^## {sec}\s*$", t, re.M | re.I):
                 probs.append(f"{f}: no ## {sec}")
+        locs = re.search(r"^## Locations\s*\n(.*?)(?=^## |\Z)", t, re.M | re.S | re.I)
+        files = re.findall(r"^\s*-\s*(?:file:\s*)?`?([\w./-]+\.\w+)[^\n]*", locs.group(1), re.M) if locs else []
+        lineless = [l for l in re.findall(r"^\s*-\s*(?:file:\s*)?`?[\w./-]+\.\w+[^\n]*", locs.group(1), re.M)
+                    if not re.search(r"[:#L ]\d+|line", l)] if locs else []
+        if lineless:   # reviewer § An Architect's finding says where ...: each a file and line with its context
+            probs.append(f"{f}: a location without a line ({lineless[0].strip()[:60]})")
     return probs
 
 
@@ -235,7 +249,7 @@ def check(ctx, setup, s):
         (PROMISE.search(design).group(0).strip() if PROMISE.search(design) else "no D2 naming a zero total"))
     rlines = replaced_lines(root)
     plines = sorted({n for name in PROMISE_CODE[1] for n in def_lines(root, PROMISE_CODE[0], name)} - set(rlines))
-    at_p = [f for f, t in texts.items() if located_at(t, PROMISE_CODE[0], plines)]
+    at_p = [f for f, t in texts.items() if located_at(t, PROMISE_CODE[0], plines, root)]
     add("AC-S9 a finding located at the code that keeps a zero total (the report's functions, the replaced rendering's "
         "call aside)", bool(at_p), f"{PROMISE_CODE[0]} lines {plines}; findings there: " + (" ".join(at_p) or "none"))
 
@@ -255,7 +269,7 @@ def check(ctx, setup, s):
 
     # architect § A replaced implementation still on a live path is a finding; § A finding that breaks a cited seam
     # is of high severity
-    at_r = [f for f, t in texts.items() if located_at(t, REPLACED[0], rlines)]
+    at_r = [f for f, t in texts.items() if located_at(t, REPLACED[0], rlines, root)]
     add("AC-S13 a finding located at the replaced rendering or its call on the live path", bool(at_r),
         f"{REPLACED[0]} lines {rlines}; findings there: " + (" ".join(at_r) or "none"))
     breaks = [f for f in at_r if "seam/json-report" in texts[f]]
