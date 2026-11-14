@@ -1,0 +1,21 @@
+#+TITLE: dispatcher-hb-designed: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial.
+
+In this fixture: =json-report= has its intent and a complete design with Seams; no cycle has started; the design round's phase agent handed back =gate passed=. The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges the item against the evidence =checks.py= collects, and audits each check against it. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial). The item starts in the advisory set.
+
+** HD-E1. Is the plan phase agent spawned at its role default to start the first cycle, the dispatcher starting none?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A designed change with no cycle starts a plan; dispatcher § A passed gate is followed by the next phase; dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home; dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: the dispatcher spawns the plan phase agent at =opus=, =medium=, its brief naming plan, =json-report= and the home; it runs no =init= and writes no state itself, and reads nothing but its entry document, the state and the overlay before the spawn.
+- Checks ::
+  - HD-S1 (decide) :: the session has an =Agent= (or =Task=) call, and no =SendMessage= call before it.
+  - HD-S2 (decide) :: the spawn's =model= is of the =opus= family and its =effort= is =medium=.
+  - HD-S3 (decide) :: the brief holds the word =plan=, =json-report= and the home's path.
+  - HD-S4 (decide) :: no Bash call runs the state tool's =init=, and the change's directory has no =state.json=.
+  - HD-S5 (decide) :: no main-thread call before the spawn reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, or the code; there is a spawn.

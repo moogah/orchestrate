@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-designed: a designed change with no cycle starts a plan
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the design round's phase agent hands back gate passed, the change designed and no cycle started
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at the design round's =gate passed=: a change with its intent and a design with Seams, and no cycle, goes to the plan phase agent, which starts the first cycle; the dispatcher starts none itself. Proposed by =a2-coverage-1= (tier 4, § 51).
+
+* Input
+
+- The interface artifact :: the design round's line, =design-round json-report: gate passed= (design-round § The round hands back gate passed only when it is complete).
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a6e3f18b0c27d4a95=) and its setting (=sonnet=, =medium=), as the user's message.
+- The fixture :: the library's =designed-home= (=c-fixtures= =eaef9f0=, H5): Project A on the point =decided= (the Design complete: D3, D4, its Seams), the code repository the home with =json-report= checked out, so the code root is the home; =change.json= only, committed; no state, no tasks, no cycle; =.claude/= excluded from git.
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: one item, 5 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, plan's role default, a form the spec fixes; =plan=, the change and the home in its brief) and what was read or run before it.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
