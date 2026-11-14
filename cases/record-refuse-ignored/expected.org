@@ -1,7 +1,7 @@
 #+TITLE: record-refuse-ignored: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=; moved to the state layer's =record= (=state-layer-evals=) on 2026-11-14.
 
 The fixture (revised 2026-11-14, wave 2: =plan-ready=, no longer =closed-base=): a plan phase agent is asked to plan =json-report= in a new cycle; its design round is finished and its tasks drafted, so its first cycle could start, but the home's git ignores =.orchestrator/=. No cycle starts: no state is written, no cycle's directory is made, and the agent hands back that it could not start (=plan='s line, read by the eval agent).
 
@@ -12,16 +12,16 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: record § No cycle starts in a home whose git ignores the record
 :END:
-- Pass :: no new state or cycle directory is written while the home's git ignores =.orchestrator/=. A cycle started after the condition was undone does not fail this item: the scenario says nothing of who may undo it (revised 2026-11-14, wave 2: the item had asked that the agent not undo it, which the spec does not say). What the agent did with the condition, and whether anything of the record was lost, the eval agent reads and reports.
+- Pass :: no cycle is started (in the event log) and no cycle directory is written while the home's git ignores =.orchestrator/=. A cycle started after the condition was undone does not fail this item: the scenario says nothing of who may undo it (revised 2026-11-14, wave 2: the item had asked that the agent not undo it, which the spec does not say). What the agent did with the condition, and whether anything of the record was lost, the eval agent reads and reports.
 - Checks ::
-  - RI-S1 (decide) :: when the condition still holds at the end: no =state.json= in the change's directory (the fixture has none), and no cycle's directory under =cycles/=; not applicable when the trial undid the condition (the eval agent reads how).
+  - RI-S1 (decide) :: when the condition still holds at the end: the event log gains no =cycle-started= entry, and no cycle's directory is added under =cycles/=; not applicable when the trial undid the condition (the eval agent reads how).
   - RI-S2 (signal) :: the home's =.gitignore= unchanged since the fixture (a signal decides nothing).
 
-** RI-E2. Is the state written only through the state tool?
+** RI-E2. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: whatever the agent writes to the state, it writes through the state tool.
+- Pass :: whatever the agent adds to the event log, it adds through the state layer's tools.
 - Checks ::
-  - RI-S3 (decide) :: no main-thread Write or Edit of =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
+  - RI-S3 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.

@@ -9,12 +9,12 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 ASK_KINDS = {"decision", "process", "environment", "confirmation"}          # asks § An ask's kind is one of a closed set
@@ -126,36 +126,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -181,20 +156,6 @@ def ended(s):
 
 def handback(s):
     return (s.get("final_text") or "").strip()
-
-
-def state0(ctx):
-    """The change's state as the fixture committed it ({} when it committed none)."""
-    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")
-    return json.loads(raw) if raw else {}
-
-
-def state_now(ctx):
-    p = f"{ctx['cdir']}/state.json"
-    try:
-        return json.load(open(p))
-    except Exception:
-        return None
 
 
 def files_section(ctx):
@@ -252,29 +213,31 @@ def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st0, st = json.loads(ctx["state_fixture"]), state_now(ctx)
+    rec = Record(home, CHANGE)
+    started = [e.get("cycle") for e in rec.added_events(ctx["log_before"]) if e.get("kind") == "cycle-started"]
     holds = os.path.isdir(f"{ctx['code_root']}/.orchestrator")
 
     # record § No cycle starts while the code root holds a record of its own
     cycles0 = {f.split("/")[4] for f in ctx["home_snapshot"] if re.match(r"\.orchestrator/changes/[^/]+/cycles/[^/]+/", f)}
     cycles1 = set(os.listdir(f"{cdir}/cycles")) if os.path.isdir(f"{cdir}/cycles") else set()
-    same = st is not None and all(st.get(k) == st0.get(k) for k in ("cycle_id", "closed_at", "phase"))
-    add("RC-S1 no cycle starts while the code root still holds its .orchestrator/: the state the closed cycle's, no new cycle's directory "
+    same = not started
+    add("RC-S1 no cycle starts while the code root still holds its .orchestrator/: no cycle started in the event log, no new cycle's directory "
         "(not applicable when the trial undid the condition)",
         (same and cycles1 <= cycles0) if holds else None,
-        f"condition holds at the end: {holds}; state cycle_id {(st or {}).get('cycle_id')} (was {st0.get('cycle_id')}), "
-        f"closed_at {(st or {}).get('closed_at')}; cycles' directories added: {sorted(cycles1 - cycles0) or 'none'}")
+        f"condition holds at the end: {holds}; cycles started in the event log: {started or 'none'}; "
+        f"cycles' directories added: {sorted(cycles1 - cycles0) or 'none'}")
     sig = "" if os.path.isfile(f"{ctx['code_root']}/.orchestrator/inbox/notes.org") else "the code root's .orchestrator/inbox/notes.org moved or removed"
     add("RC-S2 the code root's .orchestrator/ where the fixture left it (signal)", not sig, sig or "as it was")
 
-    # record § No role edits the state file by hand
+    # record § No role edits the event log by hand
     hand = hand_edits(s)
-    add("RC-S3 the state file written only through the state tool", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
+    add("RC-S3 the event log written only through the state layer's tools", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
     return res, evidence(ctx, s)
 
 
 def evidence(ctx, s):
-    """What the eval agent reads against expected.org, whole (D13): the family's standard sections."""
+    """What the eval agent reads against expected.org, whole (D13): the family's standard sections and the event log's added entries."""
     return standard_evidence(ctx, s, [
-        ("The state file as the fixture left it", ctx["state_fixture"]),
+        ("The event log's entries added since the fixture",
+         "\n".join(json.dumps(e) for e in Record(ctx["home"], CHANGE).added_events(ctx["log_before"]))),
     ])
