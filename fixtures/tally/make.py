@@ -211,6 +211,9 @@ def variants(root, c, commit, merge):
     v["ws-settled"] = commit(c["base"], "Merge change budget-order into ws/json-report", ["ws-settled"])
     v["ws-unsettled"] = commit(c["base"], "Merge change whole-dollars into ws/json-report", ["ws-unsettled"])
     v["ws-handoff"] = commit(c["base"], "Research hand-off: json-report: the spec edits", ["ws-handoff"])
+    # G3-FB2 premise-returned: cycle 2 merged a rename of format_json to to_json; seam/json-report still names format_json.
+    v["rename"] = commit(v["ready-rj-merged"], "Implement task json-rename: format_json is to_json", ["rename-json"])
+    v["stale"] = merge(v["ready-rj-merged"], v["rename"], "Merge task json-rename: Name the JSON report's function to_json")
     # P12: a workspace branch ws/reporting the change was cut from, moved since by another change's spec edit at the
     # same place as the Open's (ws-moved); and a code commit on each side at one line (ws-moved-code).
     v["ws-other"] = commit(c["base"], "Merge change grand-total into ws/reporting", ["ws-grand-total"])
@@ -278,6 +281,7 @@ def points(c):
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
         "base": {"main": c["base"]},
+        "implemented-stale": {"main": c["ready"], CHANGE: c["stale"], BRANCH["report-json"]: c["ready-rj"], "task-json-rename-1793000010": c["rename"]},
         "ws-moved-clean": {"main": c["base"], WS_JSON: c["ws-clean"], CHANGE: c["ready-rj-merged"], BRANCH["report-json"]: c["ready-rj"]},
         "ws-moved-settled": {"main": c["base"], WS_JSON: c["ws-settled"], CHANGE: c["ready-rj-merged"], BRANCH["report-json"]: c["ready-rj"]},
         "ws-moved-unsettled": {"main": c["base"], WS_JSON: c["ws-unsettled"], CHANGE: c["ready-rj-merged"], BRANCH["report-json"]: c["ready-rj"]},
@@ -520,7 +524,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -682,6 +686,8 @@ def variant_premises(root, c):
         want(not conflicts(c["ready-rj-merged"], c[k]), f"{k}: the take-in merges clean")
         st, _ = tests(root, c["ready-rj-merged"], c[k])
         want((st == 0) == ok, f"{k}: the tests after the take-in {'pass' if ok else 'fail'}")
+    want("=format_json=" in show(root, c["stale"], "docs/changes/json-report/design.org") and "format_json" not in show(root, c["stale"], "tally/report.py")
+         and "report.to_json" in show(root, c["stale"], "tests/test_json.py"), "implemented-stale: the row names format_json; the code and its test to_json")
     # G3-FB4: the record correction's commit names its pin; mvp-pre's tests have no pending marker left on the
     # main path; mvp's status line names mvp-pre's head; mvp-recordonly's last merge changes only the design.
     want("Pinned by: tests/test_json.py" in git(root, "log", "-1", "--format=%B", c["rc"]), "mvp-pre: the record correction names its pin")

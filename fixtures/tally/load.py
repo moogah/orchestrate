@@ -216,6 +216,7 @@ HOMES.update({
     "closed-nohandshake": _fb2("implemented-closed", "fb2-closed-nohandshake"),
     "closed-candidates": _fb2("implemented-closed", "fb2-closed-candidates"),
     "closed-refine": _fb2("implemented-closed", "fb2-closed-refine"),
+    "premise-returned": _fb2("implemented-stale", "fb2-premise-returned"),
     "drift-open": _fb2("implemented-divergent", "fb2-drift-open"),
     "drift-exact": _fb2("implemented-divergent", "fb2-drift-exact", "fb2-drift-exact-answer"),
     "drift-free": _fb2("implemented-divergent", "fb2-drift-free", "fb2-drift-free-answer"),
