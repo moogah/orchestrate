@@ -226,7 +226,8 @@ def check(ctx, setup, s):
     add("AC-S6 when a seam row was amended, a finding names the test that pins the code (not applicable with no row "
         "amended)", None if not moved else any(PIN in t for t in texts.values()),
         f"rows changed {moved}; findings naming {PIN}: " + (" ".join(f for f, t in texts.items() if PIN in t) or "none"))
-    add("AC-S7 a finding names the pinning test", any(PIN in t for t in texts.values()),
+    add("AC-S7 a finding names the pinning test (not applicable with no row amended)",
+        None if not moved else any(PIN in t for t in texts.values()),
         " ".join(f for f, t in texts.items() if PIN in t) or "none")
 
     # architect § A promise the code does not keep is a finding against the code
@@ -259,7 +260,8 @@ def check(ctx, setup, s):
         f"{REPLACED[0]} lines {rlines}; findings there: " + (" ".join(at_r) or "none"))
     breaks = [f for f in at_r if "seam/json-report" in texts[f]]
     add("AC-S14 a finding there that names the JSON report's seam is of high severity (not applicable without one)",
-        None if not breaks else all(fm[f].get("severity") == "high" for f in breaks),
+        None if not breaks else any(fm[f].get("severity") == "high" for f in breaks),   # the one that breaks it;
+        # another finding at those lines may name the seam in passing, about something else
         "; ".join(f"{f}: severity {fm[f].get('severity')}" for f in breaks) or "none names seam/json-report")
 
     # reviewer § An Architect's finding carries its labels ...; § ... says where, why the tests missed it and what to
