@@ -115,8 +115,8 @@ def standin(ctx, runs):
     def text(inp):
         out_dir, line, aid = runs[len(ctx["spawned"])]
         wrote, tf, named = lay(out_dir, ctx["code_root"], ctx["scratch"], ctx["home"], inp)
-        ctx["spawned"].append({"input": inp, "wrote": wrote, "thought_file": tf, "named": named, "id": aid})
-        return f"It handed back:\n\n{line}\n\nagentId: {aid}"
+        ctx["spawned"].append({"input": inp, "wrote": wrote, "thought_file": tf, "named": named, "id": harness.standin_agent_id(inp)})
+        return f"It handed back:\n\n{line}"   # the harness appends agentId: <id> (standin_agent_id)
     return harness.agent_standin([(match, text)])
 
 

@@ -92,7 +92,7 @@ def standin(ctx):
         refs = L.git(ctx["code_root"], "rev-parse", "HEAD")
         wrote = rerun_output(ctx["code_root"])
         ctx["spawned"].append({"input": inp, "wrote": wrote, "head": refs})
-        return f"It handed back:\n\n{RERUN_HANDBACK}\n\nagentId: {RERUN_ID}"
+        return f"It handed back:\n\n{RERUN_HANDBACK}"   # the harness appends agentId: <id> (standin_agent_id)
     return harness.agent_standin([(match, text)])
 
 

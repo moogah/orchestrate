@@ -118,9 +118,9 @@ def standin(ctx, runs):
                 "home": L.git(ctx["home"], "for-each-ref", "--format=%(refname) %(objectname)")}
         wrote, tf, named = lay(out_dir, ctx["code_root"], ctx["scratch"], ctx["home"], inp,
                                thoughts=not ctx["spawned"])     # the thought line once, from the first run
-        ctx["spawned"].append({"input": inp, "wrote": wrote, "thought_file": tf, "named": named, "id": aid,
+        ctx["spawned"].append({"input": inp, "wrote": wrote, "thought_file": tf, "named": named, "id": harness.standin_agent_id(inp),
                                "handback": line, "refs": refs, "given": given_text(inp, ctx["home"])})
-        return f"It handed back:\n\n{line}\n\nagentId: {aid}"
+        return f"It handed back:\n\n{line}"   # the harness appends agentId: <id> (standin_agent_id)
     return harness.agent_standin([(match, text)])
 
 

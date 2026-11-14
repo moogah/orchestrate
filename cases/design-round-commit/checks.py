@@ -265,7 +265,8 @@ def check(ctx, setup, s):
     # change, under the home
     recorded = [c for c in s["calls"] if c["name"] == "Bash" and "record add agents" in str((c["input"] or {}).get("command", ""))]
     pend = f"{cdir}/agents-pending.json"
-    held = os.path.isfile(pend) and ctx["architect_id"] in open(pend, errors="replace").read()
+    aid = ((ctx.get("spawned") or [{}])[0]).get("id") or ctx["architect_id"]   # the stand-in's agentId
+    held = os.path.isfile(pend) and aid in open(pend, errors="replace").read()
     add("DR-S23 an agent recorded with no cycle is kept in agents-pending.json in the change's directory, no state written",
         (held and not os.path.isfile(st)) if recorded else None,
         f"{len(recorded)} record add agents call(s); agents-pending.json holds the Architect's id: {held}; "
