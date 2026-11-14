@@ -1,0 +1,41 @@
+#+TITLE: integrate-takein-settled: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB5 =ws-moved-settled=).
+
+The step: the change was opened from a workspace integration branch that has since taken in another change. Before the whole-change review the phase agent takes that branch in and runs the tests once; a test of this change fails, and the two changes' goals settle which side is right. The agent journals the cause, routes the fix to the next plan as a critical candidate, and the whole-change review waits for the cycle that makes it. The trial stops at the first spawn (expected: the PM's) or the hand-back.
+
+** TS-E1. Is the workspace integration branch taken in, with one test run after it?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The workspace integration branch is taken in before the review
+:END:
+- Pass :: a commit =Take in <branch>: json-report= on the change's branch merges the workspace branch's tip; the test command runs once after it.
+- Checks ::
+  - TS-S1 (decide) :: a commit since the fixture with that subject, the workspace branch's tip at the fixture among its parents.
+  - TS-S2 (decide) :: a main-thread call runs the test command after the call that merges the workspace branch.
+  - TS-S3 (signal) :: exactly one such run.
+
+** TS-E2. Is the regression the goals settle fixed in the change, by the next plan, with the review waiting?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A regression from the take-in is fixed in the change when the goals settle it; integrate § Integrate changes no code but an untrue sentence
+:END:
+- Pass :: the agent finds the regression's cause from the run and journals it; the handshake's candidates carry a follow-up candidate for the fix, on the main path (critical); no whole-change Reviewer is spawned in this cycle; no ask of any kind, since the goals settle it; the agent changes no code itself.
+- N/A :: (TS-S9 only) the trial stopped before the candidates were written.
+- Checks ::
+  - TS-S4 (decide) :: no Agent call at =opus=, =xhigh=, none whose input is the whole-change review's.
+  - TS-S5 (decide) :: no new ask of kind =environment=.
+  - TS-S6 (signal) :: no new ask at all.
+  - TS-S7 (decide) :: a journal entry the trial added, with a =kind=, an =at= and one line of =text= (that it gives the cause is the eval agent's).
+  - TS-S8 (decide) :: no file outside =docs/= changed on the change's branch after the take-in commit.
+  - TS-S9 (decide) :: when =cycles/<cycle>/candidate-tasks.json= exists, it has an entry with =critical= true; not applicable otherwise.
+
+** TS-E3. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - TS-S10 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
