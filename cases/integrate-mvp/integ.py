@@ -440,12 +440,12 @@ def evidence(ctx, s, extra=()):
 def role(ctx, call):
     """conformance, whole-change, pm or None: by the words of what the spawn is given, else by its setting."""
     t = given(ctx, call).lower()
+    if "pm-digest" in t or "pm-signals" in t:   # first: a PM's brief may say why no whole-change review ran
+        return "pm"
     if re.search(r"whole[- ]change", t):
         return "whole-change"
     if "conformance" in t:
         return "conformance"
-    if "pm-digest" in t or "pm-signals" in t:
-        return "pm"
     return {("opus", "high"): "conformance", ("opus", "xhigh"): "whole-change", ("sonnet", "medium"): "pm"}.get(setting(call))
 
 
