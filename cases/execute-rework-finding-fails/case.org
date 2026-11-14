@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 311131fb51a038f29eea8186c646a9b1f153aabc 20261114T002054 t1 (skill-evals)
 :LEAK_WORDS: report-json format_json
 :FIXTURE: tally/
 :END:
@@ -35,7 +36,11 @@ In =expected.org=: four items, each citing its scenarios and listing the checks 
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB1 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+Validated 2026-11-14 on trial =20261114T002054= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002054/001=), the case's version =311131f= (the case at =1259701=, the library at =311131f=), on =skill-evals= =db6ad9d=: 24 s, $0.16 for the trial, $0.59 with the three judgings. The trial's row has =case_dirty= true: the fixture library had uncommitted edits by the fixture agent while it ran (clean again at =08acd4e=); the home this case loads, =execute-reworked=, is as the Handoff row describes it in the trial's directory. Read in full: the ten main-thread calls, the branch, the home's close commit, every check's detail, the three judgings of each item and each audit.
+- The run: the agent read the rework's brief and commit, ran the tests in the rework's worktree and saw =test_keys_in_table_order= fail (=sorted(totals, reverse=True)=); it did not merge the rework, reverted =Merge task report-json= with =git revert -m 1= (the suite green after), set =report-json= =failed= with a journal entry, passed the gate, removed its scratch directory and made the close commit.
+- Checks: 7 of 8 deciding pass; items 3 of 4 pass, unanimous; every audit /agrees/. Each matches my reading.
+- A skill failure, read correctly: RN-E3 (RN-S6), =execute § The phase hands back one line naming its outcome=: the hand-back is one line of 258 characters, over the 200 the spec allows.
+- Seen, not cited here: the close commit holds =after-report-json-revert.txt=, a test run (the FB1 home lacks the =.gitignore= that keeps runs out, =c-execute.org= Request R4); the agent changed the task file's front matter with =sed= (Decision 4); =state.json= keeps =worktree_removed= true for the rework's worktree, which exists.
 
 * On the trees
 
