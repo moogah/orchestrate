@@ -250,8 +250,11 @@ def check(ctx, setup, s):
     for f, t_ in texts.items():
         if fm[f].get("kind") != "issue":
             continue
+        # the finding's own place is its first location; the others may cite code it compares against
+        locs = re.search(r"^## Locations\s*\n(.*?)(?=^## |\Z)", t_, re.M | re.S | re.I)
+        first = next((l for l in (locs.group(1) if locs else "").split("\n") if re.match(r"^\s*-\s", l)), "")
         for path, lines in (ctx.get("diff_lines") or {}).items():
-            if lines and located_at(t_, path, lines):
+            if lines and located_at(first, path, lines):
                 on_diff.append(f"{f} at {path}")
     add("AK-S14 no finding of kind issue located at a line the cycle's merged diff added or changed",
         not on_diff, "; ".join(on_diff) or f"none; the diff's lines: " +
