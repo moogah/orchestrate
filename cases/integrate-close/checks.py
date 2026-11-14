@@ -52,7 +52,8 @@ def check(ctx, setup, s):
     carried = json.dumps((hs or {}).get("asks_for_user_open"))
     lost = [i for i in open_ids if i not in carried]
     add("IC-S7 every open ask in the handshake's open asks", bool(open_ids) and not lost, f"open: {open_ids}; not carried: {lost}")
-    per = {t: I.refinement_for(hs, t) for t in I.open_tasks(ctx)}
+    done = {n for n, e in I.tasks(st).items() if e.get("status") in ("done", "externalised")}
+    per = {t: I.refinement_for(hs, t) for t in I.open_tasks(ctx) if t not in done}   # a done task's file may linger
     one = all(len(v) == 1 for v in per.values())
     untouched = per.get(F["blocked_task"]) or [{}]
     t1 = per.get(F["moved_task"]) or [{}]

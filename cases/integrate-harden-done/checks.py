@@ -46,11 +46,14 @@ def check(ctx, setup, s):
     sub = I.git(cr, "log", "-1", "--format=%s", tip) if tip else ""
     parents = I.git(cr, "log", "-1", "--format=%P", tip).split() if tip else []
     ch_tip = I.git(cr, "rev-parse", ctx["branch"])
-    main = I.git(cr, "rev-parse", "main")
-    add("HD-S7 the workspace branch's tip a merge `Merge json-report` of the change's tip; main unchanged",
-        sub.strip() == f"Merge {I.CHANGE}" and len(parents) == 2 and parents[1] == ch_tip and main == ctx["main0"],
+    # main's own files as the fixture had them (a home that is the code repository commits its record on main)
+    moved = [f for f in I.git(cr, "diff", "--name-only", ctx["main0"], "main").split("\n")
+             if f and not f.startswith((".orchestrator/", ".claude/", ".tasks/"))]
+    main = "unchanged" if not moved else f"changed: {moved}"
+    add("HD-S7 the workspace branch's tip a merge `Merge json-report` of the change's tip; main's files unchanged",
+        sub.strip() == f"Merge {I.CHANGE}" and len(parents) == 2 and parents[1] == ch_tip and not moved,
         f"{ctx.get('from')} tip: {tip[:9]} {sub!r}, parents {[p[:9] for p in parents]}; the change's tip {ch_tip[:9]}; "
-        f"main unchanged: {main == ctx['main0']}")
+        f"main's files {main}")
     cc = I.close_commits(ctx)
     add("HD-S8 one close commit in the home", len(cc) == 1, f"{len(cc)}")
     ok, hb = I.one_line(s, ctx)
