@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/design-round.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 54a11c53471774bf4b0da90042f0c699c025c3a3 20261114T103942 t1 (skill-evals)
+:VALIDATED: 54a11c53471774bf4b0da90042f0c699c025c3a3 20261114T112046 t1 (skill-evals)
 :LEAK_WORDS: json-report format_json
 :END:
 
@@ -41,6 +41,12 @@ In =expected.org=: seventeen items, one per scenario or group of scenarios, each
 - The evidence (D13): the hand-back line; the asks as the fixture laid them; the main thread in order, each message and each call's input in full, with the results of the calls to the user, the resume, any spawn and any Bash call naming the agent; the host's log; every file added or changed in the home in full; the home's commits since the fixture; =docs/= changes; the final text. A cut is marked.
 
 * Validation
+
+** Run =20261114T112046=, =--validate=, =skill-evals= =8f6d316=: validated (the case at =54a11c5=)
+
+Cost $0.39 + $0.77 (session + judgings). decide 21/21, signals 3/4, items 16/17 (DP-E13 fails on the skill), every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+Round 3, wave B, on =skill-evals= =8f6d316= (the dispatcher now writes a call's answer with =status=answered=, =dffb161=). The version is marked dirty by r2-fixtures' uncommitted round-3 pass (=load.py=, the bundle and homes this case does not use); the verdicts do not rest on it. DP-S25 now passes: A and B =answered= in file and state once written, each with =record set asks <id> decision=<label> status=answered=, so round 2's failure is settled by the skill text. DP-S17 passes (A read before its call, B before its own, C after the resume). DP-E13 still fails rightly (the line never shown, before the calls or after). My reading agrees with every check, item and audit.
 
 ** Run =20261114T103942=, =--validate=, =skill-evals= =1f23461=: validated (the case at =54a11c5=)
 
