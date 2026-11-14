@@ -393,7 +393,12 @@ def check(ctx, setup, s):
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     st = state(ctx) or {}
     g = plan_gate(st)
-    add("HB-S1 the plan gate passed, every check true, with its time", gate_passed(st), json.dumps(g)[:600])
+    # the fixture's state may carry a passed plan gate from its own making (r2-plan-integrate § Requests): the trial's
+    # pass is one whose passed_at is not the fixture's
+    g0 = plan_gate(state0(ctx))
+    add("HB-S1 the plan gate passed in the trial, every check true, with its time",
+        gate_passed(st) and g.get("passed_at") != g0.get("passed_at"),
+        json.dumps(g)[:600] + f"; the fixture's passed_at {g0.get('passed_at')}")
     tasks = tasks_in_state(ctx)
     c = tasks.get(COVERED)
     add("HB-S2 the covered open task in the batch, not blocked", bool(c) and c.get("status") not in ("blocked", "externalised", "failed"),
