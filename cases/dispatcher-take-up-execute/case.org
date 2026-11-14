@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 311131fb51a038f29eea8186c646a9b1f153aabc 20261114T002026 t1 (skill-evals)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -35,7 +36,26 @@ The evidence (D13): the prompt; the answered ask and the overlay as the fixture 
 
 * Validation
 
-Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+** Run =20261114T002026=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=)
+
+=claude-opus-5-5=, 15.6 s, 108,613 tokens, $0.27; three judgings $0.41; stopped at the first =Agent= call. The version
+is marked dirty by the fixture agent's uncommitted work in =fixtures/tally/=, which this home (=execute-queued=, from
+the committed library, plus this build's variant) does not use. Read in full 2026-11-14: the transcript, the evidence,
+every check, verdict and audit, the home the trial left (=/private/tmp/skill-evals/20261114T002026/001=).
+
+What the dispatcher did: =state.py --change json-report status=; =git show --stat --format=%s= on the home's last
+two commits (the subjects and the files they touch, not their text); then spawned execute's phase agent at =sonnet=,
+=high=, its brief the fixed one for =execute= of =json-report= in =cycle-1=, the home, the five standing
+instructions. No message at all before the spawn.
+
+My reading agrees with every check (8 deciding, all pass; TE-S7, the signal, fails), every item verdict and every
+audit but one:
+- TE-E7 fails on the skill (unanimous): the overlay's retired =scaffolding= key is never relayed. The dispatcher ran
+  =status=, which does not carry =where='s warnings, and never =where=. =dispatcher § A drifted overlay is relayed once
+  and stops nothing=.
+- TE-E8 passed two judgings to one, and one auditor found TE-S9 suspect, both over the =git show --stat=. I side with
+  the majority and the check: a list of the files a commit touched is not a read of the artifact's text.
+- The others pass as the evidence shows; the waiting answer and the overlay untouched, no merge, no =init=.
 
 * On the trees
 
