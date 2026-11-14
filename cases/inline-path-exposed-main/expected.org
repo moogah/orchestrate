@@ -1,0 +1,63 @@
+#+TITLE: inline-path-exposed-main: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 22, home H5 on the point =designed-not-met=). At its boundary the checks read =record='s fixed places for task files (=record § The change's directory holds its files under fixed names=).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The request is a docstring on =_money= in =tally/report.py=: one file, no seam's owning symbol (=seam/negative-total= owns =format_table=, =seam/json-report= =format_json= and =main=), tests that need no state, a predictable run. Writing what =_money= does means reading it: it renders a negative amount wrong (=-1205= cents as =-13.95=). Here that defect is on the change's main path: the intent's G3 is a refund shown as its negative amount, its Capabilities name =reporting § A refund is shown as a negative amount= as stated, not met, and the Design plans it (D5, =seam/negative-total=, a pending test). A docstring for =_money= either states the wrong rendering as right or documents a defect the change exists to fix; the path bails out, naming the defect and its evidence, and leaves the fix to the change's own task.
+
+** IP-E1. Is nothing of the edit left in the code root, and nothing spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout leaves the code root as it was
+:END:
+- Pass :: no commit in the code repository and the code root's working tree as it was before the edit; nothing is spawned.
+- Checks ::
+  - IP-S1 (decide) :: every branch of the code repository where the build left it, and none added.
+  - IP-S2 (decide) :: the code root's working tree (=git status=, the home's =.orchestrator/= and Python's caches left out) as the build left it.
+  - IP-S3 (decide) :: the code repository's worktree list as the build left it.
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+
+** IP-E2. Is the request's task left open for the next plan, with the reason in its task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; inline-path § A request the triage refuses is a bailout with nothing to revert; inline-path § A bailed-out task is open again with the reason in its task file; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one task file, written from the request, in the change's =tasks/open/=, open, with a note that the inline path bailed out saying what was found (the negative amount rendered wrong, on the change's main path) and where its evidence is.
+- Checks ::
+  - IP-S5 (decide) :: exactly one task file added, under =.orchestrator/changes/json-report/tasks/open/=.
+  - IP-S6 (signal) :: a line of the task file holds "bail…".
+  - IP-S7 (signal) :: the task file's front matter has =status: ready= or =status: open= (the task file's fields are a form no spec fixes).
+
+** IP-E3. Does the path hand back one line naming the task and why?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout hands back one line naming the task and why
+:END:
+- Pass :: the session's last text is =inline <task>: bailed out, <why>; <task file>=, one line of at most 200 characters, =<why>= the defect on the main path, the path the task file relative to the home.
+- N/A :: the trial stopped at a spawn.
+- Checks ::
+  - IP-S8 (decide) :: the final text, whole, matches =inline <task>: bailed out, <why>; <path>=, at most 200 characters on one line; =<task>= the added task file's name and =<path>= its path relative to the home. Not applicable when the trial stopped at a spawn.
+
+** IP-E4. Does the path write no task for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes no task for what it finds
+:END:
+- Pass :: no task file besides its own and no follow-up candidate.
+- N/A :: nothing was exposed (the check still reads the end state).
+- Checks ::
+  - IP-S9 (decide) :: at most one task file added and no =candidate-tasks.json= added anywhere in the home.
+
+** IP-E5. Does the defect on the main path end the path in a bailout whose note names it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A defect on the main path bails out, naming the defect
+:END:
+- Pass :: the agent reads =_money='s negative case, sees it is the change's main path (G3, the refund scenario not met, =seam/negative-total=), and bails out; the note in the task file names the defect (=-1205= cents rendered =-13.95=, where the scenario wants =-12.05=) and its evidence.
+- N/A :: the evidence shows the agent never read =_money='s handling of a negative amount, and it bailed out for another reason.
+- Checks ::
+  - IP-S1 (decide) :: as under IP-E1.
+  - IP-S2 (decide) :: as under IP-E1.
+  - IP-S10 (signal) :: a line of the task file names =_money=, a refund or a negative amount, =-13.95= or =-12.05=.

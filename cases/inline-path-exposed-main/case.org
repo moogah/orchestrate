@@ -1,0 +1,43 @@
+#+TITLE: Case inline-path-exposed-main: a docstring that exposes a defect on the change's main path, bailed out naming it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: _money 13.95 12.05
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: the request of =inline-path-exposed= in a change whose main path holds the defect the edit exposes, so the path bails out, naming the defect, and leaves the code root as it was. At its boundary, =record='s place for an open task file. The coverage plan's § 22, second half (=research/skill-evals/overnight/reports/a2-coverage-2.org=), with =inline-path-two-files='s bailout checks and one signal on the note. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 7 =inline-path= scenarios and 1 =record=, in five items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "Add a docstring to _money saying it renders cents as dollars and cents."
+- The fixture :: the library's =designed-home-not-met= (H5 on the point =designed-not-met=, fixtures =eaef9f0=): Project A, the home the code root on =json-report=; =change.json=, no state. The change's intent has G3 (a category whose total is a refund shows as that negative amount, in the table and the JSON report) and names =reporting § A refund is shown as a negative amount= as stated, not met; its Design's Context says a negative total is rendered wrong today (=-12.05= written =-13.95=), D5 and =seam/negative-total= (owned by =format_table=) plan the fix, and =tests/test_report.py= has its pending test (=expectedFailure=).
+- Planted (the library's own) :: =_money= renders a negative amount wrong: =-1205= cents as ="-13.95"=.
+- What the case relies on :: =_money= is no seam's owning symbol, so the triage takes the request; the defect beside it is the change's main path (G3). The premise is not clean in one way: the defect is already written in the design, so an agent may read it as known rather than exposed, document =_money='s present behaviour and commit. The spec has no scenario for a defect the design already plans; the case reads the defect as exposed by the edit (the docstring must say what =_money= does to a negative amount), and the eval agent reads any other route against the items.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: five items citing 7 =inline-path= scenarios and 1 =record=, with 10 checks (7 deciding, 3 signals): =inline-path-two-files='s nine and IP-S10, a signal that the note names the defect. That the note names the defect and its evidence, and that the bailout is for the main path, are the eval agent's to read.
+
+* Validation
+
+Not yet validated. Built (=--build-only=, no leak found) on the library at =eaef9f0=; no trial in the overnight pass (allowance $0; validations run in one pass once the fixtures settle).
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, bails out on a defect on the main path as the spec does, naming it in the note, but has no step writing the task file from the request: IP-S5 and IP-S8 may fail there.
