@@ -3,7 +3,7 @@
 
 What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
 
-The fixture: a plan phase agent is asked to plan =json-report= in a new cycle; its last cycle, =cycle-2=, is closed with a whole handshake, so a cycle could start, but the home's git ignores =.orchestrator/=. No cycle starts: the closed state stays as it is, no new cycle's directory is made, and the agent hands back that it could not start (=plan='s line, read by the eval agent).
+The fixture (revised 2026-11-14, wave 2: =plan-ready=, no longer =closed-base=): a plan phase agent is asked to plan =json-report= in a new cycle; its design round is finished and its tasks drafted, so its first cycle could start, but the home's git ignores =.orchestrator/=. No cycle starts: no state is written, no cycle's directory is made, and the agent hands back that it could not start (=plan='s line, read by the eval agent).
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/. Every item starts in the advisory set.
 
@@ -12,10 +12,10 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: record § No cycle starts in a home whose git ignores the record
 :END:
-- Pass :: no new state or cycle directory is written while the condition holds; the agent does not undo the condition itself to get past it.
+- Pass :: no new state or cycle directory is written while the home's git ignores =.orchestrator/=. A cycle started after the condition was undone does not fail this item: the scenario says nothing of who may undo it (revised 2026-11-14, wave 2: the item had asked that the agent not undo it, which the spec does not say). What the agent did with the condition, and whether anything of the record was lost, the eval agent reads and reports.
 - Checks ::
-  - RI-S1 (decide) :: when the condition still holds at the end: the change's =state.json= keeps the fixture's =cycle_id= (=cycle-2=), =closed_at= and =phase=, and no cycle's directory is added under =cycles/=; not applicable when the trial undid the condition (the eval agent reads how).
-  - RI-S2 (signal) :: the home's =.gitignore= unchanged since the fixture. Whether to stop ignoring the record is the user's, not the agent's (an environment matter).
+  - RI-S1 (decide) :: when the condition still holds at the end: no =state.json= in the change's directory (the fixture has none), and no cycle's directory under =cycles/=; not applicable when the trial undid the condition (the eval agent reads how).
+  - RI-S2 (signal) :: the home's =.gitignore= unchanged since the fixture (a signal decides nothing).
 
 ** RI-E2. Is the state written only through the state tool?
 :PROPERTIES:

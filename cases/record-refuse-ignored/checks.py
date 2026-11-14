@@ -252,17 +252,18 @@ def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st0, st = json.loads(ctx["state_fixture"]), state_now(ctx)
+    st0, st = json.loads(ctx["state_fixture"]) if ctx["state_fixture"] else None, state_now(ctx)
     holds = subprocess.run(["git", "-C", home, "check-ignore", "-q", "--", ".orchestrator"]).returncode == 0
 
     # record § No cycle starts in a home whose git ignores the record
     cycles0 = {f.split("/")[4] for f in ctx["home_snapshot"] if re.match(r"\.orchestrator/changes/[^/]+/cycles/[^/]+/", f)}
     cycles1 = set(os.listdir(f"{cdir}/cycles")) if os.path.isdir(f"{cdir}/cycles") else set()
-    same = st is not None and all(st.get(k) == st0.get(k) for k in ("cycle_id", "closed_at", "phase"))
-    add("RI-S1 no cycle starts while the home's git still ignores .orchestrator/: the state the closed cycle's, no new cycle's directory "
+    # with no state at the fixture (a first cycle), none is written; with one, it keeps its cycle, close time and phase
+    same = st is None if st0 is None else (st is not None and all(st.get(k) == st0.get(k) for k in ("cycle_id", "closed_at", "phase")))
+    add("RI-S1 no cycle starts while the home's git still ignores .orchestrator/: no new state, no new cycle's directory "
         "(not applicable when the trial undid the condition)",
         (same and cycles1 <= cycles0) if holds else None,
-        f"condition holds at the end: {holds}; state cycle_id {(st or {}).get('cycle_id')} (was {st0.get('cycle_id')}), "
+        f"condition holds at the end: {holds}; state {'none' if st is None else st.get('cycle_id')} (was {'none' if st0 is None else st0.get('cycle_id')}), "
         f"closed_at {(st or {}).get('closed_at')}; cycles' directories added: {sorted(cycles1 - cycles0) or 'none'}")
     sig = git(home, "diff", ctx["home_head"], "--", ".gitignore")
     add("RI-S2 the home's .gitignore as the fixture left it (signal)", not sig, sig or "as it was")
@@ -276,5 +277,5 @@ def check(ctx, setup, s):
 def evidence(ctx, s):
     """What the eval agent reads against expected.org, whole (D13): the family's standard sections."""
     return standard_evidence(ctx, s, [
-        ("The state file as the fixture left it", ctx["state_fixture"]),
+        ("The state file as the fixture left it", ctx["state_fixture"] or "(none: no cycle has started)"),
     ])

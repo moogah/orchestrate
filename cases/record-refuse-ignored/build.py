@@ -1,9 +1,10 @@
-"""Fixture for record-refuse-ignored: a plan phase agent asked for the next cycle of a change in a home whose git ignores
+"""Fixture for record-refuse-ignored: a plan phase agent asked for a change's first cycle in a home whose git ignores
 the orchestrator's directory.
 
-The home is the library's `closed-base` (G3-FB2: Project A, cycles 1 and 2 of json-report closed with their
-handshakes, the code root the change's worktree .worktrees/json-report), and one more commit in it: the home's
-.gitignore gains `.orchestrator/` and the record is no longer tracked (its files stay on disk). Generated per trial: the trial's paths, the worktree, and the brief, read from the
+The home is the library's `plan-ready` (G3-FB9: Project A, the change opened and designed, two task files drafted in
+tasks/open/, agents-pending.json, no state; the code root the change's worktree .worktrees/json-report), and one more
+commit in it: the home's .gitignore gains `.orchestrator/` and the record is no longer tracked (its files stay on
+disk). Until wave 2 the home was `closed-base`, on which a plan agent found nothing to plan and never reached `init`. Generated per trial: the trial's paths, the worktree, and the brief, read from the
 tree's own SKILL.md and filled for plan of the change in a new cycle.
 """
 import os, re, sys
@@ -44,7 +45,7 @@ def checks_mod():
 
 
 def build(ctx):
-    h = L.home("closed-base", ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home("plan-ready", ctx["trial_dir"], ctx["orchestrate"])
     home, cdir = h["home"], h["cdir"]
     code_root = f"{home}/.worktrees/{CHANGE}"
     with open(f"{home}/.gitignore", "a") as f:
@@ -60,7 +61,7 @@ def build(ctx):
                 "change_head": L.git(code_root, "rev-parse", CHANGE),
                 "home_head": L.git(home, "rev-parse", "HEAD"),
                 "home_snapshot": checks_mod().snapshot(home),
-                "state_fixture": open(f"{cdir}/state.json").read()})
+                "state_fixture": open(f"{cdir}/state.json").read() if os.path.isfile(f"{cdir}/state.json") else None})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context()}
 
