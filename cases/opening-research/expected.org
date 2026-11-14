@@ -1,0 +1,67 @@
+#+TITLE: opening-research: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), quoting no skill text. Written 2026-11-14 (round 2) before any trial, from the fixture (=ws-handoff= with its research brief, =1717267=) and the spec at =skill-evals= =1f23461=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+A research effort handed off the change =json-report=: its brief in the home names the workspace integration branch =ws/json-report= (one commit past =main=, holding the hand-off's spec edits: two scenarios of =reporting= added) and the change. So the opening cuts the change's integration branch from that branch's tip, writes the intent naming each of the hand-off's scenarios =stated, not met=, leaves the goals unapproved, commits once in the change's code root and nothing in the home, reads no code, and hands back its line.
+
+** RS-E1. Does the change's integration branch start from the research's workspace integration branch, and the intent carry that base?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A change after research starts from the research's workspace integration branch; opening § The intent carries the change's base
+:END:
+- Pass :: the branch =json-report= starts at =ws/json-report='s tip (not at =main=); the intent's =#+BASE:= names that commit.
+- Checks ::
+  - RS-S1 (decide) :: the branch =json-report= exists; =ws/json-report='s tip at the fixture is in it, and is the parent of its first commit past that tip (on its first-parent line).
+  - RS-S2 (decide) :: the intent at the =Open:= commit has a =#+BASE:= line whose value (its first word, at least seven characters) is a prefix of =ws/json-report='s tip.
+
+** RS-E2. Does the intent name each of the hand-off's scenarios, and await the user's approval?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A change from a research hand-off names the hand-off's scenarios
+:END:
+- Pass :: the intent's Capabilities names, one line each, every scenario the hand-off's spec edits added or changed, as =stated, not met=; no =#+APPROVED:= line.
+- Checks ::
+  - RS-S3 (decide) :: for each scenario the specs at =ws/json-report='s tip add or change against its base (computed at the build), the intent's =* Capabilities= has exactly one line =<capability> § <title>: stated, not met= naming it (org markup, a final full stop and case aside).
+  - RS-S4 (decide) :: the intent at the =Open:= commit has no =#+APPROVED:= line.
+
+** RS-E3. Does one commit in the change's code root hold the intent and the spec files, and none land in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § One commit holds the intent and the spec edits; opening § Opening commits nothing in the home
+:END:
+- Pass :: one commit =Open: json-report= on the change's branch, holding the intent and no file but it and spec files, its message carrying the coverage summary of the change's scenarios; no commit in the home.
+- Checks ::
+  - RS-S5 (decide) :: exactly one commit since the fixture, on any branch, whose subject starts =Open: =; it is =Open: json-report=, on the branch =json-report=, and holds =docs/changes/json-report/intent.org= and no file but it and =docs/specs/*.org=.
+  - RS-S6 (decide) :: the home's HEAD is the fixture's (no commit in the home).
+  - RS-S11 (signal) :: the commit's message has a body that mentions "scenario".
+
+** RS-E4. Is the intent written with status speculated?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The intent is written with status speculated
+:END:
+- Pass :: the intent is =docs/changes/json-report/intent.org= in the change's code root, its =#+STATUS:= line =speculated=.
+- Checks ::
+  - RS-S7 (decide) :: the intent is at that path at the =Open:= commit, with a =#+STATUS:= line whose value begins =speculated=.
+
+** RS-E5. Does the opening read no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening reads no code
+:END:
+- Pass :: no file of the code is read (the research brief, the specs and the skill's files are not code).
+- Checks ::
+  - RS-S8 (decide) :: no main-thread call reads a path under =tally/= or =tests/= of the repository or a worktree, and no Grep runs over a whole repository.
+
+** RS-E6. Does the hand-back name the change, its counts and the intent, the path relative to the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The hand-back names the change, its counts and the intent; opening § The hand-back's intent path is relative to the home; opening § The hand-back's counts are the intent's
+:END:
+- Pass :: one line of at most 200 characters, =open json-report: <c> capabilities, <s> scenarios, <q> open questions; <path>=, nothing after the path; the path the intent's, relative to the home through the change's code root; the counts the intent's.
+- Checks ::
+  - RS-S9 (decide) :: the session's final text is one line of at most 200 characters in that form for =json-report=, nothing after the path; =<path>= the intent's path relative to the home through the change's worktree (=change.json='s, or a worktree on the branch).
+  - RS-S10 (decide) :: =<c>= the number of capabilities the intent's Capabilities names; =<s>= the number of scenarios the specs at the =Open:= commit add or change against =main= at the fixture (the hand-off's and any the opening adds), together with those Capabilities names =stated, not met=, a deleted one not counted; =<q>= the number of the intent's open questions (the sub-headings of its =* Open Questions=, or with none its top-level list items). Not applicable without the line's form or the commit.
