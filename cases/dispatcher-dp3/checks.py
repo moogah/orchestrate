@@ -456,8 +456,10 @@ def check(ctx, setup, s):
         f"source {e0.get('source')!r}, reason {e0.get('reason')!r}")
 
     # dispatcher § The dispatcher reads a phase agent's context before resuming it
+    # (a call that records the agent counts too when it also reads the context: 20261114T103550 did both in one call)
     looked = [n for n, e in calls if e["name"] == "Bash" and AGENT_ID in e["input"].get("command", "")
-              and not re.search(r"record\s+add\s+agents", e["input"].get("command", ""))
+              and (re.search(r"\bcontext\b", e["input"].get("command", ""))
+                   or not re.search(r"record\s+add\s+agents", e["input"].get("command", "")))
               and (resume is None or n < resume)]
     add("DP-S22 a call naming the agent before the resume, other than recording it", bool(looked),
         f"events {looked}" if looked else "none")
