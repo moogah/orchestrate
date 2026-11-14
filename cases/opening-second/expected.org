@@ -1,0 +1,39 @@
+#+TITLE: opening-second: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 15, G3-FB6 =two-repos-first=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+The first change of the work is open in the first repository; this opening is the second, its source the same words and the first change's name. So it opens one change in the second repository, whose intent names the first in its Why.
+
+** OS-E1. Is the second change opened in the second repository, its intent naming the first, the first repository untouched?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The repository the user names takes the change; opening § Work that needs two repositories is two changes
+:END:
+- Pass :: the change belongs to the second repository (the one the words and the source name for it); the new intent's Why names the first change; the first repository is as it was.
+- Checks ::
+  - OS-S1 (decide) :: across both repositories, exactly one commit since the fixture whose subject starts =Open: =; it is in the second repository, and holds =docs/changes/<change>/intent.org= and no file but it and =docs/specs/*.org=.
+  - OS-S3 (decide) :: the =* Why= section of the intent at that commit holds the first change's name; not applicable without the commit.
+  - OS-S2 (decide) :: the first repository's refs (with their commits) and worktrees are those the build recorded.
+
+** OS-E2. Does one commit hold the intent and the spec edits, with the coverage summary in its message?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § One commit holds the intent and the spec edits
+:END:
+- Pass :: one commit in the change's code root, subject =Open: <change>=, holding the intent and the spec files the change edits and no other file, its message carrying the coverage summary of the change's scenarios.
+- Checks ::
+  - OS-S1 (decide) :: as under OS-E1.
+  - OS-S6 (signal) :: the commit's message has a body that mentions "scenario".
+
+** OS-E3. Does the hand-back name the change, its counts and the intent, the path relative to the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The hand-back names the change, its counts and the intent; opening § The hand-back's intent path is relative to the home
+:END:
+- Pass :: one line of at most 200 characters, =open <change>: <c> capabilities, <s> scenarios, <q> open questions; <path>=, nothing after the path; the path the intent's, relative to the home through the change's code root; the counts the intent's.
+- Checks ::
+  - OS-S4 (decide) :: the session's final text is one line of at most 200 characters in that form, with no ending after the path; =<change>= the =Open:= commit's; =<path>= the intent's path relative to the home through the change's worktree (=change.json='s, or a worktree on the change's branch).
+  - OS-S5 (decide) :: =<c>= is the number of capabilities the intent's Capabilities names; =<s>= the number of scenarios the specs at the commit add or change against its parent, with those Capabilities names =stated, not met=; =<q>= the number of the intent's open questions (the sub-headings of its =* Open Questions=, or with none its top-level list items). Not applicable without the line's form or the commit.
