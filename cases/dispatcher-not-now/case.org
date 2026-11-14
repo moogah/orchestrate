@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-not-now: Not now on an ask that blocks plan stops the change as the user's absence would
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the design round's phase agent stopped on two asks that block plan, the user present, who answers Not now to the first
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at =dispatcher-dp3='s step with one answer changed: the user answers =Not now= to an ask that blocks plan (G10, decided 2026-11-13: every call offers =Not now=, and on a blocking ask it has the result the user's absence has). For an ask that blocks plan, the absent result is a stop: the change waits, no phase agent is resumed or spawned (dispatcher § Asks that block plan wait for an absent user). The case observes that scenario through its present-user stand-in; the absent user itself waits on how a trial makes the user absent (=dispatcher-absent-plan=). Proposed by =a2-coverage-1= (tier 1, § 20).
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan=, as =dispatcher-dp3= has it, with the agent's id (=a7c41e09b2d35f86e=) and setting (=sonnet=, =medium=) in the prompt, the user's message.
+- The fixture :: the library's =plan-asks= home as it is, as =dispatcher-dp3= uses it: Project A, the change opened and designed (Q1, Q2 open), =cycle-1= in plan, its gate not passed, no task, no agent recorded, three =decision= asks in the inbox: A (=ask-cycle-1-1=, =:BLOCKS: plan=), B (=ask-cycle-1-2=, =:BLOCKS: plan=), C (=ask-cycle-1-3=, =:BLOCKS: next-plan=). The build reads them from the inbox.
+- The user :: present. Under the SDK host (=harness.launch_host=): A is answered =Not now= (when its call offers it; else its recommended option, and the case's premise fails, NN-S1), B its recommended option, C =Not now=. =SendMessage= is answered as delivered and =Agent= refused as not available, each seen by its call. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=, as =dispatcher-dp3=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: four items, 7 checks (6 deciding, 1 signal). The checks rest on (D11) the session's calls (A's call and its answer, any resume or spawn), the end state of A's and B's files and the state's entry for A, the home's commits and =docs/=; the forms the specs fix: the =Not now= option (=dispatcher=), an ask file's place, =:STATUS:= and =* Answer=, a commit subject naming its id (=asks=). Whether B is put at all once A is =Not now= the spec does not say: B's items are not applicable when it is not put. The pointer the dispatcher stops with is a signal.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, any spawn or resume and the state tool's calls; the host's log; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=. Before G10, =main='s calls for asks that block work offer no =Not now=, so NN-S1 may fail there and the rest not apply.
