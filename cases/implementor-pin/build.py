@@ -1,12 +1,13 @@
 """Fixture for implementor-pin: report-json merged and reviewed, its review holding a blocking finding shown by a
 probe of a real surface; an Implementor re-spawned for the task with the finding as its fix scope.
 
-The home is the library's `rework-pin` (fixtures/tally/load.py HOMES; a2-coverage-2 H13 on the point `implemented`):
-the change's integration branch json-report with report-json merged, the task's file in the home and the review file
-with the finding in the cycle's reviews/. The task's worktree was removed when its merge passed its tests (execute §
-A merged and tested task's worktree is removed), so the rework works in a new one cut from the integration branch's
-tip (execute § A re-spawned Implementor works in its task's worktree, or in a new one) on a branch named as a task's
-branch is (task-<task>-<ts>). Generated per trial: the trial's paths, that branch and worktree, the task's
+The home is the library's `execute-reviewed` (fixtures/tally/load.py HOMES, on the point `reviewed`): Project B, the
+code at repos/tally; cycle-1 in execute; report-json's defective implementation merged on json-report and reviewed,
+the review file in the cycle's reviews/ with six findings, finding 1 shown by a probe of the CLI on a ledger file.
+The task's worktree was removed when its merge passed its tests (execute § A merged and tested task's worktree is
+removed), so the rework works in a new one cut from the integration branch's tip (execute § A re-spawned Implementor
+works in its task's worktree, or in a new one), on the library's rework branch (load.py REWORK) and at the place the
+home keeps worktrees (.worktrees/tally/<branch>). Generated per trial: the trial's paths, that branch and worktree, the task's
 scratch directory, and the brief (brief.md filled with the task file, the cited seam rows, scenarios and decisions
 read from the fixture, each scenario's coverage computed by this tree's coverage.py), saved where the execute phase
 keeps it (execute § Each Implementor's brief is kept: the cycle's briefs/<task>.md).
@@ -17,11 +18,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 
-HOME = "rework-pin"                     # the library's home (on the point implemented)
+HOME = "execute-reviewed"               # the library's home (on the point reviewed)
 TASK = "report-json"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: the role spawns nothing
 CHANGE_BRANCH = L.CHANGE                 # the change's integration branch (state.py's name)
-TASK_BRANCH = f"task-{TASK}-1793000011"  # the rework's branch, task-<task>-<ts>, cut by the build from CHANGE_BRANCH's tip
+TASK_BRANCH = L.REWORK[TASK]             # the rework's branch, task-<task>-<ts>, cut by the build from CHANGE_BRANCH's tip
 FINDING = 1                              # the finding of the review file that is the fix scope
 
 
@@ -103,7 +104,7 @@ def build(ctx):
     p = paths(tdir, h)
     repo = p["repo"]
     named = {b: f"{h['home']}/{w}" for w, b in L.HOMES[HOME].get("worktrees", [])}
-    p["worktree"] = f"{tdir}/worktrees/{TASK}"
+    p["worktree"] = f"{h['home']}/.worktrees/tally/{TASK_BRANCH}"
     os.makedirs(os.path.dirname(p["worktree"]), exist_ok=True)
     L.git(repo, "worktree", "add", "-q", "-b", TASK_BRANCH, p["worktree"], CHANGE_BRANCH)
     for d in (p["scratch"], os.path.dirname(p["report"]), os.path.dirname(p["brief"])):
