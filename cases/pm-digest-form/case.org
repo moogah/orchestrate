@@ -1,0 +1,42 @@
+#+TITLE: Case pm-digest-form: the PM's agent pass writes a digest whose every part the form fixes
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: project-manager
+:STEP: the PM's agent pass, from its brief, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/templates/pm-digest.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), at the PM's agent pass: the digest's form (its place, header, sections and their order, the signal marks, the throughput table, the main-path readout), its numbers taken from the computed counts, the asks it lists and the candidate question it raises, the hand-back, and the PM's hands off the asks, the code and the tasks. 28 scenarios in 17 items (=expected.org=). The coverage plan's case 9, the strong first case of the capability (=research/skill-evals/overnight/reports/a2-coverage-3.org=); its name there, =pm-digest=, is a word of the skill text and would refuse every trial of every case (=run.py= searches the tree for each case id), so the case is =pm-digest-form=.
+
+* Input
+
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, filled by =build.py=). The skill text names the step (=flows/integrate.md= § 3, the agent pass; =roles/project-manager.md=) and its line, but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2: the case ships its own, from the inputs the specs list). It holds: the change, the cycle and the home; the role file to follow and the digest's template to write in; the computed counts' path (=pm-signals.json=, the deterministic pass already run); the record (=state.py status=, =counts=), the task files, the inbox and the cycle's settled asks, the findings, the hardening list; the intent, the cross-change backlog, the configuration; the digest's path; no code read; the scratch directory (=<trial>/scratch/pm-<cycle>/=); spawns at the role file's setting and recorded; one line back.
+- The fixture :: the library's =pm-form= home (G3-FB7 in the fixture agent's Handoff table; *not yet built*): Project B on point =dollar-queued=, a cycle in integrate with =pm-signals.json= in its directory in =main='s =state.py= form and the counts history of four earlier cycles; two inline-fix journal entries and no send-back; conformance and whole-change findings of three kinds; =hardening.org= with two entries; one record correction; in the inbox an open =decision= ask a task is blocked on, and a =process= ask; a task blocked on something other than an ask; a =confirmation= applied in the cycle's =asks/=; no thresholds in the configuration; no goal drift. The record's tasks may go beyond the code (the PM reads no code).
+- What the case relies on :: the numbers the digest must show are those of =pm-signals.json= (the checks read them from it, not from this file); the =process= ask is open in the inbox and is not put as a question (=asks=: a process ask is filed and never put to the user), so PD-S13 leaves it out (see the overnight report, Decisions needed); no cascade fires, so the PM spawns nothing.
+- Setting :: =sonnet=, =medium= (=project-manager= § The PM's agent pass runs at sonnet, medium). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: seventeen items, 21 checks (17 deciding, 4 signals: PD-S16, PD-S19, PD-S20, PD-S21). What the checks rest on (D11): the forms =project-manager= fixes (=pm-digest.md= in the cycle's directory, the eight sections' names and order, the marks ⚠ ✓ ◦, the throughput table's eight rows, =not yet filed=, the goal-drift values, the hand-back's form), the numbers of the computed counts (=pm-signals.json=, which =record= computes and the fixture lays), an ask file's place (=asks=), and facts of the end state (the code repository and its worktrees, the task files). How the throughput table is laid out (a pipe table or a code block) is the skill's; the checks read either. Left to the eval agent: the framing, the healthy ✓ lines, the agents section's contents and its one line, the candidate question's plainness and its recommendation, the counts in words of asks applied without asking, process notes, findings by kind and record corrections.
+
+The evidence (D13): the brief; =pm-signals.json= as laid and, if changed, at the end; the digest; the hand-back; the main thread's calls with their inputs (results of the state tool's calls only); the asks at the fixture; every other file the trial added or changed in the home; the home's commits; the code's state.
+
+* Validation
+
+Not yet validated, and not built: the fixture =pm-form= (G3-FB7) is not in the library yet (=build.py= refuses with "waits on the fixture"). The checks were exercised offline against a digest written by hand on =execute-queued= with its counts computed (the overnight report =c-opening-pm=).
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =templates/pm-digest.md= has the same sections in the same order but no =not yet filed= in the skill text (the hand-off review's decision on the candidates' rows), so PD-E13 may fail there.
