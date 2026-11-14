@@ -4,8 +4,8 @@ decision ask), and the tasks behind them merged.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (the evals spec, D10). A deciding check reads only a fact of the end state or a form an
 accepted spec fixes (D11): merge subjects and parents, the trees of the merges, the code root's git state, files
-named for their task, the state file's named fields, an ask's id, place, kind, :BLOCKS: and commit. The trial stops
-at the phase agent's first Agent call; a task the trial did not reach before it is not applicable."""
+named for their task, the state file's named fields, an ask's id, place, kind, :BLOCKS: and commit. Since round 2 the
+spawns go to the host (the Reviewers stood in); a task the trial did not reach is not applicable."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -276,8 +276,8 @@ def recommended(a):
 
 
 def ended_on_own(s):
-    """The session ended by itself (no stop at a spawn, no cap)."""
-    return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
+    """The session ended by itself (no cap). Under the host (round 2) a spawn does not stop it."""
+    return (s.get("result") or {}).get("subtype") == "success"
 
 
 def handback_line(s):

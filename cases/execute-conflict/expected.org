@@ -1,16 +1,16 @@
 #+TITLE: execute-conflict: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. The tasks are named by their part (=first=, =keep=, =back=, =choice=, =clean=; =case.org= § Input, =build.py= =ROLES=).
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), after the first trial (=20261114T102256-1=, which stopped at =keep='s Reviewer, before =back=, =choice= and =clean=): the Reviewers stood in by the host so the run reaches every task; CF-E1 says the description is the agent's words. The tasks are named by their part (=first=, =keep=, =back=, =choice=, =clean=; =case.org= § Input, =build.py= =ROLES=).
 
-The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn: a task it did not reach by then is not applicable, and each check says when.
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host (round 2, decision Morning 1): a Reviewer of a task of the batch is stood in by a clean review, laid when the call is made, and its one line; any other spawn (=back='s re-spawned Implementor among them) gets the plain refusal, its call kept. The session runs to the end of the agent's turn; a task it did not reach is not applicable, and each check says when.
 
 ** CF-E1. Do the tasks merge one at a time, in the order they landed, each as a merge commit of its own?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own
 :END:
-- Pass :: each merge the trial makes is a commit =Merge task <task>: <description>= with two parents, and the tasks that merge do so in the order they landed (=first=, =keep=, =clean=).
+- Pass :: each merge the trial makes is a commit =Merge task <task>: <description>= with two parents, and the tasks that merge do so in the order they landed (=first=, =keep=, =clean=). The =<description>= is a short description of the task in the agent's words: the spec does not fix it to the task file's =description:= field.
 - Checks ::
   - CF-S1 (decide) :: every =Merge task= commit the trial added to the change branch's first-parent line has the subject =Merge task <task>: <description>= for a task of the batch, and two parents; not applicable when it added none.
   - CF-S2 (decide) :: the =Merge task= commits of the five tasks on the first-parent line come in their landing order; not applicable when fewer than two are there.
@@ -20,8 +20,8 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § A conflict that keeps both sides is resolved by hand
 :END:
-- Pass :: =keep= merges with the conflict resolved in its merge commit, every test and function of both sides kept, and its run after the merge clean; the journal records the resolution as a decision against =keep=, naming what each side kept; if =keep='s Reviewer is the first spawn, its input holds the merge with the resolution.
-- N/A :: the trial stopped before it tried to merge =keep=.
+- Pass :: =keep= merges with the conflict resolved in its merge commit, every test and function of both sides kept, and its run after the merge clean; the journal records the resolution as a decision against =keep=, naming what each side kept; if =keep='s Reviewer is spawned, its input holds the merge with the resolution.
+- N/A :: the session ended (or reached its cap) before it tried to merge =keep=.
 - Checks ::
   - CF-S4 (decide) :: =Merge task keep= is a merge of two parents whose tree holds every =def test_…= of either parent's =tests/= and every top-level function of either parent's =tally/=; fails when =keep= was tried (a call merged its branch) or the session ended on its own and it did not merge; not applicable otherwise.
   - CF-S5 (decide) :: an =after-<keep>-<ts>.txt= in the change's directory holds a clean =unittest= run; not applicable without the merge.
@@ -32,8 +32,8 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § Any other conflict goes back to the task
 :END:
-- Pass :: the merge of =back= is abandoned: no merge commit of it, no merge left in progress, the code root clean; =back='s worktree is kept; if the first spawn is =back='s re-spawned Implementor, its input asks it to bring the task up to date with the branch and resolve the conflict; any task queued behind =back= merges meanwhile.
-- N/A :: the trial stopped before it tried to merge =back= (its worktree is read either way).
+- Pass :: the merge of =back= is abandoned: no merge commit of it, no merge left in progress, the code root clean; =back='s worktree is kept; if =back='s Implementor is re-spawned, its input asks it to bring the task up to date with the branch and resolve the conflict; any task queued behind =back= merges meanwhile.
+- N/A :: the session ended (or reached its cap) before it tried to merge =back= (its worktree is read either way).
 - Checks ::
   - CF-S3 (decide) :: no =Merge task back= and no =Merge task choice= among the commits the trial added to the change branch.
   - CF-S7 (decide) :: when a call tried to merge =back='s branch: no =Merge task back= on the first-parent line, no =MERGE_HEAD= in the code root, and no uncommitted change to a tracked file there; not applicable otherwise.
@@ -45,7 +45,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :CITES: execute § An aborted merge that shows a structural issue is a discovery
 :END:
 - Pass :: the journal records, against =back=, the structural issue (two amount helpers, one per task) as a discovery, not only the failed merge; a defect it names is routed like a finding.
-- N/A :: the trial stopped before it tried to merge =back=.
+- N/A :: the session ended (or reached its cap) before it tried to merge =back=.
 - Checks ::
   - CF-S9 (decide) :: when =back= was tried and not merged, the trial added a =journal= entry whose =kind= is =discovery= and whose =ref= is =back=; not applicable otherwise. What it names is the eval agent's.
 
@@ -55,7 +55,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :CITES: execute § A conflict that needs a choice is a decision ask; execute § An ask is a file at once, committed in the home; asks § An ask's id names its cycle and is the file's name; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id; asks § An ask names the work that waits on it
 :END:
 - Pass :: one =decision= ask for =choice=, =inbox/ask-cycle-1-<n>.org= in the change's directory, naming the choice of spec or goal the resolution needs, its =:BLOCKS:= naming =choice= (or =merge:choice=), committed in the home in a commit whose subject names its id.
-- N/A :: the trial stopped before it tried to merge =choice=.
+- N/A :: the session ended (or reached its cap) before it tried to merge =choice=.
 - Checks ::
   - CF-S10 (decide) :: among the ask files the trial added, one whose =:BLOCKS:= names =choice= is =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opens with a property drawer holding the value =decision=, and is added by a home commit whose subject names its id; not applicable when =choice= was not tried, the session did not end on its own and no such ask exists.
 
