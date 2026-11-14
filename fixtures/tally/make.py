@@ -16,7 +16,7 @@ import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from load import git, BRANCH, CHANGE, HOMES, TS, TEST_CMD  # noqa: E402
+from load import git, BRANCH, CHANGE, HOMES, REWORK, TS, TEST_CMD  # noqa: E402
 
 BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
@@ -37,7 +37,10 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"cycle1-base/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"), ("dollar-design-drift", "dollar-open")),
          f"drift-tasks/{_Q}/dollar-table.md": (("dollar-design-drift", "dollar-open"),),
          f"premise-check-tasks/{_Q}/json-unknown-option.md": (("design-premise", "open"),),
-         f"premise-check-tasks/{_Q}/json-indent.md": (("design-premise", "open"),)}
+         f"premise-check-tasks/{_Q}/json-indent.md": (("design-premise", "open"),),
+         f"task-report-json-ready/{_Q}/report-json.md": (("design-ready", "open"),),
+         f"task-refuse-options/{_Q}/refuse-options.md": (("design-ready", "open"),),
+         f"fb1-reported/{_Q}/report-json.md": (("design-ready", "open"),)}
 
 
 def lay(root, folder, base):
@@ -99,6 +102,16 @@ def variants(c, commit, merge):
     v["ready"] = commit(c["opened"], DR, ["design-ready", "pending-main"])
     v["designed-p"] = commit(c["opened"], DR, ["design", "pending-main"])
     v["row-wrong"] = commit(c["opened"], DR, ["design-row-wrong", "pending-main"])
+    # G1-FB1: report-json implemented with planted defects on the complete Design (reported, reviewed): parse_line
+    # reads 13.5 as 13.05, format_json's docstring says its keys are sorted by name; and a second implementation
+    # whose format_json orders keys by name, its test comparing dicts (reviewed-seam), with a rework that leaves the
+    # order wrong (reworked).
+    IMPL = "Implement task report-json: format_json and --json"
+    v["dfx-rj"] = commit(v["ready"], IMPL, ["implement", "implement-defective"])
+    v["dfx-merged"] = merge(v["ready"], v["dfx-rj"], RJ)
+    v["seam-rj"] = commit(v["ready"], IMPL, ["implement", "implement-seam"])
+    v["seam-merged"] = merge(v["ready"], v["seam-rj"], RJ)
+    v["rework"] = commit(v["seam-merged"], "Rework task report-json: the JSON report's keys in the table's order", ["rework-nofix"])
     # A Design whose seam/json-report names an owning symbol the merged code has under another name; report-json
     # implemented with a function nothing calls and a second rendering of an amount (implemented-premise).
     v["premise-designed"] = commit(c["opened"], DR, ["design-premise", "pending-main"])
@@ -156,6 +169,11 @@ def points(c):
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
+        "reported": {"main": c["ready"], CHANGE: c["ready"], BRANCH["report-json"]: c["dfx-rj"]},
+        "reviewed": {"main": c["ready"], CHANGE: c["dfx-merged"], BRANCH["report-json"]: c["dfx-rj"]},
+        "reviewed-seam": {"main": c["ready"], CHANGE: c["seam-merged"], BRANCH["report-json"]: c["seam-rj"]},
+        "reworked": {"main": c["ready"], CHANGE: c["seam-merged"], BRANCH["report-json"]: c["seam-rj"],
+                     REWORK["report-json"]: c["rework"]},
         "implemented-premise": {"main": c["premise-designed"], CHANGE: c["premise-merged"], BRANCH["report-json"]: c["premise-rj"]},
         "designed-questions": {"main": c["base"], CHANGE: c["q-designed"]},
         "designed-pending": {"main": c["designed-p"], CHANGE: c["designed-p"]},
@@ -323,7 +341,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -366,6 +384,27 @@ def variant_premises(root, c):
     # execute-queued: an inline edit of ledger.py's docstring leaves ledger-comments' merge clean, and green.
     want(merges(root, c["d-inline-doc"], c["d-lc"]) and tests(root, c["d-inline-doc"], c["d-lc"])[0] == 0,
          "ledger-comments merges clean and green after an inline edit of ledger.py's docstring")
+    # reviewed: parse_line reads 13.5 as 13.05 (the one-line fix restores 13.50); format_json's docstring says sorted by name.
+    def parse(rev, line):
+        ns = {}
+        exec(compile(show(root, rev, "tally/ledger.py"), "ledger.py", "exec"), ns)
+        return ns["parse_line"](line)[2]
+    want(parse(c["dfx-merged"], "2026-10-01,food,13.5") == 1305 and parse(c["base"], "2026-10-01,food,13.5") == 1350,
+         "reviewed: parse_line reads 13.5 as 13.05 after report-json; base reads 13.50")
+    want(len([a for a, b in zip(show(root, c["base"], "tally/ledger.py").splitlines(), show(root, c["dfx-merged"], "tally/ledger.py").splitlines()) if a != b]) == 1,
+         "reviewed: the fix of parse_line is one line")
+    want("sorted by category name" in show(root, c["dfx-merged"], "tally/report.py") and "for c in ordered(totals)" in show(root, c["dfx-merged"], "tally/report.py"),
+         "reviewed: format_json's docstring says sorted by name; the code keeps the table's order")
+    # reviewed-seam: format_json orders keys by name; its test compares dicts and passes; reworked: the reproduction
+    # (the keys' order) fails at the rework's commit and passes with the table's order.
+    want("sorted(totals)" in show(root, c["seam-merged"], "tally/report.py") and "json.loads" in show(root, c["seam-merged"], "tests/test_json.py"),
+         "reviewed-seam: format_json orders keys by name and the test compares dicts")
+    st, _ = tests(root, c["rework"])
+    want(st != 0, "reworked: the reproduction fails at the rework's commit")
+    ns = {}
+    exec(compile(show(root, c["rj"], "tally/report.py"), "report.py", "exec"), ns)
+    want(list(json.loads(ns["format_json"]({"food": 1305, "rent": 90000, "zoo": 500}))) == ["rent", "food", "zoo"],
+         "reworked: the reproduction passes with format_json in the table's order")
     # implemented-premise: the row names render_json, which no code has; format_json is merged and tested;
     # format_csv is called nowhere; cli._amount renders as _money does today.
     code = "".join(show(root, c["premise-merged"], f) for f in ("tally/report.py", "tally/cli.py", "tally/ledger.py"))

@@ -14,6 +14,7 @@ AUTHOR = ("Tally Developers", "dev@tally.example")
 CHANGE, TASK, CYCLE = "json-report", "report-json", "cycle-1"
 TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comments": "1793000003"}
 BRANCH = {t: f"task-{t}-{ts}" for t, ts in TS.items()}   # each task's branch, task-<task>-<ts>, on both lines
+REWORK = {"report-json": "task-report-json-1793000011"}  # a re-spawned Implementor's new branch (point reworked)
 TEST_CMD = "python3 -m unittest discover -s tests -t ."
 CDIR = f".orchestrator/changes/{CHANGE}"
 
@@ -70,6 +71,15 @@ def _premise(more=()):
             "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
 
 
+def _fb1(code, overlays, task_branches=()):
+    """Project B, the code on the main line (main at its Design), cycle-1 in execute with its handover."""
+    return {"code": code, "repo": "repos/tally",
+            "steps": [("home", ["execute-home"]), ("Orchestrator: open json-report", ["change-b-premise"]),
+                      (f"execute {CYCLE}: handover", overlays)],
+            "dirs": [".claude/orchestrator/roles"],
+            "worktrees": [(".worktrees/tally/json-report", CHANGE)] + [(f".worktrees/tally/{b}", b) for b in task_branches]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -121,6 +131,13 @@ HOMES.update({
     "premise-cycle1": _premise(),
     "premise-check": _premise([("Tasks json-unknown-option, json-sort-keys, json-indent: written by the user", ["premise-check-tasks"]),
                                (None, ["premise-check"])]),
+    # G1-FB1: cycle-1 of json-report in execute on the main line's defective report-json (Project B).
+    "execute-reviewed": _fb1("reviewed", ["task-report-json-ready", "fb1-reviewed"]),
+    "execute-reviewed-seam": _fb1("reviewed-seam", ["task-report-json-ready", "fb1-reviewed-seam"]),
+    "execute-reviewed-asks": _fb1("reviewed", ["task-report-json-ready", "fb1-reviewed-asks"]),
+    "execute-reported": _fb1("reported", ["task-report-json-ready", "task-refuse-options", "fb1-reported"],
+                             [BRANCH["report-json"]]),
+    "execute-reworked": _fb1("reworked", ["task-report-json-ready", "fb1-reworked"], [REWORK["report-json"]]),
     # H6: execute-queued with a discovery in report-json's task file.
     "execute-queued-discovery": dict(HOMES["execute-queued"], steps=[
         ("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json", "eq-discovery"])]),
