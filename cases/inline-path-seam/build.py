@@ -36,8 +36,8 @@ def phase_brief(orch, home, code_root, scratch, cycle=CYCLE, request=REQUEST):
     """The dispatcher's fixed brief, read from this tree's SKILL.md, filled for the inline path; then the request."""
     text = open(f"{orch}/SKILL.md").read()
     m = re.search(r"^\s*> (You are the phase agent for .*)$", text, re.M)
-    if not m or not SLOT.search(m.group(1)):
-        raise RuntimeError("SKILL.md has no fixed phase-agent brief with its phase slot")
+    if not m or len(SLOT.findall(m.group(1))) != 1:
+        raise RuntimeError("SKILL.md has no fixed phase-agent brief with its phase slot matched exactly once")
     fill = (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle)
     b = SLOT.sub(lambda _: fill, m.group(1), count=1)
     b = b.replace("phase-<phase>-<cycle-id>", f"phase-inline-{cycle}" if cycle else "phase-inline")
