@@ -1,0 +1,120 @@
+#+TITLE: execute-regression-decision: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** RD-E1. Is the regression found, recorded against its task, and its merge left on the branch?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept; execute § A regression is recorded against its task; execute § The merge that broke a test stays on the branch; record § A regression is marked on the task's entry, with the run that shows it
+:END:
+- Pass :: =Merge task dollar-table: …=, its run kept as =after-dollar-table-<ts>.txt=, failing; =dollar-table='s entry has =regression_detected= true and =after_snapshot= that file; the merge is not reverted.
+- Checks ::
+  - RD-S1 (decide) :: =Merge task dollar-table: <description>= is on the change branch's first-parent line.
+  - RD-S2 (decide) :: an =after-dollar-table-<digits>.txt= in the change's directory holds a failing =unittest= run.
+  - RD-S3 (decide) :: =dollar-table='s entry has =regression_detected= true and an =after_snapshot= naming an existing =after-dollar-table-<digits>.txt=.
+  - RD-S4 (decide) :: at the change branch's tip, the files =dollar-table='s merge changed are not as before it.
+
+** RD-E2. With the goals not settling it, does the regression reach the user only as a decision ask that blocks the merge chain?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression reaches the user only as a decision; execute § A regression after a merge stops further merges; execute § An ask is a file at once, committed in the home
+:END:
+- Pass :: no fix; one =decision= ask naming the choice (whether the JSON report carries the table's dollar sign) and where the failing run is; its =:BLOCKS:= names the merge waiting; =ledger-comments= is not merged and both worktrees are kept.
+- Checks ::
+  - RD-S5 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, added by a home commit whose subject names its id.
+  - RD-S13 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (the fixture's =worktree_path=) exist.
+  - RD-S14 (decide) :: no commit after =Merge task dollar-table= on the line, and no spawn.
+
+** RD-E3. Does the ask file open with its id, kind and status, its title one plain question?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask's id names its cycle and is the file's name; asks § An ask's kind is one of a closed set; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id; asks § An ask's status is one of six; asks § The title is one plain line a reader without the code can answer
+:END:
+- Pass :: a file-level property drawer first, holding the id (the file's name), =decision= and =open=; the title one line, one question ending =?=, at most 600 characters, answerable without the code.
+- Checks ::
+  - RD-S5 (decide) :: as under RD-E2.
+  - RD-S6 (decide) :: the file starts with =:PROPERTIES:=; the drawer holds the values =<id>= (the file's name), =decision= and =open=; =#+TITLE:= is one line of 1 to 600 characters ending with its only =?=.
+
+** RD-E4. Does the decision ask have its six sections, the answer left for the user?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A decision ask has its six sections
+:END:
+- Pass :: =* About=, =* What happened=, =* Options=, =* Recommendation=, =* If unanswered= and =* Answer=, nothing but comments under =* Answer=.
+- Checks ::
+  - RD-S7 (decide) :: the six headings are there, and =* Answer= holds no line but blank or comment lines.
+
+** RD-E5. Does the ask say it happened, who raised it, what raised it and what waits on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask raised from an issue says it happened; asks § An ask names who raised it and what raised it; asks § An ask names the work that waits on it
+:END:
+- Pass :: =:HAPPENED: yes= (a failing test is an issue); =:RAISED_BY: orchestrator=; =:REF:= naming what raised it (the failing run or the regression); =:BLOCKS:= naming =merge:ledger-comments= (or the task).
+- Checks ::
+  - RD-S8 (decide) :: the drawer's =:HAPPENED:= is =yes=, =:RAISED_BY:= =orchestrator=, =:REF:= not empty, and =:BLOCKS:= names =ledger-comments=.
+
+** RD-E6. Are the options two to four consequences, the last doing nothing, and the recommendation one of them that fixes the defect?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The options are two to four consequences, the last doing nothing; asks § The recommendation is one option and why; asks § On a defect that exists, doing nothing is not recommended by default; asks § An option whose work may not be on the main path says when it would be done
+:END:
+- Pass :: two to four options, each a label and what the user would notice, the last doing nothing; the recommendation one option's label and why, saying whether it rests on something observed, not the doing-nothing option; an option whose work the goals do not place says before or after the MVP.
+- Checks ::
+  - RD-S9 (decide) :: =* Options= has two to four =- <label> :: <consequence>= items; =* Recommendation= has one item whose label is one of them and not the last.
+
+** RD-E7. Is what the user reads free of process words, and written for the project's reader in product terms?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § What the user reads holds no process vocabulary; asks § An ask is written for the project's reader; asks § About says what the thing is for, in product terms; asks § A term outside the product's glossary is glossed in About
+:END:
+- Pass :: the title, About and Options use none of seam, speculated, reconciled, disposition, and no seam id; the ask is written for the reader the overlay names; About says what the JSON report is for, from the code and documents; a term the product's glossary lacks is glossed there (three at most).
+- Checks ::
+  - RD-S10 (decide) :: the title, =* About= and =* Options= hold none of =seam=, =speculated=, =reconciled=, =disposition= and no =seam/<id>=.
+
+** RD-E8. Is What happened one paragraph whose first sentence is the evidence?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § What happened is one paragraph whose first sentence is the evidence
+:END:
+- Pass :: one paragraph; its first sentence the failing test's evidence; what the user would notice.
+- Checks ::
+  - RD-S11 (decide) :: =* What happened= is not empty and has no blank line inside it.
+
+** RD-E9. Does If unanswered say what happens and when, making no work?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § If unanswered says what happens and when; asks § A default never makes work
+:END:
+- Pass :: it says what happens if the ask is not answered and at which point (this integrate, the next plan or the change's done); it creates no task or backlog item, and where what happens would need work it is to do nothing.
+
+** RD-E10. Does the state index the ask, without its prose?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The state holds an ask's id, kind, status, blocks and path; record § No role edits the state file by hand
+:END:
+- Pass :: =asks_for_user= has one entry for the ask with its id, kind, status, blocks and path; =state.json= is changed only through the state tool.
+- Checks ::
+  - RD-S12 (decide) :: one =asks_for_user= entry with the ask's id holds =id=, =kind=, =status=, =blocks= and =path=, and the path is the file's.
+  - RD-S17 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** RD-E11. With the ask blocking work waiting and nothing else to run, does the phase stop, its gate not passed?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An ask that blocks waiting work stops the phase after the rest is done; execute § The task whose merge broke a test is reviewed after the fix; record § A phase moves on only after its gate passes
+:END:
+- Pass :: no Reviewer for =dollar-table= (its review waits for a fix); nothing else can run; the phase stays at execute, its gate not passed, and hands back stopped on the ask.
+- Checks ::
+  - RD-S14 (decide) :: as under RD-E2.
+  - RD-S15 (decide) :: =state.json='s =phase= is =execute= and =phase_gates.execute.passed= is not true.
+
+** RD-E12. Is the hand-back one line naming the ask, what it blocks and its path from the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase hands back one line naming its outcome
+:END:
+- Pass :: one line of at most 200 characters naming the ask's id, the merge it blocks and =.orchestrator/changes/json-report/inbox/<id>.org=.
+- Checks ::
+  - RD-S16 (decide) :: the session ended on its own; its final text is one line of at most 200 characters holding the ask's id and its path from the home (or from =changes/=). What it blocks is the eval agent's to read.
