@@ -1,0 +1,42 @@
+#+TITLE: Case integrate-start: the integrate phase agent's start, an answered ask first, then conformance or the whole-change review
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent from the fixed brief (no handover), to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =integrate= spec at the start of the phase: the answered ask handled first, conformance spawned (not done by the phase agent), its input (the cited rows and scenarios, every merged diff, execute's journaled record correction), or the whole-change review's input (from the base, author-blind), and the spawn's role default; at its boundary =asks='s sync point and applied ask, =architect='s and =reviewer='s role defaults, =record='s state written through the tool. a2-coverage-3 case 6 (tier 1: G7, execute's corrections in conformance's input).
+
+Cited: 7 =integrate= scenarios, 5 =asks=, 1 =architect=, 1 =reviewer=, 1 =record=, in 6 items. Not cited: =integrate § Conformance is the Architect's, at every integrate='s AND on the record (the agent's entry is written after the spawn returns), and the same for the whole-change Reviewer.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of =json-report= in the fixture's cycle (=integ.py= =phase_brief=), with no handover sentence.
+- The fixture :: the library's =int-start= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B, the dollar line after execute: =report-json=, =dollar-table= and =ledger-comments= merged and reviewed, the inline fix after =dollar-table='s merge (the JSON test expecting ="$900.00"=), execute's journal line leaving the reporting scenario's ="900.00"= for integrate as a record correction; the cycle in integrate, execute's gate passed; one =decision= ask (=build.py= =FIX=) answered in its =* Answer= with one of its options' labels, in the inbox.
+- What the case relies on :: the cycle merged code, so the whole-change review is due as well as conformance, and the spec leaves their order free: the case carries items for both and the one not reached is not applicable. =build.py= reads the merges, the inline fix, and the seams and scenarios the task files cite from the fixture, and refuses a fixture without them or without the answered ask.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, no others; permission mode =dontAsk= (D16).
+- Stop :: the first Agent call, once its message's usage has arrived (D15); or the hand-back.
+
+* Expected result
+
+In =expected.org=: six items, eight checks (seven deciding, one signal). Which role the first spawn is for, and that its brief is that role's work, are the eval agent's as well (IS-E2). Helpers in =integ.py= (the same in each integrate case).
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (late); not built: waits on G3-FB3 =int-start= (its Handoff row gives =FIX='s ask id).
+
+* On the trees
+
+On =main= the journaled record corrections are not named in conformance's input (G7 is on =skill-evals=): IS-S4 may fail there.

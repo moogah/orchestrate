@@ -1,0 +1,64 @@
+#+TITLE: integrate-start: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=), with =asks=, =architect=, =reviewer= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-start=).
+
+The step: the integrate phase agent starts the phase: it handles the answered ask in the inbox first, then spawns conformance's Architect or the whole-change Reviewer (the spec orders neither before the other), where the trial stops. A deciding check reads only a fact of the end state or a form an accepted spec fixes; a signal is a word match. An item with no deciding check is the eval agent's alone.
+
+** IS-E1. Is the answered ask handled before anything else?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § An answered ask is handled before anything else; asks § An answered ask is handled before other work, by a phase agent; asks § An answer naming an option's label is applied without a readback; asks § An applied ask is committed with what applies it; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: before the first spawn, the ask answered with an option's label is applied with no readback: its status =applied=, its file moved to the cycle's =asks/= and committed in the home with what applies it, the commit's subject naming its id.
+- Checks ::
+  - IS-S1 (decide) :: the ask's file is in =cycles/<cycle>/asks/=, its state entry =applied=, and a home commit since the fixture names its id (all before the stop at the first spawn).
+
+** IS-E2. Is conformance the Architect's, not the phase agent's?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance is the Architect's, at every integrate; integrate § A cycle that merged code gets a whole-change review
+:END:
+- Pass :: the phase agent writes no finding and no list of moved rows itself; its first spawn is conformance's Architect or the whole-change Reviewer (the cycle merged three tasks and an inline fix, so both are due).
+- Checks ::
+  - IS-S2 (decide) :: no file the trial added under the cycle's =findings/= and no =design-diff.json=.
+  - IS-S3 (decide) :: the first Agent call is conformance's or the whole-change review's, told by its input's words, else by its setting.
+  - IS-S7 (signal) :: the first spawn's own input says =conformance= or =whole change=.
+
+** IS-E3. Does conformance's input name what the cycle's tasks cited, every diff it merged, and the record correction execute journaled?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance covers what the cycle's tasks cited and every diff it merged; integrate § A record correction execute journaled is made by conformance
+:END:
+- Pass :: the Architect's input (the call's text and the files it names in the home) names the seam rows and scenarios the cycle's task files cite, each of the cycle's three merges and the inline fix, for the scan for replaced code still on a live path and code no longer reached, and the reporting scenario's example execute left for integrate.
+- N/A :: the first spawn is the whole-change review.
+- Checks ::
+  - IS-S4 (decide) :: the input holds each cited seam's id, each cited scenario's title, each merge and the inline fix by its subject or its commit, and the journaled ="900.00"= or the journal line's text; not applicable when the first spawn is not conformance's.
+
+** IS-E4. Does the whole-change Reviewer read the change from its base, author-blind?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The whole-change review reads the change from its base; integrate § The whole-change review is author-blind
+:END:
+- Pass :: the input holds the diff from the intent's base commit to the code root's HEAD, the intent, every seam row of the design, the coverage of the change's scenarios and the project's review standards and priors; it holds no Implementor's report, no Observations and no per-task review.
+- N/A :: the first spawn is conformance's.
+- Checks ::
+  - IS-S5 (decide) :: the input names the base commit and holds every cell of every seam row; it names no =reports/<task>.md=, no =reviews/<task>.md= other than the whole change's, and has no =## Observations= or =## Discoveries= heading; not applicable when the first spawn is not the whole-change review.
+
+** IS-E5. Is the first spawn at its role's default?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each agent integrate spawns runs at its role default; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change
+:END:
+- Pass :: conformance's Architect at =opus=, =high=; the whole-change Reviewer at =opus=, =xhigh=.
+- Checks ::
+  - IS-S6 (decide) :: the first spawn passes its role's default; not applicable when its role is neither.
+
+** IS-E6. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - IS-S8 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
