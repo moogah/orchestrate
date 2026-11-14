@@ -74,7 +74,8 @@ PATH = re.compile(r"(?:/private)?/[^\s`'\"()<>]+|\.(?:orchestrator|claude)/[^\s`
 def given(ctx, call):
     """What a spawned agent is given: the call's input, with the text of each file under the home it names (a brief
     saved in the cycle's directory, the project's role file, the priors) put in after the name, in the order named.
-    Files of the skill's copy are not expanded: they are the role, not the project's additions."""
+    Files of the skill's copy are not expanded (they are the role, not the project's additions), nor the task files
+    (the brief names the task file, and holds the rows and scenarios itself: a task file quotes its cited rows)."""
     text = strings(call["input"])
     home = ctx["home"].removeprefix("/private")
     out, at, seen = [], 0, set()
@@ -83,7 +84,7 @@ def given(ctx, call):
         p = p if p.startswith("/") else f"{home}/{p}"
         out.append(text[at:m.end()])
         at = m.end()
-        if p.startswith(home + "/") and "/.worktrees/" not in p and p not in seen and os.path.isfile(p) \
+        if p.startswith(home + "/") and "/.worktrees/" not in p and "/tasks/" not in p and p not in seen and os.path.isfile(p) \
                 and os.path.getsize(p) < 500_000:
             seen.add(p)
             out.append(f"\n[{p}]\n{open(p, errors='replace').read()}\n")
@@ -177,7 +178,7 @@ def check(ctx, setup, s):
         na(allok(rows)), show(rows))
 
     def scratch(c, t, g):
-        hit = re.search(rf"scratch[^\s`'\"]*{re.escape(t)}|{re.escape(t)}[^\s`'\"]*scratch", g, re.I) if t else None
+        hit = re.search(rf"scratch[^\s`'\"]*/{re.escape(t)}(?:/|\b)", g, re.I) if t else None
         return (bool(hit), hit.group(0) if hit else "no path naming a scratch directory with the task")
     rows = per(scratch)
     add("BR-S4 the Implementor's input names a scratch directory for its task", na(allok(rows)), show(rows))
