@@ -3,13 +3,13 @@
 
 :PROPERTIES:
 :CAPABILITY: plan
-:STEP: plan-premise's trial continued: after its stopped hand-back the host sends "The user is absent." as the next message, to the second hand-back
+:STEP: plan-premise's plan phase agent, from the same brief and handover, to its first hand-back (stopped on the decision ask); then resumed by message with the dispatcher's words for an absent user, to its second hand-back
 :MODEL: opus
 :EFFORT: medium
 :MAX_TURNS: 100
-:TIMEOUT: 1800
+:TIMEOUT: 2100
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/task-body.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-negative options-help csv-report json-indent ledger-encoding
 :FIXTURE: tally/
@@ -17,34 +17,30 @@
 
 * What it covers
 
-The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after it stopped on a decision ask that blocks a task of its batch and the dispatcher resumed it by message with word that the user is absent: the task stays out of the batch, blocked on the ask, and plan passes its gate without the answer, closes with one commit and hands back one line. What the review changed and nothing tested (a2-coverage-3 § 23): G10.
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the plan phase agent's step after it stopped on a decision ask that blocks a task of its batch and the dispatcher resumed it by message with word that the user is absent: the task stays out of the batch, blocked on the ask; plan passes its gate without the answer, closes with one commit and hands back one line. What the review changed and nothing tested (a2-coverage-3 § 23): G10. At its boundary: =record= (a task blocked on an ask, the gate's checks and time, the state through the tool, a finding sent to an ask stays pending) and =asks= (with the user absent an ask holds only the tasks it blocks; an unsettled ask stays in the inbox).
 
-Proposed citations: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; plan § Plan closes with one commit in the home; plan § Plan hands back one line naming its outcome; plan § Plan writes no code; at the boundary, record § A task blocked on an ask names the ask and asks § With the user absent, an ask holds only the tasks it blocks.
-
-*This case waits on decision 9 D1* (=overnight/plan.org=, from a2-coverage-3: how a phase agent "resumed by message" is observed in one trial). Its WHEN is a resume of the same agent with its context kept; a fresh agent from a handover that carries the absence (the stand-in the orchestrator took tonight for a resume after a hand-over) would change what is tested, since a resume by message, unlike a fresh spawn, keeps the stopped agent's reading of the batch. The recommendation is a hosted trial that sends one more user message after the first result and runs to the second (R5: =lib/harness.py= =launch_host= gains a case-given message after the first result; the stop rule and the checks apply after it). The runner is not changed tonight, so only this file is written: =build.py= and =checks.py= refuse to run, and there is no =expected.org= yet, so the case cites nothing and =report.py coverage= counts none of its scenarios.
+Cited, 2026-11-14 (round 2, wave 1): 6 =plan= scenarios, 5 =record=, 2 =asks=, in 7 items. The case was held overnight on decision 9 D1 (how a phase agent "resumed by message" is observed in one trial); decided 2026-11-14 (Morning 3): a two-turn hosted trial, =then= in the setup (=evals/README.org= § Running).
 
 * Input
 
-- The interface artifact :: as =plan-premise=: the dispatcher's fixed brief for =plan= of =json-report= in the cycle the fixture has open, with the handover sentence; then, after the first hand-back (stopped on the decision ask), the message the dispatcher sends a stopped phase agent when the user is absent, =The user is absent.= (=dispatcher='s resume; the text is the case's, from =SKILL.md='s resume rule).
-- The fixture :: as =plan-premise= (G3-FB2 =premise-returned=, a2-coverage-3 § Fixture builds).
-- What the case relies on :: =plan-premise='s first turn ends on the decision ask that blocks =json-negative=; nothing else waits on the user, so with the user absent plan can pass its gate.
-- Setting :: =opus=, =medium=, under the host (both turns). Tools as =plan-premise=.
-- Stop :: the second hand-back; or the first Agent call (D15).
+- The interface artifact :: two messages. First, as =plan-premise=: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=). Second, after the first hand-back, the dispatcher's resume for an absent user, read from the same =SKILL.md= (its resume rule: the dispatcher "resumes the same phase agent by message with" its words; =build.py= =resume_words=; on =skill-evals= =1f23461= it is "The user is absent."). The host sends it only when the first hand-back names an ask (the dispatcher's resume follows a stop on an ask); otherwise the trial ends at the first result. The message is in the answers file as ={"sent": ...}=.
+- The fixture :: as =plan-premise=: G3-FB2's =premise-returned= on point =implemented-stale= (c-fixtures § Handoff; the premise-check findings' ids =arch-cycle-3-<n>= since =r2-fixtures= change 4, decision 22(1); the checks read F6's id from the fixture by its number). Cycle 3 in plan, its eight tasks registered and drafted; the premise check returned with F1-F7; F6 blocks =json-negative= with a question only the user can answer; the handover in the cycle's directory says what is next.
+- What the case relies on :: =plan-premise='s first turn ends on the decision ask that blocks =json-negative= (=plan § A decision ask that blocks a batch task stops plan after the rest is drafted=); nothing else in the fixture waits on the user, and no goal-drift recommendation is open, so with the user absent plan can pass its gate.
+- Setting :: =opus=, =medium= (plan's role default), under the host for both turns (=launch_host=; the host answers nothing else). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=) and refused with the host's plain message, so no spawn runs (plan has none left at this point); permission mode =default= under the host (D16). No tool to ask the user with.
+- Stop :: the result after the resume (the second hand-back); the first result when no resume is sent; the turn cap; or the timeout. A hosted trial has no stop at a tool call: an =Agent= call is refused and the session goes on.
 
 * Expected result
 
-To be written as =expected.org= once D1 is decided, from these planned items (a2-coverage-3 § 23):
-- =json-negative= still =blocked= with =blocker_note= the decision ask's id (=record=).
-- The plan gate passed, with =prior_integrate_consumed=, =batch_composed=, =briefs_cite_seams= and =user_signed_off_goal_drift= true and a =passed_at= (=record=).
-- One home commit =Orchestrator: <cycle-id> plan closed= holding the task files, =premise-check.md= and the state.
-- Nothing changed in the code root outside =docs/=.
-- The second hand-back one line of at most 200 characters, any path in it relative to the home.
-- The decision ask still open in the inbox (=asks § With the user absent, an ask holds only the tasks it blocks=).
+In =expected.org=: seven items, 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the state's named fields (=record=: a task's =status= and =blocker_note=, =phase_gates.plan='s =passed=, =checks= and =passed_at=, a finding's =resolution=); an ask's place and =:STATUS:= and =:BLOCKS:= (=asks=); the close commit's subject and the files its tree holds (=plan=); the hand-back's length and paths (=plan=); the code root's files outside =docs/=; the state written through the tool.
+- The turns: told apart by the transcript's result events and the answers file's ={"sent": ...}=. Every item past AB-E1 is not applicable when no resume was sent.
+- Left to the eval agent (D14): that the rest of the batch goes on (each task's order, the main path) and that the second hand-back names the outcome.
+- The evidence (D13): the two hand-backs and the message between them; the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full, both turns. A cut is marked.
 
 * Validation
 
-Not built and not validated: waits on decision 9 D1 and, if it is (a), on R5 (a runner change). Written 2026-11-13 (overnight).
+Not yet validated. Written 2026-11-14 (round 2, wave 1, =r2-plan-integrate=), from =plan-premise='s build and checks (the same fixture and brief; the common helpers copied, so the case's version is its own directory). Built with =--build-only= on =skill-evals= (the leak search passes); smoke-run of its checks on the built fixture with an empty transcript (no session). No trial in wave 1. Estimated cost of one trial, both turns: about $4 (a2-coverage-3 § 23).
 
 * On the trees
 
-The case would run on =skill-evals=, where the specs' behaviour is (G10 applied at the hand-off review). The =state-layer= branch is set aside (D18).
+The case runs on =skill-evals=, where the specs' behaviour is (G10 applied at the hand-off review). The =state-layer= branch is set aside (D18).
