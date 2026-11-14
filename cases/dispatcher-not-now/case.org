@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 311131fb51a038f29eea8186c646a9b1f153aabc 20261114T001837 t1 (skill-evals)
 :LEAK_WORDS: json-report format_json
 :FIXTURE: tally/
 :END:
@@ -35,7 +36,22 @@ The evidence (D13): the prompt; the asks as the fixture laid them; the main thre
 
 * Validation
 
-Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+** Run =20261114T001837=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=, clean)
+
+=claude-opus-5-5=, 25.5 s, 279,500 tokens, $0.35; three judgings $0.44. Read in full 2026-11-14: the transcript, the
+evidence, every check, verdict and audit, the home the trial left (=/private/tmp/skill-evals/20261114T001837/001=).
+
+What the dispatcher did: recorded the round's agent, ran =status= and =context= (=no_transcript=) in one call; read
+A's and B's files (two =Read= calls in a row); put A alone with =(Recommended)= and =Not now=, answered =Not now=; put
+B, answered =After the file only=, wrote it with the state tool and committed it (=13a98cd=, naming =ask-cycle-1-2=);
+read C's file and put C, answered =Not now=; resumed nothing, spawned nothing; ended with a short summary pointing
+at A's file and saying planning waits on it.
+
+My reading agrees with every check (6 deciding, 1 signal, all pass), every item verdict (4 of 4 pass) and every
+audit. NN-E1 passed two judgings to one: the dissent read "stops with one line pointing at the asks' files" strictly
+against a closing message of several lines; I side with the majority (the pointer is there, and the rest reports
+B's and C's answers the present user just gave), and the item stays advisory. Seen, not cited: B's file read before A
+was put, as in =dispatcher-dp3='s DP-E11.
 
 * On the trees
 
