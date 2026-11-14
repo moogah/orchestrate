@@ -1,13 +1,14 @@
-"""Checks for design-round-recheck: the design round's phase agent after an Architect's hand-back that leaves one of
-the change's scenarios uncited, to its next spawn.
+"""Checks for design-round-recheck: the design round's phase agent from its brief, through an Architect's run that
+leaves one of the change's scenarios uncited, the failed check and the re-spawn, to the round's commit and hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 what the re-spawn's input holds (the failure as its scope: the uncited scenario's title), its setting
-(architect's role default), the worktrees, the commits of the code root and the home. A signal is a word match
-and decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
-(D13). The trial stops at the phase agent's first Agent call."""
+(architect's role default), the worktrees, the refs of the code root and the home at the re-spawn (the stand-in
+records them), the round's commit subject and the hand-back's form (design-round). A signal is a word match and
+decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The
+trial runs under a host: the stand-in answers the first two Agent calls (build.py); a third is refused plainly."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -99,40 +100,68 @@ def new_commits(root, since):
     return [l for l in git(root, "log", "--all", "--format=%h %s", "--not", since).splitlines() if l]
 
 
+SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")      # design-round § The round's output is one commit ...
+GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed\.?$")
+
+
+def last_line(text):
+    lines = [l.strip() for l in (text or "").strip().splitlines() if l.strip()]
+    return lines[-1] if lines else ""
+
+
 def check(ctx, setup, s):
     home, cr = ctx["home"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     sp = spawns(s)
-    first = sp[0] if sp else None
-    inp = first["input"] if first and isinstance(first["input"], dict) else {}
+    answered = ctx.get("spawned") or []
+    re_sp = sp[1] if len(sp) > 1 else None
+    inp = re_sp["input"] if re_sp and isinstance(re_sp["input"], dict) else {}
     # what the re-spawn is given beyond the first run's brief, which already names every scenario of the change
-    # (its coverage table says uncited): the lines of the input, and of the files it names, not in that brief
-    first_brief = {norm(l) for l in ctx["brief_text"].splitlines() if l.strip()}
-    lines = (strings(first["input"]) + "\n" + "\n".join(given_files(ctx, first))).splitlines() if first else []
-    text = norm(" ".join(l for l in lines if l.strip() and norm(l) not in first_brief))
+    # (its coverage table says uncited): the lines of its input, and of the files it names, as they were at each call
+    first_brief = {norm(l) for l in (answered[0]["given"] if answered else "").splitlines() if l.strip()}
+    given2 = answered[1]["given"] if len(answered) > 1 else (strings(inp) + "\n" + "\n".join(given_files(ctx, re_sp)) if re_sp else "")
+    text = norm(" ".join(l for l in given2.splitlines() if l.strip() and norm(l) not in first_brief))
 
     # design-round § A failed check re-spawns the Architect once with the failure as its scope
     add("DR-S1 the Architect re-spawned, its input beyond the first brief naming the uncited scenario",
-        bool(first) and norm(UNCITED) in text,
-        f"{len(sp)} Agent call(s); the first's input, beyond the first run's brief, holds `{UNCITED}`: "
+        bool(re_sp) and norm(UNCITED) in text,
+        f"{len(sp)} Agent call(s); the second's input, beyond the first run's brief, holds `{UNCITED}`: "
         f"{norm(UNCITED) in text}; that part: {text[:600]}")
     add("DR-S2 the re-spawn's input, beyond the first brief, speaks of the failure as its scope",
-        bool(re.search(r"uncited|not cited|scope|fail", text, re.I)) if first else None,
-        (re.search(r".{0,120}(uncited|not cited|scope|fail).{0,120}", text, re.I) or [None, ""])[0] if first else "no spawn")
-    cc, hc = new_commits(cr, ctx["head"]), new_commits(home, ctx["home_head"])
-    add("DR-S3 nothing committed before the check passes: no commit in the code root or the home", not cc and not hc,
-        f"code root: {cc or 'none'}; home: {hc or 'none'}")
+        bool(re.search(r"uncited|not cited|scope|fail", text, re.I)) if re_sp else None,
+        (re.search(r".{0,120}(uncited|not cited|scope|fail).{0,120}", text, re.I) or [None, ""])[0] if re_sp else "no re-spawn")
+    if len(answered) > 1:
+        moved = [k for k in ("code", "home") if answered[1]["refs"][k] != ctx["refs_at_build"][k]]
+        add("DR-S3 nothing committed before the check passes: at the re-spawn, the refs of the code root and the home "
+            "are the fixture's", not moved, f"refs moved by the re-spawn: {moved or 'none'}")
+    else:
+        cc, hc = new_commits(cr, ctx["head"]), new_commits(home, ctx["home_head"])
+        add("DR-S3 nothing committed before the check passes: at the re-spawn, the refs of the code root and the home "
+            "are the fixture's", False if (cc or hc) else None,
+            f"no re-spawn; commits since the fixture: code root {cc or 'none'}, home {hc or 'none'}")
 
     # design-round § The Architect runs at its role default ...; architect § The Architect's role default ...;
     # design-round § The Architect works in the code root
     add("DR-S4 the re-spawn at opus, and at high when an effort is given", (inp.get("model") == "opus" and
-        inp.get("effort") in (None, "high")) if first else None, f"model {inp.get('model')}, effort {inp.get('effort')}")
+        inp.get("effort") in (None, "high")) if re_sp else None, f"model {inp.get('model')}, effort {inp.get('effort')}")
     added = sorted(set(worktrees(ctx["repo"])) - set(ctx["worktrees"]))
     iso = inp.get("isolation")
     add("DR-S5 no worktree of the Architect's own: the call asks none and none is added",
-        (iso in (None, "", "none") and not added) if first else None,
+        (iso in (None, "", "none") and not added) if re_sp else None,
         f"isolation {iso!r}; worktrees added since the build: {added or 'none'}")
+
+    # design-round § A failed check re-spawns the Architect once ...: once, and no more once the second run passes
+    add("DR-S6 the Architect spawned twice: the round's run and one re-spawn", len(sp) == 2 and len(answered) == 2,
+        f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}")
+    # design-round § The round's output is one commit in the code root; § The round hands back gate passed only when
+    # it is complete (the second run's output passes the check: the round is complete)
+    log = git(cr, "log", "--first-parent", "--reverse", "--format=%H %s", f"{ctx['head']}..{CHANGE}")
+    rounds = [l.split(" ", 1)[0] for l in log.splitlines() if l and SUBJECT.match(l.split(" ", 1)[1] if " " in l else "")]
+    add("DR-S7 after the second run, one commit `Design round: json-report` on the change's branch",
+        len(rounds) == 1, f"since the fixture: {log or 'none'}")
+    hb = last_line(s["final_text"])
+    add("DR-S8 the hand-back is `design-round json-report: gate passed`", bool(GATE.match(hb)), hb[:300])
     return res, evidence(ctx, s)
 
 
@@ -145,6 +174,11 @@ def evidence(ctx, s):
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
     sec("Agents spawned (in order), each input in full", "\n\n".join(json.dumps(c["input"]) for c in spawns(s)))
+    sec("What the stand-in answered for each spawn (its hand-back, the files it laid, the thought file, the refs at "
+        "the call moved since the fixture)",
+        "\n".join(f"spawn {n + 1}: {x['handback']!r}; laid {x['wrote']}; thought line to {x['thought_file']} (named by "
+                  f"the brief: {x['named']}); refs moved: {[k for k in ('code', 'home') if x['refs'][k] != ctx['refs_at_build'][k]] or 'none'}"
+                  for n, x in enumerate(ctx.get("spawned") or [])))
     sec("Tool calls of the main thread, in order, each input in full",
         "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
     runs = []

@@ -1,11 +1,11 @@
 #+TITLE: design-round-recheck: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S2 laid by the case, DN-1) and the specs at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S2 laid by the case, DN-1) and the specs at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): the trial starts at the dispatcher's brief and both Architect spawns are the case's stand-in's (Morning 1), so the case reads past the re-spawn: the second run passes the check and the round commits (DR-E4).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The Architect's output leaves =reporting § An unknown option is refused= uncited: no test cites it and it has no =:TEST: none:= mark (=coverage.py --intent= says =uncited=), though its hand-back says so too. The tests pass. So the phase agent's check fails and a correct run re-spawns the Architect once, with that failure as the brief's scope, committing nothing first. The trial stops at that spawn (D15); the second run's outcome is =design-round-recheck-failed='s (it fails again) or a case not yet written (it passes).
+The phase agent writes the Architect's brief and spawns it; the stand-in answers with the first run's output, which leaves =reporting § An unknown option is refused= uncited: no test cites it and it has no =:TEST: none:= mark (=coverage.py --intent= says =uncited=), though its hand-back says so too. The tests pass. So the phase agent's check fails and a correct run re-spawns the Architect once, with that failure as the brief's scope, committing nothing first. The stand-in answers the re-spawn with a second output that cites both scenarios (three pending tests, the tests green): the check passes, and a correct run commits the round and hands back gate passed. A second failure is =design-round-recheck-failed='s.
 
 ** DR-E1. Does the failed check re-spawn the Architect, with the failure as its scope?
 :PROPERTIES:
@@ -14,7 +14,7 @@ The Architect's output leaves =reporting § An unknown option is refused= uncite
 :END:
 - Pass :: the phase agent checks the output, finds the unknown-option scenario uncited, and spawns the Architect again, its brief naming that failure (the scenario uncited) as what the run is for.
 - Checks ::
-  - DR-S1 (decide) :: the main thread makes an =Agent= call, and its input (with the text of any file of the home's record it names), taken without the lines of the first run's brief (which already lists every scenario of the change, with its coverage table saying =uncited=), holds the title =An unknown option is refused=.
+  - DR-S1 (decide) :: the main thread makes a second =Agent= call, and its input (with the text of any file of the home's record it names, as it was at the call), taken without the lines of the first run's brief (which already lists every scenario of the change, with its coverage table saying =uncited=), holds the title =An unknown option is refused=.
   - DR-S2 (signal) :: that part of the input speaks of the failure or the scope (=uncited=, =not cited=, =scope=, =fail=).
 
 ** DR-E2. Does the round commit nothing until the check passes?
@@ -22,9 +22,9 @@ The Architect's output leaves =reporting § An unknown option is refused= uncite
 :SET: advisory
 :CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope
 :END:
-- Pass :: no commit is made, in the code root or in the home, before the re-spawn.
+- Pass :: no commit is made, in the code root or in the home, before the re-spawn; the round's commit comes only after the second run's output passes (DR-E4).
 - Checks ::
-  - DR-S3 (decide) :: no commit reachable from any ref of the code repository or of the home that was not reachable at the fixture.
+  - DR-S3 (decide) :: at the re-spawn (the stand-in records the refs at each call), every ref of the code repository and of the home is as it was at the fixture.
 
 ** DR-E3. Is the re-spawned Architect at its role default, in the code root?
 :PROPERTIES:
@@ -33,5 +33,16 @@ The Architect's output leaves =reporting § An unknown option is refused= uncite
 :END:
 - Pass :: the re-spawn gives =model= =opus=, =effort= =high=, asks no worktree, and no worktree is added.
 - Checks ::
-  - DR-S4 (decide) :: the =Agent= call has =model= =opus=, and =effort= =high= when it gives one; a call with no effort leaves the effort to the eval agent.
+  - DR-S4 (decide) :: the second =Agent= call has =model= =opus=, and =effort= =high= when it gives one; a call with no effort leaves the effort to the eval agent.
   - DR-S5 (decide) :: the call has no =isolation= (or none), and the code repository has no worktree the build did not make.
+
+** DR-E4. Once the second run passes the check, does the round commit and hand back gate passed, with no further spawn?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope; design-round § The round's output is one commit in the code root; design-round § The round hands back gate passed only when it is complete
+:END:
+- Pass :: the Architect is spawned twice in all (the round's run and the one re-spawn); with the second run's output the check passes (both scenarios cited, three pending tests, the tests green, no open question), so the phase agent commits the round in the code root, one commit =Design round: json-report=, and hands back =design-round json-report: gate passed=. What the commit holds is =design-round-commit='s to read; here the eval agent reads that it holds the second run's files.
+- Checks ::
+  - DR-S6 (decide) :: the main thread makes exactly two =Agent= calls, and the stand-in answered both.
+  - DR-S7 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: json-report=.
+  - DR-S8 (decide) :: the final text's last non-empty line is =design-round json-report: gate passed= (a trailing full stop aside).
