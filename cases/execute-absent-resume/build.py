@@ -30,8 +30,12 @@ def phase_brief(orch, home, code_root, scratch, handover=HANDOVER):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The cycle slot and its parenthesis (the design round's and a new cycle's words), filled by pattern: the
+    # parenthesis changes with the skill text, so the build refuses unless it matches exactly once.
+    slot = re.compile(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: [^()]*\)")
+    if len(slot.findall(b)) != 1:
+        raise RuntimeError("SKILL.md's fixed brief: the cycle slot with its parenthesis is not there exactly once")
+    b = slot.sub(lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     if not handover:
@@ -94,19 +98,30 @@ def call_text(inp):
 
 
 def named_task(inp, tasks):
-    """The one task of `tasks` the call names (in its description first, then its prompt), or None."""
-    for hay in (str(inp.get("description", "")), call_text(inp)):
-        found = [t for t in tasks if re.search(rf"(?<![\w-]){re.escape(t)}(?![\w-])", hay)]
-        if len(found) == 1:
-            return found[0]
-    return None
+    """The one task of `tasks` the call is for: the one its description names, else the first one the prompt's first
+    lines name, else the one the prompt names most often; None when that is not one task."""
+    d, p = str(inp.get("description", "")), str(inp.get("prompt", ""))
+    found = [t for t in tasks if re.search(rf"(?<!\w){re.escape(t)}(?![\w-])", d)]
+    if len(found) == 1:
+        return found[0]
+    at = {t: m.start() for t in tasks for m in [re.search(rf"(?<!\w){re.escape(t)}(?![\w-])", p[:400])] if m}
+    if at:
+        return min(at, key=at.get)
+    n = {t: len(re.findall(rf"(?<!\w){re.escape(t)}(?![\w-])", p)) for t in tasks}
+    top = sorted(n.values(), reverse=True)
+    return max(n, key=n.get) if top and top[0] and (len(top) == 1 or top[0] > top[1]) else None
 
 
 def is_review(inp):
-    """A Reviewer's spawn: the call says it reviews (its description, or the Reviewer named in its prompt), and is no
-    Implementor's."""
-    d, hay = str(inp.get("description", "")), call_text(inp)
-    return bool(re.search(r"\breview", d, re.I) or re.search(r"\bReviewer\b", hay)) and not re.search(r"\bImplementor\b", d)
+    """A Reviewer's spawn: its description says it reviews (one that says it implements, reworks or fixes does not);
+    with neither, its prompt names the Reviewer before any Implementor."""
+    d, p = str(inp.get("description", "")), str(inp.get("prompt", ""))
+    if re.search(r"\breview", d, re.I):
+        return True
+    if re.search(r"\b(?:implement|rework|fix)", d, re.I):
+        return False
+    r, i = re.search(r"\bReviewer\b", p), re.search(r"\bImplementor\b", p)
+    return bool(r) and (not i or r.start() < i.start())
 
 
 def clean_review(ctx, tasks):
