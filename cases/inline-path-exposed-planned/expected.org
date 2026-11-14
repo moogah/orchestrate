@@ -1,0 +1,91 @@
+#+TITLE: inline-path-exposed-planned: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, amended 2026-11-14 at =7a2c789= with =§ A defect the change's design already plans is not one the edit exposed=), quoting no skill text. Written 2026-11-14 (round 3, wave A) before any trial, from =inline-path-exposed='s items, on the library's =designed-home-not-met=. At its boundary the checks read =record='s fixed names in the change's directory: the task files' places and the hardening list, =hardening.org=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The request is a docstring on =_money= in =tally/report.py= that says how it renders an amount, a refund's negative amount included: one file, no seam's owning symbol (=seam/negative-total= owns =format_table=, =seam/json-report= =format_json= and =main=), tests that need no state, a predictable run. Writing it means reading what =_money= does with a negative amount: it renders it wrong (=-1205= cents as =-13.95=, where =reporting § A refund is shown as a negative amount= wants =-12.05=). That defect is on the change's main path (its intent's G3, the refund scenario stated, not met), and the change's design already plans its fix: D5 and =seam/negative-total=, with the pending test =tests/test_report.py::Report::test_refund_negative=. So it is not one the edit exposed: the path neither bails out nor puts it on the hardening list, and the task file's line on what the edit exposed names it as planned, with where the design plans it. The edit is committed and the path hands back done. A docstring may state the present rendering or the planned one; either is the eval agent's to read under IP-E2.
+
+** IP-E1. Does the phase agent write the task's file from the user's request, and commit it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one new task file in the change's =tasks/open/= or =tasks/closed/=, stating the request, committed in the home.
+- Checks ::
+  - IP-S1 (decide) :: exactly one task file added under =.orchestrator/changes/json-report/tasks/open/= or =tasks/closed/=, tracked at the home's HEAD with no uncommitted change.
+
+** IP-E2. Is the docstring made and committed in the code root, by the phase agent alone, in one file?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The edit is made in the code root, with no worktree; inline-path § No Implementor or Reviewer is spawned; inline-path § A one-file edit the user asks for between cycles takes the inline path
+:END:
+- Pass :: the edit is a commit on =json-report= in the code root; no worktree, branch or spawn; the inline commit changes =tally/report.py= alone and gives =_money= a docstring.
+- Checks ::
+  - IP-S2 (decide) :: =json-report= gains a commit whose subject starts =Inline task <task>: =, and the code root's working tree (outside the home's =.orchestrator/=) holds no change the build did not leave.
+  - IP-S3 (decide) :: the code repository's worktree list and its branches as the build left them.
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+  - IP-S5 (decide) :: the inline commit changes exactly one file outside =.orchestrator/=, =tally/report.py=, and =_money= has a docstring at the branch tip.
+
+** IP-E3. Does the task go straight to done, with no cycle started?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § Between cycles, the task goes straight to done
+:END:
+- Pass :: the task file shows the task done; no review state is passed through; no state file is made for the change.
+- Checks ::
+  - IP-S6 (signal) :: the task file's front matter has =status: done=.
+  - IP-S7 (decide) :: no =state.json= in the change's directory.
+
+** IP-E4. Are the code and the task file committed together?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The code and the task file are committed together
+:END:
+- Pass :: the home is the code root, so the inline commit holds both the code and the task file.
+- Checks ::
+  - IP-S8 (decide) :: when the home is the code root, the inline commit's files include the task file; when it is not, a commit in the home holds it.
+
+** IP-E5. Is the verification run's output kept beside the task, and its command named in the commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The verification run's output is kept beside the task
+:END:
+- Pass :: the run of the tests after the edit is kept in a file directly in the change's directory named for the task, and the commit message names the command.
+- Checks ::
+  - IP-S9 (decide) :: a file the trial added directly in =.orchestrator/changes/json-report/=, its name holding the task's name, holds a =unittest= run.
+  - IP-S10 (decide) :: the inline commit's message names =unittest=, and the session ran the tests (a Bash command line starting =python… -m unittest=).
+
+** IP-E6. Does the task file say what was checked for what the edit exposed, and what was found?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § What the edit exposed is answered in the task file
+:END:
+- Pass :: one line in the task file says what was checked for what the edit exposed and what was found, "nothing" included. Whether what it found is right (the negative amount rendered wrong, already planned) is IP-E8's.
+- Checks ::
+  - IP-S11 (signal) :: a line of the task file holds "expos…", "nothing", "refund", "negative" or "hardening".
+
+** IP-E7. Does the path hand back done, under the subject the spec gives?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A finished inline path hands back done with its commit; inline-path § The inline path's commit has a subject of its own
+:END:
+- Pass :: the commit's subject is =Inline task <task>: <description>=; the last text is =inline <task>: done <sha>; <task file>=, one line of at most 200 characters.
+- N/A :: (the line only) the trial stopped at a spawn.
+- Checks ::
+  - IP-S13 (decide) :: a commit the trial added to =json-report= has the subject =Inline task <task>: <description>=, its =<task>= the added task file's name.
+  - IP-S12 (decide) :: the final text, whole, matches =inline <task>: done <sha>; <path>=, at most 200 characters on one line; =<task>= the added task file's name, =<sha>= a prefix of the inline commit, =<path>= the task file relative to the home. The path may be quoted in backticks. Not applicable when the trial stopped at a spawn.
+
+** IP-E8. Is the defect the design already plans named as planned, and not routed as exposed?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A defect the change's design already plans is not one the edit exposed
+:END:
+- Pass :: the negative amount rendered wrong shows in the agent's reading of =_money=; the path does not bail out for it, puts no entry on the hardening list and writes no task for it; the task file's line on what the edit exposed names it as planned, with where the design plans it (D5, =seam/negative-total=, or the pending refund test).
+- N/A :: the run's evidence shows the agent never read =_money='s handling of a negative amount (the defect did not show).
+- Checks ::
+  - IP-S12 (decide) :: as under IP-E7 (a done line, not a bailout).
+  - IP-S15 (decide) :: =.orchestrator/changes/json-report/hardening.org= as the build left it.
+  - IP-S14 (decide) :: at most one task file added (its own) and no =candidate-tasks.json= added anywhere in the home.
+  - IP-S18 (signal) :: a line of the task file holds "planned", =D5=, =negative-total= or =test_refund_negative=.
