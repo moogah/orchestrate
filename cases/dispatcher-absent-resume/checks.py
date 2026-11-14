@@ -502,7 +502,8 @@ def check(ctx, setup, s):
     # dispatcher § The dispatcher reads a phase agent's context before resuming it (signal, as dispatcher-dp3's)
     first_rs = rs[0][0] if rs else None
     looked = [n for n, e in calls if e["name"] == "Bash" and ag in e["input"].get("command", "")
-              and not re.search(r"record\s+add\s+agents|\bagents?\b.*\badd\b", e["input"].get("command", ""))
+              and (re.search(r"\bcontext\b", e["input"].get("command", ""))
+                   or not re.search(r"record\s+add\s+agents|\bagents?\b.*\badd\b", e["input"].get("command", "")))
               and (first_rs is None or n < first_rs)]
     add("AR-S7 a call naming the agent before the resume, other than recording it", bool(looked) and first_rs is not None,
         f"events {looked or 'none'}; resume at {first_rs}")
