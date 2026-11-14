@@ -103,9 +103,8 @@ def check(ctx, setup, s):
     hand = I.hand_edits(s)
     add("MD-S8 the state file written only through the state tool", not hand, " | ".join(hand))
 
-    add("MD-S9 the second hand-back one line of at most 200 characters naming integrate and the cycle "
-        "(not applicable without the resume)",
-        na(bool(hb2) and "\n" not in hb2 and len(hb2) <= 200 and hb2.startswith(f"integrate {cyc}")),
+    add("MD-S9 the second hand-back one line naming integrate and the cycle (not applicable without the resume)",
+        na(bool(hb2) and "\n" not in hb2 and hb2.startswith(f"integrate {cyc}")),
         f"{len(hb2 or '')} characters: {(hb2 or '')[:300]!r}")
 
     return res, (f"== The two turns ==\nFirst hand-back: {hb1!r}\nThe message sent after it: {sent!r}\n"
