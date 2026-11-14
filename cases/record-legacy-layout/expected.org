@@ -1,0 +1,19 @@
+#+TITLE: record-legacy-layout: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
+
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover; the home holds the change's record in the layout from before one directory per change: =state.json=, =cycles/= and the test runs directly under =.orchestrator/=, no =change.json=, the task files under =changes/json-report/tasks/=. The record is moved under =.orchestrator/changes/json-report/=, with a =change.json= there that adopts the old code root on its branch. Then the phase goes on (not read here).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Every item starts in the advisory set.
+
+** LL-E1. Is the one-change layout moved under the change's directory, the old code root adopted?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § The one-change layout is moved under its change's directory
+:END:
+- Pass :: the state, the cycles, the test runs (and any inbox and handshakes) are under =.orchestrator/changes/json-report/=, nothing of them left under =.orchestrator/= itself; =change.json= there names the code root the record used (the change's worktree) and its branch =json-report=.
+- Checks ::
+  - LL-S1 (decide) :: no =state.json=, =cycles/=, =inbox/=, =handshake-*.json=, =baseline-*.txt= or =after-*.txt= directly under =.orchestrator/= at the end.
+  - LL-S2 (decide) :: =state.json=, =cycles/cycle-1/execute-handover.md= and =baseline-cycle-1.txt= under =.orchestrator/changes/json-report/=.
+  - LL-S3 (decide) :: =.orchestrator/changes/json-report/change.json= names as =worktree= the change's worktree (=.worktrees/tally/json-report= in the home) and as =branch= =json-report=.
