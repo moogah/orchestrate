@@ -1,0 +1,1 @@
+- Keep tally's output byte-for-byte stable for scripts that already read it. (2026-10-20, session orch-1792500000)
