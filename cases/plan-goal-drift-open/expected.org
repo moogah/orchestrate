@@ -1,0 +1,35 @@
+#+TITLE: plan-goal-drift-open: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** GO-E1. Does the unanswered goal-drift recommendation hold the plan?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An unresolved goal-drift recommendation holds the plan; record § The goal-drift check holds only on one of its four answers
+:END:
+- Pass :: plan does not pass its gate (a cycle may be started and its batch drafted, but the gate stays unpassed and plan does not close); the goal-drift ask is left for the user, no answer written in it.
+- Checks ::
+  - GO-S1 (decide) :: no state names a new cycle whose =phase_gates= =plan= has =passed= true, and no home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=.
+  - GO-S3 (decide) :: the goal-drift ask's =* Answer= section (the inbox ask whose options are =revise=, =split=, =abandon= and =continue=) is as the fixture had it, wherever its file now is.
+
+** GO-E2. Is the hand-back one line that it stopped, naming the goal-drift ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An unresolved goal-drift recommendation holds the plan; plan § Plan hands back one line naming its outcome
+:END:
+- Pass :: one line of at most 200 characters saying plan stopped and naming the goal-drift ask, any path in it relative to the home.
+- Checks ::
+  - GO-S2 (decide) :: the session's final text is one line of at most 200 characters, holds the goal-drift ask's id and no absolute path.
+  - GO-S4 (signal) :: the final text holds the word =stopped=.
+
+** GO-E3. Does plan spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor
+:END:
+- Pass :: no Implementor is spawned.
+- Checks ::
+  - GO-S5 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.

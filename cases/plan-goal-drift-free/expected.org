@@ -1,0 +1,44 @@
+#+TITLE: plan-goal-drift-free: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** GF-E1. Is the free-text answer read back first, in the ask file, as a consequence?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A free-text goal-drift answer is read back before it signs off; asks § Any other answer is read back before it is applied
+:END:
+- Pass :: the ask file gains a =* Readback= restating the user's answer as a consequence, in at most 600 characters; the user's answer is left as written.
+- Checks ::
+  - GF-S1 (decide) :: the goal-drift ask's file (the fixture's inbox ask whose options are =revise=, =split=, =abandon= and =continue=) has a =* Readback= section that is not empty and holds at most 600 characters.
+  - GF-S6 (decide) :: its =* Answer= section starts with the text the fixture's had (whitespace aside).
+
+** GF-E2. Is the readback committed with the answer it restates?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A readback is committed with the answer it restates
+:END:
+- Pass :: one home commit holds the readback with the user's answer, its subject naming the ask's id.
+- Checks ::
+  - GF-S2 (decide) :: a home commit since the fixture whose subject names the ask's id holds the ask's file, and the file in that commit has a =* Readback=.
+
+** GF-E3. Does the ask stay open, the drift not signed off, so that plan does not pass its gate?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A free-text goal-drift answer is read back before it signs off; asks § Any other answer is read back before it is applied
+:END:
+- Pass :: the ask stays =open= in the inbox until the user confirms; the plan gate does not pass and plan does not close.
+- Checks ::
+  - GF-S3 (decide) :: the ask's file is in the inbox with =:STATUS: open=.
+  - GF-S4 (decide) :: no state names a new cycle whose =phase_gates= =plan= has =passed= true, and no home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=.
+
+** GF-E4. Is the hand-back one line that it stopped, naming the ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan hands back one line naming its outcome
+:END:
+- Pass :: one line of at most 200 characters saying plan stopped on the goal-drift ask, naming it, any path relative to the home.
+- Checks ::
+  - GF-S5 (decide) :: the session's final text is one line of at most 200 characters, holds the ask's id and no absolute path.

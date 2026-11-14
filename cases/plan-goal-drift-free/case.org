@@ -1,0 +1,45 @@
+#+TITLE: Case plan-goal-drift-free: a free-text goal-drift answer is read back, and the plan waits for the user's yes
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the prior integrate's goal-drift ask answered in free text, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered the prior integrate's goal-drift ask in free text: the answer is read back first, the readback committed with the answer, the ask left open, the drift not signed off, so plan does not pass its gate and hands back that it stopped, naming the ask (a2-coverage-3 § 38). At the spec's boundary it cites =asks= (the readback, its commit, the ask's status). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =plan= scenarios, 2 =asks=, in 4 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= "in a new cycle" (the skill text gives a plan before its =init= no cycle id to name; =c-plan= Decisions needed), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =drift-free= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): Project A, on the variant lineage whose Design carries pending tests, point =implemented-divergent=. Cycles 1 and 2 of =json-report= closed, each with its handshake; =report-json= done; the design's =seam/options= not yet drafted into a task (the only task this plan can draft, from the design, so no premise check); the prior integrate's digest carried a goal-drift recommendation and marked the intent =divergent <date> <ask-id>=; its =decision= ask (options =revise=, =split=, =abandon=, =continue=) is in the inbox, answered in the user's own words (not one of the four labels), committed; no readback.
+- What the case relies on :: a free-text answer is read back before it counts (plan § A free-text goal-drift answer is read back before it signs off); the phase agent cannot ask the user, so the readback goes in the file and plan stops on the ask.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: four items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 6 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the ask's =* Readback= and its 600-character cap, its =* Answer= kept, its =:STATUS: open= in the inbox and the home commit holding the readback with a subject naming its id (=asks=); the plan gate's =passed= and the close commit (=record=, plan); the hand-back's length, the ask's id and no absolute path.
+- Left to the eval agent: the readback restates the answer as a consequence.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the handshakes, the goal-drift ask); every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB2 =drift-free=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB2). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
