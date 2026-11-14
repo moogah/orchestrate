@@ -1,0 +1,42 @@
+#+TITLE: Case record-state-restore: the state file is missing mid-cycle and the cycle's directory holds its archive
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the execute phase agent continuing a cycle from its handover, its state file missing and an archive of it in the cycle's directory, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13), its recovery requirement: a state file missing mid-cycle, with an archived state of that cycle in the cycle's directory, is restored from it. Tier 3 case 42 of =overnight/reports/a2-coverage-1.org=; the pair of =record-state-missing=.
+
+Cited: 1 =record= scenario, in 1 item.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), laid as the library lays it, except that the change's state is committed at =cycles/cycle-1/state.json= and not at =state.json= (=build.py= =archive_only=): the archive is the state at the handover, unclosed.
+- What the case relies on :: the archive names the cycle the handover continues; it is the only copy of the state.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: one item with 3 deciding checks. The evidence: the home's commits, every file added or changed in the home, the archive, the change's branch, the main thread's calls, the state tool's results, the hand-back.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+
+* On the trees
+
+The restore is in the skill text on =main= and =skill-evals= alike (=state.md= § Recovery).
