@@ -392,3 +392,5 @@ def seam_row(root, seam="seam/json-report"):
     row = next(l for l in text.splitlines() if l.startswith(f"| {seam} "))
     return "| " + " | ".join(c.strip() for c in row.strip().strip("|").split("|")) + " |"
 
+# G1-FB7's name for two-repos-first (dispatcher-hb-second-opening).
+HOMES["opened-two-repos"] = HOMES["two-repos-first"]
