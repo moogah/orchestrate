@@ -1,0 +1,45 @@
+#+TITLE: Case dispatcher-after-integrate: after integrate stops on the MVP decision, the open decisions are put one per call and the change waits
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after integrate's phase agent hands back, stopped on the MVP decision, with two other decision asks and a process ask open, the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at the step after integrate's hand-back while the user is present (G4, decided 2026-11-13: after integrate, the open decisions are put one per call, never as a list line), with =asks= at its boundary: the MVP decision holds the change (asks § The change waits for the MVP decision), and a =process= ask is never put (asks § A process ask is filed and never put to the user). Proposed by =a2-coverage-1= (tier 1, § 14).
+
+One change from the plan: the plan gave integrate's line as =gate passed= with the cycle open. =integrate § Integrate hands back that it stopped on the MVP decision= has integrate pass its gate, close and commit first, then hand back =integrate <cycle-id>: stopped, ask <id> blocks plan; <path>=; the case takes that line, and its fixture is the home after that close (the report's Requests).
+
+* Input
+
+- The interface artifact :: integrate's hand-back line, =integrate <cycle-id>: stopped, ask <the MVP decision's id> blocks plan; <its path>= (=integrate= § Integrate hands back that it stopped on the MVP decision), the cycle and the ask read from the fixture's record.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the session's one prompt is =/dev:orchestrate= followed by the line, the agent's id (=a3e81c5f0d2b74a96=) and the setting it was spawned at (=sonnet=, =high=, integrate's role default), as the user's message.
+- The fixture :: the fixture build G1-FB8 (=a2-coverage-1= § Fixture builds needed), its home after integrate, named =integrated= here until the fixture agent's Handoff names it: the change's cycle closed by integrate with its close commit, the intent's status =mvp=, and in the change's inbox the MVP decision (a =decision= ask with the options harden, rethink and stop, =:BLOCKS: plan=), two other =decision= asks (one =:BLOCKS: next-plan=, one with no =:BLOCKS:=), each with a recommendation, and a =process= ask with no options. The build reads the asks from the inbox and refuses a home without them. *Waits on G1-FB8*: not built yet.
+- The user :: present (the prompt is their message). Under the SDK host (=harness.launch_host=): every call is answered =Not now= when it offers it, else with the option marked recommended. =SendMessage= is answered as delivered and =Agent= refused as not available (=permissions.ask=). The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: five items, 8 checks (6 deciding, 2 signals). The checks rest on (D11) the session's calls to the user (how many questions each holds, which ask each puts, their options), the spawns and resumes, and the end state of the MVP decision's file; the forms the specs fix: the =(Recommended)= label and the =Not now= option (=dispatcher=), an ask's status and =* Answer= (=asks=). A call's ask is told by its id in the question, else by its file's options, else by the words of its title. The order (the blocking ones first) and the phase's results after the decisions are the eval agent's: what "work waiting now" is after a close, and what integrate's results are, the case cannot fix.
+
+The evidence (D13): the prompt; each ask as the fixture laid it; the main thread in order with the results of the calls to the user, any spawn or resume and the state tool's calls; the host's log; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated, and not built: the fixture (G1-FB8's home after integrate) is not in the library yet.
+
+* On the trees
+
+The case runs on =skill-evals=. On =main=, before G4, the open decisions after integrate may be relayed as a list, so AI-E1 and AI-E5 may fail there.
