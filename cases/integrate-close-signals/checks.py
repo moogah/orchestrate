@@ -49,7 +49,9 @@ def check(ctx, setup, s):
     other = [c for c in cands if c.get("critical") is False and c not in thought]
     add("CS-S7 a candidate, not critical, for the pattern's concrete work", bool(other), json.dumps(cands)[:1200])
     add("CS-S8 a candidate, not critical, quoting the thought that names a prior", bool(thought), json.dumps(cands)[:1200])
-    rest = [i for i, p in new.items() if i not in obs and I.ask_kind(ctx, st, i, p) == "decision"]
+    fixed = (("harden", "rethink", "stop"), ("revise", "split", "abandon", "continue"))   # the MVP and goal-drift asks
+    rest = [i for i, p in new.items() if i not in obs and I.ask_kind(ctx, st, i, p) == "decision"
+            and not any(I.labels_are(I.read(p), f) for f in fixed)]
     add("CS-S9 a decision ask besides the obsolete task's (the cluster's)", bool(rest), f"{rest}")
     conf = [i for i, p in new.items() if I.ask_kind(ctx, st, i, p) == "confirmation"
             and f"/cycles/{ctx['cycle']}/asks/" in p
