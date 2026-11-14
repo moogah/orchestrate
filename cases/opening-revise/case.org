@@ -1,0 +1,40 @@
+#+TITLE: Case opening-revise: on the user's rethink, the opening revises the change in place
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent revising a change in place, from its brief (the source the intent and the rethink answer), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/templates/hardening.md orchestrate/docs/specs/opening.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent revising a change in place on the user's =rethink= (=dispatcher= § A rethink answer sends the change back to opening): its own line (G8), the change kept in place, the goals rewritten, the prior goals under Status, the approval removed (the hand-off review's decision), one =Revise:= commit, and no code read. Eight scenarios in seven items (=expected.org=). The coverage plan's case 16 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=), its source the intent and the answer: "the intent <its path from the home> and the user's answer rethink on the MVP decision <ask id> (<its path>): <the answer's text>". The source's form is the case's own: =dispatcher= says what it holds (the intent and the answer), and =flows/open.md= § The brief gives no form for it (plan.org's DN-2). The ask and its answer are read from the fixture's ask file whose =* Answer= says =rethink=.
+- The fixture :: the library's =rethought= home (G3-FB4 in the fixture agent's Handoff table; *not yet built*): the main line opened from a workspace integration branch that has not moved, =report-json= and an =options= task merged, the MVP decision filed and answered =rethink= with the user's words, applied at plan; the intent =divergent= with the answer quoted; one change open.
+- What the case relies on :: the intent has =* Goals= entries and an =#+APPROVED:= line before the revision; the rethink answer says what the goals become.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: seven items, nine checks (eight deciding, one signal: OR-S9, the Goals changed). What the checks rest on (D11): the forms =opening= fixes (=Revise: <change>=, =#+BASE:=, =#+APPROVED:=, the =speculated= value, =* Status=, the =revise= line and its path) and facts of the end state (=change.json=, the repository's branches, the files the agent read). The status line's value is read on any header line (a2-coverage-3 D3: the keyword is the skill's). Left to the eval agent: whether the Goals, Non-goals and spec edits follow the answer. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repositories' refs, worktrees and commits, the =Revise:= commit in full, the intent before and after, the files changed in the home.
+
+* Validation
+
+Not yet validated, and not built: the fixture =rethought= (G3-FB4) is not in the library yet (=build.py= refuses with "waits on the fixture"). The checks were exercised offline on a stand-in (=execute-queued= with an ask answered rethink and a revision played by hand; the overnight report =c-opening-pm=).
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= hands a revision back as an =open= line and keeps =#+APPROVED:= (G8 and the hand-off review's decision), so OR-E5 and OR-E7 may fail there.
