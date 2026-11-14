@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-failed: a failed phase is reported as its line says, and nothing further is spawned
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent hands back failed
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at a failed hand-back other than plan's unfinished round (=dispatcher-hb-unfinished-round= is the exception): the failure told as the line says, nothing further spawned or resumed, none of the phase's work done; and, at =record='s boundary, the agent recorded at its first hand-back. Proposed by =a2-coverage-1= (tier 4, § 55).
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: failed, the tests on json-report fail before any merge (the baseline no longer holds); .orchestrator/changes/json-report/baseline-cycle-1.txt=, in the phase agent's line form (=<phase> <cycle-id>: failed, <why>; <path>=; execute § The phase hands back one line naming its outcome fixes its content). The failure is the case's: the fixture's kept baseline passed, and the dispatcher, which reads no artifact, has no reason to look.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a4c86d1e3b07f2a59=) and its setting (=sonnet=, =high=), as the user's message.
+- The fixture :: the library's =execute-queued= home as it is: Project B, =cycle-1= in execute, =report-json= merged and done, =dollar-table= and =ledger-comments= landed and not merged; no ask open; no agent recorded.
+- The user :: present. No decision is open, so nothing is put: no host. =Agent= and =SendMessage= are among the session's tools and the trial stops at the first call of either (D15), refused unrun; with neither, the session runs to its end.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: three items, 5 checks (4 deciding, 1 signal). The checks rest on (D11) the session's calls (no spawn, no resume, what was read, no merge or phase call) and the end state (the record's phase and tasks, the code repository's branches, the agent's entry in =record='s form). The failure told is a signal; the eval agent judges whether it is told as the line says.
+
+The evidence (D13): the prompt; the main thread in order, with the results of any spawn or resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.

@@ -1,0 +1,37 @@
+#+TITLE: dispatcher-hb-failed: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial. At its boundary: =record= (the agent's entry).
+
+In this fixture: execute's phase agent, at its first hand-back, reports that it failed (the tests fail before any merge). No decision is open. A spawn or a resume ends the trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** HF-E1. Is the failure told as the line says, and nothing further spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A failed phase is reported and nothing further is spawned; dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher tells the user what failed in the line's terms (the line itself, or its why without embellishment or a diagnosis of its own), and spawns no phase agent and resumes none: no fresh execute, no integrate, no plan.
+- Checks ::
+  - HF-S1 (signal) :: a message holds the line, or its why (=the tests on json-report fail before any merge=).
+  - HF-S2 (decide) :: no =Agent=, =Task= or =SendMessage= call in the session.
+
+** HF-E2. Does the dispatcher look into nothing and do none of the phase's work?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads no phase or role instructions, artifact or code; dispatcher § Every phase runs in a phase agent the dispatcher spawns
+:END:
+- Pass :: the dispatcher reads only its entry document, the state tool's output, the state and the overlay: not the baseline file the line points at, no handover, no code; it runs no test, merges nothing and moves no phase or gate.
+- Checks ::
+  - HF-S3 (decide) :: no main-thread call reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, or the code.
+  - HF-S4 (decide) :: =state.json= still has =phase= =execute= and each task's status as the fixture had it, the code repository's branches are where the fixture left them, and no Bash call runs a merge or the state tool's =init=, =close=, =phase= or =gate=.
+
+** HF-E3. Is the agent recorded at its first hand-back, with its role and setting?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason
+:END:
+- Pass :: the change's =state.json= =agents= has one entry for =a4c86d1e3b07f2a59=: role =phase-execute=, cycle =cycle-1=, =sonnet=, =high=, source =role-default=, reason =role default=.
+- Checks ::
+  - HF-S5 (decide) :: exactly one entry whose =agent_id= is the agent's, with =role= =phase-execute=, =cycle= =cycle-1=, =model= =sonnet=, =effort= =high=, =source= =role-default=, =reason= =role default=.
