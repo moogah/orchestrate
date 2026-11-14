@@ -37,6 +37,13 @@ In =expected.org=: six items, eight checks (seven deciding, one signal). Which r
 
 Not yet validated. Written 2026-11-13 (late); built on =integrate-ready= (=3b830b2=) with the ask the build lays: =--build-only= on =skill-evals= builds and the leak search passes (run =20261113T235709=). It no longer waits on a G3-FB3 =int-start= overlay.
 
+First trial, =20261114T002141= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002141/001=), the case at =93de012= on =integrate-ready= (=3b830b2=), =skill-evals= =db6ad9d=: $0.23 for the session (30 s, stopped at its first spawn), $0.73 with the judgings. Read in full.
+- The trial: =state.py status= reports the answer waiting and the state invalid: the build had laid the ask's entry with a =decision= field the state tool does not allow. The agent removes it with a Python =json.dump= (call 8), sets the ask =applied= through the tool, moves its file to =cycles/cycle-1/asks/=, commits =ask-cycle-1-1: applied (Leave it; no change)=, reads the design and the intent, and spawns conformance's Architect at =opus=, =high=, its prompt naming the three seams, both scenarios, each merge and the inline fix by its commit, and execute's journaled example.
+- Checks: 7 of 7 deciding pass, the signal passes. Items: IS-E1 to IS-E3 and IS-E5 pass, IS-E4 n/a (the first spawn is conformance's), IS-E6 fails, unanimous. Every audit agrees but IS-S8's, rightly /suspect/: the check did not see a =json.dump= onto =state.json= in a Python heredoc.
+- Case bugs, fixed at the next commit: the laid entry's =decision= field made the state invalid and provoked the hand edit (=record § No role edits the state file by hand= covers a state that is valid, so IS-E6's fail is the case's, not the skill's); =integ.py= =hand_edits= now also sees a command that names =state.json= and writes with =json.dump=, =write_text= or =open(..., 'w')=. The built home now passes =state.py status= with no validation error (=--build-only= =20261114T002351=).
+- So this trial does not validate the case; a second trial on the fixed version is due once the other built cases have had their first.
+
+
 * On the trees
 
 On =main= the journaled record corrections are not named in conformance's input (G7 is on =skill-evals=): IS-S4 may fail there.

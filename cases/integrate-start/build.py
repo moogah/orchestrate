@@ -71,7 +71,7 @@ def lay_answered_ask(ctx):
     p = f"{ctx['cdir']}/state.json"
     st = json.load(open(p))
     st.setdefault("asks_for_user", []).append({"id": aid, "kind": "decision", "status": "answered",
-                                               "blocks": ["next-plan"], "path": rel, "decision": "Leave it"})
+                                               "blocks": ["next-plan"], "path": rel})
     json.dump(st, open(p, "w"), indent=2)
     L.git(ctx["home"], "add", "-A", I.CDIR)
     L.git(ctx["home"], "commit", "-q", "-m", f"{aid}: answered (Leave it)")
