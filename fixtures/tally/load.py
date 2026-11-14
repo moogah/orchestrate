@@ -240,6 +240,29 @@ HOMES.update({
     "integrated": _fb4("mvp", "fb8-integrated"),
     "integrate-passed": _fb4("hardened", "fb8-integrate-passed", "cycle-3 execute closed"),
     "split-home": _split(),
+    # G3-FB8: Project B, one repository at the glossary point, no change; backlog adds two .tasks/ items.
+    "fresh-b": {"code": "glossary", "repo": "repos/tally", "steps": [("home", ["home-b"])], "dirs": [".claude/orchestrator/roles"]},
+    "backlog": {"code": "glossary", "repo": "repos/tally", "steps": [("home", ["home-b", "backlog"])], "dirs": [".claude/orchestrator/roles"]},
+    # G3-FB9: Project A on designed-ready, the change opened, two task files a split tool generated, agents-pending.json.
+    "plan-ready": {"code": "designed-ready", "repo": "", "exclude": [".worktrees/", ".claude/"],
+                   "steps": [("Orchestrator: open json-report", ["home-a", "change-a-wt"]),
+                             ("Tasks split-json-output, split-unknown-option: generated", ["plan-ready"])],
+                   "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]},
+    # H12, H15, P10's home: as planned.
+    "planned-absorb": {"code": "planned", "repo": "", "exclude": [".orchestrator/", ".claude/"], "steps": [(None, ["absorb"])],
+                       "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]},
+    "planned-flaky": _task("planned-flaky", "task-report-json"),
+    "flawed-implemented": _task("flawed-merged", "task-report-json-ready"),
+    # H14: cycle-1 in execute on the pending dollar Design, three tasks ready, nothing merged, no brief.
+    "execute-ready": {"code": "dollar-planned", "repo": "repos/tally",
+                      "steps": [("home", ["execute-home"]), (f"plan {CYCLE}: closed", ["exec-ready"])],
+                      "dirs": [], "worktrees": [(".worktrees/tally/json-report", CHANGE)]},
+    # H4: the round's answers applied, --json anywhere (seam/options' row and tests still as drafted).
+    "rerun-ready": _round("answered-anywhere"),
+    # c-record-asks Q9: execute-queued with ledger-doc opened and designed beside json-report.
+    "two-changes": dict(HOMES["execute-queued"], code="two-changes",
+                        steps=HOMES["execute-queued"]["steps"] + [("Orchestrator: open ledger-doc", ["change-b-doc"])],
+                        worktrees=HOMES["execute-queued"]["worktrees"] + [(".worktrees/tally/ledger-doc", "ledger-doc")]),
     # G3-FB4: Project A on the pending main line at its MVP, the change opened from ws/json-report.
     "mvp-pre": _fb4("mvp-pre", "fb4-mvp-pre", "cycle-2 execute closed"),
     "mvp-open": _fb4("mvp", "fb4-mvp-open"),

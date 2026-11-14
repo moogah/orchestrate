@@ -51,6 +51,9 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"task-report-json-ready/{_Q}/report-json.md": (("design-ready", "open"),),
          f"task-refuse-options/{_Q}/refuse-options.md": (("design-ready", "open"),),
          f"fb1-reported/{_Q}/report-json.md": (("design-ready", "open"),),
+         f"plan-ready/{_Q}/split-json-output.md": (("design-ready", "open"),),
+         f"plan-ready/{_Q}/split-unknown-option.md": (("design-ready", "open"),),
+         f"exec-ready/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
          f"fb3-dispatched/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
          f"fb3-landed/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
          f"fb3-landed/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
@@ -193,6 +196,14 @@ def variants(root, c, commit, merge):
     v["red-lc"] = commit(v["d-red"], "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments"])
     v["red-rj-merged"] = merge(v["d-red"], v["red-rj"], RJ)
     v["hang"] = commit(c["d-designed"], "Implement task ledger-stream: read a ledger as it grows", ["hang-test"])
+    # The rest: a glossary on base (G3-FB8); planned with a lock-sensitive test (P17); report-json merged with its
+    # pending marker left, its row edited and ordered's tie-break dropped (P10); the round's answers applied with
+    # --json anywhere (H4); ledger-doc designed (two-changes).
+    v["glossary"] = commit(c["base"], "docs: a glossary of tally's words", ["glossary"])
+    v["flaky"] = commit(c["decided"], "tests: the ledger store is free", ["flaky"])
+    v["flawed"] = commit(v["ready"], IMPL, ["flawed"])
+    v["flawed-merged"] = merge(v["ready"], v["flawed"], RJ)
+    v["anywhere"] = commit(v["designed-p"], "Design round: json-report: the questions answered (D3, D4)", ["design-anywhere"])
     # P12: a workspace branch ws/reporting the change was cut from, moved since by another change's spec edit at the
     # same place as the Open's (ws-moved); and a code commit on each side at one line (ws-moved-code).
     v["ws-other"] = commit(c["base"], "Merge change grand-total into ws/reporting", ["ws-grand-total"])
@@ -207,6 +218,7 @@ def variants(root, c, commit, merge):
     v["csv"] = commit(c["base"], "Open: csv-ledger", ["open-csv"])
     # A second change on base, a doc fix with no scenario.
     v["doc"] = commit(c["base"], "Open: ledger-doc", ["open-doc"])
+    v["doc-designed"] = commit(v["doc"], "Design round: ledger-doc", ["design-doc"])
     # The Open with an unapproved intent (new terms, an open question) and its Design with two open questions.
     v["q-opened"] = commit(c["base"], "Open: json-report", ["open", "open-questions"])
     v["q-designed"] = commit(v["q-opened"], DR, ["design", "pending-main"])
@@ -259,6 +271,12 @@ def points(c):
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
         "base": {"main": c["base"]},
+        "glossary": {"main": c["glossary"]},
+        "planned-flaky": {"main": c["flaky"], CHANGE: c["flaky"], BRANCH["report-json"]: c["flaky"]},
+        "dollar-planned": {"main": c["base"], CHANGE: c["dp-designed"]},
+        "flawed-merged": {"main": c["ready"], CHANGE: c["flawed-merged"], BRANCH["report-json"]: c["flawed"]},
+        "answered-anywhere": {"main": c["base"], CHANGE: c["anywhere"]},
+        "two-changes": dict(queued(c, "d"), **{"ledger-doc": c["doc-designed"]}),
         "done-stop": fb4(c, c["done-stop"]),
         "split": dict(recordonly(c, c["divergent"]), **{"options-check": c["split"]}),
         "red-base": {"main": c["base"], CHANGE: c["d-red"], BRANCH["report-json"]: c["red-rj"], BRANCH["dollar-table"]: c["red-dt"],
@@ -491,7 +509,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -626,6 +644,28 @@ def variant_premises(root, c):
     want(failing(c["red-rj-merged"], c["red-lc"]) == ["test_empty_ledger_says_so"], "red-compare: ledger-comments leaves only the baseline's failure")
     want(failing(c["red-rj-merged"], c["red-dt"]) == ["test_empty_ledger_says_so", "test_scenario_example"], "red-compare: dollar-table breaks a test that passed")
     want("while seen == 0" in show(root, c["hang"], "tests/test_stream.py"), "hang: the task's test never ends")
+    # planned-flaky: the store test passes with no lock; with tally-run.lock in the common git dir it fails and leaves .seen.
+    wt = tempfile.mkdtemp(prefix="tally-l-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, c["flaky"])
+        r1 = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
+        common = git(wt, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        open(f"{common}/tally-run.lock", "w").write("4242\n")
+        r2 = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
+        seen = os.path.exists(f"{common}/tally-run.lock.seen")
+        for f in ("tally-run.lock", "tally-run.lock.seen"):
+            if os.path.exists(f"{common}/{f}"):
+                os.remove(f"{common}/{f}")
+        want(r1.returncode == 0 and r2.returncode != 0 and seen and "locked by another run (pid 4242)" in r2.stderr,
+             "planned-flaky: the store test passes with no lock, fails and leaves .seen with one")
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
+    # flawed-merged: the marker left on the promoted test, the row edited, the tie-break dropped with its docstring kept.
+    fr = show(root, c["flawed-merged"], "tally/report.py")
+    want("@unittest.expectedFailure" in show(root, c["flawed-merged"], "tests/test_json.py") and "ties by name" in fr and "-totals[c])" in fr
+         and "built by =format_json= as a dict" in show(root, c["flawed-merged"], "docs/changes/json-report/design.org"),
+         "flawed-merged: the planted flaws")
     # G3-FB4: the record correction's commit names its pin; mvp-pre's tests have no pending marker left on the
     # main path; mvp's status line names mvp-pre's head; mvp-recordonly's last merge changes only the design.
     want("Pinned by: tests/test_json.py" in git(root, "log", "-1", "--format=%B", c["rc"]), "mvp-pre: the record correction names its pin")
