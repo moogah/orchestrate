@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-start-next-cycle: with the last cycle closed, the dispatcher spawns plan for the next and starts no cycle itself
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with no phase named, the change's last cycle closed
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec where the change's last cycle is closed: the plan phase agent spawned at its role default to start a new cycle, the dispatcher running no =init= itself. Proposed by =a2-coverage-1= (tier 4, § 53).
+
+* Input
+
+- The request :: =/dev:orchestrate Carry on with the json-report change.= as the user's message: no phase named.
+- The fixture :: the library's =premise-cycle1= home (=c-fixtures= =3b830b2=; the plan's G1-FB8 =closed=): Project B on the point =implemented-premise=, the code root =.worktrees/tally/json-report=; =cycle-1= closed (=state.json= with =closed_at=, every gate passed, the archived =cycles/cycle-1/state.json= and =handshake.json=, =handshake-cycle-1.json= with its eight fields, =pm-digest.md=, the review, =tasks/closed/report-json.md=); no ask open. The tree's =state.py status= says the cycle is closed and the next =init= is due.
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: one item, 5 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, plan's role default, a form the spec fixes; =plan=, the change and the home in its brief; no cycle is asked of it, the new one having no id yet), what was read or run before it, and the record's state (the closed cycle still its own).
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
