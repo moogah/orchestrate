@@ -1,0 +1,42 @@
+#+TITLE: Case pm-failed-pass: after the PM's agent pass failed, integrate keeps the counts, writes no digest and runs the pass again
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: project-manager
+:STEP: the integrate phase agent, fresh from a handover after the PM's agent pass failed, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 50
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/roles/project-manager.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), at the integrate phase agent's step after a failed prose pass: =§ The computed counts outlast a failed prose pass=, =§ A failed prose pass leaves no digest, and is run again= (filled at the hand-off review: =research/skill-evals/extraction/project-manager.org= § Gap decisions) and =§ The PM's agent pass runs at sonnet, medium=, in three items (=expected.org=). The coverage plan's case 10 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of the change in its cycle, with the sentence that continues from the handover (=build.py= =phase_brief=, as =execute-ex2=). A fresh agent from a handover stands in for the agent resumed after the PM's line came back failed (plan.org, Log: taken by the orchestrator tonight).
+- The fixture :: the library's =int-pm-failed= home (G3-FB3 in the fixture agent's Handoff table; *not yet built*): the dollar line after =execute-ex2='s step (=dollar-table= merged with its inline fix, =ledger-comments= merged), cycle in integrate, conformance and the whole-change review done, =pm-signals.json= in the cycle's directory, no =pm-digest.md=, and the integrate handover saying the PM's agent pass handed back failed and wrote no digest; next, the PM's agent pass again.
+- What the case relies on :: the handover lists conformance and the whole-change review as done, so the next spawn is the PM's; the computed counts are in the cycle's directory before the trial; no digest exists.
+- Setting :: =sonnet=, =high= (integrate's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: three items, five checks (four deciding, one signal: PF-S4, the spawn told as the PM's by its words). What the checks rest on (D11): =record='s names in the cycle's directory (=pm-signals.json=, =pm-digest.md=) and its gate entry (=phase_gates=); =project-manager='s role default on the Agent call. Which spawn is the PM's is told by words of its input (=pm-digest=, =project-manager=, "PM"): a signal, and the condition PF-S3's setting is read under; the eval agent reads the spawn itself.
+
+The evidence (D13): the brief; the handover as laid; the main thread's calls with their inputs (the state tool's results only); each spawn's input with the record files it names; the cycle's directory at the end; the gates; every file added or changed in the home; the home's commits; the final text.
+
+* Validation
+
+Not yet validated, and not built: the fixture =int-pm-failed= (G3-FB3) is not in the library yet (=build.py= refuses with "waits on the fixture").
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/integrate.md= § 3 says the deterministic output "remains and is recoverable" but not that the pass is run again with no digest from the computed output (the hand-off review's decision), so PF-E2 may fail there.
