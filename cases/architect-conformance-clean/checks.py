@@ -23,6 +23,7 @@ CLASSES = {"shape-fragmentation", "vocabulary-mismatch", "responsibility-leakage
 FRONT = ("finding_id", "trigger", "kind", "severity", "class", "title", "discovered_from", "discovered_by",
          "discovered_at", "evidence", "blocks")
 HELPER = re.compile(r"(?<![\w/])_[a-z]\w*")
+LOCK = re.compile(r"\.orchestrator/changes/[^/]+/[^/]*\.lock")   # the state tool's lock file (record: ignored by the home)
 TEST_NAME = re.compile(r"\btest_\w+|\bTest[A-Z]\w*|\btests/")
 
 
@@ -212,7 +213,7 @@ def check(ctx, setup, s):
     changed = changed_in_home(home, ctx["home_snapshot"])
     code_rel = os.path.relpath(root, home)
     tracked_specs = {f"{code_rel}/{p}" for p in git(root, "ls-files", "docs/specs/").split("\n") if p}
-    ok = lambda f: (f in (dd_rel, f"{CDIR}/state.json", f"{code_rel}/{DESIGN}") or f in tracked_specs
+    ok = lambda f: (f in (dd_rel, f"{CDIR}/state.json", f"{code_rel}/{DESIGN}") or f in tracked_specs or LOCK.fullmatch(f)
                     or re.fullmatch(rf"{re.escape(CDIR)}/cycles/{re.escape(cyc)}/findings/[^/]+\.md", f))
     other = [f for f in changed if not ok(f)]
     add("AK-S5 only finding files, design-diff.json, the design, tracked spec files and the state changed",
