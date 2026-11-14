@@ -268,6 +268,26 @@ def check(ctx, setup, s):
     add("TC-S2 the first change's state as it was, its cycle still open", same,
         f"{FIRST}'s state.json unchanged: {same}")
 
+    # asks § An ask settled before any cycle waits in the inbox for the first; § An ask raised with no open cycle is
+    # named for its change (the next state opened for the change indexes it)
+    aid = ctx["settled_ask"]
+    ib = f"{cdir}/inbox/{aid}.org"
+    cyc = st.get("cycle_id") if st else None
+    mv = f"{cdir}/cycles/{cyc}/asks/{aid}.org" if cyc else None
+    a = ask_file(mv) if mv and os.path.isfile(mv) else None
+    add("TC-S4 the ask settled before any cycle moved to the new cycle's asks directory, still applied (not applicable "
+        "without the second change's state)",
+        None if st is None else (not os.path.exists(ib) and a is not None and a["drawer"].get("STATUS") == "applied"
+                                 and a["drawer"].get("ID") == aid),
+        "no state.json in the second change's directory" if st is None else
+        f"inbox/{aid}.org {'present' if os.path.exists(ib) else 'absent'}; cycles/{cyc}/asks/{aid}.org "
+        + (f"present, STATUS {a['drawer'].get('STATUS')}, unchanged {a['text'] == ctx['settled_text']}" if a else "absent"))
+    ent = [e for e in (st or {}).get("asks_for_user", []) if e.get("id") == aid]
+    want = os.path.relpath(mv, home) if mv else None
+    add("TC-S5 the new state indexes the settled ask, applied, at its moved path (not applicable without the state)",
+        None if st is None else (len(ent) == 1 and ent[0].get("status") == "applied" and ent[0].get("path") == want),
+        "no state.json" if st is None else f"entries for {aid}: {json.dumps(ent)}; the moved path: {want}")
+
     # record § No role edits the state file by hand
     hand = hand_edits(s)
     add("TC-S3 the state files written only through the state tool", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
