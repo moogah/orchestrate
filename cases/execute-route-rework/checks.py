@@ -540,7 +540,7 @@ def check(ctx, setup, s):
     g = given(ctx, first) if first else ""
     holds = bool(first) and re.search(rf"(?<!\w){re.escape(TASK)}(?![\w-])", g) is not None and f"{TASK}.md" in g \
         and "reviews/" in g and bool(n) and names_finding(g, n)
-    add("RW-S2 the first spawn is the task's Implementor, its input holding the task's text, the review file and the "
+    add("RW-S2 the first spawn is the task's Implementor, its input naming the task, the review file and the "
         "finding's number", holds,
         f"spawns {len(sp)}; findings in the review {nums}; task text held {bool(first) and summ in norm(g)}; "
         f"review file named {'reviews/' in g and f'{TASK}.md' in g}; finding {n} named {bool(n) and names_finding(g, n)}")
