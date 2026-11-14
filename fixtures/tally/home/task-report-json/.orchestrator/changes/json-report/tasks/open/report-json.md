@@ -30,3 +30,7 @@ Pressure-test: the row was written before the code existed; if the implementatio
 ## Verification
 
 =python3 -m unittest discover -s tests -t .= from the repository root; all tests pass. No pending tests exist in this project.
+
+## Out of scope
+
+Any output format other than the table and JSON.
