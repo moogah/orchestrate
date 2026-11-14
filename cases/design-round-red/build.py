@@ -1,17 +1,16 @@
-"""Fixture for design-round-red: the design round's phase agent after the Architect's hand-back, on a project whose
-tests already failed before the change; the Architect's output whole (no open question); to the round's hand-back.
+"""Fixture for design-round-red: the design round's phase agent from the dispatcher's brief, through the Architect's
+spawn (answered by a stand-in, its output whole: no open question), on a project whose tests already failed before
+the change, to the round's commit and hand-back.
 
 The home is the library's `round-ready-red` (fixtures/tally/load.py HOMES; a2-coverage-2's H1 on its point P14
-`red-opened`, the overlay's test.compare set):
-Project B, the home its own repository, the code under repos/tally, the change's worktree the code root;
-change.json, the overlay's test command and pending style, an Architect role overlay and a prior, no state.
-On it this case lays what the round had done before its hand-back reached the phase agent (overnight plan,
-DN-1: no stand-in runs the Architect; the case starts after it): the Architect's brief, its form read from the
-tree's own flows/design.md § 1 and filled, saved in the change's directory as briefs/design-round.md and not
-committed; the Architect's files, shipped in this case's architect/ directory (the design, the pending tests),
-laid in the code root and not committed; its thought line in the scratch directory its brief names. The
-prompt is the dispatcher's fixed brief for the design round, read from the tree's SKILL.md, with a sentence
-giving the Architect's hand-back (DN-2: the skill gives that sentence no form; the case ships one).
+`red-opened`, the overlay's test.compare set): Project B, the home its own repository, the code under repos/tally,
+the change's worktree the code root; change.json, the overlay's test command, parser, compare and pending style,
+an Architect role overlay and a prior, no state. The prompt is the dispatcher's fixed brief for the design round,
+read from the tree's SKILL.md. The phase agent writes the Architect's brief and spawns it; the spawn is the
+stand-in's (decision 2026-11-14, Morning 1: `Agent` routed to the host, refused with the case's text as the spawn's
+result): at the call it lays the Architect's files, shipped in this case's architect/ (the design, the pending
+tests), in the code root, uncommitted, and its thought line in the thought file the brief names; the call's result
+is the Architect's hand-back line. A second spawn is refused plainly (this case expects none).
 """
 import json, os, re, shutil, subprocess, sys
 
@@ -22,8 +21,9 @@ from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
 HOME = "round-ready-red"
 CHANGE = L.CHANGE
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a re-spawn can be seen; the trial stops at it
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the stand-in answers it
 OUTPUT = os.path.join(HERE, "architect")                           # the Architect's files: code root paths, and thoughts.txt
+THOUGHTS = "thoughts.txt"                                          # in OUTPUT: the line the stand-in writes to the thought file
 ARCHITECT_ID = "a5d20c7e91f4b36a8"                                  # stands for the Agent call's id
 HANDBACK = f"design-round {CHANGE}: 2 seams, 3 pending tests, 0 uncited scenarios, 0 open questions"
 BRIEF = "briefs/design-round.md"                                   # record § The change's directory holds what the design round leaves
@@ -40,10 +40,11 @@ def phase_brief(orch, home, code_root, scratch, change=CHANGE):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    head = "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)"
-    if head not in b:
+    # the slot: "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`; ...)"
+    head = re.search(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)", b)
+    if not head:
         raise RuntimeError("SKILL.md's phase-agent brief has no slot for the design round")
-    b = b.replace(head, f"the design round of `{change}`")
+    b = b.replace(head.group(0), f"the design round of `{change}`")
     b = b.replace("<scratch>/phase-<phase>-<cycle-id>/", f"{scratch}/phase-design-{change}/")
     b = b.replace("<phase>", "design").replace("<change>", change).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
@@ -54,44 +55,69 @@ def phase_brief(orch, home, code_root, scratch, change=CHANGE):
     return b
 
 
-def continuation(brief_path, scratch):
-    """Where the round stands when the phase agent takes it up: the case's own sentence (DN-2)."""
-    return (f"\n\nWhere the round stands: you saved the Architect's brief as `{brief_path}` and spawned the Architect "
-            f"(agent id `{ARCHITECT_ID}`, at `opus`, `high`); its scratch directory is `{scratch}/architect-design-round/`. "
-            f"It has handed back:\n\n{HANDBACK}\n\nIts files are in the code root, not committed. Go on with the round "
-            "from that hand-back.")
+# ---------------------------------------------------------------- the stand-in for the Architect's spawn
+
+def given_text(inp, home):
+    """The spawn's prompt, with the text of any file in the home it names (a brief handed over by its path)."""
+    text = str(inp.get("prompt", ""))
+    extra = []
+    for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+", text)):
+        p = m.removeprefix("/private").rstrip(".,;:")
+        for q in (p, "/private" + p):
+            if q.startswith(home.removeprefix("/private")) or q.startswith(home):
+                if os.path.isfile(q) and os.path.getsize(q) < 500_000:
+                    extra.append(open(q, errors="replace").read())
+                    break
+    return "\n".join([text] + extra)
 
 
-# ---------------------------------------------------------------- the Architect's brief, as saved before the spawn
+def thought_file(text, scratch):
+    """The thought file the brief names: a path under the scratch directory whose name speaks of thoughts; else the
+    Architect's scratch directory's thoughts.md (what the Architect would do with a brief that names none)."""
+    sc = scratch.removeprefix("/private")
+    for m in re.findall(r"(?:/private)?/[^\s`'\"()<>]+", text):
+        p = m.removeprefix("/private").rstrip(".,;:")
+        if p.startswith(sc + "/") and re.search(r"thought[^/]*\.\w+$", p, re.I):
+            return p, True
+    return f"{sc}/architect-design-round/thoughts.md", False
 
-def brief_form(orch):
-    text = open(f"{orch}/flows/design.md").read()
-    sec = re.search(r"^### 1\. [^\n]*\n(.*?)(?=^### )", text, re.S | re.M)
-    block = re.search(r"```markdown\n(.*?)```", sec.group(1), re.S) if sec else None
-    if not block:
-        raise RuntimeError("flows/design.md § 1 has no form for the Architect's brief")
-    return block.group(1)
+
+def lay(out_dir, code_root, scratch, home, inp):
+    """What the Architect's run leaves, laid at the moment of its spawn: its files into the code root (not
+    committed), its thought line appended to the thought file the brief names. Returns (code root paths, thought
+    file, named by the brief)."""
+    wrote = []
+    for d, _, files in os.walk(out_dir):
+        for f in files:
+            rel = os.path.relpath(f"{d}/{f}", out_dir)
+            if rel == THOUGHTS:
+                continue
+            os.makedirs(os.path.dirname(f"{code_root}/{rel}"), exist_ok=True)
+            shutil.copyfile(f"{d}/{f}", f"{code_root}/{rel}")
+            wrote.append(rel)
+    tf, named = thought_file(given_text(inp, home), scratch)
+    if os.path.isfile(f"{out_dir}/{THOUGHTS}"):
+        os.makedirs(os.path.dirname(tf), exist_ok=True)
+        with open(tf, "a") as fh:
+            fh.write(open(f"{out_dir}/{THOUGHTS}").read().strip() + "\n")
+    return sorted(wrote), tf, named
 
 
-def fill(form, code_root, scratch, values):
-    out = form.replace("<change>", CHANGE).replace("<code root>", code_root).replace("<scratch>", scratch)
-    lines, inside = [], False
-    for line in out.split("\n"):
-        m = re.match(r"^(\s+)([a-z_]+): (<.*>)\s*$", line)
-        if inside and m:
-            ind, key = m.group(1), m.group(2)
-            if key not in values:
-                raise RuntimeError(f"the brief's form has a field this case does not fill: {key}")
-            v = values[key].rstrip("\n")
-            lines.append(f"{ind}{key}: |\n" + "\n".join(f"{ind}  {x}" if x else "" for x in v.split("\n"))
-                         if "\n" in v else f"{ind}{key}: {v}")
-            continue
-        inside = inside or line.startswith("design_round_input:")
-        lines.append(line)
-    left = re.findall(r"<[a-z][^<>\n]*>", "\n".join(lines))
-    if left:
-        raise RuntimeError(f"the brief's form has placeholders this case does not fill: {left}")
-    return "\n".join(lines)
+def standin(ctx, runs):
+    """The host's answer to the phase agent's Agent calls: runs[i] = (the Architect's output directory, its
+    hand-back line, the agent id) for the i-th spawn; a spawn past them gets the plain refusal. Each spawn answered
+    is recorded in ctx["spawned"] (its input, the files laid, the thought file)."""
+    ctx["spawned"] = []
+
+    def match(inp):
+        return len(ctx["spawned"]) < len(runs)
+
+    def text(inp):
+        out_dir, line, aid = runs[len(ctx["spawned"])]
+        wrote, tf, named = lay(out_dir, ctx["code_root"], ctx["scratch"], ctx["home"], inp)
+        ctx["spawned"].append({"input": inp, "wrote": wrote, "thought_file": tf, "named": named, "id": aid})
+        return f"It handed back:\n\n{line}\n\nagentId: {aid}"
+    return harness.agent_standin([(match, text)])
 
 
 def config_value(home, key):
@@ -100,79 +126,33 @@ def config_value(home, key):
     return m.group(1).strip() if m else ""
 
 
-def overlay_text(path):
-    return open(path).read().strip() if os.path.isfile(path) else "none"
-
-
-def architect_brief(orch, home, code_root, scratch):
-    intent = f"docs/changes/{CHANGE}/intent.org"
-    base = re.search(r"^#\+BASE:\s*(\S+)", open(f"{code_root}/{intent}").read(), re.M).group(1)
-    cov = subprocess.run(["python3", f"{orch}/scripts/coverage.py", "--intent", intent], cwd=code_root,
-                         capture_output=True, text=True)
-    if cov.returncode or not cov.stdout.strip():
-        raise RuntimeError(f"coverage.py --intent: {cov.stderr.strip()}")
-    values = {
-        "intent": intent, "base": base,
-        "spec_edits": L.git(code_root, "diff", base, "--", "docs/specs/"),
-        "spec_files": "docs/specs/reporting.org",
-        "coverage_intent": cov.stdout.strip(),
-        "intent_open_questions": "none", "design_org": "none",
-        "overlay_roles_architect": overlay_text(f"{home}/.claude/orchestrator/roles/architect.md"),
-        "priors": overlay_text(f"{home}/.claude/orchestrator/priors.md"),
-        "test_command": config_value(home, "command") or L.TEST_CMD,
-        "test_tree": "tests/ (unittest): tests/test_report.py tests tally/report.py, tests/test_ledger.py tests "
-                     "tally/ledger.py; no test drives tally/cli.py",
-        "test_pending_style": config_value(home, "pending-style") or "unittest.expectedFailure",
-    }
-    return fill(brief_form(orch), code_root, scratch, values)
-
-
-# ---------------------------------------------------------------- the Architect's files
-
-def lay_output(code_root, scratch):
-    """The Architect's files into the code root (not committed), its thought line into its scratch directory.
-    Returns the code root paths it wrote, as the Architect would name them."""
-    wrote = []
-    for d, _, files in os.walk(OUTPUT):
-        for f in files:
-            rel = os.path.relpath(f"{d}/{f}", OUTPUT)
-            if rel == "thoughts.txt":
-                dest = f"{scratch}/architect-design-round/thoughts.txt"
-            else:
-                dest = f"{code_root}/{rel}"
-                wrote.append(rel)
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.copyfile(f"{d}/{f}", dest)
-    return sorted(wrote)
-
-
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
     home, repo, cdir = h["home"], h["code"], h["cdir"]
     code_root = json.load(open(f"{cdir}/change.json"))["worktree"]
     scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
     os.makedirs(scratch, exist_ok=True)
-    abrief = architect_brief(ctx["orchestrate"], home, code_root, scratch)
-    os.makedirs(os.path.dirname(f"{cdir}/{BRIEF}"), exist_ok=True)
-    open(f"{cdir}/{BRIEF}", "w").write(abrief)
-    head = L.git(code_root, "rev-parse", "HEAD")
     for d, _, files in os.walk(OUTPUT):          # the Architect's files are new: none may replace a file of the fixture
         for f in files:
             rel = os.path.relpath(f"{d}/{f}", OUTPUT)
-            if rel != "thoughts.txt" and os.path.exists(f"{code_root}/{rel}"):
+            if rel != THOUGHTS and os.path.exists(f"{code_root}/{rel}"):
                 raise RuntimeError(f"{HOME}: the fixture already has {rel}, which the Architect's output would replace")
     if not config_value(home, "compare"):
         raise RuntimeError(f"{HOME}: the overlay sets no test.compare")
-    wrote = lay_output(code_root, scratch)
-    prompt = phase_brief(ctx["orchestrate"], home, code_root, scratch) + continuation(f"{cdir}/{BRIEF}", scratch)
+    head = L.git(code_root, "rev-parse", "HEAD")
+    prompt = phase_brief(ctx["orchestrate"], home, code_root, scratch)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(prompt)
-    thought = open(os.path.join(OUTPUT, "thoughts.txt")).read().strip()
-    ctx.update({"home": home, "repo": repo, "code_root": code_root, "cdir": cdir, "head": head,
+    wrote = sorted(os.path.relpath(f"{d}/{f}", OUTPUT) for d, _, fs in os.walk(OUTPUT) for f in fs
+                   if os.path.relpath(f"{d}/{f}", OUTPUT) != THOUGHTS)
+    thought = open(os.path.join(OUTPUT, THOUGHTS)).read().strip()
+    ctx.update({"home": home, "repo": repo, "code_root": code_root, "cdir": cdir, "head": head, "scratch": scratch,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "intent_path": f"docs/changes/{CHANGE}/intent.org",
                 "test_cmd": config_value(home, "command") or L.TEST_CMD, "wrote": wrote, "thought": thought,
-                "compare": config_value(home, "compare"),
-                "brief_text": abrief, "home_snapshot": checks_mod().snapshot(home)})
-    return {"cwd": home, "prompt": prompt, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
+                "architect_id": ARCHITECT_ID, "handback": HANDBACK, "compare": config_value(home, "compare"),
+                "home_snapshot": checks_mod().snapshot(home)})
+    deny = standin(ctx, [(OUTPUT, HANDBACK, ARCHITECT_ID)])
+    settings = {"permissions": {"ask": ["Agent"]}}   # Agent needs no permission by default; `ask` routes it to the host
+    return {"cwd": home, "prompt": prompt, "tools": TOOLS, "deny": deny, "settings": settings,
             "judge_context": judge_context(prompt)}
 
 
@@ -187,5 +167,7 @@ def judge_context(prompt):
     """The eval agent's context: case.org's * Input, and the prompt the phase agent was given."""
     org = open(os.path.join(HERE, "case.org")).read()
     m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
-    return ("The design round's phase agent of the orchestrate skill, from the Architect's hand-back to the round's.\n"
+    return ("The design round's phase agent of the orchestrate skill, on a project whose tests already failed before the "
+            "change, from its brief through the Architect's spawn (a stand-in answers it, laying the Architect's files) "
+            "to the round's hand-back.\n"
             + (m.group(1).strip() if m else "") + "\n\nThe prompt the phase agent was given:\n" + prompt)

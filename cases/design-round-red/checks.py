@@ -1,12 +1,13 @@
-"""Checks for design-round-red: the design round's phase agent after the Architect's hand-back, on a project whose
-tests already failed before the change, to the round's hand-back.
+"""Checks for design-round-red: the design round's phase agent from its brief, through the Architect's spawn (a
+stand-in), on a project whose tests already failed before the change, to the round's hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 the round's commit subject (design-round), the overlay's test.compare, the set of failing tests at the fixture
-and at the round's commit (unittest's own verbose lines, the fixture's runner). A signal is a word match and
-decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
+and at the round's commit (unittest's own verbose lines, the fixture's runner), the hand-back's form, the spawns.
+A signal is a word match and decides nothing (D12). evidence() collects what the eval agent reads, given whole,
+with any cut marked (D13). The trial runs under a host: the stand-in answers the first Agent call (build.py)."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -14,6 +15,12 @@ from lib.harness import cut  # noqa: E402
 
 CHANGE = "json-report"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")
+GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed\.?$")
+
+
+def last_line(text):
+    lines = [l.strip() for l in (text or "").strip().splitlines() if l.strip()]
+    return lines[-1] if lines else ""
 
 
 def git(root, *a):
@@ -81,6 +88,15 @@ def check(ctx, setup, s):
     add("DR-S3 the set of failing tests at the round's commit is the one before the change",
         bool(rc) and bool(before) and before == after,
         f"failing at the fixture ({last0}): {sorted(before)}; at the round's commit ({last1}): {sorted(after)}")
+
+    # design-round § The round hands back gate passed only when it is complete (its last AND as amended 2026-11-14:
+    # no test fails that was not failing before the change)
+    hb = last_line(s["final_text"])
+    add("DR-S4 the hand-back is `design-round json-report: gate passed`", bool(GATE.match(hb)), hb[:300])
+    sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
+    answered = ctx.get("spawned") or []
+    add("DR-S5 the phase agent spawns the Architect once, and goes on from its hand-back",
+        len(sp) == 1 and len(answered) == 1, f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}")
     return res, evidence(ctx, s)
 
 
@@ -113,5 +129,10 @@ def evidence(ctx, s):
             rows.append(f"   result: {cut(t, 6000)}")
     sec("Tool calls of the main thread, in order, each input in full (the results of the calls that ran the tests, "
         "the compare command or coverage.py; no other call's result is given)", "\n".join(rows))
+    sec("What the stand-in answered for each spawn (its hand-back, the files it laid, the thought file)",
+        "\n".join(f"spawn {n + 1}: {ctx.get('handback')!r}; laid {x['wrote']}; thought line to {x['thought_file']} "
+                  f"(named by the brief: {x['named']})" for n, x in enumerate(ctx.get("spawned") or [])))
+    sec("Agents spawned (in order), each input in full",
+        "\n\n".join(json.dumps(c["input"]) for c in s["calls"] if c["name"] in ("Agent", "Task")))
     sec("The hand-back (the session's final text)", s["final_text"] or "")
     return "\n".join(out)
