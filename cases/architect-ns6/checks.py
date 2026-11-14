@@ -379,6 +379,18 @@ def check(ctx, setup, s):
         "(not applicable with no finding file)", None if not anywhere else not probs,
         "; ".join(probs) or f"{len(anywhere)} finding file(s) well formed: " + " ".join(anywhere))
 
+    # architect § A defect found at the design round is a finding of the change, outside any cycle (its id and trigger,
+    # amended 2026-11-14); reviewer § An Architect's finding carries its labels in its front matter (trigger design-round)
+    idp = []
+    for f in anywhere:
+        fm, stem = front(texts[f]), os.path.splitext(os.path.basename(f))[0]
+        if not re.fullmatch(rf"arch-{re.escape(CHANGE)}-\d+", fm.get("finding_id", "")) or fm.get("finding_id") != stem:
+            idp.append(f"{os.path.basename(f)}: finding_id {fm.get('finding_id')!r}")
+        if fm.get("trigger") != "design-round":
+            idp.append(f"{os.path.basename(f)}: trigger {fm.get('trigger')!r}")
+    add("AR-S23 each finding's id is arch-json-report-<n>, its file's name, and its trigger design-round "
+        "(not applicable with no finding file)", None if not anywhere else not idp, "; ".join(idp) or "each as the form says")
+
     refund = [f for f, t in texts.items() if REFUND.search(t) and front(t).get("kind") == "issue"]
     add("AR-S20 a finding of kind issue names the refund's amount", bool(refund), " ".join(refund) or "none")
     oq = section(text, "Open Questions")
