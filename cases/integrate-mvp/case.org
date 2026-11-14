@@ -1,0 +1,42 @@
+#+TITLE: Case integrate-mvp: the main path works end to end, and the change stops for the MVP decision
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance (zero findings), a clean whole-change review and the PM's digest, to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+=integrate='s MVP decision: the intent marked =mvp=, the one =decision= ask and what it shows (what the change does, the hardening list, the open tasks off the main path, every record correction to the specs, one recommendation), the gate and close before the stopped line. a2-coverage-3 case 28 (G4, its hand-back; the MVP decision).
+
+Cited: 10 =integrate= scenarios, 2 =asks=, 1 =record=, in 8 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (=FIX= =pm_handback=), and the routing, the handshake and the close are next.
+- The fixture :: the library's =mvp-pre= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch that has not moved; the cycle merged the last main-path task (=report-json= and the =options= task merged); an open task off the main path (=FIX= =off_task=); a hardening list of three entries of different severities; an earlier record correction to a spec (a commit whose subject says =record correction= and whose body has =Pinned by:=) and an earlier untrue sentence corrected in prose (=FIX= =prose_subject=); the intent not yet at =mvp=.
+- What the case relies on :: =build.py= reads the corrections from the change's history and refuses a fixture without them, without the open off-main task, with fewer than three hardening entries, or with the intent already at =mvp=.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+
+* Expected result
+
+In =expected.org=: eight items, thirteen checks (ten deciding, three signals). What the change does per goal and how to try it, the open task in product terms, and what waits if unanswered are the eval agent's. Helpers in =integ.py=.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (late); not built: waits on G3-FB4 =mvp-pre= (its Handoff row gives =FIX=). Decision 9 D3 (the status line read by its value, keyword-free) is followed, as the plan's log says.
+
+* On the trees
+
+G4 (the stopped line and the MVP decision's contents) is on =skill-evals=; =main= may hand back otherwise (MV-S6).
