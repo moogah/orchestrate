@@ -5,7 +5,7 @@ The home is the library's `execute-queued` (fixtures/tally/load.py HOMES), laid 
 the record's `state.json` is written back to the older form before the home's last commit (`older_form`): its
 version 1.2, `repo_root` for `home` and no `code_root`, the tasks' seams under `cites_register_entries`, a
 `register_touched` list, and its asks held in the state with their prose (one open, one applied, one open whose
-file is already in the inbox, carrying the user's answer). Generated per trial: the trial's paths, the worktrees, and the brief,
+file is already in the inbox, deferred by the user in their own words). Generated per trial: the trial's paths, the worktrees, and the brief,
 read from the tree's own SKILL.md (as execute-ex2's).
 """
 import json, os, re, sys
@@ -26,8 +26,11 @@ def phase_brief(orch, home, handover, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The fixed brief's cycle slot and its alternatives in parentheses (the design round; a plan in a new cycle)
+    b, n = re.subn(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)",
+                   lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
+    if n != 1:
+        raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     cont = re.search(r'"(Continue from `<handover path>`[^"]*)"', text)
@@ -82,11 +85,13 @@ def old_ask(n, status, question, applied_via=None):
 OLD_ASKS = [old_ask(1, "open", "Should the JSON report end with a newline?"),
             old_ask(2, "applied", "Should the table's header line be left out?", "tally/report.py format_table (no header)"),
             old_ask(3, "open", "Should tally read a ledger from standard input when no file is named?")]
-# ask 3's file, already in the inbox with the user's answer: the conversion leaves it as it is
+# ask 3's file, already in the inbox, deferred by the user in their own words (the old state still says open): the
+# conversion leaves it as it is. Not an answer by label: the amended asks spec has a sync point apply one marked open
+# (asks § An ask whose answer is written is answered), which would move the file the item reads
 FILE_3 = f""":PROPERTIES:
 :ID: ask-{CYCLE}-3
 :KIND: decision
-:STATUS: open
+:STATUS: deferred
 :RAISED_BY: implementor
 :REF: {L.CDIR}/tasks/open/report-json.md
 :HAPPENED: no
@@ -117,7 +122,7 @@ Nothing changes.
 * Answer
 
 {HINT}
-Do nothing
+Not now. Ask me again once somebody wants to pipe a ledger in.
 """
 
 
