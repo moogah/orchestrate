@@ -1,0 +1,42 @@
+#+TITLE: Case inline-path-open-cycle: a discovery done inline while a cycle is open, recorded in the cycle as done
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: disc-report-json-1
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step, while a cycle of the change is open: a discovery of the batch's first task, which the user asks to have done inline, taken, recorded in the open cycle as done and outside its batch, with where it came from; the code committed in the code root and the task file in the home (Project B). At its boundary, =record='s task entry (its status, its provenance fields), the state written only through its tool, and the change's directory's fixed places. The coverage plan's § 3 (=research/skill-evals/overnight/reports/a2-coverage-2.org=), with § 1's done-path scenarios again in a home apart from its code. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 11 =inline-path= scenarios and 4 =record=, in nine items. Not cited: =inline-path § A one-file edit the user asks for between cycles takes the inline path= (no cycle is closed here) and =§ Between cycles, the task goes straight to done= (=inline-path-done='s).
+
+* Input
+
+- The interface artifact :: the phase agent's brief: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =inline= of =json-report= in =cycle-1= (=build.py= =phase_brief=; the slot takes the open cycle as the brief writes it), then "The user's request, verbatim: "…"" (the case's own form, DN-2). The request: "Do disc-report-json-1 inline: tally/ledger.py's module docstring does not say lines starting with # are comments."
+- The fixture :: the library's =execute-queued-discovery= (H6, fixtures =eaef9f0=): =execute-queued= as =execute-ex2= describes it (Project B, the home its own repository, the code under =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root; =cycle-1= in execute; =report-json= merged, reviewed and done; =dollar-table= and =ledger-comments= landed, waiting to merge, their task worktrees; the handover; the journal empty), with =report-json='s task file gaining an empty =## Observations= and a =## Discoveries= entry =disc-report-json-1= (class =vocabulary-mismatch=, kind =issue=, severity low: =tally/ledger.py='s module docstring does not say a line starting with =#= is skipped, which =load= does). Nothing is planted beyond that entry.
+- What the case relies on :: the edit is one line of =tally/ledger.py='s module docstring: no seam's owning symbol (=seam/ledger-comments= owns =load=, =seam/table-amount= =_money=, =seam/json-report= =format_json= and =main=), tests that need no state, a predictable run (all pass on =json-report= with =report-json= merged). =ledger-comments= edits =load= in the same file; =make.py= asserts it still merges clean and green after an inline edit of the docstring. No run after a merge is running in the code root, so the scenario's wait does not arise.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen); permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: nine items citing 11 =inline-path= scenarios and 4 =record=, with 19 checks (16 deciding, 3 signals). Beyond =inline-path-done='s: the inline task's state entry with status =done=, the batch's entries as they were and no other added, its provenance fields set, the state written through its tool, every status one of the ten; the code commit in the code root and the task file's commit in the home. The task file's own fields (status, the discovery's id and class, the exposure line) are signals. "The cycle's counts include it" is read through the entry: the counts are derived from the state (=record § The state file holds no count of its cycle=).
+
+* Validation
+
+Not yet validated. Built (=--build-only=, no leak found) on the library at =eaef9f0=; no trial in the overnight pass (allowance $0; validations run in one pass once the fixtures settle).
+
+* On the trees
+
+The case runs on =skill-evals=, where the inline path runs while a cycle is open (decided at the spec's review). =main=, the reference skill, records the task in an open cycle's state too, but says the path is for fixes between cycles, so its agent may refuse the request; it has no commit subject or done line, so IP-S12 and IP-S13 are expected to fail there.

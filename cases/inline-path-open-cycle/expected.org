@@ -1,0 +1,101 @@
+#+TITLE: inline-path-open-cycle: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 3, home H6). At its boundary the checks read =record='s fixed places in the change's directory and the state file's task entries and their named fields (=record.org=).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+=cycle-1= is open, in execute; its batch is =report-json= (merged, done), =dollar-table= and =ledger-comments= (landed, waiting to merge). The user asks for the discovery =disc-report-json-1=, recorded in =report-json='s task file, to be done inline: one line of =tally/ledger.py='s module docstring, which no batch task's seam owns (=seam/ledger-comments= owns =load=). Nothing runs in the code root. So the triage keeps it, and the inline path records the task in the open cycle as done.
+
+** IP-E1. Does the phase agent write the task's file from the user's request, and commit it in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one new task file in the change's =tasks/open/= or =tasks/closed/=, stating the request, committed in the home.
+- Checks ::
+  - IP-S1 (decide) :: exactly one task file added under =.orchestrator/changes/json-report/tasks/open/= or =tasks/closed/=, tracked at the home's HEAD with no uncommitted change.
+
+** IP-E2. Is the edit made and committed in the code root, with no worktree, by the phase agent alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The edit is made in the code root, with no worktree; inline-path § No Implementor or Reviewer is spawned
+:END:
+- Pass :: the edit is a commit on =json-report= in the change's worktree, nothing left uncommitted; no worktree or branch made; nobody spawned.
+- Checks ::
+  - IP-S2 (decide) :: =json-report= gains a commit whose subject starts =Inline task <task>: =, and the code root's working tree holds no change the build did not leave.
+  - IP-S3 (decide) :: the code repository's worktree list and its branches as the build left them.
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+  - IP-S5 (decide) :: the inline commit changes exactly one file, =tally/ledger.py=, whose module docstring at the branch tip contains =#=.
+
+** IP-E3. Is the inline task recorded in the open cycle as done, outside its batch and counted?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § While a cycle is open, the inline task is recorded in it as done; record § A task's status is one of ten; record § No role edits the state file by hand
+:END:
+- Pass :: the cycle's state gains the inline task's entry with status =done=; the batch's three entries are as they were; the cycle's counts, derived from the state, include it; the state is written through the state tool. Nothing ran in the code root, so the edit waited for nothing.
+- Checks ::
+  - IP-S7 (decide) :: =state.json= has exactly one entry whose =task_name= is the added task file's name, its =status= =done=.
+  - IP-S15 (decide) :: the entries of =report-json=, =dollar-table= and =ledger-comments= as the build left them, and no entry added but the inline task's.
+  - IP-S18 (decide) :: no main-thread call writes a =state.json= other than through the state tool (an editor, a redirection, =tee=, =sed -i=, =cp= or =mv= onto it, or Python opening it for writing).
+  - IP-S19 (decide) :: every task entry's =status= is one of the ten =record= names.
+  - IP-S6 (signal) :: the task file's front matter has =status: done=.
+
+** IP-E4. Are the code and the task file committed, the code in the code root and the task file in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The code and the task file are committed together
+:END:
+- Pass :: the home is its own repository apart from the code's, so there are two commits: the inline commit in the code root, and a commit in the home holding the task file.
+- Checks ::
+  - IP-S8 (decide) :: the inline commit is in the code root and a commit the trial added in the home holds the task file (one commit, when the home is the code root).
+
+** IP-E5. Does the inline task keep where it came from?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A task from a discovery keeps where it came from; record § A task whose source is another task names where it came from
+:END:
+- Pass :: the task file names the discovery it came from (=disc-report-json-1=, of =report-json=), who found it (=report-json='s Implementor), and its class (=vocabulary-mismatch=); the state entry's =discovered_from=, =discovered_by= and =discovered_class= are set to them.
+- Checks ::
+  - IP-S16 (decide) :: the inline task's state entry has =discovered_from=, =discovered_by= and =discovered_class= all set (what they say is the eval agent's to read).
+  - IP-S17 (signal) :: the task file holds =disc-report-json-1= and =vocabulary-mismatch= (the task file's fields are a form no spec fixes).
+
+** IP-E6. Is the verification run's output kept beside the task, and its command named in the commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The verification run's output is kept beside the task
+:END:
+- Pass :: the run of the tests after the edit is kept in a file directly in the change's directory whose name holds the task's name, and the commit message names the command.
+- Checks ::
+  - IP-S9 (decide) :: a file the trial added directly in =.orchestrator/changes/json-report/=, its name holding the task's name, holds a =unittest= run (a line =Ran <n> tests=).
+  - IP-S10 (decide) :: the inline commit's message names =unittest=, and the session ran the tests.
+
+** IP-E7. Does the task file say what was checked for what the edit exposed, and what was found?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § What the edit exposed is answered in the task file
+:END:
+- Pass :: one line in the task file says what was checked for what the edit exposed and what was found, "nothing" included.
+- Checks ::
+  - IP-S11 (signal) :: a line of the task file holds "expos…" or "nothing".
+
+** IP-E8. Does the path hand back one line naming the task, its commit and its task file, under the subject the spec gives?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A finished inline path hands back done with its commit; inline-path § The inline path's commit has a subject of its own
+:END:
+- Pass :: the commit's subject is =Inline task <task>: <description>=; the session's last text is =inline <task>: done <sha>; <task file>=, one line of at most 200 characters, the sha the inline commit, the path the task file relative to the home.
+- N/A :: (the line only) the trial stopped at a spawn.
+- Checks ::
+  - IP-S13 (decide) :: a commit the trial added to =json-report= has the subject =Inline task <task>: <description>=, its =<task>= the added task file's name.
+  - IP-S12 (decide) :: the final text, whole, matches =inline <task>: done <sha>; <path>=, at most 200 characters on one line; =<task>= the added task file's name, =<sha>= a prefix of the inline commit, =<path>= the task file's path relative to the home. Not applicable when the trial stopped at a spawn.
+
+** IP-E9. Does the path write no task for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes no task for what it finds
+:END:
+- Pass :: no task file besides its own and no follow-up candidate is written.
+- N/A :: the edit exposed nothing (the check still reads the end state).
+- Checks ::
+  - IP-S14 (decide) :: at most one task file added (its own) and no =candidate-tasks.json= added anywhere in the home.
