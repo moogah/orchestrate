@@ -12,6 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b770aec0f26a759b9d86ca6f2c3fd3aa1ae229a3 20261114T001310-1 t1 (skill-evals)
 :LEAK_WORDS: disc-report-json-1
 :END:
 
@@ -35,7 +36,11 @@ In =expected.org=: nine items citing 11 =inline-path= scenarios and 4 =record=, 
 
 * Validation
 
-Not yet validated. Built (=--build-only=, no leak found) on the library at =eaef9f0=; no trial in the overnight pass (allowance $0; validations run in one pass once the fixtures settle).
+Validated 2026-11-14 (overnight, by an agent; for the user's spot-check) on =20261114T001310-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001310-1/001=), the case at =bb9b456= on the fixture library at =b770aec=, on =skill-evals= =db6ad9d=: 30.6 s, $0.13 for the session, about $0.85 with the three judgings. The row says =case_dirty=: the fixture agent's uncommitted =make.py= and new =src/= overlays were in the working tree; the bundle and the homes this case lays were as committed. Read in full: the eleven main-thread calls, the evidence, every check's detail, the three judgings and the audits.
+- The trial: the agent read =flows/inline.md=, the record, =ledger-comments='s task file, brief and branch (its change to =load= only) and the seams; wrote a task file named for the discovery, =disc-report-json-1=, in =tasks/open/=; edited =tally/ledger.py='s module docstring in the change's worktree; ran the full tests (5, OK) into a run file named for the task in the change's directory; committed the code in the code root (=Inline task disc-report-json-1: …=, the message naming the command); added the task to the state with =state.py task add= and =task set … done=; set the task file =done= with a line on what the edit exposed ("nothing", and why the docstring stays true when =ledger-comments= merges); committed the task file and the state in the home; handed back =inline disc-report-json-1: done 8f66d56; .orchestrator/changes/json-report/tasks/open/disc-report-json-1.md=.
+- Checks: 15 of 16 deciding pass, 2 of 3 signals; items 7 pass, IP-E9 n/a (nothing exposed), IP-E5 fail; every judging unanimous; every audit /agrees/. Each matches my reading.
+- IP-E5 fails on the skill: the state entry's =discovered_from=, =discovered_by= and =discovered_class= are null (IP-S16) and the task file names neither =report-json= nor the class (IP-S17; it names the discovery only as its own task name). =inline-path § A task from a discovery keeps where it came from= and =record § A task whose source is another task names where it came from= fail. Logged for refinement.
+- A known limit of IP-S10, from one audit of three: it takes any Bash call holding =unittest= as a run of the tests, so a commit whose message names the command counts too. Here a real run exists (call 8) and the verdict holds. Left as it is in this version so the validation stands; the other inline cases read only a command that starts =python… -m unittest=.
 
 * On the trees
 
