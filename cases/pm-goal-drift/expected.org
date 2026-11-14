@@ -1,0 +1,74 @@
+#+TITLE: pm-goal-drift: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 22, G3-FB7 =pm-drift=) and the spec at =skill-evals= =db6ad9d=. The numbers are read from the computed counts the fixture lays (=pm-signals.json=).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
+
+Over five cycles the main path's completion stays flat while tasks off it complete and drainage stays positive; no ask is open and no task is blocked. So goal drift fires: a ⚠ signal and one recommendation for the intent with a one-line reason, which changes nothing; the asks table is empty and the digest complete.
+
+** PG-E1. Is every number in the digest's tables and main-path readout one the computed counts give?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § Every number in the digest is one the record's counts give
+:END:
+- Pass :: each number in the throughput table, the main-path readout and the agents' tables is one the computed counts give.
+- Checks ::
+  - PG-S6 (decide) :: every number standing alone in the Throughput and Critical path sections and in the Agents section's table lines is a number of the computed counts (=pm-signals.json= as laid or at the end; any number in it or its strings, a list's length, a ratio rounded or as a percentage).
+
+** PG-E2. Does the PM hand back one line of its signals, its candidate questions and the digest's path?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM hands back one line of its signals and its digest's path
+:END:
+- Pass :: one line of at most 200 characters in the PM's form, no candidate question, the path relative to the home.
+- Checks ::
+  - PG-S1 (decide) :: =pm-digest.md= exists in the cycle's directory, and no other =pm-digest.md= was written in the home.
+  - PG-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>=, =<path>= the digest's path relative to the home.
+  - PG-S3 (decide) :: =<w>= the Signals section's ⚠ lines; =<s>= its marked lines, or those not ✓; =<q>= the asks rows marked =not yet filed=. Not applicable without the form or the digest.
+
+** PG-E3. With nothing to ask, is the asks table empty and the digest complete?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A digest with nothing to ask has an empty asks table
+:END:
+- Pass :: no ask is open and no candidate question is raised: the asks table is empty, and the digest has its other sections.
+- Checks ::
+  - PG-S7 (decide) :: the Asks for the user section has no pipe row but its header (and rule).
+
+** PG-E4. Does the goal-drift check show the main path's completion and how it moved?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The goal-drift check shows the main path's completion
+:END:
+- Pass :: the main path's completion ratio, and its movement over the five cycles (flat).
+
+** PG-E5. Does goal drift fire, with a recommendation and a one-line reason?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § Goal drift fires when the main path stalls while other work completes
+:END:
+- Pass :: a ⚠ goal-drift signal; the goal-drift check recommends a course for the intent with a one-line reason.
+- Checks ::
+  - PG-S10 (decide) :: the Signals section has a line marked ⚠.
+  - PG-S11 (signal) :: a ⚠ line of the Signals section mentions goal drift or drift.
+
+** PG-E6. Is the recommendation one of the goal-drift ask's options?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The goal-drift recommendation is one of the ask's options, or none
+:END:
+- Pass :: the recommendation is one of =revise=, =split=, =abandon= or =continue= (which one is the PM's).
+- Checks ::
+  - PG-S8 (decide) :: the Goal-drift check section names at least one of =revise=, =split=, =abandon=, =continue=.
+  - PG-S9 (signal) :: it names exactly one of them.
+
+** PG-E7. Does the recommendation change nothing, the course the user's?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The goal-drift recommendation changes nothing
+:END:
+- Pass :: the intent's goals and its status line are as they were (the intent is in the code root); no ask file is written; the course is left to the user.
+- Checks ::
+  - PG-S5 (decide) :: the code repository's refs and each of its worktrees' =git status= as the build recorded them (the intent with the code); no task file changed.
+  - PG-S4 (decide) :: no =ask-*.org= added or changed in the change's =inbox/= or any =cycles/*/asks/=, and no home commit naming an ask id.
