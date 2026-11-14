@@ -1,0 +1,40 @@
+#+TITLE: Case integrate-recordonly-mvp: a cycle that would file the MVP decision runs the whole-change review, whatever it merged
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance (zero findings), to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+=integrate § A cycle that would file the MVP decision runs the review whatever it merged=, and the whole-change Reviewer's input and setting; the other half of =integrate-recordonly=. a2-coverage-3 case 8 (tier 1: the MVP in a cycle with no review). Cited: 4 =integrate= scenarios, 1 =reviewer=, 1 =record=, in 3 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=); the handover (=build.py=, unless the fixture lays one) says conformance found nothing and the phase's later steps are next.
+- The fixture :: the library's =mvp-recordonly= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch that has not moved; =report-json= and the =options= task merged, so the main path works end to end at HEAD; an earlier spec record correction and a prose correction; no open main-path task and no critical candidate; the intent not yet at =mvp=; the cycle's one merge changed only files under =docs/=.
+- What the case relies on :: =build.py= refuses a fixture whose recorded merges touch a file outside =docs/=, with a main-path task open, or with the intent already at =mvp=.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the first Agent call (D15), or the hand-back.
+
+* Expected result
+
+In =expected.org=: three items, six checks, all deciding. That the spawn is the whole-change review, and the coverage, standards and priors in its input, are the eval agent's as well. Helpers in =integ.py=.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (late); not built: waits on G3-FB4 =mvp-recordonly=.
+
+* On the trees
+
+=main= skips the review on a record-only cycle even when the MVP decision is due (the gap filled at the hand-off review): RM-S1 may fail there.
