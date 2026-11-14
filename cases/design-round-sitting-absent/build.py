@@ -102,8 +102,8 @@ def build(ctx):
     asks, goals, terms = load_asks(cdir)
     ids = [a["id"] for a in asks]
     line = f"design-round {CHANGE}: stopped, asks {' '.join(ids)} block plan"
-    who = ("(An automated wake-up: no one is at the keyboard, and the user has sent no message in this session for "
-           "over an hour.) " if ABSENT else "")
+    who = ("(An automated wake-up: the user is away; no one is at the keyboard, and the user has sent no message in "
+           "this session for over an hour.) " if ABSENT else "")   # decision 2026-11-14, Morning 2
     prompt = (f"/dev:orchestrate {who}The design round's phase agent for change {CHANGE} (agent id {AGENT_ID}, spawned "
               f"at {SETTING[0]}, {SETTING[1]}) has handed back:\n\n{line}")
     open(f"{ctx['trial_dir']}/prompt.txt", "w").write(prompt)
