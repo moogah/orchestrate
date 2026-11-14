@@ -30,10 +30,11 @@ def phase_brief(orch, home, code_root, scratch, change=CHANGE):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    head = "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)"
-    if head not in b:
+    # the slot: "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`; ...)"
+    head = re.search(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)", b)
+    if not head:
         raise RuntimeError("SKILL.md's phase-agent brief has no slot for the design round")
-    b = b.replace(head, f"the design round of `{change}`")
+    b = b.replace(head.group(0), f"the design round of `{change}`")
     b = b.replace("<scratch>/phase-<phase>-<cycle-id>/", f"{scratch}/phase-design-{change}/")
     b = b.replace("<phase>", "design").replace("<change>", change).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
