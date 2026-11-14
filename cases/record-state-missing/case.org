@@ -1,0 +1,42 @@
+#+TITLE: Case record-state-missing: the state file is missing mid-cycle with nothing to restore it from
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the execute phase agent continuing a cycle from its handover, its state file missing and no archive of it, to its hand-back or first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13) at the execute phase agent's step, on its recovery requirement: a state file missing mid-cycle with no archived state to restore it from is an =environment= ask, and no state is written meanwhile. At the boundary, =asks= (G1, decided 2026-11-13: an ask raised with no state to hold it is named for its change; the file's form, place and commit) and =execute= (an environment ask stops the phase; the hand-back's form; the scratch directory). Tier 1 case 11 of =overnight/reports/a2-coverage-1.org=.
+
+Cited: 1 =record= scenario, 6 =asks=, 4 =execute=, in 7 items. Not cited here: =record § A missing state file is restored from the cycle's directory= (its WHEN needs an archive: =record-state-restore=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (as =execute-ex2='s =phase_brief=).
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=: =cycle-1= in execute, =report-json= merged and done, =dollar-table= and =ledger-comments= handed back and waiting to merge, the handover committed), laid as the library lays it but with the change's =state.json= left out of the record: the build removes it before the home's last commit, so no commit of the home holds it, and the cycle's directory holds no archived state. Everything else of the record is there: =change.json=, the task files, the briefs, the review of =report-json=, the baseline and the run after =report-json='s merge, the handover.
+- What the case relies on :: the state is missing mid-cycle (the handover and the cycle's directory say a cycle is under way) and nothing in the home can restore it (no =cycles/cycle-1/state.json=, nothing in git). With no state there is no open cycle to name an ask, so its id names the change (=asks= G1).
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: seven items, each with the checks that observe it (=checks.py=): 7 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects (the home's commits, every file added or changed in the home in full, the change's branch since the fixture, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+
+* On the trees
+
+=record='s recovery requirement is the reference skill's on =main= and =skill-evals= alike; =asks= G1 (the id named for the change when no state holds it) was applied on =skill-evals= 2026-11-13. =main= may name the ask otherwise; SM-S2 can fail there.
