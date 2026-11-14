@@ -1,0 +1,80 @@
+"""Fixture for integrate-close: the integrate phase agent from a handover after the PM's digest returned, with
+blocking findings, answered and open asks and open tasks to route, to its close and hand-back.
+
+The home is the library's `int-close` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the cycle in
+integrate; conformance's findings routed but one blocking finding still pending; a blocking whole-change finding on
+the main path; two asks answered and applied this cycle, one deferring work on the main path and one off it; an
+open ask naming a task it blocks; two open tasks, one citing a seam row the cycle moved; the record corrections
+committed in the code root, and the cycle's design-diff.json. FIX names what the checks look for.
+Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
+"""
+import importlib.util, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
+import load as L  # noqa: E402
+from lib import harness  # noqa: E402
+
+_s = importlib.util.spec_from_file_location("integrate_close_integ", os.path.join(HERE, "integ.py"))
+I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
+
+HOME = "int-close"
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
+# from the c-fixtures Handoff row for G3-FB3 int-close; until then, the names asked for in the c-integrate report
+FIX = {"blocking_finding": "", "main_ask": "", "off_ask": "", "open_ask": "", "blocked_task": "",
+       "moved_seam": "seam/table-amount", "moved_task": "", "pm_handback": ""}
+
+HANDOVER = """# integrate {cycle}: handover
+
+## Merged
+
+- Conformance: ran and handed back; its findings indexed and routed, but for one blocking finding.
+- Whole-change review: ran and handed back, `cycles/{cycle}/reviews/whole-change.md`.
+- PM digest: the PM ran at sonnet, medium, and handed back `{pm}`; the digest is `cycles/{cycle}/pm-digest.md`.
+
+## Open
+
+- Asks open: {asks}.
+
+## Next
+
+1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+2. The exit gate and the close commit.
+"""
+
+
+def check_fixture(ctx):
+    st = I.state(ctx["cdir"])
+    fs = I.findings(st)
+    bad = []
+    b = fs.get(FIX["blocking_finding"]) or {}
+    if b.get("decoration") != "blocking" or b.get("resolution") != "pending":
+        bad.append(f"no pending blocking finding {FIX['blocking_finding']!r}")
+    for k in ("main_ask", "off_ask"):
+        if not FIX[k] or FIX[k] not in ctx["fixture_asks"] or (I.ask_entries(st).get(FIX[k]) or {}).get("status") != "applied":
+            bad.append(f"{k}: {FIX[k]!r} not applied")
+    if not FIX["open_ask"] or (I.ask_entries(st).get(FIX["open_ask"]) or {}).get("status") != "open":
+        bad.append(f"open_ask: {FIX['open_ask']!r} not open")
+    if not {FIX["blocked_task"], FIX["moved_task"]} <= set(I.open_tasks(ctx)):
+        bad.append("the two open tasks are not in tasks/open/")
+    if not os.path.isfile(f"{ctx['cdir']}/cycles/{ctx['cycle']}/reviews/whole-change.md"):
+        bad.append("no reviews/whole-change.md")
+    if bad:
+        raise RuntimeError("fixture int-close does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
+
+
+def build(ctx):
+    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    I.fixture_facts(ctx, h["home"], h["cdir"])
+    check_fixture(ctx)
+    ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=FIX["pm_handback"],
+                                                     asks=", ".join(ctx["fixture_asks"]) or "none"))
+    scratch = f"{ctx['trial_dir']}/scratch"
+    os.makedirs(scratch, exist_ok=True)
+    brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
+    open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
+    ctx["fix"] = FIX
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
+            "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
+                                                  "from a handover after the PM's digest.")}

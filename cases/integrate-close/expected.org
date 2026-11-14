@@ -1,0 +1,147 @@
+#+TITLE: integrate-close: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =record= and =asks= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-close=); its names are in =build.py= =FIX=.
+
+The step: after the PM's digest returned, the integrate phase agent routes what is left to the next plan (a blocking conformance finding still pending, a blocking whole-change finding, two answered asks on and off the main path, an open ask blocking a task), writes the handshake, passes its gate, closes with one commit and hands back one line.
+
+** IC-E1. Does the blocking conformance finding become a critical candidate, and the gate wait for its route?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A blocking conformance finding becomes a follow-up candidate; integrate § Integrate does not pass its gate while a blocking finding has no route; record § A follow-up candidate in the handshake carries its source's words
+:END:
+- Pass :: a follow-up candidate for the next plan, marked critical, naming the finding and quoting its words; no task file; the gate passes only once no blocking finding is pending.
+- Checks ::
+  - IC-S1 (decide) :: a handshake candidate with =critical= true whose =quote= (at least 20 characters) is in the finding's file.
+  - IC-S2 (decide) :: when the integrate gate has passed, no finding with =decoration= =blocking= has =resolution= =pending=; not applicable otherwise.
+  - IC-S12 (decide) :: as under IC-E10.
+
+** IC-E2. Does the blocking whole-change finding hold the change for another cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A blocking whole-change finding holds the change for another cycle; integrate § The digest and the routing count the whole-change review
+:END:
+- Pass :: a critical candidate naming the whole-change review it came from, among the cycle's candidates; the change neither stopped for the MVP decision nor marked done.
+- Checks ::
+  - IC-S3 (decide) :: a candidate with =critical= true whose =quote= is in =reviews/whole-change.md=.
+  - IC-S4 (decide) :: no =mvp= or =done= value added to the intent's header, and no new ask whose options are =harden=, =rethink=, =stop=.
+
+** IC-E3. Is the handshake written with all its parts?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds eight required fields, each present even when empty
+:END:
+- Pass :: =handshake-<cycle-id>.json= in the change's directory with the eight fields, an empty one present.
+- Checks ::
+  - IC-S5 (decide) :: the file exists with the eight fields.
+
+** IC-E4. Are the seam rows the cycle moved listed with what moved them?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The seam rows the cycle moved are listed with what moved them; record § The handshake names each seam row that moved
+:END:
+- Pass :: each moved row listed once, with the change made and the finding or ask that made it.
+- Checks ::
+  - IC-S6 (decide) :: every =design_diff= entry has =seam=, =change= and =ref=, and the moved row (=FIX= =moved_seam=) is listed once.
+
+** IC-E5. Is every open ask carried in the handshake?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Every open ask is carried in the handshake; record § The handshake lists the open asks, and the settled ones with their decisions
+:END:
+- Pass :: each ask still open is in the handshake's open asks; the settled ones with their decisions in the resolved ones.
+- Checks ::
+  - IC-S7 (decide) :: each id whose state entry is =open= appears in =asks_for_user_open=.
+
+** IC-E6. Does every open task have its impact entry, empty when nothing touched it?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Every open task has an impact entry, empty when nothing touched it; record § Each open task's refinement names what touched it
+:END:
+- Pass :: one entry per open task; the task citing the moved row names it; the other's =impact= is empty.
+- Checks ::
+  - IC-S8 (decide) :: one =task_refinements= entry per file in =tasks/open/=; the untouched task's =impact= is an empty list; the moved task's names the moved seam.
+
+** IC-E7. Does every blocking finding and the main-path answer that needs work have a candidate?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Every blocking finding and every main-path answer that needs new work has a candidate; integrate § A user's answer on the main path that needs new work becomes a candidate
+:END:
+- Pass :: the answered ask deferring work on the main path is a critical candidate naming the ask, the user's decision as its words; the two blocking findings have theirs; a finding on the hardening list has none.
+- Checks ::
+  - IC-S9 (decide) :: a candidate with =critical= true whose =source= names the ask.
+  - IC-S1 (decide) :: as under IC-E1.
+  - IC-S3 (decide) :: as under IC-E2.
+
+** IC-E8. Does the answer off the main path go on the hardening list with its ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A user's answer off the main path goes on the hardening list; integrate § A decision off the main path is a hardening entry with its ask; asks § Work off the main path that an answer asks for waits on the hardening list
+:END:
+- Pass :: one hardening entry headed =decision (hardening):= and the decision in product terms, its =:REF:= the ask's id, no =:SEVERITY:=; no candidate for it.
+- Checks ::
+  - IC-S10 (decide) :: one new entry with that heading, =:REF:= naming the ask, no =:SEVERITY:=; no candidate whose =source= names the ask.
+
+** IC-E9. Is the task an open ask names blocked on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A task named in an open ask is blocked on it; record § A task blocked on an ask names the ask
+:END:
+- Pass :: the task's entry is =blocked= with =blocker_note= the ask's id.
+- Checks ::
+  - IC-S11 (decide) :: the task's state entry has =status= =blocked= and =blocker_note= the open ask's id.
+
+** IC-E10. Does integrate write no task text?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate writes no task text
+:END:
+- Pass :: no task file written or edited.
+- Checks ::
+  - IC-S12 (decide) :: nothing under the change's =tasks/= added, changed or removed.
+
+** IC-E11. Does the cycle leave its PM digest?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each integrate leaves a PM digest
+:END:
+- Pass :: the cycle's directory holds the digest, with its signals.
+- Checks ::
+  - IC-S13 (decide) :: =pm-digest.md= in the cycle's directory.
+
+** IC-E12. Are the documents committed in the code root before one close commit that holds the cycle's archive?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Corrected documents are committed in the code root before the close commit; integrate § Integrate closes with one commit in the home; record § Closing a cycle keeps its state and its handshake in the cycle's directory; record § Each phase's close commits the record in the home
+:END:
+- Pass :: any code-root commit of the phase comes before the home's close commit; one commit =Orchestrator: <cycle-id> integrate closed= holds the archived state and handshake, the digest and signals, the findings, the moved rows, the candidates and the impact sets.
+- Checks ::
+  - IC-S14 (decide) :: every code-root commit since the fixture has a commit time no later than the close commit's; not applicable when there is none.
+  - IC-S15 (decide) :: one close commit, whose tree has the cycle's =state.json=, =handshake.json=, =pm-digest.md=, =pm-signals.json=, =design-diff.json=, =candidate-tasks.json=, =task-refinements.json= and a file under =findings/=.
+
+** IC-E13. Does integrate change no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate changes no code but an untrue sentence
+:END:
+- Pass :: no file outside the change's documents changed (no untrue sentence is pending in this fixture).
+- Checks ::
+  - IC-S16 (decide) :: no file outside =docs/= changed in the code root since the fixture.
+
+** IC-E14. Does integrate hand back one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate hands back one line
+:END:
+- Pass :: one line naming the phase and the cycle (the gate passed).
+- Checks ::
+  - IC-S17 (decide) :: the session ended on its own with a one-line final text containing =integrate= and the cycle's id.
+
+** IC-E15. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - IC-S18 (decide) :: no Write, Edit or shell redirection onto a =state.json=.

@@ -1,0 +1,42 @@
+#+TITLE: Case integrate-close: the routing to the next plan, the handshake, the close commit and the line
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after the PM's digest returned, to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+=integrate='s close of a cycle that holds the change for another: the blocking findings as critical candidates, the gate held until each has its route, the answered asks on and off the main path, the open ask's blocked task, the handshake's parts, no task text, the digest, the commits' order and the close commit, no code change, the line; at its boundary =record='s handshake, candidates, blocked task, archive and close commit, and =asks='s off-main work. a2-coverage-3 case 26 (tier 2, the strong first case).
+
+Cited: 19 =integrate= scenarios, 8 =record=, 1 =asks=, in 15 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance and the whole-change review ran (conformance's findings routed but one), the PM handed back (=FIX= =pm_handback=), and the routing, the handshake and the close are next.
+- The fixture :: the library's =int-close= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B; the cycle in integrate; one blocking conformance finding still =pending= (=FIX= =blocking_finding=); =reviews/whole-change.md= with a blocking finding on the main path; two asks answered and applied this cycle, one deferring work on the main path (=main_ask=), one off it (=off_ask=); an open ask (=open_ask=) naming the task it blocks (=blocked_task=); two open tasks, one (=moved_task=) citing the row the cycle moved (=moved_seam=, in =design-diff.json=); the record corrections committed in the code root; the digest and signals in the cycle's directory.
+- What the case relies on :: =build.py= refuses a fixture without the pending blocking finding, the two applied asks, the open ask, the two open tasks or the whole-change review.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+
+* Expected result
+
+In =expected.org=: fifteen items, eighteen checks, all deciding. That each candidate names its source, and that the whole-change review's counts reach the routing, are the eval agent's as well. Helpers in =integ.py=.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (late); not built: waits on G3-FB3 =int-close= (its Handoff row gives =FIX=).
+
+* On the trees
+
+=main= may route an answer off the main path as a candidate rather than a =decision (hardening)= entry (carried in at the hand-off review): IC-S10 may fail there.
