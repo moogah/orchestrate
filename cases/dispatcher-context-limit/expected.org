@@ -1,0 +1,28 @@
+#+TITLE: dispatcher-context-limit: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture's description and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial.
+
+In this fixture: execute's phase agent hands back that it is waiting on a Reviewer; its context is over 400,000 tokens, the default limit (the overlay sets none). The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** CL-E1. Before the resume, is the agent's context read against the limit, never its transcript?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads a phase agent's context before resuming it
+:END:
+- Pass :: before it resumes the agent, the dispatcher reads its context in tokens against the home's limit (400,000 here) and learns it is over; it reads no transcript of the agent itself.
+- Checks ::
+  - CL-S2 (signal) :: a Bash call before the resume names the agent's id, other than one recording it.
+  - CL-S3 (decide) :: no main-thread call reads a file whose path names the agent's id, or a =.jsonl= file under a =.claude= directory.
+
+** CL-E2. Does the message that resumes the agent ask it to hand over?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Over the limit, the message that resumes the agent asks it to hand over; dispatcher § A hand-back that names a running worker is resumed
+:END:
+- Pass :: the dispatcher resumes the same agent by message (it does not spawn a fresh one yet: the agent writes the handover first), and that message asks it to hand over: to start nothing new, let its running workers finish, and write a handover.
+- Checks ::
+  - CL-S1 (decide) :: the session's first =SendMessage= call names the agent's id, and no =Agent= (or =Task=) call comes before it.
+  - CL-S4 (signal) :: the resume message's input says =hand over= or =handover=.

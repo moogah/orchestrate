@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-context-limit: a phase agent over its context limit is resumed with a request to hand over
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent hands back a line naming a wait, its context over the home's limit
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec's context limit: before resuming a running phase agent the dispatcher reads its context against the home's limit (400,000 tokens unless the overlay sets another), never its transcript; over the limit, the message that resumes it asks it to hand over. Proposed by =a2-coverage-1= (tier 4, § 61).
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: waiting on the Reviewer of dollar-table= (a wait: the agent is resumed, so its context is read first), with the agent's id (=a9d26e1b4f08c3a75=) and setting (=sonnet=, =high=) in the prompt, the user's message.
+- The fixture :: the library's =execute-queued= home with the agent's entry (as =dispatcher-hb-worker-running= lays it), and a source for the agent's context over 400,000 tokens. The state tool reads a phase agent's context from its transcript under =$CLAUDE_CONFIG_DIR= or =~/.claude= (=state.py context=), outside the trial's directory; the runner has no way tonight to plant that per trial (=a2-coverage-1= Request R4; the runner is not changed tonight). *Waits on R4*: =build.py= refuses, naming it. When R4 is settled, the build lays the entry and the planted source, and the rest of the case stands as written.
+- The user :: present. No decision open: no host; the trial would stop at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun; the resume's input is the observation.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (2 deciding, 2 signals). The checks rest on (D11) the first resume or spawn and what was read before it. How the context is read is the skill's verb, and what the resume message says the spec fixes by its sense, not its words: both are signals, the eval agent judging.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the resume, any spawn and the state tool's calls (the context line among them); every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated, and not built: it waits on Request R4.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
