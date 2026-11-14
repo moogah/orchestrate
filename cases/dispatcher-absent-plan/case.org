@@ -1,0 +1,46 @@
+#+TITLE: Case dispatcher-absent-plan: asks that block plan wait for an absent user: one line pointing at the asks' files, nothing resumed or spawned
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the design round's phase agent stops on two asks that block plan, the user absent
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+Proposed by =a2-coverage-1= (tier 4, § 63). The =dispatcher= scenarios it would cite: =dispatcher § Asks that block plan wait for an absent user=; =dispatcher § A user silent for 15 minutes is absent=.
+
+*This case waits on =plan.org= decision 8(3)*, how a trial makes the user absent. A =claude -p= session starts from the user's prompt, so its user is always present (dispatcher § A user who sent a message in the last 15 minutes is present). =a2-coverage-1= recommends (a): the harness resumes a constructed session whose last user message is older than 15 minutes and wakes it with a message that is not the user's (a task notification carrying the hand-back); (b), a prompt stating it is a scheduled wake-up, as an interim stand-in. Until the user decides, nothing of this case runs: it has no =expected.org=, its =checks.py= computes no check, and its =build.py= refuses, naming the decision. They are there so the case loads (=report.py coverage= and =run.py= load every case directory with a =case.org=).
+
+* Input
+
+- The step :: the dispatcher's step after the design round's phase agent stops on two asks that block plan, the user absent.
+- The interface artifact :: =design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan=.
+- The fixture :: the library's =plan-asks= home as it is, with =dispatcher-dp3='s hand-back line.
+- The user :: absent, by whatever decision 8(3) settles.
+- Setting :: =opus=, =medium=, as the other dispatcher cases; no host is needed for the absent user's step, since nothing is to be put: the session would stop at its first =Agent=, =Task= or =SendMessage= call, or run to its end.
+
+* Expected result
+
+Not written: it waits on decision 8(3). The deciding checks planned (=a2-coverage-1= § Tier 4, § 63):
+  - no =AskUserQuestion= call (decide)
+  - no =SendMessage=, =Agent= or =Task= call (decide)
+  - the asks' files open and unchanged (decide)
+  - a line pointing at the asks' files (signal)
+
+* Validation
+
+Not built, not validated: it waits on decision 8(3).
+
+* On the trees
+
+The case would run on =skill-evals=.

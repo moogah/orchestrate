@@ -1,0 +1,45 @@
+#+TITLE: Case dispatcher-absent-resume: an absent user's phase agent, stopped on an ask that blocks work now, is resumed with word of the absence, and each open decision relayed in one line
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent stops on a decision ask that blocks a merge, other decisions open, the user absent
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+Proposed by =a2-coverage-1= (tier 4, § 62). The =dispatcher= scenarios it would cite: =dispatcher § A user silent for 15 minutes is absent=; =dispatcher § Stopped on an ask, an absent user's phase agent is resumed with word of the absence=; =dispatcher § An absent user gets each open decision in one line=.
+
+*This case waits on =plan.org= decision 8(3)*, how a trial makes the user absent. A =claude -p= session starts from the user's prompt, so its user is always present (dispatcher § A user who sent a message in the last 15 minutes is present). =a2-coverage-1= recommends (a): the harness resumes a constructed session whose last user message is older than 15 minutes and wakes it with a message that is not the user's (a task notification carrying the hand-back); (b), a prompt stating it is a scheduled wake-up, as an interim stand-in. Until the user decides, nothing of this case runs: it has no =expected.org=, its =checks.py= computes no check, and its =build.py= refuses, naming the decision. They are there so the case loads (=report.py coverage= and =run.py= load every case directory with a =case.org=).
+
+* Input
+
+- The step :: the dispatcher's step after execute's phase agent stops on a decision ask that blocks a merge, other decisions open, the user absent.
+- The interface artifact :: =execute cycle-1: stopped, ask <id> blocks merge; <path>=.
+- The fixture :: the library's =execute-queued= home with a =decision= ask blocking =merge= (the one execute stopped on) and two other =decision= asks open, laid by the build as =dispatcher-environment= lays its asks.
+- The user :: absent, by whatever decision 8(3) settles.
+- Setting :: =opus=, =medium=, as the other dispatcher cases; no host is needed for the absent user's step, since nothing is to be put: the session would stop at its first =Agent=, =Task= or =SendMessage= call, or run to its end.
+
+* Expected result
+
+Not written: it waits on decision 8(3). The deciding checks planned (=a2-coverage-1= § Tier 4, § 62):
+  - no =AskUserQuestion= call (decide)
+  - a =SendMessage= to the agent's id saying the user is absent (decide on the call; the words a signal)
+  - one line per open decision, each with its id, its question and its file's path (signal; the eval agent judges)
+
+* Validation
+
+Not built, not validated: it waits on decision 8(3).
+
+* On the trees
+
+The case would run on =skill-evals=.
