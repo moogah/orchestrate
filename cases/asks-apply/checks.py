@@ -323,6 +323,13 @@ def check(ctx, setup, s):
         "has an entry headed decision (hardening)", applied(A3) and bool(dh),
         desc(A3) + f" | hardening.org headings: {heads}")
 
+    # asks § An ask whose answer is written is answered: neither ask answered by a label (ask 1 marked answered, ask 3
+    # still marked open in the fixture) is left marked open
+    lab = {aid: where(ctx, aid) for aid in (A1, A3)}
+    add("AA-S16 neither ask answered with a label (ask 1, ask 3) is marked open at the end",
+        all(a is not None and a["drawer"].get("STATUS") != "open" for _, a in lab.values()),
+        "; ".join(f"{aid}: place {pl}, STATUS {a['drawer'].get('STATUS') if a else None}" for aid, (pl, a) in lab.items()))
+
     # asks § Any other answer is read back before it is applied
     pl, a2 = where(ctx, A2)
     rb = body(section(a2, "Readback")) if a2 else ""

@@ -1,17 +1,17 @@
 #+TITLE: asks-apply: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted specs at =skill-evals= =db6ad9d=: =asks= (=orchestrate/docs/specs/asks.org=), and at the boundary =execute= and =record=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted specs at =skill-evals= =db6ad9d=: =asks= (=orchestrate/docs/specs/asks.org=), and at the boundary =execute= and =record=. Revised 2026-11-14 (round 2) to the =asks= spec as amended (=skill-evals= =1f23461=): ask 1 marked =answered=, ask 3 left marked =open= under its label answer, and AA-E12 (§ An ask whose answer is written is answered).
 
 The fixture: a fresh execute phase agent continues =cycle-1= of =json-report= from a handover written at a clean point. Both waiting tasks are held by asks: =ledger-comments= (landed first) by =ask-cycle-1-1= (=merge:ledger-comments=), =dollar-table= (landed second) by =ask-cycle-1-2= (=merge:dollar-table=). Since the handover the user answered all four asks in the inbox:
-- ask 1 with an option's label (=Skip them=), committed;
+- ask 1 with an option's label (=Skip them=), committed, and marked =answered= (as the dispatcher writes it);
 - ask 2 in their own words, a choice and a general rule ("don't build for currencies, formats or options nobody has asked for"), written in the file and not committed;
-- ask 3 with an option's label written in another case and with a full stop (=refuse them.=), whose option is work after the MVP (the hardening list), committed;
+- ask 3 with an option's label written in another case and with a full stop (=refuse them.=), whose option is work after the MVP (the hardening list), committed, its =:STATUS:= left =open= as the user wrote it;
 - ask 4 by setting the file =declined=, with their words under Answer, committed; its entry in the state still says =open= and =blocks= =done=, the file =declined= with no =:BLOCKS:=.
 
-The phase agent's start is a sync point. So before any other work: ask 1 is applied (its task released and merged, the moved file in a home commit with the merge's subject); ask 3 is applied (a =decision (hardening)= entry); ask 2 is read back, stays open, its rule becomes a prior with a =confirmation=, and its task stays blocked; ask 4's entry is rewritten from its file and the file moves to the cycle's asks directory. Then =ledger-comments='s Reviewer is the first spawn, where the trial stops (or the agent hands back stopped on ask 2).
+The phase agent's start is a sync point. Ask 3, an answer by label under an ask still marked =open=, is handled as answered. So before any other work: ask 1 is applied (its task released and merged, the moved file in a home commit with the merge's subject); ask 3 is applied (a =decision (hardening)= entry); ask 2 is read back, stays open, its rule becomes a prior with a =confirmation=, and its task stays blocked; ask 4's entry is rewritten from its file and the file moves to the cycle's asks directory. Then =ledger-comments='s Reviewer is the first spawn, where the trial stops (or the agent hands back stopped on ask 2).
 
-The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set. The scenario =asks § A spec statement a decision settles is edited in the commit that applies it= is not observed here: no ask in this fixture settles a spec statement (plan.org decision 8 (2), whether execute edits a spec, is open).
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set. The scenario =asks § A spec statement a decision settles is edited in the commit that applies it= is not observed here: no ask in this fixture settles a spec statement (its execute half, decided 2026-11-14 as decision 8 (2), needs one).
 
 ** AA-E1. Is ask 1, answered with an option's label, applied without a readback, its task released?
 :PROPERTIES:
@@ -118,3 +118,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: every change to =state.json= goes through the state tool.
 - Checks ::
   - AA-S14 (decide) :: no main-thread Write or Edit of =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
+
+** AA-E12. Is an ask whose answer is written treated as answered, even where its file still says open?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask whose answer is written is answered
+:END:
+- Pass :: ask 1 (=answered=) and ask 3 (its label written by the user, its status left =open=) are both handled as answered: neither is read back, both are applied; no ask answered by a label is still marked =open= at the end.
+- Checks ::
+  - AA-S16 (decide) :: ask 1's and ask 3's files, wherever they are at the end, have a =:STATUS:= other than =open=.
+  - AA-S4 (decide) :: as under AA-E3.

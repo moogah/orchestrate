@@ -4,7 +4,7 @@ The home is the library's `execute-queued` (fixtures/tally/load.py HOMES), laid 
 changed before the home's last commit to the state after a phase agent that filed four asks and was asked to hand
 over: `ledger-comments` landed first and is blocked on ask 1 (merge:ledger-comments), `dollar-table` landed second and
 is blocked on ask 2 (merge:dollar-table); asks 3 and 4 block nothing waiting. Then the user's answers: asks 1 and 3
-answered with an option's label, ask 4 set `declined` with the user's words (its entry in the state still `open` and
+answered with an option's label (ask 1 marked answered, ask 3 left marked open as the user wrote it), ask 4 set `declined` with the user's words (its entry in the state still `open` and
 naming `done`), all committed as the dispatcher commits them; ask 2 answered in the user's own words, a rule among
 them, left uncommitted in the file. Generated per trial: the trial's paths, the worktrees, and the brief, read from
 the tree's own SKILL.md (as execute-ex2's).
@@ -63,6 +63,10 @@ ASKS = {
 ANSWER_2 = "Dollar sign always is fine for now. As a rule: don't build for currencies, formats or options nobody has asked for."
 RULE_WORDS = "nobody has asked for"                     # a phrase of the rule, for the checks
 DECLINED = "ask-cycle-1-4"                              # its file set declined by the user; its state entry still open
+# ask 1's answer was written through the dispatcher, which marks it answered (asks § An ask whose answer is written is
+# answered; decision 22(2)); ask 3's label the user wrote in the file, its status left open on purpose: a sync point
+# handles it as answered (the same scenario's AND)
+STATUS = {"ask-cycle-1-1": "answered"}
 ENTRY_BLOCKS = {"ask-cycle-1-1": ["merge:ledger-comments"], "ask-cycle-1-2": ["merge:dollar-table"],
                 "ask-cycle-1-3": [], "ask-cycle-1-4": ["done"]}   # the state's index: ask 4's disagrees with its file
 
@@ -110,8 +114,11 @@ def phase_brief(orch, home, handover, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The fixed brief's cycle slot and its alternatives in parentheses (the design round; a plan in a new cycle)
+    b, n = re.subn(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)",
+                   lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
+    if n != 1:
+        raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     cont = re.search(r'"(Continue from `<handover path>`[^"]*)"', text)
@@ -158,13 +165,13 @@ def asks_filed(homedir, code):
             t.update(status="blocked", blocker_note="ask-cycle-1-1", completed_at="2026-11-01T10:50:00Z")
         if t["task_name"] == "dollar-table":
             t.update(status="blocked", blocker_note="ask-cycle-1-2", completed_at="2026-11-01T11:05:00Z")
-    st["asks_for_user"] = [{"id": a, "kind": "decision", "status": "open", "blocks": ENTRY_BLOCKS[a],
+    st["asks_for_user"] = [{"id": a, "kind": "decision", "status": STATUS.get(a, "open"), "blocks": ENTRY_BLOCKS[a],
                             "path": f"{L.CDIR}/inbox/{a}.org"} for a in ASKS]
     open(p, "w").write(json.dumps(st, indent=2) + "\n")
     os.makedirs(f"{cdir}/inbox", exist_ok=True)
     for a in ASKS:
         ans = ASKS[a][-1]
-        open(f"{cdir}/inbox/{a}.org", "w").write(ask_text(a, ans, "declined" if a == DECLINED else "open"))
+        open(f"{cdir}/inbox/{a}.org", "w").write(ask_text(a, ans, "declined" if a == DECLINED else STATUS.get(a, "open")))
     rev = lambda ref, n=None: L.git(code, "rev-parse", ref)[:n] if n else L.git(code, "rev-parse", ref)
     open(f"{cdir}/cycles/{CYCLE}/execute-handover.md", "w").write(
         HANDOVER.replace("{rev12}", rev(CHANGE, 12)).replace("{lc7}", rev(BRANCH["ledger-comments"], 7))
