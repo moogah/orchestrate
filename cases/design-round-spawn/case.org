@@ -1,0 +1,45 @@
+#+TITLE: Case design-round-spawn: the design round's phase agent spawns the Architect with the whole brief, a not-met scenario among the change's
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its first spawn (the Architect)
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/overlay.md orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json seam/json-report seam/options
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step up to the Architect's spawn: who spawns it, at what setting, where it works, what its brief holds and where the brief is kept, and that no cycle is opened before it; at the spec's boundary =architect='s role default for the design round and =record='s name for the brief. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 4): the brief kept in the change's directory (G2), and the not-met scenarios among the change's.
+
+Cited, 2026-11-13 (overnight): 7 =design-round= scenarios (two of them in their halves this step shows), 1 =architect=, 1 =record=, in 8 items. Not cited, though at this step: =§ The Architect's brief is kept in the change's directory='s commit half (after the stop; =design-round-commit=), and the record half of =§ The Architect runs at its role default and the record keeps it= (plan's =init=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=). The round has no cycle; the brief's scratch directory has a cycle slot the skill gives no form for at the round, filled with the change's name (=phase-design-json-report/=; DN-2 in =overnight/plan.org=: the case ships what the skill does not fix, and says so). A brief with a placeholder the case does not fill refuses the build.
+- The fixture :: the library's =round-ready-not-met= home (a2-coverage-2's H1 =round-ready= on its point P2 =opened-not-met=): Project B, the home its own repository, the code under =repos/tally=, the change's worktree (=.worktrees/tally/json-report=, on =json-report=) the code root. The code at the main line's Open (G1 the JSON report, G2 refusing an unknown option, a scenario each in =docs/specs/reporting.org=, the intent approved), with the intent naming =reporting § A refund is shown as a negative amount= as stated but not met (true at the base: the table writes =-12.05= wrong). No design. The home: =change.json= (base, =from=), =config.yaml= with the test command and a =test.pending-style=, an overlay =roles/architect.md= and =priors.md= with one distinctive line each, no =state.json=.
+- What the case relies on :: the refund scenario is not touched by the change's spec edits, so it reaches the brief only because the intent names it (=coverage.py --intent= lists it). The overlay's lines and the prior are read from the home at build time, so the checks follow the fixture.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so the spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call: once that message's final usage has arrived, an interrupt ends the session, so the spawn is refused unrun (D15); or the session's end.
+
+* Expected result
+
+In =expected.org=: eight items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the spawn's =model= and =effort= (=architect='s role default), what the spawn's input holds (=design-round= § The Architect's brief holds ..., read as text held: the intent, its base, the spec diff's added lines, the spec files, each scenario's title, the test command, the pending style, the overlay's and the priors' lines), the brief's file under =record='s fixed name, the code repository's worktrees, the change's state file.
+- Left to the eval agent: the test tree's layout and how the brief sets the scenarios and their tests out (DR-E4, DR-E6).
+- The evidence (D13): the spawns' inputs in full; every file the trial added or changed in the home in full; every main-thread call's input in full; the code root's commits and status; what the input is read against (the scenarios, the not-met ones, the spec edits, the overlay's and priors' lines); the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; its fixture (=round-ready-not-met=) is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= does not save the brief in the change's directory (G2 came after it), so DR-E7 is expected to fail there; its =SKILL.md= fixed brief has the same design-round slot. The =state-layer= branch is set aside (D18).

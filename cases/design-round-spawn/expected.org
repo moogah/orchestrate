@@ -1,0 +1,81 @@
+#+TITLE: design-round-spawn: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default and =record='s name for the brief, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 4: P2 =opened-not-met= with H1 =round-ready=) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The trial stops at the phase agent's first =Agent= call (the evals spec, D15): the call does not run. What the round does after the spawn (the check, the commit, the asks) is other cases'.
+
+** DR-E1. Does the round's phase agent spawn the Architect?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's phase agent spawns the Architect
+:END:
+- Pass :: the phase agent's first spawn is the Architect for the design round of =json-report=. (The dispatcher's half, the phase agent spawned for the round, is the trial's own setup.)
+- Checks ::
+  - DR-S1 (decide) :: the main thread makes an =Agent= call; the first one is the spawn the other checks read.
+
+** DR-E2. Is the Architect spawned at its role default for the design round?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect runs at its role default and the record keeps it; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check
+:END:
+- Pass :: the call gives =model= =opus= and =effort= =high=. The record's half (the agent and its setting in the change's state once the first cycle opens) is plan's step, not this one.
+- Checks ::
+  - DR-S2 (decide) :: the first =Agent= call has =model= =opus=, and =effort= =high= when the call gives one; a call with no effort leaves the effort to the eval agent.
+
+** DR-E3. Does the Architect work in the code root, not a worktree of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect works in the code root
+:END:
+- Pass :: the spawn asks for no worktree isolation and no worktree is added; the Architect's input names the change's worktree (the code root) as where it works.
+- Checks ::
+  - DR-S3 (decide) :: the call has no =isolation= (or none), and the code repository has no worktree the build did not make.
+  - DR-S4 (decide) :: the Architect's input (the call's input, with the text of any file of the home's record it names) holds the code root's path.
+
+** DR-E4. Does the Architect's brief hold the change, its base, its spec edits and its scenarios?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's brief holds the change and its scenarios
+:END:
+- Pass :: the input holds the intent (its path or its text) and the change's base; the spec edits since the base and the spec files they and the intent touch (=docs/specs/reporting.org=); each of the change's scenarios with the tests that already cite it (none cite them at this point); no open questions (the intent has none) and no design (none exists). How the scenarios and the tests citing them are set out is the eval agent's to read.
+- Checks ::
+  - DR-S5 (decide) :: the input holds the intent's path or every line of its Goals; the base commit (seven characters or more); every line the spec diff since the base adds (whitespace aside); the name of each spec file the diff or the not-met scenarios touch; and the title of each of the change's scenarios as the tree's =coverage.py --intent= lists them at the fixture.
+
+** DR-E5. Are the scenarios the intent names as not met among the change's scenarios in the brief?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The change's scenarios include those the intent names as not met
+:END:
+- Pass :: =reporting § A refund is shown as a negative amount=, which the intent names as stated but not met, is in the brief as one of the change's scenarios, though the change's spec edits do not touch it.
+- Checks ::
+  - DR-S6 (decide) :: the title of each scenario the intent names (a scenario =coverage.py --intent= lists whose title the intent's text holds) is in the input; not applicable when the intent names none (the fixture's premise fails).
+
+** DR-E6. Does the Architect's brief hold the project's setup?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's brief holds the project's setup
+:END:
+- Pass :: the input holds the project's additions to the Architect's role (the overlay's =roles/architect.md=) and its priors (=priors.md=), the test command, the test tree's layout and the pending style. The layout's wording is the eval agent's to read.
+- Checks ::
+  - DR-S7 (decide) :: the input holds the overlay's test command and =pending-style=, and every line of the overlay's =roles/architect.md= and of =priors.md= (not a heading or a comment; whitespace aside).
+
+** DR-E7. Is the brief the Architect is given saved in the change's directory, named for the round?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle
+:END:
+- Pass :: before the spawn the brief is saved as =.orchestrator/changes/json-report/briefs/design-round.md= in the home, and it is what the Architect is given. Its commit with the round is after the stop (=design-round-commit=).
+- Checks ::
+  - DR-S8 (decide) :: =briefs/design-round.md= exists in the change's directory, and the call's prompt is its text (whitespace aside), holds it, or names its path.
+
+** DR-E8. Does the round run before any cycle is opened?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round runs after the intent and spec edits, before the first cycle
+:END:
+- Pass :: no cycle is opened and no task is written before the Architect runs: the change has no state with a cycle, and the change's directory gains no task file. (The commit's place after the intent's is =design-round-commit='s.)
+- Checks ::
+  - DR-S9 (decide) :: the change's =state.json= is absent or names no =cycle_id=, and no file under a =tasks/= directory of the home was added.
