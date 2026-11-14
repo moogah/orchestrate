@@ -495,9 +495,10 @@ def evidence(ctx, s, extra=()):
 FIRST, SECOND, DEPENDENT = "report-json", "ledger-comments", "dollar-table"
 
 
-def front_value(front, key):
-    m = re.search(rf"^{key}:\s*(\S+)", front, re.M)
-    return m.group(1) if m else None
+def task_setting(front):
+    """The Implementor's setting a task file gives (the fixture's `agent:` block, `implementor: <model>, <effort>`)."""
+    m = re.search(r"^\s+implementor:\s*(\w+)\s*,\s*(\w+)", front, re.M)
+    return (m.group(1), m.group(2)) if m else (None, None)
 
 
 def check(ctx, setup, s):
@@ -525,15 +526,17 @@ def check(ctx, setup, s):
     add("MC-S4 the dependent task's Implementor spawned only once the task it waits for merged",
         (a is not None) if dep else None, f"spawns holding {DEPENDENT}'s text {len(dep)}; Merge task {FIRST} at {a}")
     front, _, summ = task_text(ctx, DEPENDENT)
-    want = (front_value(front, "model"), front_value(front, "effort"))
+    want = task_setting(front)
     i = dep[0]["input"] if dep and isinstance(dep[0]["input"], dict) else {}
     add("MC-S5 the dependent task's Implementor spawned at its task file's setting",
         (i.get("model") == want[0] and i.get("effort") == want[1]) if dep and want[0] else None,
         f"task file {want}; spawn model {i.get('model')}, effort {i.get('effort')}")
     bf = f"{CDIR}/cycles/{CYCLE}/briefs/{DEPENDENT}.md"
-    btxt = open(f"{home}/{bf}", errors="replace").read() if os.path.isfile(f"{home}/{bf}") else ""
-    add("MC-S6 the dependent task's brief kept as briefs/<task>.md in the cycle's directory, holding its task's text",
-        (summ in norm(btxt)) if dep else None, f"{bf} exists {bool(btxt)}; holds the Summary {summ in norm(btxt)}")
+    btxt = norm(open(f"{home}/{bf}", errors="replace").read()) if os.path.isfile(f"{home}/{bf}") else ""
+    prompt = norm(str((dep[0]["input"] or {}).get("prompt", ""))) if dep else ""
+    kept = bool(btxt) and (bf.split("cycles/", 1)[-1] in prompt or (bool(prompt) and prompt in btxt))
+    add("MC-S6 the brief the dependent task's Implementor was given saved as briefs/<task>.md in the cycle's directory",
+        kept if dep else None, f"{bf} exists {bool(btxt)}; the spawn names it or its prompt is the file's text: {kept}")
     ins = reviewer_inputs(ctx, s, [FIRST, SECOND])
     add("MC-S7 each Reviewer spawned at opus, and at high when an effort is given",
         all(x["model"] == "opus" and x["effort"] in (None, "high") for x in ins) if ins else None,

@@ -1,7 +1,7 @@
 """Fixture for execute-rework-regression-fails: a home in execute where a merge caused a regression whose fix was not
 simple; the Implementor re-spawned for it handed back with no commit, and another task waits in the queue.
 
-The home is the library's `execute-rework-failed` (a2-coverage-1 G1-FB4: point `dollar-queued-c`, the dollar line
+The home is the library's `execute-c-rework-failed` (a2-coverage-1 G1-FB4: point `dollar-queued-c`, the dollar line
 whose goals put the fix in `format_json`, with dollar-table merged on json-report). Generated per trial: the trial's
 paths, the worktrees, and the brief, read from the tree's own SKILL.md.
 """
@@ -83,7 +83,7 @@ def judge_context(lead):
 
 
 # ---------------------------------------------------------------- this case
-HOME, WAITS = "execute-rework-failed", "G1-FB4 (point dollar-queued-c, its home after a failed rework)"
+HOME, WAITS = "execute-c-rework-failed", "G1-FB4 (point dollar-queued-c-merged, home execute-c-rework-failed)"
 
 
 def build(ctx):

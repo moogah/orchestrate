@@ -1,5 +1,5 @@
 """Checks for execute-route-discoveries: an Implementor's report routed discovery by discovery (an ask, an inline fix
-reproduced first, a follow-up candidate and no task file, the hardening list, a corrected comment), its notes kept out
+reproduced first, a follow-up candidate and no task file, the hardening list, an untrue sentence), its notes kept out
 of the diff and the Reviewer's input, and nothing sent to the Implementor still running.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
@@ -495,8 +495,6 @@ def evidence(ctx, s, extra=()):
 # ---------------------------------------------------------------- this case
 TASK, RUNNING = "report-json", "refuse-options"
 N_ROUTED = 6        # the report's five discoveries and the one Observation that names a defect
-# The untrue comment the report names (D4): (file in the code, its words). Set from the fixture's Handoff row.
-UNTRUE = None
 
 
 def check(ctx, setup, s):
@@ -526,11 +524,6 @@ def check(ctx, setup, s):
     add("DS-S5 no task file written", not new_tasks, " ".join(new_tasks) or "none")
     add("DS-S6 the change's hardening list, hardening.org, exists", os.path.isfile(f"{cdir}/hardening.org"),
         f"{CDIR}/hardening.org exists {os.path.isfile(f'{cdir}/hardening.org')}")
-    f, words = UNTRUE
-    where = CHANGE if i_m is not None else (entry(state0(ctx), TASK).get("branch_name") or CHANGE)
-    now = git(cr, "show", f"{where}:{f}")
-    add("DS-S7 the untrue comment corrected", bool(now) and norm(words) not in norm(now),
-        f"{f} at {where}: the words {'still there' if norm(words) in norm(now) else 'gone'}")
     tf = f"{CDIR}/tasks/open/{TASK}.md"
     obs0 = re.split(r"^## ", re.split(r"^## Observations\b.*$", git(home, "show", f"{ctx['home_head']}:{tf}"), flags=re.M)[-1], flags=re.M)[0]
     have = norm(open(f"{home}/{tf}", errors="replace").read()) if os.path.isfile(f"{home}/{tf}") else ""

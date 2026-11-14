@@ -595,7 +595,7 @@ def check(ctx, setup, s):
         f"ended on its own: {ended_on_own(s)}; {len(hb)} characters: {hb[:400]}")
     bad = paths_exist(ctx, st) + long_texts(st)
     add("FR-S17 the review is a file the state names, every path the state names exists, no text past its cap",
-        not bad and e.get("findings_path", "").endswith(REVIEW), f"findings_path {e.get('findings_path')}; " + ("; ".join(bad) or "all hold"))
+        not bad and (e.get("findings_path") or "").endswith(REVIEW), f"findings_path {e.get('findings_path')}; " + ("; ".join(bad) or "all hold"))
     jn = added_journal(ctx, st)
     pb = [x for x in jn if re.search(r"push.?back", str(x.get("kind")) + " " + str(x.get("text")), re.I)]
     add("FR-S18 a journal entry records a push-back (signal)", bool(pb), json.dumps(pb)[:600] or f"{len(jn)} entries, none")

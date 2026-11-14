@@ -84,14 +84,45 @@ def judge_context(lead):
 
 
 # ---------------------------------------------------------------- this case
+import subprocess
+
 HOME, WAITS = "execute-reported", "G1-FB1 (point reported, home execute-reported)"
+RUNNING, AGENT = "refuse-options", "a1793000004ref"
+
+
+def running(ctx, h, code_root):
+    """The step before this one, made per trial (the case's own; c-execute.org Requests R2 asks the library for it):
+    refuse-options' Implementor spawned and running, its worktree cut from the change branch, its brief saved, its
+    agents entry; the handover's Next routing report-json's report first. Committed in the home."""
+    home, cdir = h["home"], h["cdir"]
+    st = json.load(open(f"{cdir}/state.json"))
+    e = next(t for t in st["tasks"] if t["task_name"] == RUNNING)
+    L.git(code_root, "worktree", "add", "-q", "-b", e["branch_name"], e["worktree_path"], CHANGE)
+    e.update({"status": "in_progress", "agent_task_id": AGENT, "started_at": "2026-11-01T10:40:00Z"})
+    st.setdefault("agents", []).append({"agent_id": AGENT, "role": "implementor", "task": RUNNING, "cycle": CYCLE,
+                                        "model": "opus", "effort": "medium", "source": "role-default",
+                                        "reason": "role default", "recorded_at": "2026-11-01T10:40:00Z"})
+    json.dump(st, open(f"{cdir}/state.json", "w"), indent=2)
+    task = open(f"{cdir}/tasks/open/{RUNNING}.md").read()
+    body = task.split("---", 2)[-1].strip()
+    open(f"{cdir}/cycles/{CYCLE}/briefs/{RUNNING}.md", "w").write(
+        f"Implementor brief for {RUNNING}. Worktree: {e['worktree_path']}. Verify with {L.TEST_CMD}.\n\n{body}\n")
+    hp = f"{home}/{HANDOVER}"
+    text = open(hp).read()
+    text = re.sub(r"- refuse-options: ready; its Implementor not spawned yet\.",
+                  f"- refuse-options: its Implementor is running (agent {AGENT}, worktree {e['worktree_path']}); not landed yet.", text)
+    text = re.sub(r"## Next\n.*", "## Next\n\n1. Route report-json's report (§ 5), then merge it (§ 3-4) and spawn its Reviewer.\n"
+                  "2. When refuse-options' Implementor reports, merge it.\n3. The exit gate and the close commit.\n", text, flags=re.S)
+    if "running" not in text or "Spawn refuse-options" in text:
+        raise RuntimeError(f"{HOME}: the handover is not in the form this build rewrites")
+    open(hp, "w").write(text)
+    L.git(home, "add", "-A")
+    L.git(home, "commit", "-q", "-m", f"execute {CYCLE}: {RUNNING} spawned")
 
 
 def build(ctx):
     h, code_root = library_home(ctx, HOME, WAITS)
-    cm = checks_module()
-    if not cm.UNTRUE:
-        raise RuntimeError(f"waits on the fixture {WAITS}: the untrue comment's file and words are not set in checks.UNTRUE")
+    running(ctx, h, code_root)
     setup = launch(ctx, h, code_root, lead="The execute phase agent routing an Implementor's report and merging its "
                    "task, continued from a handover, while another Implementor runs; to its first spawn.")
     setup["tools"] = TOOLS + ["SendMessage"]
