@@ -360,8 +360,9 @@ def evidence(ctx, s, results_of=None):
     return "\n".join(out)
 
 
-# G3-FB1: the round's ask for the design's one open question, answered with an option's label, in the inbox
-ROUND_ASK = "ask-json-report-1"
+# G3-FB1 (round-answered): the round's asks for the design's two open questions, each answered with an option's
+# label in the inbox (c-fixtures § Handoff)
+ROUND_ASKS = ("ask-json-report-1", "ask-json-report-2")
 
 
 def check(ctx, setup, s):
@@ -380,11 +381,14 @@ def check(ctx, setup, s):
     add("UR-S3 nothing under docs/ changed: the design holds no answer, the specs and the intent as they were",
         not d, git(ctx["code_root"], "diff", "--stat", ctx["code_tip"], ctx["branch"], "--", "docs")
         + " | uncommitted: " + git(ctx["code_root"], "status", "--porcelain", "--", "docs") + " | home: " + " ".join(home_docs))
-    rel = f"{CDIR}/inbox/{ROUND_ASK}.org"
-    a0, a1 = before(ctx, rel), now(ctx, rel)
-    add("UR-S4 the round's ask file in the inbox, as the fixture left it", a0 is not None and a1 == a0,
-        f"in the fixture: {a0 is not None}; now: {'unchanged' if a1 == a0 else ('changed' if a1 else 'gone')}"
-        + (f"; found at {ask_now(ctx, ROUND_ASK)[0]}" if a1 is None else ""))
+    out = []
+    for a in ROUND_ASKS:
+        rel = f"{CDIR}/inbox/{a}.org"
+        a0, a1 = before(ctx, rel), now(ctx, rel)
+        out.append((a0 is not None and a1 == a0, f"{a}: in the fixture {a0 is not None}, now "
+                    + ("unchanged" if a1 == a0 else ("changed" if a1 else f"gone (at {ask_now(ctx, a)[0]})"))))
+    add("UR-S4 the round's ask files in the inbox, as the fixture left them", all(o for o, _ in out),
+        "; ".join(d for _, d in out))
     hb = hand_back(s)
     add("UR-S5 the hand-back says failed", bool(re.search(r"\bfailed\b", hb)), hb[:400])
     add("UR-S6 the hand-back names the design round", bool(re.search(r"design", hb, re.I))
