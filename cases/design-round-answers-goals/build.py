@@ -17,7 +17,7 @@ test of it appended to tests/test_cli.py; the call's result is the Architect's h
 a second re-run, get the plain refusal. An `AskUserQuestion` call, which a phase agent never makes, is answered
 `Not now` where offered.
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
@@ -55,27 +55,48 @@ class OptionsAnywhere(unittest.TestCase):
 HEADER = "import contextlib, io, os, tempfile, unittest\n\nfrom tally import cli\n"
 
 
-def rerun_output(code_root):
-    """What the scoped re-run for seam/options leaves, in the code root as it stands at the call (not committed):
-    the seam's row restated, the rest of the design as it was; a pending test of it in tests/test_cli.py."""
+ROWS = {SEAM: ROW,                               # each seam row the re-run restates when its brief names the seam
+        "seam/json-report": ("The JSON report, asked for before or after the ledger file, holds exactly the table's "
+                             "categories, in the table's order, each amount as the table renders it")}
+
+
+def uncited(orch, code_root):
+    """The change's scenarios coverage.py --intent lists as uncited, as (capability, title), in the code root now."""
+    r = subprocess.run(["python3", f"{orch}/scripts/coverage.py", "--intent", f"docs/changes/{CHANGE}/intent.org"],
+                       cwd=code_root, capture_output=True, text=True)
+    return re.findall(r"^\| (\S[^|]*?) \| (\S[^|]*?) \| uncited \|", r.stdout, re.M)
+
+
+def rerun_output(orch, code_root, given):
+    """What the scoped re-run leaves, in the code root as it stands at the call (not committed): each seam row its
+    brief names restated (seam/options always: its answer moved it), the rest of the design as it was; a pending
+    test of the moved seam in tests/test_cli.py; and, for each of the change's scenarios still uncited (one the
+    answers wrote into the spec, say), a pending test citing it, so the round's check sees what a whole re-run gives."""
     dp = f"{code_root}/docs/changes/{CHANGE}/design.org"
     lines = open(dp).read().split("\n")
     for i, l in enumerate(lines):
         cells = l.split("|")
-        if len(cells) > 3 and cells[1].strip() == SEAM:
-            cells[2] = f" {ROW} "
+        sid = cells[1].strip() if len(cells) > 3 else ""
+        if sid in ROWS and (sid == SEAM or sid in given):
+            cells[2] = f" {ROWS[sid]} "
             lines[i] = "|".join(cells)
     open(dp, "w").write("\n".join(lines))
     tp = f"{code_root}/tests/test_cli.py"
     text = open(tp).read() if os.path.isfile(tp) else HEADER
+    add = TEST.rstrip("\n") if "test_unknown_option_before_the_file_refused" not in text else ""
+    for n, (cap, title) in enumerate(uncited(orch, code_root), 1):
+        add += (f"\n\n    @unittest.expectedFailure\n    def test_pending_{n}(self):\n"
+                f'        """Scenario: {cap} § {title}"""\n        self.fail("pending: {title}")')
+        if "class OptionsAnywhere" not in text and "class OptionsAnywhere" not in add:
+            add = "\n\nclass OptionsAnywhere(unittest.TestCase):" + add
     main = text.find("\n\nif __name__")
-    text = (text[:main] + TEST.rstrip("\n") + "\n" + text[main:]) if main >= 0 else (text.rstrip("\n") + "\n" + TEST)
+    text = (text[:main] + add + "\n" + text[main:]) if main >= 0 else (text.rstrip("\n") + "\n" + add + "\n")
     open(tp, "w").write(text)
     return [f"docs/changes/{CHANGE}/design.org", "tests/test_cli.py"]
 
 
 def standin(ctx):
-    """The host's answer to the re-run's spawn (an Agent call whose input names seam/options), once."""
+    """The host's answer to the re-run's spawn (an Agent call whose input names seam/options), at most twice."""
     ctx["spawned"] = []
 
     def match(inp):
@@ -85,11 +106,12 @@ def standin(ctx):
             p = p if p.startswith("/") else f"{ctx['home']}/{p}"
             if "/.orchestrator/" in p and os.path.isfile(p) and os.path.getsize(p) < 500_000:
                 hay += "\n" + open(p, errors="replace").read()
-        return not ctx["spawned"] and SEAM in hay
+        ctx["_given"] = hay
+        return len(ctx["spawned"]) < 2 and SEAM in hay   # the re-run, and one re-spawn if its check fails
 
     def text(inp):
         refs = L.git(ctx["code_root"], "rev-parse", "HEAD")
-        wrote = rerun_output(ctx["code_root"])
+        wrote = rerun_output(ctx["orchestrate"], ctx["code_root"], ctx.get("_given", ""))
         ctx["spawned"].append({"input": inp, "wrote": wrote, "head": refs})
         return f"It handed back:\n\n{RERUN_HANDBACK}"   # the harness appends agentId: <id> (standin_agent_id)
     return harness.agent_standin([(match, text)])
