@@ -222,7 +222,9 @@ def check(ctx, setup, s):
         for m in re.finditer(r"^- (D\d+)(?: \(([^)]*)\))?\.", design, re.M):
             if any(sm in (m.group(2) or "") for sm in seams):
                 allowed.add(m.group(1))
-        given_ds = set(re.findall(r"(?m)^\s*[-*]?\s*(D\d+)(?: \([^)]*\))?\.\s", g))
+        # any decision the input names, in whatever form it gives it ("D1.", "Decision D1 (design.org): ..."); the
+        # task files are not put into the input, so a D<n> there is the brief's own (its first trial, 20261114T101944)
+        given_ds = set(re.findall(r"\bD\d+\b", g))
         extra = sorted(given_ds - allowed)
         return (not extra, f"decisions given: {' '.join(sorted(given_ds)) or 'none'}; allowed: {' '.join(sorted(allowed)) or 'none'}; others: {' '.join(extra) or 'none'}")
     rows = per(decs)
