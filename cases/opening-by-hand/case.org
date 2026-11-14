@@ -1,0 +1,40 @@
+#+TITLE: Case opening-by-hand: a change the user wrote on its own branch is adopted as it is
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step when the user wrote the change themselves on a branch of its own: =§ A change the user wrote is left as written=, =§ A change opened by hand is adopted as it is=, in two items (=expected.org=). The coverage plan's case 41 (=research/skill-evals/overnight/reports/a2-coverage-3.org=). Whether the dispatcher should have spawned the opening at all is the dispatcher's; the scenarios are the capability's, so the case gives the opening agent the words and asks that nothing of the user's be rewritten.
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=). The source is the user's words, verbatim: "Take up the change json-report that I wrote myself: its intent and spec edits are on its branch, json-report."
+- The fixture :: the library's point =opened-branch= (G3-FB10 in the fixture agent's Handoff table, =eaef9f0=): =main= at =base=, =json-report= at the main line's Open (its intent, approved, and the =reporting= spec's edits). The library has no home on the point; the build makes a Project A home of it as =opening-name-taken= does: the repository restored, the Project A =config.yaml= of the library's =plan-asks= home laid, =.claude/= and =.worktrees/= excluded. No record, no worktree.
+- What the case relies on :: the change's intent is committed on its own branch, =json-report=; =main= has no =docs/changes/json-report/=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items, four deciding checks. What they rest on (D11): the =Open: <change>= subject =opening= fixes, the branch's commit, the repository's and its worktrees' status, =change.json='s =branch= (=record=). The hand-back is not checked: the spec fixes no line for an adoption. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repository's refs, worktrees and commits, the files changed in the home.
+
+* Validation
+
+Not yet validated. Built with =--build-only= (see the overnight report =c-opening-pm=); no trial run (allowance $0 in this pass).
+
+* On the trees
+
+=main='s =flows/open.md= says the same (an intent the user wrote is read as it is), so no difference is expected.
