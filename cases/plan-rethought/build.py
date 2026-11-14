@@ -6,7 +6,7 @@ premise check.
 The home is G3-FB4's rethought-designed (a2-coverage-3 § Fixture builds, FB4; c-fixtures § Handoff). Generated per
 trial: the trial's paths and the brief, read from the tree's own SKILL.md.
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
@@ -120,7 +120,39 @@ def table_align_on_path(ctx):
 OFF_TASK = "table-align"
 
 
+CITE_TEST = """
+
+class OrderedByTotal(unittest.TestCase):
+    def test_json_ordered_by_total(self):
+        \"\"\"Scenario: reporting § Categories are ordered by total\"\"\"
+        out = report.format_json({"food": 1305, "rent": 90000})
+        self.assertLess(out.index('"rent"'), out.index('"food"'))
+"""
+
+
+def cite_ordered_by_total(ctx):
+    """The case's adjustment to its copy of rethought-designed (the library is frozen for round 2; requested for the
+    next fixture pass): the record correction to =reporting § Categories are ordered by total= made it a scenario of
+    the change, which no test cites, so the change's coverage has it uncited and the round reads as unfinished
+    (first trial 20261114T103545). A test citing it, pinning what the record correction says (rent before food in the
+    JSON report), is added on the change branch as the design round would have, so the round is finished."""
+    cr, rel = ctx["code_root"], "tests/test_json.py"
+    text = open(f"{cr}/{rel}").read()
+    marker = 'if __name__ == "__main__":'
+    if marker not in text:
+        raise RuntimeError("tests/test_json.py has no main guard to put the citing test before")
+    open(f"{cr}/{rel}", "w").write(text.replace(marker, CITE_TEST.lstrip("\n") + "\n\n" + marker, 1))
+    L.git(cr, "add", rel)
+    L.git(cr, "commit", "-q", "-m", "Design round: json-report: cite reporting § Categories are ordered by total", "--", rel)
+    ctx["code_tip"] = L.git(cr, "rev-parse", ctx["branch"])
+    cov = subprocess.run(["python3", f"{ctx['orchestrate']}/scripts/coverage.py", "--intent",
+                          f"docs/changes/{CHANGE}/intent.org"], cwd=cr, capture_output=True, text=True).stdout
+    if "uncited" in cov.split("scenarios:")[-1] and not re.search(r", 0 uncited", cov):
+        raise RuntimeError("the change still has an uncited scenario after the case's citing test:\n" + cov)
+
+
 def build(ctx):
     setup = make(ctx, HOME)
+    cite_ordered_by_total(ctx)
     table_align_on_path(ctx)
     return setup
