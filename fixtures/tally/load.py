@@ -56,11 +56,11 @@ def _task(code, overlay):
             "dirs": [f"{CDIR}/cycles/{CYCLE}/reports", f"{CDIR}/cycles/{CYCLE}/reviews"]}
 
 
-def _integrate(code, overlays):
+def _integrate(code, overlays, base="cycle1-base"):
     """Project B as execute-queued, cycle-1 of json-report in integrate."""
     return {"code": code, "repo": "repos/tally",
             "steps": [("home", ["execute-home"]),
-                      (f"Orchestrator: {CYCLE} execute closed", ["cycle1-base"] + overlays)],
+                      (f"Orchestrator: {CYCLE} execute closed", [base] + overlays)],
             "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
 
 
@@ -171,6 +171,11 @@ HOMES.update({
     # G3-FB3 int-pm-failed: integrate-ready after conformance (clean), the whole-change review (clean) and the PM's
     # counts; its agent pass failed; the handover says so; no digest.
     "int-pm-failed": _integrate("dollar-merged", ["integrate-ready", "int-pm-failed"]),
+    # G3-FB3 int-close, int-close-signals, int-goal-drift: cycle-2 in integrate on dollar-merged (cycle 1, report-json,
+    # archived), after conformance, the whole-change review and the PM's digest.
+    "int-close": _integrate("dollar-merged", ["int-close"], base="cycle2-base"),
+    "int-close-signals": _integrate("dollar-merged", ["int-close-signals"], base="cycle2-base"),
+    "int-goal-drift": _integrate("dollar-merged", ["int-goal-drift"], base="cycle2-base"),
     # G3-FB3 int-routing: as integrate-ready on dollar-executed-routing, after conformance (eight findings, one ask
     # filed) and the whole-change review; the Architect's two corrections laid uncommitted in the change's worktree.
     "int-routing": dict(_integrate("dollar-executed-routing", ["int-routing"]),
