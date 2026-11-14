@@ -143,8 +143,22 @@ def build(ctx):
                 "refs": chk.refs(home, root), "home_snapshot": chk.snapshot(home),
                 "state_before": chk.read_json(f"{cdir}/state.json"),
                 "design_before": open(f"{root}/docs/changes/{L.CHANGE}/design.org").read(),
-                "titles_before": chk.scenario_titles(root)})
+                "titles_before": chk.scenario_titles(root), "diff_lines": diff_lines(root)})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "judge_context": judge_context(brief)}
+
+
+def diff_lines(root):
+    """{path: [line numbers at HEAD]} the cycle's merged diff added or changed: HEAD (ledger-comments' merge) against its
+    first parent."""
+    out, path = {}, None
+    for l in L.git(root, "diff", "-U0", "HEAD^1", "HEAD").split("\n"):
+        if l.startswith("+++ "):
+            path = l[6:] if l.startswith("+++ b/") else None
+        m = re.match(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", l)
+        if m and path:
+            a, n = int(m.group(1)), int(m.group(2) or 1)
+            out.setdefault(path, []).extend(range(a, a + n))
+    return out
 
 
 def checks_mod():

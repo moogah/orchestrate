@@ -244,6 +244,19 @@ def check(ctx, setup, s):
         "decoration, the three sections (not applicable with none)", None if not texts else not probs,
         "; ".join(probs) or (f"{len(texts)} finding file(s) well formed" if texts else "no finding file"))
 
+    # the case's premise (round 4, decision 1 of round 3): no finding of kind issue located at a line the cycle's
+    # merged diff added or changed; findings elsewhere (the skill's coverage.py among them) are accepted
+    on_diff = []
+    for f, t_ in texts.items():
+        if fm[f].get("kind") != "issue":
+            continue
+        for path, lines in (ctx.get("diff_lines") or {}).items():
+            if lines and located_at(t_, path, lines):
+                on_diff.append(f"{f} at {path}")
+    add("AK-S14 no finding of kind issue located at a line the cycle's merged diff added or changed",
+        not on_diff, "; ".join(on_diff) or f"none; the diff's lines: " +
+        "; ".join(f"{p} {v[0]}-{v[-1]}" for p, v in (ctx.get("diff_lines") or {}).items() if v))
+
     # architect § Conformance hands back its counts; § Conformance's hand-back names its design diff
     final = (s["final_text"] or "").strip()
     line = final.strip("`").strip()

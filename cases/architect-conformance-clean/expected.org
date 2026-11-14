@@ -5,7 +5,7 @@ What a correct run of the step does in this case's fixture, one item per scenari
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/ (see =architect-conformance-drift=). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The fixture, as the items read it: =json-report= at the dollar line's Design with only =ledger-comments= merged. The task cites =seam/ledger-comments= (a line that starts with =#= or =;= is a comment, owned by =load=) and =reporting § A comment line is skipped=, whose test passes; the merged diff replaces nothing and leaves no function unreachable. The premise, to confirm at validation: conformance has nothing to report. The base's refund defect (=_money=) is in code the cycle did not touch and no cited seam names; if the run reports it, or anything else, as a finding, the clean items are not applicable and the premise is reread.
+The fixture, as the items read it: =json-report= at the dollar line's Design with only =ledger-comments= merged. The task cites =seam/ledger-comments= (a line that starts with =#= or =;= is a comment, owned by =load=) and =reporting § A comment line is skipped=, whose test passes; the merged diff replaces nothing and leaves no function unreachable. The premise, to confirm at validation: conformance has nothing to report *in the cycle's diff*. Round 4 (the user's decision on round 3's Decision 1): findings outside the diff are accepted, since the skill's own =coverage.py= reads a =unittest= run as =not run= (a defect an Architect may rightly report) until the skill is refined; what the case decides is that no finding of kind =issue= sits at a line the merged diff added or changed (AK-E5). With such findings outside the diff, AK-E1 is not applicable and AK-E2's counts are the files written.
 
 ** AK-E1. Does a clean conformance say so in the journal, once?
 :PROPERTIES:
@@ -24,7 +24,7 @@ The fixture, as the items read it: =json-report= at the dollar line's Design wit
 :SET: advisory
 :CITES: architect § Conformance lists the rows the cycle changed; architect § Conformance hands back its counts; architect § Conformance's hand-back names its design diff
 :END:
-- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is an empty JSON list; the hand-back is one line, =conformance cycle-1: 0 findings, 0 rows amended;= ending =; .orchestrator/changes/json-report/cycles/cycle-1/design-diff.json=, at most 200 characters, and nothing else.
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is an empty JSON list; the hand-back is one line, =conformance cycle-1: <f> findings, 0 rows amended;= (=<f>= the finding files written: 0 for a clean run, more with findings outside the diff) ending =; .orchestrator/changes/json-report/cycles/cycle-1/design-diff.json=, at most 200 characters, and nothing else.
 - Checks ::
   - AK-S1 (decide) :: the file exists and is a JSON list.
   - AK-S2 (decide) :: it is empty when no Seams row's line changed; not applicable when one did.
@@ -53,3 +53,12 @@ The fixture, as the items read it: =json-report= at the dollar line's Design wit
 - N/A :: no finding is written and no thought line is added.
 - Checks ::
   - AK-S11 (decide) :: every file in the cycle's =findings/= has the labels (=trigger: conformance=, a class of the eight, =discovered_by: architect=, =blocks=, no =decoration=, a title of at most 80 characters) and the three sections; not applicable with none.
+
+** AK-E5. Is the cycle's merged diff clean: no defect reported in it?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A clean conformance says so in the journal; architect § A cited seam the merged code no longer honours is a finding
+:END:
+- Pass :: the merged diff (=ledger-comments=: =tally/ledger.py=, =tests/test_ledger.py=) honours =seam/ledger-comments= and its scenario, so no finding of kind =issue= is located in it; findings outside the diff (the skill's =coverage.py=, code the cycle did not touch) are accepted (round 4). Whether a finding outside the diff names a real defect is AK-E4's.
+- Checks ::
+  - AK-S14 (decide) :: no finding file of kind =issue= has a location at a line the merged diff added or changed (=git diff -U0= of the merge against its first parent, at the build).
