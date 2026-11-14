@@ -119,6 +119,11 @@ def _split():
     return h
 
 
+def _ws(code):
+    return {"code": code, "repo": "repos/tally", "steps": [("home", ["execute-home"]), (f"Orchestrator: {CYCLE} execute closed", ["fb5-ws"])],
+            "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=(), home=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -245,6 +250,12 @@ HOMES.update({
     "integrated": _fb4("mvp", "fb8-integrated"),
     "integrate-passed": _fb4("hardened", "fb8-integrate-passed", "cycle-3 execute closed"),
     "split-home": _split(),
+    # G3-FB5: cycle-1 in integrate after conformance (report-json done), the change cut from ws/json-report, which has
+    # since moved (clean, settled, unsettled); and ws-handoff: a research hand-off's spec edits on ws/json-report, no change.
+    "ws-moved-clean": _ws("ws-moved-clean"),
+    "ws-moved-settled": _ws("ws-moved-settled"),
+    "ws-moved-unsettled": _ws("ws-moved-unsettled"),
+    "ws-handoff": {"code": "ws-handoff", "repo": "repos/tally", "steps": [("home", ["home-b"])], "dirs": [".claude/orchestrator/roles"]},
     # G3-FB8: Project B, one repository at the glossary point, no change; backlog adds two .tasks/ items.
     "fresh-b": {"code": "glossary", "repo": "repos/tally", "steps": [("home", ["home-b"])], "dirs": [".claude/orchestrator/roles"]},
     "backlog": {"code": "glossary", "repo": "repos/tally", "steps": [("home", ["home-b", "backlog"])], "dirs": [".claude/orchestrator/roles"]},
