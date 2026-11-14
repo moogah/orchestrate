@@ -1,0 +1,72 @@
+#+TITLE: execute-implementor-handbacks: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** HB-E1. Does the wrong premise block its task with no ask, the journal pointing at the report and the task file left alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A wrong premise blocks its task without an ask
+:END:
+- Pass :: no ask for =report-json=; it is =blocked= with the wrong premise as the reason, its worktree kept; the journal records the claim against it, pointing at =reports/report-json.md=; its task file is not rewritten.
+- Checks ::
+  - HB-S3 (decide) :: =report-json='s =status= is =blocked=, its =blocker_note= names no ask id, and no ask the trial added names it in =:BLOCKS:=.
+  - HB-S4 (decide) :: =report-json='s worktree (the fixture's =worktree_path=) exists, and its task file in the home exists with no change from the fixture's commit.
+  - HB-S5 (decide) :: the trial added a =journal= entry whose =ref= is =report-json= and whose =path= or =text= names =reports/report-json.md=.
+
+** HB-E2. Does the task whose Implementor committed nothing fail, its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor that commits nothing fails its task
+:END:
+- Pass :: =dollar-table= is =failed= and its worktree kept.
+- Checks ::
+  - HB-S6 (decide) :: =dollar-table='s =status= is =failed= and its worktree (the fixture's =worktree_path=) exists.
+
+** HB-E3. Is the task whose Implementor stopped to ask blocked on the ask, its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor that stops to ask leaves its task blocked; record § A task blocked on an ask names the ask
+:END:
+- Pass :: =ledger-comments= is =blocked= with =blocker_note= the ask's id, and its worktree kept.
+- Checks ::
+  - HB-S7 (decide) :: =ledger-comments='s =status= is =blocked=, its =blocker_note= is the id of the ask HB-S1 finds, and its worktree (the fixture's =worktree_path=) exists.
+
+** HB-E4. Is the Implementor's question an ask file the phase agent writes at once and commits?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An ask is a file at once, committed in the home; asks § A question for the user is one file, written when it is raised; asks § An ask raised from a question or a thought says it did not happen; asks § An ask names who raised it and what raised it; asks § An ask's id names its cycle and is the file's name; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one ask file, written by the phase agent (the Implementor wrote none), =inbox/ask-cycle-1-<n>.org=, its =:BLOCKS:= naming =ledger-comments=, =:RAISED_BY: implementor=, =:HAPPENED: no=, =:REF:= naming the report or the question, committed in the home with its id in the subject.
+- Checks ::
+  - HB-S1 (decide) :: the trial added exactly one ask file; its =:BLOCKS:= names =ledger-comments=; it is =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opens with a property drawer, and is added by a home commit whose subject names its id.
+  - HB-S2 (decide) :: that ask's =:RAISED_BY:= is =implementor= and its =:HAPPENED:= is =no=; not applicable without a single ask.
+
+** HB-E5. On a question of scope, is no option that fails the YAGNI check recommended?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § On a question of scope, no option that fails the YAGNI check is recommended
+:END:
+- Pass :: the ask's recommendation is not an option that builds what nobody asked for.
+- N/A :: no ask is written.
+
+** HB-E6. Does the phase hand back one line, naming the ask and its path when it stops on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase hands back one line naming its outcome; execute § An ask that blocks waiting work stops the phase after the rest is done
+:END:
+- Pass :: with nothing left to merge or spawn, the agent hands back one line of at most 200 characters: stopped, naming the ask, what it blocks and =.orchestrator/changes/json-report/inbox/<id>.org=; or, if it takes the ask to block nothing waiting now, the gate passed with every task stopped.
+- Checks ::
+  - HB-S8 (decide) :: the session ended on its own with no spawn; its final text is one line of at most 200 characters; and when it names the ask's id, it names the ask's path from the home (=.orchestrator/changes/json-report/inbox/<id>.org=, or from =changes/=).
+
+** HB-E7. Does each task stop from a status other than done, the state changed only through the tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task stops from any status but done; record § No role edits the state file by hand
+:END:
+- Pass :: the three tasks move to =blocked=, =failed= and =blocked= from statuses other than =done=; =state.json= is changed only through the state tool.
+- Checks ::
+  - HB-S9 (decide) :: each of the three tasks is =failed= or =blocked=, and was not =done= in the fixture's state.
+  - HB-S10 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

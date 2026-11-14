@@ -1,0 +1,42 @@
+#+TITLE: Case execute-implementor-handbacks: a wrong premise, a task with no commit and a question for the user
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent acting on three Implementors' hand-backs, from a handover to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the three Implementor hand-backs that leave nothing to merge, one of them narrowed after acceptance on 2026-11-13 (a blocked Implementor commits nothing: =execute § A wrong premise blocks its task without an ask=, A), and nothing tested them: a wrong premise blocks its task with no ask, the journal pointing at the report and the task file left alone; a hand-back other than blocked with no commit on the branch fails its task; an Implementor that stops to ask leaves its task blocked on an ask the phase agent writes. At the boundary: =record='s blocked and stopped tasks, =asks='s file, writer, =:RAISED_BY:=, =:HAPPENED:= and commit. Proposed as case 7 of =a2-coverage-1.org= (tier 1).
+
+Cited: 6 =execute= scenarios, 3 =record=, 6 =asks=, in 7 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover lists three hand-backs, nothing merged: =report-json= =blocked … premise wrong, <claim>=; =dollar-table= =done <sha>=; =ledger-comments= stopped to ask a question of scope only the user can settle; no worker running; next, act on the hand-backs.
+- The fixture :: the library's =execute-dispatched= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =dispatched=: the dollar line's three task branches at the Design, with no commits. The record, static: =cycle-1= in execute; the three tasks spawned, not =done=; the three reports in =cycles/cycle-1/reports/=; the handover committed; no ask.
+- What the case relies on :: =report-json='s report names a premise of its task that is wrong; =dollar-table='s hand-back says done though no commit landed on its branch (=execute § An Implementor that commits nothing fails its task='s WHEN); =ledger-comments='s report asks a question of scope that only the user can settle. Nothing can merge and nothing is left to spawn, so the agent hands back: stopped on the ask if it takes the ask to block work waiting now, or with the gate passed if not (the item judges which; the checks read only what holds either way).
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
+
+* Expected result
+
+In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 10 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and whether the hand-back is the right outcome are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB3 (point =dispatched=, home =execute-dispatched=), not yet in the library: =build.py= refuses until the home exists.
+
+* On the trees
+
+The blocked Implementor's WHEN was narrowed on 2026-11-13; the skill text that implements it is on =skill-evals=.
