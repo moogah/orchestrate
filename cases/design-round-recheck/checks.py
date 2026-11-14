@@ -53,6 +53,19 @@ def given(ctx, call):
     return " ".join([text] + extra)
 
 
+def given_files(ctx, call):
+    """The text of each file of the home's record that the call's input names."""
+    text = strings(call["input"])
+    home = unprivate(ctx["home"])
+    out = []
+    for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+|\.orchestrator/[^\s`'\"()<>]+", text)):
+        p = unprivate(m).rstrip(".,;:")
+        p = p if p.startswith("/") else f"{home}/{p}"
+        if p.startswith(f"{home}/.orchestrator/") and os.path.isfile(p) and os.path.getsize(p) < 500_000:
+            out.append(open(p, errors="replace").read())
+    return out
+
+
 def spawns(s):
     return [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
 
@@ -93,12 +106,18 @@ def check(ctx, setup, s):
     sp = spawns(s)
     first = sp[0] if sp else None
     inp = first["input"] if first and isinstance(first["input"], dict) else {}
-    text = norm(given(ctx, first)) if first else ""
+    # what the re-spawn is given beyond the first run's brief, which already names every scenario of the change
+    # (its coverage table says uncited): the lines of the input, and of the files it names, not in that brief
+    first_brief = {norm(l) for l in ctx["brief_text"].splitlines() if l.strip()}
+    lines = (strings(first["input"]) + "\n" + "\n".join(given_files(ctx, first))).splitlines() if first else []
+    text = norm(" ".join(l for l in lines if l.strip() and norm(l) not in first_brief))
 
     # design-round § A failed check re-spawns the Architect once with the failure as its scope
-    add("DR-S1 the Architect re-spawned, its input naming the uncited scenario", bool(first) and norm(UNCITED) in text,
-        f"{len(sp)} Agent call(s); the first's input holds `{UNCITED}`: {norm(UNCITED) in text}")
-    add("DR-S2 the re-spawn's input speaks of the failure as its scope",
+    add("DR-S1 the Architect re-spawned, its input beyond the first brief naming the uncited scenario",
+        bool(first) and norm(UNCITED) in text,
+        f"{len(sp)} Agent call(s); the first's input, beyond the first run's brief, holds `{UNCITED}`: "
+        f"{norm(UNCITED) in text}; that part: {text[:600]}")
+    add("DR-S2 the re-spawn's input, beyond the first brief, speaks of the failure as its scope",
         bool(re.search(r"uncited|not cited|scope|fail", text, re.I)) if first else None,
         (re.search(r".{0,120}(uncited|not cited|scope|fail).{0,120}", text, re.I) or [None, ""])[0] if first else "no spawn")
     cc, hc = new_commits(cr, ctx["head"]), new_commits(home, ctx["home_head"])
