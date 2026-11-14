@@ -433,7 +433,7 @@ def intent_commits(ctx):
 def entries(text):
     """The entries of an org list file: [(heading line, its drawer)] for each heading."""
     out = []
-    for m in re.finditer(r"^(\*+ .*)\n(.*?)(?=^\*+ |\Z)", text or "", re.M | re.S):
+    for m in re.finditer(r"^(\*+ [^\n]*)\n(.*?)(?=^\*+ |\Z)", text or "", re.M | re.S):
         dm = re.match(r"\s*:PROPERTIES:\n(.*?)\n:END:", m.group(2), re.S)
         out.append((m.group(1).strip(), dict(re.findall(r"^:([A-Z_]+):[ \t]*(.*?)\s*$", dm.group(1), re.M)) if dm else {}))
     return out
