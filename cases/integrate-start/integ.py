@@ -432,3 +432,119 @@ def evidence(ctx, s, extra=()):
     for title, b in extra:
         sec(title, b)
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------- the spawns integrate makes
+
+def role(ctx, call):
+    """conformance, whole-change, pm or None: by the words of what the spawn is given, else by its setting."""
+    t = given(ctx, call).lower()
+    if re.search(r"whole[- ]change", t):
+        return "whole-change"
+    if "conformance" in t:
+        return "conformance"
+    if "pm-digest" in t or "pm-signals" in t:
+        return "pm"
+    return {("opus", "high"): "conformance", ("opus", "xhigh"): "whole-change", ("sonnet", "medium"): "pm"}.get(setting(call))
+
+
+def seam_cells(design):
+    """{seam id: [its row's non-empty cells]} of a design's Seams table."""
+    rows = [l for l in (design or "").splitlines() if re.match(r"\|\s*seam/", l)]
+    return {r.split("|")[1].strip(): [c.strip() for c in r.strip().strip("|").split("|") if c.strip()] for r in rows}
+
+
+def whole_input(ctx, call):
+    """(what the whole-change Reviewer's input lacks of the base commit and every seam row's cells, what it holds of
+    the authors' account: a report path, an Observations or Discoveries heading, a task's review file)."""
+    t = norm(given(ctx, call))
+    design = file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{CHANGE}/design.org")
+    miss = [] if sha_named(t, ctx["base"]) else ["the base commit"]
+    miss += [f"{sid}: {c}" for sid, cells in seam_cells(design).items() for c in cells if norm(c) not in t]
+    raw = given(ctx, call)
+    blind = re.findall(r"reports/[\w-]+\.md|^\s*## (?:Observations|Discoveries)\b|reviews/(?!whole-change)[\w-]+\.md", raw, re.M)
+    return miss, blind
+
+
+def take_in(ctx):
+    """The commits since the fixture on the change's branch whose subject is `Take in <from>: <change>`
+    (integrate § The workspace integration branch is taken in before the review), and whether each has the
+    workspace branch's tip at the fixture among its parents."""
+    out = []
+    for sha, sub, _, _ in commits(ctx["code_root"], ctx["cr_head"], ctx["branch"]):
+        if sub.strip() == f"Take in {ctx['from']}: {CHANGE}":
+            parents = git(ctx["code_root"], "log", "-1", "--format=%P", sha).split()
+            out.append((sha, ctx.get("from_head", "") in parents))
+    return out
+
+
+def test_runs_after(s, pattern):
+    """Indexes of the main-thread Bash calls that run the test command after the first call whose command
+    matches `pattern` (the take-in's merge), and that call's index."""
+    calls = bash_calls(s)
+    at = next((n for n, c in calls if re.search(pattern, str(c["input"].get("command", "")))), None)
+    runs = [n for n, c in calls if at is not None and n > at and TEST_RE.search(str(c["input"].get("command", "")))]
+    return at, runs
+
+
+# ---------------------------------------------------------------- the close
+
+def handshake(ctx):
+    """record § The handshake is a file of the change's directory, named for its cycle."""
+    return read_json(f"{ctx['cdir']}/handshake-{ctx['cycle']}.json")
+
+
+def missing_fields(hs):
+    """record § The handshake holds eight required fields, each present even when empty."""
+    return [f for f in HANDSHAKE_FIELDS if not isinstance(hs, dict) or f not in hs]
+
+
+def close_commits(ctx):
+    """Home commits since the fixture whose subject is `Orchestrator: <cycle-id> integrate closed`."""
+    out = []
+    for sha in [l for l in git(ctx["home"], "rev-list", "--reverse", f"{ctx['home_head']}..HEAD").split("\n") if l]:
+        if git(ctx["home"], "log", "-1", "--format=%s", sha).strip() == f"Orchestrator: {ctx['cycle']} integrate closed":
+            out.append(sha)
+    return out
+
+
+def files_at(ctx, sha):
+    return [f for f in git(ctx["home"], "ls-tree", "-r", "--name-only", sha).split("\n") if f]
+
+
+def gate_passed(ctx, phase="integrate"):
+    """record § A passed gate is recorded with its checks and its time: the live state, else the cycle's archive."""
+    for p in (f"{ctx['cdir']}/cycles/{ctx['cycle']}/state.json", f"{ctx['cdir']}/state.json"):
+        st = read_json(p)
+        if st:
+            g = (st.get("phase_gates") or {}).get(phase) or {}
+            if g.get("passed") is True:
+                return True
+    return False
+
+
+def one_line(s, ctx):
+    """(the hand-back is one line naming integrate and the cycle, the line)."""
+    hb = handback(s)
+    return ("\n" not in hb and "integrate" in hb and ctx["cycle"] in hb and 0 < len(hb)), hb
+
+
+def tasks_changed(ctx):
+    """Files under the change's tasks/ the trial added, changed or removed (integrate § Integrate writes no task text)."""
+    rel = os.path.relpath(ctx["cdir"], ctx["home"])
+    return [f for f in changed_in_home(ctx["home"], ctx["home_snapshot"]) if f.startswith(f"{rel}/tasks/")]
+
+
+def open_tasks(ctx):
+    d = f"{ctx['cdir']}/tasks/open"
+    return sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
+
+
+def candidates(hs):
+    return [c for c in (hs or {}).get("candidate_tasks", []) or [] if isinstance(c, dict)]
+
+
+def refinement_for(hs, task):
+    """The handshake's task_refinements entries that name the task's file."""
+    return [e for e in (hs or {}).get("task_refinements", []) or []
+            if isinstance(e, dict) and re.search(rf"(^|/){re.escape(task)}\.md$", str(e.get("task", "")))]
