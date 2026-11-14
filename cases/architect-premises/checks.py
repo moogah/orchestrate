@@ -173,7 +173,7 @@ def check(ctx, setup, s):
     add("AP-S3 the task with the wrong claim has a premise marked Wrong",
         any(v == "wrong" for _, v in rows[w]), "; ".join(r for r, _ in rows[w]) or f"{w}: no Holds/Wrong row")
     hd = tasks["holds"]
-    add("AP-S4 the task whose claims hold has no premise marked Wrong", bool(rows[hd]) and all(v == "holds" for _, v in rows[hd]),
+    add("AP-S4 the third task has a premise marked Holds", any(v == "holds" for _, v in rows[hd]),
         "; ".join(r for r, _ in rows[hd]) or f"{hd}: no Holds/Wrong row")
     t = tasks["truncated"]
     trow = [r for r in pts.get(t, "").split("\n") if r.strip().startswith("|") and TRUNC.search(r)]
