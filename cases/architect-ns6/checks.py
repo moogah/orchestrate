@@ -26,7 +26,7 @@ COLUMNS = ["id", "statement", "owning symbols", "scenarios", "tests"]   # archit
 # detail; § A Decision names no implementation detail), each a fact of this fixture: the error string the scenario
 # states, a private helper's name (=_money= at the base), a test's name or path.
 ERROR_STRING = re.compile(r"tally: unknown|unknown option --|option --yaml", re.I)
-HELPER = re.compile(r"(?<![\w/.])_[a-z]\w*")
+HELPER = re.compile(r"(?<![\w/])_[a-z]\w*")              # alone or after a module and a dot (report._money)
 TEST_NAME = re.compile(r"\btest_\w+|\bTest[A-Z]\w*|\btests/")
 MARKER = re.compile(r"\(new\)|\bpending\b", re.I)                      # the spec's own examples of a transient marker
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
