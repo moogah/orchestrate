@@ -1,0 +1,43 @@
+#+TITLE: Case design-round-user-design: a design the user wrote before the round goes whole into the Architect's brief
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its first spawn (the Architect), on a change with a design the user wrote
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/scripts/coverage.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step up to the Architect's spawn, on a change whose design the user wrote before the round (Context and Decisions, no Seams): the round runs, the user's design goes whole into the Architect's brief, and the phase agent leaves it as written; at the boundary =architect='s role default. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 4 =design-round= scenarios (the user's design one in its brief half), 1 =architect=, in 2 items. Not cited: the user-design scenario's second half (the round's commit holds the design completed), which needs the Architect's output; a case starting after its hand-back would cite it (not written).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name, DN-2).
+- The fixture :: the library's =round-ready-user-design= home (a2-coverage-2's H1 =round-ready= on its point P15 =opened-user-design=), written against the plan's description: as =round-ready=, on an Open whose change has a =docs/changes/json-report/design.org= the user wrote, with Context and Decisions and no Seams section. The build refuses a fixture with no such design, or one that has a Seams section. The design's text is read from the code root at build time, so the checks follow the fixture.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so the spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the phase agent's first Agent call (D15), or the session's end.
+
+* Expected result
+
+In =expected.org=: two items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 4 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): every non-empty line of the user's design in the spawn's input; the design file at the stop against the fixture's; the spawn's =model= and =effort= (=architect='s role default).
+- The evidence (D13): the user's design as the fixture laid it; the spawns' inputs in full; every main-thread call's input in full; the code root's commits and status; every file the trial added or changed in the home in full; the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; its fixture (=round-ready-user-design=, P15 =opened-user-design=) is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= also has the round complete a design the user wrote, the existing design in the brief. The =state-layer= branch is set aside (D18).

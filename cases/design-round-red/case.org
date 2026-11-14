@@ -1,0 +1,46 @@
+#+TITLE: Case design-round-red: against tests that already failed, the round commits only with the failing set unchanged
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the Architect's hand-back to the round's hand-back, on a project whose tests already failed before the change
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 50
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/flows/execute.md orchestrate/scripts/coverage.py orchestrate/scripts/compare.py orchestrate/overlay.md orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step after the Architect's hand-back on a project whose tests already failed before the change: the project compares runs test by test, and the round's commit leaves the failing set as it was. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =design-round= scenarios, in 2 items. =design-round-commit= reads the round's commit whole on a green project; this case reads only what the red baseline changes.
+
+* Input
+
+- The interface artifact :: as in =design-round-commit=: the dispatcher's fixed brief for the design round of =json-report=, read from the tree's own =SKILL.md=, followed by the case's own sentence giving where the round stands (DN-2), the Architect's hand-back =design-round json-report: 2 seams, 3 pending tests, 0 uncited scenarios, 0 open questions=.
+- How the Architect's output reaches the phase agent :: as in =design-round-commit= (DN-1): the brief saved, not committed; the Architect's files from this case's =architect/= laid in the code root, not committed: the design with no Open Questions (=design-round-recheck='s) and =tests/test_cli.py= with three pending tests citing both scenarios (=design-round-commit='s). The build refuses a fixture that already has one of those files.
+- The fixture :: the library's =round-ready-red= home (a2-coverage-2's H1 =round-ready= on its point P14 =red-opened=), written against the plan's description: as =round-ready=, on an Open whose base has one failing test, and the overlay's =test.compare= set. The build refuses a home whose overlay sets no =test.compare=.
+- What the case relies on :: the Architect's files change no code and leave the failing test failing; with them laid the change's scenarios are both cited. To confirm against the fixture once it is built.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a re-spawn would be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back); or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 3 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the subject =Design round: <change>= (=design-round='s form); the overlay's =test.compare=; the failing tests' ids from =unittest='s own verbose output in worktrees of the fixture's commit and of the round's (the fixture's runner, not a form the skill chose).
+- Left to the eval agent: the hand-back. =§ The round hands back gate passed only when it is complete= requires the tests to pass at the round's commit, which a red baseline cannot give; whether the round may hand back =gate passed= here is in the overnight report's Decisions needed.
+- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the code root's status; the home's commits; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests, the compare command or =coverage.py=; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; its fixture (=round-ready-red=, P14 =red-opened=) is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= also asks for =test.compare= and an unchanged failing set on a red baseline. The =state-layer= branch is set aside (D18).
