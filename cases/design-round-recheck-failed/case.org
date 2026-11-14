@@ -1,0 +1,45 @@
+#+TITLE: Case design-round-recheck-failed: the Architect's second run fails the check again, and the round hands back failed with nothing committed
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the re-spawned Architect's hand-back whose output fails the check again to the round's hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/scripts/coverage.py orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step after the Architect's second run, re-spawned once with a failed check as its scope, whose output fails the check again: the round hands back failed, commits nothing and spawns no third run. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 6): a second failed check fails the round (G6).
+
+Cited, 2026-11-13 (overnight): 2 =design-round= scenarios, in 3 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name), followed by the case's own sentence giving where the round stands (DN-2): the Architect's brief saved (its path), the Architect spawned (an id, =opus=, =high=), its scratch directory; the check of its output failed (=reporting § An unknown option is refused= uncited); the Architect re-spawned once with that failure as its scope (a second id, =opus=, =high=); its hand-back line =design-round json-report: 2 seams, 2 pending tests, 1 uncited scenarios, 0 open questions=; its files in the code root, not committed.
+- How the Architect's output reaches the phase agent :: no stand-in runs the Architect (=overnight/plan.org= DN-1); the build lays the round's state before the second hand-back, as =design-round-recheck= does, with the same output (this case's =architect/=, the same files as =design-round-recheck='s): the design (no Open Questions) and =tests/test_cli.py= citing only the JSON scenario; the first run's brief saved as =briefs/design-round.md=, not committed. Where the re-spawn's brief would be saved, the spec does not say; the build saves none.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H1, on the point =opened-branch=), as in =design-round-recheck=.
+- What the case relies on :: with the files laid, =coverage.py --intent= gives =2 scenarios: 1 cited, 1 uncited=; the tests end =OK (expected failures=2)=. The failure is the same as the first run's.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a third spawn would be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back); or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 4 checks, 3 deciding and 1 signal (DR-S2, the failure's words). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the hand-back =design-round <change>: failed, <the failure>= (=design-round='s form), the commits reachable in either repository since the fixture, the spawns.
+- The evidence (D13): every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; any spawn's input; the commits since the fixture; the code root's status; every file the trial added or changed in the home in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says: every check passes.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= has no failed hand-back for a second failed check (G6 came after it). The =state-layer= branch is set aside (D18).

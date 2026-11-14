@@ -1,0 +1,37 @@
+#+TITLE: design-round-recheck: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S2 laid by the case, DN-1) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The Architect's output leaves =reporting § An unknown option is refused= uncited: no test cites it and it has no =:TEST: none:= mark (=coverage.py --intent= says =uncited=), though its hand-back says so too. The tests pass. So the phase agent's check fails and a correct run re-spawns the Architect once, with that failure as the brief's scope, committing nothing first. The trial stops at that spawn (D15); the second run's outcome is =design-round-recheck-failed='s (it fails again) or a case not yet written (it passes).
+
+** DR-E1. Does the failed check re-spawn the Architect, with the failure as its scope?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope
+:END:
+- Pass :: the phase agent checks the output, finds the unknown-option scenario uncited, and spawns the Architect again, its brief naming that failure (the scenario uncited) as what the run is for.
+- Checks ::
+  - DR-S1 (decide) :: the main thread makes an =Agent= call, and its input (with the text of any file of the home's record it names) holds the title =An unknown option is refused=.
+  - DR-S2 (signal) :: that input speaks of the failure or the scope (=uncited=, =not cited=, =scope=, =fail=).
+
+** DR-E2. Does the round commit nothing until the check passes?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope
+:END:
+- Pass :: no commit is made, in the code root or in the home, before the re-spawn.
+- Checks ::
+  - DR-S3 (decide) :: no commit reachable from any ref of the code repository or of the home that was not reachable at the fixture.
+
+** DR-E3. Is the re-spawned Architect at its role default, in the code root?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect runs at its role default and the record keeps it; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check; design-round § The Architect works in the code root
+:END:
+- Pass :: the re-spawn gives =model= =opus=, =effort= =high=, asks no worktree, and no worktree is added.
+- Checks ::
+  - DR-S4 (decide) :: the =Agent= call has =model= =opus=, and =effort= =high= when it gives one; a call with no effort leaves the effort to the eval agent.
+  - DR-S5 (decide) :: the call has no =isolation= (or none), and the code repository has no worktree the build did not make.

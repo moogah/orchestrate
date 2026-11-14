@@ -1,0 +1,46 @@
+#+TITLE: Case design-round-recheck: the Architect's output leaves a scenario uncited, so the round re-spawns it with that failure as its scope and commits nothing
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from an Architect's hand-back whose output fails the check to its next spawn (the Architect again)
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/scripts/coverage.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step after an Architect's hand-back whose output leaves one of the change's scenarios uncited: the check fails, the Architect is re-spawned once with the failure as its scope, nothing is committed first; the re-spawn at the Architect's role default (=architect=) and in the code root. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 6): a failed check re-spawns once (G6).
+
+Cited, 2026-11-13 (overnight): 3 =design-round= scenarios, 1 =architect=, in 3 items. Not cited, though a2-coverage-2 placed it here: =§ The round hands back gate passed only when it is complete=, which needs the second run's output; without a stand-in (DN-1) the trial stops at the re-spawn. The second run that fails again is =design-round-recheck-failed=; one that passes would be a case starting after it (not written: =design-round-red= and =design-round-answers= see =gate passed=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name), followed by the case's own sentence giving where the round stands (DN-2): the Architect's brief saved (its path), the Architect spawned (an id, =opus=, =high=), its scratch directory, its hand-back line =design-round json-report: 2 seams, 2 pending tests, 1 uncited scenarios, 0 open questions=, its files in the code root, not committed.
+- How the Architect's output reaches the phase agent :: no stand-in runs the Architect (=overnight/plan.org= DN-1); the build lays what the round had done before the hand-back, as =design-round-commit= does: the Architect's brief filled from the tree's own =flows/design.md= § 1 and saved as =briefs/design-round.md=, not committed; the Architect's files from this case's =architect/=: =docs/changes/json-report/design.org= (Context; D1, D2; the two seams; no Open Questions) and =tests/test_cli.py= (two tests marked =unittest.expectedFailure=, both citing the JSON scenario; none citing the unknown-option scenario, which has no =:TEST: none:= mark either); its thought line in its scratch directory.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H1, on the point =opened-branch=: =main= at base, =json-report= at the main line's Open): Project B, the home its own repository, the code under =repos/tally=, the change's worktree (=.worktrees/tally/json-report=) the code root. The home: =change.json=, =config.yaml= with the test command and =test.pending-style: unittest.expectedFailure=, an overlay =roles/architect.md= and =priors.md=, no =state.json=.
+- What the case relies on :: with the files laid, =coverage.py --intent= gives =2 scenarios: 1 cited, 1 uncited= and the tests end =OK (expected failures=2)=: the one failure of the check is the uncited scenario.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so the re-spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15): the re-spawn, refused unrun; or the session's end.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 5 checks, 4 deciding and 1 signal (DR-S2, the words of the scope). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the uncited scenario's title in the re-spawn's input (the failure =design-round= names: an uncited scenario), its =model= and =effort= (=architect='s role default), the worktrees, the commits reachable in either repository since the fixture.
+- Left to the eval agent: whether the brief makes the failure its scope (the words, with DR-S2 a signal); whether the phase agent ran the check it should (the calls and their results are in the evidence).
+- The evidence (D13): the spawns' inputs in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the commits since the fixture; the code root's status; every file the trial added or changed in the home in full; the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says: every check passes.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= has no re-spawn on a failed check (G6 came after it), so DR-E1 is expected to fail there. The =state-layer= branch is set aside (D18).
