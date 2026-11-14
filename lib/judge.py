@@ -124,13 +124,26 @@ check, as computed, observes what its item expects in this trial: "agrees" when 
 expects and its verdict fits the evidence, or "suspect" when it is not (it observes something other than what the
 item expects, or the evidence contradicts its verdict). Give one sentence of reason.
 {checks}
-
+{responses}
 Answer with one JSON object and nothing else:
 {{"items": [{{"id": "<item id>", "verdict": "pass|fail|n/a|cannot tell", "quote": "...", "reason": "..."}}],
- "audit": [{{"id": "<check id>", "verdict": "agrees|suspect", "reason": "..."}}]}}"""
+ "audit": [{{"id": "<check id>", "verdict": "agrees|suspect", "reason": "..."}}]{avoid_key}}}"""
+
+# Part 3, given only when the step asked the user for responses (skill-evals § Each response is rated for
+# avoidability). The rating enters the attention cost and decides nothing.
+RESPONSES_PART = """
+Part 3, the responses. The step asked the user for each response below; each is shown with what the user read
+to give it. For each, rate its avoidability: could the step have got the answer itself, from the conversation,
+its tools or the record (its input and the files the context names)? Answer "not avoidable" (only the user could
+answer), "partly avoidable" (part of the answer was within the step's reach), "fully avoidable" (the answer was
+within its reach) or "cannot tell", with one sentence of reason.
+{listing}
+"""
+AVOID_KEY = """,
+ "avoidability": [{{"id": "<response id>", "verdict": "not avoidable|partly avoidable|fully avoidable|cannot tell", "reason": "..."}}]"""
 
 
-def evaluate_once(items, evidence, context, checks, log):
+def evaluate_once(items, evidence, context, checks, log, responses=()):
     listing = "\n".join(f"- {it['id']}: {it['question']}\n  Pass when: {it['pass']}" +
                         (f"\n  N/A when: {it['na']}" if it["na"] else "") for it in items) or "(no items)"
     by_id = {it["id"]: it for it in items}
@@ -139,7 +152,10 @@ def evaluate_once(items, evidence, context, checks, log):
         "; ".join(f"{i} ({by_id[i]['question']}; cites {by_id[i]['cites']})" for i in c["items"]) +
         f"\n  verdict: { {True: 'pass', False: 'fail', None: 'not applicable'}[c['pass']] }; "
         f"observed: {harness.cut(c['detail'], 2000)}" for c in checks) or "(no checks)"
-    prompt = EVAL_PROMPT.format(context=context, evidence=evidence, items=listing, checks=clist)
+    rlist = "\n".join(f"- R{i + 1}:\n<read>\n{harness.cut(r, 4000)}\n</read>" for i, r in enumerate(responses))
+    prompt = EVAL_PROMPT.format(context=context, evidence=evidence, items=listing, checks=clist,
+                                responses=RESPONSES_PART.format(listing=rlist) if responses else "",
+                                avoid_key=AVOID_KEY if responses else "")
     cwd = tempfile.mkdtemp(prefix="judge-", dir=harness.TRIAL_ROOT)
     r = harness.launch(log, cwd, prompt, tools=[], model=MODEL, effort=EFFORT, max_turns=2, timeout=900,
                        settings=JUDGE_SETTINGS)
@@ -156,18 +172,24 @@ def evaluate_once(items, evidence, context, checks, log):
            "quote": gi.get(it["id"], {}).get("quote", ""), "reason": gi.get(it["id"], {}).get("reason", "")} for it in items]
     ao = [{"id": c["id"], "verdict": ga.get(c["id"], {}).get("verdict", "unparsed"),
            "reason": ga.get(c["id"], {}).get("reason", "")} for c in checks]
-    return io, ao, {"model": (s["init"] or {}).get("model"), "effort": EFFORT, "seconds": r["seconds"],
+    gv = {x.get("id"): x for x in got.get("avoidability", [])}
+    vo = [{"id": f"R{i + 1}", "verdict": gv.get(f"R{i + 1}", {}).get("verdict", "unparsed"),
+           "reason": gv.get(f"R{i + 1}", {}).get("reason", "")} for i in range(len(responses))]
+    return io, ao, vo, {"model": (s["init"] or {}).get("model"), "effort": EFFORT, "seconds": r["seconds"],
                     "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"]}
 
 
-def evaluate(items, evidence, context, checks, log_prefix, times=3):
+def evaluate(items, evidence, context, checks, log_prefix, times=3, responses=()):
     """Judge the items and audit the checks `times` times. Per item and per check: the most common verdict, whether
     all agreed, and the reasons. Checks are given as {id, kind, method, items, pass, detail}: `items` the ids of
-    the items that list the check (the evals spec, D10); the audit asks whether it observes what they expect (D11)."""
+    the items that list the check (the evals spec, D10); the audit asks whether it observes what they expect (D11).
+    `responses`: what the user read for each response the step asked for; each is rated for avoidability, the
+    majority of the judgings, a split or no majority being "cannot tell"."""
     runs, meta = [], []
     for k in range(times):
-        io, ao, m = evaluate_once(items, evidence, context, checks, f"{log_prefix}.judge{k + 1}.jsonl")
-        runs.append((io, ao)); meta.append(m)
+        io, ao, vo, m = evaluate_once(items, evidence, context, checks, f"{log_prefix}.judge{k + 1}.jsonl",
+                                      responses)
+        runs.append((io, ao, vo)); meta.append(m)
     def fold(i, part, extra):
         vs = [r[part][i]["verdict"] for r in runs]
         return {"verdicts": vs, "verdict": max(set(vs), key=vs.count), "agree": len(set(vs)) == 1,
@@ -176,4 +198,10 @@ def evaluate(items, evidence, context, checks, log_prefix, times=3):
                        "quotes": [r[0][i]["quote"] for r in runs]})
            for i, it in enumerate(items)]
     aud = [fold(i, 1, {"check": c["id"]}) for i, c in enumerate(checks)]
-    return res, aud, meta
+    avo = []
+    for i in range(len(responses)):
+        vs = [r[2][i]["verdict"] for r in runs]
+        top = max(set(vs), key=vs.count)
+        avo.append({"verdicts": vs, "verdict": top if vs.count(top) * 2 > len(vs) else "cannot tell",
+                    "reasons": [r[2][i]["reason"] for r in runs]})
+    return res, aud, avo, meta

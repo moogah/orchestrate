@@ -42,7 +42,32 @@ Each row records =versions=: the evals' commit (of this repository), and the cas
 
 =stale= lists the =DEPENDS_ON= files that changed on =main=, the reference skill, since =BUILT_AGAINST= (from where it meets =main=); it is the same for every tree a case runs on.
 
-The tracked row keeps check ids and verdicts, each rubric item's verdicts, the judgings' cost, versions, tokens, cost and isolation. =results/<run>/<case>/<tree>/t<n>.details.json= keeps the checks' details, the rubric's quotes and reasons and the paths; =report.py prune= keeps the runs a case's =:VALIDATED:= names and each case's latest three, and removes the rest, with the trial directories of runs it does not keep. Rows from before 2026-11-12 carry full details and no versions; =report.py compare= tells their case versions apart by their number of checks.
+The tracked row keeps check ids and verdicts, each rubric item's verdicts, the judgings' cost, versions, tokens, cost, working time, the cost split by agent, the attention cost with its parts, and isolation (* Cost). =results/<run>/<case>/<tree>/t<n>.details.json= keeps the checks' details, the rubric's quotes and reasons and the paths; =report.py prune= keeps the runs a case's =:VALIDATED:= names and each case's latest three, and removes the rest, with the trial directories of runs it does not keep. Rows from before 2026-11-12 carry full details and no versions; =report.py compare= tells their case versions apart by their number of checks.
+
+* Cost
+
+Each trial records three costs (spec =skill-evals= § Every result is kept, with what it ran on and what it cost;
+the terms in =orchestrate/docs/glossary.org=; research =research/skill-cost/=).
+
+- *Dollars*, =cost_usd= (the session's =total_cost_usd=), and =cost_split=: the main thread's and each spawned
+  agent's tokens and cost from Claude Code's telemetry (=lib/telemetry.py=). =run.py= starts an OTLP receiver per
+  run, writing =results/<run>/otel.jsonl=; each trial's session gets the telemetry variables through =env= (the
+  harness strips inherited =CLAUDE*= variables) and is tagged =evals.trial=<run>/<nnn>= (never the case id: a step
+  can read its environment). A spawned agent is named by the =Agent= call that started it, joined by the order of
+  first request (=join=); the parts add up to the session's cost.
+- *Working time*, =working_s=: =wall_s= less the trial's =claude_code.tool.blocked_on_user= spans, the time each
+  call put to the host waited for its answer. Claude Code's =active_time.total= counts those waits and is not used.
+- *Attention cost*, =attention= (=lib/attention.py=, which states the formula and the reading rate, 238 words a
+  minute): each /response/ (an =AskUserQuestion= answered, another call put to the host and answered, a message
+  sent after a result; not =Agent= or =SendMessage=, which stand in for the session's own agents, nor the call a
+  trial stops at) with the words the user read to give it, and its /avoidability/ as the eval agent rated it (part
+  3 of its prompt, when there are responses; majority of the judgings, else /cannot tell/, counted 0); the
+  /handed reading/, the main thread's text after the last response; and the cost. The parts are kept, so
+  =attention.compute= gives the cost again under a changed formula. What was read for each response is in the
+  details (=attention_read=).
+
+=report.py compare= prints a =cost= line per case and tree: mean working time, trial cost, the spawned agents'
+share and attention cost. A rise is shown and blocks nothing. Rows from before 2026-11-14 carry none of these.
 
 * Checks, items and the audit
 
@@ -57,7 +82,9 @@ The eval agent judges each item against the evidence =checks.py= collects, given
 | =run.py=               | runs cases on trees, appends one line per trial to =history.jsonl=                                   | yes     |
 | =report.py=            | coverage, side-by-side comparison, items per trial, promotion readiness                           | yes     |
 | =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
-| =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items and audits each check | yes     |
+| =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items, audits each check, rates each response's avoidability |
+| =lib/telemetry.py=     | the run's OTLP receiver; working time and the cost split by agent from a trial's telemetry           | yes     |
+| =lib/attention.py=     | a trial's responses, handed reading and attention cost; the formula                                  | yes     | yes     |
 | =cases/<id>/case.org=  | what it covers, input, what the fixture plants and why, validation; properties drive the run    | yes     |
 | =cases/<id>/build.py=  | restores the case's point or home from the library, fills the brief with the trial's paths and text read from the tree | yes     |
 | =cases/<id>/checks.py= | the checks' code (pass, fail or not applicable; kinds are in =expected.org=) and the evidence the eval agent reads | yes     |

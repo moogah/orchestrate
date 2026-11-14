@@ -14,7 +14,9 @@ Spec: orchestrate/docs/specs/skill-evals.org on branch skill-evals.
 import argparse, datetime, importlib.util, json, os, re, shutil, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lib import harness, judge  # noqa: E402
+from lib import attention, harness, judge, telemetry  # noqa: E402
+
+RECEIVER = None          # the run's OTLP receiver (lib/telemetry.py); None for --build-only
 
 EVALS = harness.EVALS
 HISTORY = f"{EVALS}/history.jsonl"
@@ -210,18 +212,26 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     log = f"{out}/t{n}.jsonl"
     plugin = harness.plugin_wrapper(skills, f"{tdir}/plugin") if setup.get("plugin") else None
     stop_tools = tuple(getattr(setup.get("stop"), "tools", ()) or ())   # a stop at a tool is a refusal by the host
+    tag = os.path.relpath(tdir, harness.TRIAL_ROOT)      # names the run and the trial's number, no case
+    env = {**(setup.get("env") or {}), **(RECEIVER.env(tag) if RECEIVER else {})}
     if setup.get("answer") or setup.get("deny") or setup.get("then") or stop_tools:  # run as an SDK host: it answers
         r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],  # the
                                 int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)),  # user's calls, routed calls,
                                 setup.get("answer") or harness.no_answer,                  # more messages, the stop
                                 plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings"), host=True),
-                                env=setup.get("env"), deny=setup.get("deny"), then=setup.get("then"),
+                                env=env, deny=setup.get("deny"), then=setup.get("then"),
                                 stop_tools=stop_tools)
     else:
         r = harness.launch(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
                            int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), stop=setup.get("stop"),
-                           plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings")), env=setup.get("env"))
+                           plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings")), env=env)
     s = harness.read_stream(log)
+    tel = None
+    if RECEIVER:                                         # working time and the cost split by agent
+        RECEIVER.settle(tag)
+        spawns = [{k: c["input"].get(k) for k in ("description", "subagent_type")} for c in s["calls"] if c["name"] == "Agent"]
+        tel = telemetry.summarize(RECEIVER.path, tag, spawns)
+    att, shown = attention.responses(log, f"{log}.answers.jsonl")
     ctx["_log"] = log                                    # the transcript, for checks that need event order
     checks, artifact = case["checks"].check(ctx, setup, s)
     listed = item_checks(case)
@@ -236,15 +246,22 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     if do_judge and items and artifact:
         if os.path.exists(f"{case['dir']}/expected.org"):     # judge the items and audit the checks
             cl = [{**c, "id": c["id"].split()[0]} for c in checks]
-            rubric, audit, jmeta = judge.evaluate(items, artifact, setup.get("judge_context", ""), cl,
-                                                  f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
+            rubric, audit, avoid, jmeta = judge.evaluate(items, artifact, setup.get("judge_context", ""), cl,
+                                                         f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)),
+                                                         responses=shown)
+            for resp, av in zip(att["responses"], avoid):
+                resp["avoidability_verdict"] = av["verdict"]
+                resp["avoidability"] = attention.AVOIDABILITY.get(av["verdict"])
+                resp["avoidability_reasons"] = av["reasons"]
         else:                                                   # a case not yet moved: its rubric only
             rubric, jmeta = judge.judge(items, artifact, setup.get("judge_context", ""),
                                         f"{out}/t{n}", times=int(p.get("JUDGINGS", 3)))
     after = git_ev("status", "--porcelain", "--", *source).stdout
     init = s["init"] or {}
     details = f"{out}/t{n}.details.json"                 # local, under the retention rule: what the row leaves out
+    att["cost"] = attention.compute(att)
     json.dump({"checks": checks, "rubric": rubric, "audit": audit, "judge": jmeta, "trial_dir": tdir,
+               "attention_read": shown, "telemetry": tel,
                "transcript": os.path.relpath(log, harness.WORKSPACE)}, open(details, "w"), indent=1)
     rec = {
         "run_id": run_id, "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -254,6 +271,10 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
         "versions": {**(v or {}), "validated_at": validated_at},
         "model_id": init.get("model"), "effort": p["EFFORT"], "harness_version": init.get("claude_code_version"),
         "wall_s": r["seconds"], "tokens": s["tokens"], "tokens_total": s["tokens_total"], "cost_usd": s["cost_usd"],
+        "working_s": round(r["seconds"] - tel["blocked_s"], 1) if tel else None,
+        "cost_split": {k: tel[k] for k in ("main", "agents", "join", "cost_usd")} if tel else None,
+        "attention": {"responses": [{k: v for k, v in x.items() if k != "avoidability_reasons"} for x in att["responses"]],
+                      "handed": att["handed"], "cost": att["cost"], "wpm": attention.WPM},
         "stopped": r["stopped"], "exit_code": r["exit_code"], "turns": s["messages"],
         "checks": [{"id": c["id"].split()[0], "pass": c["pass"], **({"kind": c["kind"]} if "kind" in c else {})} for c in checks],
         "audit": [{k: x[k] for k in ("check", "verdicts", "verdict", "agree")} for x in audit],
@@ -283,7 +304,14 @@ def summary(rec):
             + (f", items {jp}/{len(judged)} pass" if judged else "")
             + (f", cannot tell {' '.join(ct)} (see the collector)" if ct else "")
             + (f", audit suspects {' '.join(sus)}" if sus else "")
-            + f", {rec['wall_s']}s, {rec['tokens_total']:,} tok, ${rec['cost_usd'] or 0:.2f}, {rec['stopped']}"
+            + f", {rec['wall_s']}s"
+            + (f" (working {rec['working_s']}s)" if rec.get("working_s") is not None else "")
+            + f", {rec['tokens_total']:,} tok, ${rec['cost_usd'] or 0:.2f}"
+            + (f", {len(rec['cost_split']['agents'])} agents ${sum(x['cost_usd'] for x in rec['cost_split']['agents']):.2f}"
+               if rec.get("cost_split") and rec["cost_split"]["agents"] else "")
+            + (f", attention {rec['attention']['cost']} ({len(rec['attention']['responses'])} responses)"
+               if rec.get("attention") else "")
+            + f", {rec['stopped']}"
             + ("" if rec["counts"] else " [does not count]")
             + (f" [fixture may be stale: {', '.join(rec['stale'])}]" if rec["stale"] else ""))
 
@@ -314,6 +342,10 @@ def main():
     os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
     known = outcome_ids()
     run_id = claim_run_id()
+    global RECEIVER
+    if not a.build_only:
+        os.makedirs(f"{RESULTS}/{run_id}", exist_ok=True)
+        RECEIVER = telemetry.Receiver(f"{RESULTS}/{run_id}/otel.jsonl")
     trees = [harness.resolve_tree(t) for t in a.tree]
     for cid in a.cases:
         case = load_case(cid)
@@ -344,6 +376,8 @@ def main():
                                 keep=a.keep or a.validate, v=v, validated_at=validated_at)
                 if rec:
                     print(summary(rec), flush=True)
+    if RECEIVER:
+        RECEIVER.close()
     print(f"run {run_id}: transcripts in {os.path.relpath(RESULTS, harness.WORKSPACE)}/{run_id}")
 
 

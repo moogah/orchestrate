@@ -122,7 +122,27 @@ def compare(run_id):
                 print(f"    audit suspects {dict(sus)}")
             print(f"    mean {wall:.0f} s, {tok:,.0f} tokens; ${cost:.2f} with judging"
                   + (f"; fixture may be stale: {', '.join(stale)}" if stale else ""))
+            print("    cost " + cost_line(rs))
         signals_side_by_side(trees)
+
+
+def cost_line(rs):
+    """Working time, the trial's cost with the spawned agents' share, and the attention cost, as means over the
+    rows that carry them (skill-evals § Old and new are run on the same cases). A rise is shown, never counted as a
+    failure (§ Cost never blocks an install). Rows from before 2026-11-14 carry none of them."""
+    def mean(xs):
+        xs = [x for x in xs if x is not None]
+        return (sum(xs) / len(xs), len(xs)) if xs else (None, 0)
+    wk, nw = mean([r.get("working_s") for r in rs])
+    tc, _ = mean([r.get("cost_usd") for r in rs])
+    ag, na = mean([sum(a["cost_usd"] for a in r["cost_split"]["agents"]) if r.get("cost_split") else None for r in rs])
+    at, nat = mean([(r.get("attention") or {}).get("cost") for r in rs])
+    rp, _ = mean([len(r["attention"]["responses"]) if r.get("attention") else None for r in rs])
+    parts = [f"working {wk:.0f} s" if wk is not None else "working -",
+             f"trial ${tc:.2f}" if tc is not None else "trial $-",
+             f"agents ${ag:.2f}" if ag is not None else "agents -",
+             f"attention {at:.2f} ({rp:.1f} responses)" if at is not None else "attention -"]
+    return ", ".join(parts) + (f"  [{min(nw, nat)} of {len(rs)} rows carry them]" if min(nw, nat) < len(rs) else "")
 
 
 def deciding(row, ids):
