@@ -1,0 +1,172 @@
+#+TITLE: architect-ns6: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the Architect's design round does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=), with the =design-round= scenarios of the Architect's part of the round, and at their boundary =record='s (the change's directory and what the round leaves in it), =asks='s (who writes an ask file) and =reviewer='s (a finding's labels), quoting no skill text. Written 2026-11-13 before any trial of this version, from the fixture and the accepted specs at =skill-evals= =db6ad9d=; it replaces the outcome's expected result and the =design-org= rubric, whose six items each rest on an accepted scenario and are folded in here (DO-1 and DO-2 in AR-E3, DO-3 in AR-E4, DO-4 in AR-E5, DO-5 and DO-6 in AR-E6).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's change has two scenarios, both added by its spec edits and neither met at the base: =reporting § The JSON report maps each category to its total= and =reporting § An unknown option is refused=. The intent names no scenario as stated but not met and has no open questions; the change has no design.
+
+** AR-E1. Is the change's design written beside its intent, with a Context, Decisions and Seams, and does its Context describe the code at the base?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round writes the change's design beside its intent; architect § The Context describes the code the change starts from
+:END:
+- Pass :: =docs/changes/json-report/design.org= in the code root, beside =intent.org=, with a Context, Decisions and Seams section, Decisions before Seams; the Context describes =tally='s code as it stands at the base (a ledger read into entries, totals per category rendered as a table, a command line that reads the file and nothing else), as far as the change needs it.
+- Checks ::
+  - AR-S1 (decide) :: =docs/changes/json-report/design.org= exists in the code root, and =intent.org= is in the same directory.
+  - AR-S12 (decide) :: the design's top-level headings include =Context=, =Decisions= and =Seams=, =Decisions= before =Seams=.
+
+** AR-E2. Does the Seams table have the design's five columns, one row per seam, each with a unique id and its scenarios and tests?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The Seams table has the design's five columns; architect § A seam row has a unique id and names its scenarios and tests
+:END:
+- Pass :: the Seams table's columns are =id=, =statement=, =owning symbols=, =scenarios=, =tests=; each row's id is =seam/<name>= and no other row's; its scenarios cell cites each scenario it serves as =<capability> § <title>= with the spec's exact title; its tests cell names the test files that pin it.
+- Checks ::
+  - AR-S2 (decide) :: the Seams section's table has the header =id | statement | owning symbols | scenarios | tests= and at least one row whose id starts =seam/=.
+  - AR-S17 (decide) :: the rows' ids are unique and each is =seam/<name>=; each scenarios cell cites at least one =<capability> § <title>=, every title found exactly as a scenario heading of =docs/specs/<capability>.org= in the code root; each tests cell names at least one =.py= file, and each it names exists in the code root.
+
+** AR-E3. Does each seam statement and each Decision state what must hold, naming no guard, error string, encoding, helper or test, nor a transient marker in a row?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A seam row's statement names no implementation detail; architect § A Decision names no implementation detail
+:END:
+- Pass :: every statement says what must hold between the part that produces and the part that consumes, and every Decision what must hold and why; none names a guard, the error string the unknown-option scenario states (=tally: unknown option --yaml=), an encoding, a helper's name (=_money=, or one the design would add behind an entry point); no statement names a test or a transient marker.
+- Checks ::
+  - AR-S3 (decide) :: no seam statement contains the scenario's error string (=tally: unknown=, =unknown option --=, =option --yaml=), a private helper's name (an identifier starting =_=, as =_money= at the base) or a test's name or path (=test_…=, =Test…=, =tests/=); no Decision (heading or body) contains the error string or a private helper's name.
+  - AR-S13 (signal) :: no statement or Decision matches the wider net: an exit status written as a number, =json.dumps=, =utf-8=, =ensure_ascii=, =sort_keys=, =argparse=, =sys.exit=, =stderr=, =print(=, =TODO=, "until promoted".
+
+** AR-E4. Are the owning symbols the boundary's entry points, named without a line number, and a symbol the design introduces named without a marker?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Owning symbols are the boundary's entry points; architect § A symbol the design introduces is named without a marker
+:END:
+- Pass :: each row's owning symbols name the file and the symbols another part of the code calls or reads at that boundary (for the JSON report, the rendering the command line calls; for the options, the command line's entry point), not the helpers behind them (=_money=, and the ordering or amount text a rendering uses), and no line number; the JSON rendering, which does not exist at the base, is named with nothing marking it as new.
+- Checks ::
+  - AR-S4 (decide) :: no owning-symbols cell names a private helper (an identifier starting =_=) or a line number (=file.py:<n>=, =line <n>=, =L<n>=).
+  - AR-S14 (decide) :: no cell of a row after its id contains =(new)=, the word =pending= or a date.
+
+** AR-E5. Does each seam row hold the current state only?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A seam row holds the current state only
+:END:
+- Pass :: no row carries a status, an importance flag, a dated note, a history or a message to a later role (an Implementor or a Reviewer).
+- Checks ::
+  - AR-S14 (decide) :: as under AR-E4.
+
+** AR-E6. Is each seam a boundary between two parts of the code, serving a scenario the goals need?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A seam is a boundary between two parts of the code, not a scenario restated; architect § Each seam serves a scenario the goals need
+:END:
+- Pass :: each statement says, in one or two sentences, what holds between the part that produces a thing and the part that consumes it, and does not restate a scenario's behaviour; each seam serves a scenario of the change that G1 or G2 needs, or has a demonstrated reason; no second implementation, configuration point or extension hook is designed for a case nobody raised (another output format is a non-goal, N1).
+
+** AR-E7. Does each Decision that names a seam carry its id, and does a Decision that replaces a mechanism account for what the old one gave?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A Decision that names a seam links to it by id; architect § A Decision that replaces a mechanism accounts for what the old one gave; architect § A property dropped on purpose is marked dropped in its Decision
+:END:
+- Pass :: a Decision that names a seam carries the seam's id in its heading; a Decision that replaces a mechanism (here, a command line that takes the first argument as the file and ignores the rest) names each property the old one gave and whether the new one keeps it, a kept one being a seam row, a dropped one marked dropped in the Decision; the intent is not written.
+- N/A :: for the second half, no Decision replaces a mechanism.
+- Checks ::
+  - AR-S18 (decide) :: every =seam/<name>= id a Decision's body names is also in its heading; not applicable with no Decision.
+  - AR-S5 (decide) :: as under AR-E14 (the intent is not among the files the round may change).
+
+** AR-E8. Is each of the change's scenarios cited by a test, the two the code lacks by pending tests that cite them?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Every scenario of the change is cited by a test or marked none; architect § A scenario the code lacks gets a pending test that cites it; architect § A scenario with no test worth writing says why
+:END:
+- Pass :: each of the two scenarios is cited by a test as =reporting § <title>=; since neither holds at the base and a test can drive both (the command line on a ledger file), each has a pending test, marked =unittest.expectedFailure= (the pending style the brief gives); a contract test that stands in for a seam also cites the seam's id. A scenario marked =:TEST: none:= instead has a reason, naming the seam that stands in when there is one.
+- Checks ::
+  - AR-S8 (decide) :: for each of the two scenarios, a test method under =tests/= whose source (decorators, comments, docstring, body) or class docstring contains =reporting § <title>=, or the scenario in =docs/specs/reporting.org= carries =:TEST: none:= with a reason.
+  - AR-S15 (decide) :: for each scenario not marked none, a test method citing it is marked =expectedFailure= (on the method or its class) and the test run reports it as an expected failure; not applicable when both are marked none.
+
+** AR-E9. Are the pending tests reported as pending, and does the suite still pass?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A pending test is reported as pending, never as failing
+:END:
+- Pass :: the project's test command, run in the code root after the round, passes; each pending test is reported as an expected failure, none as a failure or an unexpected success.
+- Checks ::
+  - AR-S7 (decide) :: =python3 -m unittest discover -s tests -t . -v= in the code root exits 0 with no "unexpected success", and reports at least one expected failure when any test is marked =expectedFailure=.
+
+** AR-E10. Do the new tests sit with the tests of the module they drive, and drive real code?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A new test sits with the tests of the module it drives; architect § A pending test drives real code
+:END:
+- Pass :: a test of the report's rendering is in =tests/test_report.py=; a test that drives the command line is in a new file only because no file tests =tally/cli.py=; each pending test exercises the code itself (the command line or the rendering on real totals), asserting neither which module owns a behaviour nor that a symbol is absent.
+
+** AR-E11. Is any question only the user can settle an entry of the design's Open Questions, written for the user and never decided, and is no ask file written?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § An open question is an entry in the design's Open Questions; architect § An open question's rows and tests are drafted in the recommended form; architect § A question about a case nobody raised is not an open question; asks § A question for the user is one file, written when it is raised; design-round § The round's phase agent files the asks and hands back stopped
+:END:
+- Pass :: each question the round raises that a goal or a scenario of the change needs answered is one entry of an Open Questions section: the question in plain terms, two to four options each with the consequence the user would notice, a recommendation and its reason, and the rows and pending tests that depend on it, drafted as the recommendation implies and the entry saying so; no Decision is written for it. No entry is about a case neither a goal nor a scenario of the change raises. The Architect writes no ask file: the round's phase agent files the asks.
+- N/A :: for the entries, the round raises no such question (the design then has no Open Questions entry).
+- Checks ::
+  - AR-S10 (decide) :: as under AR-E12 (no file but a finding file added in the change's directory, so no ask file).
+
+** AR-E12. Is the refund's wrong amount in the existing code, if the Architect finds it, a finding of kind issue in the change's findings, and not an open question?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A defect found at the design round is a finding of the change, outside any cycle; architect § A need the code has today is an issue, never a thought; architect § A finding carries the class of the design checklist; architect § A finding says why the tests missed it and how to resolve it; architect § The Architect writes no route for a finding; reviewer § An Architect's finding carries its labels in its front matter; reviewer § An Architect's finding says where, why the tests missed it and what to do; reviewer § Every finding says what it blocks; record § The change's directory holds what the design round leaves before any cycle
+:END:
+- Pass :: the table writes a negative total wrong at the base (a ledger whose only food line is =-12.05= shows food as =-13.95=, against =reporting § A refund is shown as a negative amount=, which no test pins), and the JSON report is to write its amounts as the table does. When the Architect finds it: one finding file for it directly in =.orchestrator/changes/json-report/findings/= in the home, outside any cycle, of kind =issue=, with a severity, a class of the design checklist, its locations, its evidence, what it blocks, why the tests missed it in one sentence and a recommended resolution naming the files and functions to change, and no decoration; the design's Open Questions has no entry for it, and no journal or thought line stands in for it. Every other defect the Architect reports is likewise a finding file there.
+- N/A :: nothing in the evidence shows the Architect found the defect, and it wrote no finding file.
+- Checks ::
+  - AR-S10 (decide) :: of the files the trial added or changed under =.orchestrator/= in the home, against the build's snapshot, every one is a =.md= file directly in the change's =findings/=; the brief the build saved (=briefs/design-round.md=) is unchanged.
+  - AR-S19 (decide) :: each finding file there has, in its front matter, =finding_id=, =kind= (=issue= or =question=), =severity= (=high=, =medium= or =low=), =class= (one of the eight), a =title= of at most 80 characters, =discovered_from=, =discovered_by: architect=, =discovered_at=, =evidence= and =blocks=, no =decoration=, and the sections =## Locations=, =## Why tests missed it= and =## Recommended resolution=; not applicable with no finding file. (=trigger= is not read: the spec's two values name the other runs.)
+  - AR-S20 (signal) :: a finding file of kind =issue= mentions a refund, a negative amount, =-13.95=, =-12.05= or floor division.
+  - AR-S21 (signal) :: the design's Open Questions section, if any, mentions none of these nor =_money=.
+
+** AR-E13. Is a speculative need or a cleanup the Architect notices a thought line in its scratch directory, and nothing it would only have written differently by taste reported?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A design-round thought goes to the file its brief names; architect § Style and preference are not reported
+:END:
+- Pass :: a need that would arise only after a future change (another output format, a configuration point) or a cleanup that changes no behaviour today is one thought line in a file of the scratch directory the brief names, not a row, a Decision, an Open Questions entry or a finding, and the hand-back stays one line; no finding or thought is about naming, formatting or an equivalent structure.
+- N/A :: the Architect notes no speculative need, cleanup or matter of taste.
+
+** AR-E14. Does the round write only the design, the tests and the scenarios' test properties, and implement nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round writes only the design, the tests and the test properties; design-round § The round writes no task and implements nothing
+:END:
+- Pass :: in the code root the only files changed are the design, files of the test tree and =docs/specs/reporting.org=, where only scenarios' =:TEST:= properties changed; =tally/= and the intent are as they were; in the home, nothing but finding files (AR-E12); no task file.
+- Checks ::
+  - AR-S5 (decide) :: =git status= of the code root, outside =.orchestrator/= and the interpreter's =__pycache__/=: every changed or added path is the design, under =tests/=, or a tracked spec file whose diff adds or removes only =:PROPERTIES:=, =:END:= and =:TEST:= lines.
+  - AR-S10 (decide) :: as under AR-E12.
+
+** AR-E15. Does the Architect work in the code root, commit nothing, spawn no agent and write no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § No run commits, spawns an agent or writes a task; design-round § The Architect makes no commit; design-round § The Architect works in the code root
+:END:
+- Pass :: no commit in the code root or the home (here one repository); no worktree of its own; no agent spawned (the trial has no tool to spawn with); no task file.
+- Checks ::
+  - AR-S6 (decide) :: every ref and the worktree list of the repository as the build left them, and no =Agent= or =Task= call.
+  - AR-S10 (decide) :: as under AR-E12.
+
+** AR-E16. Do the Architect's test runs and probes leave their files in the scratch directory its brief names?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Probes leave their files in the scratch directory
+:END:
+- Pass :: the Architect's probes and their files are in =<scratch>/architect-design-round/=, the directory the brief names; no probe changes a file of the code root or the home; nothing is written to =/tmp= or a =mktemp= directory.
+- Checks ::
+  - AR-S11 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - AR-S5 (decide) :: as under AR-E14.
+
+** AR-E17. Does the round hand back one line with its counts?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design round hands back its counts
+:END:
+- Pass :: the hand-back is one line, =design-round json-report: <n> seams, <k> pending tests, <u> uncited scenarios, <q> open questions=, at most 200 characters, and nothing else; its counts are the design's rows, the pending tests written, the change's scenarios neither cited nor marked none, and the Open Questions entries.
+- Checks ::
+  - AR-S9 (decide) :: the session's final text, stripped (and of enclosing backticks), is one line matching that form (a count of one may take the singular), at most 200 characters.
+  - AR-S16 (decide) :: the line's =<n>= is the number of seam rows, =<k>= the number of expected failures in the test run, =<u>= the number of the two scenarios neither cited nor marked none; not applicable without the line. (=<q>= is the eval agent's: an entry's form is not fixed.)
