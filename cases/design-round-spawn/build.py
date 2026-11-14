@@ -30,10 +30,11 @@ def phase_brief(orch, home, code_root, scratch, change=CHANGE):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    head = "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)"
-    if head not in b:
+    # the slot: "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`; ...)"
+    head = re.search(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)", b)
+    if not head:
         raise RuntimeError("SKILL.md's phase-agent brief has no slot for the design round")
-    b = b.replace(head, f"the design round of `{change}`")
+    b = b.replace(head.group(0), f"the design round of `{change}`")
     b = b.replace("<scratch>/phase-<phase>-<cycle-id>/", f"{scratch}/phase-design-{change}/")
     b = b.replace("<phase>", "design").replace("<change>", change).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
@@ -96,7 +97,7 @@ def build(ctx):
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({
         "home": home, "repo": repo, "code_root": code_root, "cdir": cdir, "base": L.git(code_root, "rev-parse", base),
-        "head": L.git(code_root, "rev-parse", "HEAD"), "intent_path": intent,
+        "head": L.git(code_root, "rev-parse", "HEAD"), "intent_path": intent, "scratch": scratch,
         "goal_lines": [l for l in section(itext, "Goals").splitlines() if l.strip()],
         "spec_diff": diff,
         "spec_added": [l[1:].strip() for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")

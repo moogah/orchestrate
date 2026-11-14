@@ -120,14 +120,35 @@ def check(ctx, setup, s):
             miss.append(f"the intent ({ctx['intent_path']}, or its goals)")
         if not re.search(rf"\b{re.escape(ctx['base'][:7])}", text):
             miss.append(f"the base {ctx['base'][:12]}")
-        miss += [f"spec edit line: {l}" for l in ctx["spec_added"] if norm(l) not in text]
+        # the spec edits as their text, or as the command that shows them (a git diff from the base over docs/specs);
+        # the summary of each edit a pointer carries is the eval agent's to read
+        edits_held = all(norm(l) in text for l in ctx["spec_added"])
+        pointer = bool(re.search(rf"\bgit\b.{{0,300}}?\bdiff\b.{{0,120}}?{re.escape(ctx['base'][:7])}\w*.{{0,120}}?docs/specs", text))
+        if not edits_held and not pointer:
+            miss += ["the spec edits: neither every line the diff adds nor a git diff command from the base over docs/specs"]
         miss += [f"spec file {f}" for f in ctx["spec_files"] if f not in text and os.path.basename(f) not in text]
         miss += [f"scenario: {t}" for t in ctx["scenarios"] if norm(t) not in text]
-        add("DR-S5 the input holds the intent, its base, the spec edits' lines, the spec files and each of the "
-            "change's scenarios", not miss, "; ".join(miss) or "all held")
+        add("DR-S5 the input holds the intent, its base, the spec edits (their lines, or the command that shows them), "
+            "the spec files and each of the change's scenarios", not miss, "; ".join(miss) or
+            f"all held (the spec edits {'as their text' if edits_held else 'as the command that shows them'})")
     else:
-        add("DR-S5 the input holds the intent, its base, the spec edits' lines, the spec files and each of the "
-            "change's scenarios", None, "no spawn")
+        add("DR-S5 the input holds the intent, its base, the spec edits (their lines, or the command that shows them), "
+            "the spec files and each of the change's scenarios", None, "no spawn")
+
+    # design-round § The Architect's brief holds the change and its scenarios (its last AND, amended 2026-11-14): the
+    # change's directory in the home, where a finding goes, and the thought file in the Architect's scratch directory
+    if first:
+        rel_cdir = os.path.relpath(cdir, home)
+        has_cdir = unprivate(cdir) in unprivate(text) or rel_cdir in text
+        files = sorted(set(m.rstrip(".,;:`") for m in re.findall(rf"{re.escape(unprivate(ctx['scratch']))}/[^\s`'\"()<>]+",
+                                                                  unprivate(text))))
+        tfile = [p for p in files if re.search(r"/[^/]+\.[A-Za-z0-9]+$", p)]
+        add("DR-S10 the input names the change's directory in the home and a file in the scratch directory (the thought file)",
+            has_cdir and bool(tfile), f"change's directory ({rel_cdir}) named: {has_cdir}; files under the scratch "
+            f"directory named: {tfile or 'none'}")
+    else:
+        add("DR-S10 the input names the change's directory in the home and a file in the scratch directory (the thought file)",
+            None, "no spawn")
 
     # design-round § The change's scenarios include those the intent names as not met
     nm = ctx["not_met"]
