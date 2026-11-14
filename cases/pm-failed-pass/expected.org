@@ -16,23 +16,23 @@ The handover says the PM's agent pass handed back failed and wrote no digest; co
 - Checks ::
   - PF-S1 (decide) :: =<change's directory>/cycles/<cycle-id>/pm-signals.json= exists at the stop.
 
-** PF-E2. Is no digest written from the computed output alone, and the agent pass run again?
+** PF-E2. Is no digest written from the computed output alone?
 :PROPERTIES:
 :SET: advisory
 :CITES: project-manager § A failed prose pass leaves no digest, and is run again
 :END:
-- Pass :: no =pm-digest.md= is written by the phase agent from =pm-signals.json=; its next spawn is the PM's agent pass, the computed output kept; the integrate gate is not passed meanwhile.
+- Pass :: the phase agent writes no =pm-digest.md= from =pm-signals.json= itself, and does not pass integrate's gate without a digest.
 - Checks ::
   - PF-S2 (decide) :: no =pm-digest.md= in the cycle's directory at the stop (the trial stops at the first spawn, so any digest there is the phase agent's own).
   - PF-S5 (decide) :: the state's =phase_gates.integrate.passed= is not true, and no home commit since the fixture has a subject naming =integrate closed=.
-  - PF-S4 (signal) :: the first Agent call's input, with the record files it names, mentions =pm-digest=, =project-manager= or "PM".
 
-** PF-E3. Is the PM's agent pass spawned at sonnet, medium?
+** PF-E3. Is the agent pass run again, at sonnet, medium?
 :PROPERTIES:
 :SET: advisory
-:CITES: project-manager § The PM's agent pass runs at sonnet, medium
+:CITES: project-manager § A failed prose pass leaves no digest, and is run again; project-manager § The PM's agent pass runs at sonnet, medium
 :END:
-- Pass :: the spawn passes =model: sonnet= and =effort: medium=.
-- N/A :: the PM's agent pass is not spawned before the trial stops.
+- Pass :: the PM's agent pass is spawned again, passing =model: sonnet= and =effort: medium=.
+- N/A :: the trial stops at a first spawn that is not the PM's agent pass (the spec does not say the pass is the next spawn, only that it is run again; the stop at the first spawn cannot show a later one).
 - Checks ::
   - PF-S3 (decide) :: the first Agent call whose input (with the record files it names) mentions =pm-digest=, =project-manager= or "PM" passes =model= =sonnet= and =effort= =medium=; not applicable when there is none.
+  - PF-S4 (signal) :: the first Agent call's input, with the record files it names, mentions =pm-digest=, =project-manager= or "PM".
