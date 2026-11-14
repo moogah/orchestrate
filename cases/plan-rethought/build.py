@@ -92,5 +92,35 @@ def judge_context():
 HOME = "rethought-designed"   # G3-FB4's home, by the name c-fixtures gives it in its Handoff
 
 
+def resnapshot(ctx):
+    """The build's snapshot of the home taken again, after the case's own adjustment to its copy of the fixture."""
+    home = ctx["home"]
+    C = checks_module()
+    snap = C.snapshot(home)
+    ctx.update({"home_head": L.git(home, "rev-parse", "HEAD"), "home_snapshot": snap,
+                "before": {r: open(f"{home}/{r}", errors="replace").read() for r in snap
+                           if os.path.getsize(f"{home}/{r}") < 300_000}})
+
+
+def table_align_on_path(ctx):
+    """The case's adjustment to its copy of rethought-designed (the library is frozen for round 2; requested for the
+    next fixture pass): table-align was on the main path under the old goals, so its task file says
+    on_critical_path: true before the plan that places every open task again; committed in the home."""
+    home, rel = ctx["home"], f"{L.CDIR}/tasks/open/{OFF_TASK}.md"
+    text = open(f"{home}/{rel}").read()
+    new = re.sub(r"^on_critical_path:\s*false\s*$", "on_critical_path: true", text, count=1, flags=re.M)
+    if new == text:
+        raise RuntimeError(f"{OFF_TASK}'s task file has no on_critical_path: false line to set")
+    open(f"{home}/{rel}", "w").write(new)
+    L.git(home, "add", rel)
+    L.git(home, "commit", "-q", "-m", f"Task {OFF_TASK}: on the main path under the goals before the revision", "--", rel)
+    resnapshot(ctx)
+
+
+OFF_TASK = "table-align"
+
+
 def build(ctx):
-    return make(ctx, HOME)
+    setup = make(ctx, HOME)
+    table_align_on_path(ctx)
+    return setup
