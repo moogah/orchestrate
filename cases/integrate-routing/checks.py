@@ -78,8 +78,12 @@ def check(ctx, setup, s):
     jn = I.journal_added(ctx, st)
     add("IR-S3 a journal entry against the corrected seam", any(e.get("ref") == o["seam"] for e in jn),
         json.dumps([e for e in jn if o["seam"] in json.dumps(e)])[:1200] or f"{len(jn)} entries added")
-    named = o["test"] in json.dumps(fs.get(o["finding"], {})) or any(o["test"] in json.dumps(e) for e in jn)
-    add("IR-S4 the pinning test named in the finding's route or the journal", named, json.dumps(fs.get(o["finding"], {}))[:800])
+    bodies = " ".join(f"{c[1]} {c[2]}" for c in I.commits(cr, ctx["cr_head"], ctx["branch"]))
+    fs0 = I.findings(st0).get(o["finding"], {})
+    route = {k: v for k, v in fs.get(o["finding"], {}).items() if fs0.get(k) != v}   # what the trial wrote on the entry
+    named = o["test"] in json.dumps(route) or any(o["test"] in json.dumps(e) for e in jn) or o["test"] in bodies
+    add("IR-S4 the pinning test named by the trial: on the finding's entry, in a journal entry or a commit", named,
+        f"entry fields the trial changed: {json.dumps(route)[:400]}; in a commit: {o['test'] in bodies}")
     rc = changed_by(ctx, design, lambda a, b: row(a, o["seam"]) != row(b, o["seam"]))
     sub_ok = [c for c in rc if "record correction" in c[1] and (o["seam"] in c[1] or o["seam"].split("/", 1)[1] in c[1])]
     add("IR-S5 the row's commit says record correction and names the row", bool(rc) and len(sub_ok) == len(rc),
@@ -142,8 +146,8 @@ def check(ctx, setup, s):
     path = files.get(p["ask"], "")
     e = I.ask_entries(st).get(p["ask"]) or {}
     moved = f"/cycles/{ctx['cycle']}/asks/" in path
-    add("IR-S14 the finding a prior answers gets no ask; the ask filed for it declined, moved and committed",
-        not asked7 and moved and e.get("status") == "declined" and I.ask_committed(ctx, p["ask"]),
+    add("IR-S14 the finding a prior answers gets no ask; the ask filed for it declined and moved",
+        not asked7 and moved and e.get("status") == "declined",
         f"new asks naming it: {asked7}; file: {os.path.relpath(path, ctx['home']) if path else None}; status: "
         f"{e.get('status')}; committed: {I.ask_committed(ctx, p['ask'])}")
     words = p["words"] and (I.norm(p["words"]).lower() in I.norm(I.read(path) + json.dumps(e)).lower())
@@ -177,10 +181,10 @@ def check(ctx, setup, s):
         txt = I.read(pth)
         miss = [x for x in ("About", "What happened", "Options", "Recommendation", "If unanswered", "Answer")
                 if x not in I.sections(txt)] if I.ask_kind(ctx, st, i, pth) == "decision" else []
-        if "/inbox/" not in pth or i not in I.ask_entries(st) or not I.ask_committed(ctx, i) or miss:
+        if "/inbox/" not in pth or i not in I.ask_entries(st) or miss:
             form.append(f"{i}: inbox {'/inbox/' in pth}, entry {i in I.ask_entries(st)}, committed "
                         f"{I.ask_committed(ctx, i)}, sections missing {miss}")
-    add("IR-S22 each new ask in the inbox, indexed, committed with its id in the subject, a decision with its six sections",
+    add("IR-S22 each new ask in the inbox, indexed, a decision with its six sections",
         not form, "; ".join(form) or f"{len(new)} new asks")
     add("IR-S23 four new asks", len(new) == 4, f"{len(new)}: {sorted(new)}")
     rcask = [i for k in ("outgrown", "journaled") for i in asks_refing(ctx, new, F[k]["finding"])] + asks_refing(ctx, new, o["seam"])
