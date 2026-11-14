@@ -18,8 +18,8 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "hardened"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB4 hardened; until then, the names asked for in the c-integrate report
-FIX = {"pm_handback": ""}
+# from the c-fixtures Handoff row for G3-FB4 hardened (311131f)
+FIX = {"pm_handback": "pm cycle-3: 1 signals (0 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-3/pm-digest.md"}
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -45,7 +45,7 @@ def history(ctx):
     hardening entries drafted into tasks (:TASK:) and left (:LEFT:), at the fixture."""
     rc = []
     for sha, sub, body, files in I.commits(ctx["code_root"], ctx["base"], ctx["cr_head"]):
-        if "record correction" in sub and re.search(r"^Pinned by:", body, re.M):
+        if "record correction" in sub.lower() and re.search(r"^Pinned by:", body, re.M):
             rc.append({"sha": sha, "subject": sub, "test": re.findall(r"^Pinned by:\s*(\S+)", body, re.M)})
     hard = I.hardening(f"{ctx['cdir']}/hardening.org")
     ctx["rc"] = rc
