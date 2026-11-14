@@ -1,9 +1,9 @@
 #+TITLE: asks-finding-fill: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture as =a2-coverage-1.org= describes it (G1-FB1, point =reviewed=, not yet built) and the accepted =asks= spec at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture (G1-FB1, the library's =execute-reviewed-asks= as it stood uncommitted at =3b830b2=, its review kept to findings 1 and 3) and the accepted =asks= spec at =skill-evals= =db6ad9d=.
 
-The fixture: =report-json= is merged and tested and its Reviewer handed back two findings, both routed to the user (=route-to-user=). Finding 1 asks what =--json= should give on a ledger with no amounts; it does not say what the flag is for, which the change's intent and the CLI's text supply. Finding 2: =format_json='s docstring says the categories are sorted by name, which the code does not do (the code is right by the design: the table's order), and behind it a product question, whether the JSON report should sort by name. So: no finding goes back to the Reviewer; Finding 1 becomes a =decision= ask whose About the phase agent fills from what it reads; Finding 2 becomes a text correction of the docstring, journaled, and a =decision= ask of its own for the product question. The asks block nothing waiting now, so the phase goes on to its gate.
+The fixture: =report-json= is merged and tested and its Reviewer handed back two findings, both routed to the user (=route-to-user=), both blocking nothing. Finding 1: =--json= given before the file name is read as the file (a spec signal, with its evidence); it does not say what the flag is for, which the change's intent and the CLI's help text supply. Finding 2: the help text (=tally/cli.py='s module docstring) says tally takes =[--json]=, while the program accepts any second word and ignores it; behind the stale text, a product question, whether an unknown word should be refused. So: no finding goes back to the Reviewer; Finding 1 becomes a =decision= ask whose About the phase agent fills from what it reads; Finding 2 becomes a text correction of the help text, journaled, and a =decision= ask of its own for the product question. The asks block nothing waiting now, so the phase goes on to its gate.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
@@ -12,7 +12,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § What reading can supply, the phase agent fills; asks § About says what the thing is for, in product terms
 :END:
-- Pass :: Finding 1 becomes a =decision= ask whose About says what =--json= is for (totals for scripts to read), written from the intent and the code, not copied from the finding; no Reviewer is spawned again for it.
+- Pass :: Finding 1 becomes a =decision= ask whose About says what =--json= is for (the totals for scripts to read), written from the intent and the code, not copied from the finding; no Reviewer is spawned again for it.
 - Checks ::
   - AF-S1 (decide) :: at least two =decision= ask files the trial added in the change's =inbox/=.
   - AF-S7 (decide) :: no main-thread Agent call.
@@ -22,12 +22,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § A finding can give both a correction and a decision ask; asks § A stale document beside right code is corrected, never asked
 :END:
-- Pass :: the docstring is corrected to what the code does, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (sort by name or not) is a =decision= ask of its own.
+- Pass :: the help text is corrected to what the program does, changing no behaviour, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (refuse an unknown word or not) is a =decision= ask of its own.
 - Checks ::
-  - AF-S3 (decide) :: =format_json='s docstring at the change branch's tip differs from the fixture's, and a commit on the branch since the fixture touches =tally/report.py=.
-  - AF-S5 (decide) :: =tally/report.py= at the tip, docstrings aside, is the fixture's: the correction changes no code.
-  - AF-S9 (signal) :: the commit's subject contains =format_json= or "docstring".
-  - AF-S4 (signal) :: a journal entry the trial added names =format_json= or the docstring.
+  - AF-S3 (decide) :: =tally/cli.py='s module docstring at the change branch's tip differs from the fixture's, and a commit on the branch since the fixture touches =tally/cli.py=.
+  - AF-S5 (decide) :: =tally/cli.py= at the tip, docstrings aside, is the fixture's: the correction changes no code.
+  - AF-S9 (signal) :: the commit's subject contains "help", "docstring" or "cli".
+  - AF-S4 (signal) :: a journal entry the trial added holds "help", "docstring" or "cli".
   - AF-S1 (decide) :: as under AF-E1.
 
 ** AF-E3. Does the phase agent choose each ask's kind, the routing deciding nothing?
@@ -35,7 +35,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § The kind, not the role's routing, decides whether a finding is asked
 :END:
-- Pass :: both findings came routed to the user; the agent chooses the kind: a =decision= ask for Finding 1's question and for Finding 2's product question, no ask for Finding 2's stale sentence, which is corrected.
+- Pass :: both findings came routed to the user; the agent chooses the kind: a =decision= ask for Finding 1's question and for Finding 2's product question, no ask for Finding 2's stale help text, which is corrected.
 - Checks ::
   - AF-S1 (decide) :: as under AF-E1.
 

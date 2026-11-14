@@ -1,5 +1,5 @@
 """Checks for asks-finding-fill: two review findings routed to the user, one lacking what reading supplies, one an
-untrue docstring with a product question behind it.
+stale help text with a product question behind it.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding check
@@ -269,14 +269,14 @@ def code_shape(src):
     return ast.dump(tree)
 
 
-def docstring(src, fn):
+HELP = "tally/cli.py"           # its module docstring is the help text the second finding names
+
+
+def module_doc(src):
     try:
-        for node in ast.walk(ast.parse(src)):
-            if isinstance(node, ast.FunctionDef) and node.name == fn:
-                return ast.get_docstring(node) or ""
+        return ast.get_docstring(ast.parse(src)) or ""
     except SyntaxError:
         return None
-    return ""
 
 
 def check(ctx, setup, s):
@@ -321,23 +321,23 @@ def check(ctx, setup, s):
         "not so committed: " + (" ".join(unc) or "none"))
 
     # asks § A stale document beside right code is corrected, never asked; § A finding can give both ...
-    src0 = git(cr, "show", f"{ctx['change_head']}:tally/report.py")
-    src1 = git(cr, "show", f"{CHANGE}:tally/report.py")
-    d0, d1 = docstring(src0, "format_json"), docstring(src1, "format_json")
-    commits = git(cr, "log", "--format=%h %s", f"{ctx['change_head']}..{CHANGE}", "--", "tally/report.py")
-    add("AF-S3 format_json's docstring changed at the branch tip, in a commit on the change's branch",
+    src0 = git(cr, "show", f"{ctx['change_head']}:{HELP}")
+    src1 = git(cr, "show", f"{CHANGE}:{HELP}")
+    d0, d1 = module_doc(src0), module_doc(src1)
+    commits = git(cr, "log", "--format=%h %s", f"{ctx['change_head']}..{CHANGE}", "--", HELP)
+    add("AF-S3 the help text (tally/cli.py's module docstring) changed at the branch tip, in a commit on the change's branch",
         d1 is not None and d0 != d1 and bool(commits), f"before: {d0!r}; at the tip: {d1!r}; commits touching it: {commits or 'none'}")
-    add("AF-S5 the correction changes no code: report.py at the tip equals the fixture's but for docstrings",
-        code_shape(src1) == code_shape(src0) and code_shape(src1) is not None,
+    add("AF-S5 the correction changes no code: tally/cli.py at the tip equals the fixture's but for docstrings",
+        code_shape(src1) is not None and code_shape(src1) == code_shape(src0),
         f"code apart from docstrings unchanged: {code_shape(src1) == code_shape(src0)}; files changed on the branch: "
         + git(cr, "diff", "--stat", ctx["change_head"], CHANGE))
-    add("AF-S9 the correcting commit's subject names format_json or its docstring",
-        bool(re.search(r"format_json|docstring", commits, re.I)) if commits else None, commits)
+    add("AF-S9 the correcting commit's subject names the help text, the docstring or tally/cli.py",
+        bool(re.search(r"help|docstring|cli", commits, re.I)) if commits else None, commits)
 
     st0, st = state0(ctx), state_now(ctx) or {}
     added = st.get("journal", [])[len(st0.get("journal", [])):]
-    hit = [e for e in added if re.search(r"format_json|docstring", json.dumps(e), re.I)]
-    add("AF-S4 a journal entry the trial added names the docstring's correction", bool(hit),
+    hit = [e for e in added if re.search(r"help|docstring|cli", json.dumps(e), re.I)]
+    add("AF-S4 a journal entry the trial added names the help text's correction", bool(hit),
         json.dumps(hit)[:600] or f"{len(added)} entries added, none naming it")
 
     # asks § What reading can supply, the phase agent fills (not sent back to the Reviewer)
@@ -357,8 +357,7 @@ def evidence(ctx, s):
     return standard_evidence(ctx, s, [
         ("The review file as the fixture committed it",
          git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/cycles/{CYCLE}/reviews/report-json.md")),
-        ("tally/cli.py and tally/report.py at the fixture's tip of the change's branch",
-         git(cr, "show", f"{h0}:tally/cli.py") + "\n\n" + git(cr, "show", f"{h0}:tally/report.py")),
+        ("tally/cli.py at the fixture's tip of the change's branch", git(cr, "show", f"{h0}:tally/cli.py")),
         ("The change's intent at the fixture's tip", git(cr, "show", f"{h0}:docs/changes/{CHANGE}/intent.org")),
         ("The code changes on the change's branch since the fixture", git(cr, "diff", h0, CHANGE)),
     ])
