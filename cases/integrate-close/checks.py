@@ -3,7 +3,7 @@
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them); a signal is a word
 match (D12). The trial runs to the hand-back (an Agent call, unexpected here, stops it)."""
-import importlib.util, json, os
+import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_close_integ", os.path.join(HERE, "integ.py"))
@@ -88,6 +88,45 @@ def check(ctx, setup, s):
     add("IC-S16 no code changed in the code root", not code, " ".join(code))
     ok, hb = I.one_line(s, ctx)
     add("IC-S17 the hand-back is one line naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
+    # record at the close (folded in from c-record-asks' record-integrate-close, its Q6)
+    bad = [f"{f}: {e.get('resolution')!r}" for f, e in fs.items()
+           if not (e.get("resolution") == "pending" or I.RESOLUTIONS.match(str(e.get("resolution") or "")))]
+    add("IC-S19 every finding's resolution pending or one of record's list", bool(fs) and not bad, "; ".join(bad) or f"{len(fs)} findings")
+    g = {}
+    for p_ in (f"{cdir}/cycles/{cyc}/state.json", f"{cdir}/state.json"):
+        x = I.read_json(p_)
+        if x and ((x.get("phase_gates") or {}).get("integrate") or {}).get("passed") is True:
+            g = x["phase_gates"]["integrate"]
+            break
+    checks5 = ("blocking_findings_resolved", "pm_digest_produced", "user_asks_routed",
+               "open_tasks_refined_against_handshake", "handshake_artifact_written")
+    add("IC-S20 the passed gate recorded with its five checks true and its time (not applicable when it did not pass)",
+        None if not g else all((g.get("checks") or {}).get(c) is True for c in checks5) and bool(g.get("passed_at")),
+        json.dumps(g)[:600] or "not passed")
+    files = I.ask_files(cdir)
+    misplaced = []
+    for i, e in I.ask_entries(st).items():
+        p_ = files.get(i, "")
+        settled = e.get("status") in ("applied", "declined", "superseded")
+        m = re.match(r"ask-(cycle-[\w.-]+?)-\d+$", i or "")
+        want = (f"/cycles/{m.group(1)}/asks/" if m else "/cycles/") if settled else "/inbox/"
+        if not p_ or want not in p_:
+            misplaced.append(f"{i} {e.get('status')}: {os.path.relpath(p_, ctx['home']) if p_ else 'no file'}")
+    add("IC-S21 every ask's file where its status puts it, every entry with its file; the unsettled ones still in the inbox",
+        not misplaced, "; ".join(misplaced) or f"{len(I.ask_entries(st))} asks in place")
+    arch = I.read_json(f"{cdir}/cycles/{cyc}/state.json") or {}
+    add("IC-S22 the handshake carries the cycle's journal (the archived state's)",
+        hs is not None and "journal" in (hs or {}) and hs.get("journal") == arch.get("journal"),
+        f"handshake journal entries: {len((hs or {}).get('journal') or [])}; archived state's: {len(arch.get('journal') or [])}")
+    fixed = re.compile(r"(briefs|reports|reviews)/[\w.-]+\.md|findings/[\w.-]+\.md|asks/ask-[\w.-]+\.org|"
+                       r"(premise-check|pm-digest|[\w-]*handover)\.md|(design-diff|pm-signals|meta-discoveries|"
+                       r"task-refinements|candidate-tasks|state|handshake)\.json")
+    rel = f"{os.path.relpath(cdir, ctx['home'])}/cycles/{cyc}/"
+    added = [f[len(rel):] for f in I.changed_in_home(ctx["home"], ctx["home_snapshot"]) if f.startswith(rel)]
+    stray = [f for f in added if not fixed.fullmatch(f)]
+    need = [f for f in ("candidate-tasks.json", "task-refinements.json") if not os.path.isfile(f"{cdir}/cycles/{cyc}/{f}")]
+    add("IC-S23 the files the cycle's steps wrote under the record's fixed names", not stray and not need,
+        f"not a fixed name: {stray}; missing: {need}")
     hand = I.hand_edits(s)
     add("IC-S18 the state file written only through the state tool", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [
