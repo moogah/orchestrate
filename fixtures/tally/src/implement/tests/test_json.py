@@ -5,7 +5,7 @@ from tally import report
 
 class JsonReport(unittest.TestCase):
     def test_scenario_example(self):
-        # reporting § The JSON report maps each category to its total
+        """Scenario: reporting § The JSON report maps each category to its total"""
         self.assertEqual(report.format_json({"food": 1305, "rent": 90000}), '{"rent": "900.00", "food": "13.05"}')
 
 

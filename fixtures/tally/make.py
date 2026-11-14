@@ -159,6 +159,12 @@ def premises(root, c):
             q = re.search(r"^#\+TITLE: (.+)$", a, re.M).group(1)
             want(q in entries, f"plan-asks' {f} has its entry in the Design's Open Questions")
     want("* Open Questions" not in decided, "the answered Design has no Open Questions")
+    # A test cites a scenario by a docstring line `Scenario: <capability> § <title>`, the form coverage.py reads.
+    for d, _, fs in os.walk(f"{HERE}/src"):
+        for f in (f for f in fs if f.startswith("test_") and f.endswith(".py")):
+            for l in open(f"{d}/{f}").read().splitlines():
+                want("§" not in l or re.match(r'^\s*"""Scenario: \w+ § .+"""$', l),
+                     f"src/{os.path.relpath(f'{d}/{f}', f'{HERE}/src')} cites a scenario in a docstring line: {l.strip()}")
     # ledger-comments is independent of the other tasks and merges clean after both.
     files = lambda rev: set(git(root, "diff", "--name-only", c["d-designed"], rev).split())
     want(not files(c["d-lc"]) & (files(c["d-rj"]) | files(c["d-dt"])), "ledger-comments touches no file another task does")
