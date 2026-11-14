@@ -206,10 +206,15 @@ def hand_back(s):
 
 
 def line_counts(text):
-    """(all marked lines in Signals, the ⚠ lines, the lines that are not ✓, the asks rows marked not yet filed)."""
-    m = marked(section(text, "Signals"))
+    """{scope: (its marked lines, ⚠, ✓ and ◦, and those marked ⚠)} for the Signals section and for the whole digest
+    (a marked line elsewhere, as the agent-settings line, is a signal line too), and the asks rows marked not yet
+    filed."""
     nyf = [r for r in asks_rows(text) if re.search(r"not yet filed", r, re.I)]
-    return len(m), sum(1 for k, _ in m if k == "⚠"), sum(1 for k, _ in m if k != "✓"), len(nyf)
+    out = {}
+    for scope, body in (("the Signals section", section(text, "Signals")), ("the whole digest", text)):
+        m = marked(body)
+        out[scope] = (len(m), sum(1 for k, _ in m if k == "⚠"))
+    return out, len(nyf)
 
 
 def ask_files(cdir):
@@ -263,14 +268,14 @@ def common(ctx, s, add, prefix):
         "to the home", bool(m) and "\n" not in raw and len(raw) <= 200 and m.group(5).removeprefix("./") == rel,
         f"{len(raw)} characters: {raw[:400]} | the digest relative to the home: {rel}")
     if m and text:
-        allm, warn, notok, nyf = line_counts(text)
+        scopes, nyf = line_counts(text)
         s_, w_, q_ = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        add("PD-S3 the line's counts are the digest's: its signal lines, its ⚠ lines, its rows not yet filed",
-            w_ == warn and s_ in (allm, notok) and q_ == nyf,
-            f"line: {s_} signals, {w_} ⚠, {q_} candidate questions | digest: {allm} marked lines ({notok} not ✓), "
-            f"{warn} ⚠, {nyf} rows not yet filed")
+        add("PD-S3 the line's counts are the digest's: its marked signal lines (⚠, ✓ and ◦), its ⚠ lines, its rows not yet filed",
+            (s_, w_) in scopes.values() and q_ == nyf,
+            f"line: {s_} signals, {w_} ⚠, {q_} candidate questions | digest: "
+            + "; ".join(f"{k}: {a} marked lines, {b} ⚠" for k, (a, b) in scopes.items()) + f"; {nyf} rows not yet filed")
     else:
-        add("PD-S3 the line's counts are the digest's: its signal lines, its ⚠ lines, its rows not yet filed",
+        add("PD-S3 the line's counts are the digest's: its marked signal lines (⚠, ✓ and ◦), its ⚠ lines, its rows not yet filed",
             None, "no line in the form, or no digest")
     asks0 = {k: v for k, v in ask_files_at(ctx).items()}
     rel_c = os.path.relpath(cdir, home)
@@ -372,6 +377,11 @@ def check(ctx, setup, s):
         (present and any(b["task"] in r for b in other for r in nyf)) if other else None, " | ".join(nyf)[:800])
 
     add("PD-S17 the digest names the hardening list's file", na("hardening.org" in text), "")
+    proc = {k: p for k, (p, pr) in ask_files_at(ctx).items() if pr.get("KIND") == "process"}
+    rows = asks_rows(text)
+    named = [r for r in rows for k, p in proc.items() if k in r or p in r]
+    add("PD-S25 no row of the asks table names a process ask (by its id or its file)",
+        na(not named) if proc else None, f"process asks: {sorted(proc)}; rows naming one: {named}"[:1200])
     gd = section(text, "Goal-drift check") or ""
     add("PD-S18 the goal-drift check's recommendation is none", na(bool(re.search(r"\bnone\b", gd, re.I))), gd[:600])
     named = [o for o in OPTIONS if re.search(rf"\b{o}\b", gd, re.I)]
