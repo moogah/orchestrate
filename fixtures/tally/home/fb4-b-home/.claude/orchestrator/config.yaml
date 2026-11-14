@@ -1,0 +1,48 @@
+# Orchestrator overlay (overlay.md). Written by `state.py home init`; edited by hand.
+# `state.py where` warns when a key here drifts from the skill's schema.
+overlay-version: 1
+project: home
+language: other
+
+# The repositories: a change belongs to one and is worked in its own worktree of it
+# (overlay.md § Repositories). path: a checkout of the repository, relative to the home or absolute.
+repos:
+  tally:
+    path: repos/tally
+
+build:
+  # pre-commit: ./bin/tangle-org.sh   # OPTIONAL, run in the worktree before each commit
+test:
+  command: python3 -m unittest discover -s tests -t .
+  parser: exit-code   # emacs-results-txt | exit-code | junit-xml | tap
+  # compare: python3 {ORCH}/scripts/compare.py --parser <parser>   # needed when the baseline is red; exit-code cannot compare
+  # pending-style: xfail-strict | xit   # how the design round marks a pending test (default by runner)
+
+# Where worktrees go, from the home (overlay.md § Worktrees). The pattern is the workspace's convention.
+worktrees:
+  parent: .worktrees
+  pattern: <repo>/<branch>
+
+worktree:
+  # init: ./bin/init-worktree-runtime.sh   # OPTIONAL, run inside a new worktree
+  # needs-submodules: false
+
+asks:
+  reader: "the shop's bookkeeper, who runs tally every month and reads its output in a spreadsheet; no programmer"
+
+# OPTIONAL blocks, as overlay.md gives them: artifacts, taxonomy, thresholds, critical-path,
+# architect (drift-hotspots), reviewer (checks), asks (reader), priors.
+# taxonomy:
+#   - feature
+#   - test
+#   - doc
+#   - refactor
+#   - bug
+#   - contract
+#   - infrastructure
+# architect:
+#   drift-hotspots:
+#     - <module>: <what to watch>
+# reviewer:
+#   checks:
+#     - <check>

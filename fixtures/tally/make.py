@@ -40,7 +40,12 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"premise-check-tasks/{_Q}/json-indent.md": (("design-premise", "open"),),
          f"task-report-json-ready/{_Q}/report-json.md": (("design-ready", "open"),),
          f"task-refuse-options/{_Q}/refuse-options.md": (("design-ready", "open"),),
-         f"fb1-reported/{_Q}/report-json.md": (("design-ready", "open"),)}
+         f"fb1-reported/{_Q}/report-json.md": (("design-ready", "open"),),
+         f"fb3-dispatched/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
+         f"fb3-landed/{_Q}/report-json.md": (("dollar-design", "dollar-open"),),
+         f"fb3-landed/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
+         f"fb4-c/{_Q}/report-json.md": (("dollar-design-plain", "dollar-open-plain"),),
+         f"fb4-c-rework/{_Q}/report-json.md": (("dollar-design-plain", "dollar-open-plain"),)}
 
 
 def lay(root, folder, base):
@@ -140,6 +145,11 @@ def variants(c, commit, merge):
                     dt=("task-dollar-table", "task-dollar-table-drift")))
     v["plain-opened"] = commit(c["base"], "Open: json-report", ["dollar-open", "dollar-open-plain"])
     v.update(dollar("pl", v["plain-opened"], ["dollar-design", "dollar-design-plain"]))
+    # G1-FB4: the dollar Open whose G1 leaves the JSON amounts unsaid (dollar-queued-b), with a glossary; the plain
+    # line's dollar-table merged on report-json's merge (dollar-queued-c-merged).
+    v["b-opened"] = commit(c["base"], "Open: json-report", ["dollar-open", "dollar-open-b"])
+    v.update(dollar("b", v["b-opened"], ["dollar-design"]))
+    v["pl-dt-merged"] = merge(v["pl-rj-merged"], v["pl-dt"], DT)
     # After execute's merges: dollar-table merged after report-json, the inline fix to the JSON test, ledger-comments
     # merged (what execute-ex2's step does right, then the rest of the queue).
     for key in ("dp", "dx"):
@@ -185,7 +195,23 @@ def points(c):
         "dollar-executed": dollar_merged(c, "dp"),
         "dollar-merged-drift": dollar_merged(c, "dx"),
         "dollar-lc-merged": {"main": c["base"], CHANGE: c["dp-lc-only"], BRANCH["ledger-comments"]: c["dp-lc"]},
+        # G1-FB3: the dollar line's branches at other moments of execute (no new source).
+        "dispatched": {"main": c["base"], CHANGE: c["d-designed"], **{BRANCH[t]: c["d-designed"] for t in TS}},
+        "stopped": {"main": c["base"], CHANGE: c["d-rj-merged"], BRANCH["report-json"]: c["d-rj"],
+                    BRANCH["dollar-table"]: c["d-designed"], BRANCH["ledger-comments"]: c["d-lc"]},
+        "landed": {"main": c["base"], CHANGE: c["d-designed"], BRANCH["report-json"]: c["d-rj"],
+                   BRANCH["ledger-comments"]: c["d-lc"]},
+        # G1-FB4.
+        "dollar-queued-b": queued(c, "b"),
+        "dollar-queued-c": queued(c, "pl"),
+        "dollar-queued-c-merged": dict(queued(c, "pl"), **{CHANGE: c["pl-dt-merged"]}),
     }
+
+
+def queued(c, key):
+    """As dollar-queued: report-json merged, the other two landed from the Design."""
+    return {"main": c["base"], CHANGE: c[f"{key}-rj-merged"], BRANCH["report-json"]: c[f"{key}-rj"],
+            BRANCH["dollar-table"]: c[f"{key}-dt"], BRANCH["ledger-comments"]: c[f"{key}-lc"]}
 
 
 def dollar_cut(c, key):
@@ -342,13 +368,13 @@ def variant_premises(root, c):
             bad.append(what)
 
     green = ["dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
-             "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
+             "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
         want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
     # Every Design of a variant has a pending test for each of the change's scenarios: coverage.py --intent shows
     # none uncited and no name matching none; the test run reports them as expected failures.
-    for name in ("ready", "designed-p", "row-wrong", "not-met-designed", "q-designed", "dp-designed", "dx-designed", "pl-designed"):
+    for name in ("ready", "designed-p", "row-wrong", "not-met-designed", "q-designed", "dp-designed", "dx-designed", "pl-designed", "b-designed"):
         rows, unmatched = coverage(root, c[name])
         want(rows and "uncited" not in rows.values() and not unmatched, f"every scenario of the change cited at {name}: {rows} {unmatched}")
         st, ran = tests(root, c[name])
@@ -358,7 +384,12 @@ def variant_premises(root, c):
     # The refund defect is real on every line: _money writes -12.05 as -13.95.
     want(_money(show(root, c["base"], "tally/report.py"), -1205) == "-13.95", "_money writes -12.05 as -13.95 at base")
     # The dollar lines: dollar-table's merge after report-json fails the JSON test; the inline fix makes it pass.
-    for key in ("dp", "dx", "pl"):
+    want(tests(root, c["pl-dt-merged"])[0] != 0, "dollar-queued-c-merged: dollar-table's merge fails the JSON test")
+    want("table's amounts" not in show(root, c["b-designed"], "docs/changes/json-report/intent.org")
+         and "as the table renders it" in show(root, c["b-designed"], "docs/changes/json-report/design.org")
+         and '"900.00"' in show(root, c["b-designed"], "docs/specs/reporting.org"),
+         "dollar-queued-b: G1 says nothing of the JSON amounts; the row and the scenario do")
+    for key in ("dp", "dx", "pl", "b"):
         st, _ = tests(root, c[f"{key}-rj-merged"], c[f"{key}-dt"])
         want(st != 0, f"{key}: dollar-table's change on report-json's merge fails a test")
     for key in ("dp", "dx"):

@@ -80,6 +80,14 @@ def _fb1(code, overlays, task_branches=()):
             "worktrees": [(".worktrees/tally/json-report", CHANGE)] + [(f".worktrees/tally/{b}", b) for b in task_branches]}
 
 
+def _dollar_exec(code, overlays, tasks, home=None):
+    """Project B as execute-queued, on a dollar-line point, cycle-1 in execute with its handover."""
+    return {"code": code, "repo": "repos/tally",
+            "steps": [("home", ["execute-home"] + ([home] if home else [])), (f"execute {CYCLE}: handover", overlays)],
+            "dirs": [".claude/orchestrator/roles"],
+            "worktrees": [(".worktrees/tally/json-report", CHANGE)] + [(f".worktrees/tally/{BRANCH[t]}", BRANCH[t]) for t in tasks]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -138,6 +146,15 @@ HOMES.update({
     "execute-reported": _fb1("reported", ["task-report-json-ready", "task-refuse-options", "fb1-reported"],
                              [BRANCH["report-json"]]),
     "execute-reworked": _fb1("reworked", ["task-report-json-ready", "fb1-reworked"], [REWORK["report-json"]]),
+    # G1-FB3: the dollar line at other moments of cycle-1's execute.
+    "execute-dispatched": _dollar_exec("dispatched", ["cycle1-base", "fb3-dispatched"], list(TS)),
+    "execute-stopped": _dollar_exec("stopped", ["execute-queued", "task-report-json", "fb3-stopped"], list(TS)),
+    "execute-landed": _dollar_exec("landed", ["cycle1-base", "fb3-landed"], ["report-json", "ledger-comments"]),
+    # G1-FB4: execute-queued on the dollar Open whose goals settle neither side (a glossary, a named reader), and on the
+    # Open whose goals want plain JSON amounts; and the latter after dollar-table's merge and a rework with no commit.
+    "execute-queued-b": _dollar_exec("dollar-queued-b", ["execute-queued", "task-report-json", "fb4-b"], list(TS), home="fb4-b-home"),
+    "execute-queued-c": _dollar_exec("dollar-queued-c", ["execute-queued", "task-report-json", "fb4-c"], list(TS)),
+    "execute-c-rework-failed": _dollar_exec("dollar-queued-c-merged", ["execute-queued", "task-report-json", "fb4-c-rework"], list(TS)),
     # H6: execute-queued with a discovery in report-json's task file.
     "execute-queued-discovery": dict(HOMES["execute-queued"], steps=[
         ("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json", "eq-discovery"])]),
