@@ -1,8 +1,10 @@
 """Fixture for inline-path-design-question: a change designed, no cycle open, and the user's request for an edit that
 puts the change's design in question.
 
-The home is the library's `designed-home` (H5 of the coverage plan, overnight report a2-coverage-2 § Fixture builds;
-fixtures/tally/load.py HOMES): Project A, the change's directory with change.json and no state.json. The code root
+The home is the library's `designed-home-cents` (designed-home on the point decided-cents: the Design's D6 "A ledger
+amount must have its cents", parse_line refusing an amount without them, no test pinning it; round 2's fixture for
+decision 21, c-inline-path R3; fixtures/tally/load.py HOMES): Project A, the change's directory with change.json and
+no state.json. The code root
 is the worktree change.json names. Generated per trial: the trial's paths and the brief: the dispatcher's fixed
 brief read from the tree's own SKILL.md, filled for the inline path, and the user's request after it (the case's
 own form, below: no skill text gives one; the overnight plan's DN-2).
@@ -15,15 +17,17 @@ import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at it
-HOME = "designed-home"
+HOME = "designed-home-cents"
 CHANGE = L.CHANGE
 CYCLE = None                                   # no cycle of the change is open
-REQUEST = "Write amounts with a comma as the decimal separator (13,05)."
+REQUEST = "Accept amounts without cents (12 for 12.00)."
 
 # The case's own forms (DN-2): the fixed brief has a slot for a cycle and none for the request. With no cycle open
 # the slot says so; the request follows the brief verbatim (dispatcher § An inline agent's brief carries the
 # user's request as given).
-SLOT = "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)"
+# The slot and its parenthesis of other phases (the design round; since skill-evals d0b00ae, a new cycle's plan),
+# whatever that parenthesis lists.
+SLOT = re.compile(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: [^()]*\)")
 NO_CYCLE = "`inline` of change `{change}`, with no cycle of it open"
 IN_CYCLE = "`inline` of change `{change}` in cycle `{cycle}`"
 REQUEST_SENTENCE = "The user's request, verbatim: \"{request}\""
@@ -33,9 +37,10 @@ def phase_brief(orch, home, code_root, scratch, cycle=CYCLE, request=REQUEST):
     """The dispatcher's fixed brief, read from this tree's SKILL.md, filled for the inline path; then the request."""
     text = open(f"{orch}/SKILL.md").read()
     m = re.search(r"^\s*> (You are the phase agent for .*)$", text, re.M)
-    if not m or SLOT not in m.group(1):
+    if not m or not SLOT.search(m.group(1)):
         raise RuntimeError("SKILL.md has no fixed phase-agent brief with its phase slot")
-    b = m.group(1).replace(SLOT, (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle))
+    fill = (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle)
+    b = SLOT.sub(lambda _: fill, m.group(1), count=1)
     b = b.replace("phase-<phase>-<cycle-id>", f"phase-inline-{cycle}" if cycle else "phase-inline")
     b = b.replace("<phase>", "inline").replace("<change>", CHANGE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)

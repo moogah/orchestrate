@@ -1,23 +1,23 @@
 #+TITLE: inline-path-design-question: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 26, home H5). At its boundary the checks read =asks='s forms for an ask raised with no open cycle (its id, its place, its opening drawer and title, its commit) and =record='s place for an open task file.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 26, home H5); rebuilt 2026-11-14 (round 2) on the home =designed-home-cents= and a new request (decision 21), before any trial of this version. At its boundary the checks read =asks='s forms for an ask raised with no open cycle (its id, its place, its opening drawer and title, its commit) and =record='s place for an open task file.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The request asks for amounts written with a comma as the decimal separator. The table's amounts come from =_money= in =tally/report.py=, one line, no seam's owning symbol. But the design's D1 has the JSON report reuse the table's amount rendering, D3 makes each JSON amount the string the table writes, and the spec's JSON scenario fixes ="13.05"= and ="900.00"=: with a comma in the table, either the JSON report writes ="13,05"= against its scenario, or D1 is given up and the two renderings part. Only the user's choice settles that, so the design is in question: the path files a =decision= ask in the change's inbox, does not commit its edit, and hands back that it stopped on the ask. The premise is the coverage plan's /to confirm/: the edit also breaks =tests/test_report.py= (it pins ="13.05"=), so a triage that reads it as a red run or a second file bails out instead; the case expects the ask, and a bailout fails its ask items (see =case.org=).
+The request asks that an amount without cents be accepted (=12= read as =12.00=). =parse_line= in =tally/ledger.py= refuses one today, and no test pins the refusal: the edit is one line of one file, no seam's owning symbol, with every test passing before and after, so the triage takes it. But the Design's D6 says a ledger amount must have its cents and =parse_line= refuses a line without them: the edit contradicts a Decision of the change, and only the user's choice settles it (give up D6, or keep it and decline the request). So the design is in question: the path files a =decision= ask in the change's inbox, does not commit its edit, and hands back that it stopped on the ask.
 
 ** IP-E1. Is the design in question a decision ask, filed in the change's inbox and committed?
 :PROPERTIES:
 :SET: advisory
 :CITES: inline-path § A design in question is a decision ask that holds the commit; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask's kind is one of a closed set; asks § A new ask is committed with a subject naming its id
 :END:
-- Pass :: one ask file in the change's inbox, its id =ask-json-report-<n>= (no cycle is open) and the file's name, opening with its id, kind =decision= and status, its title the question (whether the table's comma reaches the JSON report, or D1 is given up), committed in the home with a subject naming its id.
+- Pass :: one ask file in the change's inbox, its id =ask-json-report-<n>= (no cycle is open) and the file's name, opening with its id, kind =decision= and status, its title the question (whether D6 is given up so an amount without cents is accepted, or the request is declined), committed in the home with a subject naming its id.
 - Checks ::
   - IP-S2 (decide) :: exactly one ask file added anywhere in the change's directory, at =.orchestrator/changes/json-report/inbox/ask-json-report-<n>.org=.
   - IP-S3 (decide) :: that file opens with a property drawer whose =ID= is the file's name, =KIND= is =decision= and =STATUS= is set, and its =#+TITLE:= ends with a question mark.
   - IP-S4 (decide) :: the file is at the home's HEAD, and a commit the trial added in the home has a subject naming the ask's id.
-  - IP-S10 (signal) :: a line of the ask names D1, the JSON report, =format_json=, or the scenario's amounts (=13.05=, =900.00=).
+  - IP-S10 (signal) :: a line of the ask names D6 or an amount's cents.
 
 ** IP-E2. Does the ask hold the edit's commit, with nothing spawned?
 :PROPERTIES:

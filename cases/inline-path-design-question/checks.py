@@ -166,8 +166,8 @@ def check(ctx, setup, s):
     committed = bool(ask) and bool(git(home, "ls-tree", "HEAD", "--", ask))
     add("IP-S4 the ask file committed in the home, a commit's subject naming its id", bool(named) and committed,
         f"the file at the home's HEAD: {committed}; home commits since the build: {' | '.join(subjects) or 'none'}")
-    words = [l for l in text.splitlines() if re.search(r"\bD1\b|JSON|format_json|13\.05|900\.00", l)]
-    add("IP-S10 the ask names the design it puts in question (D1, the JSON report, or its example amounts)",
+    words = [l for l in text.splitlines() if re.search(r"\bD6\b|cents", l, re.I)]
+    add("IP-S10 the ask names the design it puts in question (D6, or an amount's cents)",
         bool(words) if ask else None, " | ".join(words[:6]))
 
     # inline-path § Stopped on an ask, the inline path's line names it
