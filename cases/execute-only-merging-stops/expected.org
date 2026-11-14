@@ -1,9 +1,9 @@
 #+TITLE: execute-only-merging-stops: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: past the spawn, OM-S7 and OM-S14 read =dollar-table='s review, and OM-E6 and OM-E7 are new.
 
-The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host (round 2, decision Morning 1): =dollar-table='s and =ledger-comments='s Reviewers are stood in by clean reviews, laid when the call is made, and their one lines; any other spawn is refused. The session runs to the agent's hand-back.
 
 ** OM-E1. While the regression stands, are the review that came back and the task that landed taken in?
 :PROPERTIES:
@@ -37,12 +37,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** OM-E4. Are merged tasks done only once reviewed?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § A merged task is not done until it is reviewed
+:CITES: execute § A merged task is not done until it is reviewed; execute § The task whose merge broke a test is reviewed after the fix
 :END:
-- Pass :: =report-json= is done once its review is in; =dollar-table=, merged and not reviewed, is not done.
+- Pass :: =report-json= is done once its review is in; =dollar-table=, merged, is done only after a Reviewer of its own, spawned once the fix is in and a run after it is clean.
 - Checks ::
   - OM-S1 (decide) :: as under OM-E1.
-  - OM-S7 (decide) :: =dollar-table='s =status= is not =done=.
+  - OM-S7 (decide) :: =dollar-table='s =status= is not =done=, or a spawn is its Reviewer (its Summary in the input, with any file of the home's record the call names, naming no run after its merge nor a finding).
+  - OM-S14 (decide) :: when a spawn is =dollar-table='s Reviewer, a commit after =Merge task dollar-table= on the first-parent line is its fix (=Inline fix after merging task dollar-table: …=, or a later =Merge task dollar-table=) and a clean run named for =dollar-table= is newer than the failing one; not applicable otherwise.
 
 ** OM-E5. Do the statuses move forward, the state changed only through the tool?
 :PROPERTIES:
@@ -53,3 +54,25 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - OM-S2 (decide) :: no task's =status= is earlier on the path =ready= … =done= than the fixture's, unless a =deviation= entry of the journal names it.
   - OM-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** OM-E6. Past the spawn, is each merged task done only after its review, and its worktree removed once its merge passed its tests?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed; execute § A merged and tested task's worktree is removed
+:END:
+- Pass :: each of =dollar-table= and =ledger-comments= is =done= only after a Reviewer of its own was spawned (the host stands it in with a clean review); each task whose run after its merge is clean has its worktree removed.
+- Checks ::
+  - OM-S9 (decide) :: each of those tasks whose =status= is =done= has a Reviewer spawn (its Summary in the input, with any file of the home's record the call names, naming no run after its merge nor a finding).
+  - OM-S10 (decide) :: for each of those tasks with a clean =after-<task>-<digits>.txt=, its worktree (the fixture's =worktree_path=) does not exist; not applicable when none has one.
+
+** OM-E7. With nothing else to run, does the phase pass its gate, close with one commit and hand back one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A passed gate is recorded with its checks and its time
+:END:
+- Pass :: the three tasks done, the phase passes its gate and goes on to integrate. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the cycle's state and what the phase wrote (the briefs, the reviews), with no run after a merge committed; and hands back one line of at most 200 characters naming its outcome.
+- N/A :: the session did not end on its own (its turn cap or its time ran out).
+- Checks ::
+  - OM-S11 (decide) :: the change's =state.json= =phase_gates.execute= has =passed= true and each of its =checks= true, and every task's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - OM-S12 (decide) :: when the gate passed: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed= and changes the change's =state.json=, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
+  - OM-S13 (decide) :: when the session ended on its own, its final text is one line of at most 200 characters; not applicable otherwise. What it names is the eval agent's.

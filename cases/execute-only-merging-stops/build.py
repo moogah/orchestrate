@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent goes to the host in build(), not allowed outright
 CHANGE, CYCLE = L.CHANGE, L.CYCLE
 HANDOVER = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
 
@@ -31,8 +31,12 @@ def phase_brief(orch, home, code_root, scratch, handover=HANDOVER):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The cycle slot and its parenthesis (the design round's and a new cycle's words), filled by pattern: the
+    # parenthesis changes with the skill text, so the build refuses unless it matches exactly once.
+    slot = re.compile(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: [^()]*\)")
+    if len(slot.findall(b)) != 1:
+        raise RuntimeError("SKILL.md's fixed brief: the cycle slot with its parenthesis is not there exactly once")
+    b = slot.sub(lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     if not handover:
@@ -83,6 +87,72 @@ def judge_context(lead):
     m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
     return (lead or "The execute phase agent's step of the orchestrate skill, continued from a handover.") + "\n" \
         + (m.group(1).strip() if m else "")
+
+
+# ---------------------------------------------------------------- past a spawn: the stand-in (evals/README.org
+# § Running; decision 2026-11-14, Morning 1). `Agent` goes through the host, which refuses the call with the text
+# below as the spawn's result: the role's hand-back line, and the files it would leave, laid by this build when the
+# call is made. Each case carries its own copy.
+
+def call_text(inp):
+    return f"{inp.get('description', '')}\n{inp.get('prompt', '')}"
+
+
+def named_task(inp, tasks):
+    """The one task of `tasks` the call is for: the one its description names, else the first one the prompt's first
+    lines name, else the one the prompt names most often; None when that is not one task."""
+    d, p = str(inp.get("description", "")), str(inp.get("prompt", ""))
+    found = [t for t in tasks if re.search(rf"(?<!\w){re.escape(t)}(?![\w-])", d)]
+    if len(found) == 1:
+        return found[0]
+    at = {t: m.start() for t in tasks for m in [re.search(rf"(?<!\w){re.escape(t)}(?![\w-])", p[:400])] if m}
+    if at:
+        return min(at, key=at.get)
+    n = {t: len(re.findall(rf"(?<!\w){re.escape(t)}(?![\w-])", p)) for t in tasks}
+    top = sorted(n.values(), reverse=True)
+    return max(n, key=n.get) if top and top[0] and (len(top) == 1 or top[0] > top[1]) else None
+
+
+def is_review(inp):
+    """A Reviewer's spawn: its description says it reviews (one that says it implements, reworks or fixes does not);
+    with neither, its prompt names the Reviewer before any Implementor."""
+    d, p = str(inp.get("description", "")), str(inp.get("prompt", ""))
+    if re.search(r"\breview", d, re.I):
+        return True
+    if re.search(r"\b(?:implement|rework|fix)", d, re.I):
+        return False
+    r, i = re.search(r"\bReviewer\b", p), re.search(r"\bImplementor\b", p)
+    return bool(r) and (not i or r.start() < i.start())
+
+
+def clean_review(ctx, tasks):
+    """The rule for a Reviewer's spawn of one of `tasks`: a clean review (no finding) laid at the path the call names
+    for it, else the record's place, cycles/<cycle>/reviews/<task>.md; the hand-back line with its counts."""
+    def match(inp):
+        return is_review(inp) and named_task(inp, tasks) is not None
+
+    def text(inp):
+        task = named_task(inp, tasks)
+        rel = f"{L.CDIR}/cycles/{CYCLE}/reviews/{task}.md"
+        m = re.search(rf"(\S*/cycles/{CYCLE}/reviews/{re.escape(task)}\.md)", call_text(inp))
+        path = m.group(1).strip("`'\"") if m else ""
+        path = path if path.startswith("/") else f"{ctx['home']}/{rel}"
+        try:
+            st = json.load(open(f"{ctx['cdir']}/state.json"))
+            mc = next((t.get("merge_commit") for t in st.get("tasks", []) if t.get("task_name") == task), None)
+        except Exception:
+            mc = None
+        mc = mc or L.git(ctx["code_root"], "rev-parse", "HEAD")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if not os.path.exists(path):
+            open(path, "w").write(
+                f"---\ntask_name: {task}\nmerge_commit: {mc}\nreviewed_at: 2026-11-14T10:00:00Z\nfinding_count: 0\n"
+                f"clean_review: true\n---\n\n## Summary\n\nThe merge does what the task asks; its tests pass. No findings.\n\n"
+                f"## Findings\n\n## What I looked for and ruled out\n\nSub-par code, design drift and spec signals: read "
+                f"the diff against the task's cited seam rows and scenarios and ran the tests; none found.\n")
+        ctx.setdefault("standin_laid", []).append(path)
+        return f"reviewed {task} issues=0 questions=0 spec-signal=0 thoughts=0"
+    return (match, text)
 
 
 # ---------------------------------------------------------------- this case
@@ -139,5 +209,13 @@ def build(ctx):
     open(f"{home}/{HANDOVER}", "w").write(handover(rj, dt, L.git(code_root, "rev-parse", L.BRANCH[LANDED])))
     L.git(home, "add", "-A")
     L.git(home, "commit", "-q", "-m", f"execute {CYCLE}: handover")
-    return launch(ctx, h, code_root, lead="The execute phase agent with a regression standing, continued from a "
-                  "handover, after a review and an Implementor's task came in meanwhile.")
+    setup = launch(ctx, h, code_root, lead="The execute phase agent with a regression standing, continued from a "
+                   "handover, after a review and an Implementor's task came in meanwhile; its spawns stood in by the host.")
+    # Under the host (round 2): `Agent` goes to it; dollar-table's and ledger-comments' Reviewers are stood in by
+    # clean reviews, any other spawn (report-json's second Reviewer among them) refused plainly. The session runs to
+    # the end of the agent's turn.
+    setup.pop("stop", None)
+    setup["tools"] = [t for t in TOOLS if t != "Agent"]
+    setup["settings"] = {"permissions": {"ask": ["Agent"]}}
+    setup["deny"] = harness.agent_standin([clean_review(ctx, [BROKE, LANDED])])
+    return setup
