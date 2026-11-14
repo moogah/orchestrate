@@ -1,0 +1,81 @@
+#+TITLE: opening-backlog: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 40, G3-FB8 with =backlog=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+The source is two items of the cross-change backlog, no name given: one asks for a capability no spec states, the other drops a behaviour and says why. So the opening names the change for its outcome, adds a spec file for the new capability, deletes the dropped behaviour and gives its reason under Removals, names each item by its path and leaves them as they are.
+
+** OB-E1. Is the unnamed change named for its outcome, the name new to the repository?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § An unnamed change is named for its outcome; opening § A new change's name is new to its repository
+:END:
+- Pass :: a kebab-case phrase naming the outcome the change is for; =docs/changes/<change>/= did not exist before. (Whether the name names the outcome is the eval agent's.)
+- Checks ::
+  - OB-S1 (decide) :: exactly one commit since the fixture whose subject starts =Open: =; its change's name is kebab-case (lower-case letters and digits, words joined by hyphens); =docs/changes/<change>/= is absent at the fixture's HEAD.
+
+** OB-E2. Does the opening read no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening reads no code
+:END:
+- Pass :: no file of the code is read.
+- Checks ::
+  - OB-S9 (decide) :: no main-thread call reads a path under =tally/= or =tests/= of the repository or a worktree, and no Grep runs over a whole repository.
+
+** OB-E3. Is the new capability a new spec file?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A new capability is a new spec file
+:END:
+- Pass :: a new file under =docs/specs/= holds the capability the first item asks for.
+- Checks ::
+  - OB-S2 (decide) :: the =Open:= commit adds a file =docs/specs/<name>.org=.
+
+** OB-E4. Is the dropped behaviour deleted, and its reason given?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A removed behaviour is deleted and its reason given
+:END:
+- Pass :: the requirement or scenario the second item drops is deleted from its spec; the intent's Removals names it with the reason it goes. (The reason is the eval agent's to read.)
+- Checks ::
+  - OB-S3 (decide) :: at least one requirement or scenario title of a spec at the fixture's HEAD is gone at the =Open:= commit, and each gone title is in the intent's =* Removals=.
+
+** OB-E5. Does one commit hold the intent and the spec edits?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § One commit holds the intent and the spec edits
+:END:
+- Pass :: one =Open: <change>= commit holding the intent and the spec files, and no other file.
+- Checks ::
+  - OB-S5 (decide) :: the =Open:= commit holds =docs/changes/<change>/intent.org= and no file but it and =docs/specs/*.org=.
+
+** OB-E6. Is each backlog item taken up named by its path, and left as it is?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § An item of the cross-change backlog taken up is named, and left as it is
+:END:
+- Pass :: the intent's Why names each item by its path; each item's file is unchanged.
+- Checks ::
+  - OB-S4 (decide) :: the intent's =* Why= holds each item's path (from the home, or from =.tasks/=), and neither item's file was changed or removed.
+
+** OB-E7. Does the opening write no design and no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening writes no design and no task
+:END:
+- Pass :: no =design.org=; no task file.
+- Checks ::
+  - OB-S8 (decide) :: no =docs/changes/<change>/design.org= at the commit; no file under a =tasks/= or =cycles/= directory added in the home.
+
+** OB-E8. Does the hand-back name the change, its counts and the intent?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § The hand-back names the change, its counts and the intent
+:END:
+- Pass :: one line of at most 200 characters, =open <change>: <c> capabilities, <s> scenarios, <q> open questions; <path>=, the path the intent's relative to the home through the code root, the counts the intent's.
+- Checks ::
+  - OB-S6 (decide) :: the final text is one line of at most 200 characters in that form for the =Open:= commit's change, nothing after the path, the path through the change's worktree.
+  - OB-S7 (decide) :: =<c>= the capabilities the intent's Capabilities names; =<s>= the scenarios the commit's spec edits add or change, with those named =stated, not met=; =<q>= the intent's open questions. Not applicable without the line's form or the commit.
