@@ -23,6 +23,7 @@ RJ = "Merge task report-json: Add the JSON report (format_json and the --json fl
 DT = "Merge task dollar-table: Show amounts in the table with a dollar sign"
 LC = "Merge task ledger-comments: Accept ; as a comment line in a ledger file"
 WS = "ws/reporting"
+WS_JSON = "ws/json-report"
 CC_BRANCH = "task-context-correction-1793000005"
 INLINE_FIX = "Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts"
 _Q = ".orchestrator/changes/json-report/tasks/open"
@@ -52,6 +53,9 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"fb4-c-rework/{_Q}/report-json.md": (("dollar-design-plain", "dollar-open-plain"),)}
 
 
+LINEBASE = []   # the lineage's first commit, for a file that names the change's base whatever its parent
+
+
 def lay(root, folder, base):
     src = f"{HERE}/src/{folder}"
     for d, _, files in os.walk(src):
@@ -59,7 +63,8 @@ def lay(root, folder, base):
             rel = os.path.relpath(f"{d}/{f}", src)
             os.makedirs(os.path.dirname(f"{root}/{rel}"), exist_ok=True)
             text = open(f"{d}/{f}").read()
-            open(f"{root}/{rel}", "w").write(text.replace("{BASE}", base) if base else text)
+            text = text.replace("{BASE}", base) if base else text
+            open(f"{root}/{rel}", "w").write(text.replace("{LINEBASE}", LINEBASE[0]) if LINEBASE else text)
 
 
 def history(root):
@@ -84,6 +89,7 @@ def history(root):
         return git(root, "rev-parse", "HEAD")
 
     c = {"base": commit(None, BASE_MSG, ["base"])}
+    LINEBASE[:] = [c["base"]]
     c["opened"] = commit(c["base"], "Open: json-report", ["open"])
     c["designed"] = commit(c["opened"], "Design round: json-report", ["design"])
     c["decided"] = commit(c["designed"], "Design round: json-report: the questions answered (D3, D4)", ["decided"])
@@ -133,6 +139,31 @@ def variants(root, c, commit, merge):
     open(intent, "w").write(text.rstrip("\n") + "\n" + open(f"{HERE}/src/intent-divergent/status.org").read())
     git(root, "commit", "-q", "-am", "Integrate cycle-2: json-report divergent (ask-cycle-2-1)")
     v["divergent"] = git(root, "rev-parse", "HEAD")
+    # G3-FB4: the main path end to end. Cycle 1's integrate made a record correction of a spec scenario (pinned by
+    # tests/test_json.py) and a prose correction; cycle 2 merged refuse-options (mvp-pre). Then the intent at mvp
+    # (mvp), a cycle merging only the design's text (mvp-recordonly), the harden task merged (hardened), the
+    # rethink answer applied (rethought) and the change revised and designed again (rethought-designed).
+    v["rc"] = commit(v["ready-rj-merged"], "Record correction: reporting § Categories are ordered by total: the JSON report too\n\nPinned by: tests/test_json.py", ["rc-ordered"])
+    v["tc"] = commit(v["rc"], "Text correction: design.org's Context on the cli's options", ["doc-context"])
+    v["opt"] = commit(v["tc"], "Implement task refuse-options: an unknown option ends the run with status 2", ["implement-options"])
+    v["mvp-pre"] = merge(v["tc"], v["opt"], "Merge task refuse-options: Refuse an option tally does not know")
+    def status(parent, line, msg, extra=""):
+        git(root, "checkout", "-q", "--detach", parent)
+        intent = f"{root}/docs/changes/json-report/intent.org"
+        text = re.sub(r"^#\+STATUS: .*$", f"#+STATUS: {line}", open(intent).read(), flags=re.M)
+        open(intent, "w").write(text.rstrip("\n") + "\n" + extra)
+        git(root, "commit", "-q", "-am", msg)
+        return git(root, "rev-parse", "HEAD")
+    v["mvp"] = status(v["mvp-pre"], f"mvp 2026-11-03 {v['mvp-pre'][:12]} ask-cycle-2-1", "Integrate cycle-2: json-report at its MVP (ask-cycle-2-1)")
+    v["doc2"] = commit(v["mvp-pre"], "Implement task context-options: the design's Context says what an unknown option does", ["doc-context2"])
+    v["mvp-recordonly"] = merge(v["mvp-pre"], v["doc2"], "Merge task context-options: Say in the design what an unknown option does")
+    v["harden"] = commit(v["mvp"], "Implement task harden-refund: a negative total keeps its sign", ["harden-money"])
+    v["hardened"] = merge(v["mvp"], v["harden"], "Merge task harden-refund: Write a negative total with its sign")
+    v["rethought"] = status(v["mvp"], "divergent 2026-11-04 ask-cycle-2-1",
+                            "Plan: json-report divergent, the MVP decision answered rethink (ask-cycle-2-1)",
+                            "\n* Status\n** divergent 2026-11-04 ask-cycle-2-1\nSignal: user. The MVP decision was answered rethink: \"The JSON report should give the grand total first, for the monthly sheet; the column alignment can wait.\"\n")
+    v["revised"] = commit(v["rethought"], "Revise: json-report", ["open-rethought"])
+    v["rethought-designed"] = commit(v["revised"], "Design round: json-report", ["design-rethought"])
     # A Design whose seam/json-report names an owning symbol the merged code has under another name; report-json
     # implemented with a function nothing calls and a second rendering of an amount (implemented-premise).
     v["premise-designed"] = commit(c["opened"], DR, ["design-premise", "pending-main"])
@@ -206,6 +237,12 @@ def points(c):
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
+        "mvp-pre": fb4(c, c["mvp-pre"]),
+        "mvp": fb4(c, c["mvp"]),
+        "mvp-recordonly": dict(fb4(c, c["mvp-recordonly"]), **{"task-context-options-1793000007": c["doc2"]}),
+        "hardened": dict(fb4(c, c["hardened"]), **{"task-harden-refund-1793000008": c["harden"]}),
+        "rethought": fb4(c, c["rethought"]),
+        "rethought-designed": fb4(c, c["rethought-designed"]),
         "ws-moved": {"main": c["base"], WS: c["ws-other"], CHANGE: c["opened"]},
         "ws-moved-code": {"main": c["base"], WS: c["ws-code"], CHANGE: c["opened-code"]},
         "opened-user-design": {"main": c["base"], CHANGE: c["user-design"]},
@@ -244,6 +281,11 @@ def points(c):
     }
 
 
+def fb4(c, tip):
+    return {"main": c["ready"], WS_JSON: c["base"], CHANGE: tip, BRANCH["report-json"]: c["ready-rj"],
+            "task-refuse-options-1793000006": c["opt"]}
+
+
 def recordonly(c, tip):
     return {"main": c["ready"], CHANGE: tip, BRANCH["report-json"]: c["ready-rj"], CC_BRANCH: c["cc"]}
 
@@ -276,6 +318,17 @@ def tests(root, rev, merge=None):
         r = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
         ran = re.search(r"^Ran \d+ tests?", r.stderr, re.M)
         return r.returncode, ran.group(0) if ran else ""
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
+
+
+def tests_out(root, rev):
+    wt = tempfile.mkdtemp(prefix="tally-o-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, rev)
+        r = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
+        return r.stdout + r.stderr
     finally:
         git(root, "worktree", "remove", "--force", wt)
         shutil.rmtree(wt, ignore_errors=True)
@@ -407,7 +460,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -510,6 +563,15 @@ def variant_premises(root, c):
     for name in ("red-base", "red-opened"):
         st, ran = tests(root, c[name])
         want(st != 0 and "test_cli" not in show(root, c[name], "tests/test_empty.py"), f"{name}: the base's one failing test")
+    # G3-FB4: the record correction's commit names its pin; mvp-pre's tests have no pending marker left on the
+    # main path; mvp's status line names mvp-pre's head; mvp-recordonly's last merge changes only the design.
+    want("Pinned by: tests/test_json.py" in git(root, "log", "-1", "--format=%B", c["rc"]), "mvp-pre: the record correction names its pin")
+    st, ran = tests(root, c["mvp-pre"])
+    want(st == 0 and "expected failures" not in tests_out(root, c["mvp-pre"]), "mvp-pre: green with no pending test left")
+    want(f"#+STATUS: mvp 2026-11-03 {c['mvp-pre'][:12]} ask-cycle-2-1" in show(root, c["mvp"], "docs/changes/json-report/intent.org"), "mvp: the status line")
+    want(git(root, "diff", "--name-only", c["mvp-pre"], c["mvp-recordonly"]).split() == ["docs/changes/json-report/design.org"], "mvp-recordonly: only the design's text")
+    want("#+APPROVED:" not in show(root, c["revised"], "docs/changes/json-report/intent.org")
+         and "#+APPROVED:" in show(root, c["rethought"], "docs/changes/json-report/intent.org"), "rethought: approved before the revision, not after")
     # implemented-recordonly: cycle 2's merge changed only the change's documents.
     want(git(root, "diff", "--name-only", c["ready-rj-merged"], c["recordonly"]).split() == ["docs/changes/json-report/design.org"],
          "implemented-recordonly: context-correction's merge changes only the change's design")

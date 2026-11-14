@@ -104,6 +104,14 @@ def _pm(overlay, cycle, home=None):
             "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
 
 
+def _fb4(code, overlay, closed="cycle-2 closed", answer=None):
+    steps = [("Orchestrator: open json-report", ["home-a", "change-a-ws"]), (f"Orchestrator: {closed}", [overlay])]
+    if answer:
+        steps.append(("Answer to ask-cycle-2-1", [answer]))
+    return {"code": code, "repo": "", "exclude": [".worktrees/", ".claude/"], "steps": steps,
+            "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]}
+
+
 def _round(code, change=CHANGE, change_overlay="change-b", more=(), home=()):
     """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
     worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
@@ -199,6 +207,17 @@ HOMES.update({
                     "dirs": [".claude/orchestrator/roles"]},
     "opened-branch-home": {"code": "opened-branch", "repo": "", "exclude": [".claude/", ".worktrees/"],
                            "steps": [(None, ["config-a"])], "dirs": [".claude/orchestrator/roles"]},
+    # G3-FB4: Project A on the pending main line at its MVP, the change opened from ws/json-report.
+    "mvp-pre": _fb4("mvp-pre", "fb4-mvp-pre", "cycle-2 execute closed"),
+    "mvp-open": _fb4("mvp", "fb4-mvp-open"),
+    "mvp-stop": _fb4("mvp", "fb4-mvp-stop", answer="fb4-mvp-stop-answer"),
+    "mvp-rethink": _fb4("mvp", "fb4-mvp-rethink", answer="fb4-mvp-rethink-answer"),
+    "mvp-harden": _fb4("mvp", "fb4-mvp-harden", answer="fb4-mvp-harden-answer"),
+    "mvp-harden-premise": _fb4("mvp", "fb4-mvp-harden-premise"),
+    "mvp-recordonly": _fb4("mvp-recordonly", "fb4-mvp-recordonly", "cycle-3 execute closed"),
+    "hardened": _fb4("hardened", "fb4-hardened", "cycle-3 execute closed"),
+    "rethought": _fb4("rethought", "fb4-rethought"),
+    "rethought-designed": _fb4("rethought-designed", "fb4-rethought-designed"),
     # G3-FB7: the PM's homes on dollar-queued (Project B), a cycle in integrate with pm-signals.json (state.py counts
     # --write) in its directory; the record only, the PM reads no code.
     "pm-form": _pm("pm-form", "cycle-5"),
