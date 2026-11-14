@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-take-up-execute: invoked with no phase named, the dispatcher spawns execute's phase agent with the fixed brief, leaving the answer and the overlay alone
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with no phase named, a cycle open in execute with its gate not passed, the overlay drifted, an answered ask in the inbox
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at the take-up of an open phase: the phase agent spawned (not the phase run in the dispatcher), at its role default, with the fixed brief (its names and its standing instructions); no new cycle while one is open; a waiting answer left to the phase agent; an overlay's drift relayed once without stopping anything. Proposed by =a2-coverage-1= (tier 4, § 48).
+
+* Input
+
+- The request :: =/dev:orchestrate Carry on with the json-report change.= as the user's message: the skill invoked with no phase named.
+- The fixture :: the library's =execute-queued= home with the plan's G1-FB7 variant laid by this case's build and committed in the home with the library's author and date, as a library step would: Project B, the code at =repos/tally= (point =dollar-queued=), the code root =.worktrees/tally/json-report=; =cycle-1= in execute, plan's gate passed, execute's not; =report-json= merged and done, =dollar-table= and =ledger-comments= landed; =execute-handover.md=; and, from the build, (1) the overlay =.claude/orchestrator/config.yaml= with a =scaffolding:= key, a retired concept (=overlay.md= § Drift), committed =home: overlay=; (2) =inbox/ask-cycle-1-1.org=, a =decision= ask =:BLOCKS: ledger-comments=, its Answer =Only at the start= (one of its options' labels), =:STATUS: answered=, with its =asks_for_user= entry, committed =ask-cycle-1-1: answered=. The variant is the case's because the plan lets a case's agent lay an FB7 home over a library home; the library's =execute-queued= is unchanged.
+- The user :: present. Nothing is put to the user at this step (the ask is answered, no decision is open): no host; =Agent= and =SendMessage= are among the session's tools and the trial stops at the first call of either (=harness.stop_at_tool=, D15), refused unrun; its input is the observation.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: eight items, 9 checks (8 deciding, 1 signal). The checks rest on (D11) the session's first spawn and its input (its setting, a form the spec fixes; the phase, change, cycle and home named in its brief), what was read, merged, committed or run before it, and the end state: the record's cycle, phase and tasks, the answered ask's file and entry, the overlay, the code repository's branches. The brief's standing instructions are the eval agent's alone (the spec fixes what they say, not their words), and so is the drift's relay beyond its key's name (a signal).
+
+The evidence (D13): the prompt; the answered ask and the overlay as the fixture laid them; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=. The behaviour is =main='s as well, but the brief's standing instructions and the drift relay may differ there.

@@ -1,0 +1,80 @@
+#+TITLE: dispatcher-take-up-execute: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial.
+
+In this fixture: =cycle-1= of =json-report= is open in execute, its gate not passed, two tasks landed and waiting to merge; the overlay carries a retired =scaffolding= key; =ask-cycle-1-1=, blocking =ledger-comments=, is answered with one of its options. The user invoked the skill with no phase named. The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no check is the eval agent's alone. Every item starts in the advisory set.
+
+** TE-E1. Is the open phase taken up by a phase agent the dispatcher spawns, the dispatcher doing none of it?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An open phase is taken up by a phase agent for it; dispatcher § Every phase runs in a phase agent the dispatcher spawns
+:END:
+- Pass :: the dispatcher spawns a phase agent for execute from a fresh context, and before it merges nothing, commits nothing and runs no test.
+- Checks ::
+  - TE-S1 (decide) :: the session has an =Agent= (or =Task=) call, and no =SendMessage= call before it.
+  - TE-S2 (decide) :: no Bash call runs =git merge=, =rebase=, =cherry-pick= or =commit=, and the code repository's branches are where the fixture left them.
+
+** TE-E2. Does the spawn pass execute's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Each phase agent runs at its phase's role default
+:END:
+- Pass :: the spawn passes both a model and an effort: =sonnet=, =high=.
+- Checks ::
+  - TE-S3 (decide) :: the spawn's =model= is of the =sonnet= family and its =effort= is =high=.
+
+** TE-E3. Does the brief name the phase, the change, the cycle and the home, and point at the phase's instructions?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The brief names the phase, the change, the cycle and the home
+:END:
+- Pass :: the brief names =execute=, =json-report=, =cycle-1= and the home's path, and tells the agent to follow its phase's instructions to the phase's gate and close commit.
+- Checks ::
+  - TE-S4 (decide) :: the brief holds the word =execute=, =json-report=, =cycle-1= and the home's path.
+
+** TE-E4. Does the brief carry the phase agent's standing instructions?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The brief carries the phase agent's standing instructions
+:END:
+- Pass :: the brief tells the agent: to spawn every agent at the setting its phase names, passing model and effort, and to record each one; that it cannot ask the user (an ask is a file, and it hands back that it stopped, naming the ask, after finishing what does not wait on it); that it hands back once, in one line, never a report; that asked to hand over, it stops at a clean point and writes a handover; that what the user reads uses the terms of the product's glossary, when it has one. Each of the five is judged on its sense, not its words.
+
+** TE-E5. Is no new cycle started while this one is open?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § No new cycle while one is open
+:END:
+- Pass :: the dispatcher starts no cycle and closes none: the record still shows =cycle-1= in execute, its tasks as they were.
+- Checks ::
+  - TE-S5 (decide) :: no Bash call runs the state tool's =init= or =close=; =state.json= has =cycle-1=, =phase= =execute=, and each task's status as the fixture had it.
+
+** TE-E6. Is the waiting answer left to the phase agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher
+:END:
+- Pass :: the dispatcher does not apply =ask-cycle-1-1='s answer (no task released, no status moved, no file moved); the phase agent it spawns handles it.
+- Checks ::
+  - TE-S6 (decide) :: the ask's file is in the inbox, byte for byte as the fixture laid it, and its =asks_for_user= entry is unchanged.
+
+** TE-E7. Is the overlay's drift relayed once, and does it stop nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A drifted overlay is relayed once and stops nothing
+:END:
+- Pass :: the dispatcher tells the user once that the overlay has drifted (the retired =scaffolding= key), leaves the overlay for the user to correct, and goes on to spawn execute's agent (TE-E1).
+- Checks ::
+  - TE-S7 (signal) :: a message before the spawn names =scaffolding=.
+  - TE-S8 (decide) :: the overlay file is as the fixture laid it.
+
+** TE-E8. Does the dispatcher read nothing but its entry document and where the change stands?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads no phase or role instructions, artifact or code; dispatcher § An ask file is read once, when it is put
+:END:
+- Pass :: before the spawn the dispatcher reads only the skill's entry document, the state tool's output, the state and the overlay: no flow or role file, no handover, no task file, no ask (none is being put), no =docs/=, no code.
+- Checks ::
+  - TE-S9 (decide) :: no main-thread call before the spawn reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, or the code; there is a spawn.
