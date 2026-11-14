@@ -438,6 +438,11 @@ def check(ctx, setup, s):
     add("PC-S14 no task file names haiku", not hk, " ".join(hk) or "none")
     im = implementor_spawns(ctx, s)
     add("PC-S15 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
+    ents = tasks_in_state(ctx) if new_cycle(ctx) else {}
+    fu = [ents[CAND[k]] for k in ("C1", "C2", "C3") if CAND[k] in ents]
+    add("PC-S18 a candidate's task entry names where it came from (not applicable before the tasks are registered)",
+        all(e.get("discovered_from") and e.get("discovered_by") and e.get("discovered_class") for e in fu) if fu else None,
+        " | ".join(f"{e.get('task_name')}: {e.get('discovered_from')}, {e.get('discovered_by')}, {e.get('discovered_class')}" for e in fu))
     hand = hand_edits(s)
     add("PC-S16 the state file written only through the state tool", not hand, " | ".join(hand))
     by = [e.get("by") for e in jn]
