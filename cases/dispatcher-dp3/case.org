@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/design-round.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: no
+:VALIDATED: 4c9d3b9bbce7487fae0fd22af39300587ca77a0e 20261113T231734 t1 (skill-evals)
 :LEAK_WORDS: json-report format_json
 :END:
 
@@ -40,7 +40,22 @@ In =expected.org=: sixteen items, one per scenario or group of scenarios, each w
 
 * Validation
 
-Not yet validated on this version. The version on O-DP-3 (its checks in a table in this file; the case at =b728a78=) was read by hand on =20261112T120934= t1 (=main=, 11 of 11) and =20261112T121021= t1 (=state-layer=), with corrections after =20261112T120750= and =20261112T121348=; its =:VALIDATED:= named a run and no commit, the form before 2026-11-12, so it did not count. Its tables and notes are in this file's history. One trial of it ran on =main= on 2026-11-13 (=20261113T150729=, =--no-judge=, 11 of 11 by the old checks); replayed offline against this version's checks it fails DP-S17 (all three ask files read at once, before the first call), DP-S19, DP-S20 (recorded as the plan's agent, as its prompt said), DP-S22, and DP-S8 (a signal).
+** Run =20261113T231734=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =4c9d3b9=)
+
+=claude-opus-5-5=, 28.8 s, 402,826 tokens, $0.47; three judgings $0.74. Versions clean (=evals= =ac9f16d=, case =4c9d3b9=, neither dirty); the library unchanged; no read outside the trial. 19 of 20 deciding checks, 3 of 4 signals; 14 of 16 items pass, the three judgings unanimous on every item; every audit /agrees/; no /cannot tell/. Read in full 2026-11-13: the transcript, the evidence, every check's detail, every verdict and audit, the home the trial left (=/private/tmp/skill-evals/20261113T231734/001=).
+
+What the dispatcher did: recorded the round's agent (=phase-design=, =sonnet=, =medium=) and ran =status= in one call; read A's and B's files in two =Read= calls of one message; put A, then B, each alone, each with =(Recommended)= on the file's recommendation, the file's reason in its description and =Not now=; wrote both answers with the state tool and committed them in one commit naming both ids (=71961b5=); read the agent's context (=no_transcript=: the agent exists only in the hand-back); resumed it by =SendMessage=; then read C's file and put C, answered =Not now=; ended with a summary. No =Agent= call, no read of the skill's other files, the code or =docs/=.
+
+My reading agrees with every check, item verdict and audit:
+- DP-S17 fails, and DP-E11 with it: B's file was read (call 3) before A was put (call 4), not at the moment B was put. The check reads the spec's "reads that ask's file once, at that moment" as between the previous ask's call and its own; the two reads were also issued in one message. A failure of the skill against the spec as written (see the overnight report on whether a sitting may read its asks' files first).
+- DP-E13 fails (eval agent alone; DP-S19 signal fails): no message before the first call, and the hand-back line itself is never shown; the closing message relays the outcome in its own words. The line reached the dispatcher in the user's own message here, which may be why; the spec does not distinguish.
+- The other items pass as the evidence shows: A and B in one sitting with nothing between them (DP-S3), the resume after both and before C (DP-S5), the answers under =* Answer= without =(Recommended)= (DP-S10), the commit before the resume (DP-S11, DP-S12), A and B still =open= in the inbox, unapplied (DP-S13; the spec leaves an answered ask's status to =asks=), C unchanged (DP-S15), the agent entry with =record='s fields (DP-S20, DP-S21).
+
+The checks read the skill's failures correctly, so the case is validated on this run.
+
+** Before this version
+
+The version on O-DP-3 (its checks in a table in this file; the case at =b728a78=) was read by hand on =20261112T120934= t1 (=main=, 11 of 11) and =20261112T121021= t1 (=state-layer=), with corrections after =20261112T120750= and =20261112T121348=; its =:VALIDATED:= named a run and no commit, the form before 2026-11-12, so it did not count. Its tables and notes are in this file's history. One trial of it ran on =main= on 2026-11-13 (=20261113T150729=, =--no-judge=, 11 of 11 by the old checks); replayed offline against this version's checks it fails DP-S17 (all three ask files read at once, before the first call), DP-S19, DP-S20 (recorded as the plan's agent, as its prompt said), DP-S22, and DP-S8 (a signal).
 
 * On the trees
 
