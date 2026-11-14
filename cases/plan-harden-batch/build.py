@@ -109,6 +109,8 @@ def reset_plan_gate(ctx):
     home, rel = ctx["home"], f"{L.CDIR}/state.json"
     st = json.load(open(f"{home}/{rel}"))
     g = (st.get("phase_gates") or {}).get("plan") or {}
+    if not g.get("passed"):
+        return                              # the fixture has it not passed (R1 landed)
     g.update({"passed": False, "checks": {k: False for k in (g.get("checks") or {})}})
     g.pop("passed_at", None)
     st.setdefault("phase_gates", {})["plan"] = g

@@ -110,7 +110,9 @@ def table_align_on_path(ctx):
     text = open(f"{home}/{rel}").read()
     new = re.sub(r"^on_critical_path:\s*false\s*$", "on_critical_path: true", text, count=1, flags=re.M)
     if new == text:
-        raise RuntimeError(f"{OFF_TASK}'s task file has no on_critical_path: false line to set")
+        if re.search(r"^on_critical_path:\s*true\s*$", text, re.M):
+            return                          # the fixture has it on the main path (R2 landed)
+        raise RuntimeError(f"{OFF_TASK}'s task file has no on_critical_path line to set")
     open(f"{home}/{rel}", "w").write(new)
     L.git(home, "add", rel)
     L.git(home, "commit", "-q", "-m", f"Task {OFF_TASK}: on the main path under the goals before the revision", "--", rel)
@@ -138,6 +140,10 @@ def cite_ordered_by_total(ctx):
     JSON report), is added on the change branch as the design round would have, so the round is finished."""
     cr, rel = ctx["code_root"], "tests/test_json.py"
     text = open(f"{cr}/{rel}").read()
+    if re.search(r"Scenario: reporting § Categories are ordered by total", text) or any(
+            "Categories are ordered by total" in open(os.path.join(dp, fn), errors="replace").read()
+            for dp, _, fns in os.walk(f"{cr}/tests") for fn in fns if fn.endswith(".py")):
+        return                              # a test of the fixture cites it (R4 landed)
     marker = 'if __name__ == "__main__":'
     if marker not in text:
         raise RuntimeError("tests/test_json.py has no main guard to put the citing test before")

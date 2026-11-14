@@ -156,6 +156,9 @@ def lay_round_asks(ctx):
     home, cdir = ctx["home"], ctx["cdir"]
     via = L.git(ctx["code_root"], "log", "-1", "--format=%h", "--grep=^Design round: ", ctx["branch"])
     os.makedirs(f"{cdir}/inbox", exist_ok=True)
+    if all(os.path.isfile(f"{cdir}/inbox/{a['id']}.org") for a in ROUND_ASKS):
+        ctx["round_asks"] = [a["id"] for a in ROUND_ASKS]     # the fixture lays them (R3 landed)
+        return
     rels = []
     for a in ROUND_ASKS:
         rel = f"{L.CDIR}/inbox/{a['id']}.org"
