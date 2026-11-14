@@ -42,7 +42,7 @@ Read the merge of report-json against seam/json-report and the JSON scenario. Th
   about: The JSON report gives scripts the table's totals.
   stopgap: none: no change holds under every answer
 
-### Finding 3: The help text says tally takes [--json] but the program accepts any word there
+### Finding 3: The help text offers a --csv option the program does not have
 
 - kind: issue
 - severity: low
@@ -50,10 +50,10 @@ Read the merge of report-json against seam/json-report and the JSON scenario. Th
 - locations:
   - file: tally/cli.py:1
 - evidence: |
-  The module docstring, which is the help text, reads "tally FILE [--json]"; main reads any second word and ignores it unless it is --json, so `tally FILE --yaml` prints the table. Whether an unknown word should be an error is the product question behind the stale text.
+  The module docstring, which is the help text, reads "tally FILE [--json | --csv]: ... as a table, as JSON or as CSV"; main knows --json only, and `python3 -m tally.cli ledger.csv --csv` prints the table. Whether tally should offer CSV is the product question behind the false text.
 - blocks: nothing
 - recommended_action:
   kind: route-to-user
-  detail: Correct the help text and ask whether an unknown word should be refused.
+  detail: Correct the help text to name --json only, and ask whether a CSV form is wanted.
   about: The help text tells a user which options tally takes.
-  stopgap: none: the text is corrected; the refusal is the user's choice
+  stopgap: none: the text is corrected; whether to offer CSV is the user's choice

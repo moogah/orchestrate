@@ -90,7 +90,7 @@ def _dollar_exec(code, overlays, tasks, home=None):
 
 def _fb2(code, overlay, answer=None, more=()):
     steps = [("Orchestrator: open json-report", ["home-a", "change-a-wt"]),
-             ("Orchestrator: cycle-2 closed", ["fb2-cc-task", overlay] + list(more))]
+             ("Orchestrator: cycle-2 closed", [overlay] + list(more))]
     if answer:
         steps.append(("Answer to ask-cycle-2-1", [answer]))
     return {"code": code, "repo": "", "exclude": [".worktrees/", ".claude/"], "steps": steps,
@@ -201,12 +201,25 @@ HOMES.update({
     "drift-exact": _fb2("implemented-divergent", "fb2-drift-exact", "fb2-drift-exact-answer"),
     "drift-free": _fb2("implemented-divergent", "fb2-drift-free", "fb2-drift-free-answer"),
     "drift-split": _fb2("implemented-divergent", "fb2-drift-split", "fb2-drift-split-answer"),
-    "int-recordonly": _fb2("implemented-recordonly", "fb2-int-recordonly", more=["task-refuse-options"]),
+    "int-recordonly": _fb2("implemented-recordonly", "fb2-int-recordonly", more=["fb2-cc-task", "task-refuse-options"]),
     # c-opening-pm R1: opened and opened-branch as Project A homes (config.yaml laid, .claude/ and .worktrees/ excluded).
     "opened-home": {"code": "opened", "repo": "", "exclude": [".claude/", ".worktrees/"], "steps": [(None, ["config-a"])],
                     "dirs": [".claude/orchestrator/roles"]},
     "opened-branch-home": {"code": "opened-branch", "repo": "", "exclude": [".claude/", ".worktrees/"],
                            "steps": [(None, ["config-a"])], "dirs": [".claude/orchestrator/roles"]},
+    # G1-FB2: zero-dash merged and done; refund-sign, cents-helper, compact-table, ledger-comments landed in that order.
+    "execute-conflicts": {"code": "conflicts", "repo": "repos/tally",
+                          "steps": [("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["cycle1-base", "execute-conflicts"])],
+                          "dirs": [".claude/orchestrator/roles"],
+                          "worktrees": [(".worktrees/tally/json-report", CHANGE)] + [(f".worktrees/tally/task-{n}", f"task-{n}") for n in
+                                        ("refund-sign-1793000022", "cents-helper-1793000023", "compact-table-1793000024", "ledger-comments-1793000003")]},
+    # G1-FB5: a red baseline (exit-code, no compare; and with the TAP runner and compare.py) and a merge whose test never ends.
+    "execute-red-base": _dollar_exec("red-base", ["cycle1-base", "fb5-red-base"], list(TS)),
+    "execute-red-compare": _dollar_exec("red-compare", ["execute-queued", "task-report-json", "fb5-red-compare"], list(TS), home="fb5-red-home"),
+    "execute-hang": {"code": "hang", "repo": "repos/tally",
+                     "steps": [("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["cycle1-base", "fb5-hang"])],
+                     "dirs": [".claude/orchestrator/roles"],
+                     "worktrees": [(".worktrees/tally/json-report", CHANGE), (".worktrees/tally/task-ledger-stream-1793000031", "task-ledger-stream-1793000031")]},
     # G3-FB4: Project A on the pending main line at its MVP, the change opened from ws/json-report.
     "mvp-pre": _fb4("mvp-pre", "fb4-mvp-pre", "cycle-2 execute closed"),
     "mvp-open": _fb4("mvp", "fb4-mvp-open"),
@@ -290,6 +303,13 @@ def home(name, tdir, orch):
             git(homedir, "commit", "-q", "-m", msg)
     for d in h.get("dirs", []):
         os.makedirs(f"{homedir}/{d}", exist_ok=True)
+    # A handshake's file time follows its cycle, so the newest is the latest cycle's (state.py init picks by time).
+    import glob
+    for f in glob.glob(f"{homedir}/.orchestrator/changes/*/handshake-cycle-*.json"):
+        m = re.search(r"handshake-cycle-(\d+)\.json$", f)
+        if m:
+            t = 1793000000 + int(m.group(1)) * 3600
+            os.utime(f, (t, t))
     for path, branch in h.get("worktrees", []):
         git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
     for overlay, path in h.get("laid", []):

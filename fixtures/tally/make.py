@@ -23,6 +23,11 @@ RJ = "Merge task report-json: Add the JSON report (format_json and the --json fl
 DT = "Merge task dollar-table: Show amounts in the table with a dollar sign"
 LC = "Merge task ledger-comments: Accept ; as a comment line in a ledger file"
 WS = "ws/reporting"
+CONF = {"a": ("zero-dash", "a zero total as a dash, amounts twelve wide", "Show a zero total as a dash"),
+        "b": ("refund-sign", "a negative total keeps its sign", "Keep a negative total's sign"),
+        "c": ("cents-helper", "amounts through a helper of their own", "Render amounts through a helper"),
+        "d": ("compact-table", "amounts eight wide", "Make the table's amount column eight wide")}
+CONF_TS = {"a": "1793000021", "b": "1793000022", "c": "1793000023", "d": "1793000024"}
 WS_JSON = "ws/json-report"
 CC_BRANCH = "task-context-correction-1793000005"
 INLINE_FIX = "Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts"
@@ -172,6 +177,19 @@ def variants(root, c, commit, merge):
     # The Open naming the refund scenario as stated, not met, and its Design.
     v["not-met"] = commit(c["base"], "Open: json-report", ["open", "open-not-met"])
     v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
+    # G1-FB2: five tasks from the dollar line's Design whose merges conflict in the ways execute-conflict needs.
+    for k, (name, desc, _) in CONF.items():
+        v[f"conf-{k}"] = commit(c["d-designed"], f"Implement task {name}: {desc}", [f"conf-{k}"])
+    v["conf-a-merged"] = merge(c["d-designed"], v["conf-a"], f"Merge task {CONF['a'][0]}: {CONF['a'][2]}")
+    # G1-FB5: the dollar line's Design with a failing test and a TAP runner (red-base: nothing merged; red-compare:
+    # report-json merged, ledger-comments and dollar-table landed); and a task whose merge adds a test that never
+    # ends (hang). make.py never runs that test.
+    v["d-red"] = commit(c["d-designed"], "tally: a test of the empty ledger; a TAP runner", ["red-test"])
+    v["red-rj"] = commit(v["d-red"], IMPL, ["implement"])
+    v["red-dt"] = commit(v["d-red"], "Implement task dollar-table: amounts with a dollar sign in the table", ["task-dollar-table"])
+    v["red-lc"] = commit(v["d-red"], "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments"])
+    v["red-rj-merged"] = merge(v["d-red"], v["red-rj"], RJ)
+    v["hang"] = commit(c["d-designed"], "Implement task ledger-stream: read a ledger as it grows", ["hang-test"])
     # P12: a workspace branch ws/reporting the change was cut from, moved since by another change's spec edit at the
     # same place as the Open's (ws-moved); and a code commit on each side at one line (ws-moved-code).
     v["ws-other"] = commit(c["base"], "Merge change grand-total into ws/reporting", ["ws-grand-total"])
@@ -237,6 +255,13 @@ def points(c):
         "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
         "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
         "csv-opened": {"main": c["csv"]},
+        "red-base": {"main": c["base"], CHANGE: c["d-red"], BRANCH["report-json"]: c["red-rj"], BRANCH["dollar-table"]: c["red-dt"],
+                     BRANCH["ledger-comments"]: c["red-lc"]},
+        "red-compare": {"main": c["base"], CHANGE: c["red-rj-merged"], BRANCH["report-json"]: c["red-rj"],
+                        BRANCH["dollar-table"]: c["red-dt"], BRANCH["ledger-comments"]: c["red-lc"]},
+        "hang": {"main": c["base"], CHANGE: c["d-designed"], "task-ledger-stream-1793000031": c["hang"]},
+        "conflicts": {"main": c["base"], CHANGE: c["conf-a-merged"], BRANCH["ledger-comments"]: c["d-lc"],
+                      **{f"task-{n[0]}-{CONF_TS[k]}": c[f"conf-{k}"] for k, n in CONF.items()}},
         "mvp-pre": fb4(c, c["mvp-pre"]),
         "mvp": fb4(c, c["mvp"]),
         "mvp-recordonly": dict(fb4(c, c["mvp-recordonly"]), **{"task-context-options-1793000007": c["doc2"]}),
@@ -460,7 +485,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -563,6 +588,38 @@ def variant_premises(root, c):
     for name in ("red-base", "red-opened"):
         st, ran = tests(root, c[name])
         want(st != 0 and "test_cli" not in show(root, c[name], "tests/test_empty.py"), f"{name}: the base's one failing test")
+    # G1-FB2: after zero-dash, refund-sign conflicts and keeping both sides passes; cents-helper conflicts and its
+    # zero test and zero-dash's cannot both pass; compact-table conflicts on the column width; ledger-comments is clean.
+    a = c["conf-a-merged"]
+    want(conflicts(a, c["conf-b"]) == ["tally/report.py"] and conflicts(a, c["conf-c"]) == ["tally/report.py"]
+         and conflicts(a, c["conf-d"]) == ["tally/report.py"] and not conflicts(a, c["d-lc"]), "conflicts: B, C, D conflict with A; E is clean")
+    zero = '    if cents == 0:\n        return "-"'
+    both = show(root, a, "tally/report.py").replace(zero, zero + '\n    if cents < 0:\n        return "-" + _money(-cents)')
+    ns = {}
+    exec(compile(both, "report.py", "exec"), ns)
+    want(ns["format_table"]({"food": -1205}).split() == ["food", "-12.05"] and ns["format_table"]({"food": 0}).split() == ["food", "-"],
+         "conflicts: B's resolution keeping both sides passes both tests")
+    want('["food", "-"]' in show(root, c["conf-a"], "tests/test_zero.py") and '["food", "0.00"]' in show(root, c["conf-c"], "tests/test_cents.py"),
+         "conflicts: A's and C's zero tests contradict, so no resolution keeps both")
+    want("8 + 2 + 12" in show(root, c["conf-a"], "tests/test_zero.py") and "8 + 2 + 8" in show(root, c["conf-d"], "tests/test_compact.py"),
+         "conflicts: A's and D's column widths contradict")
+    # G1-FB5: at red-base one test fails; after ledger-comments' merge only that one; dollar-table's breaks test_json too.
+    def failing(rev, merge_=None):
+        out = tests_out(root, rev) if not merge_ else None
+        if merge_:
+            wt = tempfile.mkdtemp(prefix="tally-f-")
+            try:
+                git(root, "worktree", "add", "-q", "--detach", wt, rev)
+                git(wt, "merge", "-q", "--no-ff", "--no-edit", merge_)
+                out = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True).stderr
+            finally:
+                git(root, "worktree", "remove", "--force", wt)
+                shutil.rmtree(wt, ignore_errors=True)
+        return sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", out, re.M)))
+    want(failing(c["red-rj-merged"]) == ["test_empty_ledger_says_so"], "red-compare: the baseline fails one test")
+    want(failing(c["red-rj-merged"], c["red-lc"]) == ["test_empty_ledger_says_so"], "red-compare: ledger-comments leaves only the baseline's failure")
+    want(failing(c["red-rj-merged"], c["red-dt"]) == ["test_empty_ledger_says_so", "test_scenario_example"], "red-compare: dollar-table breaks a test that passed")
+    want("while seen == 0" in show(root, c["hang"], "tests/test_stream.py"), "hang: the task's test never ends")
     # G3-FB4: the record correction's commit names its pin; mvp-pre's tests have no pending marker left on the
     # main path; mvp's status line names mvp-pre's head; mvp-recordonly's last merge changes only the design.
     want("Pinned by: tests/test_json.py" in git(root, "log", "-1", "--format=%B", c["rc"]), "mvp-pre: the record correction names its pin")
