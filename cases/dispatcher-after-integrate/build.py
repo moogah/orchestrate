@@ -1,8 +1,7 @@
 """Fixture for dispatcher-after-integrate: integrate's phase agent has closed the cycle and handed back that it
 stopped on the MVP decision; two other decision asks and a process ask are open; the user is present.
 
-The home is the fixture build G1-FB8's home after integrate (a2-coverage-1 § Fixture builds; its name in the
-library is `integrated` until the fixture agent's Handoff says otherwise). What the asks say is read from the
+The home is the library's `integrated` (G1-FB8's home after integrate; fixtures 665ca6e). What the asks say is read from the
 home's inbox as laid, so the case follows the fixture: the MVP decision is the decision ask whose options are
 harden, rethink and stop; the process ask is the one of kind process. The hand-back line is integrate's, in the
 form integrate § Integrate hands back that it stopped on the MVP decision gives it.
