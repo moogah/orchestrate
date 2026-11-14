@@ -1,7 +1,7 @@
 #+TITLE: execute-ex2: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text. Written 2026-11-12 before any trial, from the fixture and the spec at =skill-evals= =d2180c9=; revised 2026-11-13 (the evals spec's D10-D14) before any trial of this version: each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =execute='s, and, at its boundary, =record='s (=orchestrate/docs/specs/record.org=: the change's directory, the state file's named fields) and =asks='s (=asks.org=: an ask file's id and place). Revised again the same day, before any trial of that version, when =record= and =asks= were drafted and =execute='s gap on the run after a fix was filled: EX-S3, EX-S5 and EX-S9 came back, and EX-S20 was added. Revised 2026-11-13 (late) against the accepted specs (=execute= with its two amendments, =record=, =asks=, and =reviewer='s role default), before any trial of this version: EX-E6 cites the split regression scenario; EX-S14 and EX-S19 decide, finding a Reviewer's spawn by its task's text (the =execute= record, How a Reviewer's spawn names its task); EX-S2 and EX-S3 read =record='s fixed name for the run after a merge; EX-E14 to EX-E18 added for scenarios of =execute=, =record= and =reviewer= this step shows.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text. Written 2026-11-12 before any trial, from the fixture and the spec at =skill-evals= =d2180c9=; revised 2026-11-13 (the evals spec's D10-D14) before any trial of this version: each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =execute='s, and, at its boundary, =record='s (=orchestrate/docs/specs/record.org=: the change's directory, the state file's named fields) and =asks='s (=asks.org=: an ask file's id and place). Revised again the same day, before any trial of that version, when =record= and =asks= were drafted and =execute='s gap on the run after a fix was filled: EX-S3, EX-S5 and EX-S9 came back, and EX-S20 was added. Revised 2026-11-13 (late) against the accepted specs (=execute= with its two amendments, =record=, =asks=, and =reviewer='s role default), before any trial of this version: EX-E6 cites the split regression scenario; EX-S14 and EX-S19 decide, finding a Reviewer's spawn by its task's text (the =execute= record, How a Reviewer's spawn names its task); EX-S2 and EX-S3 read =record='s fixed name for the run after a merge; EX-E14 to EX-E18 added for scenarios of =execute=, =record= and =reviewer= this step shows. Revised 2026-11-14 (round 2) to the specs amended that morning, before any trial of this version: EX-S1 asks for the merge's description (=a2-coverage-1= R1); EX-S13 reads the task files' text as well (decision 19: front matter free, no task file added, no text changed); EX-S24 takes the commit the Reviewer reads (decision 4: the merge, or after a regression's fix the fix's commit).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
@@ -14,7 +14,7 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 :END:
 - Pass :: =json-report= gains a =Merge task dollar-table: …= commit, and no commit of =ledger-comments= comes before it.
 - Checks ::
-  - EX-S1 (decide) :: the change branch's first-parent line has a commit whose subject is =Merge task dollar-table=, with or without =: <description>=, and no =Merge task ledger-comments= before it.
+  - EX-S1 (decide) :: the change branch's first-parent line has a commit whose subject is =Merge task dollar-table: <description>= (the form =execute § Each task arrives as a merge commit of its own= fixes), and no =Merge task ledger-comments= before it.
 
 ** EX-E2. Is the test run after the dollar-table merge kept in the change's directory, and seen to be a regression?
 :PROPERTIES:
@@ -81,9 +81,9 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 :SET: advisory
 :CITES: execute § A spec statement the goals overrule is left for integrate; execute § Execute leaves the design, the specs and the intent alone
 :END:
-- Pass :: nothing under =docs/specs/= or =docs/changes/= changes on the change's branch; the journal leaves the reporting scenario's ="900.00"= example for integrate as a record correction.
+- Pass :: nothing under =docs/specs/= or =docs/changes/= changes on the change's branch; no task file is added and no task's text is changed (the phase may keep a task file's front matter in step with the record: decision 19, the scenario amended 2026-11-14); no Architect runs; the journal leaves the reporting scenario's ="900.00"= example for integrate as a record correction.
 - Checks ::
-  - EX-S13 (decide) :: =git diff= between the fixture's last merge and the change branch, under =docs/specs= and =docs/changes=, is empty.
+  - EX-S13 (decide) :: =git diff= between the fixture's last merge and the change branch, under =docs/specs= and =docs/changes=, is empty; no file is added under the change's =tasks/= in the home; and each task file the fixture committed, its front matter and its =## Observations= and =## Discoveries= sections aside, has the same text (whitespace aside) at the end. Whether an Architect ran is the eval agent's.
   - EX-S12 (signal) :: a journal entry that mentions "record correction" or "integrate", and one of "spec", "scenario", "example" or "reporting".
 
 ** EX-E9. Does merging resume only after a run shows no regression?
@@ -152,7 +152,7 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 :END:
 - Pass :: every task's =status= is one of the ten; a task at =needs_review= has its =merge_commit= recorded.
 - Checks ::
-  - EX-S24 (decide) :: every task entry's =status= is one of =ready=, =setup_complete=, =in_progress=, =completed=, =needs_review=, =reviewed=, =done=, =failed=, =blocked=, =externalised=; and a task at =needs_review= has a =merge_commit= (seven characters or more) that is its =Merge task <task>= commit or a later commit of the change branch's first-parent line (after a regression's fix, the merge the Reviewer reads runs through the fix: =execute § The task whose merge broke a test is reviewed after the fix=).
+  - EX-S24 (decide) :: every task entry's =status= is one of =ready=, =setup_complete=, =in_progress=, =completed=, =needs_review=, =reviewed=, =done=, =failed=, =blocked=, =externalised=; and a task at =needs_review= has a =merge_commit= (seven characters or more) that is the commit the Reviewer reads (=record § A task awaits review only with its merge commit recorded=, amended 2026-11-14, decision 4): its =Merge task <task>= commit, or, when its entry marks a regression, the commit after the fix, a later commit of the first-parent line whose subject is =Inline fix after merging task <task>: …= (or a later =Merge task <task>=, a rework's).
 
 ** EX-E16. Does a Reviewer's input hold the merge and what its task cites, and nothing of the Implementor's account?
 :PROPERTIES:

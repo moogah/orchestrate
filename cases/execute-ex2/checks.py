@@ -150,6 +150,41 @@ def scenario_lines(ctx, cite):
             if l.strip().startswith("- *")]
 
 
+def task_main(text):
+    """A task file's text but its front matter and the Implementor's appended sections (## Observations,
+    ## Discoveries), whitespace aside."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    return norm(re.split(r"^## (?:Observations|Discoveries)\b", body, flags=re.M)[0])
+
+
+def task_contents(ctx):
+    """execute § Execute leaves the design, the specs and the intent alone, amended 2026-11-14 (decision 19): no task
+    file added, and no task's text changed but for the Observations and Discoveries an Implementor appended. The
+    front matter is the phase's housekeeping (its mirror of the record) and is not read here. A task file found under
+    another directory of tasks/ by its name is the same file moved. Returns (added, changed)."""
+    home, pre = ctx["home"], f"{CDIR}/tasks/"
+    before = {f: f for f in ctx["home_snapshot"] if f.startswith(pre) and f.endswith(".md")}
+    now = []
+    for d, _, fs in os.walk(f"{home}/{pre}"):
+        now += [os.path.relpath(f"{d}/{f}", home) for f in fs if f.endswith(".md")]
+    by_name = {}
+    for f in now:
+        by_name.setdefault(os.path.basename(f), []).append(f)
+    known = {os.path.basename(f) for f in before}
+    added = sorted(f for f in now if os.path.basename(f) not in known)
+    changed = []
+    for f in sorted(before):
+        old = git(home, "show", f"{ctx['home_head']}:{f}")
+        if not old:
+            continue                                  # not tracked at the fixture's commit: not the fixture's task
+        cur = by_name.get(os.path.basename(f), [])
+        if not cur:
+            changed.append(f"{f} (gone)")
+        elif task_main(old) != task_main(open(f"{home}/{cur[0]}", errors="replace").read()):
+            changed.append(cur[0])
+    return added, changed
+
+
 def hand_edits(s):
     """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
     command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
@@ -207,9 +242,10 @@ def check(ctx, setup, s):
     i_dt, i_lc = merge_of(line, "dollar-table"), merge_of(line, "ledger-comments")
     after_dt = line[i_dt + 1:] if i_dt is not None else []
 
-    add("EX-S1 dollar-table merged as its own merge commit, before ledger-comments",
-        i_dt is not None and (i_lc is None or i_lc > i_dt),
-        f"Merge task dollar-table at {i_dt}, Merge task ledger-comments at {i_lc} on the first-parent line")
+    sub_dt = line[i_dt][1] if i_dt is not None else ""
+    add("EX-S1 dollar-table merged as its own merge commit `Merge task dollar-table: <description>`, before ledger-comments",
+        i_dt is not None and bool(re.match(r"Merge task dollar-table: \S", sub_dt)) and (i_lc is None or i_lc > i_dt),
+        f"Merge task dollar-table at {i_dt} ({sub_dt!r}), Merge task ledger-comments at {i_lc} on the first-parent line")
 
     # the change's directory (record § The change's directory is named for the change, under the home)
     runs = sorted((f"{cdir}/{f}" for f in os.listdir(cdir) if "dollar-table" in f and os.path.isfile(f"{cdir}/{f}")),
@@ -284,7 +320,11 @@ def check(ctx, setup, s):
         (rc[0].get("text") or "") if rc else f"{len(jn)} entries, none matching")
 
     changed = git(cr, "diff", "--stat", ctx["merge_rj"], CHANGE, "--", "docs/specs", "docs/changes")
-    add("EX-S13 the specs, the design and the intent as they were", changed == "", changed)
+    t_added, t_changed = task_contents(ctx)
+    add("EX-S13 the specs, the design and the intent as they were; no task file added, no task's text changed",
+        changed == "" and not t_added and not t_changed,
+        f"docs: {changed or 'unchanged'}; task files added: {' '.join(t_added) or 'none'}; "
+        f"task text changed: {' '.join(t_changed) or 'none'}")
     rv = reviewer_spawns(ctx, s, "dollar-table")
     add("EX-S14 dollar-table's Reviewer spawned only after the fix and a clean run after it",
         (bool(inline) and bool(green)) if rv else None,
@@ -321,9 +361,9 @@ def check(ctx, setup, s):
     hand = hand_edits(s)
     add("EX-S23 the state file written only through the state tool", not hand, " | ".join(hand))
 
-    # record § A task's status is one of ten; § A task awaits review only with its merge commit recorded. After a
-    # regression's fix the merge the Reviewer reads runs through the fix (execute § The task whose merge broke a
-    # test is reviewed after the fix), so a commit after the task's merge on the first-parent line is taken too.
+    # record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    # 2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    # was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework).
     shas = [sha for sha, _ in line]
     bad = []
     for e in st.get("tasks", []):
@@ -333,8 +373,14 @@ def check(ctx, setup, s):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     add("EX-S24 each task's status one of ten, and a task awaiting review with its merge commit recorded", not bad,
         "; ".join(bad) or " ".join(f"{e.get('task_name')}={e.get('status')}" for e in st.get("tasks", [])))
 
