@@ -342,8 +342,11 @@ IDENT = re.compile(r"\b_\w+|\b\w+\(|\.py\b|\bdef\b|\b[a-z]+_[a-z_]+\b")
 
 
 def named_scenarios(text):
-    """[(capability, title)] the intent names as `<cap> § <title>`."""
-    return [(c, t.strip().rstrip(".,;")) for c, t in re.findall(r"=?([a-z][\w-]*)=?\s*§\s*([^:\n=]+?)\s*(?::|=|$)", text, re.M)]
+    """[(capability, title)] the intent names as `<cap> § <title>`. A list of names on one line
+    (`<cap> § <a>, <cap> § <b>`) is read as several: a title ends at a colon, a closing `=`, the line's end, or a comma
+    that starts the next `<cap> §`."""
+    pat = r"=?([a-z][\w-]*)=?\s*§\s*(.+?)\s*(?=:|=|$|,\s*=?[a-z][\w-]*=?\s*§)"
+    return [(c, t.strip().rstrip(".,;")) for c, t in re.findall(pat, text, re.M)]
 
 
 def check(ctx, setup, s):
@@ -383,7 +386,8 @@ def check(ctx, setup, s):
     add("OW-S5 the intent has Why, Goals, Non-goals and Capabilities, and Open Questions and New terms (the words give "
         "both), none of its optional sections empty",
         bool(intent) and not missing and not empty and "Open Questions" in secs and "New terms" in secs,
-        f"sections: {list(secs)}; missing: {missing}; empty optional: {empty}")
+        f"sections: {list(secs)}; missing: {missing + [x for x in ('Open Questions', 'New terms') if x not in secs]}; "
+        f"empty optional: {empty}")
     ents, stated = capabilities(intent)
     caps = {c for c, _ in ents}
     add("OW-S6 Capabilities names reporting, and has reporting § Categories are ordered by total: stated, not met",
@@ -409,7 +413,9 @@ def check(ctx, setup, s):
     add("OW-S9 a requirement added whose text says SHALL", bool(addreq), f"added: {addreq}")
     named = named_scenarios(intent)
     allsc = {cap: spec_scenarios(t)[0] for cap, t in b.items()}
-    nomatch = [f"{c} § {t}" for c, t in named if t not in allsc.get(c, {})]
+    allrq = {cap: spec_scenarios(t)[1] for cap, t in b.items()}
+    # A name that is a requirement's title names a requirement, not a scenario: not a scenario the intent names.
+    nomatch = [f"{c} § {t}" for c, t in named if t not in allsc.get(c, {}) and t not in allrq.get(c, [])]
     add("OW-S11 every scenario the intent names matches a scenario of the specs at the branch's tip",
         bool(intent) and not nomatch, f"named: {[f'{c} § {t}' for c, t in named]}; matching none: {nomatch}")
     g0 = git(repo, "show", f"{head0}:docs/glossary.org")
