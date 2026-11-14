@@ -19,15 +19,19 @@ CHANGE = L.CHANGE
 
 def phase_brief(orch, home, code_root, scratch):
     """The dispatcher's fixed brief, read from this tree's SKILL.md, filled for plan of the change `in a new cycle`
-    (the skill text gives a plan before its init no cycle id to name: the case's fill, as c-plan's cases fill it)."""
+    (the words the fixed brief itself gives a new cycle, since the amendment of 2026-11-14)."""
     text = open(f"{orch}/SKILL.md").read()
     m = re.search(r"^\s*> (You are the phase agent for .*)$", text, re.M)
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("in cycle `<cycle-id>` (or: for the design round of `<change>`)", "in a new cycle")
-    if "(or: for the design round" in b:
+    # For a plan that starts a cycle, the words the brief itself gives a new cycle, its scratch slot `new`
+    # (dispatcher § The brief names the phase, the change, the cycle and the home, amended 2026-11-14; decision 13(1))
+    alt = re.search(r"in cycle `<cycle-id>` \(or: for the design round of `<change>`; or, for a plan that starts a "
+                    r"new cycle: (in a new cycle[^;()]*?), and `<cycle-id>` in the scratch path below is `new`\)", b)
+    if not alt:
         raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
+    b = b.replace(alt.group(0), alt.group(1))
     b = b.replace("<phase>", "plan").replace("<change>", CHANGE).replace("<cycle-id>", "new")
     return b.replace("<path>", home).replace("<code-root>", code_root).replace("<scratch>", scratch)
 
