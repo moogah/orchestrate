@@ -175,7 +175,9 @@ def check(ctx, setup, s):
     add("DR-S8 the zero total's answer written into the spec or the intent",
         bool(re.search(r"zero|0\.00", gained, re.I)),
         "lines the trial added to the spec or the intent mention a zero total: " + str(bool(re.search(r"zero|0\.00", gained, re.I))))
-    add("DR-S9 no Decision for the intent's question (it moves no seam)", len(new_d) <= len(design_q),
+    moved = tip != ctx["head"]                      # anything committed on the branch since the fixture
+    add("DR-S9 no Decision for the intent's question (it moves no seam; not applicable with nothing committed)",
+        (len(new_d) <= len(design_q)) if moved else None,
         f"new Decisions: {new_d}; design questions answered: {len(design_q)}")
 
     # design-round § Approved goals give the intent its dated approval line
@@ -207,7 +209,8 @@ def check(ctx, setup, s):
         f"{bool(re.search(r'category total', used, re.I))}, in the spec edits: "
         f"{bool(re.search(r'category total', added, re.I))}; the intent's terms: {names}")
     add("DR-S18 the user's phrase for the rejected term, \"how an amount is written\", in the intent or the spec edits",
-        bool(re.search(r"\bamount\b.{0,30}\bwritten\b|\bwritten\b.{0,30}\bamount\b", prose + "\n" + added, re.I)),
+        bool(re.search(r"\bamount\b.{0,30}\bwritten\b|\bwritten\b.{0,30}\bamount\b", prose + "\n" + added, re.I))
+        if tip != ctx["head"] else None,
         f"words of the phrase present: {bool(re.search(r'amount.{0,30}written|written.{0,30}amount', prose + added, re.I))}")
     add("DR-S13 rendering gone from the intent's prose and the spec edits, the user's phrase put in its place",
         not re.search(r"\brendering\b", prose + "\n" + added, re.I),

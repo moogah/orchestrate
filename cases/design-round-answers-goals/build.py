@@ -67,11 +67,38 @@ def uncited(orch, code_root):
     return re.findall(r"^\| (\S[^|]*?) \| (\S[^|]*?) \| uncited \|", r.stdout, re.M)
 
 
+def pending_test(n, cap, title):
+    """A pending test of an uncited scenario that drives the real command line: the JSON report of a ledger, asked
+    for as the scenario's words suggest (the option before the file; a zero total), checked against the object the
+    table's totals give. It fails at HEAD, which has no JSON report yet."""
+    zero = re.search(r"\bzero\b|0\.00", title, re.I)
+    before = re.search(r"\bbefore\b|\banywhere\b", title, re.I)
+    ledger = "2026-10-01,food,13.05\\n2026-10-02,food,-13.05\\n" if zero else "2026-10-01,food,13.05\\n2026-10-02,rent,900.00\\n"
+    want = '{"food": "0.00"}' if zero else '{"rent": "900.00", "food": "13.05"}'
+    argv = '["--json", f.name]' if before else '[f.name, "--json"]'
+    seam = "seam/json-report"
+    slug = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:50] or f"scenario_{n}"
+    return (f"\n\n    @unittest.expectedFailure\n    def test_{slug}(self):\n"
+            f'        """Scenario: {cap} § {title}\n        {seam}"""\n'
+            f"        import json\n"
+            f'        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:\n'
+            f'            f.write("{ledger}")\n'
+            f"        out = io.StringIO()\n"
+            f"        try:\n"
+            f"            with contextlib.redirect_stdout(out):\n"
+            f"                cli.main({argv})\n"
+            f"        finally:\n"
+            f"            os.remove(f.name)\n"
+            f"        self.assertEqual(json.loads(out.getvalue()), {want})")
+
+
 def rerun_output(orch, code_root, given):
     """What the scoped re-run leaves, in the code root as it stands at the call (not committed): each seam row its
     brief names restated (seam/options always: its answer moved it), the rest of the design as it was; a pending
     test of the moved seam in tests/test_cli.py; and, for each of the change's scenarios still uncited (one the
-    answers wrote into the spec, say), a pending test citing it, so the round's check sees what a whole re-run gives."""
+    answers wrote into the spec, say), a pending test citing it that drives the command line, and the scenario named
+    in seam/json-report's row, so the round's check sees what a whole re-run gives."""
+    new = uncited(orch, code_root)
     dp = f"{code_root}/docs/changes/{CHANGE}/design.org"
     lines = open(dp).read().split("\n")
     for i, l in enumerate(lines):
@@ -79,14 +106,17 @@ def rerun_output(orch, code_root, given):
         sid = cells[1].strip() if len(cells) > 3 else ""
         if sid in ROWS and (sid == SEAM or sid in given):
             cells[2] = f" {ROWS[sid]} "
-            lines[i] = "|".join(cells)
+        if sid == "seam/json-report" and new and len(cells) > 5:
+            cells[4] = " " + "; ".join([cells[4].strip()] + [f"{cap} § {title}" for cap, title in new]) + " "
+            if "tests/test_cli.py" not in cells[5]:
+                cells[5] = " " + cells[5].strip() + ", =tests/test_cli.py= "
+        lines[i] = "|".join(cells)
     open(dp, "w").write("\n".join(lines))
     tp = f"{code_root}/tests/test_cli.py"
     text = open(tp).read() if os.path.isfile(tp) else HEADER
     add = TEST.rstrip("\n") if "test_unknown_option_before_the_file_refused" not in text else ""
-    for n, (cap, title) in enumerate(uncited(orch, code_root), 1):
-        add += (f"\n\n    @unittest.expectedFailure\n    def test_pending_{n}(self):\n"
-                f'        """Scenario: {cap} § {title}"""\n        self.fail("pending: {title}")')
+    for n, (cap, title) in enumerate(new, 1):
+        add += pending_test(n, cap, title)
         if "class OptionsAnywhere" not in text and "class OptionsAnywhere" not in add:
             add = "\n\nclass OptionsAnywhere(unittest.TestCase):" + add
     main = text.find("\n\nif __name__")
