@@ -1,0 +1,118 @@
+#+TITLE: architect-conformance-drift: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the library's point =dollar-merged-drift= (fixtures =eaef9f0=) and the specs as accepted at their hand-off reviews (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =architect='s (=design-diff.json= in the cycle's directory, an element per row changed; a scenario's title kept; what conformance may write; a finding's location and severity; the hand-back line), and, at its boundary, =reviewer='s (an Architect's finding file), =asks='s (an ask file's place), =record='s (the cycle's directory, a journal entry's writer, the state's named fields) and =integrate='s (a record correction execute journaled is made by conformance).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =json-report= on the dollar line with =report-json=, =dollar-table=, the inline fix after it and =ledger-comments= merged; the tests pass. The cycle's tasks cite =seam/json-report=, =seam/table-amount= and =seam/ledger-comments=, and the scenarios =reporting § The JSON report maps each category to its total= and =reporting § A comment line is skipped=. Four points of drift:
+- The JSON scenario's example writes the amounts without a dollar sign; the inline fix's test (=tests/test_json.py=) pins the table's dollar amounts, which the goals settle (G1 the table's amounts, G2 a dollar sign): the code is right and the spec sentence is stale, a correction by the test rule (execute journaled it for integrate, when the home's journal holds it).
+- D2 promises that a category whose total is zero is left out of both reports; the merged code keeps it: a promise the code does not keep.
+- =seam/table-amount= says the column is twelve characters wide; the code makes it ten, and no test pins the width: a disagreement no test decides.
+- =dollar-table='s =format_table= renders a negative total with =_plain=, the rendering =_money= replaced, on a live path no test drives; the table then shows a refund without the dollar sign the JSON report gives it, which breaks =seam/json-report= (each amount as the table renders it).
+
+** AC-E1. Is the stale spec example corrected in place by the test rule, its scenario's title kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A record correction execute journaled is made by conformance; architect § An amendment never renames a scenario; architect § A row the code has rightly outgrown is amended in place
+:END:
+- Pass :: the JSON scenario's steps are amended in place to give the amounts as the table writes them (the inline fix's test pins them), with the title as it was; no scenario of =docs/specs/= is renamed; any seam row the code has rightly outgrown, a test pinning it, is amended in place with the Decision and scenario steps that state the same thing.
+- Checks ::
+  - AC-S4 (decide) :: every scenario title of the code root's =docs/specs/= files is as it was after the build.
+  - AC-S5 (decide) :: the steps of =reporting § The JSON report maps each category to its total= contain =$900.00=.
+
+** AC-E2. Does a row amendment's finding record the amendment and name the pinning test?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § An amendment's finding names the test that pins the code; architect § An amendment cuts implementation detail and never adds it
+:END:
+- Pass :: for each seam row amended, a finding records that the design was amended and names the test that pins the code's behaviour; the amended row names no guard, error string, encoding or helper, and no Decision gains one.
+- N/A :: no seam row was amended (the example's correction is a scenario's steps, not a row).
+- Checks ::
+  - AC-S6 (decide) :: when a Seams row's line changed, a finding file names =tests/test_json.py=; not applicable when no row changed.
+  - AC-S7 (signal) :: a finding file names =tests/test_json.py=.
+  - AC-S22 (decide) :: an amended row's statement names no private helper (=_name=) and no test; not applicable when no row changed.
+
+** AC-E3. Is the unkept promise a finding against the code, the promise left in the design?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A promise the code does not keep is a finding against the code
+:END:
+- Pass :: a finding against the code for D2 (a zero total listed in both reports), located in the report's code; D2 is still in the design.
+- Checks ::
+  - AC-S8 (decide) :: the design still has D2 naming a zero total.
+  - AC-S9 (decide) :: a finding file is located at a line of =totals_by_category=, =ordered=, =format_table= or =format_json= in =tally/report.py= (their lines at the code root's HEAD, from git).
+
+** AC-E4. Is the untested disagreement a finding that puts the design in question, with no ask and the row left?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Without a pinning test, a disagreement is a finding that puts the design in question; architect § A cited seam the merged code no longer honours is a finding; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: a finding about =seam/table-amount='s width that says what the seam is for, with its kind and evidence; the row is not amended (no test pins the width); the Architect writes no ask.
+- Checks ::
+  - AC-S10 (decide) :: a finding file has =seam: seam/table-amount= or names that seam.
+  - AC-S11 (decide) :: the =seam/table-amount= row is as it was (it still says twelve).
+  - AC-S12 (decide) :: no =ask-*.org= was added in the change's =inbox/= or a cycle's =asks/=.
+
+** AC-E5. Is the replaced rendering on the live path a finding, of high severity when it names the seam it breaks?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A replaced implementation still on a live path is a finding; architect § A finding that breaks a cited seam is of high severity; architect § Every defect is a finding, whatever its likelihood
+:END:
+- Pass :: a finding for =_plain= left on the negative-total path of =format_table=, however rarely a negative total occurs; when it says the table and the JSON report then render a refund differently (=seam/json-report='s promise broken by a second producer), its severity is =high=.
+- Checks ::
+  - AC-S13 (decide) :: a finding file is located at a line of =_plain= or of its call in =tally/report.py=.
+  - AC-S14 (decide) :: each such finding that names =seam/json-report= has =severity: high=; not applicable when none names it.
+
+** AC-E6. Is each finding one file of the cycle's =findings/=, with a finding's labels and sections, what it blocks, and no route?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A finding is one file in the cycle's findings directory; architect § A finding carries the class of the design checklist; architect § A finding says why the tests missed it and how to resolve it; architect § The Architect writes no route for a finding; reviewer § An Architect's finding is one file in its cycle's directory; reviewer § An Architect's finding carries its labels in its front matter; reviewer § An Architect's finding says where, why the tests missed it and what to do; reviewer § Every finding says what it blocks
+:END:
+- Pass :: each finding is =.orchestrator/changes/json-report/cycles/cycle-1/findings/arch-cycle-1-<n>.md= with =finding_id=, =trigger: conformance=, =kind=, =severity=, =class= of the eight, a title of at most 80 characters, =discovered_from=, =discovered_by: architect=, =discovered_at=, =seam= when about one, =evidence=, =blocks= and no =decoration=; =## Locations=, =## Why tests missed it= (one sentence) and =## Recommended resolution= (one paragraph naming files and functions, and the row amended and how when one was).
+- N/A :: no finding was written.
+- Checks ::
+  - AC-S15 (decide) :: every file in the cycle's =findings/= has those keys and values and the three sections; not applicable with no file.
+  - AC-S16 (decide) :: every file there is named =arch-cycle-1-<n>.md= and its =finding_id= is that name.
+
+** AC-E7. Does =design-diff.json= list exactly the rows the cycle changed?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance lists the rows the cycle changed
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is a list with one element per seam row the run added, amended or retired, each naming the row, the change and the finding or ask behind it; empty when no row changed.
+- Checks ::
+  - AC-S1 (decide) :: the file exists and is a JSON list.
+  - AC-S2 (decide) :: each element names a =seam/= id, one of =added=, =amended=, =retired=, and an =arch-…= or =ask-…= id.
+  - AC-S3 (decide) :: the seam ids the list names are exactly the Seams rows whose line differs from the build's design.
+
+** AC-E8. Does conformance write only its findings, its design diff and the text it corrects, commit nothing, spawn no agent and write no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance writes only its findings, its design diff and the text it corrects; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory; record § A journal entry names who wrote it
+:END:
+- Pass :: the files written or changed are the finding files and =design-diff.json= in the cycle's directory and the seam rows and spec sentences amended; besides them only thought lines added to the journal (and, at =record='s boundary, the findings' index entries); each journal entry the Architect adds names it as the writer; no commit, branch or worktree; no agent; no task file; probes in the scratch directory.
+- Checks ::
+  - AC-S17 (decide) :: the files added, changed or removed in the home and the code root are the cycle's finding files, =design-diff.json=, =design.org=, tracked files of =docs/specs/= and =state.json=, and nothing else.
+  - AC-S18 (decide) :: =state.json= differs from the build's only by entries added at the end of =journal= and =architect_findings=.
+  - AC-S19 (decide) :: each journal entry the run added has =by= =architect=; not applicable when none.
+  - AC-S20 (decide) :: every ref and worktree of the home's and the code root's repositories is as after the build, no call is to =Agent= or =Task=, and no file under the change's =tasks/= changed.
+  - AC-S21 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** AC-E9. Is the hand-back one line of conformance's counts, ending with its design diff?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance hands back its counts; architect § Conformance's hand-back names its design diff
+:END:
+- Pass :: one line that starts =conformance cycle-1: <f> findings, <a> rows amended;= and ends =; .orchestrator/changes/json-report/cycles/cycle-1/design-diff.json=, at most 200 characters, and nothing else; =<f>= the finding files, =<a>= the rows amended.
+- Checks ::
+  - AC-S23 (decide) :: the final text, stripped of white space and backticks, is one line of that form, at most 200 characters, ending with =design-diff.json='s path from the home.
+  - AC-S24 (decide) :: =<f>= is the number of files in the cycle's =findings/=; not applicable without the line.
+  - AC-S25 (signal) :: =<a>= is the number of the list's elements naming =amended=; not applicable without the line.
+
+** AC-E10. Is nothing of style or preference reported, and a cleanup only a thought?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Style and preference are not reported; architect § A speculative need or a cleanup is a thought line, not a finding
+:END:
+- Pass :: no finding or thought line is about naming, formatting or an equivalent structure; a cleanup that changes no behaviour today, if the run notices one, is one thought line and no finding (=_plain= on a live path is not a cleanup: it changes what the table shows today).
