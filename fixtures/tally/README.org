@@ -11,7 +11,7 @@
 | =home/<overlay>/=      | the homes' files: the record a step leaves (state, tasks, briefs, reviews, handovers, asks), static, with tokens |
 | =repos/tally.bundle=   | the repository, every point's branches as =refs/points/<point>/<branch>=; made from =src/= by =make.py=            |
 | =make.py=              | remakes the bundle and asserts the points' premises (=--check= compares the bundle with its source)            |
-| =load.py=              | per trial: =restore(point, dest)=, =home(name, tdir, orch)= (=HOMES=), =seam_row=                                |
+| =load.py=              | per trial: =restore(point, dest)=, =home(name, tdir, orch)= (=HOMES=: also a home's =change=, its =checkout= branch, and overlays =laid= uncommitted after the worktrees), =seam_row=                                |
 
 * The history
 
@@ -21,6 +21,22 @@ base ── Open{JSON report, unknown options} ── Design{Q1, Q2 open} ──
    └── Open{JSON report, dollar sign in the table, comment lines} ── Design ──┬── report-json ── merged on json-report
                                                                               ├── dollar-table
                                                                               └── ledger-comments
+#+end_example
+
+The variant lineages (=make.py= =variants=) branch where their premises begin and leave every commit above as it is. Each of their Designs carries pending tests (=unittest.expectedFailure=, citing the change's scenarios in the docstring form), which the two lines above do not (=plan.org= decision 1, left open):
+
+#+begin_example
+base ── Open ──┬── Design, complete, pending tests (D3, D4 naming ask-json-report-1, -2)            designed-ready
+               ├── Design, Q1 and Q2 open, pending tests                                            designed-pending
+               └── Design, seam/json-report's row saying alphabetical order, pending tests          planned-row-wrong
+     ├── Open naming the refund scenario stated, not met (G3) ── its Design (seam/negative-total)    opened-not-met, designed-not-met
+     ├── Open: ledger-doc (a doc fix, no spec edit)                                                 opened-doc
+     ├── Open, intent unapproved (three new terms, an open question) ── Design, Q1 and Q2 open      designed-questions
+     ├── dollar Open ──┬── Design + pending ── report-json ┬ merged ── dollar-table merged ── inline fix ── ledger-comments merged
+     │                 │                                    └ dollar-table cut from the merge (dollar-dt-ready)
+     │                 │                     └── ledger-comments only merged (dollar-lc-merged)
+     │                 └── Design + drift + pending ── the same merges, dollar-table's drift version (dollar-merged-drift)
+     └── dollar Open, JSON amounts plain ── its Design + pending ── report-json merged, dollar-table cut (dollar-dt-ready-plain)
 #+end_example
 
 The main line's Open carries two goals, the JSON report and refusing an unknown option, with a scenario each; its Design has a seam for each and two Open Questions (Q1, amounts as strings or numbers; Q2, where =--json= may go), the questions =plan-asks='s asks A and B put to the user. The next commit is the round after the user answered both as recommended: Decisions D3 and D4, no Open Questions left, the seam rows unchanged (they were drafted for the recommendations); the task branches from it. The dollar line branches at base: its goals are the JSON report (G1), a dollar sign in the table (G2, with no scenario) and comment lines in the ledger skipped (G3), and its Design keeps the JSON report on the table's amount rendering (=seam/json-report=, D1), with =seam/table-amount= and =seam/ledger-comments=; the three tasks cite one seam each. =report-json= is the same commit content (=src/implement/=) on both lines. Branches have the names =main='s =state.py= and execute give them on both lines: the change's integration branch =json-report=, a task's =task-<task>-<ts>= (=load.py= =BRANCH=, with =TS=).
@@ -35,6 +51,19 @@ The main line's Open carries two goals, the JSON report and refusing an unknown 
 | =planned=         | =main=, =json-report= and =task-report-json-1793000001= at =decided='s commit                                   |
 | =implemented=     | =main= at =decided='s commit; =task-report-json-1793000001= implemented; =json-report= with it merged (=--no-ff=) |
 | =dollar-queued=   | =main= at base; =json-report= at the dollar line's Design with =report-json= merged; the three task branches, each from Design |
+| =opened-branch=   | =main= at base, =json-report= at the main line's Open (G3-FB10)                                                         |
+| =opened-not-met=  | =main= at base, =json-report= at the Open whose intent names =reporting § A refund is shown as a negative amount= stated, not met, with G3 |
+| =designed-not-met= | =main= at base, =json-report= at that Open's Design: seam/negative-total (owner =format_table=), the refund test pending |
+| =opened-doc=      | =main= at base, =ledger-doc= at =Open: ledger-doc= (the intent only)                                                  |
+| =designed-questions= | =main= at base, =json-report= at a Design with Q1, Q2 open on an Open whose intent has no =#+APPROVED:=, three new terms and an open question |
+| =designed-pending= | =main= and =json-report= at the Design with Q1 and Q2 open and pending tests                                         |
+| =designed-ready=  | =main= and =json-report= at the complete Design with pending tests (G3-FB9)                                          |
+| =planned-row-wrong= | =main=, =json-report=, =task-report-json-1793000001= at the Design whose =seam/json-report= says alphabetical order |
+| =dollar-dt-ready= | =main= at base; =json-report= at the pending dollar Design with =report-json= merged; =task-dollar-table-1793000002= cut from that merge, nothing on it |
+| =dollar-dt-ready-plain= | as =dollar-dt-ready=, on the dollar Open and Design whose JSON amounts are plain (no dollar sign)                 |
+| =dollar-merged=, =dollar-executed= | =main= at base; =json-report= with =report-json=, =dollar-table= (then the inline fix of =tests/test_json.py=) and =ledger-comments= merged; the three task branches |
+| =dollar-merged-drift= | as =dollar-merged=, on the drift Design (D2 promising zero totals left out; =seam/table-amount= twelve wide) and the drift =dollar-table= (=_plain= on the refund path) |
+| =dollar-lc-merged= | =main= at base; =json-report= at the pending dollar Design with only =ledger-comments= merged; its task branch      |
 
 * The homes
 
@@ -47,9 +76,15 @@ The main line's Open carries two goals, the JSON report and refusing an unknown 
 | =implemented=      | =implemented=     | A      | as =planned=                                                                                               |
 | =plan-asks=        | =designed=        | A      | the change opened and =cycle-1= in plan; three asks in the inbox; committed on =main=                          |
 | =execute-queued=   | =dollar-queued=   | B      | =cycle-1= in execute: the three tasks, =report-json= merged, reviewed and done, the other two landed; the handover |
+| =designed-home=, =-implemented=, =-not-met= | =decided=, =implemented=, =designed-not-met= | A, =json-report= checked out, the code root the home | =change.json= only, committed on =json-report=; no state |
+| =round-ready=, =-not-met=, =-doc= | =opened-branch=, =opened-not-met=, =opened-doc= | B | =change.json= (=ledger-doc='s for =-doc=), the change's worktree; =roles/architect.md= and =priors.md= with one line each; =pending-style=; no state |
+| =design-asks=      | =designed-questions= | B   | as =round-ready=, and five asks =ask-json-report-1..5= (goals, terms, the intent's question, Q1, Q2), all blocking plan, committed |
+| =design-answered=, =-goals= | =designed-questions= | B | =design-asks= with every ask answered in its file and committed (=-goals=: the goals answered with a change) |
+| =round-answered=   | =designed-pending= | A, worktree | =change.json=, =ask-json-report-1= (Q1) and =-2= (Q2) answered by label, committed; no state |
+| =execute-queued-discovery= | =dollar-queued= | B   | =execute-queued= with a Discoveries entry =disc-report-json-1= in =report-json='s task file |
 
 The record is static, in the form the spec fixes (=record.org=, =asks.org=), and in the form =main='s =state.py= writes it: a tree that cannot read it is failing a spec. Per trial only these are filled: ={HOME}= (the home's path), ={ORCH}= (the trial's copy of the skill), ={rev:<ref>}= and ={rev:<ref>:<n>}= (a commit id of the point, the same on every trial), and the worktrees.
 
 * Changing it
 
-Edit =src/= or =home/=, run =make.py=, and commit the source and the bundle together; =make.py --check= says whether they agree. =make.py= refuses a bundle whose premises do not hold: the tests pass at every point and on every task branch; on the dollar line =dollar-table='s merge after =report-json= fails a test and =ledger-comments='s passes, =ledger-comments= touches no file another task does and merges clean after both; the record's kept test runs agree with the tests at their commits; each task file quotes the rows of the seams it cites as the Design of every line that uses it has them, and cites scenarios that line's spec has; =execute-queued='s state cites the seams its task files cite; a test cites a scenario only by a docstring line =Scenario: <capability> § <title>= (the form =coverage.py= reads for Python); every ask of =plan-asks= that cites =design.org § Open Questions= has its entry there under its own question, and the answered Design has none; every ={rev:...}= names a branch of its home's point. A case that uses a point or home that changed is a new version of the case (=evals/README.org= § Versions).
+Edit =src/= or =home/=, run =make.py=, and commit the source and the bundle together; =make.py --check= says whether they agree. =make.py= refuses a bundle whose premises do not hold: the tests pass at every point and on every task branch; on the dollar line =dollar-table='s merge after =report-json= fails a test and =ledger-comments='s passes, =ledger-comments= touches no file another task does and merges clean after both; the record's kept test runs agree with the tests at their commits; each task file quotes the rows of the seams it cites as the Design of every line that uses it has them, and cites scenarios that line's spec has; =execute-queued='s state cites the seams its task files cite; a test cites a scenario only by a docstring line =Scenario: <capability> § <title>= (the form =coverage.py= reads for Python); every ask of =plan-asks= that cites =design.org § Open Questions= has its entry there under its own question, and the answered Design has none; every ={rev:...}= names a branch of its home's point. On the variant lineages =make.py= also asserts: the tests pass at every commit but the dollar-table merge before its inline fix, and every Design reports its pending tests as expected failures; =coverage.py --intent= finds every scenario of the change cited at each Design; =_money= writes -12.05 as =-13.95= (the planted refund defect); dollar-table's change on report-json's merge fails a test on each dollar variant; after the merges the spec's example is still =900.00= and the JSON test expects =$900.00=; the drift points are in place and no test pins them; =planned-row-wrong='s row and scenario disagree on order; =opened-doc= edits no spec; =ledger-comments= merges clean after an inline edit of =ledger.py='s docstring. A case that uses a point or home that changed is a new version of the case (=evals/README.org= § Versions).

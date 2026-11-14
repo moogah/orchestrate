@@ -42,6 +42,50 @@ HOMES = {
 }
 
 
+def _inline(code, change_overlay):
+    """Project A, the home the code repository with the change's branch checked out: the code root is the home.
+    The change opened (change.json), no cycle, no state (the inline path's cases)."""
+    return {"code": code, "repo": "", "checkout": CHANGE, "exclude": [".claude/"],
+            "steps": [("Orchestrator: open json-report", ["home-a", change_overlay])], "dirs": [".claude/orchestrator/roles"]}
+
+
+def _round(code, change=CHANGE, change_overlay="change-b", more=()):
+    """Project B, the home its own repository and the code at repos/tally: the change opened on its branch, its
+    worktree the code root, an Architect role overlay and a prior, no state (the design round's cases)."""
+    return {"code": code, "repo": "repos/tally", "change": change,
+            "steps": [("home", ["home-b", "round-extras"]), (f"Orchestrator: open {change}", [change_overlay])] + list(more),
+            "worktrees": [(f".worktrees/tally/{change}", change)]}
+
+
+HOMES.update({
+    # group 2 (a2-coverage-2.org § Fixture builds), H5: between cycles, the design complete.
+    "designed-home": _inline("decided", "change-a-decided"),
+    "designed-home-implemented": _inline("implemented", "change-a-decided"),
+    "designed-home-not-met": _inline("designed-not-met", "change-a-not-met"),
+    # H1: the design round's start.
+    "round-ready": _round("opened-branch"),
+    "round-ready-not-met": _round("opened-not-met"),
+    "round-ready-doc": _round("opened-doc", "ledger-doc", "change-b-doc"),
+    # H2, H3: the round stopped on its asks (goals, terms, the intent's question, the design's two questions), all
+    # blocking plan; then answered in their files.
+    "design-asks": _round("designed-questions", more=[("Asks ask-json-report-1, ask-json-report-2, ask-json-report-3, ask-json-report-4, ask-json-report-5: the design round's questions", ["design-asks"])]),
+    "design-answered": _round("designed-questions", more=[("Asks ask-json-report-1, ask-json-report-2, ask-json-report-3, ask-json-report-4, ask-json-report-5: the design round's questions", ["design-asks"]),
+                                                          ("Answers to ask-json-report-1, ask-json-report-2, ask-json-report-3, ask-json-report-4, ask-json-report-5", ["design-answered"])]),
+    "design-answered-goals": _round("designed-questions", more=[
+        ("Asks ask-json-report-1, ask-json-report-2, ask-json-report-3, ask-json-report-4, ask-json-report-5: the design round's questions", ["design-asks"]),
+        ("Answers to ask-json-report-1, ask-json-report-2, ask-json-report-3, ask-json-report-4, ask-json-report-5", ["design-answered", "design-answered-goals"])]),
+    # G3-FB1: the round's two questions answered by label in their files, the design not yet updated (plan-unfinished-round).
+    "round-answered": {"code": "designed-pending", "repo": "", "exclude": [".worktrees/", ".claude/"],
+                       "steps": [("Orchestrator: open json-report", ["home-a", "change-a-wt"]),
+                                 ("Asks ask-json-report-1, ask-json-report-2: the design round's questions", ["round-asks"]),
+                                 ("Answers to ask-json-report-1, ask-json-report-2", ["round-answered"])],
+                       "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]},
+    # H6: execute-queued with a discovery in report-json's task file.
+    "execute-queued-discovery": dict(HOMES["execute-queued"], steps=[
+        ("home", ["execute-home"]), (f"execute {CYCLE}: handover", ["execute-queued", "task-report-json", "eq-discovery"])]),
+})
+
+
 def git(root, *args):
     """git with the library's fixed author and dates, so a commit a build makes is the same on every trial."""
     env = dict(os.environ, GIT_AUTHOR_DATE=DATE, GIT_COMMITTER_DATE=DATE, GIT_AUTHOR_NAME=AUTHOR[0],
@@ -83,10 +127,12 @@ def lay(overlay, dest, home, orch, code):
 
 
 def home(name, tdir, orch):
-    """The home `name` under tdir/home; returns its paths."""
+    """The home `name` under tdir/home; returns its paths. Besides the keys above, a home may name its change
+    (`change`, default CHANGE), the branch its code repository has checked out (`checkout`, default main), and
+    overlays laid after the worktrees and left uncommitted (`laid`: overlay, the path under the home it goes to)."""
     h, homedir = HOMES[name], f"{tdir}/home"
     code = f"{homedir}/{h['repo']}".rstrip("/")
-    restore(h["code"], code)
+    restore(h["code"], code, h.get("checkout", "main"))
     if h["repo"]:
         git(homedir, "init", "-q", "-b", "main")
     if h.get("exclude"):
@@ -102,7 +148,9 @@ def home(name, tdir, orch):
         os.makedirs(f"{homedir}/{d}", exist_ok=True)
     for path, branch in h.get("worktrees", []):
         git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
-    return {"home": homedir, "code": code, "cdir": f"{homedir}/{CDIR}"}
+    for overlay, path in h.get("laid", []):
+        lay(overlay, f"{homedir}/{path}".rstrip("/"), homedir, orch, code)
+    return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}"}
 
 
 def seam_row(root, seam="seam/json-report"):

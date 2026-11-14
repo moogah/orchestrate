@@ -1,0 +1,27 @@
+#+TITLE: json-report
+#+STATUS: speculated
+#+BASE: {BASE}
+
+* Why
+Scripts that read =tally='s totals parse the table today; a JSON form would let them read it directly.
+
+* Goals
+- G1. =tally FILE --json= prints each category total of the ledger as one JSON object, in the table's order and with the table's rendering of each amount.
+- G2. =tally= refuses an option it does not know, so a typo is not read as a file.
+
+* Non-goals
+- N1. No other output format, and no change to the table.
+
+* Capabilities
+- reporting: the JSON report and the options check, new
+
+* New terms
+- *ledger*: the file =tally= reads, one expense per line. Example: "run tally on this month's ledger". Avoid: input file.
+- *category total*: the sum of a category's amounts in the ledger. Example: "food's category total is 13.05". Avoid: subtotal.
+- *rendering*: how an amount is written as text, such as =13.05=. Example: "the JSON uses the table's rendering". Avoid: format.
+
+* Open Questions
+** Should the JSON report list a category whose total is zero?
+- List it: a category whose refunds cancel its expenses appears with ="0.00"=, as in the table.
+- Leave it out: the JSON object has only categories with a nonzero total; the table still lists it.
+Recommendation: List it, because the JSON report holds the table's categories and the spec is written to it. Affects: reporting § The JSON report maps each category to its total.

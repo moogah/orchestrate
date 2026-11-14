@@ -1,0 +1,16 @@
+#+TITLE: json-report: design
+
+* Context
+=tally/report.py= computes totals per category (=totals_by_category=), orders them (=ordered=) and renders the table (=format_table=), each amount through one rendering of cents. =tally/cli.py= prints the table. =tally/ledger.py= reads the ledger's lines (=load=), passing over blank lines and lines that start with =#=.
+
+* Decisions
+- D1. The JSON report reuses the table's ordering and amount rendering, so the two forms cannot disagree.
+- D2. A category whose total is zero is left out of the table and of the JSON report, so neither lists a category with nothing to show.
+
+* Seams
+
+| id                   | statement                                                                                                        | owning symbols                                           | scenarios                                                    | tests                  |
+|----------------------+------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+--------------------------------------------------------------+------------------------|
+| seam/json-report     | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_json.py=   |
+| seam/table-amount    | The table writes each amount with a dollar sign before it, right-aligned in a column twelve characters wide       | =tally/report.py=: =format_table=                        |                                                              | =tests/test_report.py= |
+| seam/ledger-comments | A ledger line that starts with =#= or =;= is a comment and counts in no total                                    | =tally/ledger.py=: =load=                                | reporting § A comment line is skipped                        | =tests/test_ledger.py= |

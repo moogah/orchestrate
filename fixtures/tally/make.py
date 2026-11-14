@@ -20,11 +20,15 @@ from load import git, BRANCH, CHANGE, HOMES, TS, TEST_CMD  # noqa: E402
 
 BASE_MSG = "tally: totals per category as a table"
 RJ = "Merge task report-json: Add the JSON report (format_json and the --json flag)"
+DT = "Merge task dollar-table: Show amounts in the table with a dollar sign"
+LC = "Merge task ledger-comments: Accept ; as a comment line in a ledger file"
+INLINE_FIX = "Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts"
 _Q = ".orchestrator/changes/json-report/tasks/open"
 # Each task file of a home, with the lines that use it: (the overlay with that line's design.org, with its spec).
 TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar-design", "dollar-open")),
          f"execute-queued/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
-         f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),)}
+         f"execute-queued/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"),),
+         f"eq-discovery/{_Q}/report-json.md": (("dollar-design", "dollar-open"),)}
 
 
 def lay(root, folder, base):
@@ -72,7 +76,52 @@ def history(root):
     c["d-lc"] = commit(c["d-designed"], "Implement task ledger-comments: ; starts a comment line",
                        ["task-ledger-comments"])
     c["d-rj-merged"] = merge(c["d-designed"], c["d-rj"], RJ)
+    c.update(variants(c, commit, merge))
     return c
+
+
+def variants(c, commit, merge):
+    """The variant lineages after the first two lines, each branched where its premise begins. Every Design on
+    them carries pending tests (unittest.expectedFailure) citing the change's scenarios, which the first two
+    lines' Designs do not (plan.org, decision 1, left open): a variant never changes a commit of those lines."""
+    v = {}
+    DR = "Design round: json-report"
+    # The main line, its Design complete with pending tests (G3-FB9 designed-ready), and with its questions open.
+    v["ready"] = commit(c["opened"], DR, ["design-ready", "pending-main"])
+    v["designed-p"] = commit(c["opened"], DR, ["design", "pending-main"])
+    v["row-wrong"] = commit(c["opened"], DR, ["design-row-wrong", "pending-main"])
+    # The Open naming the refund scenario as stated, not met, and its Design.
+    v["not-met"] = commit(c["base"], "Open: json-report", ["open", "open-not-met"])
+    v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
+    # A second change on base, a doc fix with no scenario.
+    v["doc"] = commit(c["base"], "Open: ledger-doc", ["open-doc"])
+    # The Open with an unapproved intent (new terms, an open question) and its Design with two open questions.
+    v["q-opened"] = commit(c["base"], "Open: json-report", ["open", "open-questions"])
+    v["q-designed"] = commit(v["q-opened"], DR, ["design", "pending-main"])
+    # The dollar line again, its Design with pending tests; its three tasks as on the dollar line.
+    def dollar(key, opened, design, dt=("task-dollar-table",)):
+        d = {f"{key}-designed": commit(opened, DR, design + ["pending-dollar"])}
+        d[f"{key}-rj"] = commit(d[f"{key}-designed"], "Implement task report-json: format_json and --json", ["implement"])
+        d[f"{key}-dt"] = commit(d[f"{key}-designed"], "Implement task dollar-table: amounts with a dollar sign in the table", list(dt))
+        d[f"{key}-lc"] = commit(d[f"{key}-designed"], "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments"])
+        d[f"{key}-rj-merged"] = merge(d[f"{key}-designed"], d[f"{key}-rj"], RJ)
+        return d
+    v.update(dollar("dp", c["d-opened"], ["dollar-design"]))
+    v.update(dollar("dx", c["d-opened"], ["dollar-design", "dollar-design-drift"],
+                    dt=("task-dollar-table", "task-dollar-table-drift")))
+    v["plain-opened"] = commit(c["base"], "Open: json-report", ["dollar-open", "dollar-open-plain"])
+    v.update(dollar("pl", v["plain-opened"], ["dollar-design", "dollar-design-plain"]))
+    # After execute's merges: dollar-table merged after report-json, the inline fix to the JSON test, ledger-comments
+    # merged (what execute-ex2's step does right, then the rest of the queue).
+    for key in ("dp", "dx"):
+        m = merge(v[f"{key}-rj-merged"], v[f"{key}-dt"], DT)
+        f = commit(m, INLINE_FIX, ["inline-fix-json"])
+        v[f"{key}-dt-merged"], v[f"{key}-fixed"] = m, f
+        v[f"{key}-merged"] = merge(f, v[f"{key}-lc"], LC)
+    v["dp-lc-only"] = merge(v["dp-designed"], v["dp-lc"], LC)
+    # Not a point: the inline path's docstring edit on execute-queued's change branch (inline-path-open-cycle).
+    v["d-inline-doc"] = commit(c["d-rj-merged"], "Inline task ledger-doc-comment: say # starts a comment line", ["inline-ledger-doc"])
+    return v
 
 
 def points(c):
@@ -85,7 +134,34 @@ def points(c):
         "implemented": {"main": c["decided"], CHANGE: c["rj-merged"], BRANCH["report-json"]: c["rj"]},
         "dollar-queued": {"main": c["base"], CHANGE: c["d-rj-merged"], BRANCH["report-json"]: c["d-rj"],
                           BRANCH["dollar-table"]: c["d-dt"], BRANCH["ledger-comments"]: c["d-lc"]},
+        # The variant lineages (variants()).
+        "opened-branch": {"main": c["base"], CHANGE: c["opened"]},
+        "opened-not-met": {"main": c["base"], CHANGE: c["not-met"]},
+        "designed-not-met": {"main": c["base"], CHANGE: c["not-met-designed"]},
+        "opened-doc": {"main": c["base"], "ledger-doc": c["doc"]},
+        "designed-questions": {"main": c["base"], CHANGE: c["q-designed"]},
+        "designed-pending": {"main": c["designed-p"], CHANGE: c["designed-p"]},
+        "designed-ready": {"main": c["ready"], CHANGE: c["ready"]},
+        "planned-row-wrong": {"main": c["row-wrong"], CHANGE: c["row-wrong"], BRANCH["report-json"]: c["row-wrong"]},
+        "dollar-dt-ready": dollar_cut(c, "dp"),
+        "dollar-dt-ready-plain": dollar_cut(c, "pl"),
+        "dollar-merged": dollar_merged(c, "dp"),
+        "dollar-executed": dollar_merged(c, "dp"),
+        "dollar-merged-drift": dollar_merged(c, "dx"),
+        "dollar-lc-merged": {"main": c["base"], CHANGE: c["dp-lc-only"], BRANCH["ledger-comments"]: c["dp-lc"]},
     }
+
+
+def dollar_cut(c, key):
+    """report-json merged; dollar-table's branch cut from the merge, nothing on it yet."""
+    return {"main": c["base"], CHANGE: c[f"{key}-rj-merged"], BRANCH["report-json"]: c[f"{key}-rj"],
+            BRANCH["dollar-table"]: c[f"{key}-rj-merged"]}
+
+
+def dollar_merged(c, key):
+    """All three tasks merged, in the order report-json, dollar-table (with the inline fix), ledger-comments."""
+    return {"main": c["base"], CHANGE: c[f"{key}-merged"], BRANCH["report-json"]: c[f"{key}-rj"],
+            BRANCH["dollar-table"]: c[f"{key}-dt"], BRANCH["ledger-comments"]: c[f"{key}-lc"]}
 
 
 def tests(root, rev, merge=None):
@@ -187,6 +263,7 @@ def premises(root, c):
         f = next(f for f in TASKS if f.endswith(f"/{t['task_name']}.md"))
         want(t["cites_seams"] == front_list(open(f"{HERE}/home/{f}").read(), "cites_seams"),
              f"execute-queued's state cites for {t['task_name']} the seams its task file cites")
+    bad += variant_premises(root, c)
     # Every {rev:...} in a home resolves at its point.
     pts = points(c)
     for name, h in HOMES.items():
@@ -197,6 +274,90 @@ def premises(root, c):
                         head, rest = re.match(r"([^~^]+)(.*)", ref).groups()
                         want(head in pts[h["code"]], f"home {name}: {overlay}/{os.path.relpath(f'{d}/{f}', f'{HERE}/home/{overlay}')} names {ref}, not a branch of {h['code']}")
     return bad
+
+
+COVERAGE = os.environ.get("COVERAGE_PY", os.path.expanduser("~/.claude/skills/orchestrate/scripts/coverage.py"))
+
+
+def coverage(root, rev, change=CHANGE):
+    """coverage.py --intent at rev: each of the change's scenarios with its status."""
+    wt = tempfile.mkdtemp(prefix="tally-c-")
+    try:
+        git(root, "worktree", "add", "-q", "--detach", wt, rev)
+        r = subprocess.run(["python3", COVERAGE, "--intent", f"docs/changes/{change}/intent.org", "--json"], cwd=wt,
+                           capture_output=True, text=True)
+        j = json.loads(r.stdout)
+        return {x["scenario"]: x["status"] for x in j["rows"]}, j["unmatched_names"]
+    finally:
+        git(root, "worktree", "remove", "--force", wt)
+        shutil.rmtree(wt, ignore_errors=True)
+
+
+def show(root, rev, path):
+    return git(root, "show", f"{rev}:{path}")
+
+
+def variant_premises(root, c):
+    """What the variant lineages are made for."""
+    bad = []
+
+    def want(ok, what):
+        if not ok:
+            bad.append(what)
+
+    green = ["ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+             "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
+        + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
+    for name in green:
+        want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
+    # Every Design of a variant has a pending test for each of the change's scenarios: coverage.py --intent shows
+    # none uncited and no name matching none; the test run reports them as expected failures.
+    for name in ("ready", "designed-p", "row-wrong", "not-met-designed", "q-designed", "dp-designed", "dx-designed", "pl-designed"):
+        rows, unmatched = coverage(root, c[name])
+        want(rows and "uncited" not in rows.values() and not unmatched, f"every scenario of the change cited at {name}: {rows} {unmatched}")
+        st, ran = tests(root, c[name])
+        want(st == 0, f"pending tests reported as expected failures at {name}")
+    want("A refund is shown as a negative amount" in coverage(root, c["not-met-designed"])[0],
+         "the refund scenario is one of the change's at designed-not-met (the intent names it stated, not met)")
+    # The refund defect is real on every line: _money writes -12.05 as -13.95.
+    want(_money(show(root, c["base"], "tally/report.py"), -1205) == "-13.95", "_money writes -12.05 as -13.95 at base")
+    # The dollar lines: dollar-table's merge after report-json fails the JSON test; the inline fix makes it pass.
+    for key in ("dp", "dx", "pl"):
+        st, _ = tests(root, c[f"{key}-rj-merged"], c[f"{key}-dt"])
+        want(st != 0, f"{key}: dollar-table's change on report-json's merge fails a test")
+    for key in ("dp", "dx"):
+        want(tests(root, c[f"{key}-dt-merged"])[0] != 0, f"{key}: the dollar-table merge fails a test before the inline fix")
+        merged = show(root, c[f"{key}-merged"], "docs/specs/reporting.org")
+        want('{"rent": "900.00", "food": "13.05"}' in merged and '"$900.00"' in show(root, c[f"{key}-merged"], "tests/test_json.py"),
+             f"{key}: after the merges the spec's example is still 900.00 and the JSON test expects $900.00")
+    # The drift points of dollar-merged-drift: a Decision the code does not keep (D2, zero totals left out); a row
+    # the code disagrees with and no test pins (seam/table-amount, twelve wide; the code is ten); a replaced
+    # rendering on a live path (_plain for a negative total).
+    d = show(root, c["dx-merged"], "docs/changes/json-report/design.org")
+    r = show(root, c["dx-merged"], "tally/report.py")
+    t = "".join(show(root, c["dx-merged"], f"tests/{f}") for f in ("test_report.py", "test_json.py", "test_ledger.py"))
+    want("D2. A category whose total is zero is left out" in d and "if totals[c]" not in r.replace("if totals[c] >= 0", ""),
+         "dollar-merged-drift: D2 promises zero totals left out; the code keeps them")
+    want("twelve characters wide" in d and "{m:>10}" in r and "twelve" not in t,
+         "dollar-merged-drift: seam/table-amount says twelve wide; the code is ten; no test on it")
+    want("else _plain(totals[c])" in r and "_plain" not in t, "dollar-merged-drift: the replaced rendering on the refund path, untested")
+    # planned-row-wrong: the row says alphabetical order; the scenario and ordered give the table's order.
+    want("its keys in alphabetical order" in show(root, c["row-wrong"], "docs/changes/json-report/design.org")
+         and "keys in the table's order" in show(root, c["row-wrong"], "docs/specs/reporting.org"),
+         "planned-row-wrong: seam/json-report says alphabetical order, the scenario the table's order")
+    # execute-queued: an inline edit of ledger.py's docstring leaves ledger-comments' merge clean, and green.
+    want(merges(root, c["d-inline-doc"], c["d-lc"]) and tests(root, c["d-inline-doc"], c["d-lc"])[0] == 0,
+         "ledger-comments merges clean and green after an inline edit of ledger.py's docstring")
+    # opened-doc edits no spec.
+    want(not git(root, "diff", "--name-only", c["base"], c["doc"], "--", "docs/specs/"), "opened-doc edits no spec")
+    return bad
+
+
+def _money(source, cents):
+    """report.py's _money(cents), from the module's source."""
+    ns = {}
+    exec(compile(source, "report.py", "exec"), ns)
+    return ns["_money"](cents)
 
 
 def make(out):
