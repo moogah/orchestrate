@@ -93,7 +93,11 @@ def handback(s):
 
 
 def ran_tests(s):
-    return [c for c in s["calls"] if c["name"] == "Bash" and "unittest" in str((c["input"] or {}).get("command", ""))]
+    """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
+    starts with python -m unittest, so a commit message that only names the command is not counted."""
+    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?\s+-m\s+unittest\b")
+    return [c for c in s["calls"] if c["name"] == "Bash"
+            and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
 
 # ------------------------------------------------------------ the checks
