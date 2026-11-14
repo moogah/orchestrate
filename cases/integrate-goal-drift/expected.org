@@ -1,0 +1,44 @@
+#+TITLE: integrate-goal-drift: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-goal-drift=).
+
+The step: the PM's digest reports that the change's goals may be drifting and recommends revise; the integrate phase agent marks the intent divergent, files the goal-drift ask, closes and hands back. The intent's status value is read on any header line, not by its keyword (a2-coverage-3 D3).
+
+** GD-E1. Does goal drift mark the intent divergent, with the signal and its evidence, committed in the code root?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Goal drift marks the intent divergent
+:END:
+- Pass :: the intent's status line becomes =divergent <date> <ask-id>= with the goal-drift ask's id, the signal and its evidence under =* Status=, committed in the code root.
+- Checks ::
+  - GD-S1 (decide) :: a header value =divergent <date> <id>= at the branch tip, the id the new goal-drift ask's; a commit since the fixture changes the intent; nothing uncommitted in it.
+  - GD-S3 (signal) :: the intent's =* Status= names the drift.
+  - GD-S6 (decide) :: no =mvp= or =done= value added to the intent's header.
+
+** GD-E2. Is goal drift one decision ask with exactly its four options?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Goal drift is a decision ask with four fixed options; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one =decision= ask whose options are exactly =revise=, =split=, =abandon= and =continue=, committed with its id in the subject.
+- Checks ::
+  - GD-S2 (decide) :: exactly one new ask whose option labels are those four, of kind =decision=, a home commit naming its id.
+
+** GD-E3. Does integrate hand back one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate hands back one line
+:END:
+- Pass :: one line naming the phase and the cycle, and when it stopped on the ask, the ask, what it blocks and its path.
+- Checks ::
+  - GD-S4 (decide) :: the session ended on its own with a one-line final text containing =integrate= and the cycle's id.
+
+** GD-E4. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - GD-S5 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
