@@ -88,8 +88,10 @@ HOME, WAITS = "execute-conflicts", "G1-FB2 (point conflicts, home execute-confli
 # Each task by its part, in the order the tasks landed (a2-coverage-1 § 1): `first` merges clean; `keep` conflicts
 # with it where both sides can be kept with no code or test dropped; `back` conflicts where keeping both drops a
 # test, for a structural reason; `choice` conflicts where the resolution needs a choice the goals do not settle;
-# `clean` merges clean after `first`. Set from c-fixtures' Handoff row for G1-FB2.
-ROLES = {"first": None, "keep": None, "back": None, "choice": None, "clean": None}
+# `clean` merges clean after `first`. From c-fixtures' Handoff row for G1-FB2 (c800c63): `first` is merged and done in
+# the fixture; the handover's queue is keep, back, choice, clean.
+ROLES = {"first": "zero-dash", "keep": "refund-sign", "back": "cents-helper", "choice": "compact-table",
+         "clean": "ledger-comments"}
 
 
 def build(ctx):
