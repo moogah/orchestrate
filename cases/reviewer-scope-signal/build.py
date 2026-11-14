@@ -1,8 +1,8 @@
 """Fixture for reviewer-scope-signal: the Reviewer of task dollar-table, at its merge and the inline fix after it (what
 the execute phase's step leaves); the Reviewer's brief, as the execute phase writes it.
 
-The home is the library's `review-dollar-table` (a2-coverage-2's H8, "a Reviewer home at dollar-table's fix", on the
-point `dollar-merged`, P6): Project B, json-report on the dollar line with report-json merged, then dollar-table
+The home is the library's `integrate-ready` (a2-coverage-2's H8 on the point `dollar-merged`, P6; the fixture agent
+names it the Reviewer's home "at the inline fix" too, its review of dollar-table taken out by the build): Project B, json-report on the dollar line with report-json merged, then dollar-table
 (Merge task dollar-table: ...), then the inline fix that sets the JSON test to the table's dollar amounts. The task asks
 for a dollar sign in the table (seam/table-amount); the table and the JSON report share one amount rendering (D1), so
 the task's change, and the fix after it, change the JSON report too, and the reporting scenario's example (the JSON
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Write"]   # reads, probes, writes one review file; no Edit, no Agent
-HOME = "review-dollar-table"                        # the library's home (a2-coverage-2 H8's Reviewer home, on P6)
+HOME = "integrate-ready"                            # the library's home (a2-coverage-2 H8 on P6: its Reviewer home "at the inline fix")
 TASK = "dollar-table"
 
 
@@ -87,15 +87,13 @@ def coverage_row(orch, checkout, cite):
 
 
 def reviewed(root, cdir):
-    """(merge base, merge commit): the reviewed commit is the task's merge_commit in the state when it has one, else
-    the inline fix after its merge; the base is the first parent of the task's merge."""
+    """(merge base, merge commit): the reviewed commit is the inline fix after the task's merge, the code the Reviewer
+    reads; the base is the first parent of the task's merge."""
     line = L.git(root, "log", "--first-parent", "--format=%H %P\t%s", L.CHANGE)
     entries = [(l.split("\t", 1)[0].split(), l.split("\t", 1)[1]) for l in line.split("\n") if "\t" in l]
     merge = next(ids for ids, s in entries if s.startswith(f"Merge task {TASK}"))
     fix = next((ids[0] for ids, s in entries if s.startswith(f"Inline fix after merging task {TASK}")), merge[0])
-    st = json.load(open(f"{cdir}/state.json")) if os.path.isfile(f"{cdir}/state.json") else {}
-    rec = next((t.get("merge_commit") for t in st.get("tasks", []) if t.get("task_name") == TASK), None)
-    return merge[1], (L.git(root, "rev-parse", rec) if rec else fix)
+    return merge[1], fix                   # the fix, whatever the state names (overnight decision 4 is open)
 
 
 def build(ctx):
@@ -105,6 +103,8 @@ def build(ctx):
     root = code_root(HOME, h)
     p = paths(ctx["trial_dir"], home)
     base, merge = reviewed(root, p["cdir"])
+    if os.path.isfile(p["review"]):                   # the home is integrate's start: the task's review is already
+        os.remove(p["review"])                         # there; the case's Reviewer writes it, so it is taken out
     os.makedirs(os.path.dirname(p["checkout"]), exist_ok=True)
     L.git(root, "worktree", "add", "-q", "--detach", p["checkout"], merge)
     task = open(p["task_file"]).read()
