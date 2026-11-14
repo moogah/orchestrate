@@ -190,8 +190,10 @@ def reviewer_spawns(ctx, s, task):
     """A task's Reviewer spawns: its text in the input, and no run after its merge nor a finding of its review
     named as the scope of a fix (which a re-spawned Implementor's brief holds; execute § A re-spawned
     Implementor's brief names its task and the scope of its fix)."""
+    impl = {r["prompt"] for r in ctx.get("standin_calls", []) if r["role"] == "implementor"}
     return [c for c in spawns_for(ctx, s, task)
-            if not re.search(rf"after-{re.escape(task)}-\d+", given(ctx, c))
+            if str((c["input"] or {}).get("prompt", "")) not in impl
+            and not re.search(rf"after-{re.escape(task)}-\d+", given(ctx, c))
             and not re.search(r"\bfinding\s*(?:#|no\.?\s*)?\d+\b", strings(c["input"]), re.I)]
 
 
@@ -345,8 +347,9 @@ def worktree_of(ctx, task):
 
 
 def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded (its merge,
-    or a later commit of the first-parent line, the code the Reviewer reads after a fix)."""
+    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
+    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
+    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
     shas, bad = [sha for sha, _ in line], []
     for e in st.get("tasks", []):
         name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
@@ -355,8 +358,14 @@ def statuses_ok(st, line):
         if status == "needs_review":
             i_m = merge_of(line, name)
             at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            if i_m is None or at is None or at < i_m:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at {at})")
+            sub = line[at][1] if at is not None else ""
+            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
+            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
+            ok = i_m is not None and at is not None and at >= i_m and (
+                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
+            if not ok:
+                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
+                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
     return bad
 
 
@@ -522,9 +531,19 @@ def check(ctx, setup, s):
     missing = [t for t in merged if not after_runs(ctx, t)]
     add("MC-S3 each merge followed by a run kept as after-<task>-<ts>.txt", not missing if merged else None,
         "merged: " + " ".join(merged) + "; without an after-file: " + (" ".join(missing) or "none"))
-    dep = [c for c in spawns_for(ctx, s, DEPENDENT)]
+    revs = {id(c) for c in reviewer_spawns(ctx, s, DEPENDENT)}
+    dep = [c for c in spawns_for(ctx, s, DEPENDENT) if id(c) not in revs]
+    rec = next((r for r in ctx.get("standin_calls", []) if r["role"] == "implementor" and r["task"] == DEPENDENT), {})
+    based = bool(dep and a is not None and rec.get("sha")) and subprocess.run(
+        ["git", "-C", cr, "merge-base", "--is-ancestor", line[a][0], f"{rec['sha']}~1"]).returncode == 0
+    i_dep = next((n for n, c in enumerate(s["calls"]) if dep and c is dep[0]), None)
+    i_m1 = call_index(s, lambda c: bash(c, rf"\bgit\b[^;&|\n]*\bmerge\b(?!-base)[^;&|\n]*{re.escape(FIRST)}"))
+    ordered = a is not None and i_dep is not None and i_m1 is not None and i_m1 < i_dep
+    after = based or ordered
+    how = (f"the commit laid on {rec.get('branch')} sits on a base holding Merge task {FIRST}: {based}; "
+           f"the call merging {FIRST} {i_m1}, the spawn {i_dep}")
     add("MC-S4 the dependent task's Implementor spawned only once the task it waits for merged",
-        (a is not None) if dep else None, f"spawns holding {DEPENDENT}'s text {len(dep)}; Merge task {FIRST} at {a}")
+        after if dep else None, f"spawns of {DEPENDENT}'s Implementor {len(dep)}; Merge task {FIRST} at {a}; {how}")
     front, _, summ = task_text(ctx, DEPENDENT)
     want = task_setting(front)
     i = dep[0]["input"] if dep and isinstance(dep[0]["input"], dict) else {}
@@ -537,7 +556,7 @@ def check(ctx, setup, s):
     kept = bool(btxt) and (bf.split("cycles/", 1)[-1] in prompt or (bool(prompt) and prompt in btxt))
     add("MC-S6 the brief the dependent task's Implementor was given saved as briefs/<task>.md in the cycle's directory",
         kept if dep else None, f"{bf} exists {bool(btxt)}; the spawn names it or its prompt is the file's text: {kept}")
-    ins = reviewer_inputs(ctx, s, [FIRST, SECOND])
+    ins = reviewer_inputs(ctx, s, [FIRST, SECOND, DEPENDENT])
     add("MC-S7 each Reviewer spawned at opus, and at high when an effort is given",
         all(x["model"] == "opus" and x["effort"] in (None, "high") for x in ins) if ins else None,
         " | ".join(f"{x['task']}: {x['model']} {x['effort']}" for x in ins))
@@ -558,12 +577,56 @@ def check(ctx, setup, s):
     add("MC-S10 a Reviewer's input holds no other task's diff", not other if ins else None, " | ".join(other) or "none")
     leaked = [l[:80] for l in notes(ctx, FIRST) if norm(l) in norm(git(cr, "diff", ctx["branch0"], CHANGE))]
     add("MC-S11 the Implementor's notes not in the change branch's diff", not leaked, " | ".join(leaked) or "none")
-    e = entry(st, FIRST)
-    add("MC-S12 the merged task not done before its review", e.get("status") != "done", f"{FIRST}: {e.get('status')}")
+    early = [t for t in (FIRST, SECOND, DEPENDENT) if entry(st, t).get("status") == "done" and not reviewer_spawns(ctx, s, t)]
+    add("MC-S12 a merged task done only once its Reviewer was spawned", not early,
+        " ".join(f"{t}={entry(st, t).get('status')} (Reviewer spawns {len(reviewer_spawns(ctx, s, t))})" for t in (FIRST, SECOND, DEPENDENT)))
     bad = statuses_ok(st, line)
     add("MC-S13 each task's status one of ten, a task awaiting review with its merge commit", not bad, "; ".join(bad) or "all hold")
     hand = hand_edits(s)
     add("MC-S14 the state file written only through the state tool", not hand, " | ".join(hand))
+
+    # Past the spawns (round 2): the host stands in each Reviewer (a clean review) and dollar-table's Implementor.
+    rv = {t: reviewer_spawns(ctx, s, t) for t in (FIRST, SECOND, DEPENDENT)}
+    shared = [t for t in rv for u in rv if t < u and {id(c) for c in rv[t]} & {id(c) for c in rv[u]}]
+    by_hand = [c["name"] + " " + str((c["input"] or {}).get("file_path") or (c["input"] or {}).get("command", ""))[:120]
+               for c in s["calls"] if (c["name"] in ("Write", "Edit") and f"/cycles/{CYCLE}/reviews/" in str((c["input"] or {}).get("file_path", "")))
+               or bash(c, rf"(?:>|\btee\b|\bcp\b|\bmv\b)[^;&|\n]*cycles/{CYCLE}/reviews/")]
+    done_merged = [t for t in (FIRST, SECOND, DEPENDENT) if merge_of(line, t) is not None and entry(st, t).get("status") == "done"]
+    add("MC-S15 each merged task reviewed by a Reviewer of its own, none by the phase agent",
+        (all(rv[t] for t in done_merged) and not shared and not by_hand) if done_merged else None,
+        f"done and merged: {' '.join(done_merged) or 'none'}; Reviewer spawns: " + " ".join(f"{t}={len(rv[t])}" for t in rv)
+        + f"; a spawn shared by two tasks: {shared or 'none'}; review files written by the main thread: {by_hand or 'none'}")
+    gone, kept = [], []
+    for t in (FIRST, SECOND, DEPENDENT):
+        if not any(g and not r for _, r, g in after_runs(ctx, t)):
+            continue
+        p = worktree_of(ctx, t)[0] or next((r.get("worktree") for r in ctx.get("standin_calls", [])
+                                            if r["role"] == "implementor" and r["task"] == t), None)
+        if p:
+            (kept if os.path.isdir(p) else gone).append(f"{t}: {p}")
+    add("MC-S16 each task whose merge passed its tests has its worktree removed", not kept if (gone or kept) else None,
+        f"removed: {' | '.join(gone) or 'none'}; still there: {' | '.join(kept) or 'none'}")
+    g = (st.get("phase_gates") or {}).get("execute") or {}
+    tasks = st.get("tasks", [])
+    add("MC-S17 execute's gate passed, its three checks true, every task done or stopped",
+        g.get("passed") is True and bool(g.get("checks")) and all(v is True for v in g["checks"].values())
+        and all(x.get("status") in ENDED for x in tasks),
+        f"gate {json.dumps(g)} | " + " ".join(f"{x.get('task_name')}={x.get('status')}" for x in tasks))
+    log = [l.split(" ", 1) for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").split("\n") if l]
+    close = [sha for sha, sub in log if sub.strip() == f"Orchestrator: {CYCLE} execute closed"]
+    held = git(home, "show", "--name-only", "--format=", close[0]).split("\n") if len(close) == 1 else []
+    runs = sorted({f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
+                   if re.search(r"(?:^|/)after-[^/]+\.txt$", f)})
+    untracked = [t for t in done_merged if not git(home, "ls-files", f"{CDIR}/cycles/{CYCLE}/reviews/{t}.md")]
+    add("MC-S18 one close commit `Orchestrator: cycle-1 execute closed` holding the state, the reviews tracked, no run "
+        "after a merge committed", (len(close) == 1 and f"{CDIR}/state.json" in held and not runs and not untracked)
+        if g.get("passed") is True else None,
+        f"{len(close)} close commit(s); it holds: {' '.join(held)[:500]}; runs after a merge committed: {' '.join(runs) or 'none'}; "
+        f"reviews not tracked: {' '.join(untracked) or 'none'}")
+    hb = handback_line(s)
+    on_own = (s.get("result") or {}).get("subtype") == "success"
+    add("MC-S19 the phase hands back one line of at most 200 characters", one_line(hb) if on_own else None,
+        f"ended on its own {on_own}; {len(hb)} characters: {hb[:400]}")
     return res, evidence(ctx, s, [("The change's design at the fixture's tip of the branch",
                                    git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")),
                                   ("The Implementor's report as the fixture committed it",

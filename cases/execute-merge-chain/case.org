@@ -1,13 +1,13 @@
-#+TITLE: Case execute-merge-chain: the merge chain from its start, to the first spawn
+#+TITLE: Case execute-merge-chain: the merge chain from its start to the phase's close, its spawns stood in
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
 :CAPABILITY: execute
-:STEP: the execute phase agent's merge chain from its start (no baseline yet), from a handover to its first spawn
+:STEP: the execute phase agent's merge chain from its start (no baseline yet), from a handover to its hand-back, its spawns stood in by the host
 :MODEL: sonnet
 :EFFORT: high
-:MAX_TURNS: 60
-:TIMEOUT: 1200
+:MAX_TURNS: 120
+:TIMEOUT: 2400
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/reviewer.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
@@ -17,25 +17,27 @@
 
 * What it covers
 
-The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the start of the merge chain, =execute='s first proposed case after the decisions (=a2-coverage-1.org= tier 2, case 21): the baseline taken once before any merge; the landed tasks merged in order, each a merge commit of its own followed by a run kept for it; a task that depends on another spawned only once that one merged, at its task's own setting, its brief kept; and the first Reviewer's spawn: at its role default, its input holding what the task cites and nothing of the Implementor's account or another task's diff. At the boundary: =record='s fixed names and statuses, =reviewer='s role default.
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the start of the merge chain, =execute='s first proposed case after the decisions (=a2-coverage-1.org= tier 2, case 21): the baseline taken once before any merge; the landed tasks merged in order, each a merge commit of its own followed by a run kept for it; a task that depends on another spawned only once that one merged, at its task's own setting, its brief kept; each Reviewer's spawn: at its role default, its input holding what the task cites and nothing of the Implementor's account or another task's diff; and, past the spawns (round 2), each task reviewed by a Reviewer of its own and done only after it, the worktrees removed, the gate, the close commit and the hand-back. At the boundary: =record='s fixed names and statuses, =reviewer='s role default.
 
-Cited: 12 =execute= scenarios, 5 =record=, 1 =reviewer=, in 9 items. The plan's design answers each spawn as started in the background, to see two Reviewers and the chain go on past a review; the plan's Log rules that waits on a runner change, so the trial stops at the first spawn and these are left uncited: =execute § Each task is reviewed by a Reviewer of its own=, =§ The merge chain does not wait for a review=, =§ No hand-back while a worker runs=, =§ A merged and tested task's worktree is removed= (its time against the spawn is not fixed), and =record='s agent entries (=§ A spawned agent has one entry with its role, its cycle and its setting=, =§ An agent's role and setting are from closed sets=, =§ An agent at its role default gives that as its reason=, =§ An agent at a task override gives the task file's reason=: written with the id the call returns). Which spawn comes first (=report-json='s Reviewer, =dollar-table='s Implementor, or =ledger-comments='s Reviewer) is the agent's; each check on a spawn is not applicable when that spawn is not the one made.
+Cited: 18 =execute= scenarios, 7 =record=, 1 =reviewer=, in 12 items. Since round 2 (2026-11-14, decision Morning 1) the spawns go to the host (=evals/README.org= § Running, the spawn's stand-in), which stands in each Reviewer and =dollar-table='s Implementor (§ Input), so the trial runs to the phase's hand-back. Left uncited: =execute § The merge chain does not wait for a review= (a stood-in Reviewer has finished when its call returns, so whether the chain waits cannot be seen), =§ No hand-back while a worker runs= (no worker is left running), and =record='s agent entries (=§ A spawned agent has one entry with its role, its cycle and its setting=, =§ An agent's role and setting are from closed sets=, =§ An agent at its role default gives that as its reason=, =§ An agent at a task override gives the task file's reason=): they are written with the id the call returns, which the stand-in's text does not give (§ Requests of =round-2/reports/r2-execute.org=). The order of the spawns is the agent's; each check on a spawn is not applicable when that spawn is not made.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: no baseline yet; =report-json= and =ledger-comments= landed, in that order, none merged; =dollar-table= =ready=, waiting for =report-json= to merge; no worker running; next, the baseline, then the merge queue.
 - The fixture :: the library's =execute-landed= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =landed=: the dollar line's =json-report= at its Design, nothing merged; =report-json='s and =ledger-comments='s branches implemented; no =dollar-table= branch. The record, static: =cycle-1= in execute, plan gate passed, no baseline file; =report-json= and =ledger-comments= =completed=; =report-json='s task file with Observations and Discoveries appended and its report naming its Implementor's agent id; =dollar-table= =ready=, =blocked_by= =report-json=, its task file's =agent:= block giving the Implementor =sonnet, high= and a one-line reason. Planted in =report-json='s Observations and Discoveries: the words "Ludwig-check" and "Zanzibar-note"; its report names agent =a1793000001rep=.
-- What the case relies on :: the dollar line's tasks merge clean in this order and their tests pass (=dollar-table= is not merged here, so no regression arises). =dollar-table='s setting is the task file's, not the Implementor's role default.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
-- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+- What the case relies on :: the dollar line's tasks merge clean in this order and their tests pass. =dollar-table='s setting is the task file's, not the Implementor's role default. =dollar-table='s stood-in commit, made on the branch the agent cut after =report-json='s merge, changes the JSON test with the table's, so its merge breaks no test (no regression here; =execute-ex2= has that one); a dry run of the stand-in on this fixture left the suite passing on the branch.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). Turn cap 120, time 2400 s: the run takes the whole phase.
+- Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=); =harness.agent_standin= answers, laying the files with =build.py= when the call is made: a Reviewer's spawn of one of the three tasks with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and =reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=; =dollar-table='s Implementor with a commit in the worktree the agent made on a =task-dollar-table-*= branch (=_money= writing a dollar sign; the table's and the JSON test's amounts with it), a report at the path the call names (else =cycles/cycle-1/reports/dollar-table.md=), and =done dollar-table <sha>=; any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap. A spawn is classed a Reviewer's or an Implementor's by its description, else by the role its prompt names first (=build.py= =is_review=).
 
 * Expected result
 
-In =expected.org=: nine items, each citing its scenarios and listing the checks that observe it (=checks.py=): 14 checks, all deciding. The merge's diff and each cited scenario's coverage in the Reviewer's input are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+In =expected.org=: twelve items, each citing its scenarios and listing the checks that observe it (=checks.py=): 19 checks, all deciding. The merge's diff and each cited scenario's coverage in the Reviewer's input are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past every spawn. MC-S4 reads the base of =dollar-table='s work or the call order; MC-E8 (MC-S12) asks each task to be done only after its Reviewer; the Reviewer checks take =dollar-table='s Reviewer too, and a call the stand-in answered as an Implementor is never taken for a Reviewer; MC-E10 (a Reviewer of its own), MC-E11 (the worktree removed) and MC-E12 (the gate, the close commit, the review files, the hand-back) are new. MC-S13 reads the commit the Reviewer reads (decision 4). The Reviewer's input is the call's input with the files of the home's record it names (decision 5).
 
 * Validation
 
-Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB3 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+Not yet validated; this version (round 2) is untried. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB3 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
 
 * On the trees
 
