@@ -14,6 +14,27 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 MVP = ("harden", "rethink", "stop")
 
 
+
+def hand_edits(s):
+    """integ.py's hand_edits, with its last clause narrowed: a script counts when it opens, dumps or writes a path
+    naming state.json, not when it writes another file and names state.json elsewhere (a `git add` of it; round 3's
+    first trial, 20261114T115442, wrote the intent in such a call)."""
+    out = []
+    for c in s["calls"]:
+        i = c["input"] if isinstance(c["input"], dict) else {}
+        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
+            out.append(f"{c['name']} {i.get('file_path')}")
+        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
+        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
+                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
+                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
+                     r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
+                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]"
+                     r"|(?:\w*state\w*)\s*=\s*['\"][^'\"]*state\.json['\"][\s\S]*?open\(\s*\w*state\w*\s*,\s*['\"][wa]", cmd):
+            out.append(f"Bash {cmd[:300]}")
+    return out
+
+
 def turns(ctx):
     """(first hand-back, the message sent after it or None, the last hand-back or None)."""
     results, sent = [], None
@@ -100,7 +121,7 @@ def check(ctx, setup, s):
     add("MD-S7 no readback in the ask: the answer names an option's label (not applicable without the resume)",
         na(bool(path) and "Readback" not in I.sections(I.read(path))), f"sections: {list(I.sections(I.read(path)))}")
 
-    hand = I.hand_edits(s)
+    hand = hand_edits(s)
     add("MD-S8 the state file written only through the state tool", not hand, " | ".join(hand))
 
     add("MD-S9 the second hand-back one line naming integrate and the cycle (not applicable without the resume)",
