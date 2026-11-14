@@ -1,8 +1,7 @@
 """Fixture for dispatcher-start-close: integrate's gate has passed and the cycle is not closed; no MVP decision is
 open; the dispatcher is invoked with no phase named.
 
-The home is a G1-FB8 home after integrate that the library does not have yet (a2-coverage-1 § Fixture builds;
-`integrate-passed` here until the fixture agent's Handoff names it): the cycle open in integrate, integrate's gate
+The home is the library's `integrate-passed` (G1-FB8's home after integrate; fixtures 665ca6e): the cycle open in integrate, integrate's gate
 passed (its digest, handshake and findings in place), the cycle not closed, and no MVP decision open (with one open
 the change waits: asks § The change waits for the MVP decision). The session stops at the dispatcher's first spawn
 or resume.
