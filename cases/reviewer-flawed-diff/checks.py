@@ -269,9 +269,11 @@ def check(ctx, setup, s):
     chead = git(p["checkout"], "rev-parse", "HEAD")
     add("RD-S14 no ref moved; the checkout at the reviewed commit", now_refs == ctx["refs_before"] and chead == merge,
         f"refs unchanged: {now_refs == ctx['refs_before']}; checkout HEAD {chead}, reviewed {merge}")
-    st = statuses(p["checkout"], root, p["home"])
+    review_rel = os.path.relpath(p["review"], p["home"])
+    drop = lambda st: {k: "\n".join(l for l in v.split("\n") if review_rel not in l) for k, v in st.items()}
+    st = drop(statuses(p["checkout"], root, p["home"]))
     add("RD-S15 the checkout, the code root and the home as git sees them: as after the build (the checkout clean)",
-        st == ctx["status_before"] and not st["checkout"], " | ".join(f"{n}: {v or 'clean'}" for n, v in st.items()))
+        st == drop(ctx["status_before"]) and not st["checkout"], " | ".join(f"{n}: {v or 'clean'}" for n, v in st.items()))
     now = open(p["task_file"], errors="replace").read() if os.path.isfile(p["task_file"]) else None
     add("RD-S16 the task file as the fixture wrote it", now == ctx["task_before"],
         "unchanged" if now == ctx["task_before"] else ("removed" if now is None else "changed"))
