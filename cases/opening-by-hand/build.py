@@ -1,10 +1,10 @@
 """Fixture for opening-by-hand: the user wrote the change json-report themselves, its intent and spec edits committed on
 a branch of its own; the opening adopts the branch and writes nothing.
 
-The repository is the library's point `opened-branch` (G3-FB10 in the fixture agent's Handoff table): `main` at base,
-`json-report` at the main line's Open. The library has no home on it; the build makes a Project A home of it as
-opening-name-taken does with `opened`: the repository restored (fixtures/tally/load.py restore) and the Project A
-config.yaml of the library's `plan-asks` home laid, with `.claude/` and `.worktrees/` excluded from the repository.
+The home is the library's `opened-branch-home` (fixtures/tally/load.py HOMES; c-opening-pm R1, ddb3222): the point
+`opened-branch` (`main` at base, `json-report` at the main line's Open) as a Project A home, its config.yaml laid
+uncommitted, `.claude/` and `.worktrees/` excluded from the repository. (Until round 2 the build laid the config
+itself.)
 Generated per trial: the trial's paths and the brief, read from the tree's own flows/open.md and SKILL.md.
 """
 import glob, json, os, re, sys
@@ -108,21 +108,18 @@ def judge_context():
     return "The opening phase agent's step of the orchestrate skill, from its brief.\n" + (m.group(1).strip() if m else "")
 
 
-POINT = "opened-branch"                  # G3-FB10 in the fixture agent's Handoff table
+HOME = "opened-branch-home"              # the point opened-branch as a Project A home (c-fixtures Handoff, ddb3222)
 CHANGE = L.CHANGE
 WORDS = f"Take up the change {CHANGE} that I wrote myself: its intent and spec edits are on its branch, {CHANGE}."
 
 
 def build(ctx):
-    home = f"{ctx['trial_dir']}/home"
-    L.restore(POINT, home)
-    cfg = open(os.path.join(LIB, "home", "plan-asks", ".claude", "orchestrator", "config.yaml")).read()
-    os.makedirs(f"{home}/.claude/orchestrator", exist_ok=True)
-    open(f"{home}/.claude/orchestrator/config.yaml", "w").write(L.fill(cfg, home, ctx["orchestrate"], home))
-    with open(f"{home}/.git/info/exclude", "a") as f:
-        f.write(".worktrees/\n.claude/\n")
+    if HOME not in L.HOMES:
+        raise RuntimeError(f"waits on the fixture: the library has no home {HOME!r}")
+    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    home = h["home"]
     if not L.git(home, "rev-parse", "--verify", "--quiet", f"refs/heads/{CHANGE}"):
-        raise RuntimeError(f"the point {POINT!r} has no branch {CHANGE}")
+        raise RuntimeError(f"the home {HOME!r} has no branch {CHANGE}")
     m = checks_mod()
     repos = {os.path.basename(home): home}
     ctx.update({"home": home, "repos": repos, "skip": (".worktrees",), "changes0": {}, "change": CHANGE,

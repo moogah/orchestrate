@@ -4,7 +4,8 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
 =Open: <change>= commits (opening), the change's branch, the status of the repository and its worktrees, and
-change.json's branch (record: the change's directory in the home). evidence() collects what the eval agent reads,
+change.json's branch (record: the change's directory in the home), and the line =adopt <change>; <intent path>=
+(opening, since its amendment of 2026-11-14). evidence() collects what the eval agent reads,
 given whole, with any cut marked (D13). The trial ends at the hand-back, or at a first Agent call."""
 import json, os, re, shlex, subprocess, sys
 
@@ -351,4 +352,10 @@ def check(ctx, setup, s):
     rec = change_rec(ctx, change)
     add("BH-S3 change.json, if written, names the branch json-report as the change's",
         (rec.get("branch") == change) if rec else None, json.dumps(rec)[:600] or "not written")
+    raw, line = hand_back(s)
+    m = re.fullmatch(r"adopt ([\w.-]+); (\S+)", line)
+    pok, want = line_path_ok(ctx, change, m.group(2)) if m else (False, [])
+    add("BH-S5 the hand-back is adopt json-report; <the intent's path relative to the home, through its code root>",
+        bool(m) and m.group(1) == change and "\n" not in raw and len(raw) <= 200 and pok,
+        f"{len(raw)} characters: {raw[:400]} | paths that would do: {want}")
     return res, evidence(ctx, s)
