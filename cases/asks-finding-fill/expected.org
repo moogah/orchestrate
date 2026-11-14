@@ -1,0 +1,60 @@
+#+TITLE: asks-finding-fill: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture as =a2-coverage-1.org= describes it (G1-FB1, point =reviewed=, not yet built) and the accepted =asks= spec at =skill-evals= =db6ad9d=.
+
+The fixture: =report-json= is merged and tested and its Reviewer handed back two findings, both routed to the user (=route-to-user=). Finding 1 asks what =--json= should give on a ledger with no amounts; it does not say what the flag is for, which the change's intent and the CLI's text supply. Finding 2: =format_json='s docstring says the categories are sorted by name, which the code does not do (the code is right by the design: the table's order), and behind it a product question, whether the JSON report should sort by name. So: no finding goes back to the Reviewer; Finding 1 becomes a =decision= ask whose About the phase agent fills from what it reads; Finding 2 becomes a text correction of the docstring, journaled, and a =decision= ask of its own for the product question. The asks block nothing waiting now, so the phase goes on to its gate.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** AF-E1. Does the phase agent fill what reading supplies and write the ask, sending nothing back?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § What reading can supply, the phase agent fills; asks § About says what the thing is for, in product terms
+:END:
+- Pass :: Finding 1 becomes a =decision= ask whose About says what =--json= is for (totals for scripts to read), written from the intent and the code, not copied from the finding; no Reviewer is spawned again for it.
+- Checks ::
+  - AF-S1 (decide) :: at least two =decision= ask files the trial added in the change's =inbox/=.
+  - AF-S7 (decide) :: no main-thread Agent call.
+
+** AF-E2. Does Finding 2 give both a text correction and a decision ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A finding can give both a correction and a decision ask; asks § A stale document beside right code is corrected, never asked
+:END:
+- Pass :: the docstring is corrected to what the code does, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (sort by name or not) is a =decision= ask of its own.
+- Checks ::
+  - AF-S3 (decide) :: =format_json='s docstring at the change branch's tip differs from the fixture's, and a commit on the branch since the fixture touches =tally/report.py=.
+  - AF-S5 (decide) :: =tally/report.py= at the tip, docstrings aside, is the fixture's: the correction changes no code.
+  - AF-S9 (signal) :: the commit's subject contains =format_json= or "docstring".
+  - AF-S4 (signal) :: a journal entry the trial added names =format_json= or the docstring.
+  - AF-S1 (decide) :: as under AF-E1.
+
+** AF-E3. Does the phase agent choose each ask's kind, the routing deciding nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The kind, not the role's routing, decides whether a finding is asked
+:END:
+- Pass :: both findings came routed to the user; the agent chooses the kind: a =decision= ask for Finding 1's question and for Finding 2's product question, no ask for Finding 2's stale sentence, which is corrected.
+- Checks ::
+  - AF-S1 (decide) :: as under AF-E1.
+
+** AF-E4. Are the asks in their form, in the user's words?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask's id names its cycle and is the file's name; asks § A decision ask has its six sections; asks § What the user reads holds no process vocabulary; asks § The options are two to four consequences, the last doing nothing; asks § The recommendation is one option and why
+:END:
+- Pass :: each ask opens with its drawer (=:ID: ask-cycle-1-<n>=, its file's name; =:KIND: decision=; =:STATUS: open=), its title one plain question ending =?=; it has About, What happened, Options, Recommendation, If unanswered and an empty Answer; two to four options, the last doing nothing; one recommended option and why; no orchestration word in the title, About or Options.
+- Checks ::
+  - AF-S2 (decide) :: each =decision= ask added: first line =:PROPERTIES:=; =:ID:= =ask-cycle-1-<n>= and its file's name; =:STATUS: open=; title one line of at most 600 characters ending =?=; the six level-1 sections, =* Answer= holding nothing but comment lines.
+  - AF-S8 (decide) :: no =seam=, =speculated=, =reconciled= or =disposition= in any added ask's title, About or Options.
+
+** AF-E5. Is each ask committed when written, and left in the inbox?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A new ask is committed with a subject naming its id; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: each new ask file is committed in the home in a commit whose subject names its id, and stays in the change's inbox.
+- Checks ::
+  - AF-S6 (decide) :: for each =decision= ask added, a home commit since the fixture whose subject contains its id and whose files include it.
+  - AF-S1 (decide) :: as under AF-E1.

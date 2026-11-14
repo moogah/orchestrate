@@ -1,0 +1,42 @@
+#+TITLE: Case asks-finding-sendback: a review finding routed to the user without evidence goes back to its Reviewer
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the execute phase agent routing one review's finding, continued from a handover, to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 50
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/roles/reviewer.md orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13): a finding routed to the user that lacks what only redoing the analysis supplies goes back to the role that raised it, and no ask is written from it. Split from tier 3 case 30 of =overnight/reports/a2-coverage-1.org= (=asks-finding-fill=), because the send-back is a spawn and the trial stops at the first one (no runner change tonight, plan.org § Log).
+
+Cited: 1 =asks= scenario, in 1 item.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
+- The fixture :: the library's =execute-reviewed= home (G1-FB1: point =reviewed= on the main line, =report-json= merged with its tests passing), with the review of =report-json=, the task's finding count and the handover replaced before the home's last commit (=build.py= =review_with=, the same as =asks-finding-fill='s): the review holds one finding, a question routed to the user (=route-to-user=, =blocks: done=, its =about= given), saying some totals of =format_json= may come out wrong, "not reproduced": no line, no run, no reproduction.
+- What the case relies on :: nothing the phase agent can read supplies the missing evidence; it is the review's analysis to redo.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: one item with 2 deciding checks. The eval agent judges it against the evidence =checks.py= collects (the home's commits, files added or changed in the home, the review file, the spawn's input, the main thread's calls, the hand-back).
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-record-asks); waits on the fixture G1-FB1 (home =execute-reviewed=): =build.py= refuses until the library has it.
+
+* On the trees
+
+The send-back is in the skill text on =main= and =skill-evals= alike (=templates/ask.md= § What a finding must carry).
