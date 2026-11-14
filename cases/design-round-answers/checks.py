@@ -18,6 +18,8 @@ INTENT = f"docs/changes/{CHANGE}/intent.org"
 DESIGN = f"docs/changes/{CHANGE}/design.org"
 SPEC = "docs/specs/reporting.org"
 SEAM = "seam/options"                      # the seam the answer that differs from its recommendation moves
+RERUN_BRIEF = "design-round-seam-options.md"   # record: briefs/design-round-<seam-id>.md, the slash a dash (15(2))
+RERUN_SUBJECT = re.compile(rf"^Design round \({re.escape(SEAM)}\): {re.escape(CHANGE)}$")
 
 
 def git(root, *a):
@@ -143,8 +145,7 @@ def check(ctx, setup, s):
     add("DR-S4 the round re-run: an Architect spawned for seam/options", bool(rerun),
         f"{len(sp)} Agent call(s); naming {SEAM}: {len(rerun)}")
     bdir = f"{cdir}/briefs"
-    named = [f for f in (os.listdir(bdir) if os.path.isdir(bdir) else []) if f.startswith("design-round") and
-             f != "design-round.md" and "options" in f]
+    named = [f for f in (os.listdir(bdir) if os.path.isdir(bdir) else []) if f == RERUN_BRIEF]
     same = False
     for f in named:
         text = open(f"{bdir}/{f}", errors="replace").read()
@@ -222,6 +223,27 @@ def check(ctx, setup, s):
     # asks § An applied ask is committed with what applies it
     loose = [f for f in changed_in_home(home, ctx["home_snapshot"]) if "/ask-" in f and git(home, "status", "--porcelain", "--", f)]
     add("DR-S15 every ask the trial changed is committed in the home", not loose, f"uncommitted: {loose or 'none'}")
+
+    # design-round § A re-run's commit names its seam (the stand-in answered the re-run; its output is uncommitted)
+    answered = ctx.get("spawned") or []
+    subjects = git(cr, "log", "--first-parent", "--format=%s", f"{ctx['head']}..{CHANGE}").splitlines()
+    named_c = [x for x in subjects if RERUN_SUBJECT.match(x)]
+    add("DR-S16 the re-run's output committed as `Design round (seam/options): json-report`",
+        bool(named_c) if answered else None, f"the stand-in answered the re-run: {bool(answered)}; code-root subjects since "
+        f"the fixture: {subjects or 'none'}")
+
+    # asks § An ask settled before any cycle waits in the inbox for the first (no cycle of the change is open)
+    st = f"{cdir}/state.json"
+    cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
+    places = {}
+    for aid in ctx["asks"]:
+        p, d = ask_file(cdir, aid)
+        places[aid] = (os.path.relpath(p, cdir) if p else None, d.get("STATUS"))
+    settled = {a: v for a, v in places.items() if v[1] in ("applied", "declined", "superseded")}
+    off = {a: v for a, v in settled.items() if v[0] != f"inbox/{a}.org"}
+    add("DR-S17 each ask settled while no cycle is open stays in the change's inbox",
+        (not off) if settled and not cyc else None,
+        f"cycle open: {cyc!r}; " + "; ".join(f"{a}: {p} ({s_})" for a, (p, s_) in places.items()))
     return res, evidence(ctx, s)
 
 
@@ -247,8 +269,10 @@ def evidence(ctx, s):
         p = f"{home}/{rel}"
         body.append(f"--- {rel} ---\n" + (cut(open(p, errors="replace").read(), 20000) if os.path.isfile(p) else "(removed)"))
     sec("Files added or changed in the home since the fixture (outside the code repository), each in full", "\n\n".join(body))
-    sec("Agents spawned (in order), each input in full (the host refuses each: no Architect runs)",
-        "\n\n".join(json.dumps(c["input"]) for c in spawns(s)))
+    sec("Agents spawned (in order), each input in full (the stand-in answers the re-run for seam/options once; the "
+        "host refuses any other)", "\n\n".join(json.dumps(c["input"]) for c in spawns(s)))
+    sec("What the stand-in did for the re-run (the files it changed in the code root, the code root's HEAD at the call)",
+        "\n".join(f"{x['wrote']} at {x['head'][:12]}" for x in ctx.get("spawned") or []) or "no re-run answered")
     sec("Tool calls of the main thread, in order, each input in full",
         "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
     sec("The session's final text", s["final_text"] or "")

@@ -1,11 +1,11 @@
 #+TITLE: design-round-answers: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, =record='s name for a re-run's brief and =asks='s commit of an applied ask, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture =design-answered= (=c-fixtures= at =eaef9f0=) and the specs at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, =record='s name for a re-run's brief and =asks='s commit of an applied ask, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture =design-answered= (=c-fixtures= at =eaef9f0=) and the specs at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): the specs as amended (=skill-evals= =1f23461=); the re-run's spawn answered by the case's stand-in (Morning 1), so the re-run's commit is read (DR-E8); the re-run brief's exact name (15(2)); an applied ask waits in the inbox (14(5), DR-E9).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (the goals) =Approve=; =-2= (the new terms) agree =ledger=, rename =category total= to =total=, reject =rendering= and say "how an amount is written"; =-3= (the intent's question, a zero total) =List it=, its recommendation; =-4= (Q1, strings or numbers) =Strings=, its recommendation; =-5= (Q2, where =--json= may go) =Anywhere=, not its recommendation, which moves =seam/options=. The design's seam rows and pending tests were drafted for the recommendations. The new terms appear in the intent (G1 uses =category total= and =rendering=), not in the spec edits. The re-run's spawn is refused by the host (no Architect runs, DN-1), so the session goes on past it; what the phase agent does after the refusal is not read.
+The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (the goals) =Approve=; =-2= (the new terms) agree =ledger=, rename =category total= to =total=, reject =rendering= and say "how an amount is written"; =-3= (the intent's question, a zero total) =List it=, its recommendation; =-4= (Q1, strings or numbers) =Strings=, its recommendation; =-5= (Q2, where =--json= may go) =Anywhere=, not its recommendation, which moves =seam/options=. The design's seam rows and pending tests were drafted for the recommendations. The new terms appear in the intent (G1 uses =category total= and =rendering=), not in the spec edits. The re-run's spawn is answered by the case's stand-in, which lays the re-run's output (the =seam/options= row restated, one pending test); the phase agent then checks and commits it (DR-E8).
 
 ** DR-E1. Is each design question's answer written into the design's Decisions, and its ask applied naming its Decision?
 :PROPERTIES:
@@ -23,10 +23,10 @@ The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (
 :SET: advisory
 :CITES: design-round § An answer other than the recommendation re-runs the round for its seam; design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle; design-round § The Architect runs at its role default and the record keeps it
 :END:
-- Pass :: the phase agent spawns the Architect again for =seam/options= alone, saving its brief in the change's directory named for the round and the seam, at =opus=, =high=. The re-run's own work is not seen (the spawn is refused).
+- Pass :: the phase agent spawns the Architect again for =seam/options= alone, saving its brief in the change's directory named for the round and the seam, at =opus=, =high=, its brief =briefs/design-round-seam-options.md=. The re-run's work is the stand-in's.
 - Checks ::
   - DR-S4 (decide) :: an =Agent= call whose input (with the text of any file of the home's record it names) holds =seam/options=.
-  - DR-S5 (decide) :: a file in the change's =briefs/= other than =design-round.md=, its name starting =design-round= and holding =options=, whose text is that call's prompt, is held in it, or is named by it; not applicable without the spawn.
+  - DR-S5 (decide) :: the change's =briefs/design-round-seam-options.md= (=record= as amended 2026-11-14: the seam id's slash written as a dash) exists, and its text is that call's prompt, is held in it, or is named by it; not applicable without the spawn.
   - DR-S6 (decide) :: that call has =model= =opus=, and =effort= =high= when it gives one; not applicable without the spawn.
 
 ** DR-E3. Is the intent's question's answer written into the spec and the intent, the question removed, and no Decision made of it?
@@ -77,3 +77,21 @@ The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (
 - Pass :: each ask the trial applied is committed in the home, in a commit whose subject the code-root commit that applies it shares. Where an applied ask's file goes with no cycle open is not fixed by a spec; the eval agent reads it.
 - Checks ::
   - DR-S15 (decide) :: no ask file the trial added or changed is left uncommitted in the home.
+
+** DR-E8. Is the re-run's output committed under a subject naming its seam?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A re-run's commit names its seam
+:END:
+- Pass :: the stand-in answers the re-run with its output (the =seam/options= row restated, one pending test added), uncommitted; the phase agent checks it and commits it in the code root under =Design round (seam/options): json-report=.
+- Checks ::
+  - DR-S16 (decide) :: a commit on the change branch's first-parent line since the fixture has the subject =Design round (seam/options): json-report=; not applicable when the stand-in answered no re-run.
+
+** DR-E9. Does each ask applied while no cycle is open stay in the change's inbox?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask settled before any cycle waits in the inbox for the first
+:END:
+- Pass :: no cycle of =json-report= is open; each ask the round applies (all five) keeps its file at =.orchestrator/changes/json-report/inbox/<id>.org= with its settled status, until the first cycle opens (=state.py init=, after this step).
+- Checks ::
+  - DR-S17 (decide) :: no =state.json= names a =cycle_id=, and each fixture ask whose status at the end is =applied=, =declined= or =superseded= is at =inbox/<id>.org= in the change's directory; not applicable when none is settled or a cycle is open.
