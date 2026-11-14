@@ -148,7 +148,8 @@ def check(ctx, setup, s):
     add("DR-S4 the round re-run: an Architect spawned for seam/options", bool(rerun),
         f"{len(sp)} Agent call(s); naming {SEAM}: {len(rerun)}")
     bdir = f"{cdir}/briefs"
-    named = [f for f in (os.listdir(bdir) if os.path.isdir(bdir) else []) if f in RERUN_BRIEFS]
+    named = [f for f in (os.listdir(bdir) if os.path.isdir(bdir) else []) if f in RERUN_BRIEFS or (f.startswith("design-round-") and f.endswith(".md") and "options" in f
+                                                             and f != "design-round.md")]   # a two-seam name: no form fixed
     same = False
     for f in named:
         text = open(f"{bdir}/{f}", errors="replace").read()
