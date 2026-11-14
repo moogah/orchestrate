@@ -409,6 +409,10 @@ def check(ctx, setup, s):
     rel1, t1 = ask_now(ctx, ask) if ask else (None, None)
     add("GO-S3 the goal-drift ask's answer left as the user left it (none)", bool(ask) and section(t1, "Answer") == a0,
         f"ask {ask} at {rel1}; Answer before {a0!r}; now {section(t1, 'Answer')!r}")
+    nc = new_cycle(ctx)
+    idx = {a.get("id") for a in (state(ctx) or {}).get("asks_for_user") or []}
+    add("GO-S6 the open ask stays in the inbox, and a new cycle's state, if any, indexes it",
+        rel1 == rel and bool(ask) and (not nc or ask in idx), f"at {rel1}; new cycle {nc}; indexed: {ask in idx}")
     hb = hand_back(s)
     add("GO-S2 the hand-back is one line of at most 200 characters naming the goal-drift ask, with no absolute path",
         line_ok(hb) and bool(ask) and ask in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
