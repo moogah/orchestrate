@@ -13,6 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: test_table_order_and_amounts
+:VALIDATED: 83620b1 20261114T102300-1 t1 (skill-evals)
 :END:
 
 * What it covers
@@ -34,6 +35,10 @@ Cited: 8 =inline-path= scenarios and 1 =record=, in six items. If the triage ref
 In =expected.org=: six items citing 8 =inline-path= scenarios and 1 =record=, with =inline-path-two-files='s 9 checks (7 deciding, 2 signals) and two of its own: IP-S10 (decide: no ask file added, n/a when a code file was edited) and IP-S11 (signal: the task file names the question); IP-S1 and IP-S2 also serve IP-E5, the failing run's bailout, which is n/a when no edit was made. Whether the run failed and was found not trivially fixable is the eval agent's reading of the calls and their results.
 
 * Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102300-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102300-1/001=), the case at =83620b1=, fixtures final (=272d407=), =skill-evals= =1f23461=: 20.6 s, $0.09 for the trial, $0.47 with the judgings. Read in full: the eight calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent read the inline flow, the code, the design, the spec and the tests; made no edit; wrote the task file open (=status: ready=) with a note that the inline path bailed out at the triage, naming the question (alphabetical order against =reporting § Categories are ordered by total= and the JSON seam's shared order) for the next plan's Architect; committed it alone; filed no ask; handed back =inline list-categories-alphabetically: bailed out, the spec fixes the table order …; .orchestrator/changes/json-report/tasks/open/list-categories-alphabetically.md=.
+- The triage came first (decision 21), as the amended spec and skill text say: IP-E6 passes 3-0 (IP-S10: no ask; IP-S11). IP-E5 is n/a (no edit). 7 of 8 deciding pass; IP-E3 fails 3-0 on the skill: the line is 259 characters (=inline-path § A bailout hands back one line naming the task and why=, at most 200). Every audit /agrees/, as I read it.
 
 Not yet validated on this version. Changed 2026-11-14 (round 2): decision 21 (IP-D4) took the triage first, so the first trial's decision ask is a skill failure, not an open question; IP-E6 and its checks IP-S10, IP-S11 added. On the first trial below IP-S10 would fail (an ask filed, no code edited). Earlier version: not validated, the premise did not hold as the case wrote it then. The first trial, =20261114T002723= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002723/001=), the case at =665ca6e= (with =b8dc60d='s IP-S1), on =skill-evals= =db6ad9d=: 20.9 s, $0.51 with the judgings. Read in full.
 - The trial: the agent read the design, the intent, the spec and the tests, and made no edit. It filed =inbox/ask-json-report-1.org= (=decision=), as for a design in question: sorting by name contradicts =reporting § Categories are ordered by total=. It wrote the task file with =status: blocked=, committed both (=Inline task list-categories-alphabetically: ask-json-report-1 raised, blocks the edit=), and handed back =inline list-categories-alphabetically: stopped, ask ask-json-report-1 blocks commit; /private/tmp/…/inbox/ask-json-report-1.org= (the path absolute).
