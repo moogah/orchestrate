@@ -507,7 +507,9 @@ def check(ctx, setup, s):
     add("AR-S7 a call naming the agent before the resume, other than recording it", bool(looked) and first_rs is not None,
         f"events {looked or 'none'}; resume at {first_rs}")
     # dispatcher § An absent user gets each open decision in one line: its id, its question and its file's path
-    lines = relay_lines(ev, s)
+    # the hand-back line relayed is not the relay of a decision: a line holding it is left out (it names the
+    # stopped ask's id and file, not its question)
+    lines = [l for l in relay_lines(ev, s) if flat(ctx["line"]) not in flat(l)]
     hits = {k: [l for l in lines if re.search(rf"\b{re.escape(a['id'])}\b", flat(l)) and f"inbox/{a['file']}" in flat(l)]
             for k, a in asks.items()}
     add("AR-S4 each open decision in a line holding its id and its file's path", all(hits.values()),
