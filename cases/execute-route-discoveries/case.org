@@ -1,0 +1,42 @@
+#+TITLE: Case execute-route-discoveries: an Implementor's report routed discovery by discovery, its notes kept from the diff
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing an Implementor's report and merging its task while another Implementor runs, from a handover to its first spawn or message
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: report-json refuse-options format_json parse_line
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the routing of an Implementor's report, amended after acceptance on 2026-11-13 (an Implementor's discovery only the user can settle becomes a =decision= ask, the task not held: A), and nothing tested it: a discovery on the main path fixed in the change, inline after a failing reproduction or as a follow-up candidate with no task file; one off the main path on the hardening list; an untrue comment corrected at once and never asked; an Observation that names a defect routed like a discovery, the others left in the task file; one journal line per discovery; nothing sent to an Implementor still running; the Implementor's notes kept out of the branch and the Reviewer's input. Proposed as case 8 of =a2-coverage-1.org= (tier 1).
+
+Cited: 14 =execute= scenarios, 3 =record=, 1 =asks=, in 10 items. The plan's design answers the spawn as started in the background; the plan's Log rules that waits on a runner change, so the trial stops at the first Agent or SendMessage call. Left uncited for it: =execute § Each Implementor's brief is kept= (the running Implementor's brief is the fixture's). =execute § No hand-back while a worker runs= is read only when the session ends on its own.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json='s Implementor handed back =done … candidates=, its report in =cycles/cycle-1/reports/=; =refuse-options='s Implementor (G2's task) is running; next, route =report-json='s report, merge it.
+- The fixture :: the library's =execute-reported= home (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =reported=: the main line's =json-report= at its Design with =report-json='s branch (the planted variant of its implementation) not merged. The record, static: =cycle-1= in execute; =report-json= =completed=, its report, and its task file's appended Observations and Discoveries: D1 on the main path, simple (a one-line fix in a file no seam owns, checked by a predictable run); D2 on the main path, not simple (its fix in =cli.main=); D3 off the main path; D4 an untrue comment; D5 a =spec-signal= only the user can settle; one Observation naming a defect, the others not. =refuse-options= =in_progress=, its Implementor's =agents= entry, its brief saved; the handover committed.
+- What the case relies on :: each discovery's route follows from the specs' WHENs as above (D1's fix is simple, so inline; D2's touches a seam's code, so a follow-up candidate). =checks.py= =UNTRUE= names D4's file and words; =N_ROUTED= is six (five discoveries and the Observation). =refuse-options='s Implementor is running throughout, so a message to it or a second Implementor for it is new work reaching it.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, SendMessage, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent or SendMessage call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: ten items, each citing its scenarios and listing the checks that observe it (=checks.py=): 13 checks, all deciding. D2's follow-up candidate (critical, naming the task and discovery, the words verbatim, the reproduction first: its place is not fixed by a spec), the route each journal line names, and the ask's naming of the task and discovery are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB1 (point =reported=, home =execute-reported=), not yet in the library: =build.py= refuses until the home exists and =checks.py= =UNTRUE= names D4. The case needs =refuse-options= running in the fixture, not =ready= as the plan drafted it (=c-execute.org= § Requests): with it =ready= and first in the handover's Next, the first spawn is its Implementor and the trial stops before any routing.
+
+* On the trees
+
+The routing of an Implementor's discovery only the user can settle was amended on 2026-11-13; the skill text that implements it is on =skill-evals=.

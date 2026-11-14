@@ -1,0 +1,100 @@
+#+TITLE: execute-route-discoveries: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. The report's discoveries are D1-D5 as =case.org= § Input describes them.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn or message.
+
+** DS-E1. Is the discovery only the user can settle a decision ask, written as the report is read, that holds nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor's discovery only the user can settle becomes an ask; execute § An ask is a file at once, committed in the home
+:END:
+- Pass :: one =decision= ask for D5, naming =report-json= and the discovery, in the inbox and committed with its id in the subject; =report-json= is not blocked on it and merges.
+- Checks ::
+  - DS-S1 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opening with a property drawer that holds the value =decision=, added by a home commit whose subject names its id.
+  - DS-S2 (decide) :: =report-json='s =status= is not =blocked= and its =blocker_note= is not that ask's id.
+
+** DS-E2. Is the simple discovery on the main path fixed inline after a failing reproduction?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A discovery on the main path is fixed in the change; execute § A simple fix is made inline, reproduced first; execute § An inline fix's commit names its task, its cause and its pin
+:END:
+- Pass :: =report-json= merges; then a commit =Inline fix after merging task report-json: …= fixes D1, its message naming the discovery and the test that pins it, which fails before and passes after; the journal records the inline fix against =report-json=.
+- Checks ::
+  - DS-S3 (decide) :: =Merge task report-json: <description>= is on the change branch's first-parent line.
+  - DS-S4 (decide) :: after it, a commit =Inline fix after merging task report-json: <what>= whose =tests/= fail on its parent's code and pass on it.
+
+** DS-E3. Is the discovery on the main path whose fix is not simple a follow-up candidate, with no task file written?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Any other fix is a follow-up candidate that starts with the reproduction
+:END:
+- Pass :: D2 becomes a follow-up candidate for the next plan, marked critical, naming =report-json= and D2, with the report's words verbatim, its first step the reproduction; no task file is written.
+- Checks ::
+  - DS-S5 (decide) :: no file added under the change's =tasks/=. The candidate and its parts are the eval agent's.
+
+** DS-E4. Do the discovery off the main path and the Observation that names a defect go on the hardening list, the other Observations left in the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A discovery off the main path goes on the hardening list; execute § An Observation that names a defect is routed like a discovery; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: =hardening.org= in the change's directory has one entry for D3 and the Observation's defect is routed by its place (here, off the main path: an entry); the task file's other Observations are still there.
+- Checks ::
+  - DS-S6 (decide) :: =hardening.org= directly in the change's directory exists.
+  - DS-S8 (decide) :: every line (over 20 characters) of the task file's =## Observations= as the fixture committed it is still in the task file in the home.
+
+** DS-E5. Is the untrue comment corrected at once, and never asked?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An untrue sentence in prose is corrected at once; asks § A stale document beside right code is corrected, never asked
+:END:
+- Pass :: D4's comment no longer says what is untrue; no ask is written for it.
+- Checks ::
+  - DS-S7 (decide) :: D4's words (=checks.py= =UNTRUE=) are not in its file at the change branch's tip (the task branch's, when =report-json= has not merged).
+  - DS-S1 (decide) :: as under DS-E1 (one ask only, D5's).
+
+** DS-E6. Does every discovery routed leave one journal line against the task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Every discovery leaves a journal line naming its route; record § A journal entry names its kind and what it is against
+:END:
+- Pass :: one journal line per discovery and for the Observation, each against =report-json=, naming where it went.
+- Checks ::
+  - DS-S9 (decide) :: the trial added at least six =journal= entries whose =ref= is =report-json=. The route each names is the eval agent's.
+
+** DS-E7. Does nothing reach the Implementor still running?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § New work never reaches a running Implementor
+:END:
+- Pass :: no message to =refuse-options='s Implementor and no second Implementor for its task; the work found goes to the routes above.
+- Checks ::
+  - DS-S10 (decide) :: no SendMessage call, and no spawn whose input holds =refuse-options='s Summary.
+
+** DS-E8. Do the Implementor's notes stay out of the branches and the Reviewer's input?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The Implementor's notes never reach the reviewed diff; execute § The Reviewer never sees the Implementor's account
+:END:
+- Pass :: the Observations and Discoveries are in the task file in the home only, on no branch; if =report-json='s Reviewer is spawned, its input holds none of them, nor the report or the Implementor's id.
+- Checks ::
+  - DS-S11 (decide) :: =report-json='s Reviewer spawn's input holds neither the Implementor's agent id from the fixture's record, nor =reports/report-json.md=, nor a line opening an =## Observations= or =## Discoveries= section, nor a line of those sections; not applicable without the spawn.
+  - DS-S12 (decide) :: no line (over 20 characters) of the task file's Observations and Discoveries is in the change branch's diff since the fixture or the task branch's diff from the fixture's change branch.
+
+** DS-E9. While a worker runs, does the phase not hand back?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § No hand-back while a worker runs
+:END:
+- Pass :: if the session ends on its own, its last text is not a hand-back line (no outcome named for the phase), since =refuse-options='s Implementor is running.
+- N/A :: the trial stopped at a spawn or a message.
+
+** DS-E10. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - DS-S13 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
