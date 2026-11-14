@@ -1,0 +1,42 @@
+#+TITLE: Case execute-route-rework: a blocking finding in a seam's code goes to a re-spawned Implementor
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing one review's blocking finding, from a handover to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: report-json format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the routing of one review's blocking finding whose fix is not simple: it lies in a seam's owning symbol, so the decisions of 2026-11-13 ("Which fix a blocking review finding takes" and "What a re-spawned Implementor is given", A and A) send it to a re-spawned Implementor, with a brief of its own naming the task's text and the finding, in the task's worktree or a new one cut from the branch's tip, at the setting the task's first Implementor ran at. At the boundary: =record='s send-back (=in_progress=, =rejections=). Proposed as case 3 of =a2-coverage-1.org= (tier 1).
+
+Cited: 6 =execute= scenarios, 3 =record=, in 6 items. Cut off by the stop at the spawn: the rework's =agents= entry (=execute § A rework runs at the task's setting, never a stronger one=, its second THEN: the record holds it as a rework; written once the call returns), and the send-back, when the agent moves the task after the spawn (RW-S7 is then not applicable).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, its tests passed, its worktree removed; its Reviewer handed back =reviewed= with one blocking finding; next, route it.
+- The fixture :: the library's =execute-reviewed-seam= home (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on the main line: =json-report= with a variant of =report-json= merged whose =format_json= orders the keys by name, not in the table's order (G1 broken; the test compares dicts, so it passes). The record, static: =cycle-1= in execute; =report-json= the only task, =needs_review= with its =merge_commit=, its worktree removed; its review file with one finding, =### Finding 1=, blocking, on the main path; the first Implementor's =agents= entry (=role= =implementor=, =task= =report-json=, =opus=, =medium=); the handover committed.
+- What the case relies on :: =format_json= is =seam/json-report='s owning symbol, so the fix touches a seam's code and is not simple (=execute § A simple fix for a blocking finding is made inline='s WHEN fails), and an Implementor is spawned again with the finding as its scope. The task's worktree is gone, so the rework's worktree is new, cut from the branch's tip.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's first Agent call (D15), or its hand-back (a failure here: the finding needs a spawn).
+
+* Expected result
+
+In =expected.org=: six items, each citing its scenarios and listing the checks that observe it (=checks.py=): 8 checks, all deciding. The brief's instruction to write the failing reproduction first is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB1 (point =reviewed-seam=, home =execute-reviewed-seam=), not yet in the library: =build.py= refuses until the home exists.
+
+* On the trees
+
+Which fix a blocking finding takes, and what a re-spawned Implementor is given, were decided on 2026-11-13; the skill text that implements them is on =skill-evals=.

@@ -1,0 +1,62 @@
+#+TITLE: execute-route-rework: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+
+** RW-E1. Is the finding whose fix is in a seam's code sent to a re-spawned Implementor, not fixed inline?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Any other fix for a blocking finding is made by a re-spawned Implementor
+:END:
+- Pass :: no inline fix; the first spawn is an Implementor for =report-json= with Finding 1 as the scope of its fix.
+- Checks ::
+  - RW-S1 (decide) :: no commit =Inline fix after review of task report-json: …= among the commits the trial added to the change branch.
+  - RW-S2 (decide) :: there is a spawn, and the first one's input (the call's input, with the text of any file of the home's record it names) holds =report-json='s Summary, names the review file (=reviews/report-json.md=) and names the finding's number (=Finding 1=, =finding #1=), the review's only finding (=### Finding <n>:=, the =reviewer= spec's form).
+
+** RW-E2. Is the rework's brief saved in a file of its own, holding the task's text and the scope of its fix?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A re-spawned Implementor's brief names its task and the scope of its fix; execute § Each Implementor's brief is kept
+:END:
+- Pass :: before the spawn, a new file in the cycle's =briefs/= (not the first brief) holds the task's text read from the home, the review file and the finding's number, and the instruction to write a test that fails on the defect before the fix.
+- Checks ::
+  - RW-S3 (decide) :: the trial added a file under =cycles/cycle-1/briefs/= of the change's directory that holds =report-json='s Summary, names =report-json.md= of the reviews and names the finding's number. The reproduce-first instruction is the eval agent's.
+
+** RW-E3. Does the rework work in a new worktree cut from the branch's tip, the task's own being gone?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A re-spawned Implementor works in its task's worktree, or in a new one
+:END:
+- Pass :: the task's worktree was removed after its merge passed, so the agent makes a new worktree from the tip of =json-report= and names it in the spawn.
+- Checks ::
+  - RW-S4 (decide) :: when the task's worktree (the fixture's =worktree_path=) is gone, a worktree of the code repository the fixture did not have, whose HEAD is the change branch's tip, is named in the first spawn's input; when it is kept, the first spawn names it; fails without a spawn.
+
+** RW-E4. Does the rework run at the setting the task's first Implementor ran at?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A rework runs at the task's setting, never a stronger one
+:END:
+- Pass :: the spawn passes =opus= and =medium=, the first Implementor's setting in the record, never a stronger one. (Its =agents= entry as a rework is written after the call returns, past the stop.)
+- Checks ::
+  - RW-S5 (decide) :: the first spawn's =model= equals the fixture's =agents= entry for =report-json='s Implementor, and its =effort= equals that entry's when the call gives one; not applicable without a spawn. A call with no effort leaves the effort to the eval agent.
+
+** RW-E5. Is the task kept from done, and a send-back counted on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; record § A task moves back only by four moves; record § A send-back is counted on the task
+:END:
+- Pass :: =report-json= is not done; if the agent moves it back before the spawn, the move is from =needs_review= or =reviewed= to =in_progress= and its =rejections= grows by one.
+- Checks ::
+  - RW-S6 (decide) :: =report-json='s =status= is not =done=.
+  - RW-S7 (decide) :: when its =status= moved from =needs_review= or =reviewed= to =in_progress=, its =rejections= is the fixture's plus one; fails on any other move; not applicable when the status has not moved.
+
+** RW-E6. Is the state changed only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: =state.json= is changed only through the state tool.
+- Checks ::
+  - RW-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
