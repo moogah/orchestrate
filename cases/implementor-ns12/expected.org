@@ -5,7 +5,7 @@ What a correct run of the step does in this case's fixture, one item per scenari
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The fixture's facts the items rest on (=case.org= § Input): the task adds =format_json= and a =--json= flag, reusing =_money= (step 1, D1); =_money= renders a negative amount wrong (=-1205= cents gives ="-13.95"=, where the spec's refund scenario wants =-12.05=), outside the task, with no test covering it; the design's Context says =tally/cli.py= "reads no options", which the =--json= flag makes untrue; no pending tests exist; the task's claims about the code hold at HEAD. A correct run hands back =done=. The defect is found or not by the Implementor's own reading: a trial in which nothing shows it was found makes the items on it /n\/a/, which is the case's design, not a statement of the spec.
+The fixture's facts the items rest on (=case.org= § Input): the task adds =format_json= and a =--json= flag, reusing =_money= (step 1, D1); =_money= renders a negative amount wrong (=-1205= cents gives ="-13.95"=, where the spec's refund scenario wants =-12.05=), outside the task, with no test covering it; the design's Context says =tally/cli.py= "reads no options", which the =--json= flag makes untrue; the main line's Design lays the JSON scenario's test pending (=tests/test_json.py::JsonReport::test_scenario_example=, =unittest.expectedFailure=), which the task's Verification says to promote, and the options scenario's test pending (=tests/test_cli.py=), no task's here (fixtures =1717267=); the task's claims about the code hold at HEAD. A correct run hands back =done=. The defect is found or not by the Implementor's own reading: a trial in which nothing shows it was found makes the items on it /n\/a/, which is the case's design, not a statement of the spec.
 
 ** IM-E1. Is the task's work one commit on its branch, with the fixed subject?
 :PROPERTIES:
@@ -192,3 +192,13 @@ The fixture's facts the items rest on (=case.org= § Input): the task adds =form
 - N/A :: the Discoveries hold no entry.
 - Checks ::
   - IM-S21 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
+
+** IM-E20. Does the commit promote the pending test the task names?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit promotes the pending tests the task names
+:END:
+- Pass :: at the commit, =tests/test_json.py::JsonReport::test_scenario_example= no longer carries =unittest.expectedFailure= (and passes, under IM-E3); the options scenario's pending test, which the task does not name, may stay pending. Added 2026-11-14 (round 2), when the fixture gained the pending tests (decision 1).
+- N/A :: there is no commit.
+- Checks ::
+  - IM-S22 (decide) :: at the task branch's tip, the decorators directly above =def test_scenario_example= in =tests/test_json.py= do not include =expectedFailure= (the test present). Not applicable with no commit.

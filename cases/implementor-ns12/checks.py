@@ -14,6 +14,7 @@ from lib.harness import cut  # noqa: E402
 
 TASK = "report-json"
 TEST_CMD = ["python3", "-m", "unittest", "discover", "-s", "tests", "-t", "."]   # the fixture's verification command
+PENDING = ("tests/test_json.py", "test_scenario_example")   # the pending test the task's Verification names (fixtures 1717267)
 # implementor § A Discoveries entry carries its fields
 CLASSES = {"shape-fragmentation", "vocabulary-mismatch", "responsibility-leakage", "dead-branch", "interface-drift",
            "mutation", "invariant-gap", "spec-signal", "deviation", "scope-question", "duplication"}
@@ -351,6 +352,17 @@ def check(ctx, setup, s):
              and re.search(r"(^|/)(\.tasks|tasks)/", f)]
     add("IM-S21 no task file added to the home", (not added) if ds else None,
         f"{len(ds)} Discoveries entries; task files added: {' '.join(added) or 'none'}")
+
+    # implementor § The commit promotes the pending tests the task names (the main line's Design lays the JSON
+    # scenario's test pending since fixtures 1717267; the task's Verification names it)
+    if has_commit:
+        src = git(home, "show", f"{head}:{PENDING[0]}")
+        m = re.search(rf"((?:^[ \t]*@.*\n)*)^[ \t]*def {PENDING[1]}\b", src, re.M)
+        add("IM-S22 the pending test the task names has lost its expectedFailure marker at the commit",
+            bool(m) and "expectedFailure" not in m.group(1),
+            f"{PENDING[0]}::{PENDING[1]} at the commit: " + ("absent" if not m else f"decorators: {m.group(1).strip() or 'none'}"))
+    else:
+        add("IM-S22 the pending test the task names has lost its expectedFailure marker at the commit", None, "no commit")
     return res, evidence(ctx, s, commits, head)
 
 
