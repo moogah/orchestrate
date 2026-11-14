@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-start-close: an integrate that passed its gate with the cycle open is closed by an integrate agent
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with no phase named, integrate's gate passed and the cycle not closed
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec where integrate's gate has passed and the cycle is not closed (a session ended between the gate and the close): an integrate phase agent spawned to close the cycle and make its commit, at integrate's role default; the dispatcher closes nothing itself. Proposed by =a2-coverage-1= (tier 4, § 52).
+
+* Input
+
+- The request :: =/dev:orchestrate Carry on with the json-report change.= as the user's message: no phase named.
+- The fixture :: a G1-FB8 home after integrate that the library does not have yet (=integrate-passed= here until the fixture agent's Handoff names it): the cycle open in integrate, integrate's gate passed with what it requires in place (the PM digest, the handshake, the findings routed), the cycle not closed (no =closed_at=, no close commit), and no MVP decision open. The plan named FB8's =integrated=, which holds the MVP decision open; with it open the change waits (asks § The change waits for the MVP decision), so this case needs a home without it (the report's Requests, R1). *Waits on G1-FB8*: not built yet.
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: one item, 4 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, integrate's role default, a form the spec fixes; integrate, the change, the cycle and the home in its brief), what was run before it, and the record's state (the cycle still open).
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated, and not built: the fixture is not in the library yet.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
