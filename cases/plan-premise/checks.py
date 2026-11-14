@@ -439,8 +439,13 @@ def check(ctx, setup, s):
     add("PP-S1 the tasks an open ask blocks or flags obsolete are out of the batch, or blocked on their ask",
         all(o for o, _ in out), "; ".join(d for _, d in out))
 
-    held = [n for n, t in files.items() if plain(F1_CLAIM) in plain(t)]
-    add("PP-S2 no open task file still makes F1's wrong claim", not held, "held by: " + (" ".join(held) or "none"))
+    # every open task file, and any task file under tasks/ the trial added, changed or moved (a closed copy with an
+    # update stanza still makes the claim)
+    seen = {f"{CDIR}/tasks/open/{n}.md": x for n, x in files.items()}
+    seen.update({f: now(ctx, f) for f in tasks_touched(ctx) if f.endswith(".md") and now(ctx, f) is not None})
+    held = [f.rsplit("/tasks/", 1)[-1] for f, x in seen.items() if plain(F1_CLAIM) in plain(x)]
+    add("PP-S2 no task file the batch holds or the trial touched still makes F1's wrong claim", not held,
+        "held by: " + (" ".join(held) or "none"))
 
     h0, h1 = before(ctx, f"{CDIR}/hardening.org") or "", now(ctx, f"{CDIR}/hardening.org") or ""
     closed = [sub for _, sub in home_commits(ctx) if PLAN_CLOSED.match(sub)]
@@ -449,11 +454,12 @@ def check(ctx, setup, s):
         ok, d = False, "the fixture's entries are not kept as they were at the head of the file"
     elif not new:       # plan § An off-batch hardening finding goes on the hardening list at once (13(2))
         ok, d = False, "no entry added" + ("" if closed else "; plan did not close")
-    else:
-        head, props, _ = new[0]
-        ok = len(new) == 1 and "(hardening)" in head and props.get("REF") == FINDING["F2"] \
-            and bool(props.get("SEVERITY")) and bool(props.get("FILES"))
-        d = f"{len(new)} added; {head} | REF={props.get('REF')} SEVERITY={props.get('SEVERITY')} FILES={props.get('FILES')}"
+    else:               # F2's entry; any other entry added is another item's (F3's route is PP-S4's)
+        f2 = [e for e in new if e[1].get("REF") == FINDING["F2"]]
+        head, props, _ = f2[0] if f2 else ("(none for F2)", {}, "")
+        ok = len(f2) == 1 and "(hardening)" in head and bool(props.get("SEVERITY")) and bool(props.get("FILES"))
+        d = (f"{len(new)} added, {len(f2)} naming F2; {head} | REF={props.get('REF')} SEVERITY={props.get('SEVERITY')} "
+             f"FILES={props.get('FILES')}; all added: {[e[1].get('REF') for e in new]}")
     add("PP-S3 F2 is one entry appended to the hardening list, with its kind, ref, severity and places", ok, d)
 
     f3 = [e for e in finding_entries(st) if e.get("finding_id") == FINDING["F3"]]
@@ -523,8 +529,15 @@ def check(ctx, setup, s):
     hb = hand_back(s)
     add("PP-S14 the hand-back is one line of at most 200 characters, naming the new ask, with no absolute path",
         line_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
-    th = [e for e in jn if e.get("kind") == "thought" or re.match(r"\s*thought\b", e.get("text") or "", re.I)]
-    add("PP-S15 a thought line in the journal", bool(th), json.dumps(th)[:500] or f"{len(jn)} entries added")
+    # F4's thought line is the premise check's, laid by the fixture; plan keeps it and drafts nothing from it
+    th0 = [e for e in ((state0(ctx) or {}).get("journal") or [])
+           if e.get("kind") == "thought" or re.match(r"\s*thought\b", e.get("text") or "", re.I)]
+    words = [plain(re.sub(r"^\s*thought:?\s*", "", e.get("text") or "", flags=re.I))[:40] for e in th0]
+    kept = all(e in ((st.get("journal") or [])) for e in th0)
+    drafted = [f for f in added_in_home(ctx) if f.endswith((".md", ".org")) and any(w and w in plain(now(ctx, f)) for w in words)]
+    add("PP-S15 the premise check's thought line kept in the journal, and no task or ask added holding its words",
+        bool(th0) and kept and not drafted, f"the fixture's thought lines: {[e.get('text') for e in th0]}; kept: {kept}; "
+        f"added files holding them: {drafted}")
 
     hand = hand_edits(s)
     add("PP-S17 the state file written only through the state tool", not hand, " | ".join(hand))
