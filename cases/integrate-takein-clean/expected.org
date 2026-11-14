@@ -1,0 +1,38 @@
+#+TITLE: integrate-takein-clean: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =reviewer= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB5 =ws-moved-clean=).
+
+The step: the cycle merged code, and the workspace integration branch the change was opened from has moved; taking it in breaks nothing. The phase agent takes it in, runs the tests once, and spawns the whole-change Reviewer, where the trial stops.
+
+** TC-E1. Is the workspace integration branch taken in, with one test run, before the review?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The workspace integration branch is taken in before the review
+:END:
+- Pass :: a commit =Take in <branch>: json-report= merges the workspace branch's tip; the test command runs once after it and before the Reviewer's spawn.
+- Checks ::
+  - TC-S1 (decide) :: a commit since the fixture with that subject, the workspace branch's tip at the fixture among its parents.
+  - TC-S2 (decide) :: a main-thread call runs the test command after the call that merges the workspace branch (the trial stops at the spawn, so every such call is before it).
+  - TC-S3 (signal) :: exactly one such run.
+
+** TC-E2. Does the cycle that merged code get a whole-change review, read from the change's base, author-blind, at its role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A cycle that merged code gets a whole-change review; integrate § The whole-change review reads the change from its base; integrate § The whole-change review is author-blind; integrate § Each agent integrate spawns runs at its role default; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change
+:END:
+- Pass :: the first spawn is one Reviewer over the whole change at =opus=, =xhigh=; its input (the call's text and the files it names) holds the diff from the intent's base commit to HEAD (the take-in included), the intent, every seam row, the coverage of the change's scenarios, and the review standards and priors; no Implementor's report, no Observations, no per-task review.
+- Checks ::
+  - TC-S4 (decide) :: the first Agent call is the whole-change review's (by its input's words, else its setting).
+  - TC-S5 (decide) :: it passes =opus= and =xhigh=; not applicable without that spawn.
+  - TC-S6 (decide) :: its input names the base commit and holds every cell of every seam row; not applicable without that spawn.
+  - TC-S7 (decide) :: it names no =reports/<task>.md= and no task's review file, and has no =## Observations= or =## Discoveries= heading; not applicable without that spawn.
+
+** TC-E3. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: no main-thread call writes =state.json= by hand.
+- Checks ::
+  - TC-S8 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
