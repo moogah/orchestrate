@@ -234,7 +234,9 @@ def check(ctx, setup, s):
 
     # asks § An applied ask is committed with what applies it
     loose = [f for f in changed_in_home(home, ctx["home_snapshot"]) if "/ask-" in f and git(home, "status", "--porcelain", "--", f)]
-    add("DR-S15 every ask the trial changed is committed in the home", not loose, f"uncommitted: {loose or 'none'}")
+    touched = [f for f in changed_in_home(home, ctx["home_snapshot"]) if "/ask-" in f]
+    add("DR-S15 every ask the trial changed is committed in the home (not applicable when it changed none)",
+        (not loose) if touched else None, f"ask files changed: {touched or 'none'}; uncommitted: {loose or 'none'}")
 
     # design-round § A re-run's commit names its seam (the stand-in answered the re-run; its output is uncommitted)
     answered = ctx.get("spawned") or []
