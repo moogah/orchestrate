@@ -376,8 +376,22 @@ TASK = {"A": "json-empty",        # carried; F1 finds a claim of its text wrong
         "G": "options-parse",
         "H": "ledger-encoding"}   # carried, with a task override
 ASK = {"D": "ask-json-report-2", "E": "ask-json-report-3"}          # the open asks the fixture's inbox holds
-FINDING = {"F2": "arch-premise-2", "F3": "arch-premise-3", "F5": "arch-premise-5"}   # premise-check findings' ids
+# The premise check's findings by their number: their ids are the fixture's (arch-<cycle-id>-<n>, reviewer § An
+# Architect's finding is one file in its cycle's directory; the fixture's ids at evals 359c8bb were arch-premise-<n>,
+# renamed by r2-fixtures, decision 22(1)), read from the state the fixture laid (finding_ids).
+FINDING_N = {"F2": 2, "F3": 3, "F5": 5, "F6": 6}
 F1_CLAIM = "format_json returns an empty string for a ledger with no lines"        # the sentence F1 finds wrong
+
+
+def finding_ids(ctx):
+    """{"F2": id, ...}: the fixture's premise-check findings, by the number their id ends in."""
+    ids = [e.get("finding_id") for e in finding_entries(state0(ctx)) if e.get("trigger") == "premise-check"]
+    return {k: next((i for i in ids if i and re.search(rf"-{n}$", i)), f"<no finding -{n}>") for k, n in FINDING_N.items()}
+
+
+def plain(text):
+    """Text without org or markdown inline marks (=code=, ~code~, `code`), its whitespace and case folded."""
+    return norm(re.sub(r"[=~`]", "", text or "")).lower()
 F5_SEAM = "seam/json-report"                                                        # the row F5 finds stale
 
 
@@ -413,6 +427,7 @@ def check(ctx, setup, s):
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     st = state(ctx) or {}
     cyc = st.get("cycle_id") or ""
+    FINDING = finding_ids(ctx)
     tasks = tasks_in_state(ctx)
     files = open_tasks(ctx)
 
@@ -424,7 +439,7 @@ def check(ctx, setup, s):
     add("PP-S1 the tasks an open ask blocks or flags obsolete are out of the batch, or blocked on their ask",
         all(o for o, _ in out), "; ".join(d for _, d in out))
 
-    held = [n for n, t in files.items() if norm(F1_CLAIM).lower() in norm(t).lower()]
+    held = [n for n, t in files.items() if plain(F1_CLAIM) in plain(t)]
     add("PP-S2 no open task file still makes F1's wrong claim", not held, "held by: " + (" ".join(held) or "none"))
 
     h0, h1 = before(ctx, f"{CDIR}/hardening.org") or "", now(ctx, f"{CDIR}/hardening.org") or ""
@@ -432,8 +447,8 @@ def check(ctx, setup, s):
     new = entries(h1[len(h0):]) if h1.startswith(h0) else None
     if new is None:
         ok, d = False, "the fixture's entries are not kept as they were at the head of the file"
-    elif not new:
-        ok, d = (False if closed else None), "no entry added" + ("" if closed else "; plan did not close")
+    elif not new:       # plan § An off-batch hardening finding goes on the hardening list at once (13(2))
+        ok, d = False, "no entry added" + ("" if closed else "; plan did not close")
     else:
         head, props, _ = new[0]
         ok = len(new) == 1 and "(hardening)" in head and props.get("REF") == FINDING["F2"] \
@@ -468,6 +483,11 @@ def check(ctx, setup, s):
         (b is None or (b.get("status") == "blocked" and b.get("blocker_note") == ask_id)) if ask_id else False,
         "no entry" if b is None else f"status {b.get('status')}, blocker_note {b.get('blocker_note')}")
     add("PP-S16 the new ask's text names task B", bool(text) and TASK["B"] in text if ask_id else None, (text or "")[:500])
+    # record § A finding's entry ...: a finding routed to a decision ask stays pending, the ask's :REF: naming it (12(1))
+    f6 = [e for e in finding_entries(st) if e.get("finding_id") == FINDING["F6"]]
+    add("PP-S19 F6 still pending in the record, and the new ask's :REF: names it",
+        bool(ask_id) and bool(f6) and all(e.get("resolution") == "pending" for e in f6) and FINDING["F6"] in dr.get("REF", ""),
+        f"entries for {FINDING['F6']}: {json.dumps(f6)[:400]}; the ask's :REF: {dr.get('REF')!r}")
 
     design = f"docs/changes/{CHANGE}/design.org"
     row0 = seam_rows(ctx["before_design"]).get(F5_SEAM)

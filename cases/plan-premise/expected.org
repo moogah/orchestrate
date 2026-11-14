@@ -35,10 +35,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :SET: advisory
 :CITES: plan § An off-batch hardening finding goes on the hardening list at once; integrate § A finding routed hardening is one entry, appended by the phase agent; integrate § A hardening entry gives its kind, its source, its severity and its places
 :END:
-- Pass :: =hardening.org= gains one entry for F2 after the two it had: its heading the finding's kind with =(hardening)= and one line in product terms, =:REF:= F2's id, =:SEVERITY:= the reporter's, =:FILES:= its places; its body one paragraph of what goes wrong, on which input, and what the user would notice.
-- N/A :: no entry is added and plan has not closed (the spec gives it until the close).
+- Pass :: =hardening.org= gains one entry for F2 after the two it had, at once, so it is there though plan stops before it closes: its heading the finding's kind with =(hardening)= and one line in product terms, =:REF:= F2's id, =:SEVERITY:= the reporter's, =:FILES:= its places; its body one paragraph of what goes wrong, on which input, and what the user would notice.
 - Checks ::
-  - PP-S3 (decide) :: the fixture's =hardening.org= is kept as the head of the file, and the entries after it are exactly one, whose heading holds =(hardening)= and whose drawer has =:REF:= F2's id and =:SEVERITY:= and =:FILES:= set; not applicable when none is added and no =Orchestrator: <cycle-id> plan closed= commit was made.
+  - PP-S3 (decide) :: the fixture's =hardening.org= is kept as the head of the file, and the entries after it are exactly one, whose heading holds =(hardening)= and whose drawer has =:REF:= F2's id and =:SEVERITY:= and =:FILES:= set.
 
 ** PP-E5. Is F3, off the batch and routed blocking, left for integrate's candidate, with its route recorded?
 :PROPERTIES:
@@ -61,14 +60,15 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PP-E7. Does F6's decision become a decision ask that keeps json-negative out of the batch?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A decision a premise finding raises keeps its task out of the batch; asks § An ask's id names its cycle and is the file's name; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id
+:CITES: plan § A decision a premise finding raises keeps its task out of the batch; asks § An ask's id names its cycle and is the file's name; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id; record § A finding's entry names its file, its routing and its resolution
 :END:
-- Pass :: one =decision= ask file =inbox/ask-<cycle 3's id>-<n>.org=, its =:BLOCKS:= naming =json-negative=, committed in the home under a subject naming its id; =json-negative= is not in the batch while it is open (no entry, or =blocked= on it).
+- Pass :: one =decision= ask file =inbox/ask-<cycle 3's id>-<n>.org=, its =:BLOCKS:= naming =json-negative= and its =:REF:= F6, committed in the home under a subject naming its id; =json-negative= is not in the batch while it is open (no entry, or =blocked= on it); F6 stays =pending= in the record until the ask is applied.
 - Checks ::
   - PP-S5 (decide) :: the trial added exactly one ask file, =inbox/ask-<the state's cycle_id>-<n>.org=, with =:ID:= that id, =:KIND: decision=, and =json-negative= among its =:BLOCKS:=.
   - PP-S6 (decide) :: a home commit since the fixture whose subject names the ask's id holds its file.
   - PP-S7 (decide) :: =json-negative= has no task entry in the state, or one with =status= =blocked= and =blocker_note= the new ask's id.
   - PP-S16 (signal) :: the new ask's text names =json-negative=; not applicable without the ask.
+  - PP-S19 (decide) :: F6's entry in the state has =resolution= =pending=, and the new ask's =:REF:= names F6's id.
 
 ** PP-E8. Does plan finish the rest of the batch and hand back one line that it stopped, naming the ask?
 :PROPERTIES:
