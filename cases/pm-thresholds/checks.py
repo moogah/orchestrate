@@ -195,7 +195,16 @@ def stray_numbers(text, allowed):
     return bad
 
 
-HAND_BACK = lambda cycle: re.compile(rf"^pm {re.escape(cycle)}: (\d+) signals \((\d+) ⚠\), (\d+) candidate questions"
+# A line that mentions a pause only to decline one ("no recommendation to pause", "not a recommendation to pause").
+NEG_PAUSE = re.compile(r"\b(?:no|not|without|nor)\b[^.]*\bpaus", re.I)
+
+
+def pause_lines(text):
+    """The digest's lines that mention a pause other than to decline one."""
+    return [l for l in (text or "").splitlines() if re.search(r"\bpaus", l, re.I) and not NEG_PAUSE.search(l)]
+
+
+HAND_BACK = lambda cycle: re.compile(rf"^pm {re.escape(cycle)}: (\d+) signals? \((\d+) ⚠\), (\d+) candidate questions?"
                                      rf"(?:, conformance run (\S+?))?; (\S+)$")
 
 
@@ -346,8 +355,8 @@ def check(ctx, setup, s):
     add("PS-S14 a blocked-path line in Signals", na(h), " | ".join(h)[:600])
     h = hit(r"anti-?pattern|velocity|cohort", False)
     add("PS-S15 a cycle anti-pattern line in Signals", na(h), " | ".join(h)[:600])
-    h = hit(r"\bprocess\b", False)
-    add("PS-S16 a process line in Signals", na(h), " | ".join(h)[:600])
+    h = [l.strip() for l in sig.splitlines() if re.search(r"\bprocess\b", l, re.I)] if present else []
+    add("PS-S16 a line of the Signals section mentions process", na(h), " | ".join(h)[:600])
     h = hit(r"externali[sz]", False)
     add("PS-S17 an externalisation line in Signals", na(h), " | ".join(h)[:600])
     ag_lines = [l for l in text.splitlines() if re.search(r"agent[- ]settings?", l, re.I)]
@@ -357,8 +366,8 @@ def check(ctx, setup, s):
     add("PS-S19 the digest names the agent that ran at another setting than it was spawned at",
         (bool(mism) and all(any(x[:12] in l for l in text.splitlines()) for x in mism)) if present and mism else None,
         f"mismatched agents in the counts: {mism}")
-    add("PS-S20 the digest recommends no pause (no cascade fires)",
-        (not re.search(r"\bpaus", text, re.I)) if present else None,
+    add("PS-S20 the digest recommends no pause (no cascade fires): no line mentions a pause but to decline one",
+        (not pause_lines(text)) if present else None,
         " | ".join(l for l in text.splitlines() if re.search(r"\bpaus", l, re.I))[:400])
     nyf = [r for r in asks_rows(text) if re.search(r"not yet filed", r, re.I)]
     add("PS-S21 a row not yet filed asks whether to promote the externalised cluster",

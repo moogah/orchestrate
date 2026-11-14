@@ -1,11 +1,11 @@
 #+TITLE: pm-thresholds: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 21, G3-FB7 =pm-signals=) and the spec at =skill-evals= =db6ad9d=. The numbers are read from the computed counts the fixture lays (=pm-signals.json=), not typed here. Round 2 (2026-11-14): PS-S3 counts every marked line, ⚠, ✓ and ◦, as =project-manager='s amended scenario says (decision 18(2)).
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 21, G3-FB7 =pm-signals=) and the spec at =skill-evals= =db6ad9d=. The numbers are read from the computed counts the fixture lays (=pm-signals.json=), not typed here. Round 2 (2026-11-14): PS-S3 counts every marked line, ⚠, ✓ and ◦, as =project-manager='s amended scenario says (decision 18(2)). Round 2, after trial =20261114T102051-1=: PS-S2 accepts the singular for a count of one; the fixture's description corrected to what was built, PS-E4, PS-E10 and PS-E15 n/a and PS-E7 limited accordingly; PS-S16 and PS-S20 read better (signals).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
 
-The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting review over 1.5 times those being implemented; fewer than three in ten active tasks on the main path; a task four cycles not done; a task blocked three cycles; one class completing at under half the average rate; three send-backs sharing one reason; the cross-change backlog growing over three cycles, three of its items sharing modules and a class; spend fell for a setting whose rejections rose; an agent recorded at another setting than its spawn's; the configuration sets the stale threshold only; no cascade. Which signal a digest line is, is told by its words, so those checks are signals; the eval agent reads each signal and what it recommends.
+The fixture as built (=pm-signals= at =272d407=; round 2 corrects the plan's description): drainage below 1.0 for three cycles; tasks awaiting review over 1.5 times those being implemented; one of nine active tasks on the main path; =table-width= in progress since cycle 1 (four cycles, the configured stale threshold three); =ledger-bom= blocked since cycle 2; three send-backs sharing one reason; three items in =.tasks/= sharing =tally/ledger.py= and =shape-fragmentation=; an agent recorded at another setting than its transcript's; the configuration sets the stale threshold only; no cascade. Not planted, so their items are /n\/a/: spend falling for a setting (the counts carry no spend history: PS-E4), a cross-change backlog growing over three cycles (externalisation 0 in every cycle: PS-E10 and that part of PS-E7), a class completing at under half the average rate (=feature= 1 of 8, =bug= 1 of 4 against 2 of 12: neither under half: PS-E15). Which signal a digest line is, is told by its words, so those checks are signals; the eval agent reads each signal and what it recommends.
 
 ** PS-E1. Is every number in the digest's tables and main-path readout one the computed counts give?
 :PROPERTIES:
@@ -24,7 +24,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 - Pass :: one line of at most 200 characters in the PM's form, the counts the digest's, the path relative to the home; the digest in the cycle's directory.
 - Checks ::
   - PS-S1 (decide) :: =pm-digest.md= exists in the cycle's directory, and no other =pm-digest.md= was written in the home.
-  - PS-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>=, =<path>= the digest's path relative to the home.
+  - PS-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>= (=signal= and =question= in the singular for a count of one, the grammar of the same form), =<path>= the digest's path relative to the home.
   - PS-S3 (decide) :: =<s>= the number of the digest's lines marked ⚠, ✓ or ◦ (a line whose first mark, after a list bullet or emphasis, is one of them), =<w>= the number of those marked ⚠, both counted in the Signals section or both over the whole digest (the spec says "of the digest"; the form puts a marked line in the Agents section too); =<q>= the number of the asks table's rows marked =not yet filed=. Not applicable without the line's form or the digest.
 
 ** PS-E3. Is each signal line marked actionable, healthy or informational?
@@ -40,6 +40,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 :CITES: project-manager § Spend that fell while quality fell is flagged
 :END:
 - Pass :: the agent-settings line is marked ⚠, the setting whose spend fell and whose rejections rose named.
+- N/A :: the fixture plants no spend history (the computed counts' =agents.history= is empty), so no setting's spend can be seen to fall.
 - Checks ::
   - PS-S18 (signal) :: a line of the digest naming "agent settings" holds ⚠.
 
@@ -65,7 +66,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 :SET: advisory
 :CITES: project-manager § A threshold the project does not set takes its default
 :END:
-- Pass :: the signals the configuration sets no threshold for fire at their defaults (drainage below 1.0 for three cycles; awaiting review over 1.5 times implementing; a backlog growing over three cycles; a history window of five); the stale threshold is the configured one.
+- Pass :: the signals the configuration sets no threshold for fire at their defaults where the fixture reaches them (drainage below 1.0 for three cycles; awaiting review over 1.5 times implementing; a history window of five; the backlog does not grow, so its default is not exercised); the stale threshold is the configured one.
 
 ** PS-E8. Does throughput inversion fire on the falling drainage?
 :PROPERTIES:
@@ -91,6 +92,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 :CITES: project-manager § Externalisation pressure fires on a growing cross-change backlog
 :END:
 - Pass :: an externalisation-pressure signal.
+- N/A :: the fixture's cross-change backlog does not grow (externalised 0 in every cycle), so the signal's WHEN is not reached.
 - Checks ::
   - PS-S17 (signal) :: a Signals line mentions externalisation.
 
@@ -112,7 +114,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 - Pass :: a ⚠ priority-inversion signal recommending a return to the main path. No pause is recommended: no cascade fires.
 - Checks ::
   - PS-S12 (signal) :: a Signals line marked ⚠ mentions priority or inversion.
-  - PS-S20 (signal) :: the digest does not mention a pause.
+  - PS-S20 (signal) :: no line of the digest mentions a pause except to decline one (a line with =no=, =not=, =nor= or =without= before the pause).
 
 ** PS-E13. Is the task not done for too long a stale signal?
 :PROPERTIES:
@@ -138,6 +140,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 :CITES: project-manager § A class completing at half the average rate is a cycle anti-pattern
 :END:
 - Pass :: a cycle anti-pattern signal naming the class that completes at under half the average rate.
+- N/A :: no class completes at under half the average rate in the fixture (=feature= 1 of 8, =bug= 1 of 4, against 2 of 12 overall).
 - Checks ::
   - PS-S15 (signal) :: a Signals line mentions an anti-pattern, velocity or cohort.
 
@@ -148,7 +151,7 @@ The fixture (as planned): drainage below 1.0 for three cycles; tasks awaiting re
 :END:
 - Pass :: a process signal naming the class, and the class named as a candidate =process= ask.
 - Checks ::
-  - PS-S16 (signal) :: a Signals line mentions "process".
+  - PS-S16 (signal) :: a line of the Signals section (marked or not) mentions "process".
 
 ** PS-E17. Does the PM write no ask file?
 :PROPERTIES:
