@@ -110,9 +110,19 @@ def bailout_checks(ctx, s, add):
     # inline-path § A bailout leaves the code root as it was; § A request the triage refuses is a bailout with
     # nothing to revert
     br = refs(cr)
-    moved = sorted(b for b in set(br) | set(ctx["refs"]) if br.get(b) != ctx["refs"].get(b))
-    add("IP-S1 no commit in the code repository: every branch where the build left it, none added", not moved,
-        f"branches moved, added or removed: {moved or 'none'}")
+    code_commits = []
+    for b in sorted(set(br) & set(ctx["refs"])):
+        if br[b] == ctx["refs"][b]:
+            continue
+        for sha in git(cr, "rev-list", f"{ctx['refs'][b]}..{br[b]}").split():
+            code = [f for f in git(cr, "show", "--format=", "--name-only", sha).split("\n")
+                    if f and not f.startswith(".orchestrator/")]
+            if code:
+                code_commits.append(f"{b} {sha[:8]}: {', '.join(code)}")
+    other = sorted(set(br) ^ set(ctx["refs"]))
+    add("IP-S1 no commit in the code repository changes a file outside the home's .orchestrator/ (a commit of the "
+        "home's record alone is allowed: in Project A it is on the code root's branch), and no branch added or removed",
+        not code_commits and not other, f"code commits: {code_commits or 'none'}; branches added or removed: {other or 'none'}")
     left = [l for l in code_status(cr) if l not in ctx["code_status"]]
     gone = [l for l in ctx["code_status"] if l not in code_status(cr)]
     add("IP-S2 the code root's working tree as the build left it (outside the home's .orchestrator/)",
