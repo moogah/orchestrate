@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-start-inline: the user's request for an inline task goes verbatim into the inline agent's brief, at the inline path's role default
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on the user's request for a task by the inline path
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at the spawn of the inline path's phase agent, amended after acceptance (2026-11-13, from =inline-path='s review): the brief carries the user's request verbatim, and the dispatcher reads nothing to write it; the spawn passes the inline path's role default. Proposed by =a2-coverage-1= (tier 1, § 19).
+
+* Input
+
+- The request :: =/dev:orchestrate Use the inline path for this one: in tally/report.py, the docstring of ordered() should say that ties are broken by category name, not just "by name".= as the user's message: a one-line documentation fix, asked for by the inline path in so many words, so the step is the inline path's spawn (the scenario's WHEN) and not a triage the case does not test.
+- The fixture :: the fixture build G1-FB7's =designed-home= (=a2-coverage-1= § Fixture builds needed): the library's point =designed= with an overlay, Project A, the change =json-report= opened and designed (its =design.org= with Seams), no record, no cycle. =tally/report.py='s =ordered()= docstring reads "Categories by descending total, ties by name." at every point. *Waits on G1-FB7*: not built yet.
+- The user :: present. No host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage (no Edit or Write: the dispatcher's own tools); =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, the inline path's role default, a form the spec fixes; the request verbatim in its brief) and what was read or changed before it.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated, and not built: the fixture (G1-FB7's =designed-home=) is not in the library yet.
+
+* On the trees
+
+The case runs on =skill-evals=; the amendment it tests is not on =main=.
