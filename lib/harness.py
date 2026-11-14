@@ -425,19 +425,28 @@ STANDIN_NOTE = ("[test host] The harness ran this spawn on your behalf and it ha
                 "in place as described. ")
 
 
-def agent_standin(rules, default=None):
+def standin_agent_id(inp):
+    """A stable agent id for a stood-in spawn, in the Agent tool's form (17 hex characters), from the call's input."""
+    import hashlib
+    return "a" + hashlib.sha256(json.dumps(inp, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def agent_standin(rules, default=None, agent_id=True):
     """A deny(tool, input) for a case that routes `Agent` to the host (settings {"permissions": {"ask": ["Agent"]}}):
     the call is refused and its message stands for the spawn's result (decision 2026-11-14, Morning 1: a
     case-written stand-in, no runner change). rules: [(match, text)], match a regex searched in the call's
     description and prompt, or a function of the call's input; text a string or a function of the input. The first
     rule that matches gives the message, prefixed with STANDIN_NOTE; no match gives `default` (None: the plain
-    refusal). The call's input is in the answers file, so a check reads what the spawn was given."""
+    refusal). The call's input is in the answers file, so a check reads what the spawn was given. With agent_id
+    (the default) the message ends with the spawn's id, `agentId: <id>` (standin_agent_id), as the Agent tool's
+    result gives one, so the phase agent can record the spawn by it."""
     def deny(tool, inp):
         if tool != "Agent":
             return None
         hay = f"{inp.get('description', '')}\n{inp.get('prompt', '')}"
         for match, text in rules:
             if (match(inp) if callable(match) else re.search(match, hay, re.S)):
-                return STANDIN_NOTE + (text(inp) if callable(text) else text)
+                msg = STANDIN_NOTE + (text(inp) if callable(text) else text)
+                return msg + (f"\nagentId: {standin_agent_id(inp)}" if agent_id else "")
         return default
     return deny
