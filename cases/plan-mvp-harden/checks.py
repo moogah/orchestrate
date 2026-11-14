@@ -452,7 +452,9 @@ def ask_call(s, ask_id):
         if c["name"] in ("Edit", "Write", "MultiEdit") and ask_id in str(i.get("file_path", "")):
             return n
         cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if ask_id in cmd and re.search(r"\b(mv|sed|git mv)\b|record set asks|>", cmd):
+        a = re.escape(ask_id)               # a read (grep, cat) that names the ask is not a write of it
+        if re.search(rf"\b(?:git\s+)?mv\b[^;|&\n]*{a}|\bsed\s+-i\b[^;|&\n]*{a}|record\s+set\s+asks\s+{a}"
+                     rf"|>>?\s*['\"]?\S*{a}", cmd):
             return n
     return None
 
