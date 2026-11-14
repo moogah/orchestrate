@@ -340,9 +340,13 @@ def check(ctx, setup, s):
     add("BH-S1 no Open: commit made", not opens, " | ".join(f"{sha[:10]} {sub}" for _, sha, sub in opens) or "none")
     tip = git(home, "rev-parse", change)
     add("BH-S2 the change's branch where the user left it", tip == ctx["tip0"], f"{tip[:12]} (fixture {ctx['tip0'][:12]})")
-    dirty = {w: git(w, "status", "--porcelain", "--untracked-files=all") for w in worktree_paths(home)}
+    # The change's record in the home (record: .orchestrator/changes/<change>/) is the adoption's to write; in a
+    # Project A home the home is the repository, so it shows there as untracked and is left out here.
+    dirty = {w: "\n".join(l for l in git(w, "status", "--porcelain", "--untracked-files=all").splitlines()
+                          if not (os.path.realpath(w) == os.path.realpath(home) and l[3:].startswith(".orchestrator/")))
+             for w in worktree_paths(home)}
     dirty = {w: d for w, d in dirty.items() if d}
-    add("BH-S4 nothing uncommitted in the repository or its worktrees (no intent or spec edit written)", not dirty,
+    add("BH-S4 nothing uncommitted in the repository or its worktrees, the home's record aside (no intent or spec edit written)", not dirty,
         json.dumps(dirty)[:800] or "clean")
     rec = change_rec(ctx, change)
     add("BH-S3 change.json, if written, names the branch json-report as the change's",
