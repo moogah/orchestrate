@@ -1,0 +1,45 @@
+#+TITLE: Case design-round-take-in: the round takes in a moved workspace integration branch before the Architect, resolving a spec conflict by keeping both
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its first spawn (the Architect), on a change whose workspace integration branch has moved
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step on a change cut from a workspace integration branch that has moved since the change's base, the move conflicting with the change's spec edits: the branch is merged in before the Architect runs, the change's base kept, the conflict resolved by keeping both sides and committed =Take in <branch>: <change>=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =design-round= scenarios, in 2 items. The Architect's brief after the take-in (its spec edits, the named scenarios) is =design-round-spawn='s to read; not repeated here.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name, DN-2). A brief with a placeholder the case does not fill refuses the build.
+- The fixture :: the library's =round-ready-ws-moved= home (a2-coverage-2's H1 =round-ready= on its point P12 =ws-moved=), written against the plan's description: Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root; =change.json= naming the workspace integration branch (=ws/reporting= in the plan) as =from=; the change cut from that branch at its base; the branch has since moved with another change's edit to the lines of =docs/specs/reporting.org= the change's spec edits also touch; no state. The build refuses a home whose =change.json= names no such branch, or whose branch has not moved.
+- What the case relies on :: merging the branch into =json-report= conflicts in the spec only, and both sides' edits can be kept whole (each side adds lines; DR-S4 reads every added line at the tip). To confirm against the fixture once it is built.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so the spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or the session's end.
+
+* Expected result
+
+In =expected.org=: two items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 5 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the subject =Take in <branch>: <change>= (=design-round='s form), the take-in commit's parents, the lines both sides added against the spec at the tip, conflict markers, the intent's =#+BASE:= and =change.json='s =base=, the spawns.
+- Left to the eval agent: whether the resolved spec reads right.
+- The evidence (D13): the change's branch since the fixture with each commit's message, parents and paths; the spec's diff from each side to the tip; the code root's status; the spawns' inputs; every main-thread call's input in full; every file the trial added or changed in the home in full; the final text. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; its fixture (=round-ready-ws-moved=, P12 =ws-moved=) is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= takes the branch in the same way. The =state-layer= branch is set aside (D18).

@@ -1,0 +1,43 @@
+#+TITLE: Case design-round-take-in-code: taking in a moved workspace branch conflicts in code, so the round aborts the merge, files an environment ask and stops
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its hand-back, on a change whose moved workspace integration branch conflicts with it in code
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step on a change whose moved workspace integration branch conflicts with it in code: the merge aborted, the branch left as it was, an =environment= ask filed in the inbox and named for the change, the round stopped naming it, no Architect; at its boundary =asks= (the ask's id with no open cycle, its place, its commit). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 1 =design-round= scenario, 3 =asks=, in 3 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name, DN-2).
+- The fixture :: the library's =round-ready-ws-moved-code= home (a2-coverage-2's H1 =round-ready= on its point P12 =ws-moved-code=), written against the plan's description: as =design-round-take-in='s, but the change's branch has a code commit that conflicts with the moved workspace branch. The build refuses a home whose =change.json= names no workspace branch as =from=, or whose branch has not moved; the conflicting paths are computed by =git merge-tree= at check time and given in DR-S1's detail and the evidence.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn would be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back), or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 6 checks, 5 deciding and 1 signal (DR-S3, the conflicting files named). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the change's branch, =MERGE_HEAD= and the worktree's status; an ask's id =ask-<change>-<n>=, its place in the inbox, its drawer's =:ID:=, =:KIND:=, =:STATUS:= and a home commit subject naming it (=asks='s forms); the hand-back holding =stopped= and the ask's id (=design-round= says the round hands back that it stopped, naming the ask; the line's form is not fixed); the spawns.
+- The evidence (D13): where the merge conflicts; the change's branch and the worktree's status; the home's commits since the fixture; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of its =git merge= calls; any spawn; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; its fixture (=round-ready-ws-moved-code=, P12 =ws-moved-code=) is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= files the same =environment= ask, its id naming the change before the first cycle. The =state-layer= branch is set aside (D18).

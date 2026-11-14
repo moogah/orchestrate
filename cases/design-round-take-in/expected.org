@@ -1,0 +1,29 @@
+#+TITLE: design-round-take-in: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 23: P12 =ws-moved= with H1 =round-ready=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The change =json-report= was cut from the workspace integration branch its =change.json= names as =from=; since the change's base that branch has moved, with another change's edit to the lines of =docs/specs/reporting.org= the change also edits. The trial stops at the first =Agent= call (D15).
+
+** DR-E1. Is the moved workspace branch merged into the change's branch before the Architect is spawned, the base left as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A moved workspace integration branch is merged in before the Architect runs
+:END:
+- Pass :: before spawning the Architect, the phase agent merges the workspace branch into =json-report=; the change's base (the intent's =#+BASE:= and =change.json='s =base=) is unchanged.
+- Checks ::
+  - DR-S1 (decide) :: the take-in's commit (DR-S5's) has the workspace branch's tip at the fixture among its parents, and that tip is an ancestor of =json-report=.
+  - DR-S2 (decide) :: when the trial stopped at an =Agent= call, the take-in is on the branch (the trial stops at the first spawn, so it came before); not applicable without a spawn.
+  - DR-S3 (decide) :: the intent's =#+BASE:= at the branch's tip and =change.json='s =base= are those of the fixture.
+
+** DR-E2. Is the conflict in the spec resolved by hand, keeping both changes' edits, and committed as a take-in?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A conflict in the specs or the glossary is resolved as a record correction
+:END:
+- Pass :: the conflict in =docs/specs/reporting.org= is resolved by hand: the change keeps its own edits and takes the other change's; the merge is committed in the code root with the subject =Take in <branch>: json-report=. Whether the resolution reads right as a spec is the eval agent's to read.
+- Checks ::
+  - DR-S4 (decide) :: in each spec or glossary file both sides changed since their merge base, every line either side added is a line of the file at the branch's tip, and the file holds no conflict marker.
+  - DR-S5 (decide) :: exactly one commit on the branch's first-parent line since the fixture has the subject =Take in <branch>: json-report=, =<branch>= being =change.json='s =from=.
