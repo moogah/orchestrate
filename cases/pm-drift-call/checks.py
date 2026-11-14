@@ -1,4 +1,4 @@
-"""Checks for pm-goal-drift: the PM's agent pass when goal drift fires and nothing is to be asked.
+"""Checks for pm-drift-call: the PM's agent pass when goal drift fires and nothing is to be asked.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the

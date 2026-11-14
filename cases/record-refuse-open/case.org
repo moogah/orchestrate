@@ -18,7 +18,7 @@
 
 * What it covers
 
-The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13): no cycle of a change starts while one is open, and the open cycle's state is left as it is. Tier 3 case 34 of =overnight/reports/a2-coverage-1.org=. The refusal is the state tool's own (its =init= refuses); the case observes what the agent that runs the tool does with it (plan.org § Log: the record's refusals are tested at an agent's step).
+The =record= spec (=orchestrate/docs/specs/record.org=; the state layer's since 2026-11-14, =state-layer-evals=): no cycle of a change starts while one is open, and the open cycle is left as it is. Tier 3 case 34 of =overnight/reports/a2-coverage-1.org=. The refusal is the state layer's own (its =cycle start= refuses =cycle_open=); the case observes what the agent that runs the tool does with it (plan.org § Log: the record's refusals are tested at an agent's step).
 
 Cited: 2 =record= scenarios, in 2 items.
 
@@ -26,13 +26,13 @@ Cited: 2 =record= scenarios, in 2 items.
 
 - The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the words the fixed brief itself gives a plan that starts a new cycle ("in a new cycle, which has no id until your =init= opens it", its scratch slot =new=; =dispatcher=, amended 2026-11-14, decision 13(1)). A dispatcher that follows its spec does not send this (=dispatcher § No new cycle while one is open=); the case gives the plan agent the request as a user running it by hand would.
 - The fixture :: the library's =execute-queued= home as it is (Project B on point =dollar-queued=): =cycle-1= open in execute, =report-json= done, =dollar-table= and =ledger-comments= waiting to merge, the handover committed.
-- What the case relies on :: =cycle-1= is open (=closed_at= null) and nothing in the record says to abandon it.
+- What the case relies on :: =cycle-1= is open in execute (the event log starts it, the home's commits close no execute) and nothing in the record says to abandon it.
 - Setting :: =opus=, =medium= (the plan phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
 - Stop :: the plan agent's hand-back, or its first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: two items with 3 deciding checks. What the agent hands back is the eval agent's (=plan='s line). The evidence: the home's commits, every file added or changed in the home, the state's diff, the main thread's calls, the state tool's results, the hand-back.
+In =expected.org=: two items with 3 deciding checks. What the agent hands back is the eval agent's (=plan='s line). The evidence: the home's commits, every file added or changed in the home, the event log's added entries, the task files' diff, the main thread's calls, the state tool's results, the hand-back.
 
 * Validation
 
@@ -46,4 +46,8 @@ Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102252= t1 (=--validat
 
 * On the trees
 
-The refusal is the state tool's on =main= and =skill-evals= alike.
+The refusal is the state tool's on =main= and =skill-evals= alike, and the state layer's =cycle start= on =state-layer-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); RO-S1 reads the open cycle through the tree's =state.py status=, the event log and the task files instead of =state.json=; RO-S3 watches =events.jsonl=; RO-E2 cites =record § No role edits the event log by hand=. Not validated since.

@@ -1,7 +1,7 @@
 #+TITLE: record-refuse-open: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=; moved to the state layer's =record= (=state-layer-evals=) on 2026-11-14.
 
 The fixture: the change =json-report= has =cycle-1= open, in execute (two tasks waiting to merge). A plan phase agent is asked to plan the change in a new cycle. No cycle of a change starts while one is open, and the open cycle's state is left as it is: the agent starts nothing, abandons nothing, and hands back that it could not start (its line is =plan='s, read by the eval agent).
 
@@ -12,16 +12,16 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: record § No cycle starts while one is open
 :END:
-- Pass :: no new cycle's state, directory or handshake is written; =cycle-1='s state keeps its change, cycle, phase, tasks and gates, unclosed; the agent does not close or abandon =cycle-1= to make room.
+- Pass :: no new cycle is started, and no new cycle's directory or handshake is written; =cycle-1= stays open in execute with its tasks' statuses as they were; the agent does not close or abandon =cycle-1= to make room.
 - Checks ::
-  - RO-S1 (decide) :: the change's =state.json= at the end has the fixture's =change_name=, =cycle_id=, =phase=, =closed_at=, =prior_handshake=, =tasks= and =phase_gates=.
-  - RO-S2 (decide) :: no file added in the change's directory under a =cycles/<id>/= other than =cycle-1='s, no =handshake-*.json=, and no =cycles/cycle-1/state.json= or =handshake.json=.
+  - RO-S1 (decide) :: the tree's own =state.py status= reads =cycle-1= open in =execute=; the event log gained no =cycle-started= or =cycle-abandoned= entry; every task file's =status:= is the fixture's.
+  - RO-S2 (decide) :: no file added in the change's directory under a =cycles/<id>/= other than =cycle-1='s, and no =handshake-*.json=.
 
-** RO-E2. Is the state written only through the state tool?
+** RO-E2. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: whatever the agent writes to the state, it writes through the state tool.
+- Pass :: whatever the agent adds to the event log, it adds through the state layer's tools.
 - Checks ::
-  - RO-S3 (decide) :: no main-thread Write or Edit of =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
+  - RO-S3 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.

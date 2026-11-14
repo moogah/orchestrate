@@ -219,7 +219,29 @@ def stale(case):
                        "--", *paths]).stdout.split()
 
 
-def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=False, v=None, validated_at=None):
+def dry_check(case, ctx, setup, tdir):
+    """The case's checks on the built fixture with an empty session (no claude, no judge): what each check reads in
+    the start state, and that checks.py runs on this tree's record. Prints each check; records nothing."""
+    log = f"{tdir}/dry.jsonl"
+    open(log, "w").close()
+    s = harness.read_stream(log)
+    s.setdefault("final_text", "")
+    ctx["_log"] = log
+    try:
+        checks, artifact = case["checks"].check(ctx, setup, s)
+    except Exception as e:                               # a check that cannot run on this tree's record
+        import traceback
+        print(f"  checks.py raised: {e!r}\n" + "".join(traceback.format_exc().splitlines(True)[-6:]))
+        return False
+    for c in checks:
+        mark = {True: "pass", False: "FAIL", None: "n/a "}[c["pass"]]
+        print(f"  {mark} {c['id'][:100]} | {str(c.get('detail', ''))[:220]}")
+    print(f"  evidence: {len(artifact or '')} characters")
+    return True
+
+
+def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=False, v=None, validated_at=None,
+              dry=False):
     p, cid = case["props"], case["id"]
     tdir = f"{harness.TRIAL_ROOT}/{run_id}/{next(TRIAL_SEQ):03d}"      # names no case: the path is in the agent's reach
     if os.path.exists(tdir):
@@ -232,9 +254,13 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     before = git_ev("status", "--porcelain", "--", *source).stdout
     setup = case["build"].build(ctx)                      # writes the fixture copy under tdir; returns the launch
     found = leaks(case, tdir, skills)
-    if build_only:
+    if build_only or dry:
         print(f"{cid} {tree['label']} t{n}: built at {tdir}"
               + (f"; would be refused, answer in reach: {'; '.join(found)}" if found else "; no leak found"))
+        if dry:
+            dry_check(case, ctx, setup, tdir)
+            if not keep:
+                shutil.rmtree(tdir, ignore_errors=True)
         return None
     if found:
         print(f"refused: {cid} {tree['label']} t{n}: answer in reach: {'; '.join(found)}", file=sys.stderr)
@@ -370,11 +396,14 @@ def main():
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--build-only", action="store_true", help="build each trial's fixture and search it for leaks; run nothing")
     ap.add_argument("--keep", action="store_true", help="keep each trial's directory (kept anyway with --validate)")
+    ap.add_argument("--dry-check", action="store_true", help="build, then run the case's checks on an empty session "
+                    "(no claude, no judge; nothing recorded): free")
     a = ap.parse_args()
     os.makedirs(harness.TRIAL_ROOT, exist_ok=True)
     run_id = claim_run_id()
     global RECEIVER
-    if not a.build_only:
+    a.build_only = a.build_only and not a.dry_check
+    if not a.build_only and not a.dry_check:
         os.makedirs(f"{RESULTS}/{run_id}", exist_ok=True)
         RECEIVER = telemetry.Receiver(f"{RESULTS}/{run_id}/otel.jsonl")
     trees = [harness.resolve_tree(t) for t in a.tree]
@@ -404,19 +433,26 @@ def main():
         v = versions(case)
         validated_at, valid = validation(case, v)
         counts = valid and not a.validate
-        if not counts and not a.validate and not a.build_only:
+        if not counts and not a.validate and not a.build_only and not a.dry_check:
             print(f"{cid}: trials will not count: " + ("uncommitted edits to what runs of it" if v["case_dirty"] else
                   "not validated at a commit (:VALIDATED: <commit> ...)" if not validated_at else
                   f"what runs of it changed since {validated_at[:7]}, its validation"), file=sys.stderr)
-        n_trials = 1 if (a.validate or a.build_only) else (a.trials or int(case["props"].get("TRIALS", 3)))
+        n_trials = 1 if (a.validate or a.build_only or a.dry_check) else (a.trials or int(case["props"].get("TRIALS", 3)))
         for tree in on:
             for n in range(1, n_trials + 1):
                 rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only,
-                                keep=a.keep or a.validate, v=v, validated_at=validated_at)
+                                keep=a.keep or a.validate, v=v, validated_at=validated_at, dry=a.dry_check)
                 if rec:
                     print(summary(rec), flush=True)
     if RECEIVER:
         RECEIVER.close()
+    if a.dry_check or a.build_only:
+        try:
+            os.rmdir(f"{harness.TRIAL_ROOT}/{run_id}")        # empty once each dry trial's directory is gone
+        except OSError:
+            pass
+    if a.dry_check:
+        return
     print(f"run {run_id}: transcripts in {os.path.relpath(RESULTS, harness.WORKSPACE)}/{run_id}")
 
 

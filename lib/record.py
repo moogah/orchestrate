@@ -31,6 +31,11 @@ class Record:
     def log(self):
         return f"{self.dir}/{LOG}"
 
+    def added_events(self, before):
+        """The entries appended since `before` (a count of raw entries, or the log's text, as a build kept it)."""
+        n = before if isinstance(before, int) else len([l for l in (before or "").splitlines() if l.strip()])
+        return self.raw_events()[n:]
+
     def raw_events(self):
         if not os.path.exists(self.log):
             return []
@@ -158,10 +163,10 @@ class Record:
         return stem
 
     # ------------------------------------------------------------ the tree's own reading
-    def state(self, skills, *args):
-        """`state.py <args>` of the tree under test (its copy at `skills`), as JSON; with no args, `status`.
-        A refusal or a failing gate is returned too (its JSON), with "exit" set."""
-        r = subprocess.run(["python3", f"{skills}/orchestrate/scripts/state.py", "--home", self.home,
+    def state(self, orch, *args):
+        """`state.py <args>` of the tree under test (`orch`: its orchestrate directory, a trial's `ctx["orchestrate"]`),
+        as JSON; with no args, `status`. A refusal or a failing gate is returned too (its JSON), with "exit" set."""
+        r = subprocess.run(["python3", f"{orch}/scripts/state.py", "--home", self.home,
                             "--change", self.change, *(args or ("status",))], capture_output=True, text=True)
         try:
             out = json.loads(r.stdout or r.stderr)

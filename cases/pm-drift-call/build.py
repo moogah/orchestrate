@@ -1,4 +1,4 @@
-"""Fixture for pm-goal-drift: the PM's agent pass over five cycles in which the main path's completion stays flat while
+"""Fixture for pm-drift-call: the PM's agent pass over five cycles in which the main path's completion stays flat while
 work off it completes and drainage stays positive (G3-FB7 `pm-drift` of the coverage plan
 research/skill-evals/overnight/reports/a2-coverage-3.org).
 
