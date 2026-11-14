@@ -18,8 +18,8 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-goal-drift"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB3 int-goal-drift; until then, the line asked for in the c-integrate report
-FIX = {"pm_handback": ""}
+# from the c-fixtures Handoff row for G3-FB3 int-goal-drift (514bbd4)
+FIX = {"pm_handback": "pm cycle-2: 2 signals (1 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
 
 HANDOVER = """# integrate {cycle}: handover
 
