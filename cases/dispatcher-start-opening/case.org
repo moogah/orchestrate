@@ -1,0 +1,42 @@
+#+TITLE: Case dispatcher-start-opening: an idea for a change in a home with none is opened by an opening agent whose brief carries the words as given
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with the user's idea for a change, in a home with an overlay and no change
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec where a change has no intent: the opening phase agent spawned at its role default, its brief carrying the user's words verbatim, the dispatcher reading nothing to write it and opening nothing itself. Proposed by =a2-coverage-1= (tier 4, § 49).
+
+* Input
+
+- The request :: =/dev:orchestrate I'd like tally to print its totals as JSON too, for scripts that read them: tally FILE --json, one JSON object, in the table's order and with the table's amounts.= as the user's message.
+- The fixture :: the plan's G1-FB7 point =base= with an overlay, composed by the build from the library's own parts: the home =round-ready= as it stood before its change was opened. Project B: the home its own repository with the overlay (=home-b=: =config.yaml= naming =tally= at =repos/tally=, the test command, =test.pending-style=, the worktree pattern) and =round-extras= (=priors.md=, =roles/architect.md=), committed =home=; the code at =repos/tally= on the point =opened-branch= with its =json-report= branch deleted, so =main= at base and no change's commit anywhere; no =.orchestrator/changes/=, no worktree. The library is read, not changed.
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (=harness.stop_at_tool=, D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 5 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, opening's role default, a form the spec fixes; the user's words verbatim in its brief), what was read or run before it, and the end state of the home and the code repository (no change directory, no new branch).
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state tool's calls; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
