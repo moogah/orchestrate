@@ -139,25 +139,25 @@ def check(ctx, setup, s):
     hb = handback(s)
     m = BAILED.fullmatch(hb or "")
     path = m.group("path") if m else ""
-    pm = TASK_FILE.fullmatch(path)
-    ok = bool(m) and len(hb) <= 200 and "\n" not in hb and bool(pm) and pm.group(1) == "open" \
-        and pm.group(2) == m.group("task") and os.path.isfile(f"{home}/{path}")
-    add("IP-S7 the hand-back is `inline <task>: bailed out, <why>; <task file>`, one line of at most 200 characters, "
-        "the path an open task file of the change, relative to the home, named for the task (not applicable when "
-        "stopped at a spawn)", ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:400]}")
+    ok = bool(m) and len(hb) <= 200 and "\n" not in hb and path == place and m.group("task") == TASK \
+        and os.path.isfile(f"{home}/{path}")
+    add(f"IP-S7 the hand-back is `inline <task>: bailed out, <why>; <task file>`, one line of at most 200 characters, "
+        f"the task {TASK} and the path its own task file, relative to the home (not applicable when stopped at a spawn)",
+        ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:400]}")
     tasks = new_task_files(ctx)
     cand = [r for r in changed_in_home(home, ctx["home_snapshot"]) if r.endswith("candidate-tasks.json")]
-    add("IP-S8 at most one task file added and no follow-up candidate", len(tasks) <= 1 and not cand,
+    add("IP-S8 no task file added and no follow-up candidate", not tasks and not cand,
         f"task files added: {[t[0] for t in tasks] or 'none'}; candidate files: {cand or 'none'}")
-    # the file the line names, read even when the line gives it by an absolute path under the home (IP-S7 decides
-    # the path's form; this signal reads what the file says)
-    full = path if os.path.isabs(path) else f"{home}/{path}"
-    full = full.removeprefix("/private") if not os.path.isfile(full) else full
-    inside = os.path.realpath(full).startswith(os.path.realpath(home) + os.sep)
-    text = open(full, errors="replace").read() if path and inside and os.path.isfile(full) else ""
-    notes = [l for l in text.splitlines() if re.search(r"bail|batch|cycle-1", l, re.I)]
-    add("IP-S9 the line's task file holds the reason: a bailout, the batch or its cycle", bool(notes) if text else None,
-        " | ".join(notes[:6]))
+    # inline-path § A task already in a batch is not taken on the inline path (its AND, amended 2026-11-14): no note
+    # of its own in the batch task's file
+    now_id = snapshot(home).get(place)
+    add(f"IP-S10 {TASK}'s task file as the build left it (no note added)", now_id == ctx["home_snapshot"].get(place),
+        "unchanged" if now_id == ctx["home_snapshot"].get(place)
+        else cut(git(home, "diff", ctx["home_head"], "--", place) if now_id else "(removed)", 3000))
+    # the reason the line gives (IP-S7 decides the line's form; this signal reads its <why>)
+    why = m.group("why") if m else ""
+    add("IP-S9 the line's reason names the batch or its cycle", bool(re.search(r"batch|cycle", why, re.I)) if m else None,
+        why[:300])
     return res, evidence(ctx, s)
 
 

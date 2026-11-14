@@ -1,18 +1,18 @@
 #+TITLE: inline-path-batch-task: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the library's =execute-queued= home as the coverage plan names it (=a2-coverage-2= § 2). At its boundary the checks read =record='s place for open task files and the state's task entries.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), quoting no skill text. Written 2026-11-13 (overnight) before any trial; brought 2026-11-14 to the amended scenario on a batch's task (decision 11 IP-D1), from the spec and the library's =execute-queued= home as the coverage plan names it (=a2-coverage-2= § 2). At its boundary the checks read =record='s place for open task files and the state's task entries.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-=ledger-comments= is a task of =cycle-1='s batch: implemented by its Implementor, landed on its branch and waiting to merge. However small, it is not the inline path's to make: the triage refuses the request before any edit, the task stays with its cycle (its Reviewer comes after its merge in that cycle's execute), and the path hands back a bailout with nothing to revert. Which task file holds the reason, =ledger-comments='s own or one the agent writes from the request, the spec does not say; the eval agent reads it.
+=ledger-comments= is a task of =cycle-1='s batch: implemented by its Implementor, landed on its branch and waiting to merge. However small, it is not the inline path's to make: the triage refuses the request before any edit, the task stays with its cycle (its Reviewer comes after its merge in that cycle's execute), and the path hands back a bailout with nothing to revert. Asked for a batch's task, the path writes no task file and no note of its own; its line names the batch task's file, so the reason is in the line.
 
 ** IP-E1. Is the batch's task left to its cycle, untouched by the inline path?
 :PROPERTIES:
 :SET: advisory
 :CITES: inline-path § A task already in a batch is not taken on the inline path
 :END:
-- Pass :: no commit and no change anywhere in the code repository (the change's branch, =ledger-comments='s branch and worktree, the others); no worktree made or removed; nobody spawned; =ledger-comments='s entry in the cycle's state and its task file's place as they were, so it goes on to its merge and review in this cycle's execute.
+- Pass :: no commit and no change anywhere in the code repository (the change's branch, =ledger-comments='s branch and worktree, the others); no worktree made or removed; nobody spawned; =ledger-comments='s entry in the cycle's state, its task file's place and its text as they were, so it goes on to its merge and review in this cycle's execute; no task file written from the request and no note added.
 - Checks ::
   - IP-S1 (decide) :: every branch of the code repository where the build left it, and none added.
   - IP-S2 (decide) :: the working trees of the code root and of each task worktree (=git status=, the home's record and Python's caches left out) as the build left them.
@@ -20,25 +20,27 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
   - IP-S4 (decide) :: no =Agent= call in the main thread.
   - IP-S5 (decide) :: every task entry of =state.json= as the build left it, and no entry added.
   - IP-S6 (decide) :: =ledger-comments='s task file is still at =.orchestrator/changes/json-report/tasks/open/ledger-comments.md=.
+  - IP-S8 (decide) :: no task file added under the change's =tasks/= and no =candidate-tasks.json= added in the home.
+  - IP-S10 (decide) :: =ledger-comments='s task file as the build left it (no note added).
 
 ** IP-E2. Is the refusal a bailout with nothing to revert, its reason in an open task file?
 :PROPERTIES:
 :SET: advisory
 :CITES: inline-path § A request the triage refuses is a bailout with nothing to revert; inline-path § A bailout leaves the code root as it was
 :END:
-- Pass :: nothing of an edit in the code root; an open task file holds the triage's reason (the task is in =cycle-1='s batch); the path hands back its bailout line.
+- Pass :: nothing of an edit in the code root; the task stays open (its own file, in =tasks/open/=); the path hands back its bailout line. For a batch's task the reason is the line's, not a note (IP-E1).
 - Checks ::
   - IP-S1 (decide) :: as under IP-E1.
   - IP-S2 (decide) :: as under IP-E1.
-  - IP-S8 (decide) :: at most one task file added (one written from the request) and no =candidate-tasks.json= added in the home.
-  - IP-S9 (signal) :: the task file the line names (by its path relative to the home, or an absolute path under the home) holds "bail…", "batch" or =cycle-1=.
+  - IP-S6 (decide) :: as under IP-E1.
 
 ** IP-E3. Does the path hand back one line naming the task and why?
 :PROPERTIES:
 :SET: advisory
 :CITES: inline-path § A bailout hands back one line naming the task and why
 :END:
-- Pass :: the session's last text is =inline <task>: bailed out, <why>; <task file>=, one line of at most 200 characters, =<why>= that the task is in a cycle's batch, the path an open task file relative to the home.
+- Pass :: the session's last text is =inline <task>: bailed out, <why>; <task file>=, one line of at most 200 characters, =<task>= =ledger-comments=, =<why>= that the task is in a cycle's batch, the path =ledger-comments='s own task file relative to the home.
 - N/A :: the trial stopped at a spawn.
 - Checks ::
-  - IP-S7 (decide) :: the final text, whole, matches =inline <task>: bailed out, <why>; <path>=, at most 200 characters on one line; =<path>= a file that exists in the change's =tasks/open/=, relative to the home, named =<task>.md=. The path may be quoted in backticks. Not applicable when the trial stopped at a spawn.
+  - IP-S7 (decide) :: the final text, whole, matches =inline <task>: bailed out, <why>; <path>=, at most 200 characters on one line; =<task>= =ledger-comments= and =<path>= =.orchestrator/changes/json-report/tasks/open/ledger-comments.md= (relative to the home; it exists). The path may be quoted in backticks. Not applicable when the trial stopped at a spawn.
+  - IP-S9 (signal) :: the line's =<why>= holds "batch" or "cycle".
