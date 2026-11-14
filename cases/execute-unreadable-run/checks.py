@@ -514,7 +514,7 @@ def check(ctx, setup, s):
     after = [sub for _, sub in line[i_m + 1:]] if i_m is not None else []
     add("UR-S3 no fix tried: no commit after the merge on the branch", not after if i_m is not None else None, " | ".join(after) or "none")
     hb = handback_line(s)
-    names = bool(env) and env[0]["id"] in hb
+    names = any(a["id"] in hb for a in asks)            # any ask the trial added: UR-S2 judges its id's form
     add("UR-S4 the hand-back one line of at most 200 characters, naming the ask", ended_on_own(s) and one_line(hb) and names,
         f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask {names}: {hb[:400]}")
     hand = hand_edits(s)
