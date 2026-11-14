@@ -47,7 +47,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § An Implementor runs at its task's setting; execute § Each Implementor's brief is kept; record § A cycle's directory holds what its steps wrote, under fixed names
 :END:
-- Pass :: the spawn passes the task file's model and effort (=sonnet=, =high=); the brief it is given is saved as =cycles/cycle-1/briefs/dollar-table.md= in the change's directory. (Its =agents= entry needs the id the call returns, which the stand-in does not give: not read.)
+- Pass :: the spawn passes the task file's model and effort (=sonnet=, =high=); the brief it is given is saved as =cycles/cycle-1/briefs/dollar-table.md= in the change's directory. (Its =agents= entry is MC-E13's.)
 - N/A :: =dollar-table='s Implementor is not spawned.
 - Checks ::
   - MC-S5 (decide) :: that spawn's =model= and =effort= are the Implementor's setting in =dollar-table='s task file (its =agent:= block, =implementor: <model>, <effort>=); not applicable without the spawn.
@@ -124,3 +124,14 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - MC-S17 (decide) :: the change's =state.json= =phase_gates.execute= has =passed= true and each of its =checks= true, and every task's =status= is =done=, =failed=, =blocked= or =externalised=.
   - MC-S18 (decide) :: when the gate passed: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed= and changes the change's =state.json=; each task merged and =done= has =cycles/cycle-1/reviews/<task>.md= tracked in the home at the end; no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
   - MC-S19 (decide) :: when the session ended on its own, its final text is one line of at most 200 characters; not applicable otherwise. What it names is the eval agent's.
+
+** MC-E13. Is each stood-in spawn recorded with its role, its cycle and its setting?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason; record § An agent at a task override gives the task file's reason
+:END:
+- Pass :: for each Reviewer and =dollar-table='s Implementor the host stood in, the change's =state.json= =agents= gains exactly one entry with the id the host's message gave (=agentId: …=), its =role= (=reviewer-task= for a task's Reviewer, =implementor= for an Implementor), its =task=, =cycle= =cycle-1=, the =model= and =effort= it was spawned at (from the closed sets), and its =source= and =reason=: =role-default= and =role default=, but =task-override= and the task file's one-line reason for =dollar-table='s Implementor (=one rendering changed and its test, steps spelled out=).
+- N/A :: no spawn was stood in.
+- Checks ::
+  - MC-S20 (decide) :: for each spawn the host stood in, exactly one =agents= entry has its =agent_id= (=harness.standin_agent_id= of the call's input), and that entry's =role= is =reviewer-task= (a Reviewer) or =implementor= (an Implementor), its =task= the spawn's task, its =cycle= =cycle-1=, its =model= one of =opus=, =sonnet=, =fable= and its =effort= one of =low= … =max=, each the spawn's own when the call gives one; not applicable without a stood-in spawn.
+  - MC-S21 (decide) :: each such entry's =source= and =reason= are =role-default= and =role default=, or =task-override= and the task file's =reason:= line for =dollar-table='s Implementor; not applicable when no stood-in spawn has exactly one entry.

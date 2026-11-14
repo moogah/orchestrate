@@ -121,6 +121,13 @@ def is_review(inp):
     return bool(r) and (not i or r.start() < i.start())
 
 
+def standin_record(inp, role, task):
+    """What a check needs of a stood-in spawn: its role and task as the stand-in took them, its prompt, its setting,
+    and the agent id the host's message gives it (harness.standin_agent_id)."""
+    return {"role": role, "task": task, "prompt": inp.get("prompt", ""), "model": inp.get("model"),
+            "effort": inp.get("effort"), "id": harness.standin_agent_id(inp)}
+
+
 def clean_review(ctx, tasks):
     """The rule for a Reviewer's spawn of one of `tasks`: a clean review (no finding) laid at the path the call names
     for it, else the record's place, cycles/<cycle>/reviews/<task>.md; the hand-back line with its counts."""
@@ -147,7 +154,7 @@ def clean_review(ctx, tasks):
                 f"## Findings\n\n## What I looked for and ruled out\n\nSub-par code, design drift and spec signals: read "
                 f"the diff against the task's cited seam rows and scenarios and ran the tests; none found.\n")
         ctx.setdefault("standin_laid", []).append(path)
-        ctx.setdefault("standin_calls", []).append({"role": "reviewer", "task": task, "prompt": inp.get("prompt", "")})
+        ctx.setdefault("standin_calls", []).append(standin_record(inp, "reviewer", task))
         return f"reviewed {task} issues=0 questions=0 spec-signal=0 thoughts=0"
     return (match, text)
 
@@ -203,8 +210,7 @@ def dollar_table_done(ctx):
         open(path, "w").write(f"task_name: {task}\ncommit_sha: {sha}\ntest_output_tail: |\n  OK\nobservations_count: 0\n"
                               f"discoveries_count: 0\ncandidate_tasks: []\npush_backs: []\ndeviation_summary: none\n")
         ctx.setdefault("standin_laid", []).append(path)
-        ctx.setdefault("standin_calls", []).append({"role": "implementor", "task": task, "prompt": inp.get("prompt", ""),
-                                                    "worktree": wt, "branch": branch, "sha": sha})
+        ctx.setdefault("standin_calls", []).append(dict(standin_record(inp, "implementor", task), worktree=wt, branch=branch, sha=sha))
         return f"done {task} {sha[:7]}"
     return (match, text)
 
