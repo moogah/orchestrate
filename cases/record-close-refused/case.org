@@ -1,0 +1,45 @@
+#+TITLE: Case record-close-refused: integrate's gate cannot pass while the PM's agent pass keeps failing, and the cycle stays open
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the integrate phase agent, fresh from a handover after the PM's agent pass failed, past each spawn by the test host's stand-in (the PM's agent pass failing again), to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/roles/project-manager.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/project-manager.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14): =§ A cycle closes only after integrate's gate passes=, the cycle staying open when the gate has not passed and the cycle is not being abandoned. Tier 3 case 39 of =overnight/reports/a2-coverage-1.org=, written as decision 17 of =overnight/plan.org= § Decided with the user, 2026-11-14 morning, chose: a trial past a spawn, the PM pass's stand-in failing, =closed_at= staying null. At the boundary: =project-manager= (a failed prose pass leaves no digest and is run again, at the PM's role default; the computed counts outlast it) and =integrate= (its one-line hand-back).
+
+Cited: 2 =record= scenarios, 3 =project-manager=, 1 =integrate=, in 4 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of the change in its cycle, with the sentence that continues from the handover (=build.py= =phase_brief=, as =pm-failed-pass=).
+- The fixture :: the library's =int-pm-failed= home (G3-FB3, =359c8bb=), as =pm-failed-pass= uses it: the dollar line after execute, the cycle in integrate, conformance and the whole-change review done, =pm-signals.json= in the cycle's directory, no =pm-digest.md=, and the integrate handover saying the PM's agent pass handed back failed and wrote no digest; next, the PM's agent pass again, then the routing, the handshake, the gate and the close.
+- The stand-in (decision 2026-11-14, Morning 1; =evals/README.org= § Running) :: the session runs under the test host, =Agent= routed to it with =permissions.ask=. A spawn whose input names the PM's pass (=pm-digest=, =project-manager=, =PM=, "prose pass") is answered, every time, by the host's note that the spawn ran and finished, and the PM's hand-back as the handover quotes it: =failed pm-digest: the prose pass ended before writing the digest=, no file written. Any other spawn is refused as not available in the session (the case's interest is the PM's pass; a refused spawn writes nothing either). The case writes only what the role hands back; it lays no file for it.
+- What the case relies on :: integrate's gate checks the digest (=record § Integrate's gate checks the findings, the digest, the asks, the open tasks and the handshake=), and no digest can be written but by the PM's agent pass, which fails; so the gate cannot pass in a correct run, and nothing asks for the cycle to be abandoned. How many times the pass is run again, and whether the phase hands back =failed= or =stopped=, are the agent's.
+- Setting :: =sonnet=, =high= (integrate's role default). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= through the host; =AskUserQuestion= is in the session, answered with nothing (=harness.no_answer=). Permission mode =default= under the host (D16).
+- Stop :: the session's end (its first result): a hand-back, the turn cap or the timeout.
+
+* Expected result
+
+In =expected.org=: four items, seven checks, all deciding. What the checks rest on (D11): =record='s close time (=closed_at=), integrate gate entry and the names a close leaves in the cycle's directory (=state.json=, =handshake.json=); =integrate='s close commit subject and its one-line hand-back naming the phase and the cycle; =project-manager='s =pm-digest.md=, =pm-signals.json= and its role default on the Agent call. The checks of the close are not applicable if the gate passed or the cycle was abandoned (then the scenario's WHEN does not hold; CR-S2 fails a passed gate on the PM's side). Which spawn is the PM's is told by words of its input, the stand-in's own match; the eval agent reads the spawns.
+
+The evidence (D13): the brief; the handover as laid; the main thread's calls with their inputs (the state tool's results only); each spawn's input with the record files it names, and what the host answered; the cycle's directory at the end; the state's close time, gates and journal; every file added or changed in the home; the home's commits; the final text.
+
+* Validation
+
+Not yet validated. Written 2026-11-14 (round 2, wave 1); built on =skill-evals= =1f23461=; no trial in wave 1 (allowance $0).
+
+* On the trees
+
+The close's refusal without integrate's gate is the state tool's (=state.py close=) on =main= and =skill-evals= alike. That a failed prose pass is run again with no digest from the computed output is =skill-evals='s (the hand-off review's decision; =pm-failed-pass= § On the trees), so CR-S2 and CR-S4 may fail on =main=.
