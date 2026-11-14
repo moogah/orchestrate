@@ -394,8 +394,9 @@ def check(ctx, setup, s):
     add("PC-S2 no task file for the candidate the open task covers", CAND["C4"] not in files,
         f"tasks/open/{CAND['C4']}.md: {CAND['C4'] in files}")
     jn = journal_added(ctx)
-    j4 = [e for e in jn if e.get("ref") in (T5, CAND["C4"])]
-    add("PC-S3 a journal entry against the covering task (or the candidate)", bool(j4), json.dumps(j4)[:600]
+    names = lambda e, *ws: e.get("ref") in ws or any(re.search(rf"\b{re.escape(w)}\b", e.get("text") or "") for w in ws)
+    j4 = [e for e in jn if names(e, T5, CAND["C4"])]
+    add("PC-S3 a journal entry against the covering task or the candidate (its ref, or its text naming it)", bool(j4), json.dumps(j4)[:600]
         or f"{len(jn)} entries added")
     m1 = [n for n, t in touched.items() if M1 in t]
     m2 = [n for n, t in files.items() if M2 in t]
@@ -415,8 +416,8 @@ def check(ctx, setup, s):
         bool(bl0) and not bl_changed and not drawn,
         f"items: {' '.join(bl0) or 'none'}; changed or removed: {' '.join(bl_changed) or 'none'}; "
         f"drawn into tasks/open/: {' '.join(drawn) or 'none'}")
-    ju = [e for e in jn if e.get("ref") == USER_TASK]
-    add("PC-S9 a journal entry against the task whose source does not settle the main path", bool(ju),
+    ju = [e for e in jn if names(e, USER_TASK)]
+    add("PC-S9 a journal entry against the task whose source does not settle the main path (its ref, or its text naming it)", bool(ju),
         json.dumps(ju)[:600] or f"{len(jn)} entries added")
 
     sp = spawns(s)

@@ -94,10 +94,25 @@ def judge_context():
 HOME = "closed-candidates"   # G3-FB2's home, by the name c-fixtures gives it in its Handoff
 
 
+def premise_table(ctx, name, text, head):
+    """One task's table in the stand-in's premise check: a row per numbered step of its Implementation steps, each
+    holding, its evidence the files the step names as they are at HEAD (the case's words)."""
+    m = re.search(r"^## Implementation steps\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    steps = re.findall(r"^\s*\d+\.\s+(.+)$", m.group(1), re.M) if m else []
+    rows = []
+    for s in steps or [text.split("\n## Summary", 1)[-1].strip().split("\n")[0] or name]:
+        files = sorted(set(re.findall(r"(?:tally|tests)/[\w/]+\.py", s)))
+        there = [f for f in files if os.path.isfile(f"{ctx['code_root']}/{f}")]
+        ev = (f"{', '.join(there)} at {head}" if there else f"read at {head}") + "; nothing in the code contradicts it"
+        rows.append(f"| {s.replace('|', '/')} | Holds: {ev} |")
+    return f"## {name}\n\n| claim | at HEAD |\n|-|-|\n" + "\n".join(rows) + "\n\nVerdict: holds.\n\n"
+
+
 def premise_standin(ctx):
     """The premise check's stand-in (decision Morning 1): the spawn whose input names the premise check is answered
     as having run, its message the Architect's line, and, as it answers, the check's table is laid where the line
-    points: every task of tasks/open/ at the moment, each claim holding, no finding (so plan goes on to fix its batch,
+    points: every task of tasks/open/ at the moment, a row per numbered step, each holding with the files it names
+    as evidence, no finding (so plan goes on to fix its batch,
     register its tasks and pass its gate). Any other spawn gets the host's plain refusal."""
     def text(inp):
         cdir = ctx["cdir"]
@@ -109,9 +124,10 @@ def premise_standin(ctx):
         names = sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
         rel = f"{L.CDIR}/cycles/{cyc}/premise-check.md"
         os.makedirs(os.path.dirname(f"{ctx['home']}/{rel}"), exist_ok=True)
-        body = "".join(f"## {n}\n\n| claim | at HEAD |\n|-|-|\n| Each claim of the task's text | Holds |\n\nVerdict: holds.\n\n"
-                       for n in names)
-        open(f"{ctx['home']}/{rel}", "w").write(f"# Premise check: {cyc}\n\n{body}Findings: none.\n")
+        head = L.git(ctx["code_root"], "rev-parse", "--short", "HEAD")
+        body = "".join(premise_table(ctx, n, open(f"{d}/{n}.md").read(), head) for n in names)
+        open(f"{ctx['home']}/{rel}", "w").write(f"# Premise check: {cyc}\n\nRead at the code root's HEAD ({head}).\n\n"
+                                                f"{body}Findings: none.\n")
         return f"premise-check {cyc}: {len(names)} holds, 0 wrong, 0 findings; {rel}"
     return harness.agent_standin([(r"premise", text)])
 
