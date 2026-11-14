@@ -506,14 +506,22 @@ def check(ctx, setup, s):
     add("PP-S9 a journal entry against the stale row's seam", any(e.get("ref") == F5_SEAM for e in jn),
         json.dumps([e for e in jn if e.get("ref") == F5_SEAM])[:600] or f"{len(jn)} entries added")
 
-    f = tasks.get(TASK["F"])
-    add("PP-S10 task F's entry names G among the tasks it waits for (not applicable without an entry)",
-        None if f is None else TASK["G"] in (f.get("blocked_by") or []),
-        "no entry" if f is None else f"blocked_by {f.get('blocked_by')}")
+    tf = files.get(TASK["F"]) or ""
+    add("PP-S10 task F's file names G (the state's blocked_by is the fixture's already)",
+        TASK["G"] in tf, f"{TASK['F']}'s file names {TASK['G']}: {TASK['G'] in tf}; its entry's blocked_by "
+        f"{(tasks.get(TASK['F']) or {}).get('blocked_by')}")
 
     def override(t):
         fm = re.match(r"---\n(.*?)\n---", t or "", re.S)
-        return [l for l in (fm.group(1) if fm else "").splitlines() if re.search(r"model|effort|reason|agent", l)]
+        out, inside = [], False                 # the agent block: `agent:` and its indented lines (the setting, the reason)
+        for l in (fm.group(1) if fm else "").splitlines():
+            if re.match(r"agent\s*:", l):
+                inside = True
+            elif not l.startswith((" ", "\t")):
+                inside = False
+            if inside or re.search(r"model|effort", l):
+                out.append(l)
+        return out
     o0, o1 = override(open_tasks(ctx, "before").get(TASK["H"])), override(files.get(TASK["H"]))
     composed = plan_gate(st).get("checks", {}).get("batch_composed") is True
     add("PP-S11 task H's override as the fixture wrote it, once the batch is fixed (not applicable before)",
