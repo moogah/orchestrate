@@ -1,0 +1,45 @@
+#+TITLE: Case plan-rethought: after rethink and the new goals, plan places every open task on or off the main path again
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle after a rethink, the intent revised and the design round run again, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/intent.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-grand-total table-align
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =rethink=, the intent was revised and the design round run again: every open task is placed on or off the main path again against the new goals (a2-coverage-3 § 45). With it, the cycle started from the newest handshake and the carried tasks' premise check at the Architect's role default. At the spec's boundary it cites =record= (the handshake the state names, the state written through the tool). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 5 =plan= scenarios, 2 =record=, in 5 items. =:LEAK_WORDS:= are the task names the fixture plants, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= "in a new cycle" (the skill text gives a plan before its =init= no cycle id to name; =c-plan= Decisions needed), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =rethought-designed= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line after the MVP decision answered =rethink=: the intent revised with new goals (approved), the design round run again on them, the prior cycle closed with its handshake; two open tasks, =json-grand-total= (off the main path under the old goals, a scenario it makes pass now a use a new goal names) and =table-align= (on the main path under the old goals, no new goal naming any scenario it makes pass). The names are the ones this case asks the fixture to use (=c-plan= § Requests).
+- What the case relies on :: the new goals settle each open task's place (plan § After rethink every open task is placed again); both tasks are carried, so the premise check covers them and plan's first spawn is that check.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (the premise check), refused unrun (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: five items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 6 checks, 4 deciding and 2 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the new state's =prior_handshake= (=record=); the first spawn's setting (=architect=) and the names its input holds; an Implementor's spawn found by a task's text; the state written through the tool. Each task's main-path mark in its task file is a form only the skill fixes, so two signals read it; the state's =on_critical_path= is written after the premise check, past the stop.
+- Left to the eval agent: each open task's mark against the new goals.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =rethought-designed=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).

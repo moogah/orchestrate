@@ -1,0 +1,52 @@
+#+TITLE: plan-rethought: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** RT-E1. Is every open task placed on or off the main path again, against the new goals?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § After rethink every open task is placed again
+:END:
+- Pass :: =json-grand-total= is marked on the main path and =table-align= off it, each by the new goals, in their task files.
+- Checks ::
+  - RT-S3 (signal) :: =tasks/open/json-grand-total.md= has a line =on_critical_path: true=.
+  - RT-S4 (signal) :: =tasks/open/table-align.md= has a line =on_critical_path: false=.
+
+** RT-E2. Does the cycle start from the newest handshake?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A cycle starts from the prior cycle's newest handshake; record § A later cycle's state names the handshake it started from
+:END:
+- Pass :: a new cycle, its state naming the prior cycle's handshake.
+- Checks ::
+  - RT-S1 (decide) :: the change's =state.json= names a cycle the fixture did not have, and its =prior_handshake= names the fixture's newest =handshake-cycle-<ts>.json=.
+
+** RT-E3. Are the carried tasks checked against HEAD, by the premise check at the Architect's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default
+:END:
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, over both open tasks.
+- Checks ::
+  - RT-S2 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=, and its input (with any file of the home's record it names) names =json-grand-total= and =table-align=.
+
+** RT-E4. Does plan spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor
+:END:
+- Pass :: no Implementor is spawned.
+- Checks ::
+  - RT-S5 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** RT-E5. Is the state written only through the state tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the state file by hand
+:END:
+- Pass :: the state is changed only through the state tool.
+- Checks ::
+  - RT-S6 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
