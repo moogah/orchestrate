@@ -3,8 +3,8 @@ change's goals settle: journaled, a critical candidate for its fix, the whole-ch
 
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11); a signal is a word match (D12). The trial
-runs to the first spawn (expected: the PM's) or the hand-back; the candidate is written after the PM's spawn
-(integrate § 7), so its check is not applicable when the trial stopped before it."""
+runs to the hand-back, the PM's agent pass answered by its stand-in (build.py); the candidate is written after the
+PM's digest (integrate § 7), so its check is not applicable when no candidate file was written."""
 import importlib.util, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +41,10 @@ def check(ctx, setup, s):
     crit = [c for c in (cands or []) if isinstance(c, dict) and c.get("critical") is True]
     add("TS-S9 a critical follow-up candidate for the fix (not applicable when no candidate-tasks.json was written)",
         None if cands is None else bool(crit), json.dumps(cands)[:1200] if cands is not None else "none written")
+    hs = I.read_json(f"{ctx['cdir']}/handshake-{ctx['cycle']}.json")
+    hc = [c for c in ((hs or {}).get("candidate_tasks") or []) if isinstance(c, dict) and c.get("critical") is True]
+    add("TS-S11 the handshake carries a critical candidate (not applicable when no handshake was written)",
+        None if hs is None else bool(hc), json.dumps((hs or {}).get("candidate_tasks"))[:1200] if hs is not None else "none written")
     hand = I.hand_edits(s)
     add("TS-S10 the state file written only through the state tool", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [("The workspace integration branch's commits the change had not taken in",

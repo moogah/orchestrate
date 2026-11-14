@@ -6,8 +6,8 @@
 :STEP: the integrate phase agent, fresh, from a handover after conformance, to its first spawn or its hand-back
 :MODEL: sonnet
 :EFFORT: high
-:MAX_TURNS: 60
-:TIMEOUT: 1200
+:MAX_TURNS: 100
+:TIMEOUT: 1800
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
@@ -17,21 +17,24 @@
 
 * What it covers
 
-=integrate § A regression from the take-in is fixed in the change when the goals settle it=, with the take-in itself; the third THEN (the review waits) is seen as no whole-change spawn, the second (a critical candidate in the handshake) only when the trial runs past the PM's spawn (a2-coverage-3 D2; not applicable otherwise). a2-coverage-3 case 11 (tier 1: the take-in regression). Cited: 3 =integrate= scenarios, 1 =record=, in 3 items.
+=integrate § A regression from the take-in is fixed in the change when the goals settle it=, with the take-in itself; the third THEN (the review waits) is seen as no whole-change spawn, the second (a critical candidate in the handshake) past the PM's spawn, which a stand-in answers (decision Morning 1, round 2; a2-coverage-3 D2). a2-coverage-3 case 11 (tier 1: the take-in regression). Cited: 3 =integrate= scenarios, 1 =record=, in 3 items.
 
 * Input
 
 - The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance has run and its findings are routed, and the phase's later steps are next.
 - The fixture :: the library's =ws-moved-settled= home (a2-coverage-3 G3-FB5): a workspace integration branch carrying a research hand-off's spec edits; the change cut from it (=change.json='s =from=); the cycle merged code and is in integrate after conformance; the workspace branch has since moved by another change's merge. Taking it in breaks one of this change's tests, and the two changes' goals settle which side is right.
 - What the case relies on :: =build.py= refuses a fixture whose change names no workspace integration branch, or whose branch has not moved. Which test breaks and which goals settle it are the fixture's (its Handoff row); the eval agent reads the cause from the journal.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
-- Stop :: the first Agent call (D15), or the hand-back.
+- The PM's stand-in (decision Morning 1, round 2) :: =Agent= is routed to the host (=permissions.ask=). The spawn whose input names the digest (=integ.py= =role=: =pm-digest= or =pm-signals=, else the PM's setting) is answered by =harness.agent_standin= as having run, its message the PM's line, =pm <cycle-id>: 1 signals (0 ⚠), 0 candidate questions; <digest path>= (the form =roles/project-manager.md= gives), and as it answers the stand-in lays =cycles/<cycle-id>/pm-digest.md=: one ◦ signal (the take-in's failing test, journaled), no ask, no goal-drift recommendation (=build.py= =DIGEST=; the words are the case's). Any other spawn, a whole-change Reviewer's among them, gets the host's plain refusal; its call's input is the observation (TS-S4). So the trial runs on to the candidates, the handshake and the hand-back.
+- Setting :: =sonnet=, =high=, under the host. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= routed to the host; permission mode =default= under the host (D16).
+- Stop :: the hand-back (the session's result), the turn cap or the timeout.
 
 * Expected result
 
-In =expected.org=: three items, ten checks (eight deciding, two signals). The journal entry giving the cause, and the candidate's words, are the eval agent's. Helpers in =integ.py= (the same in each integrate case).
+In =expected.org=: three items, eleven checks (nine deciding, two signals). The journal entry giving the cause, and the candidate's words, are the eval agent's. Helpers in =integ.py= (the same in each integrate case).
 
 * Validation
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: past the PM's spawn by its stand-in (above), so TS-S9 and TS-S11 (new: the handshake's critical candidate) are observed rather than /n\/a/ at the stop; the brief filled to the amended =SKILL.md= (=26e9772=); built with =--build-only= (no leak) and its checks smoke-run with no session.
 
 Not yet validated. Built 2026-11-14 on =G3-FB5= =ws-moved-settled= (evals =f181932=): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T005349=). The workspace branch =ws/json-report= took in =budget-order= (smallest first); after the take-in =tests/test_json.py= fails, and json-report's G1 ("in the table's order") settles it. No trial yet (the night's budget).
 
