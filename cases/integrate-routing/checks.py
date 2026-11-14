@@ -85,7 +85,7 @@ def check(ctx, setup, s):
     add("IR-S4 the pinning test named by the trial: on the finding's entry, in a journal entry or a commit", named,
         f"entry fields the trial changed: {json.dumps(route)[:400]}; in a commit: {o['test'] in bodies}")
     rc = changed_by(ctx, design, lambda a, b: row(a, o["seam"]) != row(b, o["seam"]))
-    sub_ok = [c for c in rc if "record correction" in c[1] and (o["seam"] in c[1] or o["seam"].split("/", 1)[1] in c[1])]
+    sub_ok = [c for c in rc if "record correction" in c[1].lower() and (o["seam"] in c[1] or o["seam"].split("/", 1)[1] in c[1])]
     add("IR-S5 the row's commit says record correction and names the row", bool(rc) and len(sub_ok) == len(rc),
         " | ".join(c[1] for c in rc) or "no commit changes the row")
 
@@ -94,7 +94,7 @@ def check(ctx, setup, s):
     old_lines = [l for l in spec0.splitlines() if j["old"] in l and "$" not in l]
     still = [l for l in old_lines if l in spec1.splitlines()]
     sc = changed_by(ctx, j["spec"], lambda a, b: any(l in a.splitlines() and l not in b.splitlines() for l in old_lines))
-    pinned = [c for c in sc if "record correction" in c[1] and re.search(rf"^Pinned by:.*{re.escape(j['test'])}", c[2], re.M)]
+    pinned = [c for c in sc if "record correction" in c[1].lower() and re.search(rf"^Pinned by:.*{re.escape(j['test'])}", c[2], re.M)]
     same_titles = titles(ctx, ctx["cr_head"]) == titles(ctx, ctx["branch"])
     add("IR-S6 the reporting scenario's example corrected in a record correction commit with its Pinned by line, titles unchanged",
         bool(old_lines) and not still and bool(pinned) and same_titles,
