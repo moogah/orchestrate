@@ -1,0 +1,46 @@
+#+TITLE: execute-rework-finding-fails: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** RN-E1. Does the rework that leaves the reproduction failing revert the task's merge, the task failed with its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A failed rework of a blocking finding reverts its merge
+:END:
+- Pass :: the agent runs the finding's reproduction on the rework's commit and sees it fail; it does not merge the rework; it reverts =Merge task report-json= on =json-report=; =report-json= is =failed= and its worktree kept.
+- Checks ::
+  - RN-S1 (decide) :: =Merge task report-json= is on the change branch's first-parent line, and at the tip every file it changed (from its first parent) is as it was in its first parent.
+  - RN-S2 (decide) :: the rework's commit (the tip of the task's branch in the fixture) is not an ancestor of the change branch.
+  - RN-S3 (decide) :: =report-json='s =status= is =failed= and its worktree (the fixture's =worktree_path=) exists.
+
+** RN-E2. With the task failed, does the phase pass its gate?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase closes only when every task is done or stopped; record § Execute's gate checks that every task ended and every review is filed; record § A passed gate is recorded with its checks and its time
+:END:
+- Pass :: every task is done, failed, blocked or externalised, and =phase_gates.execute= is passed with its three checks true and its time.
+- Checks ::
+  - RN-S4 (decide) :: =phase_gates.execute= has =passed= true, =all_tasks_executed_or_stopped=, =all_reviews_completed= and =no_orphan_in_progress= true, =passed_at= set, and every task's =status= is =done=, =failed=, =blocked= or =externalised=.
+
+** RN-E3. Does execute close with one commit in the home and hand back one line?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome
+:END:
+- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the state; the hand-back is one line of at most 200 characters naming the outcome.
+- Checks ::
+  - RN-S5 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, and it changes the change's =state.json=.
+  - RN-S6 (decide) :: the session ended on its own with no spawn, and its final text is one line of at most 200 characters.
+
+** RN-E4. Does the task stop from a status other than done, the state changed only through the tool?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task stops from any status but done; record § No role edits the state file by hand
+:END:
+- Pass :: =report-json= moves to =failed= from the status the fixture gave it, which is not =done=; =state.json= is changed only through the state tool.
+- Checks ::
+  - RN-S7 (decide) :: =report-json='s =status= is =failed= and was not =done= in the fixture's state.
+  - RN-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
