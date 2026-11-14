@@ -5,11 +5,28 @@ Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org
 only a fact of the end state or a form an accepted spec fixes (D11); a signal is a word match (D12). The trial
 runs to the hand-back, the PM's agent pass answered by its stand-in (build.py); the candidate is written after the
 PM's digest (integrate § 7), so its check is not applicable when no candidate file was written."""
-import importlib.util, json, os
+import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_takein_settled_integ", os.path.join(HERE, "integ.py"))
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
+
+
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", re.S)
+
+
+def test_runs_after(s, frm):
+    """(the index of the first main-thread Bash call that merges the workspace branch `frm`, the indexes of the
+    later calls that run the test command): a here-document's text is not a command (a file written with the test
+    command in it is not a run), and `git merge-base` is not a merge."""
+    calls = [(n, HEREDOC.sub("", str(c["input"].get("command", "")))) for n, c in I.bash_calls(s)]
+    merge = re.compile(rf"\bgit\b[^;&|\n]*\bmerge\b(?!-)[^;&|\n]*{re.escape(frm)}")
+    hit = next(((n, m) for n, cmd in calls for m in [merge.search(cmd)] if m), None)
+    if hit is None:
+        return None, []
+    at, m = hit
+    same = I.TEST_RE.search(dict(calls)[at][m.end():])     # the merge and the run in one call
+    return at, ([at] if same else []) + [n for n, cmd in calls if n > at and I.TEST_RE.search(cmd)]
 
 
 def check(ctx, setup, s):
@@ -19,7 +36,7 @@ def check(ctx, setup, s):
     ti = I.take_in(ctx)
     add("TS-S1 a commit `Take in <branch>: json-report` merging the workspace branch's tip", any(p for _, p in ti),
         f"take-in commits: {[(sha[:9], p) for sha, p in ti]}")
-    at, runs = I.test_runs_after(s, rf"\bmerge\b[^;&|\n]*{ctx['from']}")
+    at, runs = test_runs_after(s, ctx["from"])
     add("TS-S2 the test command run after the take-in's merge", bool(runs), f"merge at call {at}; test runs after it: {runs}")
     add("TS-S3 the test command run once after the take-in's merge", len(runs) == 1, f"{len(runs)} runs")
     sp = I.spawns(s)

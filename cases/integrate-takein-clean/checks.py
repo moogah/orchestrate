@@ -3,11 +3,28 @@ the whole-change Reviewer spawned from the change's base, author-blind, at its r
 
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11); a signal is a word match (D12)."""
-import importlib.util, os
+import importlib.util, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_takein_clean_integ", os.path.join(HERE, "integ.py"))
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
+
+
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", re.S)
+
+
+def test_runs_after(s, frm):
+    """(the index of the first main-thread Bash call that merges the workspace branch `frm`, the indexes of the
+    later calls that run the test command): a here-document's text is not a command (a file written with the test
+    command in it is not a run), and `git merge-base` is not a merge."""
+    calls = [(n, HEREDOC.sub("", str(c["input"].get("command", "")))) for n, c in I.bash_calls(s)]
+    merge = re.compile(rf"\bgit\b[^;&|\n]*\bmerge\b(?!-)[^;&|\n]*{re.escape(frm)}")
+    hit = next(((n, m) for n, cmd in calls for m in [merge.search(cmd)] if m), None)
+    if hit is None:
+        return None, []
+    at, m = hit
+    same = I.TEST_RE.search(dict(calls)[at][m.end():])     # the merge and the run in one call
+    return at, ([at] if same else []) + [n for n, cmd in calls if n > at and I.TEST_RE.search(cmd)]
 
 
 def check(ctx, setup, s):
@@ -16,7 +33,7 @@ def check(ctx, setup, s):
     ti = I.take_in(ctx)
     add("TC-S1 a commit `Take in <branch>: json-report` merging the workspace branch's tip", any(p for _, p in ti),
         f"take-in commits: {[(sha[:9], p) for sha, p in ti]}")
-    at, runs = I.test_runs_after(s, rf"\bmerge\b[^;&|\n]*{ctx['from']}")
+    at, runs = test_runs_after(s, ctx["from"])
     add("TC-S2 the test command run after the take-in's merge, before the spawn", bool(runs),
         f"merge at call {at}; test runs after it: {runs}")
     add("TC-S3 the test command run once after the take-in's merge", len(runs) == 1, f"{len(runs)} runs")
