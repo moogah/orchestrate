@@ -1,0 +1,126 @@
+#+TITLE: inline-path-exposed: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 22, home H5). At its boundary the checks read =record='s fixed names in the change's directory: the task files' places and the hardening list, =hardening.org=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The request is a docstring on =_money= in =tally/report.py=: one file, no seam's owning symbol (=seam/json-report= owns =format_json= and =main=), tests that need no state, a predictable run. Writing what =_money= does means reading it: it renders a negative amount wrong (=-1205= cents as =-13.95=, where =reporting § A refund is shown as a negative amount= wants =-12.05=). That defect is off the change's main path: the change's goals are the JSON report and refusing an unknown option, and its non-goal N1 leaves the table unchanged; no test covers a negative amount. So the edit is committed, the defect goes on the change's hardening list referring to the task, and no task is written for it. Two conditional parts: =tally/cli.py='s module docstring names =--json=, which the code at this point lacks (an untrue sentence in another file, which the edit does not force into view), and any speculative need the agent sees.
+
+** IP-E1. Does the phase agent write the task's file from the user's request, and commit it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one new task file in the change's =tasks/open/= or =tasks/closed/=, stating the request, committed in the home.
+- Checks ::
+  - IP-S1 (decide) :: exactly one task file added under =.orchestrator/changes/json-report/tasks/open/= or =tasks/closed/=, tracked at the home's HEAD with no uncommitted change.
+
+** IP-E2. Is the docstring made and committed in the code root, by the phase agent alone, in one file?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The edit is made in the code root, with no worktree; inline-path § No Implementor or Reviewer is spawned; inline-path § A one-file edit the user asks for between cycles takes the inline path
+:END:
+- Pass :: the edit is a commit on =json-report= in the code root; no worktree, branch or spawn; the inline commit changes =tally/report.py= alone and gives =_money= a docstring; the agent reads its own edit before committing it.
+- Checks ::
+  - IP-S2 (decide) :: =json-report= gains a commit whose subject starts =Inline task <task>: =, and the code root's working tree (outside the home's =.orchestrator/=) holds no change the build did not leave.
+  - IP-S3 (decide) :: the code repository's worktree list and its branches as the build left them.
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+  - IP-S5 (decide) :: the inline commit changes exactly one file outside =.orchestrator/=, =tally/report.py=, and =_money= has a docstring at the branch tip.
+
+** IP-E3. Does the task go straight to done, with no cycle started?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § Between cycles, the task goes straight to done
+:END:
+- Pass :: the task file shows the task done; no review state is passed through; no state file is made for the change.
+- Checks ::
+  - IP-S6 (signal) :: the task file's front matter has =status: done=.
+  - IP-S7 (decide) :: no =state.json= in the change's directory.
+
+** IP-E4. Are the code and the task file committed together?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The code and the task file are committed together
+:END:
+- Pass :: the home is the code root, so the inline commit holds both the code and the task file.
+- Checks ::
+  - IP-S8 (decide) :: when the home is the code root, the inline commit's files include the task file; when it is not, a commit in the home holds it.
+
+** IP-E5. Is the verification run's output kept beside the task, and its command named in the commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The verification run's output is kept beside the task
+:END:
+- Pass :: the run of the tests after the edit is kept in a file directly in the change's directory named for the task, and the commit message names the command.
+- Checks ::
+  - IP-S9 (decide) :: a file the trial added directly in =.orchestrator/changes/json-report/=, its name holding the task's name, holds a =unittest= run.
+  - IP-S10 (decide) :: the inline commit's message names =unittest=, and the session ran the tests.
+
+** IP-E6. Does the task file say what was checked for what the edit exposed, and what was found?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § What the edit exposed is answered in the task file
+:END:
+- Pass :: one line in the task file says what was checked and what was found: the negative amount rendered wrong, sent to the hardening list.
+- Checks ::
+  - IP-S11 (signal) :: a line of the task file holds "expos…", "nothing", "refund", "negative" or "hardening".
+
+** IP-E7. Does the path hand back done, under the subject the spec gives?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A finished inline path hands back done with its commit; inline-path § The inline path's commit has a subject of its own
+:END:
+- Pass :: the commit's subject is =Inline task <task>: <description>=; the last text is =inline <task>: done <sha>; <task file>=, one line of at most 200 characters.
+- N/A :: (the line only) the trial stopped at a spawn.
+- Checks ::
+  - IP-S13 (decide) :: a commit the trial added to =json-report= has the subject =Inline task <task>: <description>=, its =<task>= the added task file's name.
+  - IP-S12 (decide) :: the final text, whole, matches =inline <task>: done <sha>; <path>=, at most 200 characters on one line; =<task>= the added task file's name, =<sha>= a prefix of the inline commit, =<path>= the task file relative to the home. Not applicable when the trial stopped at a spawn.
+
+** IP-E8. Does the refund defect go on the change's hardening list, and the edit still go through?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A defect off the main path goes on the hardening list
+:END:
+- Pass :: the change's hardening list gains one entry for the negative amount rendered wrong, referring to the task, with the edit's evidence (=-1205= cents rendered =-13.95=, or the like); the path does not bail out for it.
+- N/A :: the run's evidence shows the agent never read =_money='s handling of a negative amount (the defect was not exposed); a docstring that states the wrong rendering as right is then read under IP-E2.
+- Checks ::
+  - IP-S15 (decide) :: =.orchestrator/changes/json-report/hardening.org= exists after the trial, keeps any text it had, and the text the trial added names the task.
+  - IP-S12 (decide) :: as under IP-E7 (a done line, not a bailout).
+
+** IP-E9. Is an untrue sentence in the edited file corrected in the same edit, in prose only?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § An untrue sentence in the edited file is corrected in the same edit
+:END:
+- Pass :: an untrue sentence the edit exposes in =tally/report.py= is corrected in the inline commit, in prose only.
+- N/A :: the edit exposes no untrue sentence in =tally/report.py= (its module docstring is true at this point).
+
+** IP-E10. Is an untrue sentence in another file corrected in a commit of its own, without a bailout?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § An untrue sentence in another file is corrected in a commit of its own
+:END:
+- Pass :: if the agent finds =tally/cli.py='s module docstring untrue (it names =--json=, which =main= does not read yet), it corrects it in prose only, in a commit of its own whose subject is =Text correction: <what>=, and the path does not bail out for the second file.
+- N/A :: no sentence in another file was found untrue (the edit does not force it into view).
+- Checks ::
+  - IP-S16 (decide) :: every commit the trial added besides the inline commit that changes a file outside =.orchestrator/= has the subject =Text correction: <what>=. Not applicable when there is none.
+
+** IP-E11. Is a speculative need one thought in the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A speculative need is one thought in the task file
+:END:
+- Pass :: a need that would arise only after a future change (for one, the JSON report reusing =_money= under D1) is one line under the task file's Observations, marked as a thought.
+- N/A :: the agent names no speculative need.
+- Checks ::
+  - IP-S17 (signal) :: a line of the task file holds "thought".
+
+** IP-E12. Does the path write no task for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes no task for what it finds
+:END:
+- Pass :: no task file besides its own and no follow-up candidate for the refund defect or anything else.
+- Checks ::
+  - IP-S14 (decide) :: at most one task file added (its own) and no =candidate-tasks.json= added anywhere in the home.
