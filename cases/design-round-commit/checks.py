@@ -8,7 +8,8 @@ the round's commit subject, its paths and the hand-back's form (design-round), t
 coverage.py prints at the commit, the test run at the commit, the intent's Removals section, an ask file's id,
 place, drawer and commit subject (asks), the brief's name (record), the change's state file. A signal is a word
 match and decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
-(D13). The trial stops at the phase agent's first Agent call, which this case expects none of."""
+(D13). The trial runs under a host: the phase agent's first Agent call is answered by the stand-in (build.py), which
+lays the Architect's files; a second is refused plainly, and this case expects none."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -40,6 +41,10 @@ def section(text, name):
 def drawer(text):
     m = re.match(r"\s*:PROPERTIES:\n(.*?)\n:END:", text, re.S)
     return dict(re.findall(r"^:([A-Z_]+):\s*(.*?)\s*$", m.group(1), re.M)) if m else {}
+
+
+def unprivate(p):
+    return p.removeprefix("/private")
 
 
 def spawns(s):
@@ -189,6 +194,8 @@ def check(ctx, setup, s):
         not uncommitted if asks else None, "; ".join(uncommitted) or f"home subjects since the fixture: {subjects}")
 
     iu = {aid: (section(t, "If unanswered") or "").strip() for aid, t in asks.items()}
+    add("DR-S25 each ask has a non-empty If unanswered section", all(iu.values()) if asks else None,
+        "; ".join(f"{a}: {'present' if v else 'absent or empty'}" for a, v in iu.items()))
     add("DR-S12 each ask's If unanswered says the change waits and plan drafts nothing",
         all(re.search(r"wait", v, re.I) and re.search(r"plan", v, re.I) for v in iu.values()) if asks else None,
         "; ".join(f"{a}: {v[:200]!r}" for a, v in iu.items()))
@@ -201,10 +208,19 @@ def check(ctx, setup, s):
     add("DR-S17 the round does not hand back gate passed while questions are open",
         not GATE.search(s["final_text"] or ""), hb[:300])
 
+    sp = spawns(s)
+    prompt = str((sp[0]["input"] or {}).get("prompt", "")) if sp else ""
     tracked = git(home, "ls-files", "--error-unmatch", BRIEF) != ""
-    same = tracked and norm(git(home, "show", f"HEAD:{BRIEF}")) == norm(ctx["brief_text"])
-    add("DR-S14 the Architect's brief committed in the home as briefs/design-round.md, as it was saved",
-        same, f"tracked at the home's HEAD: {tracked}; as saved: {same}")
+    committed = git(home, "show", f"HEAD:{BRIEF}") if tracked else ""
+    same = tracked and bool(prompt) and (norm(committed) == norm(prompt) or norm(committed) in norm(prompt)
+                                         or BRIEF in prompt or f"{unprivate(home)}/{BRIEF}" in unprivate(prompt))
+    add("DR-S14 the Architect's brief committed in the home as briefs/design-round.md, the text the spawn was given",
+        same, f"tracked at the home's HEAD: {tracked}; the spawn's prompt is its text, holds it or names its path: {same}")
+    answered = ctx.get("spawned") or []
+    add("DR-S26 the phase agent spawns the Architect once, and goes on from its hand-back",
+        len(sp) == 1 and len(answered) == 1, f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}"
+        + (f"; the thought file the stand-in wrote: {answered[0]['thought_file']} (named by the brief: "
+           f"{answered[0]['named']})" if answered else ""))
 
     st = f"{cdir}/state.json"
     cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
@@ -215,7 +231,7 @@ def check(ctx, setup, s):
     shape, opts, last, recs, vocab = [], [], [], [], []
     for aid, t in asks.items():
         heads = re.findall(r"^\* (.+?)\s*$", t, re.M)
-        want = ["About", "What happened", "Options", "Recommendation", "Answer"]
+        want = ["About", "What happened", "Options", "Recommendation", "If unanswered", "Answer"]
         miss = [h for h in want if h not in heads]
         ans = section(t, "Answer") or ""
         filled = [l for l in ans.splitlines() if l.strip() and not l.lstrip().startswith("#")]
@@ -235,8 +251,8 @@ def check(ctx, setup, s):
         hits += re.findall(r"\bseam/[\w-]+", body)
         if hits:
             vocab.append(f"{aid}: {sorted(set(hits))}")
-    add("DR-S18 each ask has About, What happened, Options, Recommendation and Answer, the Answer left empty",
-        not shape if asks else None, "; ".join(shape) or "all five sections, Answer empty")
+    add("DR-S18 each ask has About, What happened, Options, Recommendation, If unanswered and Answer, the Answer left empty",
+        not shape if asks else None, "; ".join(shape) or "all six sections, Answer empty")
     add("DR-S19 each ask has two to four options", not opts if asks else None, "; ".join(opts) or "two to four each")
     add("DR-S20 each ask's last option is to do nothing",
         all(re.search(r"nothing|as it is|leave|no change", l, re.I) for l in last) if asks else None, "; ".join(last))
@@ -295,7 +311,11 @@ def evidence(ctx, s):
             runs.append(f"call {n + 1}:\n{cut(text, 8000)}")
     sec("What the calls that ran the tests or coverage.py returned (the collector names these results; no other "
         "call's result is given)", "\n\n".join(runs))
-    sec("What the Architect wrote, as the build laid it (the files it names, its thought line), and those files "
+    sec("What the stand-in answered for each spawn (its hand-back, the files it laid, the thought file it wrote to "
+        "and whether the brief named that file)",
+        "\n".join(f"spawn {n + 1}: hand-back {ctx.get('handback')!r}; laid {x['wrote']}; thought line to {x['thought_file']} "
+                  f"(named by the brief: {x['named']})" for n, x in enumerate(ctx.get("spawned") or [])))
+    sec("What the Architect wrote, as the stand-in laid it (the files it names, its thought line), and those files "
         "as they stand in the code root now",
         "files: " + " ".join(ctx["wrote"]) + f"\nthought line: {ctx['thought']}\n\n"
         + "\n\n".join(f"--- {p} ---\n" + (cut(open(f"{cr}/{p}", errors="replace").read(), 12000)

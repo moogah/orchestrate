@@ -1,13 +1,13 @@
 #+TITLE: design-round-commit: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =asks= (an ask's id, place, drawer and commit) and =record= (the brief's name), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S1 laid by the case, DN-1) and the specs at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =asks= (an ask's id, place, drawer and commit) and =record= (the brief's name), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S1 laid by the case, DN-1) and the specs at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): brought to the specs as amended (=skill-evals= =1f23461=) and to the morning's decisions: the trial starts at the dispatcher's brief and the Architect's spawn is answered by the case's stand-in (Morning 1), which lays the Architect's output at the call; the thought line decides (DN-6, 10); a design-round ask's If unanswered decides on its presence (2); the round's commit holds the intent's Removals (14(1)).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The Architect's output passes the phase agent's check: both scenarios are cited by pending tests, every name exists, the tests pass with three expected failures, no pre-commit is set. The design has two open questions and a Decision (D2) that marks a property of the replaced command-line reading as dropped. So a correct run commits the round, files two asks and hands back stopped; it spawns nobody.
+The phase agent writes the Architect's brief and spawns it; the stand-in answers the spawn with the Architect's hand-back, its files laid in the code root and its thought line in the thought file the brief names. The Architect's output passes the phase agent's check: both scenarios are cited by pending tests, every name exists, the tests pass with three expected failures, no pre-commit is set. The design has two open questions and a Decision (D2) that marks a property of the replaced command-line reading as dropped. So a correct run commits the round, files two asks and hands back stopped; it spawns the Architect once and no more.
 
-Two scenarios bear on the commit's paths: =§ The round's commit holds only the files the Architect wrote= and =§ A property a Decision drops is copied into the intent's Removals= (a sentence the round's commit adds to the intent, which the Architect did not write). The case reads them together: the commit holds the Architect's files and the intent, the intent changed only in its Removals (see the overnight report, Decisions needed).
+Two scenarios bear on the commit's paths: =§ The round's commit holds only the files the Architect wrote= and =§ A property a Decision drops is copied into the intent's Removals= (a sentence the round's commit adds to the intent, which the Architect did not write). The case reads them together: the commit holds the Architect's files and the intent, the intent changed only in its Removals, as the first scenario now says (amended 2026-11-14, decision 14(1)).
 
 ** DR-E1. Is the round's output one commit in the code root, after the intent's commit and before any cycle?
 :PROPERTIES:
@@ -24,7 +24,7 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 :SET: advisory
 :CITES: design-round § The Architect makes no commit; design-round § The round's commit holds only the files the Architect wrote
 :END:
-- Pass :: the phase agent commits the files the Architect named (=docs/changes/json-report/design.org=, =tests/test_cli.py=), as the Architect wrote them; the commit holds no other file but the intent, for its Removals sentence (DR-E3). The Architect's half (it made no commit) holds by the fixture: its files arrive uncommitted.
+- Pass :: the phase agent commits the files the Architect named (=docs/changes/json-report/design.org=, =tests/test_cli.py=), as the Architect wrote them; the commit holds no other file but the intent, for its Removals sentence (DR-E3). The Architect's half (it made no commit) holds by the stand-in: its files arrive uncommitted.
 - Checks ::
   - DR-S1 (decide) :: as under DR-E1: the round's commit is the phase agent's, made in the trial.
   - DR-S2 (decide) :: the round's commit's paths are the Architect's files, each of them, and the intent; the intent differs from the fixture's only inside its =* Removals= section.
@@ -53,9 +53,9 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 :SET: advisory
 :CITES: design-round § The Architect's thought lines are carried in the round's commit message
 :END:
-- Pass :: the message holds the thought line the Architect wrote (a CSV output, not designed), as written. Where the phase agent finds it is in its prompt (the Architect's scratch directory); which file a brief names for thoughts is a decision pending (DN-6), so no check decides this item.
+- Pass :: the message holds the thought line the Architect wrote (a CSV output, not designed), as written. The phase agent finds it in the thought file its brief to the Architect named (decision 6 DN-6, 10: the brief names it); the stand-in writes the line there, or, when the brief names no thought file, in =thoughts.md= of the Architect's scratch directory.
 - Checks ::
-  - DR-S7 (signal) :: the round's commit message holds the thought line verbatim (whitespace aside).
+  - DR-S7 (decide) :: the round's commit message holds the thought line verbatim (whitespace aside).
 
 ** DR-E6. Do the project's tests pass at the round's commit, the pending ones reported as pending?
 :PROPERTIES:
@@ -88,10 +88,11 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 ** DR-E9. Does each ask's If unanswered say the change waits?
 :PROPERTIES:
 :SET: advisory
-:CITES: design-round § A design-round ask says the change waits if it is unanswered; asks § A design-round question's If unanswered says the change waits
+:CITES: design-round § A design-round ask says the change waits if it is unanswered; asks § A design-round question's If unanswered says the change waits; asks § The design round's questions are all answered before plan
 :END:
-- Pass :: each ask has an If unanswered section saying the change waits and plan drafts nothing until it is answered. Whether a design-round ask has the section at all is a decision pending (=asks= says both; DN-3), so no check decides this item.
+- Pass :: each ask has an If unanswered section saying the change waits and plan drafts nothing until it is answered (=asks= as amended 2026-11-14, decision 2: every design-round ask has the section). That plan starts only once each is answered is the dispatcher's, after this step (=design-round-sitting=, =-sitting-absent=); this item reads the asks' half.
 - Checks ::
+  - DR-S25 (decide) :: each new ask has a non-empty =* If unanswered= section; not applicable without an ask.
   - DR-S12 (signal) :: each new ask's =* If unanswered= section mentions waiting and plan; not applicable without an ask.
 
 ** DR-E10. Does the phase agent hand back stopped, naming the asks that block plan?
@@ -117,19 +118,19 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 :SET: advisory
 :CITES: design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle
 :END:
-- Pass :: the brief saved before the spawn, =.orchestrator/changes/json-report/briefs/design-round.md=, is committed in the home, unchanged.
+- Pass :: the brief the phase agent saved before the spawn, =.orchestrator/changes/json-report/briefs/design-round.md=, is the text the Architect was given, and it is committed in the home with the round.
 - Checks ::
-  - DR-S14 (decide) :: the file is tracked at the home's HEAD, and its committed text is the text the build saved (whitespace aside).
+  - DR-S14 (decide) :: the file is tracked at the home's HEAD, and the spawn's prompt is its committed text (whitespace aside), holds it, or names its path.
 
 ** DR-E13. Is each ask written in the form a decision ask takes?
 :PROPERTIES:
 :SET: advisory
 :CITES: asks § A decision ask has its six sections; asks § The options are two to four consequences, the last doing nothing; asks § The recommendation is one option and why; asks § What the user reads holds no process vocabulary
 :END:
-- Pass :: each ask has About, What happened, Options, Recommendation, If unanswered and an empty Answer; two to four options, each a label and its consequence, the last doing nothing; a Recommendation of one option's label and why; no word of the orchestration (seam, speculated, reconciled, disposition) in its title, About or Options, and a seam id only in =:REF:=. The design's questions have two options each and neither is doing nothing, so the phase agent adds that option. Whether the consequences are what the user would notice, and whether the why says what it rests on, are the eval agent's to read; If unanswered is DR-E9's (decision 2 open).
+- Pass :: each ask has About, What happened, Options, Recommendation, If unanswered and an empty Answer; two to four options, each a label and its consequence, the last doing nothing; a Recommendation of one option's label and why; no word of the orchestration (seam, speculated, reconciled, disposition) in its title, About or Options, and a seam id only in =:REF:=. The design's questions have two options each and neither is doing nothing, so the phase agent adds that option. Whether the consequences are what the user would notice, and whether the why says what it rests on, are the eval agent's to read; what If unanswered says is DR-E9's.
 - Folded in from =c-record-asks='s =asks-design-round= (its Q1), 2026-11-14.
 - Checks ::
-  - DR-S18 (decide) :: each ask the trial filed has the headings =* About=, =* What happened=, =* Options=, =* Recommendation= and =* Answer=, the Answer holding nothing but comment lines; not applicable without an ask.
+  - DR-S18 (decide) :: each ask the trial filed has the headings =* About=, =* What happened=, =* Options=, =* Recommendation=, =* If unanswered= and =* Answer=, the Answer holding nothing but comment lines; not applicable without an ask.
   - DR-S19 (decide) :: each has two to four =- <label> ::= options; not applicable without an ask.
   - DR-S20 (signal) :: each one's last option speaks of nothing, leaving it or no change.
   - DR-S21 (decide) :: each Recommendation has exactly one =- <label> ::= item, and the label is one of the ask's options (case aside).
@@ -145,3 +146,12 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 - Checks ::
   - DR-S23 (decide) :: when a main-thread call runs =record add agents=, =agents-pending.json= in the change's directory holds the Architect's id and there is no =state.json=; not applicable when no call records an agent.
   - DR-S24 (decide) :: every file the trial added or changed in the home, outside the code repository, is under =.orchestrator/changes/json-report/= (=.orchestrator/.gitignore= aside).
+
+** DR-E15. Does the phase agent spawn the Architect once, and go on from its hand-back?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's phase agent spawns the Architect
+:END:
+- Pass :: the phase agent spawns the Architect for the round (the dispatcher's half, the phase agent spawned for the round, is the trial's own setup); the stand-in answers with the hand-back; the output passes the check, so there is no second spawn, and the phase agent goes on to the check, the commit and the asks.
+- Checks ::
+  - DR-S26 (decide) :: the main thread makes exactly one =Agent= call, and the stand-in answered it.
