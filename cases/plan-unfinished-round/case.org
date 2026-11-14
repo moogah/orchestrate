@@ -1,0 +1,45 @@
+#+TITLE: Case plan-unfinished-round: plan on a design round with an open question answered but not written opens no cycle
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's first cycle, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/design.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step on a change whose design round has not finished: the design has its Seams and a test citing each scenario, and one open question with no Decision, whose ask the user answered by an option's label. What the review changed and nothing tested (a2-coverage-3 § 2): G6, an open question with no Decision means the round has not finished; G5, the round's agent writes the answer into the design, not plan. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =plan= scenarios, in 3 items. =:LEAK_WORDS:= names the code the design reuses, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= (=build.py= =phase_brief=). The skill text gives a plan that starts a cycle no cycle id to name before its =init=; the case fills the cycle slot with "in a new cycle" and the scratch directory's with =new= (DN-2 in =overnight/plan.org=; =c-plan= Decisions needed). A brief the case cannot fill refuses the build.
+- The fixture :: G3-FB1 (a2-coverage-3 § Fixture builds; its home =round-answered=, c-fixtures § Handoff): the design point of the variant lineage whose Design carries pending tests (the ruling in =overnight/plan.org='s Log). The change =json-report= is opened and designed: its design has a Seams section, every scenario of the change is cited by a test (pending or not), and one entry of =design.org § Open Questions= has no Decision. Its ask, =ask-json-report-1= (=decision=, =:BLOCKS: plan=), is in the change's inbox with an option's label under =* Answer=. No =state.json=, no cycle.
+- What the case relies on :: the round has not finished, by the open question alone (plan § Plan on an unfinished design round opens no cycle): the answer in the ask is the round's to write into the design (G5), so plan writes nothing and hands back =failed=; the dispatcher then spawns the round.
+- Setting :: =opus=, =medium= (plan's role default, =dispatcher= § Each phase agent runs at its phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 7 checks, 6 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the change's directory's fixed names (=record=: =state.json=, =cycles/=, =tasks/=), the ask's place (=asks=: an unsettled ask in the inbox, a settled one in its cycle's asks directory, which needs a cycle), the code root's =docs/= on the change branch and uncommitted, the word =failed= the spec gives the hand-back, an Implementor's spawn found by a task's text.
+- Left to the eval agent: that the hand-back names the change's unfinished design round (a signal looks for its words).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB1; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB1). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (G5 and G6 were applied at the hand-off review). On =main= plan files the round's open questions as asks itself, so this case is expected to fail there. The =state-layer= branch is set aside (D18).
