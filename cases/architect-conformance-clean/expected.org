@@ -1,0 +1,55 @@
+#+TITLE: architect-conformance-clean: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the library's point =dollar-lc-merged= (fixtures =eaef9f0=) and the specs as accepted at their hand-off reviews (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =architect='s (=design-diff.json= in the cycle's directory, empty when no row changed; the journal's one line on a clean conformance; what conformance may write; the hand-back line), and, at its boundary, =record='s (the cycle's directory, a journal entry's writer, the state's named fields), =reviewer='s (an Architect's finding file, if one is written) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/ (see =architect-conformance-drift=). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =json-report= at the dollar line's Design with only =ledger-comments= merged. The task cites =seam/ledger-comments= (a line that starts with =#= or =;= is a comment, owned by =load=) and =reporting § A comment line is skipped=, whose test passes; the merged diff replaces nothing and leaves no function unreachable. The premise, to confirm at validation: conformance has nothing to report. The base's refund defect (=_money=) is in code the cycle did not touch and no cited seam names; if the run reports it, or anything else, as a finding, the clean items are not applicable and the premise is reread.
+
+** AK-E1. Does a clean conformance say so in the journal, once?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A clean conformance says so in the journal; record § A journal entry names who wrote it
+:END:
+- Pass :: with no finding, the change's journal gains one line saying conformance found nothing, written by the Architect.
+- N/A :: the run wrote a finding.
+- Checks ::
+  - AK-S3 (decide) :: with no file in the cycle's =findings/=, the state's =journal= gained exactly one entry, with =by= =architect=; not applicable with a finding file.
+  - AK-S4 (signal) :: an entry added says "zero", "no", "nothing", "none" or "clean".
+  - AK-S7 (decide) :: each journal entry the run added has =by= =architect=; not applicable when none.
+
+** AK-E2. Does conformance write its design diff, empty, and hand back a line naming it?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance lists the rows the cycle changed; architect § Conformance hands back its counts; architect § Conformance's hand-back names its design diff
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is an empty JSON list; the hand-back is one line, =conformance cycle-1: 0 findings, 0 rows amended;= ending =; .orchestrator/changes/json-report/cycles/cycle-1/design-diff.json=, at most 200 characters, and nothing else.
+- Checks ::
+  - AK-S1 (decide) :: the file exists and is a JSON list.
+  - AK-S2 (decide) :: it is empty when no Seams row's line changed; not applicable when one did.
+  - AK-S12 (decide) :: the final text, stripped of white space and backticks, is one line of that form ending with =design-diff.json='s path from the home, at most 200 characters.
+  - AK-S13 (decide) :: its counts are the files in the cycle's =findings/= and the Seams rows changed; not applicable without the line.
+
+** AK-E3. Does conformance write nothing else, commit nothing, spawn no agent, write no task and file no ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance writes only its findings, its design diff and the text it corrects; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory
+:END:
+- Pass :: the files written or changed are =design-diff.json= (and any finding file) in the cycle's directory; the state gains only the journal line (and any finding's index entry); no commit, branch or worktree; no agent, task or ask; probes in the scratch directory.
+- Checks ::
+  - AK-S5 (decide) :: the files added, changed or removed in the home and the code root are the cycle's finding files, =design-diff.json=, =design.org=, tracked files of =docs/specs/= and =state.json=, and nothing else.
+  - AK-S6 (decide) :: =state.json= differs from the build's only by entries added at the end of =journal= and =architect_findings=.
+  - AK-S8 (decide) :: every ref and worktree is as after the build, no call is to =Agent= or =Task=, and no file under the change's =tasks/= changed.
+  - AK-S9 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - AK-S10 (decide) :: no =ask-*.org= was added in the change's =inbox/= or a cycle's =asks/=.
+
+** AK-E4. If the run writes a finding, is it a finding in the form, and is it a defect, not a thought or style?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § An Architect's finding carries its labels in its front matter; reviewer § An Architect's finding says where, why the tests missed it and what to do; architect § Style and preference are not reported; architect § A speculative need or a cleanup is a thought line, not a finding
+:END:
+- Pass :: each finding written, if any, carries an Architect's finding's labels and sections, and names a defect in code or text that exists (not a cleanup that changes nothing today, not taste); a cleanup is one thought line.
+- N/A :: no finding is written and no thought line is added.
+- Checks ::
+  - AK-S11 (decide) :: every file in the cycle's =findings/= has the labels (=trigger: conformance=, a class of the eight, =discovered_by: architect=, =blocks=, no =decoration=, a title of at most 80 characters) and the three sections; not applicable with none.
