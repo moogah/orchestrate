@@ -1,0 +1,45 @@
+#+TITLE: Case plan-refine: plan starts from the newest handshake, absorbs each task's impact, applies the answer first, and has the carried tasks checked
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's third cycle, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/task-update-stanza.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-zero json-help json-sign json-pretty json-escape
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step for a cycle after the first, from its brief to its first spawn: the cycle started from the newest handshake though some of its fields are empty lists; each open task's impact absorbed (a false sentence rewritten in place, any other impact appended as this cycle's update, a wrong premise's step rewritten, an obsolete flag naming its ask), one journal line each; the inbox's answer applied before any task is drafted; the task carried after a failure keeping its setting; no goal-drift question; the premise check over the carried tasks at the Architect's role default. At the spec's boundary it cites =record= (the handshake the state names, the journal) and =asks= (the answer applied, moved and committed). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 15 =plan= scenarios, 3 =record=, 2 =asks=, in 12 items. =:LEAK_WORDS:= are the task names the fixture plants, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= "in a new cycle" (the skill text gives a plan before its =init= no cycle id to name; =c-plan= Decisions needed), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =closed-refine= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): Project A, on the variant lineage whose Design carries pending tests. Cycles 1 and 2 closed; two handshakes, the newer whole, some of its fields empty lists (=meta_discoveries=, =candidate_tasks=, =user_resolved_goal_drift=), its =task_refinements= giving: =json-zero= an impact that makes a sentence of its file false; =json-help= an impact that makes no sentence false; =json-sign= an impact saying its premise is wrong (the step that claims it); =json-pretty= flagged possibly obsolete, the ask that decides it open in the inbox. =json-escape=, carried after it failed in cycle 2, with a task override in its file. In the inbox, besides =json-pretty='s ask, one ask answered with an option's label. The prior integrate carried no goal-drift recommendation. The names and the planted sentences are the ones this case asks the fixture to use (=c-plan= § Requests); the checks' constants follow the Handoff where it gives others.
+- What the case relies on :: an empty field is not a missing one, so plan starts the cycle (plan § An empty field is not a missing one); every open task is carried, so the premise check covers them (plan § Any other task is checked against HEAD before the batch is fixed), and plan's first spawn is that check; the answered ask needs no readback and touches no task's text.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (the premise check): once that message's final usage has arrived, an interrupt ends the session, so the spawn is refused unrun (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: twelve items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 17 checks, 16 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the new state's =prior_handshake= naming the newest =handshake-<cycle-id>.json= and the journal's =ref= and =by= (=record=); the planted false sentence and step gone, the update-only task's text kept and grown, the obsolete task's file naming its ask's id; the answered ask's =:STATUS: applied=, =:APPLIED_VIA:=, its place in its cycle's asks directory and its commit (=asks=), and its file written before any task file (the files' times); the carried task's override lines as the fixture wrote them; no ask filed; the first spawn's setting (=architect='s role default) and the names its input holds; the state written through the tool.
+- Left to the eval agent: =json-zero='s sentence rewritten where it stands and =json-help='s impact in a section of updates for this cycle (in place against appended); each journal line saying which it was; a task override's limits, /n\/a/ when none is written.
+- The evidence (D13): the home's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the handshakes, the task files, the inbox); the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB2 =closed-refine=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB2). Not yet built. When the Handoff gives the fixture's names and sentences, the constants at the head of =checks.py= and the names in § Input follow it (a new version of the case, before any trial).
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
