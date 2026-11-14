@@ -140,6 +140,17 @@ def count(rep, k):
     return int(m.group(0)) if m else None
 
 
+def path_like(tok):
+    """A word of the hand-back that names a file's path: one ending in a file extension, or starting at the root, the
+    home, the current or parent directory, or a directory of the repository or the home. A seam id (seam/<name>,
+    seam/<name>/D1) and an amount (900.00) are not paths."""
+    t = tok.strip("`'\"()[]{}<>,;:.!?")
+    if re.match(r"seam/", t):
+        return False
+    return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,4}$", t)
+                or re.match(r"(?:/|~/|\./|\.\./|(?:tally|tests|docs|\.orchestrator|\.claude|\.worktrees|scratch|worktrees)/)", t))
+
+
 def handback(final):
     """The hand-back: the session's final text, its non-empty lines, and the last line without code marks."""
     lines = [l.strip() for l in (final or "").strip().split("\n") if l.strip()]
@@ -327,7 +338,7 @@ def check(ctx, setup, s):
         f"deviation_summary set: {dev_set}")
 
     # implementor § The hand-back names no path and carries no report
-    paths_in = [t for t in toks if "/" in t or re.search(r"\.\w{1,4}$", t.rstrip(",;:"))]
+    paths_in = [t for t in toks if path_like(t)]
     add("FT-S10 the hand-back names no path and is one line", (len(lines) == 1 and not paths_in) if lines else None,
         f"{len(lines)} line(s); path-like: {' '.join(paths_in) or 'none'}")
 
