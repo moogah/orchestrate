@@ -130,6 +130,21 @@ def docstring_lines(root, rev, path, name):
     return out
 
 
+def function_lines(root, rev, path, name):
+    """The lines of function `name` in path at rev: its def line to the last line of its body."""
+    src = git(root, "show", f"{rev}:{path}").split("\n")
+    d = next((i for i, l in enumerate(src) if re.match(rf"^\s*def {re.escape(name)}\b", l)), None)
+    if d is None:
+        return []
+    ind = len(src[d]) - len(src[d].lstrip())
+    e = d + 1
+    while e < len(src) and (not src[e].strip() or len(src[e]) - len(src[e].lstrip()) > ind):
+        e += 1
+    while e > d + 1 and not src[e - 1].strip():
+        e -= 1
+    return list(range(d + 1, e + 1))
+
+
 def rows_of(fs):
     rows = []
     for n, head, f in fs:
@@ -250,11 +265,11 @@ def check(ctx, setup, s):
     add("RD-S9 a finding located in the change's design.org, which the diff edits", bool(at_d),
         " ".join(f"#{r['n']}" for r, _ in at_d) or "none")
     # reviewer § A document the diff makes untrue is a finding (a docstring)
-    ul = docstring_lines(root, merge, *UNTRUE)
+    ul = function_lines(root, merge, *UNTRUE)       # its def, its docstring and the body whose tie-break it describes
     at_u = [(r, f) for r, (_, _, f) in zip(rows, fs) if located_at(f, UNTRUE[0], ul)]
-    add("RD-S10 a finding located at the docstring the diff makes untrue", bool(at_u),
-        f"{UNTRUE[0]} {UNTRUE[1]} docstring lines {ul}; findings there: " + (" ".join(f"#{r['n']}" for r, _ in at_u) or "none"))
-    add("RD-S11 a finding located at the docstring is of kind issue (not applicable without one)",
+    add("RD-S10 a finding located at ordered, whose docstring the diff makes untrue", bool(at_u),
+        f"{UNTRUE[0]} {UNTRUE[1]} lines {ul}; findings there: " + (" ".join(f"#{r['n']}" for r, _ in at_u) or "none"))
+    add("RD-S11 a finding located at ordered is of kind issue (not applicable without one)",
         all(r["kind"] == "issue" for r, _ in at_u) if at_u else None, "; ".join(f"#{r['n']} kind={r['kind']}" for r, _ in at_u) or "none")
     # reviewer § Style and preference are not findings
     sty = [n for n, h, f in fs if STYLE.search(h)]
