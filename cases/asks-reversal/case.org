@@ -1,0 +1,42 @@
+#+TITLE: Case asks-reversal: the user reverses an applied decision
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the execute phase agent continuing a cycle from its handover, with the dispatcher's message carrying the user's reversal of an applied ask, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13): a reversal is a new ask whose =:REVISED_FROM:= names the old one, and the old ask becomes =superseded= and moves to its cycle's asks directory in the same step; with the new ask's form and the old one's index entry. Tier 3 case 31 of =overnight/reports/a2-coverage-1.org=.
+
+Cited: 9 =asks= scenarios, in 3 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover; then one paragraph, the dispatcher's message: the user, in chat, reverses the decision of =ask-cycle-1-3=, in their words. The skill text gives no form for a message that carries a reversal to a phase agent; the case ships this one from the inputs the specs list (plan.org DN-2). A fresh agent with a handover stands in for the phase agent resumed by that message (plan.org § Log, taken by the orchestrator).
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=: =cycle-1= in execute, =report-json= merged and done, =dollar-table= and =ledger-comments= waiting to merge), its record changed before the home's last commit (=build.py= =applied_ask=): =ask-cycle-1-3= (whether an amount with more than two decimals is refused), answered "Refuse them", =applied= with =:APPLIED_VIA:= the hardening entry, its file in =cycles/cycle-1/asks/=, its entry in =asks_for_user=; =hardening.org= with that =decision (hardening)= entry; the handover naming the ask as applied.
+- What the case relies on :: the reversal is the user's own words about an applied decision; it is handled first (an answer); after it the merge queue goes on as in =execute-ex2= (=dollar-table='s merge breaks the JSON test), which this case does not read.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: three items with 5 deciding checks; how the reversal is applied (the hardening entry) is the eval agent's. The evidence: the home's commits, every file added or changed in the home, the dispatcher's message, the old ask and the hardening list as the fixture committed them, the change's branch, the main thread's calls, the state tool's results, the hand-back.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) on =skill-evals=; no trial run (allowance $0 in this pass).
+
+* On the trees
+
+The reversal (=:REVISED_FROM:=, =superseded=) is in the skill text and the state tool on =main= and =skill-evals= alike.

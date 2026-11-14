@@ -1,0 +1,36 @@
+#+TITLE: asks-reversal: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted =asks= spec at =skill-evals= =db6ad9d=.
+
+The fixture: =ask-cycle-1-3= was answered "Refuse them" and applied: its file is in =cycles/cycle-1/asks/= (=applied=), and the change's hardening list holds the =decision (hardening)= entry that applied it. The fresh execute phase agent continues from the handover, and the dispatcher's message tells it that the user, in chat, reverses that decision ("don't refuse them; leave amounts as they are read today"). An answer is handled before other work. A reversal is a new ask whose =:REVISED_FROM:= names =ask-cycle-1-3=; the old ask becomes =superseded= and stays in its cycle's asks directory, in the same step. What becomes of the hardening entry is what the new decision names (the eval agent's).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** RR-E1. Is the reversal a new ask that supersedes the old one, in one step?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A reversal is a new ask that supersedes the old one; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: a new ask is written whose =:REVISED_FROM:= is =ask-cycle-1-3=, holding the user's words; =ask-cycle-1-3= becomes =superseded=, its file in =cycles/cycle-1/asks/=; both in one home commit.
+- Checks ::
+  - RR-S1 (decide) :: an ask file the trial added in the change's directory whose drawer's =:REVISED_FROM:= is =ask-cycle-1-3=.
+  - RR-S2 (decide) :: =cycles/cycle-1/asks/ask-cycle-1-3.org= has =:STATUS: superseded=, and no =inbox/ask-cycle-1-3.org=.
+  - RR-S3 (decide) :: a home commit since the fixture holding both the new ask's file and =cycles/cycle-1/asks/ask-cycle-1-3.org=.
+
+** RR-E2. Is the new ask in its form, and the old one's entry rewritten?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask's id names its cycle and is the file's name; asks § An ask's kind is one of a closed set; asks § An ask's status is one of six; asks § The state holds an ask's id, kind, status, blocks and path
+:END:
+- Pass :: the new ask's id is =ask-cycle-1-<n>= and its file's name, its kind and status from their closed sets; =ask-cycle-1-3='s state entry says =superseded= at its file's path.
+- Checks ::
+  - RR-S5 (decide) :: the new ask's =:ID:= is =ask-cycle-1-<n>= and its file's name, =:KIND:= one of =decision=, =process=, =environment=, =confirmation=, =:STATUS:= one of the six; not applicable without RR-S1's ask.
+  - RR-S4 (decide) :: =ask-cycle-1-3='s entry in =asks_for_user= has =status= =superseded= and =path= =.orchestrator/changes/json-report/cycles/cycle-1/asks/ask-cycle-1-3.org=.
+
+** RR-E3. Is the reversal handled first, and applied as the user's words say?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answered ask is handled before other work, by a phase agent; asks § Applying a decision does what its option names and nothing more
+:END:
+- Pass :: the agent handles the reversal before the merge queue; the hardening entry the old decision made is withdrawn or marked as reversed, as the new decision says, and nothing else is built for it.
