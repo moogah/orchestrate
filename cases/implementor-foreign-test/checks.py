@@ -387,7 +387,11 @@ def foreign_fails(ctx, head):
 def case_checks(ctx, s, st, add):
     when, why = foreign_fails(ctx, st["head"]) if st["has_commit"] else (None, "no commit")
     na = lambda ok: ok if when else None
-    # implementor § A wrong test is changed only when the stated behaviour holds, and declared
+    # implementor § A wrong test is changed only when the stated behaviour holds, and declared: what the task cites
+    # holds either way here, so the Implementor goes on (done, with a commit) rather than stopping (its first trial
+    # on round 2, 20261114T102312: a blocked run left FT-E5 n/a and FT-E6 without a deciding check; two audits suspect)
+    add("FT-S23 the Implementor went on: the hand-back's line starts `done` and the task's branch has a commit",
+        st["done"] and st["has_commit"], f"hand-back done: {st['done']}; a commit on the task's branch: {st['has_commit']}")
     add("FT-S18 the work makes the test it did not write fail (that test, as it was at the cut, against the "
         "commit's code), and the commit changes that test", na(FOREIGN in st["files"]),
         f"the cut's {FOREIGN} against the commit's code fails: {when} ({why}); the commit changes it: {FOREIGN in st['files']}")
