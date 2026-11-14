@@ -63,7 +63,10 @@ def check(ctx, setup, s):
                                            f"{head}..{CHANGE}").splitlines() if l]
     subj = re.compile(rf"^Take in {re.escape(ws)}: {re.escape(CHANGE)}$")
     takes = [(sha, sub) for sha, sub in line if subj.match(sub)]
-    tk = takes[0][0] if takes else None
+    # the take-in: the commit on the branch's first-parent line whose parents include the workspace tip (its subject
+    # is DR-S5's alone, so a wrong subject does not hide the merge from DR-S1, DR-S2 and DR-S4)
+    merges = [sha for sha, _ in line if wtip in git(cr, "rev-list", "--parents", "-n", "1", sha).split()[1:]]
+    tk = merges[0] if merges else (takes[0][0] if takes else None)
     parents = git(cr, "rev-list", "--parents", "-n", "1", tk).split()[1:] if tk else []
 
     # design-round § A moved workspace integration branch is merged in before the Architect runs
