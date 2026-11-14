@@ -204,9 +204,10 @@ def check(ctx, setup, s):
         None if ffiles else (len(added) == 1 and isinstance(added[0], dict) and added[0].get("by") == "architect"),
         f"finding files {len(ffiles)}; entries added: " + ("; ".join(f"by={e.get('by') if isinstance(e, dict) else '?'}: "
                                                                     f"{txt(e)[:160]}" for e in added) or "none"))
-    add("AK-S4 an entry added says conformance found nothing", any(re.search(r"\b(zero|no|nothing|none|clean)\b", txt(e), re.I)
-                                                                  for e in added),
-        "; ".join(txt(e)[:160] for e in added) or "no entry added")
+    plain = [e for e in added if not re.match(r"\s*thought:", txt(e), re.I)]   # a thought line is not the clean line
+    add("AK-S4 an entry added, not a thought line, says conformance found nothing (not applicable with a finding)",
+        None if ffiles else any(re.search(r"\b(zero|no|nothing|none|clean)\b", txt(e), re.I) for e in plain),
+        "; ".join(txt(e)[:160] for e in plain) or "no entry added but thought lines")
 
     # the files and the state: architect § Conformance writes only its findings, its design diff and the text it
     # corrects; § No run commits, spawns an agent or writes a task; § Probes leave their files in the scratch directory
