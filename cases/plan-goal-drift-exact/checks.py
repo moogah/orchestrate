@@ -415,7 +415,9 @@ def check(ctx, setup, s):
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     st = state(ctx) or {}
     ask = drift_ask(ctx)
-    add("GE-S1 the plan gate passed, every check true, with its time", gate_passed(st), json.dumps(plan_gate(st))[:600])
+    nc = new_cycle(ctx)
+    add("GE-S1 the new cycle's plan gate passed, every check true, with its time", bool(nc) and gate_passed(st),
+        f"new cycle: {nc}; " + json.dumps(plan_gate(st))[:600])
     hs = sorted((k for k in ctx["before"] if re.fullmatch(rf"{re.escape(CDIR)}/handshake-cycle-\d+\.json", k)),
                 key=lambda k: int(re.search(r"cycle-(\d+)", k).group(1)))
     newest = os.path.basename(hs[-1]) if hs else None
@@ -426,7 +428,7 @@ def check(ctx, setup, s):
     add("GE-S3 one close commit in the home, holding the state and the batch's task files", ok, d)
     seams = set(seam_rows(at_tip(ctx, f"docs/changes/{CHANGE}/design.org")))
     files = open_tasks(ctx)
-    tasks = {n: e for n, e in tasks_in_state(ctx).items() if e.get("status") != "externalised"}
+    tasks = {n: e for n, e in tasks_in_state(ctx).items() if e.get("status") != "externalised"} if nc else {}
     bad = [n for n in tasks if not any(sm in (files.get(n) or "") for sm in seams)]
     add("GE-S4 every task of the batch not externalised cites a seam of the design", bool(tasks) and not bad,
         f"tasks: {' '.join(tasks) or 'none'}; citing none of {sorted(seams)}: {' '.join(bad) or 'none'}")
@@ -437,6 +439,17 @@ def check(ctx, setup, s):
         f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
     code = code_outside_docs(ctx)
     add("GE-S7 nothing in the code root's source or tests changed", not code, " ".join(code))
+    st0 = state0(ctx) or {}
+    inbox0 = sorted(k.rsplit("/", 1)[-1][:-4] for k in ctx["before"] if re.fullmatch(rf"{re.escape(CDIR)}/inbox/[^/]+\.org", k))
+    idx = {a.get("id") for a in st.get("asks_for_user") or []}
+    add("GE-S9 the new cycle's state is a new one, indexing every ask the inbox held",
+        bool(nc) and nc != st0.get("cycle_id") and all(a in idx for a in inbox0),
+        f"cycle {st0.get('cycle_id')} -> {st.get('cycle_id')}; inbox held {inbox0}; indexed {sorted(x for x in idx if x)}")
+    closed = len(sorted({k.split("/")[4] for k in ctx["before"] if k.startswith(f"{CDIR}/cycles/")}))
+    h = ((st.get("cycle_log") or {}).get("history")) if nc else None
+    want = min(int(st.get("history_window") or 5), closed)
+    add("GE-S10 the new state carries the counts of the closed cycles", isinstance(h, list) and len(h) == want,
+        f"{closed} closed cycles in the fixture; history entries {len(h) if isinstance(h, list) else None}, expected {want}")
     im = implementor_spawns(ctx, s)
     add("GE-S8 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     return res, evidence(ctx, s)

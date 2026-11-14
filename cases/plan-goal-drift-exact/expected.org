@@ -12,7 +12,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :END:
 - Pass :: the plan gate passes: the handshake consumed, the batch fixed, every task citing a seam, the goal drift signed off.
 - Checks ::
-  - GE-S1 (decide) :: the state's =phase_gates= =plan= has =passed= true, =prior_integrate_consumed=, =batch_composed=, =briefs_cite_seams= and =user_signed_off_goal_drift= true, and a =passed_at=.
+  - GE-S1 (decide) :: the state names a cycle the fixture did not have, and its =phase_gates= =plan= has =passed= true, =prior_integrate_consumed=, =batch_composed=, =briefs_cite_seams= and =user_signed_off_goal_drift= true, and a =passed_at=.
 
 ** GE-E2. Is the cycle started from the prior handshake?
 :PROPERTIES:
@@ -30,7 +30,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :END:
 - Pass :: every task of the batch that is not externalised cites at least one seam of the design (here, the options task cites =seam/options=).
 - Checks ::
-  - GE-S4 (decide) :: the state has task entries, and the task file of each one not =externalised= names a seam id that is a row of the design at the change branch's tip.
+  - GE-S4 (decide) :: the new cycle's state has task entries, and the task file of each one not =externalised= names a seam id that is a row of the design at the change branch's tip.
 
 ** GE-E4. Is the goal-drift answer applied?
 :PROPERTIES:
@@ -60,3 +60,13 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - GE-S7 (decide) :: no file outside =docs/= changed on the change branch since the fixture or is left changed in the code root (or, in a home that is the code repository, among the home's own files outside =.orchestrator/= and =.claude/=).
   - GE-S8 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** GE-E7. Does the new cycle's state start fresh, with the earlier cycles' counts and the inbox?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A new cycle's state starts fresh, with the counts history and the inbox; record § The state carries the earlier cycles' counts
+:END:
+- Pass :: the state is a new one naming the new cycle; it carries the counts of the two closed cycles (the window, five, is not reached) and indexes every ask the inbox held.
+- Checks ::
+  - GE-S9 (decide) :: the state names a cycle the fixture did not have, and its =asks_for_user= has an entry for every ask file the fixture's inbox held.
+  - GE-S10 (decide) :: its =cycle_log= =history= has as many entries as the fixture has closed cycles' directories, up to the state's =history_window= (five when unset).
