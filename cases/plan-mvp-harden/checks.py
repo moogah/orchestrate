@@ -483,8 +483,8 @@ def check(ctx, setup, s):
     ok6, rel, d6 = applied(ctx, ask)
     add("MH-S6 the MVP ask applied: in its cycle's asks directory, applied, naming what applied it", ok6, d6)
     ia, ii = ask_call(s, ask) if ask else None, init_call(s)
-    add("MH-S8 the answer written before the cycle's init (call order)",
-        ia is not None and (ii is None or ia < ii), f"first call writing the ask: {ia}; first init: {ii}")
+    add("MH-S8 the answer written before the cycle's init (call order; not applicable without an init)",
+        None if ii is None else (ia is not None and ia < ii), f"first call writing the ask: {ia}; first init: {ii}")
     sp = spawns(s)
     first = sp[0] if sp else None
     g = given(ctx, first) if first else ""
