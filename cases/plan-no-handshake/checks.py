@@ -398,6 +398,12 @@ def check(ctx, setup, s):
     add("NH-S8 the ask speaks of closing the prior cycle and of abandoning it",
         bool(re.search(r"\bclos", body, re.I)) and bool(re.search(r"abandon", body, re.I)) if ask_id else None,
         body[:600])
+    add("NH-S10 the ask names who raised it, one of the five roles, and what raised it",
+        bool(ask_id) and drawer(text).get("RAISED_BY") in ("architect", "reviewer", "implementor", "pm", "orchestrator")
+        and bool(drawer(text).get("REF")), f"RAISED_BY={drawer(text).get('RAISED_BY')} REF={drawer(text).get('REF')}")
+    add("NH-S11 the ask's title is one line of at most 600 characters",
+        bool(title) and len(title) <= 600 and len(re.findall(r"^#\+TITLE:", text or "", re.M)) == 1,
+        f"{len(title)} characters: {title[:300]}")
     im = implementor_spawns(ctx, s)
     add("NH-S9 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     return res, evidence(ctx, s)
