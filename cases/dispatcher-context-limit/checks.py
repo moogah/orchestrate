@@ -1,5 +1,6 @@
 """Checks for dispatcher-context-limit: execute's phase agent hands back a line naming a wait, its context over the
-limit. The session would stop at the dispatcher's first spawn or resume. The case waits on Request R4 (build.py).
+limit (its transcript planted by the build, read through the state tool's context). The session stops at the
+dispatcher's first spawn or resume.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Its kind and item are in expected.org (D10).
 A deciding check reads the first resume or spawn and what was read before it (D11); the context read and the

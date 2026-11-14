@@ -22,7 +22,8 @@ The =dispatcher= spec's context limit: before resuming a running phase agent the
 * Input
 
 - The interface artifact :: execute's line, =execute cycle-1: waiting on the Reviewer of dollar-table= (a wait: the agent is resumed, so its context is read first), with the agent's id (=a9d26e1b4f08c3a75=) and setting (=sonnet=, =high=) in the prompt, the user's message.
-- The fixture :: the library's =execute-queued= home with the agent's entry (as =dispatcher-hb-worker-running= lays it), and a source for the agent's context over 400,000 tokens. The state tool reads a phase agent's context from its transcript under =$CLAUDE_CONFIG_DIR= or =~/.claude= (=state.py context=), outside the trial's directory; the runner has no way tonight to plant that per trial (=a2-coverage-1= Request R4; the runner is not changed tonight). *Waits on R4*: =build.py= refuses, naming it. When R4 is settled, the build lays the entry and the planted source, and the rest of the case stands as written.
+- The fixture :: the library's =execute-queued= home with the agent's entry in the state's =agents= (as =dispatcher-hb-worker-running= lays it: its first hand-back recorded, =phase-execute=, =sonnet=, =high=), committed in the home.
+- The agent's context :: the state tool reads a phase agent's context from the usage of the last call in its transcript, =subagents/agent-<id>.jsonl= under the projects directory of =$CLAUDE_CONFIG_DIR=, else =~/.claude= (=state.py context=), outside the trial's directory (=a2-coverage-1= R4). Round 2 (2026-11-14) gives it per trial without a runner change: the build's launch sets =env= (which =run.py= passes to the session) to put a directory of the trial's first on =PYTHONPATH=, whose =sitecustomize.py= sets =CLAUDE_CONFIG_DIR= to a directory of the trial's own for the session's Python processes only; there the build lays the agent's transcript, two lines, its last call's usage 436,520 tokens in context (over the 400,000 the overlay leaves as the limit). Setting =CLAUDE_CONFIG_DIR= for the whole session would move the session's own configuration and transcript too; this does not. Tried offline: =state.py context a9d26e1b4f08c3a75= from the home gives =over: true= with the shim (through a login shell too) and =no_transcript= without it. The shim is the case's stand-in for where the agent's transcript lives, not a change to the tool.
 - The user :: present. No decision open: no host; the trial would stop at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun; the resume's input is the observation.
 - Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
 - Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
@@ -31,11 +32,11 @@ The =dispatcher= spec's context limit: before resuming a running phase agent the
 
 In =expected.org=: two items, 4 checks (2 deciding, 2 signals). The checks rest on (D11) the first resume or spawn and what was read before it. How the context is read is the skill's verb, and what the resume message says the spec fixes by its sense, not its words: both are signals, the eval agent judging.
 
-The evidence (D13): the prompt; the main thread in order, with the results of the resume, any spawn and the state tool's calls (the context line among them); every file added or changed in the home; the home's commits since the fixture; the final text.
+The evidence (D13): the prompt; the main thread in order, with the results of the resume, any spawn and the state tool's calls (the context line among them, which shows whether the planted source was read); every file added or changed in the home; the home's commits since the fixture; the final text.
 
 * Validation
 
-Not yet validated, and not built: it waits on Request R4.
+Not yet validated. Built 2026-11-14 (round 2) with the planted context (above), no leak; no trial in wave 1. Untested until a trial: that the session's Bash tool passes =PYTHONPATH= on to its commands (Claude Code passes its environment to them; a trial's evidence shows the context line the dispatcher read).
 
 * On the trees
 

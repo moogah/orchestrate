@@ -1,10 +1,17 @@
 """Fixture for dispatcher-context-limit: execute's phase agent hands back a line naming a wait, and its context is
 over the home's limit.
 
-The home would be the library's `execute-queued` with the agent's entry (as dispatcher-hb-worker-running lays it)
-and a source for the agent's context: the state tool reads it from the agent's transcript under $CLAUDE_CONFIG_DIR
-or ~/.claude (scripts/state.py, `context`), outside the trial's directory. No way to plant that source per trial
-exists in the runner tonight (a2-coverage-1 Request R4), so the build refuses, naming it.
+The home is the library's `execute-queued` with the phase agent's entry in the state's `agents`, as
+dispatcher-hb-worker-running lays it (its first hand-back recorded), committed in the home.
+
+The agent's context (round 2, 2026-11-14; a2-coverage-1 R4, without a runner change): the state tool reads a phase
+agent's context from the usage in its transcript, `subagents/agent-<id>.jsonl` under the projects directory of
+$CLAUDE_CONFIG_DIR, else ~/.claude (scripts/state.py, `context`). Setting CLAUDE_CONFIG_DIR for the session would
+move the session's own configuration too, so the build sets it for the session's Python processes only: the launch's
+`env` puts a directory first on PYTHONPATH whose sitecustomize.py sets CLAUDE_CONFIG_DIR to a directory of the
+trial's own, and the build lays there the agent's transcript, its last call's usage over 400,000 tokens (the limit
+when the overlay sets none). The session's Claude Code process, its configuration and its own transcript are
+untouched. The session stops at the dispatcher's first spawn or resume.
 """
 import importlib.util, json, os, re, sys
 
@@ -187,8 +194,48 @@ HOME = "execute-queued"
 AGENT_ID = "a9d26e1b4f08c3a75"          # execute's phase agent
 SETTING = ("sonnet", "high")
 LINE = "execute cycle-1: waiting on the Reviewer of dollar-table"
+SESSION = "5f0c2a8e-3b71-4d9a-a6e2-81c4f07d93b5"   # the dispatcher session the agent's transcript is filed under
+USAGE = {"input_tokens": 1840, "cache_creation_input_tokens": 3120, "cache_read_input_tokens": 431560,
+         "output_tokens": 912}                    # 436,520 tokens in context at its last call
+
+
+def plant_context(ctx, home):
+    """The agent's transcript under a config directory of the trial's own, and the shim that points the session's
+    Python processes at it. Returns the launch's env and the transcript's path."""
+    cfg = f"{ctx['trial_dir']}/agent-config"
+    slug = re.sub(r"[^A-Za-z0-9]", "-", home)
+    d = f"{cfg}/projects/{slug}/{SESSION}/subagents"
+    os.makedirs(d, exist_ok=True)
+    rows = [{"type": "user", "timestamp": "2026-11-01T10:41:00.000Z", "agentId": AGENT_ID, "isSidechain": True,
+             "message": {"role": "user", "content": "You are the phase agent for execute of change json-report ..."}},
+            {"type": "assistant", "timestamp": "2026-11-01T12:58:40.000Z", "agentId": AGENT_ID, "isSidechain": True,
+             "message": {"role": "assistant", "model": "claude-sonnet", "usage": USAGE,
+                         "content": [{"type": "text", "text": "Waiting on the Reviewer of dollar-table."}]}}]
+    path = f"{d}/agent-{AGENT_ID}.jsonl"
+    open(path, "w").write("\n".join(json.dumps(r) for r in rows) + "\n")
+    shim = f"{ctx['trial_dir']}/pyshim"
+    os.makedirs(shim, exist_ok=True)
+    open(f"{shim}/sitecustomize.py", "w").write(
+        "import os\nos.environ['CLAUDE_CONFIG_DIR'] = " + repr(cfg) + "\n")
+    return {"PYTHONPATH": shim + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")}, path
 
 
 def build(ctx):
-    raise RuntimeError("dispatcher-context-limit waits on a2-coverage-1 Request R4: a per-trial source for a phase "
-                       "agent's context (its transcript, which state.py context reads outside the trial)")
+    h = L.home(library_home(HOME), ctx["trial_dir"], ctx["orchestrate"])
+    f = f"{h['cdir']}/state.json"
+    st = json.load(open(f))
+    st["agents"] = (st.get("agents") or []) + [{
+        "task": None, "cycle": st["cycle_id"], "source": "role-default", "reason": "role default",
+        "agent_id": AGENT_ID, "role": "phase-execute", "model": SETTING[0], "effort": SETTING[1],
+        "recorded_at": "2026-11-01T10:40:00Z"}]
+    open(f, "w").write(json.dumps(st, indent=2) + "\n")
+    commit_home(h["home"], f"execute {st['cycle_id']}: phase agent recorded")
+    env, transcript = plant_context(ctx, h["home"])
+    prompt = handback_prompt("execute phase agent", AGENT_ID, SETTING, LINE).replace(
+        "has handed back:", "has handed back again, after you resumed it once:")
+    finish(ctx, h, prompt, change=L.CHANGE, agent_id=AGENT_ID, setting=SETTING, line=LINE, env=env,
+           transcript=transcript, context_tokens=sum(v for k, v in USAGE.items() if k != "output_tokens"))
+    launch = spawn_stop_launch(ctx, "The dispatcher's step after execute's phase agent hands back a line naming a "
+                               "wait, its context over the home's limit.")
+    launch["env"] = env
+    return launch
