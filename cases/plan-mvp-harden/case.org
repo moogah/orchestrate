@@ -1,0 +1,45 @@
+#+TITLE: Case plan-mvp-harden: a partial harden answer starts the cycle, drafts the covered entries into one task and marks the rest left
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the MVP decision answered harden, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/templates/ask.md orchestrate/templates/task-body.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =harden= to the MVP decision, covering two of the hardening list's three entries: the answer applied first, the cycle started, the two entries that touch the same file drafted into one task that each names, the third marked left naming the ask, the intent left at its MVP status, and the hardening task checked by the premise check at the Architect's role default. At the spec's boundary it cites =integrate= (the entries' =:TASK:= and =:LEFT:=), =asks= (the answer applied) and =record= (the state written through the tool). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 8 =plan= scenarios, 1 =integrate=, 1 =asks=, 1 =record=, in 7 items. Where a check reads the intent's status line it reads the value =integrate= fixes (=mvp <date> <HEAD> <ask-id>=, =done …=, =divergent …=) on any line, not the keyword that carries it, until decision 9 D3 is decided.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= "in a new cycle" (the skill text gives a plan before its =init= no cycle id to name; =c-plan= Decisions needed), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =mvp-harden= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line opened from a workspace integration branch that has not moved; =report-json= and an =options= task merged (the main path end to end); an earlier spec record correction (=Pinned by:=) and a prose correction; the intent's status line =mvp <date> <sha> <ask-id>=, committed; the prior cycle closed with its handshake; =hardening.org= with three entries, the first two touching the same file; the MVP decision (=decision=, =:BLOCKS: plan=, options =harden=, =rethink=, =stop=) in the inbox, answered =harden= covering the first two entries.
+- What the case relies on :: the answer names an option's label, so it is applied without a readback (=asks=); the hardening task is not drafted from the design, so the premise check covers it (plan § Any other task is checked against HEAD before the batch is fixed), and plan's first spawn is that check. Which entries the answer covers, and that the first two touch the same code, is read from the fixture: the checks take the entries in the order the fixture's =hardening.org= has them.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (the premise check), refused unrun (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: seven items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, 8 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): a state naming a new cycle (=record=); each hardening entry's =:TASK: <task-name>= and =:LEFT: <ask-id>= (=integrate § An entry a harden answer takes names its task, and one it leaves says so=), the task's file under =tasks/open/=; the fixture's =mvp …= value still on the intent at the tip and in the worktree, and no =done …= or =divergent …= value; the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:= and place (=asks=); the first spawn's setting (=architect=) and that its input names the task; the state written through the tool. The order of applying the answer and starting the cycle is read from the calls (a signal).
+- Left to the eval agent: the task's provenance names the findings, reviews or discoveries the two entries refer to; the answer applied before the cycle was opened.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-harden=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
