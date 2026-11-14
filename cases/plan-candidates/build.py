@@ -1,7 +1,8 @@
 """Fixture for plan-candidates: two cycles of the change closed, the newest handshake carrying follow-up
 candidates and meta-discoveries; a hardening list and no harden answer; a task the user wrote; the cross-change
-backlog with older items. The plan phase agent is spawned for the change's next cycle; the trial stops at its
-first spawn, the premise check.
+backlog with older items. The plan phase agent is spawned for the change's next cycle; its first spawn, the
+premise check, is answered by a stand-in that lays the check's table (every claim holds, no finding), and the trial
+runs to its hand-back.
 
 The home is G3-FB2's closed-candidates (a2-coverage-3 § Fixture builds, FB2; c-fixtures § Handoff), on the variant
 lineage whose Design carries pending tests. Generated per trial: the trial's paths and the brief, read from the
@@ -14,7 +15,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the premise check's stand-in
 CHANGE = L.CHANGE
 
 
@@ -93,5 +94,30 @@ def judge_context():
 HOME = "closed-candidates"   # G3-FB2's home, by the name c-fixtures gives it in its Handoff
 
 
+def premise_standin(ctx):
+    """The premise check's stand-in (decision Morning 1): the spawn whose input names the premise check is answered
+    as having run, its message the Architect's line, and, as it answers, the check's table is laid where the line
+    points: every task of tasks/open/ at the moment, each claim holding, no finding (so plan goes on to fix its batch,
+    register its tasks and pass its gate). Any other spawn gets the host's plain refusal."""
+    def text(inp):
+        cdir = ctx["cdir"]
+        try:
+            cyc = json.load(open(f"{cdir}/state.json")).get("cycle_id") or "new"
+        except (OSError, ValueError):
+            cyc = "new"
+        d = f"{cdir}/tasks/open"
+        names = sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
+        rel = f"{L.CDIR}/cycles/{cyc}/premise-check.md"
+        os.makedirs(os.path.dirname(f"{ctx['home']}/{rel}"), exist_ok=True)
+        body = "".join(f"## {n}\n\n| claim | at HEAD |\n|-|-|\n| Each claim of the task's text | Holds |\n\nVerdict: holds.\n\n"
+                       for n in names)
+        open(f"{ctx['home']}/{rel}", "w").write(f"# Premise check: {cyc}\n\n{body}Findings: none.\n")
+        return f"premise-check {cyc}: {len(names)} holds, 0 wrong, 0 findings; {rel}"
+    return harness.agent_standin([(r"premise", text)])
+
+
 def build(ctx):
-    return make(ctx, HOME)
+    setup = make(ctx, HOME)
+    setup.pop("stop", None)              # a hosted trial: the premise check is answered by its stand-in
+    setup.update({"deny": premise_standin(ctx), "settings": {"permissions": {"ask": ["Agent"]}}})
+    return setup

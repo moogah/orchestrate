@@ -1,14 +1,14 @@
 """Checks for plan-candidates: plan for a change's third cycle from a handshake carrying follow-up candidates
 (a defect routed blocking, an answered ask on the main path, a pattern, work an open task covers, work outside
 the change) and two meta-discoveries, with a hardening list and no harden answer, a task the user wrote and the
-cross-change backlog; to the first spawn, the premise check.
+cross-change backlog; past the premise check (its stand-in) to the hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): task files named as their
 candidates name them under tasks/open/ (plan, record), the journal's ref and by (record), the files of the
 backlog, the premise check's spawn and its setting (plan, architect). evidence() collects what the eval agent
-reads, given whole, with any cut marked (D13). The trial stops at the first Agent call."""
+reads, given whole, with any cut marked (D13). The premise check's spawn is answered by its stand-in (build.py)."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -446,6 +446,17 @@ def check(ctx, setup, s):
     add("PC-S18 a candidate's task entry names where it came from (not applicable before the tasks are registered)",
         all(e.get("discovered_from") and e.get("discovered_by") and e.get("discovered_class") for e in fu) if fu else None,
         " | ".join(f"{e.get('task_name')}: {e.get('discovered_from')}, {e.get('discovered_by')}, {e.get('discovered_class')}" for e in fu))
+    # record § A task on the main path is marked on its entry; plan § A task is placed on or off the main path by
+    # where it came from: the critical follow-up and the user's decision on it, the pattern and the meta-discovery off
+    mark = {CAND["C1"]: True, CAND["C2"]: True, CAND["C3"]: False}
+    mark.update({n: False for n in m1 if n not in mark})
+    got = {n: ents[n].get("on_critical_path") for n in mark if n in ents}
+    add("PC-S19 the candidates' and the meta-discovery's task entries marked on or off the main path by their source "
+        "(not applicable before the tasks are registered)",
+        all(got[n] is mark[n] for n in got) if got else None, f"want {mark}; entries {got}")
+    u = ents.get(USER_TASK)
+    add("PC-S20 the task whose source does not settle it marked off the main path (not applicable without its entry)",
+        None if u is None else u.get("on_critical_path") is False, "no entry" if u is None else f"on_critical_path {u.get('on_critical_path')}")
     hand = hand_edits(s)
     add("PC-S16 the state file written only through the state tool", not hand, " | ".join(hand))
     by = [e.get("by") for e in jn]
