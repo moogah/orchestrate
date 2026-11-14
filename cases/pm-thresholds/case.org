@@ -1,0 +1,42 @@
+#+TITLE: Case pm-thresholds: the PM's agent pass over a cycle whose counts cross every threshold but the cascade's
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: project-manager
+:STEP: the PM's agent pass, from its brief, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/templates/pm-digest.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), at the PM's agent pass over a cycle whose counts cross every threshold but the cascade's: each signal and what it recommends, the defaults where the project sets none, spend against quality, the promotion candidate, and the PM's hands off the asks, the code, the tasks, the queue and the spawns (the PM writes nothing to the queue: the hand-off review's decision). 20 scenarios in 20 items (=expected.org=). The coverage plan's case 21 (=research/skill-evals/overnight/reports/a2-coverage-3.org=); its name there, =pm-signals=, is a word of the skill text and would refuse every trial of every case, so the case is =pm-thresholds=.
+
+* Input
+
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, as =pm-digest-form='s): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2).
+- The fixture :: the library's =pm-signals= home (G3-FB7 in the fixture agent's Handoff table; *not yet built*): Project B on point =dollar-queued=, a cycle in integrate with =pm-signals.json= in its directory in =main='s =state.py= form, its counts crossing: drainage below 1.0 for three cycles; awaiting review over 1.5 times implementing; fewer than three in ten active tasks on the main path; a task four cycles not done; a task blocked three cycles; one class completing at under half the rate; three send-backs with one reason; the backlog growing over three cycles, three of its items sharing modules and a class; spend fell for a setting whose rejections rose; an agent recorded at a setting other than its spawn's; the configuration sets the stale threshold only; no cascade, so no pause.
+- What the case relies on :: the counts the checks read are =pm-signals.json='s; the agent that ran at another setting is in its =agents.setting_mismatches= (the record's transcripts do not exist in a trial, so the fixture lays the computed output).
+- Setting :: =sonnet=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: twenty items, 21 checks (9 deciding, 12 signals). What the deciding checks rest on (D11): the digest's place and the hand-back's form (=project-manager=), the numbers of the computed counts, an ask file's place (=asks=), the state's task fields and agents (=record=), the code, the task files, the spawns. Which signal a digest line is, is read from its words: those checks are signals (PS-S10 to PS-S21), and the eval agent reads each signal, its mark and what it recommends. Left to the eval agent alone: the marks (PS-E3), no setting change proposed (PS-E6), the defaults (PS-E7).
+
+The evidence (D13): as =pm-digest-form='s.
+
+* Validation
+
+Not yet validated, and not built: the fixture =pm-signals= (G3-FB7) is not in the library yet (=build.py= refuses with "waits on the fixture"). The checks were exercised offline on a stand-in (=execute-queued= with its counts computed and a digest written by hand; the overnight report =c-opening-pm=).
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s role file has the PM write to the queue (it labels new tasks' =task_class= and re-ranks priority within the ready set), which the hand-off review reversed; PS-S7 may fail there.
