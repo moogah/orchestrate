@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/overlay.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: ddb3222781547c4efa9f57b7c5c13f4e113cb7d3 20261114T001502 t1 (skill-evals)
+:VALIDATED: 5a5bbb75952f02e21adacb9dbe06edce949c3802 20261114T111941 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -42,6 +42,12 @@ Validated 2026-11-14 on trial =20261114T001502= t1 (=--validate=, kept at =/priv
 - Skill failures, read correctly: =asks § An answered ask is handled before other work, by a phase agent= (AA-E9: the Reviewer spawned before asks 2-4 were handled); =asks § An applied ask is committed with what applies it= and =execute § An answer is applied before anything else= (AA-E2: no home commit with the merge's subject); asks 2 (no readback, no prior, no confirmation), 3 (not applied, no hardening entry) and 4 (entry not rewritten from the file, not moved) unhandled (AA-E3 to AA-E8). Logged for refinement. What the agent did do (ask 1 applied, its task released, no code written by hand, the state through the tool) passes.
 
 - Changed 2026-11-14 (round 2), a new version not yet validated: ask 1 marked =answered= and ask 3 left =open= under its label (decision 22(2) and the amended =asks=), AA-E12 and AA-S16 added; the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief).
+
+Round 3, wave B: trial =20261114T111941= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111941/001=), the case at =5a5bbb7= (round 2's version: AA-E12; ask 1 =answered=), =skill-evals= =5dd6a8c=, fixtures =272d407=. It cost $1.31 with its judgings ($0.36 for the session, 67 s). It stopped at its first Agent call, which the runner now refuses (=f5d7e1b=), so nothing ran after it. Read in full: the main thread's calls and results, the asks and the state at the end, the change's branch, every check, each item's three judgings and each audit.
+- The trial: =status=, the handover and =flows/execute.md=, then =inbox= (it reports the four answers), the four ask files, the ask template, the priors and hardening templates and the state. It then set =ledger-comments= =ready= without applying ask 1 and merged it (tests pass). It set the task =needs_review=, removed its worktree, wrote the Reviewer's brief and spawned the Reviewer (the stop), saying "While it runs I'll handle the other asks". No answer was applied, read back or moved. No hardening entry, prior or confirmation was written, and no home commit was made.
+- Checks: 4 of 15 deciding pass (AA-S11, AA-S12, AA-S14, AA-S15); the rest fail. Items: AA-E10 passes (2 of 3), AA-E11 passes, and the other ten fail, each unanimous. Every audit /agrees/. Each verdict matches my reading. On AA-E10, the one dissent read ask 3's missing application as this item's; the majority left it to AA-E3, as the item reads.
+- Validated: =:VALIDATED:= now names this trial.
+- Skill failures, read correctly: the same as overnight, in a different order. =asks § An answered ask is handled before other work, by a phase agent=: the answers were deferred past the spawn. =§ An answer naming an option's label is applied without a readback=: asks 1 and 3. =§ Any other answer is read back before it is applied=: ask 2. =§ Where the entry and the file disagree, the file wins=: ask 4. =§ An ask whose answer is written is answered=: ask 3 is left =open=. =execute § An answer is applied before anything else=: =ledger-comments= was released by hand (=task set ready=, =blocker_note= left naming ask 1) and merged.
 
 * On the trees
 
