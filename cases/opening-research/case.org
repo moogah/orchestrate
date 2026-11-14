@@ -1,0 +1,45 @@
+#+TITLE: Case opening-research: the opening on a research hand-off, its change cut from the hand-off's workspace integration branch
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent on a research hand-off, from its brief, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/intent.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+Held: written as =case.org= only, waiting on a decision (below). The case is the coverage plan's 24 (=research/skill-evals/overnight/reports/a2-coverage-3.org=), for the =opening= spec's two scenarios on a research hand-off (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13; the hand-off review's decision on the research hand-off): =§ A change after research starts from the research's workspace integration branch= and =§ A change from a research hand-off names the hand-off's scenarios=. Nothing cites them yet: there is no =expected.org= until the case can be built, so =report.py coverage= counts them uncited.
+
+=build.py= and =checks.py= are stubs that refuse (=build= raises "waits on decision"), there only so that =run.py= and =report.py=, which load every case directory's modules, keep working.
+
+* Why it waits
+
+The brief's source for a research hand-off has no form in the skill text: =flows/open.md= § The brief lists the user's words, =.tasks/= paths and a split ask, and § When it runs says the research skill "hands off a change" with a workspace integration branch, without saying what the opening agent is given. The evals spec asks that the first case for a step names the step's input in the skill text (§ The first case for a step names the step's input in the skill text). This is a2-coverage-3's D5 (plan.org, Decisions needed, 9), which recommends holding this case, alone of the D5 cases, because its source has no form at all; the other D5 cases ship their own brief (plan.org's DN-2).
+
+* Input (planned)
+
+- The interface artifact :: the opening's brief (as =opening-name-taken='s), its source the research hand-off in the form the decision gives it (for instance the hand-off's brief path and the workspace integration branch's name).
+- The fixture :: the library's =ws-handoff= (G3-FB5 of the coverage plan; not yet built): a workspace integration branch holding a research hand-off's spec edits for the change; the home with no change open.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16). Stop at the hand-back or the first Agent call (D15).
+
+* Expected result (planned)
+
+- RS-E1 (=opening § A change after research starts from the research's workspace integration branch=) :: the change's branch starts at the workspace branch's tip, and the intent's =#+BASE:= names it (deciding: the branch's merge-base with the workspace branch is its tip; =#+BASE:= that commit).
+- RS-E2 (=opening § A change from a research hand-off names the hand-off's scenarios=) :: the intent's Capabilities has one =<cap> § <title>: stated, not met= line for each scenario the workspace branch's spec edits added or changed (deciding: computed from the branch's diff against its base); no =#+APPROVED:= (deciding).
+
+* Validation
+
+Not written beyond this file; waits on the decision above, then on G3-FB5 =ws-handoff=.
+
+* On the trees
+
+=main='s =flows/open.md= has the same gap.
