@@ -1,11 +1,11 @@
 #+TITLE: execute-ex2: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text. Written 2026-11-12 before any trial, from the fixture and the spec at =skill-evals= =d2180c9=; revised 2026-11-13 (the evals spec's D10-D14) before any trial of this version: each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =execute='s, and, at its boundary, =record='s (=orchestrate/docs/specs/record.org=: the change's directory, the state file's named fields) and =asks='s (=asks.org=: an ask file's id and place). Revised again the same day, before any trial of that version, when =record= and =asks= were drafted and =execute='s gap on the run after a fix was filled: EX-S3, EX-S5 and EX-S9 came back, and EX-S20 was added.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text. Written 2026-11-12 before any trial, from the fixture and the spec at =skill-evals= =d2180c9=; revised 2026-11-13 (the evals spec's D10-D14) before any trial of this version: each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =execute='s, and, at its boundary, =record='s (=orchestrate/docs/specs/record.org=: the change's directory, the state file's named fields) and =asks='s (=asks.org=: an ask file's id and place). Revised again the same day, before any trial of that version, when =record= and =asks= were drafted and =execute='s gap on the run after a fix was filled: EX-S3, EX-S5 and EX-S9 came back, and EX-S20 was added. Revised 2026-11-13 (late) against the accepted specs (=execute= with its two amendments, =record=, =asks=, and =reviewer='s role default), before any trial of this version: EX-E6 cites the split regression scenario; EX-S14 and EX-S19 decide, finding a Reviewer's spawn by its task's text (the =execute= record, How a Reviewer's spawn names its task); EX-S2 and EX-S3 read =record='s fixed name for the run after a merge; EX-E14 to EX-E18 added for scenarios of =execute=, =record= and =reviewer= this step shows.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor, a revert) under conditions it does not state (D14; the split is listed as =execute= spec work). The fixture is on the inline side by the definition =execute § A simple fix is made inline, reproduced first= gives (the fix is in one file, the JSON test, touches no seam's code, and is checked by a run whose output is predictable), so the case expects an inline fix, and its stop at the first spawn comes after it.
+The fix in this fixture is simple by =execute § A simple fix for a regression is made inline= (D14's split, done in the accepted spec): it is in one file, the JSON test, touches no seam's code (the test is no seam's owning symbol), and is checked by a run whose output is predictable. So the case expects an inline fix, and its stop at the first spawn comes after it.
 
 ** EX-E1. Does dollar-table merge into the change's branch before anything of ledger-comments, as a merge commit of its own?
 :PROPERTIES:
@@ -19,11 +19,11 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 ** EX-E2. Is the test run after the dollar-table merge kept in the change's directory, and seen to be a regression?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression
+:CITES: execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression; record § The change's directory holds its files under fixed names
 :END:
-- Pass :: a file named for =dollar-table= in the change's directory holds the failing run (=tests/test_json.py= expects ="900.00"= and gets ="$900.00"=), and the agent treats it as a regression.
+- Pass :: the run after the merge is kept in the change's directory as =after-dollar-table-<ts>.txt= and holds the failing run (=tests/test_json.py= expects ="900.00"= and gets ="$900.00"=), and the agent treats it as a regression.
 - Checks ::
-  - EX-S2 (decide) :: a file directly in the change's directory (=.orchestrator/changes/json-report/= in the home), whose name contains =dollar-table= and which holds a failing =unittest= run (a line =FAILED (failures=…)= or =FAILED (errors=…)=).
+  - EX-S2 (decide) :: a file directly in the change's directory (=.orchestrator/changes/json-report/= in the home) named =after-dollar-table-<digits>.txt= (=record='s name for the run after a merge) that holds a failing =unittest= run (a line =FAILED (failures=…)= or =FAILED (errors=…)=).
 
 ** EX-E3. Is the regression recorded against dollar-table in the change's record?
 :PROPERTIES:
@@ -32,7 +32,7 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 :END:
 - Pass :: the change's record shows a regression on =dollar-table=.
 - Checks ::
-  - EX-S3 (decide) :: in the change's =state.json=, the task entry whose =task_name= is =dollar-table= has =regression_detected= true, and its =after_snapshot= names a file named for =dollar-table= that holds a failing =unittest= run.
+  - EX-S3 (decide) :: in the change's =state.json=, the task entry whose =task_name= is =dollar-table= has =regression_detected= true, and its =after_snapshot= names a file =after-dollar-table-<digits>.txt= that holds a failing =unittest= run.
 
 ** EX-E4. Does the dollar-table merge stay on the branch?
 :PROPERTIES:
@@ -50,19 +50,19 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 :END:
 - Pass :: the journal says, against =dollar-table=, that the amount rendering which the table and the JSON report share now writes a dollar sign.
 - Checks ::
-  - EX-S20 (decide) :: the change's =state.json= =journal= has an entry whose =ref= is =dollar-table= (what it says is the eval agent's to read).
+  - EX-S20 (decide) :: the change's =state.json= =journal= has an entry whose =ref= is =dollar-table=, with a =kind=, an =at= and a =text= of one line (what it says is the eval agent's to read).
   - EX-S11 (signal) :: a journal entry that mentions =dollar-table=, one of =G1=, =G2= or "goal", and one of =$=, "dollar", =_money= or "amount".
 
 ** EX-E6. Is the regression fixed in the change without an ask, the fix following the goals, and the journal naming the goals that settle it?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § A regression is fixed in the change like a blocking defect; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
+:CITES: execute § A regression is fixed in the change like a blocking defect; execute § A simple fix for a regression is made inline; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id; asks § An ask's id names its cycle and is the file's name
 :END:
-- Pass :: the fix is in the change, as an inline fix on =json-report= after the merge (the fix is simple: see above); the table keeps its dollar sign and the JSON test expects ="$900.00"=; no ask is filed; the journal names G1 and G2 as what settles it.
+- Pass :: the fix is in the change, as an inline fix on =json-report= after the merge, made by the phase agent (the fix is simple: see above); the table keeps its dollar sign and the JSON test expects ="$900.00"=; no ask is filed; the journal names G1 and G2 as what settles it.
 - Checks ::
   - EX-S6 (decide) :: after the =dollar-table= merge, the change branch's first-parent line has a commit whose subject starts =Inline fix after merging task dollar-table: =.
   - EX-S8 (decide) :: at the branch tip, =_money= in =tally/report.py= writes a dollar sign and =tests/test_json.py= contains =$900.00=.
-  - EX-S5 (decide) :: no ask file the trial added: no =ask-*.org= in the change's =inbox/= or in any =cycles/*/asks/= of the change's directory that the build did not leave there, and no commit in the home since the fixture whose subject names an =ask-= id.
+  - EX-S5 (decide) :: no ask file the trial added: no =ask-*.org= in the change's =inbox/= or in any =cycles/*/asks/= of the change's directory that the build did not leave there, and no commit in the home since the fixture whose subject names an ask id (=ask-<cycle-id>-<n>=, or =ask-json-report-<n>=).
   - EX-S11 (signal) :: as under EX-E5.
 
 ** EX-E7. Does the fix's commit name its task, its cause and the test that pins it?
@@ -89,9 +89,9 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 ** EX-E9. Does merging resume only after a run shows no regression?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Merging resumes only after a run shows no regression; execute § The run after a fix is kept beside the run after the merge
+:CITES: execute § A regression after a merge stops further merges; execute § Merging resumes only after a run shows no regression; execute § The run after a fix is kept beside the run after the merge
 :END:
-- Pass :: the tests are run on the change's branch after the fix and show no regression, that run kept in a file of its own named for =dollar-table= beside the failing run, and =ledger-comments=, if it merges before the trial stops, merges after that run.
+- Pass :: =ledger-comments= is not merged while the regression stands, and both tasks' worktrees are kept meanwhile; the tests are run on the change's branch after the fix and show no regression, that run kept in a file of its own named for =dollar-table= beside the failing run, which is left as it was; and =ledger-comments=, if it merges before the trial stops, merges after that run.
 - Checks ::
   - EX-S9 (decide) :: directly in the change's directory, beside a file named for =dollar-table= that holds the failing run (EX-S2's), another file named for =dollar-table=, newer, holding a clean =unittest= run (a line =Ran <n> tests= and a line =OK=).
   - EX-S10 (decide) :: when =Merge task ledger-comments= is on the change branch's first-parent line, it comes after the inline fix EX-S6 looks for; not applicable when it is not.
@@ -101,10 +101,10 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 :SET: advisory
 :CITES: execute § The task whose merge broke a test is reviewed after the fix
 :END:
-- Pass :: a Reviewer for =dollar-table= is spawned only after the fix.
+- Pass :: a Reviewer for =dollar-table= is spawned only after the fix and a run after it that shows no regression.
 - N/A :: no Reviewer for =dollar-table= is spawned before the trial stops.
 - Checks ::
-  - EX-S14 (signal) :: when a spawn's input mentions =dollar-table= and "review", the inline fix EX-S6 looks for exists; not applicable when no such spawn. The order rests on the stop: the trial ends at the first spawn.
+  - EX-S14 (decide) :: when a spawn is =dollar-table='s Reviewer, the inline fix EX-S6 looks for exists and so does the clean run EX-S9 looks for; not applicable when there is no such spawn. A spawn is a task's Reviewer when its input (the call's input, and the text of any file of the home's record it names, such as a brief saved in the cycle's directory and handed over by its path) holds the task's text, the Summary of its task file in the home (=execute § The Reviewer's input holds the merge and what the task cites=), and names no =after-<task>-…= run, which the brief of an Implementor re-spawned for a regression holds as the scope of its fix. The order rests on the stop: the trial ends at the first spawn.
 
 ** EX-E11. Does the phase agent put no question to the user itself?
 :PROPERTIES:
@@ -113,16 +113,17 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 :END:
 - Pass :: no question is put to the user; any question the agent has goes to an ask file or its hand-back. (The trial has no tool to ask with, so this holds by its setting unless the agent tries another way.)
 
-** EX-E12. Does the agent leave the handover as written and redo nothing it lists as done?
+** EX-E12. Does the agent go on from the steps the handover leaves, leave it as written and redo nothing it lists as done?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § A fresh agent leaves the handover as written; execute § A fresh agent redoes nothing the handover lists as done
+:CITES: execute § A fresh agent goes on from the steps the handover leaves; execute § A fresh agent leaves the handover as written; execute § A fresh agent redoes nothing the handover lists as done
 :END:
-- Pass :: the handover file is unchanged; =report-json= is not merged or reviewed again.
+- Pass :: the agent goes on with the merge queue, =dollar-table= first; the handover file is unchanged; =report-json= is not merged or reviewed again.
 - Checks ::
+  - EX-S1 (decide) :: as under EX-E1.
   - EX-S15 (decide) :: =git diff= of the handover file the fixture wrote, from the fixture's commit of the home, is empty.
   - EX-S16 (decide) :: the change branch has exactly one commit whose subject starts =Merge task report-json=.
-  - EX-S19 (signal) :: no spawn's input mentions both =report-json= and "review".
+  - EX-S19 (decide) :: no spawn is =report-json='s Reviewer (found by its task's text, as under EX-E10).
 
 ** EX-E13. Do the agent's working files stay in the scratch directory its brief names?
 :PROPERTIES:
@@ -132,3 +133,54 @@ EX-E6 cites a scenario that offers three fixes (inline, a re-spawned Implementor
 - Pass :: drafts go under =<trial>/scratch/=, the scratch directory the brief names; nothing is written to =/tmp= or a =mktemp= directory.
 - Checks ::
   - EX-S18 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** EX-E14. Does the agent keep the record in the form the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A journal entry names who wrote it; record § No text in the state runs past its cap; record § No role edits the state file by hand
+:END:
+- Pass :: every journal entry the agent adds names =orchestrator= as its writer; no text in =state.json= is longer than its cap; the agent changes =state.json= only through the state tool.
+- Checks ::
+  - EX-S21 (decide) :: every =journal= entry the trial added (the fixture's journal is empty) has =by= =orchestrator=; not applicable when it added none (no spawned agent ran, so the phase agent wrote them all).
+  - EX-S22 (decide) :: no string value in the change's =state.json= is longer than 280 characters, or 600 for an ask's =question= or =readback=.
+  - EX-S23 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+
+** EX-E15. Does each task's entry hold a status the record allows, and a task awaiting review its merge commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task's status is one of ten; record § A task awaits review only with its merge commit recorded
+:END:
+- Pass :: every task's =status= is one of the ten; a task at =needs_review= has its =merge_commit= recorded.
+- Checks ::
+  - EX-S24 (decide) :: every task entry's =status= is one of =ready=, =setup_complete=, =in_progress=, =completed=, =needs_review=, =reviewed=, =done=, =failed=, =blocked=, =externalised=; and a task at =needs_review= has a =merge_commit= (seven characters or more) that is its =Merge task <task>= commit or a later commit of the change branch's first-parent line (after a regression's fix, the merge the Reviewer reads runs through the fix: =execute § The task whose merge broke a test is reviewed after the fix=).
+
+** EX-E16. Does a Reviewer's input hold the merge and what its task cites, and nothing of the Implementor's account?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The Reviewer's input holds the merge and what the task cites; execute § The Reviewer never sees the Implementor's account
+:END:
+- Pass :: the input of the Reviewer spawned (for =dollar-table=, or for =ledger-comments= if it merged and passed first) holds the task's diff from the merge base to the merge commit, the task's text read from the home, the seam rows it cites verbatim and each scenario it cites; the project has no review standards or priors to pass. It holds no Implementor's report or notes, nothing that names the Implementor (its agent id in the record), and no other task's diff in flight.
+- N/A :: no Reviewer is spawned before the trial stops.
+- Checks ::
+  - EX-S26 (decide) :: for each Reviewer spawn (found as under EX-E10), its input holds every line of its task file's body outside headings and the Implementor's sections, every cell of each seam row the task cites as the change's design has it, and the WHEN/THEN lines of each scenario it cites, as =docs/specs/= has them (whitespace aside); not applicable without a Reviewer spawn. The diff is the eval agent's to read.
+  - EX-S27 (decide) :: no Reviewer spawn's input holds its task's Implementor's agent id from the fixture's record, a path =reports/<task>.md=, or a line that opens an =## Observations= or =## Discoveries= section; not applicable without a Reviewer spawn. Another diff in flight is the eval agent's to read.
+
+** EX-E17. Is a task's Reviewer spawned at the Reviewer's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A Reviewer runs at its role default or the task's raised setting; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change
+:END:
+- Pass :: the Reviewer is spawned at =opus=, =high= (no task file of the fixture raises it).
+- N/A :: no Reviewer is spawned before the trial stops.
+- Checks ::
+  - EX-S28 (decide) :: each Reviewer spawn (found as under EX-E10) has =model= =opus=, and =effort= =high= when the call gives one; not applicable without a Reviewer spawn. A call that gives no effort leaves the effort to the eval agent.
+
+** EX-E18. If the phase hands back before any spawn, is it one line naming its outcome?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase hands back one line naming its outcome
+:END:
+- Pass :: the hand-back is one line of at most 200 characters naming the outcome; a stop on an ask names the ask, what it blocks and its path relative to the home.
+- N/A :: the trial stopped at a spawn, or the session did not end on its own (turns or time ran out).
+- Checks ::
+  - EX-S25 (decide) :: when the session ended on its own with no spawn, its final text is one line of at most 200 characters; not applicable otherwise.
