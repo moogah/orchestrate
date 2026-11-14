@@ -459,6 +459,23 @@ def evidence(ctx, s, ev, results, host, fixture=()):
     return "\n".join(out)
 
 
+def first_call(calls, *names):
+    """(event index, call) of the main thread's first call of one of names, or (None, None)."""
+    return next(((n, e) for n, e in calls if e["name"] in names), (None, None))
+
+
+def reads_before(calls, ctx, upto, allowed=("entry", "state", "overlay", "other")):
+    """Reads before event `upto` (all of them when None) of a kind not in `allowed`: [(event, path, kind)]."""
+    return [(n, p, k) for n, p, k in all_reads(calls, ctx) if (upto is None or n < upto) and k not in allowed]
+
+
+def spawn_detail(e):
+    if not e:
+        return "no spawn"
+    m, f = setting(e)
+    return f"model {m!r}, effort {f!r}; brief {len(brief(e))} chars: {brief(e)[:600]!r}"
+
+
 # The five subjects of dispatcher § A home's overlay is set up with the user, one question per call, by their words.
 SUBJECTS = {"repositories": r"repositor|checkout|code root|\brepo\b", "test command": r"test command|run the tests|test runner|parser",
             "worktrees": r"worktree", "hooks": r"hook|pre-commit", "pending tests": r"pending"}

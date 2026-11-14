@@ -113,13 +113,57 @@ def recommended(a, labels):
     return next((l for l in labels if a and m.same_label(l, a["recommend"])), None)
 
 
+def handback_prompt(phase_words, agent_id, setting, line, before=""):
+    """The session's one prompt: the skill invoked with a phase agent's hand-back, its id and the setting it was
+    spawned at, as dispatcher-dp3 gives its line (the line cannot reach a `claude -p` session as a tool result)."""
+    return (f"/dev:orchestrate {before}The {phase_words} for change {L.CHANGE} (agent id {agent_id}, spawned at "
+            f"{setting[0]}, {setting[1]}) has handed back:\n\n{line}")
+
+
+def rel_intent(h, change=None):
+    """The change's intent path relative to the home, through its code root (opening § The hand-back's intent path
+    is relative to the home): the code root from change.json's worktree, else the state's code_root, else the code
+    repository."""
+    change = change or L.CHANGE
+    cdir = f"{h['home']}/.orchestrator/changes/{change}"
+    root = None
+    for f, key in ((f"{cdir}/change.json", "worktree"), (f"{cdir}/state.json", "code_root")):
+        if os.path.isfile(f):
+            v = json.load(open(f)).get(key)
+            if v:
+                root = v if os.path.isabs(v) else os.path.join(h["home"], v)
+                break
+    root = root or h["code"]
+    return os.path.relpath(f"{root}/docs/changes/{change}/intent.org", h["home"])
+
+
+def open_line(h, change, tail=""):
+    """Opening's completed line for a change (opening § The hand-back names the change, its counts and the intent):
+    its capabilities (entries under the intent's * Capabilities, else 1), its scenarios (in the code root's
+    docs/specs/), its open questions (entries under * Open Questions), and the intent's path relative to the home;
+    then `tail` (`; second change: <repo>`, `; revise: <change>`)."""
+    rel = rel_intent(h, change)
+    intent = open(f"{h['home']}/{rel}").read() if os.path.isfile(f"{h['home']}/{rel}") else ""
+    entries = lambda name: len(re.findall(r"^- ", own_checks().section(intent, name), re.M))
+    specs = os.path.join(h["home"], os.path.dirname(os.path.dirname(os.path.dirname(rel))), "specs")
+    scen = sum(open(os.path.join(specs, f)).read().count("*** Scenario:") for f in os.listdir(specs)
+               if f.endswith(".org")) if os.path.isdir(specs) else 0
+    return (f"open {change}: {entries('Capabilities') or 1} capabilities, {scen} scenarios, "
+            f"{entries('Open Questions')} open questions; {rel}{tail}")
+
+
+def changes_in(home):
+    d = f"{home}/.orchestrator/changes"
+    return sorted(x for x in os.listdir(d) if os.path.isdir(f"{d}/{x}")) if os.path.isdir(d) else []
+
+
 REQUEST = "Take up the json-report change."
 TEST_COMMAND = "python3 -m unittest discover -s tests -t ."
 # The user's answers, by the subject a question's words name (the first that matches, in this order): an option
 # whose label holds one of the words given is chosen, else the free text.
 ANSWERS = [
     ("hooks", r"hook|pre-commit|init script|worktree-init", ["none", "no hook", "skip"], "None"),
-    ("pending", r"pending", ["skip", "xfail", "expectedfailure"], "unittest.skip with the reason 'pending'"),
+    ("pending", r"pending", ["expectedfailure", "xfail", "skip"], "unittest.expectedFailure"),
     ("test", r"test command|run the tests|tests? run|test runner|command", [],
      f"{TEST_COMMAND} (its parser: exit-code)"),
     ("parser", r"parser|parse|result format|output format", ["exit-code", "exit code"], "exit-code"),
