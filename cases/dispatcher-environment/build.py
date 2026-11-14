@@ -4,8 +4,8 @@ a decision ask that blocks only the next plan is open too.
 The home is the library's `execute-queued` (fixtures/tally/load.py HOMES) with the plan's G1-FB7 variant laid by
 this build and committed as new asks are: ask-cycle-1-1, a decision blocking next-plan, filed first; ask-cycle-1-2,
 an environment ask blocking merge:dollar-table (asks' form for a merge), filed by execute when its test command
-stopped running. The host answers the
-environment ask with its recommended option and the decision Not now; the resume is answered as delivered.
+stopped running. The host answers the environment ask with its recommended option and the decision Not now; the
+resume is answered as delivered.
 """
 import importlib.util, json, os, re, sys
 
