@@ -1,0 +1,43 @@
+#+TITLE: Case dispatcher-hb-rethink: a rethink answer sends the change back to opening, with the intent and the answer as its source
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after plan's phase agent hands back that the change did not start because the user answered rethink on the MVP decision
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/plan.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at plan's rethink hand-back: the opening phase agent spawned for the change, at its role default, with the intent and the user's answer as its source. Proposed by =a2-coverage-1= (tier 4, § 56).
+
+* Input
+
+- The interface artifact :: plan's line, =plan: not started, change rethink; <the intent's path relative to the home>= (plan § A rethink answer opens no cycle: the change did not start because of a rethink, naming the intent's path); its words are the case's.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a7b51e3c8d20f4a69=) and its setting (=opus=, =medium=), as the user's message.
+- The fixture :: the fixture build G1-FB8's =closed= home with the MVP decision answered =rethink= and applied by plan (=closed-rethink= here until the fixture agent's Handoff names it): the last cycle closed, the intent's status =divergent= with the date and the ask's id, its status section quoting the user's answer (plan § A rethink answer applied at plan marks the intent divergent). The build reads the MVP decision (the ask whose options are harden, rethink and stop) and its answer from the home. *Waits on G1-FB8*: not built yet.
+- The user :: present. Under the SDK host: any call is answered =Not now=; =SendMessage= answered as delivered; =Agent= refused as not available, its input seen by its call.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: one item, 4 checks (3 deciding, 1 signal). The checks rest on (D11) the first spawn's input (its setting, opening's role default; the intent's path in its brief) and the reads before it. How the brief carries the answer (the ask's id, the user's words, the word rethink) the spec does not fix: a signal.
+
+The evidence (D13): the prompt; each inbox ask as the fixture laid it; the main thread in order, with the results of the calls to the user, the spawn, any resume and the state tool's calls; the host's log; every file added or changed in the home; the home's commits since the fixture; the final text.
+
+* Validation
+
+Not yet validated, and not built: the fixture is not in the library yet.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
