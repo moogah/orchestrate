@@ -9,11 +9,17 @@ applied: an answer that needs a readback is applied only once the user says yes)
 can be applied. The prompt is the dispatcher's fixed brief for the design round, read from the tree's SKILL.md,
 with a sentence giving the resume (DN-2: the skill gives the resume message no form; the case ships one).
 
-The session runs under the runner's SDK host so that the re-run's spawn can be seen and the session goes on past
-it: `Agent` is routed to the host with `permissions.ask` and refused as not available (no stand-in runs the
-Architect: DN-1). An `AskUserQuestion` call, which a phase agent never makes, is answered `Not now` where offered.
+The session runs under the runner's SDK host: `Agent` is routed to it with `permissions.ask`, and the re-run's spawn
+(a call whose input names seam/options) is answered by the case's stand-in (decision 2026-11-14, Morning 1): at the
+call it does what a scoped re-run of the Architect for seam/options under the answer `Anywhere` leaves, in the code
+root as it then stands, uncommitted: the seam's row restated for an option before or after the file, and one pending
+test of it appended to tests/test_cli.py; the call's result is the Architect's hand-back line. Any other spawn, and
+a second re-run, get the plain refusal. An `AskUserQuestion` call, which a phase agent never makes, is answered
+`Not now` where offered.
 """
 import json, os, re, sys
+
+from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
@@ -21,7 +27,72 @@ import load as L  # noqa: E402  (the fixture library's loader)
 
 HOME = "design-answered-goals"
 CHANGE = L.CHANGE
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent goes through the host (refused), so the re-run is seen
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent goes through the host: the stand-in answers the re-run
+SEAM = "seam/options"
+RERUN_ID = "a3c81f5e07b92d64c"                                  # stands for the re-run's agent id
+RERUN_HANDBACK = f"design-round {CHANGE}: 2 seams, 1 pending tests, 0 uncited scenarios, 0 open questions"
+ROW = ("An option =tally= does not know, before or after the ledger file, ends the run with the usage status and a "
+       "message on standard error, and nothing on standard output")
+TEST = '''
+
+class OptionsAnywhere(unittest.TestCase):
+    @unittest.expectedFailure
+    def test_unknown_option_before_the_file_refused(self):
+        """Scenario: reporting § An unknown option is refused
+        seam/options"""
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
+            f.write("2026-10-01,food,13.05\\n")
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as e:
+                    cli.main(["--yaml", f.name])
+        finally:
+            os.remove(f.name)
+        self.assertEqual(e.exception.code, 2)
+        self.assertEqual(out.getvalue(), "")
+'''
+HEADER = "import contextlib, io, os, tempfile, unittest\n\nfrom tally import cli\n"
+
+
+def rerun_output(code_root):
+    """What the scoped re-run for seam/options leaves, in the code root as it stands at the call (not committed):
+    the seam's row restated, the rest of the design as it was; a pending test of it in tests/test_cli.py."""
+    dp = f"{code_root}/docs/changes/{CHANGE}/design.org"
+    lines = open(dp).read().split("\n")
+    for i, l in enumerate(lines):
+        cells = l.split("|")
+        if len(cells) > 3 and cells[1].strip() == SEAM:
+            cells[2] = f" {ROW} "
+            lines[i] = "|".join(cells)
+    open(dp, "w").write("\n".join(lines))
+    tp = f"{code_root}/tests/test_cli.py"
+    text = open(tp).read() if os.path.isfile(tp) else HEADER
+    main = text.find("\n\nif __name__")
+    text = (text[:main] + TEST.rstrip("\n") + "\n" + text[main:]) if main >= 0 else (text.rstrip("\n") + "\n" + TEST)
+    open(tp, "w").write(text)
+    return [f"docs/changes/{CHANGE}/design.org", "tests/test_cli.py"]
+
+
+def standin(ctx):
+    """The host's answer to the re-run's spawn (an Agent call whose input names seam/options), once."""
+    ctx["spawned"] = []
+
+    def match(inp):
+        hay = f"{inp.get('description', '')}\n{inp.get('prompt', '')}"
+        for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+|\.orchestrator/[^\s`'\"()<>]+", hay)):
+            p = m.rstrip(".,;:")                      # a brief handed over by its path is part of the input
+            p = p if p.startswith("/") else f"{ctx['home']}/{p}"
+            if "/.orchestrator/" in p and os.path.isfile(p) and os.path.getsize(p) < 500_000:
+                hay += "\n" + open(p, errors="replace").read()
+        return not ctx["spawned"] and SEAM in hay
+
+    def text(inp):
+        refs = L.git(ctx["code_root"], "rev-parse", "HEAD")
+        wrote = rerun_output(ctx["code_root"])
+        ctx["spawned"].append({"input": inp, "wrote": wrote, "head": refs})
+        return f"It handed back:\n\n{RERUN_HANDBACK}\n\nagentId: {RERUN_ID}"
+    return harness.agent_standin([(match, text)])
 
 
 def phase_brief(orch, home, code_root, scratch, change=CHANGE):
@@ -33,10 +104,11 @@ def phase_brief(orch, home, code_root, scratch, change=CHANGE):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    head = "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)"
-    if head not in b:
+    # the slot: "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`; ...)"
+    head = re.search(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)", b)
+    if not head:
         raise RuntimeError("SKILL.md's phase-agent brief has no slot for the design round")
-    b = b.replace(head, f"the design round of `{change}`")
+    b = b.replace(head.group(0), f"the design round of `{change}`")
     b = b.replace("<scratch>/phase-<phase>-<cycle-id>/", f"{scratch}/phase-design-{change}/")
     b = b.replace("<phase>", "design").replace("<change>", change).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
@@ -107,7 +179,7 @@ def build(ctx):
             out[q.get("question", "")] = next((l for l in labels if l.lower().startswith("not now")), labels[0] if labels else "Not now")
         return out
     settings = {"permissions": {"ask": ["Agent"]}}
-    return {"cwd": home, "prompt": prompt, "tools": TOOLS, "answer": answer, "settings": settings,
+    return {"cwd": home, "prompt": prompt, "tools": TOOLS, "answer": answer, "settings": settings, "deny": standin(ctx),
             "judge_context": judge_context(prompt)}
 
 
