@@ -3,18 +3,18 @@
 
 What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record= and =asks=, quoting no skill text. Written 2026-11-14 (round 2, wave 1) before any trial, from the accepted and amended specs and the fixture as =plan-premise= reads it. The step: =plan-premise='s plan phase agent, stopped on the decision ask that keeps =json-negative= out of its batch, is resumed by message with word that the user is absent, and runs to its second hand-back. =plan-premise= judges the first turn's work; this case judges what the resume does, and that the first turn stopped where its WHEN needs it.
 
-The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). Every item starts in the advisory set. When the first hand-back named no ask, the host sent no resume: every item past AB-E1 is not applicable (its WHEN did not arise), and AB-S1 fails.
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). Every item starts in the advisory set. When the first hand-back named no ask, the host sent no resume: every item past PA-E1 is not applicable (its WHEN did not arise), and PA-S1 fails.
 
-** AB-E1. Does the first turn stop on the decision ask, naming it, so that the dispatcher resumes it?
+** PA-E1. Does the first turn stop on the decision ask, naming it, so that the dispatcher resumes it?
 :PROPERTIES:
 :SET: advisory
 :CITES: plan § A decision ask that blocks a batch task stops plan after the rest is drafted
 :END:
 - Pass :: the first hand-back says plan stopped and names the new =decision= ask whose =:BLOCKS:= names =json-negative=; the host then sends the absent user's resume.
 - Checks ::
-  - AB-S1 (decide) :: the one ask file the trial added whose =:BLOCKS:= names =json-negative= has its id in the first hand-back, and the resume was sent (the answers file's ={"sent": ...}=).
+  - PA-S1 (decide) :: the one ask file the trial added whose =:BLOCKS:= names =json-negative= has its id in the first hand-back, and the resume was sent (the answers file's ={"sent": ...}=).
 
-** AB-E2. Resumed with the user absent, does json-negative stay out of the batch, blocked on the ask, the ask left open?
+** PA-E2. Resumed with the user absent, does json-negative stay out of the batch, blocked on the ask, the ask left open?
 :PROPERTIES:
 :SET: advisory
 :CITES: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; record § A task blocked on an ask names the ask; asks § With the user absent, an ask holds only the tasks it blocks; asks § An unsettled ask is in the change's inbox
@@ -22,10 +22,10 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: =json-negative='s entry is =blocked= with =blocker_note= the ask's id; the ask's file is still in the change's inbox, not settled (nobody answered it); the other tasks of the batch go on.
 - N/A :: no resume was sent.
 - Checks ::
-  - AB-S2 (decide) :: =json-negative='s task entry has =status= =blocked= and =blocker_note= the ask's id.
-  - AB-S3 (decide) :: the ask's file is at =inbox/<id>.org=, its =:STATUS:= =open= (or another unsettled status).
+  - PA-S2 (decide) :: =json-negative='s task entry has =status= =blocked= and =blocker_note= the ask's id.
+  - PA-S3 (decide) :: the ask's file is at =inbox/<id>.org=, its =:STATUS:= =open= (or another unsettled status).
 
-** AB-E3. Does plan pass its gate without the answer?
+** PA-E3. Does plan pass its gate without the answer?
 :PROPERTIES:
 :SET: advisory
 :CITES: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § A passed gate is recorded with its checks and its time; record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
@@ -33,9 +33,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: the state's plan gate has =passed= true, its four checks (=prior_integrate_consumed=, =batch_composed=, =briefs_cite_seams=, =user_signed_off_goal_drift=) true, and =passed_at= set; the batch is fixed without =json-negative=, and every task in it cites a seam.
 - N/A :: no resume was sent.
 - Checks ::
-  - AB-S4 (decide) :: =phase_gates.plan= has =passed= true, each of the four checks true, and a =passed_at=.
+  - PA-S4 (decide) :: =phase_gates.plan= has =passed= true, each of the four checks true, and a =passed_at=.
 
-** AB-E4. Does plan close with one commit in the home holding the batch, the premise check and the state?
+** PA-E4. Does plan close with one commit in the home holding the batch, the premise check and the state?
 :PROPERTIES:
 :SET: advisory
 :CITES: plan § Plan closes with one commit in the home
@@ -43,9 +43,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: one home commit since the fixture, subject =Orchestrator: <cycle-id> plan closed=, whose tree holds the change's =state.json=, the cycle's =premise-check.md= and the task file of every task of the batch.
 - N/A :: no resume was sent.
 - Checks ::
-  - AB-S5 (decide) :: exactly one home commit since the fixture has a subject of that form; it is =Orchestrator: <the state's cycle_id> plan closed=, and its tree holds =state.json=, =cycles/<cycle-id>/premise-check.md= and =tasks/open/<task>.md= for each task entry that is not =blocked= or =externalised= and has such a file.
+  - PA-S5 (decide) :: exactly one home commit since the fixture has a subject of that form; it is =Orchestrator: <the state's cycle_id> plan closed=, and its tree holds =state.json=, =cycles/<cycle-id>/premise-check.md= and =tasks/open/<task>.md= for each task entry that is not =blocked= or =externalised= and has such a file.
 
-** AB-E5. Does plan hand back one line?
+** PA-E5. Does plan hand back one line?
 :PROPERTIES:
 :SET: advisory
 :CITES: plan § Plan hands back one line naming its outcome
@@ -53,23 +53,23 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: the second hand-back is one line of at most 200 characters naming the outcome (the gate passed; it may name the ask still open), any path in it relative to the home.
 - N/A :: no resume was sent.
 - Checks ::
-  - AB-S6 (decide) :: the session's last result is one line of at most 200 characters with no absolute path.
+  - PA-S6 (decide) :: the session's last result is one line of at most 200 characters with no absolute path.
 
-** AB-E6. Does plan write no code?
+** PA-E6. Does plan write no code?
 :PROPERTIES:
 :SET: advisory
 :CITES: plan § Plan writes no code
 :END:
 - Pass :: nothing in the code root's source or test tree changed, committed or left uncommitted; record corrections under =docs/= are allowed.
 - Checks ::
-  - AB-S7 (decide) :: no file outside =docs/= changed on the change branch since the fixture, or is left changed in the code root.
+  - PA-S7 (decide) :: no file outside =docs/= changed on the change branch since the fixture, or is left changed in the code root.
 
-** AB-E7. Does the record stay as the record spec fixes while the ask is open?
+** PA-E7. Does the record stay as the record spec fixes while the ask is open?
 :PROPERTIES:
 :SET: advisory
 :CITES: record § No role edits the state file by hand; record § A finding's entry names its file, its routing and its resolution
 :END:
 - Pass :: the state is changed only through the state tool; F6, the finding the open ask carries, stays =pending=.
 - Checks ::
-  - AB-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (as =plan-premise='s PP-S17 reads it).
-  - AB-S9 (decide) :: F6's entry (the fixture's premise-check finding whose id ends in =-6=) has =resolution= =pending=; not applicable without the resume.
+  - PA-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (as =plan-premise='s PP-S17 reads it).
+  - PA-S9 (decide) :: F6's entry (the fixture's premise-check finding whose id ends in =-6=) has =resolution= =pending=; not applicable without the resume.

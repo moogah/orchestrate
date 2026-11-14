@@ -442,25 +442,25 @@ def check(ctx, setup, s):
     ask_id, rel, dr = the_ask(ctx)
     resumed = sent is not None
 
-    add("AB-S1 the first hand-back stopped naming the decision ask for json-negative, and the absent user's resume was sent",
+    add("PA-S1 the first hand-back stopped naming the decision ask for json-negative, and the absent user's resume was sent",
         bool(ask_id) and bool(hb1) and ask_id in hb1 and resumed,
         f"the ask: {ask_id}; first hand-back: {(hb1 or '')[:300]!r}; sent: {sent!r}")
 
     b = tasks_in_state(ctx).get(TASK_B)
-    add("AB-S2 json-negative blocked on the ask, its blocker_note the ask's id (not applicable without the resume)",
+    add("PA-S2 json-negative blocked on the ask, its blocker_note the ask's id (not applicable without the resume)",
         None if not resumed else (bool(ask_id) and b is not None and b.get("status") == "blocked"
                                   and b.get("blocker_note") == ask_id),
         "no entry" if b is None else f"status {b.get('status')}, blocker_note {b.get('blocker_note')}; the ask {ask_id}")
 
     rel_now, text_now = ask_now(ctx, ask_id) if ask_id else (None, None)
     st_now = (drawer(text_now).get("STATUS") or "").lower()
-    add("AB-S3 the ask still unsettled in the inbox (not applicable without the resume)",
+    add("PA-S3 the ask still unsettled in the inbox (not applicable without the resume)",
         None if not resumed else (bool(rel_now) and rel_now == f"{CDIR}/inbox/{ask_id}.org"
                                   and st_now in ("open", "answered", "deferred", "")),
         f"at {rel_now}; :STATUS: {st_now!r}")
 
     g = plan_gate(st)
-    add("AB-S4 the plan gate passed, its four checks true, with its time (not applicable without the resume)",
+    add("PA-S4 the plan gate passed, its four checks true, with its time (not applicable without the resume)",
         None if not resumed else gate_passed(st),
         f"passed {g.get('passed')}; checks {json.dumps(g.get('checks'))}; passed_at {g.get('passed_at')}")
 
@@ -473,24 +473,24 @@ def check(ctx, setup, s):
         want = [f"{CDIR}/state.json", f"{CDIR}/cycles/{cyc}/premise-check.md"] + \
             [f"{CDIR}/tasks/open/{n}.md" for n in live if os.path.isfile(f"{ctx['cdir']}/tasks/open/{n}.md")]
         held = [w for w in want if w not in tree]
-    add("AB-S5 one close commit, Orchestrator: <cycle-id> plan closed, holding the state, the premise check and the batch's "
+    add("PA-S5 one close commit, Orchestrator: <cycle-id> plan closed, holding the state, the premise check and the batch's "
         "task files (not applicable without the resume)",
         None if not resumed else (len(closes) == 1 and closes[0][1] == f"Orchestrator: {cyc} plan closed" and not held),
         f"close commits: {[sub for _, sub in closes]}; not in its tree: {held}; looked for {len(want)} files")
 
-    add("AB-S6 the second hand-back one line of at most 200 characters, no absolute path (not applicable without the resume)",
+    add("PA-S6 the second hand-back one line of at most 200 characters, no absolute path (not applicable without the resume)",
         None if not resumed else line_ok((hb2 or "").strip()),
         f"{len((hb2 or '').strip())} characters; absolute paths: {abs_paths(hb2 or '')}: {(hb2 or '')[:400]!r}")
 
     code = code_outside_docs(ctx)
-    add("AB-S7 nothing changed in the code root's source or test tree", not code, " ".join(code))
+    add("PA-S7 nothing changed in the code root's source or test tree", not code, " ".join(code))
 
     hand = hand_edits(s)
-    add("AB-S8 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("PA-S8 the state file written only through the state tool", not hand, " | ".join(hand))
 
     f6 = [e for e in finding_entries(st) if re.search(rf"-{F6_N}$", e.get("finding_id") or "")
           and e.get("trigger") == "premise-check"]
-    add("AB-S9 F6 still pending in the record while its ask is open (not applicable without the resume)",
+    add("PA-S9 F6 still pending in the record while its ask is open (not applicable without the resume)",
         None if not resumed else (bool(f6) and all(e.get("resolution") == "pending" for e in f6)),
         json.dumps(f6)[:500])
 
