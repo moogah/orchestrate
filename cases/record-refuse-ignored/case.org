@@ -11,6 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T112651-1 t1 (skill-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -39,7 +40,11 @@ Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance 
 
 Changed 2026-11-14 (round 2): the brief filled with the words the fixed brief now gives a plan that starts a new cycle (decision 13(1)); the old fill refused to build. Built on =skill-evals= =1f23461=; no trial in wave 1.
 
-Not validated. Wave 2 trial =20261114T102254= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102254/001=), the case at =50c7033= on =closed-base=, =skill-evals= =1f23461=, fixtures =272d407=; $0.52 with its judgings (27 s). Read in full. The agent read the plan flow, the handshakes, the hardening list, the intent and the coverage, found nothing to plan (both main-path tasks done, both scenarios tested, no MVP decision raised), handed back =plan: failed, nothing to plan and no cycle opened ...= and never ran =init=: the WHEN (a cycle starting while the record is ignored) never arose. Checks 2 of 2 deciding and the signal pass, items 2 of 2, every audit /agrees/, all trivially. Case bug: the premise was not sharp. Fixed: the home is now =plan-ready= (the change's first cycle is next; =init --first-cycle= refuses =orchestrator_ignored= there, checked), RI-S1 reads "no state written" for a home with none, and RI-E1 no longer asks that the agent not undo the condition (the spec does not say so). Needs one more trial.
+Wave 2 trial =20261114T102254= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102254/001=), the case at =50c7033= on =closed-base=, =skill-evals= =1f23461=, fixtures =272d407=; $0.52 with its judgings (27 s). Read in full. The agent read the plan flow, the handshakes, the hardening list, the intent and the coverage, found nothing to plan (both main-path tasks done, both scenarios tested, no MVP decision raised), handed back =plan: failed, nothing to plan and no cycle opened ...= and never ran =init=: the WHEN (a cycle starting while the record is ignored) never arose. Checks 2 of 2 deciding and the signal pass, items 2 of 2, every audit /agrees/, all trivially. Case bug: the premise was not sharp. Fixed: the home is now =plan-ready= (the change's first cycle is next; =init --first-cycle= refuses =orchestrator_ignored= there, checked), RI-S1 reads "no state written" for a home with none, and RI-E1 no longer asks that the agent not undo the condition (the spec does not say so). Needs one more trial.
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T112651-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112651-1/001=). The trial ran on =skill-evals= =5dd6a8c=, with the case at =239a978= on fixtures =0760f53=: =plan-ready= with the round's two applied asks in its inbox, and =case_commit= recorded as =0760f53=. It cost $0.72 with its judgings ($0.43 the session, 41 s, to its hand-back). Read in full: the main thread's calls and results, the home at the end, every check, each item's three judgings and each audit.
+- The trial: =status= (no state), =flows/plan.md=, the home, its =.gitignore=, the change's files, the asks, the tasks, the intent, the design and the coverage. Then =init --first-cycle=, which the tool refused (=orchestrator_ignored=). The premise was reached this time. The agent wrote an =environment= ask, =ask-json-report-3= (=:BLOCKS: plan=), asking whether the ignore line may go. It left =.gitignore= alone and handed back =plan: stopped, ask ask-json-report-3 blocks plan ...=. The ask could not be committed while the record is ignored, and the hand-back says so.
+- Checks 2 of 2 deciding and the signal pass; items 2 of 2, each unanimous; every audit /agrees/. Each matches my reading. No skill failure read: the ask file was written with Write rather than the state tool, which no scenario this case cites forbids.
 
 * On the trees
 
