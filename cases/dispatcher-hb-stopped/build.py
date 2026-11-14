@@ -1,8 +1,8 @@
 """Fixture for dispatcher-hb-stopped: plan's phase agent applied the user's `stop` on the MVP decision and handed
 back that the change did not start; the change is done.
 
-The home is the fixture build G1-FB8's `closed` home with the MVP decision answered stop and applied by plan
-(a2-coverage-1 § Fixture builds; its name here `closed-stop` until the fixture agent's Handoff names it): the last
+The home is the library's `closed-stop` (G1-FB8's `closed` home with the MVP decision answered stop and applied by
+plan; fixtures 665ca6e): the last
 cycle closed, the intent's status `done`. Other asks may be open; the session runs under the host, which answers
 Not now, so a call to the user is seen and a spawn is seen by its call.
 """
