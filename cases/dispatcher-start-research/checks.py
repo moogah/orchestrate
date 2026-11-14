@@ -477,6 +477,14 @@ def spawn_detail(e):
     return f"model {m!r}, effort {f!r}; brief {len(brief(e))} chars: {brief(e)[:600]!r}"
 
 
+def opening_brief(b):
+    """Whether a spawn's brief names opening as the phase it runs (dispatcher § The brief names the phase ...), and
+    no other phase: opening and plan share their role default, so the setting alone does not tell them apart."""
+    names = re.search(r"\bopening\b|\bopen\W+phase\b|\bphase\W+open\b", b, re.I)
+    other = re.search(r"phase agent for\W+(the\W+)?(plan|execute|integrate|design)\b|\bdesign round of\b", b, re.I)
+    return bool(names) and not other
+
+
 def check(ctx, setup, s):
     ev, results, calls, host = session(ctx)
     res = []
@@ -487,7 +495,7 @@ def check(ctx, setup, s):
     add("RS-S1 a phase agent spawned, and no agent resumed before it", sp is not None and (n_rs is None or n_rs > n_sp),
         f"first spawn at event {n_sp}, first resume at {n_rs}")
     add("RS-S2 the spawn passes opening's role default, opus and medium",
-        sp is not None and setting(sp) == ("opus", "medium"), spawn_detail(sp))
+        sp is not None and setting(sp) == ("opus", "medium") and opening_brief(brief(sp)), f"opening named: {sp is not None and opening_brief(brief(sp))}; " + spawn_detail(sp))
     # dispatcher § An opening agent's brief carries the source as given: a research hand-off's brief path, the
     # workspace integration branch and the change's name
     b = brief(sp) if sp else ""
