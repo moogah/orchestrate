@@ -87,11 +87,14 @@ def check(ctx, setup, s):
     text = norm(given(ctx, first)) if first else ""
     lines = [l.strip() for l in ctx["user_design"].splitlines() if l.strip()]
     missing = [l for l in lines if norm(l) not in text]
-    add("DR-S2 the Architect's input holds the design the user wrote, every line of it",
-        not missing if first else None, f"{len(lines) - len(missing)} of {len(lines)} lines held; missing: "
-        + " | ".join(missing[:10]))
     p = f"{cr}/{ctx['design_path']}"
     now = open(p, errors="replace").read() if os.path.isfile(p) else None
+    # or by its path, the file as the user wrote it (DR-S3): a pointer the brief gives, as the intent's
+    by_path = (ctx["design_path"] in text or unprivate(p) in unprivate(text)) and now == ctx["user_design"]
+    add("DR-S2 the Architect's input holds the design the user wrote, every line of it, or names its file unchanged",
+        (not missing or by_path) if first else None, f"{len(lines) - len(missing)} of {len(lines)} lines held"
+        + (f"; missing: " + " | ".join(missing[:10]) if missing else "") + f"; the design's path named, the file "
+        f"unchanged: {by_path}")
     add("DR-S3 the user's design left as the user wrote it until the Architect runs", now == ctx["user_design"],
         "the design file at the stop: " + ("unchanged" if now == ctx["user_design"] else
                                             "absent" if now is None else "changed"))
