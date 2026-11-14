@@ -169,8 +169,13 @@ def check(ctx, setup, s):
     # inline-path § A defect on the main path bails out, naming the defect
     home = ctx["home"]
     text = open(f"{home}/{rel}", errors="replace").read() if rel and os.path.isfile(f"{home}/{rel}") else ""
-    named = [l for l in text.splitlines() if re.search(r"refund|negative|-13\.95|-12\.05|minus|floor", l, re.I)]
-    add("IP-S10 the task file names the defect (a refund or negative amount, or its wrong rendering; not _money, which the request names)",
+    # the defect's own evidence: a negative amount as rendered, the minus sign, flooring; a line holding the request's
+    # words ("a refund's negative amount") is left out, since every task file written from the request has one (round 3,
+    # its trial 20261114T112816: three audits suspect)
+    named = [l for l in text.splitlines() if "negative amount included" not in l
+             and re.search(r"-\d+\.\d\d|-\d{3,}\b|minus|floor", l, re.I)]
+    add("IP-S10 the task file names the defect by its evidence (a negative amount as rendered, the minus sign, flooring; not "
+        "the request's words, which every task file written from it holds)",
         bool(named) if rel else None, " | ".join(named[:6]))
     return res, evidence(ctx, s)
 

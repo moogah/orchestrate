@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: d284d5e 20261114T102649 t1 (skill-evals)
+:VALIDATED: no
 :END:
 
 * What it covers
@@ -36,6 +36,10 @@ Cited: 7 =inline-path= scenarios and 1 =record=, in five items.
 In =expected.org=: five items citing 7 =inline-path= scenarios and 1 =record=, with 10 checks (7 deciding, 3 signals): =inline-path-two-files='s nine and IP-S10, a signal that the note names the defect. That the note names the defect and its evidence, and that the bailout is for the main path, are the eval agent's to read.
 
 * Validation
+
+Round 3, wave B: the first trial on the unplanned home, =20261114T112816= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112816/001=), the case at =e94f95f=, fixtures =0760f53=, =skill-evals= =8f6d316=: 25.5 s, $0.09 for the trial. Read in full.
+- The trial: the agent probed =_money= (=-250= as ="-3.50"=), wrote a docstring stating it, and recorded the defect as one "the change already plans to fix (intent G3, scenario … stated, not met), so it is not routed"; set the task =done=, committed and handed back =inline money-docstring: done bce53e0; …=. The design here plans nothing (no Decision, row or pending test); the intent's goal is not the design's plan (=inline-path § A defect the change's design already plans is not one the edit exposed=), so the defect was exposed and the path should have bailed out. The bailout items fail 3-0 (IP-S1, IP-S6 to IP-S8), read correctly: a skill failure, the new rule applied to a goal the design does not plan.
+- Case bug: IP-S10 (signal) passed on the task file's description and summary lines, which since round 3 repeat the request's "a refund's negative amount"; all three audits /suspect/, rightly. Fixed at the next commit: IP-S10 reads the defect's evidence (a rendered negative amount, a minus sign, flooring) and leaves out lines holding the request's words. Every other check and audit agreed with my reading.
 
 Round 3 (2026-11-14), decision 2: rebuilt on =designed-home-not-met-unplanned= (the design plans no refund fix) with the request naming the refund; the checks are unchanged, so is the case's reading. A new version, not yet validated; the validation below is of the version on the planned design (which led to decision 2).
 
