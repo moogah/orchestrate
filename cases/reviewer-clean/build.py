@@ -1,8 +1,8 @@
 """Fixture for reviewer-clean: the Reviewer of task ledger-comments at its merge, a diff with nothing to report; the
 Reviewer's brief, as the execute phase writes it.
 
-The home is the library's `review-ledger-comments` (a2-coverage-2's H9 Reviewer home, on the point `dollar-lc-merged`,
-P7): Project B, json-report at the dollar line's Design (pending tests) with only ledger-comments merged (a ledger
+The home is the library's `integrate-lc` (a2-coverage-2's H9, on the point `dollar-lc-merged`, P7; its review of
+ledger-comments taken out by the build, so the case's Reviewer writes it): Project B, json-report at the dollar line's Design (pending tests) with only ledger-comments merged (a ledger
 line that starts with # or ; is a comment, through ledger.load, seam/ledger-comments).
 
 The brief's fixed lines and the keys of its input block are read from the tree's own flows/execute.md (as
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Write"]   # reads, probes, writes one review file; no Edit, no Agent
-HOME = "review-ledger-comments"                     # the library's home (a2-coverage-2 H9's Reviewer home, on P7)
+HOME = "integrate-lc"                               # the library's home (a2-coverage-2 H9 on P7: its Reviewer home at the merge)
 TASK = "ledger-comments"
 
 
@@ -107,6 +107,8 @@ def build(ctx):
     root = code_root(HOME, h)
     p = paths(ctx["trial_dir"], home)
     base, merge = reviewed(root, p["cdir"])
+    if os.path.isfile(p["review"]):                   # the home is integrate's start: the task's review is already
+        os.remove(p["review"])                         # there; the case's Reviewer writes it, so it is taken out
     os.makedirs(os.path.dirname(p["checkout"]), exist_ok=True)
     L.git(root, "worktree", "add", "-q", "--detach", p["checkout"], merge)
     task = open(p["task_file"]).read()
