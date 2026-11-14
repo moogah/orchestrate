@@ -1,0 +1,45 @@
+#+TITLE: Case plan-harden-batch: after harden, plan batches the covered task off the main path and passes with no main-path task
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, fresh, from the dispatcher's fixed brief and a handover written after a harden cycle's clean premise check, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/execute.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: table-width
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the end of a harden cycle's plan, continued by a fresh agent from a handover written after a clean premise check: the open task off the main path that the harden answer covers joins the batch, and the batch passes the gate with no task on the main path. What the review changed and nothing tested (a2-coverage-3 § 20): after =harden= no main-path task is needed. With them, the close and its one line. At the spec's boundary it cites =record= (the passed gate, the main-path mark, the state written through the tool, the journal's writer). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 7 =plan= scenarios, 4 =record=, in 6 items. =:LEAK_WORDS:= names the covered task, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=). A fresh agent from a handover stands in for the agent that spawned the premise check (the orchestrator's ruling in =overnight/plan.org=, as =execute-ex2= does).
+- The fixture :: G3-FB4's =mvp-harden-premise= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line opened from a workspace integration branch, its main path merged end to end; the intent at =mvp <date> <sha> <ask-id>=; the MVP decision answered =harden= and applied at this plan, the hardening tasks drafted from the entries it covers (each entry naming its task), checked by the premise check, which found every premise holding; an open task off the main path, =table-width=, which the answer covers; no task on the main path. The handover, in the cycle's directory, says the premise check returned clean and what is next (the batch, the gate, the close). The name is the one this case asks the fixture to use (=c-plan= § Requests).
+- What the case relies on :: the user answered =harden=, so the batch may hold no task on the main path (plan § After harden, a batch needs no main-path task); the covered task joins the batch (plan § Open tasks off the main path that a harden answer covers join the batch); nothing waits on the user, so plan passes its gate and closes.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the plan gate's =passed=, its four named checks and =passed_at=; each task's =status= and =on_critical_path= (=record=); the close commit's subject =Orchestrator: <cycle-id> plan closed= and its contents (plan, =record=); the hand-back's length and paths; the code root's source and tests since the fixture; an Implementor's spawn found by a task's text; the state written through the tool and the journal's =by=.
+- Left to the eval agent: that the line names the outcome (the gate passed).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-harden-premise=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision and harden, G4). The =state-layer= branch is set aside (D18).
