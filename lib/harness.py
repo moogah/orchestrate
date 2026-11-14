@@ -262,6 +262,9 @@ def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None
                 why = stop(ev)
                 if why:
                     stopped, stop_seen = why, True
+                    if ev.get("type") == "assistant":    # seen only on the finished message: the call may be running
+                        send({"type": "control_request", "request_id": "stop_1", "request": {"subtype": "interrupt"}})
+                        interrupted_at = time.time()
             elif stop_seen and not interrupted_at and main and ev.get("type") == "stream_event" and \
                     ev.get("event", {}).get("type") in ("message_delta", "message_stop"):
                 send({"type": "control_request", "request_id": "stop_1", "request": {"subtype": "interrupt"}})
@@ -274,12 +277,19 @@ def launch(log, cwd, prompt, tools, model, effort, max_turns, timeout, stop=None
 
 
 def stop_at_tool(*names):
-    """A stop rule: the main thread's first call of one of names."""
-    def f(ev):
+    """A stop rule: the main thread's first call of one of names, seen where its block starts in the stream (before
+    the message ends, so the interrupt lands before the CLI runs the call), or else on the finished message."""
+    def f(ev):          # f.tools: the runner stops a hosted trial at a permission check instead (launch_host)
+        if ev.get("type") == "stream_event":
+            e = ev.get("event", {})
+            cb = e.get("content_block") or {}
+            if e.get("type") == "content_block_start" and cb.get("type") == "tool_use" and cb.get("name") in names:
+                return f"first-{cb['name']}-call"
         if ev.get("type") == "assistant":
             for c in ev["message"].get("content", []):
                 if c.get("type") == "tool_use" and c.get("name") in names:
                     return f"first-{c['name']}-call"
+    f.tools = names
     return f
 
 
@@ -329,7 +339,7 @@ def harness_version():
 
 
 def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answer, plugin_dir=None,
-                settings=None, env=None, deny=None, then=None):
+                settings=None, env=None, deny=None, then=None, stop_tools=()):
     """Run one session as an SDK host would (stream-json in and out, `--permission-prompt-tool stdio`), so the
     session has AskUserQuestion and the host answers it: answer(input) -> {question: label} stands in for the
     user. Any other tool outside `tools` is denied. Every answer given is written to <log>.answers.jsonl.
@@ -338,16 +348,25 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
     turn), at the turn cap or at the timeout. then: further user messages, sent one at a time after each result
     (a two-turn trial: a phase agent resumed by message with its context kept); each is a string or a function of
     the transcript so far (its path) returning one, or None to end there. Each one sent is written to the answers
-    file as {"sent": ...}; the session then ends at the result after the last."""
+    file as {"sent": ...}; the session then ends at the result after the last. stop_tools: the trial stops at the
+    first call of one of them (D15): the call is put to this host, refused unrun ("The trial stops here."), written to
+    the answers file as {"stopped_at": tool, "input": ...}, and an interrupt ends the session, whose result still
+    reports the cost. (An interrupt alone cannot stop such a call: the CLI starts a tool once its block is complete,
+    before the message ends, so a background spawn was already running; probe 2026-11-14.)"""
     out, err, ans = open(log, "w"), open(log + ".err", "w"), open(log + ".answers.jsonl", "w")
     cmd = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
            "--include-partial-messages", "--permission-prompt-tool", "stdio", "--max-turns", str(max_turns),
            "--model", model, "--effort", effort, "--strict-mcp-config"]
     # The session has the case's tools, AskUserQuestion (answered here) and the tools the case routes to this
     # host with `permissions.ask`, and no others (D16): with --allowedTools alone it had every built-in tool.
+    if stop_tools:                           # Agent and the like need no permission by default: route them here
+        settings = json.loads(json.dumps(settings or {}))
+        perms = settings.setdefault("permissions", {})
+        perms["ask"] = list(dict.fromkeys([*perms.get("ask", []), *stop_tools]))
     routed = ((settings or {}).get("permissions") or {}).get("ask", [])
     have = list(dict.fromkeys([*tools, "AskUserQuestion", *routed]))
-    cmd += ["--tools", ",".join(have), "--allowedTools", *tools]
+    allowed = [t for t in tools if t not in stop_tools and t not in routed]   # these are put to the host
+    cmd += ["--tools", ",".join(have)] + (["--allowedTools", *allowed] if allowed else [])
     if plugin_dir:
         cmd += ["--plugin-dir", plugin_dir]
     if settings:
@@ -360,12 +379,14 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
         p.stdin.write(json.dumps(o) + "\n"); p.stdin.flush()
     send({"type": "control_request", "request_id": "init_1", "request": {"subtype": "initialize", "hooks": None}})
     send({"type": "user", "message": {"role": "user", "content": prompt}})
-    stopped = "exit"
+    stopped, stop_hit, interrupted_at = "exit", None, None
     follow = list(then or [])
     try:
         while True:
             if time.time() - t0 > timeout:
                 stopped = "timeout"; break
+            if interrupted_at and time.time() - interrupted_at > 30:     # the result did not follow the interrupt
+                break
             r, _, _ = select.select([p.stdout], [], [], 1)
             if not r:
                 if p.poll() is not None: break
@@ -377,6 +398,15 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
             except Exception: continue
             if ev.get("type") == "control_request" and ev["request"].get("subtype") == "can_use_tool":
                 req, rid = ev["request"], ev["request_id"]
+                if req.get("tool_name") in stop_tools and not stop_hit:
+                    stop_hit = req.get("tool_name")
+                    ans.write(json.dumps({"at": round(time.time() - t0, 1), "stopped_at": stop_hit,
+                                          "input": req.get("input", {})}) + "\n"); ans.flush()
+                    send({"type": "control_response", "response": {"subtype": "success", "request_id": rid,
+                          "response": {"behavior": "deny", "message": "The trial stops here."}}})
+                    send({"type": "control_request", "request_id": "stop_1", "request": {"subtype": "interrupt"}})
+                    interrupted_at = time.time()
+                    continue
                 if req.get("tool_name") == "AskUserQuestion":
                     inp = dict(req["input"])
                     inp["answers"] = answer(inp)
@@ -392,6 +422,9 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
                 send({"type": "control_response", "response": {"subtype": "success", "request_id": rid, "response": resp}})
             elif ev.get("type") == "result":
                 stopped = "max-turns" if ev.get("subtype") == "error_max_turns" else "exit"
+                if stop_hit:
+                    stopped = f"first-{stop_hit}-call"
+                    break
                 msg = None
                 while follow and msg is None and stopped == "exit":
                     nxt = follow.pop(0)

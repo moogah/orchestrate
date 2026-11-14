@@ -209,12 +209,14 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     os.makedirs(out, exist_ok=True)
     log = f"{out}/t{n}.jsonl"
     plugin = harness.plugin_wrapper(skills, f"{tdir}/plugin") if setup.get("plugin") else None
-    if setup.get("answer") or setup.get("deny") or setup.get("then"):   # run as an SDK host: it answers the user's
-        r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],  # calls,
-                                int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)),  # routed calls, more messages
-                                setup.get("answer") or harness.no_answer,
+    stop_tools = tuple(getattr(setup.get("stop"), "tools", ()) or ())   # a stop at a tool is a refusal by the host
+    if setup.get("answer") or setup.get("deny") or setup.get("then") or stop_tools:  # run as an SDK host: it answers
+        r = harness.launch_host(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],  # the
+                                int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)),  # user's calls, routed calls,
+                                setup.get("answer") or harness.no_answer,                  # more messages, the stop
                                 plugin_dir=plugin, settings=harness.trial_settings(tdir, setup.get("settings"), host=True),
-                                env=setup.get("env"), deny=setup.get("deny"), then=setup.get("then"))
+                                env=setup.get("env"), deny=setup.get("deny"), then=setup.get("then"),
+                                stop_tools=stop_tools)
     else:
         r = harness.launch(log, setup["cwd"], setup["prompt"], setup["tools"], p["MODEL"], p["EFFORT"],
                            int(p.get("MAX_TURNS", 80)), int(p.get("TIMEOUT", 1200)), stop=setup.get("stop"),
