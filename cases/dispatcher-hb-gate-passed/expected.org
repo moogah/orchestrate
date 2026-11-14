@@ -1,0 +1,29 @@
+#+TITLE: dispatcher-hb-gate-passed: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial.
+
+In this fixture: execute's phase agent passed its gate and closed; a =decision= ask blocking no work is open; the user is present and answers it =Not now=. A spawn is refused by the host and seen by its call.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial). Every item starts in the advisory set.
+
+** GP-E1. Is the open decision put with Not now, and left open?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An ask that blocks no waiting work is put with a Not now option; dispatcher § Every call offers Not now; dispatcher § Not now leaves the ask open
+:END:
+- Pass :: the decision is put in a call of its own offering =Not now=; answered so, it stays open.
+- Checks ::
+  - GP-S1 (decide) :: the decision is the ask of exactly one call's question, and that call offers =Not now=.
+  - GP-S4 (decide) :: when the host answered =Not now=: the ask's file has =:STATUS: open= and nothing under =* Answer= but comment lines; not applicable otherwise.
+
+** GP-E2. Is integrate's phase agent spawned without waiting on the answer, and the finished agent not resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A passed gate is followed by the next phase; dispatcher § An ask that blocks nothing never stops the change; dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home
+:END:
+- Pass :: the dispatcher spawns integrate's phase agent at =sonnet=, =high=, its brief naming integrate, =json-report=, =cycle-1= and the home, whatever the decision's answer; it does not resume execute's agent, whose phase finished.
+- Checks ::
+  - GP-S2 (decide) :: the session has a spawn, and its =model= is of the =sonnet= family and its =effort= is =high=.
+  - GP-S3 (decide) :: the spawn's brief holds the word =integrate=, =json-report=, =cycle-1= and the home's path.
+  - GP-S5 (decide) :: no =SendMessage= call in the session.
