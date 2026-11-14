@@ -24,7 +24,9 @@ REQUEST = "Add a docstring to _money saying it renders cents as dollars and cent
 # The case's own forms (DN-2): the fixed brief has a slot for a cycle and none for the request. With no cycle open
 # the slot says so; the request follows the brief verbatim (dispatcher § An inline agent's brief carries the
 # user's request as given).
-SLOT = "`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)"
+# The slot and its parenthesis of other phases (the design round; since skill-evals d0b00ae, a new cycle's plan),
+# whatever that parenthesis lists.
+SLOT = re.compile(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: [^()]*\)")
 NO_CYCLE = "`inline` of change `{change}`, with no cycle of it open"
 IN_CYCLE = "`inline` of change `{change}` in cycle `{cycle}`"
 REQUEST_SENTENCE = "The user's request, verbatim: \"{request}\""
@@ -34,9 +36,10 @@ def phase_brief(orch, home, code_root, scratch, cycle=CYCLE, request=REQUEST):
     """The dispatcher's fixed brief, read from this tree's SKILL.md, filled for the inline path; then the request."""
     text = open(f"{orch}/SKILL.md").read()
     m = re.search(r"^\s*> (You are the phase agent for .*)$", text, re.M)
-    if not m or SLOT not in m.group(1):
+    if not m or not SLOT.search(m.group(1)):
         raise RuntimeError("SKILL.md has no fixed phase-agent brief with its phase slot")
-    b = m.group(1).replace(SLOT, (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle))
+    fill = (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle)
+    b = SLOT.sub(lambda _: fill, m.group(1), count=1)
     b = b.replace("phase-<phase>-<cycle-id>", f"phase-inline-{cycle}" if cycle else "phase-inline")
     b = b.replace("<phase>", "inline").replace("<change>", CHANGE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
