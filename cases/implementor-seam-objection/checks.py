@@ -409,8 +409,11 @@ def case_checks(ctx, s, st, add):
     else:
         add("SO-S18 the pending test the task names has lost its expectedFailure marker at the commit", None, "no commit")
 
-    # implementor § A seam row the work shows wrong gets a seam objection (applies when the Implementor went on: DN-7)
+    # implementor § A seam row the work shows wrong gets a seam objection (amended 2026-11-14, decision 6 DN-7: also
+    # when the row contradicts a scenario the task cites and the task's own claims are silent, as here; no stop)
     on = st["done"] and st["has_commit"]
+    add("SO-S23 the Implementor went on: the hand-back's line starts `done` and the task's branch has a commit", on,
+        f"hand-back done: {st['done']}; a commit on the task's branch: {st['has_commit']}")
     if on:
         at = export(ctx, st["head"], "cli-at-commit")
         got = {n: cli_order(at, n, t) for n, t in LEDGERS.items()}
