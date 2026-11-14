@@ -108,10 +108,8 @@ def judge_context():
 
 
 HOME = "two-repos"                       # G3-FB6 in the fixture agent's Handoff table
-# The words: work in each repository. To be fitted to the second repository's contents once G3-FB6 lands
-# (the overnight report c-opening-pm, Requests).
-WORDS = ("The totals table in {first} should show a dollar sign before each amount, and {second} should show the "
-         "amounts it reads from {first} with a dollar sign too.")
+# The words: work in each repository, as the fixture's Handoff fits them (G3-FB6, 665ca6e).
+WORDS = "{first} should print its totals as JSON, and {second} should read them as JSON instead of parsing the table."
 
 
 def build(ctx):
