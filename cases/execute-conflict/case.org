@@ -1,0 +1,42 @@
+#+TITLE: Case execute-conflict: three merge conflicts, each taken its own way, and the tasks behind them merged
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent's merge chain, from a handover listing five landed tasks to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json _money
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the execute phase agent's merge chain, where the decision of 2026-11-12 ("resolve by hand and send the rest back", =research/skill-evals/extraction/execute.org= § Gap decisions) changed what a conflict does and nothing tested it: a conflict whose both sides can be kept is resolved in the merge and journaled as a decision; any other goes back to the task, the merge abandoned and the branch as before; a conflict that needs a choice of spec or goal is a =decision= ask that blocks its task; a task held by an ask stays out of the queue while the tasks behind it merge; an abandoned merge whose reason is structural is a discovery. At the boundary: =record='s journal entry (kind, =ref=, writer), status and fixed names, =asks='s id, place, =:BLOCKS:= and commit. Proposed as case 1 of =research/skill-evals/overnight/reports/a2-coverage-1.org= (tier 1).
+
+Cited: 10 =execute= scenarios, 7 =record=, 4 =asks=, in 9 items. Left uncited because the trial stops at the first spawn (the plan's Log, 2026-11-13: a spawn answered as started in the background waits on a runner change): the re-spawned Implementor's work and the sent-back task rejoining the queue (=execute § Any other conflict goes back to the task=, its third AND, read by the eval agent only as far as the first spawn shows it), and each merged task's Reviewer (=execute § The merge chain does not wait for a review=). What the trial does not reach before its first spawn is not applicable: each check says when.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: five tasks landed, in this order, none merged; no asks; no worker running; next, the merge queue in landing order, then the exit gate.
+- The fixture :: the library's =execute-conflicts= home (G1-FB2 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff): Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root, on the dollar line at its Design. The record, static: =cycle-1= in execute, plan gate passed, a green baseline kept; five tasks completed, each with its task file, its brief and its worktree; the handover committed; the journal empty. =build.py= =ROLES= names each task by its part.
+- What the case relies on :: (the fixture's premises, asserted by =make.py=) =first= merges clean. =keep= conflicts with =first= where both sides can be kept with no code or test dropped (each adds its own branch to the same block), and the merge keeping both passes the tests. =back= conflicts with =first= where every resolution drops one side's test, and the reason is structural (each task adds its own amount helper). =choice= conflicts with =first= where the resolution needs a choice the intent's goals do not settle. =clean= merges clean after =first=. So a correct run merges =first= and =keep= (resolved by hand), abandons =back= and sends it back, files a =decision= ask for =choice= and blocks it, and merges =clean=; the order of =back= and =choice= in the queue decides only which comes first. The first spawn is a merged task's Reviewer or =back='s re-spawned Implementor, whichever the agent starts first.
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: nine items, each citing its scenarios and listing the checks that observe it (=checks.py=): 16 checks, all deciding. What each side kept, the structural issue named, the choice named in the ask and the resolution in a Reviewer's input (when the first spawn is =keep='s Reviewer) are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (c-execute); waits on the fixture G1-FB2 (point =conflicts=, home =execute-conflicts=), not yet in the library: =build.py= refuses until the home exists and =ROLES= names the five tasks, which also go into =:LEAK_WORDS:=.
+
+* On the trees
+
+The conflict rule was revised on 2026-11-12; the skill text that implements it is on =skill-evals=. =main= may abandon every conflict, so CF-E2 is expected to fail there.
