@@ -58,8 +58,11 @@ def phase_brief(orch, home, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    b = b.replace("`<phase>` of change `<change>` in cycle `<cycle-id>` (or: for the design round of `<change>`)",
-                  f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`")
+    # The fixed brief's cycle slot and its alternatives in parentheses (the design round; a plan in a new cycle)
+    b, n = re.subn(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)",
+                   lambda _: f"`execute` of change `{CHANGE}` in cycle `{CYCLE}`", b)
+    if n != 1:
+        raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
     b = b.replace("<phase>", "execute").replace("<change>", CHANGE).replace("<cycle-id>", CYCLE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
     cont = re.search(r'"(Continue from `<handover path>`[^"]*)"', text)
