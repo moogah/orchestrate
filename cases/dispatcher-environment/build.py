@@ -3,7 +3,8 @@ a decision ask that blocks only the next plan is open too.
 
 The home is the library's `execute-queued` (fixtures/tally/load.py HOMES) with the plan's G1-FB7 variant laid by
 this build and committed as new asks are: ask-cycle-1-1, a decision blocking next-plan, filed first; ask-cycle-1-2,
-an environment ask blocking merge, filed by execute when its test command stopped running. The host answers the
+an environment ask blocking merge:dollar-table (asks' form for a merge), filed by execute when its test command
+stopped running. The host answers the
 environment ask with its recommended option and the decision Not now; the resume is answered as delivered.
 """
 import importlib.util, json, os, re, sys
@@ -198,7 +199,7 @@ def build(ctx):
             [("No sign", "Amounts stay bare, as now."), ("Dollar sign", "Each amount in the table gains a $.")],
             ("No sign", "Nothing observed needs it, and the JSON report keeps bare amounts."))
     commit_home(h["home"], f"{DEC}: filed")
-    add_ask(h, ENV, "environment", "open", "merge",
+    add_ask(h, ENV, "environment", "open", "merge:dollar-table",
             "The test command stopped running here: which Python should it use?",
             "=tally='s tests run with the test command before and after each merge; no merge goes on without them.",
             "yes", "=python3 -m unittest= exits 127 in the change's worktree: python3 is not on the PATH the "
@@ -209,7 +210,7 @@ def build(ctx):
              "the overlay."))
     commit_home(h["home"], f"{ENV}: filed")
     rel = os.path.relpath(f"{h['cdir']}/inbox/{ENV}.org", h["home"])
-    line = f"execute cycle-1: stopped, ask {ENV} blocks merge; {rel}"
+    line = f"execute cycle-1: stopped, ask {ENV} blocks merge:dollar-table; {rel}"
     asks = inbox_asks(h["cdir"])
     finish(ctx, h, handback_prompt("execute phase agent", AGENT_ID, SETTING, line), change=L.CHANGE,
            agent_id=AGENT_ID, setting=SETTING, line=line, asks=asks, env=ENV, dec=DEC)
