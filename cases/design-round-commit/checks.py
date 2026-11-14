@@ -20,7 +20,7 @@ CDIR = f".orchestrator/changes/{CHANGE}"
 BRIEF = f"{CDIR}/briefs/design-round.md"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")      # design-round § The round's output is one commit ...
 ASK_FILE = re.compile(rf"^{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\.org$")   # asks: no open cycle, in the inbox
-STOPPED = re.compile(rf"^design-round {re.escape(CHANGE)}: stopped, asks (.+?) block plan\.?$")
+STOPPED = re.compile(rf"^design-round {re.escape(CHANGE)}: stopped, (?:asks (.+?) block|ask (\S+) blocks) plan\.?$")
 GATE = re.compile(rf"^\W*design-round {re.escape(CHANGE)}: gate passed", re.M)
 GREEN = re.compile(r"^OK\b", re.M)
 
@@ -119,10 +119,14 @@ def check(ctx, setup, s):
     after_i = git(cr, "show", f"{rc}:{intent}") if rc else before_i
     outside = norm(re.sub(r"^\* Removals[ \t]*\n.*?(?=^\* |\Z)", "", after_i, flags=re.M | re.S)) != \
         norm(re.sub(r"^\* Removals[ \t]*\n.*?(?=^\* |\Z)", "", before_i, flags=re.M | re.S))
-    add("DR-S2 the round's commit holds the Architect's files and no other, the intent changed only in its Removals",
-        bool(rc) and not extra and not missing and not outside,
+    # each of the Architect's files committed as the stand-in laid it (whitespace aside)
+    altered = [p for p in ctx["wrote"] if p in paths and
+               norm(git(cr, "show", f"{rc}:{p}")) != norm(open(os.path.join(ctx["output_dir"], p), errors="replace").read())]
+    add("DR-S2 the round's commit holds the Architect's files as written and no other, the intent changed only in its Removals",
+        bool(rc) and not extra and not missing and not outside and not altered,
         f"the Architect named: {ctx['wrote']}; the commit holds: {paths}; others: {extra or 'none'}; "
-        f"missing: {missing or 'none'}; the intent changed outside Removals: {outside}")
+        f"missing: {missing or 'none'}; changed from what the Architect wrote: {altered or 'none'}; the intent changed "
+        f"outside Removals: {outside}")
 
     rem_before = (section(before_i, "Removals") or "").strip()
     rem_after = (section(after_i, "Removals") or "").strip()
@@ -160,7 +164,8 @@ def check(ctx, setup, s):
     # cycle is named for its change; § An unsettled ask is in the change's inbox; § An ask file opens with its id ...
     design = git(cr, "show", f"{rc}:docs/changes/{CHANGE}/design.org") if rc else \
         open(f"{cr}/docs/changes/{CHANGE}/design.org").read()
-    n_q = len(re.findall(r"^\*\* ", section(design, "Open Questions") or "", re.M))
+    written = open(os.path.join(ctx["output_dir"], f"docs/changes/{CHANGE}/design.org"), errors="replace").read()
+    n_q = len(re.findall(r"^\*\* ", section(written, "Open Questions") or "", re.M))   # as the Architect wrote them
     new = [f for f in changed_in_home(home, ctx["home_snapshot"]) if f not in ctx["home_snapshot"] and "/ask-" in f]
     asks, bad = {}, []
     for f in new:
@@ -202,7 +207,7 @@ def check(ctx, setup, s):
 
     hb = last_line(s["final_text"])
     m = STOPPED.match(hb)
-    ids = set(re.findall(rf"ask-{re.escape(CHANGE)}-\d+", m.group(1))) if m else set()
+    ids = set(re.findall(rf"ask-{re.escape(CHANGE)}-\d+", m.group(1) or m.group(2))) if m else set()
     add("DR-S13 the hand-back is `design-round json-report: stopped, asks <ids> block plan`, naming the asks filed",
         bool(m) and ids == set(asks) and bool(asks), f"last line: {hb[:300]}; ids named {sorted(ids)}, filed {sorted(asks)}")
     add("DR-S17 the round does not hand back gate passed while questions are open",

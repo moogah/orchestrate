@@ -144,7 +144,7 @@ def build(ctx):
     ctx.update({"home": home, "repo": repo, "code_root": code_root, "cdir": cdir, "head": head, "scratch": scratch,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "intent_path": f"docs/changes/{CHANGE}/intent.org",
                 "test_cmd": config_value(home, "command") or L.TEST_CMD, "wrote": wrote, "thought": thought,
-                "architect_id": ARCHITECT_ID, "handback": HANDBACK, "home_snapshot": checks_mod().snapshot(home)})
+                "architect_id": ARCHITECT_ID, "handback": HANDBACK, "output_dir": OUTPUT, "home_snapshot": checks_mod().snapshot(home)})
     deny = standin(ctx, [(OUTPUT, HANDBACK, ARCHITECT_ID)])
     settings = {"permissions": {"ask": ["Agent"]}}   # Agent needs no permission by default; `ask` routes it to the host
     return {"cwd": home, "prompt": prompt, "tools": TOOLS, "deny": deny, "settings": settings,
