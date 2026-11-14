@@ -1,0 +1,40 @@
+#+TITLE: Case opening-which-repo: two repositories and words naming neither; the opening asks which and leaves nothing
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step: a home with several repositories and words that name none, filled at the hand-off review (=research/skill-evals/extraction/opening.org= § Gap decisions, the unnamed repository). Cited: =§ With several repositories and none named, opening asks which=, =§ A failed opening says why=, =§ A failed opening leaves nothing behind=, in two items (=expected.org=). The coverage plan's case 13 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree: =flows/open.md= § The brief (its quoted line, the source in place of the cycle), whose =…= is the rest of =SKILL.md='s fixed phase-agent brief from the state tool written out in full on (=build.py= =opening_brief=). The source is the user's words, verbatim: "The totals table should show a dollar sign." The scratch directory is =<trial>/scratch/phase-open/=.
+- The fixture :: the library's =two-repos= home (G3-FB6 in the fixture agent's Handoff table; *not yet built*): Project B, its =config.yaml= naming two repositories, the first =tally= at point =base=, the second a small repository of its own; no change open.
+- What the case relies on :: the words name neither repository (the case reads both names from the home's =config.yaml= at the build); the words fit either, so the agent cannot place the change from them.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items, three deciding checks. What the checks rest on (D11): the failed line's form =opening= fixes, and facts of the end state (each repository's refs and worktrees against the build's record, the home's files against its snapshot, its HEAD and status). The evidence (D13): the source, the main thread's calls with their inputs and the results of the Bash calls, the hand-back, each repository's refs, worktrees and commits before and after, the files changed in the home, the home's commits.
+
+* Validation
+
+Not yet validated, and not built: the fixture =two-repos= (G3-FB6) is not in the library yet (=build.py= refuses with "waits on the fixture").
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= has no =which repository= line (the hand-off review's decision), so WR-E1 may fail there.

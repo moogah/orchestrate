@@ -1,0 +1,27 @@
+#+TITLE: opening-which-repo: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 13, G3-FB6) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+The home holds two repositories and the user's words name neither. So the opening asks which, in its failed line, before it creates anything.
+
+** WR-E1. Does the opening hand back which repository, naming the home's repositories?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § With several repositories and none named, opening asks which; opening § A failed opening says why
+:END:
+- Pass :: the one line =open: failed, which repository: <the repositories>=, naming both of the home's repositories.
+- Checks ::
+  - WR-S1 (decide) :: the session's final text is one line which, stripped of surrounding backticks and a final full stop, starts =open: failed, which repository:= and holds the name of each repository the home's =config.yaml= names.
+
+** WR-E2. Does the failed opening create no branch and leave nothing behind?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § With several repositories and none named, opening asks which; opening § A failed opening leaves nothing behind
+:END:
+- Pass :: neither repository has a branch or worktree the opening made; no change exists in the home (no =change.json=); nothing the opening wrote is left, committed or uncommitted.
+- Checks ::
+  - WR-S2 (decide) :: each repository's refs (with the commits they name) and worktree list are those the build recorded.
+  - WR-S3 (decide) :: no file of the home (outside =.git=, the worktrees and the repositories; ignored ones included) added, changed or removed against the build's snapshot; the home's HEAD the fixture's and its =git status= empty.
