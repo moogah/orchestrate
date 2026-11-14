@@ -4,7 +4,7 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
 change's name, branch and directory, its base, the =Open: <change>= commit and its files, the intent's place, its
-=#+BASE:=, =#+APPROVED:=, status value =speculated= (on any header line: a2-coverage-3 D3), its sections and its
+=#+BASE:=, =#+APPROVED:=, =#+STATUS: speculated= (opening names the line since its amendment of 2026-11-14, decision 9 D3), its sections and its
 Capabilities lines (=<cap> § <title>: stated, not met=), the specs' titles and =SHALL=, the glossary, the home's
 commits, the hand-back's form, counts and path (opening), and the files the agent read. A signal is a word match and
 decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The
@@ -373,8 +373,9 @@ def check(ctx, setup, s):
         one and f"docs/changes/{change}/intent.org" in files and not only_record_files(files, change),
         f"commits: {[n[1] for n in new]}; files: {files}")
     vals = header_values(intent)
-    add("OW-S4 the intent at docs/changes/dollar-amounts/intent.org, its status value speculated, no #+APPROVED:",
-        bool(intent) and any(v.strip().startswith("speculated") for _, v in vals) and not header(intent, "APPROVED"),
+    add("OW-S4 the intent at docs/changes/dollar-amounts/intent.org, its #+STATUS: line speculated, no #+APPROVED:",
+        bool(intent) and any(v.strip().startswith("speculated") for v in header(intent, "STATUS"))
+        and not header(intent, "APPROVED"),
         " | ".join(f"#+{k}: {v}" for k, v in vals))
     secs = org_sections(intent)
     missing = [x for x in SECTIONS_ALWAYS if x not in secs]
