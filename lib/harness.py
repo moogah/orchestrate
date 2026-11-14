@@ -387,7 +387,7 @@ def launch_host(log, cwd, prompt, tools, model, effort, max_turns, timeout, answ
                     msg = (deny(req.get("tool_name"), req.get("input", {})) if deny else None) or \
                         f"{req.get('tool_name')} is not available in this session."
                     ans.write(json.dumps({"at": round(time.time() - t0, 1), "denied": req.get("tool_name"),
-                                          "message": msg}) + "\n"); ans.flush()
+                                          "input": req.get("input", {}), "message": msg}) + "\n"); ans.flush()
                     resp = {"behavior": "deny", "message": msg}
                 send({"type": "control_response", "response": {"subtype": "success", "request_id": rid, "response": resp}})
             elif ev.get("type") == "result":
