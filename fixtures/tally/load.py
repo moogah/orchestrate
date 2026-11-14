@@ -146,6 +146,10 @@ HOMES.update({
     "integrate-ready": _integrate("dollar-merged", ["integrate-ready"]),
     "integrate-ready-drift": _integrate("dollar-merged-drift", ["integrate-ready-drift", "drift-tasks"]),
     "integrate-lc": _integrate("dollar-lc-merged", ["integrate-lc"]),
+    # G3-FB3 int-routing: as integrate-ready on dollar-executed-routing, after conformance (eight findings, one ask
+    # filed) and the whole-change review; the Architect's two corrections laid uncommitted in the change's worktree.
+    "int-routing": dict(_integrate("dollar-executed-routing", ["int-routing"]),
+                        laid=[("int-routing-laid", ".worktrees/tally/json-report")]),
     # P11: a second change, csv-ledger, opened on base; as `opened` (Project A, the code root the home).
     "csv-opened": {"code": "csv-opened", "repo": "", "change": "csv-ledger"},
     # H7: on implemented-premise, cycle-1 closed (report-json done, its handshake), the user's three candidate task
@@ -159,7 +163,7 @@ HOMES.update({
     "execute-reviewed-seam": _fb1("reviewed-seam", ["task-report-json-ready", "fb1-reviewed-seam"]),
     "execute-reviewed-asks": _fb1("reviewed", ["task-report-json-ready", "fb1-reviewed-asks"]),
     "execute-reported": _fb1("reported", ["task-report-json-ready", "task-refuse-options", "fb1-reported"],
-                             [BRANCH["report-json"]]),
+                             [BRANCH["report-json"], "task-refuse-options-1793000004"]),
     "execute-reworked": _fb1("reworked", ["task-report-json-ready", "fb1-reworked"], [REWORK["report-json"]]),
     # G1-FB3: the dollar line at other moments of cycle-1's execute.
     "execute-dispatched": _dollar_exec("dispatched", ["cycle1-base", "fb3-dispatched"], list(TS)),

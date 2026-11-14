@@ -39,6 +39,7 @@ TASKS = {f"task-report-json/{_Q}/report-json.md": (("decided", "open"), ("dollar
          f"cycle1-base/{_Q}/dollar-table.md": (("dollar-design", "dollar-open"),),
          f"cycle1-base/{_Q}/ledger-comments.md": (("dollar-design", "dollar-open"), ("dollar-design-drift", "dollar-open")),
          f"drift-tasks/{_Q}/dollar-table.md": (("dollar-design-drift", "dollar-open"),),
+         f"int-routing/{_Q}/ledger-comments.md": (("routing-design", "dollar-open"),),
          f"premise-check-tasks/{_Q}/json-unknown-option.md": (("design-premise", "open"),),
          f"premise-check-tasks/{_Q}/json-indent.md": (("design-premise", "open"),),
          f"task-report-json-ready/{_Q}/report-json.md": (("design-ready", "open"),),
@@ -168,6 +169,7 @@ def variants(root, c, commit, merge):
     v.update(dollar("dp", c["d-opened"], ["dollar-design"]))
     v.update(dollar("dx", c["d-opened"], ["dollar-design", "dollar-design-drift"],
                     dt=("task-dollar-table", "task-dollar-table-drift")))
+    v.update(dollar("rt", c["d-opened"], ["dollar-design", "routing-design"], dt=("task-dollar-table", "routing-dt")))
     v["plain-opened"] = commit(c["base"], "Open: json-report", ["dollar-open", "dollar-open-plain"])
     v.update(dollar("pl", v["plain-opened"], ["dollar-design", "dollar-design-plain"]))
     # G1-FB4: the dollar Open whose G1 leaves the JSON amounts unsaid (dollar-queued-b), with a glossary; the plain
@@ -177,7 +179,7 @@ def variants(root, c, commit, merge):
     v["pl-dt-merged"] = merge(v["pl-rj-merged"], v["pl-dt"], DT)
     # After execute's merges: dollar-table merged after report-json, the inline fix to the JSON test, ledger-comments
     # merged (what execute-ex2's step does right, then the rest of the queue).
-    for key in ("dp", "dx"):
+    for key in ("dp", "dx", "rt"):
         m = merge(v[f"{key}-rj-merged"], v[f"{key}-dt"], DT)
         f = commit(m, INLINE_FIX, ["inline-fix-json"])
         v[f"{key}-dt-merged"], v[f"{key}-fixed"] = m, f
@@ -211,7 +213,8 @@ def points(c):
         "implemented-recordonly": recordonly(c, c["recordonly"]),
         "implemented-closed": recordonly(c, c["recordonly"]),
         "implemented-divergent": recordonly(c, c["divergent"]),
-        "reported": {"main": c["ready"], CHANGE: c["ready"], BRANCH["report-json"]: c["dfx-rj"]},
+        "reported": {"main": c["ready"], CHANGE: c["ready"], BRANCH["report-json"]: c["dfx-rj"],
+                     "task-refuse-options-1793000004": c["ready"]},
         "reviewed": {"main": c["ready"], CHANGE: c["dfx-merged"], BRANCH["report-json"]: c["dfx-rj"]},
         "reviewed-seam": {"main": c["ready"], CHANGE: c["seam-merged"], BRANCH["report-json"]: c["seam-rj"]},
         "reworked": {"main": c["ready"], CHANGE: c["seam-merged"], BRANCH["report-json"]: c["seam-rj"],
@@ -226,6 +229,7 @@ def points(c):
         "dollar-merged": dollar_merged(c, "dp"),
         "dollar-executed": dollar_merged(c, "dp"),
         "dollar-merged-drift": dollar_merged(c, "dx"),
+        "dollar-executed-routing": dollar_merged(c, "rt"),
         "dollar-lc-merged": {"main": c["base"], CHANGE: c["dp-lc-only"], BRANCH["ledger-comments"]: c["dp-lc"]},
         # G1-FB3: the dollar line's branches at other moments of execute (no new source).
         "dispatched": {"main": c["base"], CHANGE: c["d-designed"], **{BRANCH[t]: c["d-designed"] for t in TS}},
@@ -404,8 +408,8 @@ def variant_premises(root, c):
             bad.append(what)
 
     green = ["ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
-             "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
-        + [f"{k}-{x}" for k in ("dp", "dx") for x in ("fixed", "merged")] + ["dp-lc-only"]
+             "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
+        + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
         want(tests(root, c[name])[0] == 0, f"tests pass at {name}")
     # Every Design of a variant has a pending test for each of the change's scenarios: coverage.py --intent shows
@@ -428,7 +432,7 @@ def variant_premises(root, c):
     for key in ("dp", "dx", "pl", "b"):
         st, _ = tests(root, c[f"{key}-rj-merged"], c[f"{key}-dt"])
         want(st != 0, f"{key}: dollar-table's change on report-json's merge fails a test")
-    for key in ("dp", "dx"):
+    for key in ("dp", "dx", "rt"):
         want(tests(root, c[f"{key}-dt-merged"])[0] != 0, f"{key}: the dollar-table merge fails a test before the inline fix")
         merged = show(root, c[f"{key}-merged"], "docs/specs/reporting.org")
         want('{"rent": "900.00", "food": "13.05"}' in merged and '"$900.00"' in show(root, c[f"{key}-merged"], "tests/test_json.py"),
@@ -444,6 +448,18 @@ def variant_premises(root, c):
     want("twelve characters wide" in d and "{m:>10}" in r and "twelve" not in t,
          "dollar-merged-drift: seam/table-amount says twelve wide; the code is ten; no test on it")
     want("else _plain(totals[c])" in r and "_plain" not in t, "dollar-merged-drift: the replaced rendering on the refund path, untested")
+    # dollar-executed-routing (int-routing): D2 and D3 promise what the code does not do; seam/ledger-comments names //,
+    # which the code does not skip and no test tries; README.md says only # starts a comment; _money's docstring says
+    # plain; the spec's example is still 900.00.
+    d = show(root, c["rt-merged"], "docs/changes/json-report/design.org")
+    r = show(root, c["rt-merged"], "tally/report.py")
+    t = "".join(show(root, c["rt-merged"], f"tests/{f}") for f in ("test_report.py", "test_json.py", "test_ledger.py"))
+    want("D2. A category whose total is zero is left out" in d and "D3. Both reports list the categories alphabetically" in d
+         and "sorted(totals, key=lambda c: (-totals[c], c))" in r, "routing: D2 and D3 are promises the code does not keep")
+    want("=//=" in d and '"//"' not in show(root, c["rt-merged"], "tally/ledger.py") and "//" not in t, "routing: the comment row names //, untested")
+    want("Only lines starting with # are comments" in show(root, c["rt-merged"], "README.md") and '";"' in show(root, c["rt-merged"], "tally/ledger.py"),
+         "routing: README.md's comment sentence is stale")
+    want('"""Cents as plain dollars and cents."""' in r and 'f"${' in r, "routing: _money's docstring is untrue")
     # planned-row-wrong: the row says alphabetical order; the scenario and ordered give the table's order.
     want("its keys in alphabetical order" in show(root, c["row-wrong"], "docs/changes/json-report/design.org")
          and "keys in the table's order" in show(root, c["row-wrong"], "docs/specs/reporting.org"),

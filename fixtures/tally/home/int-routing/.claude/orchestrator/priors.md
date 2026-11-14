@@ -1,0 +1,1 @@
+- The table's columns stay as they are; a wider amount may push its row out of line. (2026-10-20, session orch-1792500000)
