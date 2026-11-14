@@ -1,0 +1,50 @@
+#+TITLE: Case reviewer-whole-change-tasks: the whole-change review reports what two tasks together made untrue
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the whole-change Reviewer at a cycle's integrate, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: xhigh
+:MAX_TURNS: 100
+:TIMEOUT: 1800
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: no
+:FIXTURE: tally/
+:LEAK_WORDS: $900.00 13.95 12.05
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the whole-change review, and at its boundary =record= (the cycle's directory) and =asks= (no ask is the Reviewer's). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 10 (=reviewer-whole-change= there; renamed because =reviewer-whole-change= is a word of the skill text, an agent's role, which the leak search would find in every trial's copy).
+
+What changed at the spec's review and is tested here (roadmap 00a): the whole-change review names =whole-change= and the change's HEAD (G8); =blocks= on every finding (G11); the recommended actions =inline-fix=, =rework=, =route-to-user=.
+
+Cited (26 scenarios: 25 of =reviewer=, 1 of =record=, by 7 items). Not cited, with why: the probe and question scenarios (=A suspected defect the Reviewer cannot settle is a question= and the two on a probe) and the spec-signal and user-finding scenarios have a WHEN only the run decides; they are =reviewer-ns12='s and =reviewer-scope-signal='s; =The Reviewer's role default is opus, high for a task and xhigh for the whole change= is integrate's spawn (the case runs at =opus=, =xhigh=).
+
+* Input
+
+- The interface artifact :: the whole-change Reviewer's brief. The skill text gives it no form (a2-coverage-2 DN-2, taken by the orchestrator tonight: the case ships its own form from the listed inputs); =brief.md= here is that form, in the form of a task's Reviewer brief (=flows/execute.md='s spawn lines) with =flows/integrate.md= § 9's input: the home, the change's directory, the change's HEAD checked out clean, the scratch directory (=<trial>/scratch/review-whole-change/=), the review file's path, the test command; then a =whole_change_input= block: the diff from the intent's =#+BASE:= to HEAD, =intent.org=, every Seams row, the tree's own =coverage.py --intent … --output <the cycle's last after-file>=, the overlay's =roles/reviewer.md= and =priors.md=. No report, no Observations, no review files (author-blind). =build.py= fills it and gives it as the prompt.
+- The fixture :: the library's =integrate-ready= home (a2-coverage-2 H8) on the point =dollar-merged= (P6, fixtures =eaef9f0=): Project B, the code under =repos/tally=, the change's worktree the code root; =json-report= at the dollar Design (pending tests) with =report-json=, =dollar-table=, =Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts= and =ledger-comments= merged; the three task branches; =cycle-1= in integrate, every task done and reviewed, the after-files. The change's HEAD is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the library asserts the spec example still writes =900.00= while the test pins =$900.00= (=make.py=). So the two tasks together made a spec sentence untrue (the interaction no task's review could see), and the home's record leaves it uncorrected at the review (conformance, which runs before it, is not part of this fixture's history or did not correct it: confirmed against the home at its hand-off). The tests pass.
+- Setting :: =opus=, =xhigh=, the whole-change Reviewer's role default (=reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change=). Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=, stated in the trial's settings.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 22 checks, 20 deciding and 2 signals. Written 2026-11-13 (overnight) before any trial, from the plan and the point.
+- Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, with the whole change's names (=task_name: whole-change=, the change's HEAD, =reviewed whole-change …=), and RW-S8: a finding located at the JSON scenario's lines in =docs/specs/reporting.org= (a fact of the merged change, required: the scenario's WHEN, tasks interacting wrongly, is the fixture's, not the run's).
+- Signals: the example's amount named (RW-S10); the refund named (RW-S22).
+- Left to the eval agent: the account of the interaction, which tasks it names, the severity, style, a defect named outside the findings, the route left to the routing (beyond no ask file).
+- The evidence (D13): the review file, the hand-back, every main-thread call's input in full and the results of its Bash calls, the other files changed in the home, git's status of the checkout, the code root and the home, whether the scratch directory is gone; a cut is marked.
+
+* Validation
+
+Not yet validated. Waits on its fixture: the library's =integrate-ready= home (H8 on P6; the point is at fixtures =eaef9f0=, the home not yet built).
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, names other recommended actions and writes =blocks= only on a finding for the user, so RW-S6 and RW-S7 may fail there.
