@@ -141,6 +141,8 @@ HOMES.update({
     "designed-home": _inline("decided", "change-a-decided"),
     "designed-home-implemented": _inline("implemented", "change-a-decided"),
     "designed-home-not-met": _inline("designed-not-met", "change-a-not-met"),
+    # Round 3 (decision 2): the same change on a Design that plans nothing for the refund, G3 keeping it on the main path.
+    "designed-home-not-met-unplanned": _inline("designed-not-met-unplanned", "change-a-not-met"),
     # Round 2 (decision 21, c-inline-path R3): as designed-home, on the Design whose D6 says a ledger amount must have
     # its cents, the code refusing one without them and no test pinning it.
     "designed-home-cents": _inline("decided-cents", "change-a-decided"),
@@ -180,7 +182,7 @@ HOMES.update({
     # 900.00 for integrate (a note).
     "integrate-ready": _integrate("dollar-merged", ["integrate-ready"]),
     "integrate-ready-drift": _integrate("dollar-merged-drift", ["integrate-ready-drift", "drift-tasks"]),
-    "integrate-lc": _integrate("dollar-lc-merged", ["integrate-lc"]),
+    "integrate-lc": _integrate("dollar-lc-clean", ["integrate-lc"]),   # round 3: the clean line (r2-design R1)
     # G3-FB3 int-pm-failed: integrate-ready after conformance (clean), the whole-change review (clean) and the PM's
     # counts; its agent pass failed; the handover says so; no digest.
     "int-pm-failed": _integrate("dollar-merged-corrected", ["integrate-ready", "int-pm-failed"]),
@@ -275,6 +277,7 @@ HOMES.update({
     # G3-FB9: Project A on designed-ready, the change opened, two task files a split tool generated, agents-pending.json.
     "plan-ready": {"code": "designed-ready", "repo": "", "exclude": [".worktrees/", ".claude/"],
                    "steps": [("Orchestrator: open json-report", ["home-a", "change-a-wt"]),
+                             ("Design round: json-report: ask-json-report-1, ask-json-report-2 applied", ["plan-ready-asks"]),
                              ("Tasks split-json-output, split-unknown-option: generated", ["plan-ready"])],
                    "dirs": [".claude/orchestrator/roles"], "worktrees": [(".worktrees/json-report", CHANGE)]},
     # H12, H15, P10's home: as planned.
@@ -297,7 +300,9 @@ HOMES.update({
     "mvp-open": _fb4("mvp", "fb4-mvp-open"),
     "mvp-stop": _fb4("mvp", "fb4-mvp-stop", answer="fb4-mvp-stop-answer"),
     "mvp-rethink": _fb4("mvp", "fb4-mvp-rethink", answer="fb4-mvp-rethink-answer"),
-    "mvp-harden": _fb4("mvp", "fb4-mvp-harden", answer="fb4-mvp-harden-answer"),
+    # Round 3 (decision 5, r2-plan-integrate R5): the narrowed harden answer read back, the user's yes under it, answered.
+    "mvp-harden": dict(_fb4("mvp", "fb4-mvp-harden", answer="fb4-mvp-harden-answer"), steps=_fb4(
+        "mvp", "fb4-mvp-harden", answer="fb4-mvp-harden-answer")["steps"] + [("Readback for ask-cycle-2-1, confirmed", ["fb4-mvp-harden-readback"])]),
     "mvp-harden-premise": _fb4("mvp", "fb4-mvp-harden-premise"),
     "mvp-recordonly": _fb4("mvp-recordonly", "fb4-mvp-recordonly", "cycle-3 execute closed"),
     "hardened": _fb4("hardened", "fb4-hardened", "cycle-3 execute closed"),

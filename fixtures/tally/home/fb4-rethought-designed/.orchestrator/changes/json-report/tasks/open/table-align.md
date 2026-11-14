@@ -4,7 +4,7 @@ description: Align the table's amounts on the decimal point
 change: json-report
 status: ready
 task_class: feature
-on_critical_path: false
+on_critical_path: true
 cites_seams: []
 cites_scenarios: []
 ---

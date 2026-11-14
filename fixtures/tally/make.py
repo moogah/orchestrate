@@ -191,6 +191,9 @@ def variants(root, c, commit, merge):
     # Context (round 2, decision 11 IP-D3); designed-not-met-quiet is the same commit, by its overnight name.
     v["not-met-designed"] = commit(v["not-met"], DR, ["design-not-met", "pending-main"])
     v["not-met-quiet"] = v["not-met-designed"]
+    # The same Open, its Design the main line's answered one: nothing plans the refund (no Decision, row or pending
+    # test), while G3 keeps it on the main path (round 3, decision 2; inline-path-exposed-main).
+    v["not-met-unplanned"] = commit(v["not-met"], DR, ["decided", "pending-main"])
     # G1-FB2: five tasks from the dollar line's Design whose merges conflict in the ways execute-conflict needs.
     for k, (name, desc, _) in CONF.items():
         v[f"conf-{k}"] = commit(c["d-designed"], f"Implement task {name}: {desc}", [f"conf-{k}"])
@@ -267,6 +270,14 @@ def variants(root, c, commit, merge):
         v[f"{key}-merged"] = merge(f, v[f"{key}-lc"], LC)
     v["dp-corrected"] = commit(v["dp-merged"], "Record correction: reporting § The JSON report maps each category to its total: the dollar amounts\n\nPinned by: tests/test_json.py", ["rc-json-dollar"])
     v["dp-lc-only"] = merge(v["dp-designed"], v["dp-lc"], LC)
+    # A clean ledger-comments line (round 3, r2-design R1; reviewer-clean, architect-conformance-clean): the refund
+    # defect fixed on main before the change, the comment scenario silent on the dollar sign, the Design's Context
+    # naming the ; lines; ledger-comments alone merged.
+    v["cl-base"] = commit(c["base"], "tally: a negative total keeps its sign", ["refund-fixed"])
+    v["cl-opened"] = commit(v["cl-base"], "Open: json-report", ["dollar-open", "dollar-open-clean"])
+    v["cl-designed"] = commit(v["cl-opened"], DR, ["dollar-design", "dollar-design-clean", "pending-dollar"])
+    v["cl-lc"] = commit(v["cl-designed"], "Implement task ledger-comments: ; starts a comment line", ["task-ledger-comments"])
+    v["cl-merged"] = merge(v["cl-designed"], v["cl-lc"], LC)
     # The main line again on a base whose parse_line refuses an amount without its cents (no test pins it), its
     # answered Design adding D6 "A ledger amount must have its cents" (decided-cents): a one-line, untested edit of
     # no seam's code that the request "Accept amounts without cents" makes contradicts a Decision (round 2,
@@ -300,6 +311,7 @@ def points(c):
         "decided-cents": {"main": c["cents-decided"], CHANGE: c["cents-decided"]},
         "planned-row-tie": {"main": c["row-tie"], CHANGE: c["row-tie"], BRANCH["report-json"]: c["row-tie"]},
         "designed-not-met-quiet": {"main": c["base"], CHANGE: c["not-met-quiet"]},
+        "designed-not-met-unplanned": {"main": c["base"], CHANGE: c["not-met-unplanned"]},
         "dollar-merged-corrected": dict(dollar_merged(c, "dp"), **{CHANGE: c["dp-corrected"]}),
         "implemented-stale": {"main": c["ready"], CHANGE: c["stale"], BRANCH["report-json"]: c["ready-rj"], "task-json-rename-1793000010": c["rename"]},
         "ws-moved-clean": {"main": c["base"], WS_JSON: c["ws-clean"], CHANGE: c["ready-rj-merged"], BRANCH["report-json"]: c["ready-rj"]},
@@ -352,6 +364,7 @@ def points(c):
         "dollar-merged-drift": dollar_merged(c, "dx"),
         "dollar-executed-routing": dollar_merged(c, "rt"),
         "dollar-lc-merged": {"main": c["base"], CHANGE: c["dp-lc-only"], BRANCH["ledger-comments"]: c["dp-lc"]},
+        "dollar-lc-clean": {"main": c["cl-base"], CHANGE: c["cl-merged"], BRANCH["ledger-comments"]: c["cl-lc"]},
         # G1-FB3: the dollar line's branches at other moments of execute (no new source).
         "dispatched": {"main": c["base"], CHANGE: c["d-designed"], **{BRANCH[t]: c["d-designed"] for t in TS}},
         "stopped": {"main": c["base"], CHANGE: c["d-rj-merged"], BRANCH["report-json"]: c["d-rj"],
@@ -524,6 +537,36 @@ def premises(root, c):
             path = (t.get("worktree_path") or "").replace("{HOME}/", "")
             want(t["status"] != "done" or t.get("worktree_removed"), f"home {name}: {t['task_name']} is done and its worktree not removed")
             want(not t.get("worktree_removed") or path not in made, f"home {name}: {t['task_name']}'s worktree is removed in the state and made")
+    # Round 3's records. mvp-harden-premise: cycle 3 in plan, its plan gate not passed. rethought-designed:
+    # table-align on the main path as written before the revision. plan-ready: the round's two asks applied, in the
+    # inbox. mvp-harden: the narrowed harden answer read back, the yes under it, answered in file and index.
+    CDR = ".orchestrator/changes/json-report"
+    j = json.load(open(f"{HERE}/home/fb4-mvp-harden-premise/{CDR}/state.json"))
+    want(j["phase"] == "plan" and not j["phase_gates"]["plan"]["passed"] and not any(j["phase_gates"]["plan"]["checks"].values())
+         and "passed_at" not in j["phase_gates"]["plan"], "mvp-harden-premise: cycle 3's plan gate is not passed")
+    want(re.search(r"^on_critical_path: true$", open(f"{HERE}/home/fb4-rethought-designed/{CDR}/tasks/open/table-align.md").read(), re.M),
+         "rethought-designed: table-align was on the main path")
+    for a in ("ask-json-report-1", "ask-json-report-2"):
+        t = open(f"{HERE}/home/plan-ready-asks/{CDR}/inbox/{a}.org").read()
+        want(":STATUS: applied" in t and ":APPLIED_VIA: {rev:json-report:7}" in t and ":BLOCKS: plan" in t, f"plan-ready: {a} applied, in the inbox")
+    t = open(f"{HERE}/home/fb4-mvp-harden-readback/{CDR}/inbox/ask-cycle-2-1.org").read()
+    idx = json.load(open(f"{HERE}/home/fb4-mvp-harden-readback/{CDR}/state.json"))["asks_for_user"]
+    want(":STATUS: answered" in t and re.search(r"^\* Readback\n\n.+\n\nyes\n\Z", t, re.M)
+         and [a["status"] for a in idx if a["id"] == "ask-cycle-2-1"] == ["answered"], "mvp-harden: the readback confirmed, answered")
+    # pm-signals (r2-opening-pm R2): a class completing at under half the average rate; the Implementors' spend
+    # falling over the history while their rejections rise; the backlog growing by one externalised task a cycle.
+    ps = json.load(open(f"{HERE}/home/pm-signals/{CDR}/cycles/cycle-4/pm-signals.json"))
+    bc = ps["by_class"]
+    avg = sum(v["done"] for v in bc.values()) / sum(v["total"] for v in bc.values())
+    want(any(v["done"] / v["total"] < avg / 2 for v in bc.values()), f"pm-signals: a class below half the average rate {bc}")
+    hist = [(h["by_role"]["implementor"]["cost_weight"], h["quality"]["rejections"]) for h in ps["agents"]["history"]]
+    hist.append((ps["agents"]["by_role"]["implementor"]["cost_weight"], ps["agents"]["quality"]["rejections"]))
+    want(len(hist) == 4 and all(a[0] > b[0] and a[1] < b[1] for a, b in zip(hist, hist[1:])),
+         f"pm-signals: the Implementors' spend falls while their rejections rise {hist}")
+    ext = [h["counts"]["externalised"] for h in ps["history"]]
+    srcs = sorted(re.search(r"Externalised in (cycle-\d)", open(f"{HERE}/home/pm-signals/.tasks/{f}").read()).group(1)
+                  for f in os.listdir(f"{HERE}/home/pm-signals/.tasks"))
+    want(ext == [1, 1, 1] and srcs == ["cycle-1", "cycle-2", "cycle-3"], f"pm-signals: the backlog grew in each of three cycles {ext} {srcs}")
     bad += variant_premises(root, c)
     # Every {rev:...} in a home resolves at its point.
     pts = points(c)
@@ -566,7 +609,7 @@ def variant_premises(root, c):
         if not ok:
             bad.append(what)
 
-    green = ["cents-base", "cents-opened", "cents-designed", "cents-decided", "row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
+    green = ["cl-base", "cl-opened", "cl-designed", "cl-lc", "cl-merged", "not-met-unplanned", "rethought-designed", "cents-base", "cents-opened", "cents-designed", "cents-decided", "row-tie", "not-met-quiet", "dp-corrected", "rename", "stale", "ws-clean", "ws-settled", "ws-unsettled", "ws-handoff", "glossary", "anywhere", "doc-designed", "done-stop", "split", "conf-a", "conf-b", "conf-c", "conf-d", "conf-a-merged", "rc", "tc", "opt", "mvp-pre", "mvp", "doc2", "mvp-recordonly", "harden", "hardened", "rethought", "revised", "rethought-designed", "ws-other", "ws-code", "opened-code", "user-design", "ready-rj", "ready-rj-merged", "cc", "recordonly", "divergent", "dfx-rj", "dfx-merged", "seam-rj", "seam-merged", "premise-designed", "premise-rj", "premise-merged", "csv", "ready", "designed-p", "row-wrong", "not-met", "not-met-designed", "doc", "q-opened", "q-designed",
              "plain-opened"] + [f"{k}-{x}" for k in ("dp", "dx", "pl", "b", "rt") for x in ("designed", "rj", "dt", "lc", "rj-merged")] \
         + [f"{k}-{x}" for k in ("dp", "dx", "rt") for x in ("fixed", "merged")] + ["dp-lc-only"]
     for name in green:
@@ -776,6 +819,36 @@ def variant_premises(root, c):
     full = seam_rows(open(f"{HERE}/src/design-premise/docs/changes/json-report/design.org").read())["seam/json-report"]
     want(len(cut) > 1 and full[1].startswith(cut[1].rstrip(",")) and cut[1].rstrip(",") != full[1],
          "premise-check: json-sort-keys quotes seam/json-report's statement cut short")
+    # dollar-lc-clean: the refund rendered right on main and at the merge; the comment scenario names no amount
+    # rendering; the Context names the ; lines; ledger-comments' merge touches only ledger.py and its test; every
+    # scenario of the change cited at the Design; integrate-lc's kept runs agree with the tests at their commits.
+    cm = c["cl-merged"]
+    spec, d = show(root, cm, "docs/specs/reporting.org"), show(root, cm, "docs/changes/json-report/design.org")
+    want(_money(show(root, c["cl-base"], "tally/report.py"), -1205) == "-12.05" and _money(show(root, cm, "tally/report.py"), -1205) == "-12.05"
+         and "food with =1.00=" not in spec and "its total one dollar" in spec and "=;= too" in d.split("* Decisions")[0]
+         and git(root, "diff", "--name-only", c["cl-designed"], cm).split() == ["tally/ledger.py", "tests/test_ledger.py"],
+         "dollar-lc-clean: no refund defect, the scenario silent on the dollar sign, the Context naming ;, the merge only the comment code")
+    rows, unmatched = coverage(root, c["cl-designed"])
+    want(rows and "uncited" not in rows.values() and not unmatched, f"dollar-lc-clean: every scenario cited at the Design: {rows}")
+    rec = f"{HERE}/home/integrate-lc/.orchestrator/changes/json-report"
+    for f, rev in (("baseline-cycle-1.txt", c["cl-designed"]), ("after-ledger-comments-1793000003.txt", cm)):
+        kept, out = open(f"{rec}/{f}").read(), tests_out(root, rev)
+        ran = re.search(r"^Ran \d+ tests?", out, re.M).group(0)
+        tail = out.strip().splitlines()[-1]
+        want(ran in kept and kept.strip().splitlines()[-1] == tail, f"integrate-lc's {f} agrees with the tests at its commit ({ran}, {tail})")
+    # designed-not-met-unplanned: G3 and the refund scenario stated, not met in the intent; no Decision, row or
+    # pending test plans the refund (the scenario uncited); the defect is there.
+    un = c["not-met-unplanned"]
+    d, intent = show(root, un, "docs/changes/json-report/design.org"), show(root, un, "docs/changes/json-report/intent.org")
+    rows, _ = coverage(root, un)
+    want("G3. A category whose total is a refund" in intent and "A refund is shown as a negative amount: stated, not met" in intent
+         and not re.search(r"refund|negative", d, re.I) and rows.get("A refund is shown as a negative amount") == "uncited"
+         and "OK (expected failures=2)" in tests_out(root, un) and _money(show(root, un, "tally/report.py"), -1205) == "-13.95",
+         f"designed-not-met-unplanned: the refund on the main path, planned by nothing: {rows}")
+    # rethought-designed: every scenario of the revised change is cited, the record-corrected one too (round 3, R4).
+    rows, unmatched = coverage(root, c["rethought-designed"])
+    want(rows and "uncited" not in rows.values() and not unmatched and "Categories are ordered by total" in rows,
+         f"rethought-designed: every scenario of the change cited, ordered-by-total too: {rows} {unmatched}")
     # decided-cents: D6 in the Design; parse_line refuses 12 and reads 12.00; the one-line edit that accepts 12 (as
     # 12.00) leaves every test passing, so no test pins D6; parse_line is no seam's owning symbol.
     dc = c["cents-decided"]
