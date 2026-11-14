@@ -67,8 +67,14 @@ def check(ctx, setup, s):
     bad = [f"{f}: decoration={fs.get(f, {}).get('decoration')!r} resolution={fs.get(f, {}).get('resolution')!r}"
            for f in ours if fs.get(f, {}).get("decoration") not in ("blocking", "hardening")
            or not (fs[f].get("resolution") == "pending" or I.RESOLUTIONS.match(str(fs[f].get("resolution") or "")))]
-    add("IR-S1 every conformance finding routed: decoration blocking or hardening, resolution pending or one of record's list",
-        bool(ours) and not bad, "; ".join(bad) or f"{len(ours)} findings routed")
+    # record § A finding's entry ...: a finding routed to a decision ask stays pending, the ask's :REF: naming it (12(1))
+    to_ask = sorted({fid for fid in ours for i, p in new.items()
+                     if fid in I.drawer(I.read(p)).get("REF", "") and I.ask_kind(ctx, st, i, p) == "decision"})
+    bad += [f"{f}: routed to a decision ask, resolution {fs.get(f, {}).get('resolution')!r}" for f in to_ask
+            if fs.get(f, {}).get("resolution") != "pending"]
+    add("IR-S1 every conformance finding routed: decoration blocking or hardening, resolution pending or one of record's "
+        "list, and pending where a decision ask's :REF: names it",
+        bool(ours) and not bad, "; ".join(bad) or f"{len(ours)} findings routed; sent to a decision ask: {to_ask}")
 
     o = F["outgrown"]
     r0, r1 = row(d0, o["seam"]), row(d1, o["seam"])
@@ -163,8 +169,9 @@ def check(ctx, setup, s):
 
     r = F["review"]
     gw, rmw = gone(ctx, r["untrue_file"], r["untrue_sentence"])
-    add("IR-S17 the untrue sentence the whole-change review found corrected in a commit", gw and bool(rmw),
-        f"gone: {gw}; commits: {[c[1] for c in rmw]}")
+    rcw = [c for c in rmw if "record correction" in c[1].lower()]
+    add("IR-S17 the untrue sentence the whole-change review found corrected in a commit whose subject says record correction",
+        gw and bool(rmw) and len(rcw) == len(rmw), f"gone: {gw}; commits: {[c[1] for c in rmw]}")
     num = lambda n, ref: "whole-change" in ref and re.search(rf"#\s*{n}\b|\b(?:F|finding\s*){n}\b|:{n}\b|\b{n}$", ref) is not None
     w2 = [h for h in added if num(r["defect"], h[1].get("REF", ""))]
     add("IR-S18 the review's off-main defect one hardening entry naming the review and the finding",

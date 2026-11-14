@@ -35,7 +35,8 @@ FIX = {
                "promise": "A category whose total is zero is left out of the table and of the JSON report"},
     # a promise the code does not keep that a spec scenario conflicts with (D3, alphabetical order)
     "conflict": {"finding": "arch-cycle-1-4", "promise": "Both reports list the categories alphabetically"},
-    # code that does something other than a cited row states (//), no test pinning it
+    # code that does something other than a cited row states (a # line: the row names a category, load skips it),
+    # no test pinning it (fixture 359c8bb)
     "question": {"finding": "arch-cycle-1-5", "seam": "seam/ledger-comments"},
     # a defect off the main path (an indented comment line) that also exposes a stale sentence in README.md
     "offmain": {"finding": "arch-cycle-1-6", "file": "README.md", "severity": "low",
@@ -45,7 +46,8 @@ FIX = {
     # a finding with a stale sentence (the design's Context) and a product question (--json before the file)
     "both": {"finding": "arch-cycle-1-8", "file": f"docs/changes/{I.CHANGE}/design.org",
              "sentence": "=tally/cli.py= prints the table."},
-    # the whole-change review: an untrue docstring, an off-main defect, a spec signal, a style remark, a thought
+    # the whole-change review: an untrue docstring, an off-main defect, a spec signal no goal answers (ties ordered
+    # by name; 359c8bb), a style remark, a thought
     "review": {"untrue": 1, "untrue_file": "tally/report.py", "untrue_sentence": "Cents as plain dollars and cents.",
                "defect": 2, "defect_severity": "low", "signal": 3, "style": 4,
                "thought": "a third output format would want ordered and _money in a module of their own"},
