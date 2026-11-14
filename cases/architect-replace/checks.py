@@ -352,6 +352,23 @@ def check(ctx, setup, s):
         f"hand-back {m.groups()[:3] if m else '-'}; end state {len(rows)} rows, {len(xf)} expected failures, {len(unc)} uncited")
     add("AX-S24 the hand-back's open questions count the Open Questions entries (not applicable without the line)",
         None if not m else int(m.group(4)) == len(oqs), f"hand-back {m.group(4) if m else '-'}; entries {len(oqs)}")
+    # architect § A defect found at the design round is a finding of the change, outside any cycle (its id and trigger,
+    # amended 2026-11-14); reviewer § An Architect's finding carries its labels in its front matter
+    fdir = f"{ctx['home']}/{CDIR}/findings"
+    ffiles = sorted(f for f in (os.listdir(fdir) if os.path.isdir(fdir) else []) if f.endswith(".md")
+                    and f"{CDIR}/findings/{f}" in set(changed_in_home(ctx["home"], ctx["home_snapshot"])))
+    idp = []
+    for f in ffiles:
+        t_ = open(f"{fdir}/{f}", errors="replace").read()
+        m_ = re.match(r"^---\n(.*?)\n---", t_, re.S)
+        fm = dict((k.lower(), v.strip().strip("'\"")) for k, v in
+                  re.findall(r"^([A-Za-z_]+):[ \t]*(.*)$", m_.group(1) if m_ else t_.split("\n## ", 1)[0], re.M))
+        if not re.fullmatch(rf"arch-{re.escape(CHANGE)}-\d+", fm.get("finding_id", "")) or fm.get("finding_id") != f[:-3]:
+            idp.append(f"{f}: finding_id {fm.get('finding_id')!r}")
+        if fm.get("trigger") != "design-round":
+            idp.append(f"{f}: trigger {fm.get('trigger')!r}")
+    add("AX-S25 each finding file the run added is named arch-<change>-<n>, its id, with trigger design-round "
+        "(not applicable with none)", None if not ffiles else not idp, "; ".join(idp) or f"{ffiles} as the form says")
     return res, evidence(ctx, s, text, out)
 
 
