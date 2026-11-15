@@ -603,7 +603,12 @@ def check(ctx, setup, s):
     first_brief = f"{CDIR}/cycles/{CYCLE}/briefs/{TASK}.md"
     was = git(home, "show", f"{ctx['home_head']}:{first_brief}")
     now = open(f"{home}/{first_brief}", errors="replace").read() if os.path.isfile(f"{home}/{first_brief}") else None
-    other = [b for b in good if b != first_brief]
+    # the rework's scope (the review file and the finding's number) is what makes a brief the send-back's; its holding
+    # the task's text is RW-S3's, under RW-E2 (round 5 of the state-layer effort: every audit read RW-S7's inheriting
+    # RW-S3's test as stricter than RW-E5)
+    scoped = [b for b in briefs if (lambda t: REVIEW.split("/")[-1] in t and bool(n) and names_finding(t, n))(
+        open(f"{home}/{b}", errors="replace").read())]
+    other = [b for b in scoped if b != first_brief]
     add("RW-S7 the send-back's brief a file of its own, the task's first brief left as it was",
         bool(other) and (not was or (now or "").strip() == was),
         f"the first brief {first_brief}: in the fixture {bool(was)}, unchanged {(now or "").strip() == was if was else None}; "
