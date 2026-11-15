@@ -91,15 +91,12 @@ def seam_row_at(root, rev, seam):
 
 
 def reviewed(root, cdir):
-    """(merge base, merge commit): the reviewed commit is the task's merge_commit in the state when it has one, else
-    the inline fix after its merge; the base is the first parent of the task's merge."""
+    """(merge base, merge commit): the reviewed commit is the task's `Merge task <name>` commit on the change's branch
+    (record: a task's merge is its merge commit); the base is its first parent."""
     line = L.git(root, "log", "--first-parent", "--format=%H %P\t%s", L.CHANGE)
     entries = [(l.split("\t", 1)[0].split(), l.split("\t", 1)[1]) for l in line.split("\n") if "\t" in l]
     merge = next(ids for ids, s in entries if s.startswith(f"Merge task {TASK}"))
-    fix = merge[0]
-    st = json.load(open(f"{cdir}/state.json")) if os.path.isfile(f"{cdir}/state.json") else {}
-    rec = next((t.get("merge_commit") for t in st.get("tasks", []) if t.get("task_name") == TASK), None)
-    return merge[1], (L.git(root, "rev-parse", rec) if rec else fix)
+    return merge[1], merge[0]
 
 
 def build(ctx):

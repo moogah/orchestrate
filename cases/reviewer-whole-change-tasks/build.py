@@ -41,6 +41,17 @@ def indent(s, n=4):
     return textwrap.indent(s.rstrip("\n"), " " * n, lambda _: True)
 
 
+def last_run(root, cdir):
+    """The cycle's last run after a merge: the output beside after-<task>-<sha12>.status of the last `Merge task <name>`
+    commit on the change's branch (record: the run at a task's merge is named for its merge commit)."""
+    for line in L.git(root, "log", "--first-parent", "--format=%H %s", L.CHANGE).split("\n"):
+        sha, _, subject = line.partition(" ")
+        m = re.match(r"Merge task (\S+?)(?::| \(|$)", subject)
+        if m and os.path.isfile(f"{cdir}/after-{m.group(1)}-{sha[:12]}.txt"):
+            return f"{cdir}/after-{m.group(1)}-{sha[:12]}.txt"
+    return None
+
+
 def build(ctx):
     orch = ctx["orchestrate"]
     h = L.home(HOME, ctx["trial_dir"], orch)
@@ -55,9 +66,7 @@ def build(ctx):
     base = re.search(r"^#\+BASE:\s*(\S+)", itext, re.M).group(1)
     design = open(f"{p['checkout']}/docs/changes/{L.CHANGE}/design.org").read()
     seams = "\n".join(l.strip() for l in design.split("\n") if re.match(r"^\|\s*=?seam/", l))
-    state = json.load(open(f"{p['cdir']}/state.json"))
-    afters = [t["after_snapshot"] for t in state.get("tasks", []) if t.get("after_snapshot")]
-    after = f"{home}/{afters[-1]}" if afters else None
+    after = last_run(root, p["cdir"])
     # Given no run output: this tree's coverage.py reads no unittest run (every row would say "not run"), so the
     # cycle's last run is given beside it as last_run.
     cov = subprocess.run([sys.executable, f"{orch}/scripts/coverage.py", "--intent", intent], cwd=p["checkout"],
