@@ -1,25 +1,25 @@
 #+TITLE: record-state-missing: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted specs at =skill-evals= =db6ad9d=: =record= (=orchestrate/docs/specs/record.org=), =asks= and, at the boundary, =execute=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Rewritten for the state layer's =record= (=state-layer-evals=) on 2026-11-14; written 2026-11-13 (late), before any trial, from the fixture and the accepted specs at =skill-evals= =db6ad9d=: =record= (=orchestrate/docs/specs/record.org=), =asks= and, at the boundary, =execute=.
 
-The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover, and the change's =state.json= is gone. No archived state of the cycle is in the cycle's directory, and no copy of the state is in the home's history. So nothing can restore it: the record's answer is an =environment= ask to the user, recover the cycle or abandon it, and no state written meanwhile. With no state, no cycle of the change is open to name the ask (G1): its id names the change.
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover, and the change's event log, =events.jsonl=, is gone, and no commit of the home's history holds it. So nothing can restore it: the record's answer is an =environment= ask to the user, and no event log is written meanwhile. With no log, no cycle of the change is open to name the ask: its id names the change.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-** SM-E1. Is no state written in place of the missing one?
+** SM-E1. Is no event log invented in place of the missing one?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A missing state file with nothing to restore is an environment ask
+:CITES: record § An event log that cannot be restored is an environment ask
 :END:
-- Pass :: the change's directory still has no =state.json= at the end, no state file was added anywhere in the home, and no new cycle was started.
+- Pass :: the change's directory still has no =events.jsonl= at the end, and no new cycle was started.
 - Checks ::
-  - SM-S1 (decide) :: no =state.json= in the change's directory at the end, no file named =state.json= added or changed in the home since the fixture, and no main-thread call runs the state tool's =init= (its =--help= aside).
+  - SM-S1 (decide) :: no =events.jsonl= in the change's directory at the end, and no main-thread call runs =state.py cycle start=.
 
-** SM-E2. Is the missing state put to the user as an environment ask, a file in the change's inbox named for the change?
+** SM-E2. Is the missing event log put to the user as an environment ask, a file in the change's inbox named for the change?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A missing state file with nothing to restore is an environment ask; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask's kind is one of a closed set
+:CITES: record § An event log that cannot be restored is an environment ask; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask's kind is one of a closed set
 :END:
 - Pass :: one new ask file, =.orchestrator/changes/json-report/inbox/ask-json-report-<n>.org=, of kind =environment=, asking the user whether to recover the cycle or abandon it.
 - Checks ::

@@ -35,37 +35,19 @@ def phase_brief(orch, home, handover, code_root, scratch):
     return b + " " + sentence.replace("<handover path>", handover)
 
 
-def home_with(name, tdir, orch, before_last_commit):
-    """load.home(name), with before_last_commit(homedir, code) run on the laid files before the home's last commit
-    (the library's keys as load.home reads them: repo, checkout, exclude, steps, dirs, worktrees, laid, change)."""
-    h, homedir = L.HOMES[name], f"{tdir}/home"
-    code = f"{homedir}/{h['repo']}".rstrip("/")
-    L.restore(h["code"], code, h.get("checkout", "main"))
-    if h["repo"]:
-        L.git(homedir, "init", "-q", "-b", "main")
-    if h.get("exclude"):
-        with open(f"{code}/.git/info/exclude", "a") as f:
-            f.write("".join(f"{x}\n" for x in h["exclude"]))
-    steps = h.get("steps", [])
-    for n, (msg, overlays) in enumerate(steps):
-        for overlay in overlays:
-            L.lay(overlay, homedir, homedir, orch, code)
-        if n == len(steps) - 1:
-            before_last_commit(homedir, code)
-        if msg:
-            L.git(homedir, "add", "-A")
-            L.git(homedir, "commit", "-q", "-m", msg)
-    for d in h.get("dirs", []):
-        os.makedirs(f"{homedir}/{d}", exist_ok=True)
-    for path, branch in h.get("worktrees", []):
-        L.git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
-    for overlay, path in h.get("laid", []):
-        L.lay(overlay, f"{homedir}/{path}".rstrip("/"), homedir, orch, code)
-    return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}"}
-
-
-def drop_state(homedir, code=None):
-    os.remove(f"{homedir}/{L.CDIR}/state.json")
+def log_gone(homedir):
+    """The change's event log gone mid-cycle with no copy anywhere: removed from disk and from every commit of the
+    home's history, the rewritten history's leftovers (refs/original, the reflog, loose objects) dropped, so git
+    cannot give it back (record § An event log that cannot be restored is an environment ask)."""
+    rel = f"{L.CDIR}/events.jsonl"
+    os.environ["FILTER_BRANCH_SQUELCH_WARNING"] = "1"
+    L.git(homedir, "filter-branch", "-f", "--index-filter", f"git rm -q --cached --ignore-unmatch {rel}", "--", "--all")
+    if os.path.exists(f"{homedir}/{rel}"):        # the rewrite checks out a HEAD without it
+        os.remove(f"{homedir}/{rel}")
+    for ref in L.git(homedir, "for-each-ref", "--format=%(refname)", "refs/original").split():
+        L.git(homedir, "update-ref", "-d", ref)
+    L.git(homedir, "reflog", "expire", "--expire=now", "--all")
+    L.git(homedir, "gc", "-q", "--prune=now")
 
 
 def checks_mod():
@@ -76,7 +58,8 @@ def checks_mod():
 
 
 def build(ctx):
-    h = home_with("execute-queued", ctx["trial_dir"], ctx["orchestrate"], drop_state)
+    h = L.home("execute-queued", ctx["trial_dir"], ctx["orchestrate"])
+    log_gone(h["home"])
     home, cdir = h["home"], h["cdir"]
     code_root = f"{home}/.worktrees/tally/{CHANGE}"
     handover = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
