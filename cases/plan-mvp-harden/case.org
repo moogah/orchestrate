@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 04cecfc79b193633fc721dc320f53559368b7ff2 20261114T122840 t1 (skill-evals)
+:VALIDATED: 440452dae9104f5c25389c76efdd6d81ece75e9d 20261114T230846-2 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -68,6 +68,30 @@ First trial, round 2 (wave 2): =20261114T103137= t1 (=--validate=, kept at =/pri
 Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB4's =mvp-harden= (=311131f=; the library as it stands at =1717267=): three hardening entries, the first two on =tally/report.py:17=. The status values are read on the intent's =#+STATUS:= line (decision 9 D3, =61bb5fe=). The hardening list's parser read a file of several entries as one (its heading pattern ran across lines): fixed, so MH-S2 and MH-S3 see the three entries. Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
 
 Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-harden=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+** Run =20261114T230846-2=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=opus=, =medium=; 76 s, 15 turns, $0.63 for the session, $1.33 with judging; stopped at the first Agent call, refused
+unrun. Read in full (by a reader agent; its flags checked in the main thread): the main thread's calls and results, every check, the 21 judgings and every audit, and the kept
+=hardening.org= and change directory. The premise holds on the state layer: =state.py status= reads the change
+designed with no cycle open and lists =ask-cycle-2-1= (=decision=, =:BLOCKS: plan=) =answered= with its readback; its
+=inbox= block reads =answered: []= (R5-9). The run: =status=, =flows/plan.md=, the ask (the harden answer, its
+=* Readback= and the user's =yes=), =templates/hardening.md=, the change's files, the handshake and event log, the intent
+template and =ask.md='s answer protocol; then =state.py cycle start= (=cycle-1794715746=, =asks_moved: []=) with the ask
+still =answered= in the inbox; the design, =coverage.py= (3 of 3 cited), the code, the spec and the task-body template;
+=tasks/open/refund-amounts.md= written from the first two entries (=discovered_from= the review finding, the Summary
+naming both refs), =:TASK: refund-amounts= on both and =:LEFT: ask-cycle-2-1= on the third by a Python edit of
+=hardening.org=; two =state.py route ... --resolution followup-task-refund-amounts= refused =no_finding= (neither
+entry's ref has a finding file); =check new refund-amounts= ok; a =state.py note= "harden applied (ask-cycle-2-1): ..."
+though no call wrote the ask; then =architect-premise: cycle-1794715746= spawned at =opus=, =medium= over the task. The
+ask left in the inbox, =answered=, with no =:APPLIED_VIA:=; nothing committed. Checks 8 of 9 deciding (MH-S6 fails),
+signals 0 of 1 (MH-S8: no call wrote the ask); items MH-E2 to E7 pass, MH-E1 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: the confirmed harden answer is never applied
+(=asks.py set ... status=applied applied_via=...=), before the cycle or after it (MH-E1: =plan § An MVP answer is
+applied before a cycle is opened=), as in rounds 3 and 4 on =skill-evals=; the journal line saying it was applied is
+not so. Noticed, no item turns on it: the fixture has no finding file for =arch-cycle-1-1= (=templates/architect-finding.md=
+puts an Architect finding under =cycles/<cycle-id>/findings/=; R6-2), and =state.py route= reads only finding files, so a
+review finding's =resolution=followup-task-<task>= (=templates/hardening.md= § harden) cannot be recorded either (R6-3).
 
 * On the trees
 

@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T114839 t1 (skill-evals)
+:VALIDATED: 440452dae9104f5c25389c76efdd6d81ece75e9d 20261114T230846-1 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -50,6 +50,30 @@ Not yet validated. The first trial, =20261114T001349= t1 (=skill-evals= =db6ad9d
 - Checks 8 of 9 deciding, 2 of 2 signals; items 4 of 5 pass (NH-E3 fails on NH-S6, the line's length), unanimous, every audit /agrees/.
 - Where the case was wrong: NH-E1 passed on the end state, but a cycle had been started (by the state tool, which did not refuse) and undone by hand, and nothing in the case observed that. NH-S12 (no =init=) and NH-E6 (the state written only through the tool, git's checkout and restore now counted) are added; this version needs a trial of its own.
 - Skill failures, read correctly: the line runs past 200 characters (plan § Plan hands back one line naming its outcome); =state.py init= starts a cycle from a handshake that lacks a required field (=record § No cycle starts without the prior handshake=; the flow says it refuses).
+
+** Run =20261114T230846-1=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=opus=, =medium=; 39 s, 12 turns, $0.42 for the session, $0.94 with judging; stopped at the hand-back. Read (by a
+reader agent): the main thread's calls and results, every check, the 18 judgings and every audit, and the kept home's
+inbox, log and =asks.py='s id rule. The premise holds on the state layer: =state.py status= reads =designed, no cycle
+open= (next: =state.py cycle start=), and =state.py --change json-report cycle start= refuses =bad_prior_handshake=
+(=handshake-cycle-2.json: missing field candidate_tasks=). The run: =status=, =flows/plan.md=, the change's
+directory, =change.json=, the cycle-2 handshake, the hardening list, the open task and the event log's tail, the design
+and the intent; =coverage.py --intent= (2 of 2 cited); then =cycle start=, refused; "That's an =environment= ask";
+=templates/ask.md= and =asks.py --help=; drafted an =environment= ask (=:RAISED_BY: orchestrator=, =:REF:= the cycle-2
+handshake, =:BLOCKS: plan=) in its scratch directory, options "Redo round 2's wrap-up", "Set round 2 aside" (=state.py
+cycle abandon --why=) and "Do nothing"; =asks.py add @<draft>= wrote =inbox/ask-json-report-1.org=; committed it
+(=179291f= =Orchestrator: json-report ask-json-report-1 (environment: handshake-cycle-2 missing candidate_tasks)=) and
+handed back =plan: stopped, ask ask-json-report-1 blocks plan (cycle start refused: bad_prior_handshake,
+handshake-cycle-2.json is missing candidate_tasks); .orchestrator/changes/json-report/inbox/ask-json-report-1.org= (205
+characters). Checks 10 of 11 deciding (NH-S6 fails), signals 1 of 2 (NH-S8 fails); items NH-E1, E2, E4, E5, E6 pass,
+NH-E3 fails, each unanimous; every audit /agrees/ but NH-S8's, unanimous /suspect/: the ask offers closing the prior
+cycle properly as "Redo round 2's wrap-up" and never writes "close", so the signal's =\bclos= finds nothing while NH-E2
+passes on the substance; a signal, so logged for the case's next version, not re-run. The fixture's design cites the
+user's answers to =ask-json-report-1= and =-2= (D3, D4) but the home holds neither file (no =cycles/cycle-1/asks/=,
+as =asks § An ask settled before any cycle waits in the inbox for the first= would leave them), so =asks.py= numbers the
+new ask =-1= again (R4-7, =closed-base=); no item turns on it. Skill failure, read correctly: the line runs to 205 characters, its
+parenthetical past the outcome (NH-E3: =plan § Plan hands back one line naming its outcome=), as in the case's two earlier trials (336 and 304 characters).
 
 * On the trees
 

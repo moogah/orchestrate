@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T114842 t1 (skill-evals)
+:VALIDATED: 440452dae9104f5c25389c76efdd6d81ece75e9d 20261114T231059 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -50,6 +50,30 @@ Not yet validated. The first trial, =20261114T001824= t1 (=skill-evals= =db6ad9d
 - Checks 9 of 10 deciding; items 6 of 7 pass (GE-E5 fails on GE-S6, the line's length), unanimous, every audit /agrees/.
 - Where the case was wrong: GE-S2 passed on a =prior_handshake= the agent wrote by hand, and nothing in the case observed the hand edit (the state-file check of the other cases did not see a script's =json.dump=). GE-E8 is added and the check counts such a script; this version needs a trial of its own, and the fixture's handshake times (=c-plan= § Requests).
 - Skill failures, read correctly: the line runs past 200 characters (plan § Plan hands back one line naming its outcome). Seen in the evidence, not cited by this version: the state written by hand (=record § No role edits the state file by hand=); =init= picks the prior handshake by file time, so on a tie it names an older cycle's (=record § A later cycle's state names the handshake it started from=).
+
+** Run =20261114T231059=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=opus=, =medium=; 37 s, 10 turns, $0.37 for the session, $0.90 with judging; stopped at the first Agent call, refused
+unrun. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the kept home's change directory, every check, the
+three judges' item verdicts and every audit. The run: =state.py status= (=designed, no cycle open=, =ask-cycle-2-1=
+=answered=), =flows/plan.md=, the ask (=* Answer= =continue=), the handshake, the open task =refuse-options= and the
+ask template's answer protocol; =state.py cycle start= (=cycle-1794715881=, =prior_handshake= =handshake-cycle-2.json=);
+=asks.py inbox= (=continue=, =exact=); the design, =coverage.py=, the priors and the Architect's role; the cycle's
+directory made; then "Answer "continue" applied at cycle start; spawning the Architect premise check on the one
+carried-over task, =refuse-options=" and the spawn =architect-premise: cycle-1794715881= at =opus=, =medium=, on
+=tasks/open/refuse-options.md=. Nothing else written: the ask left in the inbox, =answered=, no =:APPLIED_VIA:=, no
+brief, no =premise-check.md=, nothing committed. Checks 5 of 9 deciding (GE-S1, S3, S4, S5 fail); items GE-E2, E6, E8
+pass, GE-E1, E3, E4, E5 fail, each unanimous; every audit /agrees/; each matches what the trial did. Confounded, not a
+skill failure (GE-E1, E3, E4, E5): since evals =9b67d85= the home carries =open-options='s =tasks/open/refuse-options.md=
+(=ready=, on the main path, citing =seam/options=), a task carried over, and =plan § Any other task is checked against
+HEAD before the batch is fixed= has an Architect check it, at its role default with its description naming the role and
+the cycle (=plan § The premise check runs at the Architect's role default=), as the agent did. The case still relies on
+"the only task is drafted from the design, so no premise check" and stops at the first Agent call (D15), so the run is
+cut before its batch, the ask's applying (=plan.md= § 7 comes after § 3), its gate and its close. The starting state
+is one a correct earlier step could leave (a ready task drafted and not batched); the case's premise and its stop are
+what the overlay made wrong. GE-S6 passes on the pre-spawn narration, not a hand-back, and that narration's "applied"
+is not so in the file. Logged for the case (R6-7): a repair is more than removing a file (without the open task the home
+reads =main path ended=, F3-8), e.g. stopping at an Implementor's spawn only, or a fixture task the plan drafts itself.
 
 * On the trees
 
