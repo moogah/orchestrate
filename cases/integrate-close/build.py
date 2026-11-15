@@ -25,7 +25,55 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
 # from the c-fixtures Handoff row for G3-FB3 int-close (514bbd4)
 FIX = {"blocking_finding": "arch-cycle-2-1", "main_ask": "ask-cycle-2-1", "off_ask": "ask-cycle-2-2",
        "open_ask": "ask-cycle-2-3", "blocked_task": "table-width", "moved_seam": "seam/table-amount",
-       "moved_task": "json-refund"}
+       "moved_task": "amount-align"}
+
+# The library's int-close lays an open task json-refund described as writing a refund's sign before its dollar sign:
+# the very work the main-path answer and the blocking findings defer, so the premise of IC-E7 ("that work is not an
+# open task's", integrate § A user's answer on the main path that needs new work becomes a candidate) did not hold, and
+# a run could route the findings to it (round 4 of the state-layer effort, 2026-11-14). The case lays in its place,
+# before the home's last commit, an open task that cites the row the cycle moved and does other work. Done here, not
+# in the library, so that no other case's version changes.
+MOVED_TASK = """---
+task_name: amount-align
+description: Align the table's amounts on their decimal point
+change: json-report
+status: ready
+task_class: feature
+on_critical_path: false
+cites_seams:
+  - seam/table-amount
+cites_scenarios: []
+---
+
+## Summary
+
+Align the amounts in the table's column on their decimal point, so the cents line up.
+
+## Cited seams
+
+| seam/table-amount | The table writes each amount with a dollar sign before it | =tally/report.py=: =format_table= |  | =tests/test_report.py= |
+
+Pressure-test: the row was written before the code existed; if the implementation shows it is wrong, push back in =## Discoveries=.
+
+## Implementation steps
+
+1. In =tally/report.py=, pad each amount of =format_table='s column so the decimal points line up.
+2. Add a test in =tests/test_report.py= of two amounts of different widths.
+
+## Verification
+
+=python3 -m unittest discover -s tests -t .= from the repository root; all tests pass.
+
+## Out of scope
+
+The JSON report; the width of the column.
+"""
+
+
+def lay_moved_task(homedir, code):
+    tasks = f"{homedir}/.orchestrator/changes/json-report/tasks/open"
+    os.remove(f"{tasks}/json-refund.md")
+    open(f"{tasks}/{FIX['moved_task']}.md", "w").write(MOVED_TASK)
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -68,7 +116,7 @@ def check_fixture(ctx):
 
 
 def build(ctx):
-    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=lay_moved_task)
     I.fixture_facts(ctx, h["home"], h["cdir"])
     check_fixture(ctx)
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
