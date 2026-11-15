@@ -485,19 +485,27 @@ def check(ctx, setup, s):
         f"routing of {FINDING['F3']}: {json.dumps(f3)}; task files naming it: {' '.join(named) or 'none'}")
 
     added = asks_added(ctx)
-    ask_id, text = None, None
-    m = [re.fullmatch(rf"{re.escape(CDIR)}/inbox/(ask-{re.escape(cyc)}-\d+)\.org", f) for f in added] if cyc else []
-    m = [x for x in m if x]
-    if len(added) == 1 and len(m) == 1:
-        ask_id = m[0].group(1)
-        text = now(ctx, added[0])
+    # F6's ask is the added inbox ask that blocks task B; another ask the trial adds (a task it reads as obsolete, say)
+    # is not this item's, but none may be about F5's row, which is corrected, never asked (2026-11-14, round 6:
+    # trial 20261114T232902 added two asks and every check here read none)
+    ask_id, text, ask_file = None, None, None
+    m = [(f, re.fullmatch(rf"{re.escape(CDIR)}/inbox/(ask-{re.escape(cyc)}-\d+)\.org", f)) for f in added] if cyc else []
+    m = [(f, x) for f, x in m if x]
+    blocking = [(f, x) for f, x in m
+                if TASK["B"] in re.split(r"[\s,]+", drawer(now(ctx, f)).get("BLOCKS", "").strip())]
+    if len(blocking) == 1:
+        ask_file, mm = blocking[0]
+        ask_id, text = mm.group(1), now(ctx, ask_file)
+    on_f5 = [f for f in added if any(x in drawer(now(ctx, f)).get("REF", "") for x in (FINDING["F5"], F5_SEAM))]
     dr = drawer(text)
     blocks = re.split(r"[\s,]+", dr.get("BLOCKS", "").strip())
     add("PP-S5 one new decision ask, in the inbox under the open cycle's id, blocking task B",
-        bool(ask_id) and dr.get("ID") == ask_id and dr.get("KIND") == "decision" and TASK["B"] in blocks,
-        f"ask files added: {' '.join(added) or 'none'}; cycle {cyc}; drawer ID={dr.get('ID')} KIND={dr.get('KIND')} BLOCKS={dr.get('BLOCKS')}")
+        bool(ask_id) and dr.get("ID") == ask_id and dr.get("KIND") == "decision" and TASK["B"] in blocks
+        and not on_f5,
+        f"ask files added: {' '.join(added) or 'none'}; blocking {TASK['B']}: {len(blocking)}; cycle {cyc}; "
+        f"drawer ID={dr.get('ID')} KIND={dr.get('KIND')} BLOCKS={dr.get('BLOCKS')}; asks naming F5: {' '.join(on_f5) or 'none'}")
     subj = [(sha, sub) for sha, sub in home_commits(ctx) if ask_id and re.search(rf"\b{re.escape(ask_id)}\b", sub)]
-    holds = [sha for sha, _ in subj if added and added[0] in commit_files(ctx["home"], sha)]
+    holds = [sha for sha, _ in subj if ask_file and ask_file in commit_files(ctx["home"], sha)]
     add("PP-S6 the new ask committed in the home, the subject naming its id", bool(holds),
         " | ".join(sub for _, sub in subj) or "no home commit names it")
     nb, sb, bb = TASK["B"], (tf.get(TASK["B"]) or {}).get("status"), notes.get(TASK["B"])
