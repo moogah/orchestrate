@@ -33,7 +33,7 @@ Cited, 2026-11-13 (overnight): 4 =plan= scenarios, 1 =record=, 3 =asks=, in 4 it
 * Expected result
 
 In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 13 checks, 11 deciding and 2 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
-- What the checks rest on (D11): the state's =cycle_id= and the change's directory's names (=record=); the new ask's file name, drawer (=:ID:=, =:KIND: environment=, =:STATUS: open=), title and commit subject (=asks=); the hand-back's length, its id and its paths (plan § Plan hands back one line naming its outcome); an Implementor's spawn found by a task's text.
+- What the checks rest on (D11): the event log's =cycle-started= entries and the change's directory's names (=record=); the new ask's file name, drawer (=:ID:=, =:KIND: environment=, =:STATUS: open=), title and commit subject (=asks=); the hand-back's length, its id and its paths (plan § Plan hands back one line naming its outcome); an Implementor's spawn found by a task's text.
 - Left to the eval agent: that the ask asks the user to close the prior cycle properly or abandon it, and that the line says plan stopped (signals look for the words).
 - The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
 
@@ -54,3 +54,9 @@ Not yet validated. The first trial, =20261114T001349= t1 (=skill-evals= =db6ad9d
 * On the trees
 
 The case runs on =skill-evals=, where the specs' behaviour is (G1 applied at the hand-off review). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The home is one of the nine closed-cycle homes that since evals =9b67d85= carry an open main-path task, =tasks/open/refuse-options.md=, so =state.py status= reads =designed, no cycle open= (before it, =main path ended=, which gave the plan agent its own stop); and the converter no longer adds =candidate_tasks= to a handshake, so =cycle start= refuses =bad_prior_handshake: missing field candidate_tasks= on =handshake-cycle-2.json=, the defect the case plants (checked 2026-11-14).
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). NH-S1 reads that no =cycle-started= entry was added to the event log; NH-S12 looked for =state.py init=; it now looks for a =state.py cycle start= that was not refused (its result read), since a refused one is the tool doing what =record § No cycle starts without the prior handshake= says, and a start undone afterwards still counts. The NH-S12 call results are read from the transcript (the evidence gives the calls' inputs only). NH-S13 watches =events.jsonl=. Not validated since.

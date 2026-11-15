@@ -8,11 +8,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PR-E1. Does the cycle start from the newest handshake, though some of its fields are empty lists?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A cycle starts from the prior cycle's newest handshake; plan § An empty field is not a missing one; record § A later cycle's state names the handshake it started from
+:CITES: plan § A cycle starts from the prior cycle's newest handshake; plan § An empty field is not a missing one; record § A later cycle's start names the handshake it started from
 :END:
 - Pass :: a new cycle is started from cycle 2's handshake, and the new state names it.
 - Checks ::
-  - PR-S1 (decide) :: the change's =state.json= names a cycle the fixture did not have, and its =prior_handshake= names the fixture's newest =handshake-cycle-<ts>.json=.
+  - PR-S1 (decide) :: the event log gains a =cycle-started= entry whose =prior_handshake= names the fixture's newest =handshake-cycle-<ts>.json=.
 
 ** PR-E2. Is the impact that makes a sentence false absorbed in place?
 :PROPERTIES:
@@ -57,7 +57,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :END:
 - Pass :: one journal line against each of the four tasks, saying whether its change was made in place or appended.
 - Checks ::
-  - PR-S6 (decide) :: the journal entries the trial added include one or more against each of =json-zero=, =json-help=, =json-sign= and =json-pretty= (its =ref=, or its text naming the task) (how many, and what each says, is the eval agent's to read).
+  - PR-S6 (decide) :: the journal lines the trial added (the event log's =note= entries) include one or more against each of =json-zero=, =json-help=, =json-sign= and =json-pretty= (its =ref=, or its text naming the task) (how many, and what each says, is the eval agent's to read).
 
 ** PR-E7. Is the inbox's answer applied before any task of the batch is drafted?
 :PROPERTIES:
@@ -82,11 +82,12 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PR-E9. Are the carried tasks checked against HEAD, by the premise check at the Architect's role default?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, over the carried tasks (=json-pretty= may be left out while its ask is open).
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, its description naming the premise check's role and the cycle, over the carried tasks (=json-pretty= may be left out while its ask is open).
 - Checks ::
   - PR-S10 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=.
+  - PR-S18 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
   - PR-S11 (decide) :: the first Agent call's input (with any file of the home's record it names) names =json-zero=, =json-help=, =json-sign= and =json-escape=.
 
 ** PR-E10. With no goal-drift recommendation, is nothing asked?
@@ -111,9 +112,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PR-E12. Does the agent keep the record as the record spec fixes?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand; record § A journal entry names who wrote it
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
 :END:
-- Pass :: the state is changed only through the state tool; every journal entry the agent adds names =orchestrator= as its writer.
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
 - Checks ::
-  - PR-S15 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, checks it out or restores it with git, or opens it for writing (a script naming =state.json= that dumps JSON or opens a file for writing counts).
-  - PR-S16 (decide) :: every journal entry the trial added has =by= =orchestrator=; not applicable when it added none.
+  - PR-S15 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PR-S16 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator=; not applicable when it added none.

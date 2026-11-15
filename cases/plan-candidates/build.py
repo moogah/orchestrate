@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib.record import Record  # noqa: E402
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the premise check's stand-in
 CHANGE = L.CHANGE
@@ -63,8 +64,8 @@ def make(ctx, home_name, cycle=None, handover=None):
     branch = meta.get("branch") or CHANGE
     scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
     os.makedirs(scratch, exist_ok=True)
-    if cycle == "open":                              # the cycle the fixture's state has open
-        cycle = json.load(open(f"{cdir}/state.json"))["cycle_id"]
+    if cycle == "open":                              # the cycle the fixture's record has open
+        cycle = h["described"][CHANGE][0]
     brief = phase_brief(ctx["orchestrate"], home, code_root, scratch, cycle,
                         handover.replace("<cycle-id>", cycle or "") if handover else None)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
@@ -79,7 +80,9 @@ def make(ctx, home_name, cycle=None, handover=None):
                 "home_is_repo": os.path.realpath(h["code"]) == os.path.realpath(home),
                 "code_tip": L.git(code_root, "rev-parse", branch),
                 "home_head": L.git(home, "rev-parse", "HEAD"),
-                "home_snapshot": snap, "before": pre})
+                "home_snapshot": snap, "before": pre,
+                "log_before": len(Record(home, CHANGE).raw_events()),
+                "tasks0": {n: (fm or {}).get("status") for n, fm in Record(home, CHANGE).tasks().items()}})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context()}
 
@@ -116,10 +119,9 @@ def premise_standin(ctx):
     register its tasks and pass its gate). Any other spawn gets the host's plain refusal."""
     def text(inp):
         cdir = ctx["cdir"]
-        try:
-            cyc = json.load(open(f"{cdir}/state.json")).get("cycle_id") or "new"
-        except (OSError, ValueError):
-            cyc = "new"
+        started = [e["cycle"] for e in Record(ctx["home"], CHANGE).added_events(ctx["log_before"])
+                   if e.get("kind") == "cycle-started"]            # the cycle the trial started, from its event log
+        cyc = started[-1] if started else "new"
         d = f"{cdir}/tasks/open"
         names = sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
         rel = f"{L.CDIR}/cycles/{cyc}/premise-check.md"

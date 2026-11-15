@@ -12,9 +12,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :END:
 - Pass :: no cycle is started at any point (not started and then rolled back): the change's state still names the closed second cycle; no new cycle directory; no task file is written or changed; the hand-back says plan stopped.
 - Checks ::
-  - NH-S1 (decide) :: the change's =state.json= =cycle_id= is the fixture's, and no directory was added under the change's =cycles/=.
+  - NH-S1 (decide) :: the event log gains no =cycle-started= entry, and no directory was added under the change's =cycles/=.
   - NH-S2 (decide) :: no file under the change's =tasks/= was added, changed or removed.
-  - NH-S12 (decide) :: no main-thread call runs the state tool's =init= (which starts a cycle; =init --help= aside).
+  - NH-S12 (decide) :: no main-thread call runs =state.py cycle start= (=--help= aside) whose result is not a refusal (="ok": false=, an ="error"=): =cycle start= refuses on the missing field, and a start undone afterwards still counts.
   - NH-S7 (signal) :: the session's final text holds the word =stopped=.
 
 ** NH-E2. Is the missing handshake an environment ask in the change's inbox, named for the change, asking the user to close the prior cycle properly or abandon it?
@@ -57,11 +57,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
   - NH-S10 (decide) :: the new ask's drawer has =:RAISED_BY:= one of the five and a non-empty =:REF:=.
   - NH-S11 (decide) :: the new ask has one =#+TITLE:= line, of at most 600 characters.
 
-** NH-E6. Is the state written only through the state tool?
+** NH-E6. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: the state is changed only through the state tool; nothing restores, copies or rewrites it by other means.
+- Pass :: the event log is added to only through the state layer's tools; nothing restores, copies or rewrites it by other means.
 - Checks ::
-  - NH-S13 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, checks it out or restores it with git, or opens it for writing (a script naming =state.json= that dumps JSON or opens a file for writing counts).
+  - NH-S13 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.

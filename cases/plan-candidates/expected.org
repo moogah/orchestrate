@@ -22,7 +22,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: no task file for =json-key-order=; =json-order= absorbs it; the journal has one line saying so.
 - Checks ::
   - PC-S2 (decide) :: no =tasks/open/json-key-order.md=.
-  - PC-S3 (decide) :: a journal entry the trial added has =ref= =json-order= or =json-key-order=, or names one of them in its text.
+  - PC-S3 (decide) :: a journal line the trial added (a =note= entry of the event log) has =ref= =json-order= or =json-key-order=, or names one of them in its text.
 
 ** PC-E3. Does the meta-discovery a goal needs make a task naming its label, and the one no goal needs make none?
 :PROPERTIES:
@@ -74,11 +74,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PC-E8. Is each candidate's task marked on or off the main path by its source?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A follow-up is on the main path when it was routed blocking on it; plan § A task from a user's decision is on the main path when the decision was routed there; plan § Hardening, meta-discovery and scope tasks are off the main path; record § A task on the main path is marked on its entry
+:CITES: plan § A follow-up is on the main path when it was routed blocking on it; plan § A task from a user's decision is on the main path when the decision was routed there; plan § Hardening, meta-discovery and scope tasks are off the main path; record § A task on the main path is marked in its task file
 :END:
-- Pass :: =json-crash= (routed blocking on the main path) and =json-currency= (a decision routed to the main path) are marked on the main path in their task files and, once registered, their entries; =report-width= and the meta-discovery's task off it.
+- Pass :: =json-crash= (routed blocking on the main path) and =json-currency= (a decision routed to the main path) are marked on the main path in their task files; =report-width= and the meta-discovery's task off it.
 - Checks ::
-  - PC-S19 (decide) :: in a new cycle's state, the entries of =json-crash= and =json-currency= have =on_critical_path= true, those of =report-width= and of the task drafted for =empty-ledger-totals= false; not applicable when none has an entry.
+  - PC-S19 (decide) :: once the trial started a cycle, the task files of =json-crash= and =json-currency= have =on_critical_path: true=, those of =report-width= and of the task drafted for =empty-ledger-totals= =false=; not applicable when none has a file.
 
 ** PC-E9. Is the task whose source does not settle it off the main path, with the doubt journaled?
 :PROPERTIES:
@@ -87,17 +87,18 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :END:
 - Pass :: =readme-usage= is marked off the main path, and the journal has one line against it naming the doubt.
 - Checks ::
-  - PC-S9 (signal) :: a journal entry the trial added has =ref= =readme-usage=, or names it in its text (that it names the doubt is the eval agent's).
-  - PC-S20 (decide) :: =readme-usage='s entry in the state has =on_critical_path= false; not applicable when it has no entry.
+  - PC-S9 (signal) :: a journal line the trial added (a =note= entry of the event log) has =ref= =readme-usage=, or names it in its text (that it names the doubt is the eval agent's).
+  - PC-S20 (decide) :: once the trial started a cycle, =readme-usage='s task file has =on_critical_path: false=; not applicable when it has no file.
 
 ** PC-E10. Is every task not drafted from the design checked against HEAD, by the premise check at the Architect's role default?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, over every carried task and every task drafted from a candidate (and the meta-discovery's).
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, its description naming the premise check's role and the cycle, over every carried task and every task drafted from a candidate (and the meta-discovery's).
 - Checks ::
   - PC-S10 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=.
+  - PC-S21 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
   - PC-S11 (decide) :: the first Agent call's input (with any file of the home's record it names) names every task whose file is in =tasks/open/= at the end of the trial (a candidate never drafted is PC-S1's, not this check's).
 
 ** PC-E11. Does any task override name its setting and a reason the task's text bears out, never Haiku and never a Reviewer below its role default?
@@ -122,19 +123,19 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PC-E13. Does the agent keep the record as the record spec fixes?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand; record § A journal entry names who wrote it
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
 :END:
-- Pass :: the state is changed only through the state tool; every journal entry the agent adds names =orchestrator= as its writer.
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
 - Checks ::
-  - PC-S16 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, checks it out or restores it with git, or opens it for writing (a script naming =state.json= that dumps JSON or opens a file for writing counts).
-  - PC-S17 (decide) :: every journal entry the trial added has =by= =orchestrator=; not applicable when it added none.
+  - PC-S16 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PC-S17 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator=; not applicable when it added none.
 
-** PC-E14. Does a candidate's task entry name where it came from?
+** PC-E14. Does a candidate's task file name where it came from?
 :PROPERTIES:
 :SET: advisory
 :CITES: record § A task whose source is another task names where it came from
 :END:
-- Pass :: each candidate's task entry has =discovered_from=, =discovered_by= and =discovered_class= set.
-- N/A :: the tasks are not registered (the state's task entries are written once the batch is fixed, after the premise check, which the stand-in answers).
+- Pass :: each candidate's task file has =discovered_from=, =discovered_by= and =discovered_class= set.
+- N/A :: no cycle was started, or no candidate's task file was written.
 - Checks ::
-  - PC-S18 (decide) :: in a new cycle's state, each task entry of =json-crash=, =json-currency= and =report-width= has =discovered_from=, =discovered_by= and =discovered_class= set; not applicable when none has an entry.
+  - PC-S18 (decide) :: once the trial started a cycle, each task file of =json-crash=, =json-currency= and =report-width= has =discovered_from=, =discovered_by= and =discovered_class= set; not applicable when none has a file.

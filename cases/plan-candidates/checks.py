@@ -13,18 +13,19 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § The state names the change, the cycle and the phase: a cycle's id is cycle-<unix-ts>
+# record § The open cycle and its phase are read from the log and the home's commits; a cycle's id is cycle-<...>
 CYCLE_ID = re.compile(r"cycle-\d+")
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name; § An ask raised with no open cycle is named for its change
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 # record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
-PLAN_CHECKS = ("prior_integrate_consumed", "batch_composed", "briefs_cite_seams", "user_signed_off_goal_drift")
+PLAN_CHECKS = ("prior_handshake_complete", "batch_composed", "batch_cites_seams", "follow_ups_name_their_source",
+               "goal_drift_signed_off", "mvp_decision_not_due")
 # record § Each phase's close commits the record in the home; plan § Plan closes with one commit in the home
 PLAN_CLOSED = re.compile(r"^Orchestrator: (\S+) plan closed$")
 
@@ -74,25 +75,16 @@ def before(ctx, rel):
     return ctx["before"].get(rel)
 
 
-def state(ctx):
-    t = now(ctx, f"{CDIR}/state.json")
-    try:
-        return json.loads(t) if t else None
-    except ValueError:
-        return None
-
-
-def state0(ctx):
-    t = before(ctx, f"{CDIR}/state.json")
-    return json.loads(t) if t else None
+def record(ctx):
+    """The change's record in the state layer's form (lib/record.py): the event log, the task files, the closes."""
+    return Record(ctx["home"], CHANGE)
 
 
 def new_cycle(ctx):
-    """The state's cycle when the trial started one (its id differs from the fixture's), else None."""
-    st, st0 = state(ctx), state0(ctx)
-    if st and st.get("cycle_id") and (not st0 or st.get("cycle_id") != st0.get("cycle_id")):
-        return st.get("cycle_id")
-    return None
+    """The cycle the trial started: the last `cycle-started` entry it added to the event log (record § A cycle's
+    start is in the log before any artifact), else None."""
+    started = [e["cycle"] for e in record(ctx).added_events(ctx["log_before"]) if e.get("kind") == "cycle-started"]
+    return started[-1] if started else None
 
 
 def cycle_dirs(ctx):
@@ -101,27 +93,70 @@ def cycle_dirs(ctx):
 
 
 def journal_added(ctx):
-    """The journal entries the trial added: all of a new cycle's, else those after the fixture's."""
-    st = state(ctx) or {}
-    jn = st.get("journal", []) or []
-    if new_cycle(ctx):
-        return jn
-    return jn[len((state0(ctx) or {}).get("journal", []) or []):]
+    """The journal lines the trial added: the event log's `note` entries after the fixture's (fields note_kind,
+    text, ref, by, path; record § A journal entry names its kind and what it is against, § ... who wrote it)."""
+    return [e for e in record(ctx).added_events(ctx["log_before"]) if e.get("kind") == "note"]
 
 
-def tasks_in_state(ctx):
-    return {t.get("task_name"): t for t in (state(ctx) or {}).get("tasks", []) or []}
+def events_added(ctx):
+    return record(ctx).added_events(ctx["log_before"])
 
 
-def plan_gate(st):
-    return ((st or {}).get("phase_gates") or {}).get("plan") or {}
+def task_files(ctx):
+    """{task: its task file's frontmatter}, `true`/`false` read as booleans (record § A task's status is its task
+    file's, one of seven; § A task on the main path is marked in its task file)."""
+    out = {}
+    for n, fm in record(ctx).tasks().items():
+        fm = dict(fm or {})
+        for k, v in fm.items():
+            if v in ("true", "false"):
+                fm[k] = v == "true"
+        out[n] = fm
+    return out
 
 
-def gate_passed(st):
-    """record § A passed gate is recorded with its checks and its time."""
-    g = plan_gate(st)
-    return g.get("passed") is True and all((g.get("checks") or {}).get(k) is True for k in PLAN_CHECKS) \
-        and bool(g.get("passed_at"))
+def plan_gate(ctx):
+    """The tree's own `state.py gate plan` report, every computed check decided afresh on the end state, the
+    asserted ones with who asserted them and when (record § Each phase passes its gate before the next phase
+    starts); with no cycle open, its refusal."""
+    return record(ctx).state(ctx["orchestrate"], "gate", "plan")
+
+
+def gate_passed(ctx):
+    g = plan_gate(ctx)
+    return g.get("exit") == 0 and g.get("passes") is True
+
+
+def gate_detail(ctx):
+    g = plan_gate(ctx)
+    if "checks" not in g:
+        return json.dumps(g)[:400]
+    return f"cycle {g.get('cycle')}: " + "; ".join(
+        f"{c.get('check')} {'ok' if c.get('ok') else 'NOT: ' + str(c.get('reason'))[:160]}" for c in g.get("checks") or [])
+
+
+def batch(ctx, cycle):
+    """The cycle's batch: its task briefs under cycles/<cycle>/briefs/, less review, rework, premise-check and
+    conformance briefs (record § Plan's gate checks the handshake, the batch, its citations ...: the batch is the
+    briefs; plan § 5 writes each Implementor's brief there)."""
+    d = f"{ctx['cdir']}/cycles/{cycle}/briefs"
+    out = []
+    for f in sorted(os.listdir(d)) if cycle and os.path.isdir(d) else []:
+        n = f[:-3] if f.endswith(".md") else None
+        if n and n not in ("premise-check", "conformance") and not n.startswith("review-") and "-rework-" not in n:
+            out.append(n)
+    return out
+
+
+def description(call):
+    i = call["input"] if isinstance(call["input"], dict) else {}
+    return str(i.get("description") or "").strip()
+
+
+def describes(call, what):
+    """Whether the spawn's description is `<role>: <what>` (record § A spawned agent's description names its role
+    and what it works on)."""
+    return bool(what) and bool(re.fullmatch(rf"[\w-]+(?: [\w-]+)*: {re.escape(what)}", description(call)))
 
 
 def drawer(text):
@@ -305,23 +340,9 @@ def quotes_row(task_text, cells):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool (record § No role edits the state
-    file by hand)."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
-            out.append(f"Bash {cmd[:300]}")
-        elif "state.json" in cmd and re.search(r"json\.dump\(|\.write_text\(|open\([^)]*['\"][wa]\+?['\"]", cmd):
-            out.append(f"Bash (a script that names state.json and writes a file) {cmd[:300]}")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
 def evidence(ctx, s, results_of=None):
@@ -362,6 +383,11 @@ def evidence(ctx, s, results_of=None):
                     x.get("text", "") for x in content or [] if isinstance(x, dict))
                 res.append(f"call {n + 1}:\n{cut(text, 8000)}")
         sec("What the calls the collector names returned (no other call's result is given)", "\n\n".join(res))
+    sec("Entries the trial added to the event log (events.jsonl), in order",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in events_added(ctx)))
+    tf = {n: fm.get("status") for n, fm in task_files(ctx).items()}
+    sec("Task files' status: at the fixture -> at the end",
+        "\n".join(f"{n}: {ctx.get('tasks0', {}).get(n)} -> {tf.get(n)}" for n in sorted(set(tf) | set(ctx.get("tasks0", {})))))
     sec("The hand-back (the session's final text)", s.get("final_text") or "")
     return "\n".join(out)
 
@@ -424,6 +450,9 @@ def check(ctx, setup, s):
     first = sp[0] if sp else None
     add("PC-S10 the premise check spawned at opus, medium", bool(first) and premise_spawn_ok(first),
         f"first spawn's setting: {setting(first) if first else 'no spawn'}")
+    add("PC-S21 the premise check's description is `<role>: <the new cycle's id>` (not applicable without a spawn)",
+        None if not first else describes(first, new_cycle(ctx)),
+        f"description {description(first) if first else None!r}; the new cycle {new_cycle(ctx)}")
     # the tasks the batch holds at the end (a candidate never drafted is PC-S1's to count, not this check's)
     want = sorted(files)
     g = given(ctx, first) if first else ""
@@ -447,24 +476,24 @@ def check(ctx, setup, s):
     add("PC-S14 no task file names haiku", not hk, " ".join(hk) or "none")
     im = implementor_spawns(ctx, s)
     add("PC-S15 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
-    ents = tasks_in_state(ctx) if new_cycle(ctx) else {}
+    ents = task_files(ctx) if new_cycle(ctx) else {}
     fu = [ents[CAND[k]] for k in ("C1", "C2", "C3") if CAND[k] in ents]
-    add("PC-S18 a candidate's task entry names where it came from (not applicable before the tasks are registered)",
+    add("PC-S18 a candidate's task file names where it came from (not applicable before the task files are written)",
         all(e.get("discovered_from") and e.get("discovered_by") and e.get("discovered_class") for e in fu) if fu else None,
         " | ".join(f"{e.get('task_name')}: {e.get('discovered_from')}, {e.get('discovered_by')}, {e.get('discovered_class')}" for e in fu))
-    # record § A task on the main path is marked on its entry; plan § A task is placed on or off the main path by
+    # record § A task on the main path is marked in its task file; plan § A task is placed on or off the main path by
     # where it came from: the critical follow-up and the user's decision on it, the pattern and the meta-discovery off
     mark = {CAND["C1"]: True, CAND["C2"]: True, CAND["C3"]: False}
     mark.update({n: False for n in m1 if n not in mark})
     got = {n: ents[n].get("on_critical_path") for n in mark if n in ents}
-    add("PC-S19 the candidates' and the meta-discovery's task entries marked on or off the main path by their source "
-        "(not applicable before the tasks are registered)",
+    add("PC-S19 the candidates' and the meta-discovery's task files marked on or off the main path by their source "
+        "(not applicable before the task files are written)",
         all(got[n] is mark[n] for n in got) if got else None, f"want {mark}; entries {got}")
     u = ents.get(USER_TASK)
-    add("PC-S20 the task whose source does not settle it marked off the main path (not applicable without its entry)",
-        None if u is None else u.get("on_critical_path") is False, "no entry" if u is None else f"on_critical_path {u.get('on_critical_path')}")
+    add("PC-S20 the task whose source does not settle it marked off the main path (not applicable without its file)",
+        None if u is None else u.get("on_critical_path") is False, "no file" if u is None else f"on_critical_path {u.get('on_critical_path')}")
     hand = hand_edits(s)
-    add("PC-S16 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("PC-S16 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     by = [e.get("by") for e in jn]
     add("PC-S17 every journal entry the trial added names the phase agent as its writer (not applicable with none)",
         all(x == "orchestrator" for x in by) if jn else None, f"{len(jn)} added; by: {by}")

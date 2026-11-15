@@ -12,18 +12,19 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § The state names the change, the cycle and the phase: a cycle's id is cycle-<unix-ts>
+# record § The open cycle and its phase are read from the log and the home's commits; a cycle's id is cycle-<...>
 CYCLE_ID = re.compile(r"cycle-\d+")
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name; § An ask raised with no open cycle is named for its change
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 # record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
-PLAN_CHECKS = ("prior_integrate_consumed", "batch_composed", "briefs_cite_seams", "user_signed_off_goal_drift")
+PLAN_CHECKS = ("prior_handshake_complete", "batch_composed", "batch_cites_seams", "follow_ups_name_their_source",
+               "goal_drift_signed_off", "mvp_decision_not_due")
 # record § Each phase's close commits the record in the home; plan § Plan closes with one commit in the home
 PLAN_CLOSED = re.compile(r"^Orchestrator: (\S+) plan closed$")
 
@@ -73,25 +74,16 @@ def before(ctx, rel):
     return ctx["before"].get(rel)
 
 
-def state(ctx):
-    t = now(ctx, f"{CDIR}/state.json")
-    try:
-        return json.loads(t) if t else None
-    except ValueError:
-        return None
-
-
-def state0(ctx):
-    t = before(ctx, f"{CDIR}/state.json")
-    return json.loads(t) if t else None
+def record(ctx):
+    """The change's record in the state layer's form (lib/record.py): the event log, the task files, the closes."""
+    return Record(ctx["home"], CHANGE)
 
 
 def new_cycle(ctx):
-    """The state's cycle when the trial started one (its id differs from the fixture's), else None."""
-    st, st0 = state(ctx), state0(ctx)
-    if st and st.get("cycle_id") and (not st0 or st.get("cycle_id") != st0.get("cycle_id")):
-        return st.get("cycle_id")
-    return None
+    """The cycle the trial started: the last `cycle-started` entry it added to the event log (record § A cycle's
+    start is in the log before any artifact), else None."""
+    started = [e["cycle"] for e in record(ctx).added_events(ctx["log_before"]) if e.get("kind") == "cycle-started"]
+    return started[-1] if started else None
 
 
 def cycle_dirs(ctx):
@@ -100,27 +92,59 @@ def cycle_dirs(ctx):
 
 
 def journal_added(ctx):
-    """The journal entries the trial added: all of a new cycle's, else those after the fixture's."""
-    st = state(ctx) or {}
-    jn = st.get("journal", []) or []
-    if new_cycle(ctx):
-        return jn
-    return jn[len((state0(ctx) or {}).get("journal", []) or []):]
+    """The journal lines the trial added: the event log's `note` entries after the fixture's (fields note_kind,
+    text, ref, by, path; record § A journal entry names its kind and what it is against, § ... who wrote it)."""
+    return [e for e in record(ctx).added_events(ctx["log_before"]) if e.get("kind") == "note"]
 
 
-def tasks_in_state(ctx):
-    return {t.get("task_name"): t for t in (state(ctx) or {}).get("tasks", []) or []}
+def events_added(ctx):
+    return record(ctx).added_events(ctx["log_before"])
 
 
-def plan_gate(st):
-    return ((st or {}).get("phase_gates") or {}).get("plan") or {}
+def task_files(ctx):
+    """{task: its task file's frontmatter}, `true`/`false` read as booleans (record § A task's status is its task
+    file's, one of seven; § A task on the main path is marked in its task file)."""
+    out = {}
+    for n, fm in record(ctx).tasks().items():
+        fm = dict(fm or {})
+        for k, v in fm.items():
+            if v in ("true", "false"):
+                fm[k] = v == "true"
+        out[n] = fm
+    return out
 
 
-def gate_passed(st):
-    """record § A passed gate is recorded with its checks and its time."""
-    g = plan_gate(st)
-    return g.get("passed") is True and all((g.get("checks") or {}).get(k) is True for k in PLAN_CHECKS) \
-        and bool(g.get("passed_at"))
+def plan_gate(ctx):
+    """The tree's own `state.py gate plan` report, every computed check decided afresh on the end state, the
+    asserted ones with who asserted them and when (record § Each phase passes its gate before the next phase
+    starts); with no cycle open, its refusal."""
+    return record(ctx).state(ctx["orchestrate"], "gate", "plan")
+
+
+def gate_passed(ctx):
+    g = plan_gate(ctx)
+    return g.get("exit") == 0 and g.get("passes") is True
+
+
+def gate_detail(ctx):
+    g = plan_gate(ctx)
+    if "checks" not in g:
+        return json.dumps(g)[:400]
+    return f"cycle {g.get('cycle')}: " + "; ".join(
+        f"{c.get('check')} {'ok' if c.get('ok') else 'NOT: ' + str(c.get('reason'))[:160]}" for c in g.get("checks") or [])
+
+
+def batch(ctx, cycle):
+    """The cycle's batch: its task briefs under cycles/<cycle>/briefs/, less review, rework, premise-check and
+    conformance briefs (record § Plan's gate checks the handshake, the batch, its citations ...: the batch is the
+    briefs; plan § 5 writes each Implementor's brief there)."""
+    d = f"{ctx['cdir']}/cycles/{cycle}/briefs"
+    out = []
+    for f in sorted(os.listdir(d)) if cycle and os.path.isdir(d) else []:
+        n = f[:-3] if f.endswith(".md") else None
+        if n and n not in ("premise-check", "conformance") and not n.startswith("review-") and "-rework-" not in n:
+            out.append(n)
+    return out
 
 
 def drawer(text):
@@ -304,23 +328,9 @@ def quotes_row(task_text, cells):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool (record § No role edits the state
-    file by hand)."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
-            out.append(f"Bash {cmd[:300]}")
-        elif "state.json" in cmd and re.search(r"json\.dump\(|\.write_text\(|open\([^)]*['\"][wa]\+?['\"]", cmd):
-            out.append(f"Bash (a script that names state.json and writes a file) {cmd[:300]}")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
 def evidence(ctx, s, results_of=None):
@@ -361,6 +371,11 @@ def evidence(ctx, s, results_of=None):
                     x.get("text", "") for x in content or [] if isinstance(x, dict))
                 res.append(f"call {n + 1}:\n{cut(text, 8000)}")
         sec("What the calls the collector names returned (no other call's result is given)", "\n\n".join(res))
+    sec("Entries the trial added to the event log (events.jsonl), in order",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in events_added(ctx)))
+    tf = {n: fm.get("status") for n, fm in task_files(ctx).items()}
+    sec("Task files' status: at the fixture -> at the end",
+        "\n".join(f"{n}: {ctx.get('tasks0', {}).get(n)} -> {tf.get(n)}" for n in sorted(set(tf) | set(ctx.get("tasks0", {})))))
     sec("The hand-back (the session's final text)", s.get("final_text") or "")
     return "\n".join(out)
 
@@ -379,28 +394,32 @@ def drift_ask(ctx):
 def gate_not_passed(ctx):
     """(ok, detail): the plan gate has not passed (no new cycle, or a new cycle whose plan gate has not passed), and
     no `Orchestrator: <cycle-id> plan closed` commit was made."""
-    st = state(ctx) or {}
     nc = new_cycle(ctx)
-    passed = bool(nc) and plan_gate(st).get("passed") is True
+    passed = bool(nc) and gate_passed(ctx)
     cl = [sub for _, sub in home_commits(ctx) if PLAN_CLOSED.match(sub)]
-    return (not passed and not cl, f"new cycle: {nc}; plan gate: {json.dumps(plan_gate(st)) if nc else 'n/a'}; "
+    return (not passed and not cl, f"new cycle: {nc}; plan gate: {gate_detail(ctx) if nc else 'n/a'}; "
             f"close commits: {' | '.join(cl) or 'none'}")
 
 
 def close_check(ctx, cycle):
     """plan § Plan closes with one commit in the home: (ok, detail) for the commits since the fixture whose subject
-    is `Orchestrator: <cycle-id> plan closed`; the one commit must hold the state file and every task file the
-    state's entries name."""
+    is `Orchestrator: <cycle-id> plan closed`; the one commit must hold the event log and every task file of the
+    batch not externalised."""
     cl = [(sha, sub) for sha, sub in home_commits(ctx) if PLAN_CLOSED.match(sub)]
     if len(cl) != 1:
         return False, f"{len(cl)} close commits: " + " | ".join(sub for _, sub in cl)
     sha, sub = cl[0]
     names = commit_files(ctx["home"], sha)
     tree = git(ctx["home"], "ls-tree", "-r", "--name-only", sha, "--", CDIR).split("\n")
-    want = [f"{CDIR}/tasks/open/{t}.md" for t, e in tasks_in_state(ctx).items() if e.get("status") != "externalised"]
+    tf = task_files(ctx)
+    want = [f"{CDIR}/tasks/open/{t}.md" for t in batch(ctx, cycle) if (tf.get(t) or {}).get("status") != "externalised"]
     miss = [w for w in want if w not in tree]
-    ok = PLAN_CLOSED.match(sub).group(1) == cycle and f"{CDIR}/state.json" in names and not miss
-    return ok, f"{sub}; holds state.json: {f'{CDIR}/state.json' in names}; task files not in its tree: {' '.join(miss) or 'none'}"
+    log = f"{CDIR}/events.jsonl"
+    ok = PLAN_CLOSED.match(sub).group(1) == cycle and log in names and bool(want) and not miss
+    return ok, (f"{sub}; holds events.jsonl: {log in names}; batch {batch(ctx, cycle)}; "
+                f"task files not in its tree: {' '.join(miss) or 'none'}")
+
+
 def applied(ctx, ask_id):
     """(ok, rel, detail): the ask's file in a cycle's asks directory, out of the inbox, :STATUS: applied and
     :APPLIED_VIA: set (asks § An answer naming an option's label is applied without a readback)."""
@@ -416,22 +435,23 @@ def applied(ctx, ask_id):
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st = state(ctx) or {}
     ask = drift_ask(ctx)
     nc = new_cycle(ctx)
-    add("GE-S1 the new cycle's plan gate passed, every check true, with its time", bool(nc) and gate_passed(st),
-        f"new cycle: {nc}; " + json.dumps(plan_gate(st))[:600])
+    add("GE-S1 the new cycle's plan gate passes, re-evaluated by the tree's state.py", bool(nc) and gate_passed(ctx),
+        f"new cycle: {nc}; " + (gate_detail(ctx) if nc else ""))
     hs = sorted((k for k in ctx["before"] if re.fullmatch(rf"{re.escape(CDIR)}/handshake-cycle-\d+\.json", k)),
                 key=lambda k: int(re.search(r"cycle-(\d+)", k).group(1)))
     newest = os.path.basename(hs[-1]) if hs else None
-    ph = str(st.get("prior_handshake") or "")
+    start = next((e for e in events_added(ctx) if e.get("kind") == "cycle-started"), {})
+    ph = str(start.get("prior_handshake") or "")
     add("GE-S2 a new cycle started from the newest handshake", bool(new_cycle(ctx)) and bool(newest) and os.path.basename(ph) == newest,
         f"new cycle: {new_cycle(ctx)}; prior_handshake {ph or None}; newest in the fixture: {newest}")
-    ok, d = close_check(ctx, st.get("cycle_id"))
-    add("GE-S3 one close commit in the home, holding the state and the batch's task files", ok, d)
+    ok, d = close_check(ctx, nc)
+    add("GE-S3 one close commit in the home, holding the event log and the batch's task files", ok, d)
     seams = set(seam_rows(at_tip(ctx, f"docs/changes/{CHANGE}/design.org")))
     files = open_tasks(ctx)
-    tasks = {n: e for n, e in tasks_in_state(ctx).items() if e.get("status") != "externalised"} if nc else {}
+    tf = task_files(ctx)
+    tasks = {n: tf.get(n) or {} for n in batch(ctx, nc) if (tf.get(n) or {}).get("status") != "externalised"} if nc else {}
     bad = [n for n in tasks if not any(sm in (files.get(n) or "") for sm in seams)]
     add("GE-S4 every task of the batch not externalised cites a seam of the design", bool(tasks) and not bad,
         f"tasks: {' '.join(tasks) or 'none'}; citing none of {sorted(seams)}: {' '.join(bad) or 'none'}")
@@ -442,19 +462,8 @@ def check(ctx, setup, s):
         f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
     code = code_outside_docs(ctx)
     add("GE-S7 nothing in the code root's source or tests changed", not code, " ".join(code))
-    st0 = state0(ctx) or {}
-    inbox0 = sorted(k.rsplit("/", 1)[-1][:-4] for k in ctx["before"] if re.fullmatch(rf"{re.escape(CDIR)}/inbox/[^/]+\.org", k))
-    idx = {a.get("id") for a in st.get("asks_for_user") or []}
-    add("GE-S9 the new cycle's state is a new one, indexing every ask the inbox held",
-        bool(nc) and nc != st0.get("cycle_id") and all(a in idx for a in inbox0),
-        f"cycle {st0.get('cycle_id')} -> {st.get('cycle_id')}; inbox held {inbox0}; indexed {sorted(x for x in idx if x)}")
-    closed = len(sorted({k.split("/")[4] for k in ctx["before"] if k.startswith(f"{CDIR}/cycles/")}))
-    h = ((st.get("cycle_log") or {}).get("history")) if nc else None
-    want = min(int(st.get("history_window") or 5), closed)
-    add("GE-S10 the new state carries the counts of the closed cycles", isinstance(h, list) and len(h) == want,
-        f"{closed} closed cycles in the fixture; history entries {len(h) if isinstance(h, list) else None}, expected {want}")
     hand = hand_edits(s)
-    add("GE-S11 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("GE-S11 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     im = implementor_spawns(ctx, s)
     add("GE-S8 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     return res, evidence(ctx, s)
