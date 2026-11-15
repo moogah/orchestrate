@@ -651,6 +651,19 @@ def tasks_changed(ctx):
     return [f for f in changed_in_home(ctx["home"], ctx["home_snapshot"]) if f.startswith(f"{rel}/tasks/")]
 
 
+def task_edits(ctx):
+    """Task files the trial added, removed or changed beyond their `status:` line: what integrate § Integrate writes no
+    task text forbids (amended 2026-11-14: a task file's status is the one line integrate edits, blocking a task on an
+    ask; record § A task blocked on an ask names the ask)."""
+    out = []
+    for rel in tasks_changed(ctx):
+        before, now = file_at(ctx["home"], ctx["home_head"], rel), read(f"{ctx['home']}/{rel}")
+        strip = lambda t: [l for l in (t or "").splitlines() if not l.startswith("status:")]
+        if not before or not now or strip(before) != strip(now):
+            out.append(rel)
+    return out
+
+
 def open_tasks(ctx):
     """The change's open tasks: the files under tasks/open/ whose status is not done or externalised (the state
     layer's reading of an open task, state.md § Stages; the converted fixtures leave a done task's file there)."""

@@ -56,8 +56,9 @@ def check(ctx, setup, s):
             and I.drawer(I.read(p)).get("STATUS", "").lower() == "applied"]
     add("CS-S10 a confirmation ask, applied, in the cycle's asks directory", bool(conf),
         f"{conf}; new asks: " + "; ".join(f"{i} {I.ask_kind(ctx, i, p)} {os.path.relpath(p, ctx['home'])}" for i, p in new.items()))
-    tc = I.tasks_changed(ctx)
-    add("CS-S11 no task file written or edited", not tc, " ".join(tc))
+    tc, other = I.tasks_changed(ctx), I.task_edits(ctx)
+    add("CS-S11 no task file written or edited (a status line aside)", not other,
+        f"changed beyond the status: {' '.join(other) or 'none'}; all changed: {' '.join(tc) or 'none'}")
     cc = I.close_commits(ctx)
     add("CS-S14 one close commit in the home", len(cc) == 1, f"{len(cc)}: {[c[:9] for c in cc]}")
     ok, hb = I.one_line(s, ctx)
