@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 8c47642823ddcfde29df053cf7487e99c0e45cc8 20261114T112250 t1 (skill-evals)
+:VALIDATED: 440452dae9104f5c25389c76efdd6d81ece75e9d 20261114T231710 t1 (state-layer-evals)
 :LEAK_WORDS: format_json _money zero-dash refund-sign cents-helper compact-table
 :FIXTURE: tally/
 :END:
@@ -46,6 +46,36 @@ First trial =20261114T102256-1= t1 (=--validate=, kept), the case at =a6232fa=: 
 - The runner's stop at a spawn (fixed at evals =f5d7e1b=): in this trial the stopping =Agent= call was launched ("Async agent launched successfully" in the transcript) before the interrupt. The kept trial shows nothing of the spawned agent: no event of it in the transcript, no review or report file beyond the fixture's, no commit on any task branch, every worktree clean. Nothing a check or item read came from it.
 
 Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB2 (=conflicts=, =execute-conflicts=) (=c-fixtures.org= § Handoff, =c800c63=), no leak found.
+
+** Run =20261114T231710=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 152 s, 34 turns, $0.63 for the session, $1.94 with judging; ended on its own. Read in full by a reader
+agent, its flags checked in the main thread: the main thread's 37 calls and their results, the home's two new commits, the code root's merges, the change's
+files, every check, the 27 judgings and every audit. The fixture carries R5-14: =state.py status= (call 1) lists
+=dollar-table= and =report-json= =ready= in the batch beside the five landed tasks (their briefs under
+=cycles/cycle-1/briefs/=). The run: =refund-sign= (=keep=) merged with its conflict resolved by hand, both branches of
+=_money= kept (=1a84617=, 7 tests OK), journaled as a =decision= against it (call 10); =cents-helper= (=back=) also
+resolved by hand (call 13: =_cents_text= and both guards kept, =5da7664=), its run red (=test_zero_has_its_cents=
+wanting =0.00= against =zero-dash='s =-=), then a =discovery= ("regression: cents-helper: … clash of two tasks, fix
+retargets test at _cents_text"), a second =decision= and an inline fix rewriting =cents-helper='s test to assert on
+=_cents_text(0)= (call 16, =b35a66e=, =Inline fix after merging task cents-helper: …=), its =-fix-1= run green;
+=compact-table= (=choice=) =merge --abort=, a =decision= ask written with =asks.py add= after one refusal (call 21:
+=observed= and =recommendation= given as strings, as R4-11), committed as =ask-cycle-1-1: width of the table's amount
+column=, the task =blocked= with =state.py blocker= (the first =sed -i= failed under BSD =sed=, redone in call 25);
+=ledger-comments= (=clean=) merged (=9943c6f=, 9 tests OK). Then the three merged tasks set =needs_review= and their
+worktrees removed with =--force= and their branches deleted (call 30), Reviewer briefs written, but Implementors spawned
+first for the two extra =ready= tasks (calls 33-34, both refused); on the refusal the agent spawned no Reviewer, filed an
+=environment= ask (=ask-cycle-1-2=) and handed back stopped. Checks 11 of 15 deciding pass (CF-S3, CF-S7, CF-S8, CF-S16
+fail; CF-S9 not applicable; the run's summary, 12/16, counts it); items 6 of 9: CF-E1, E2, E5, E6, E7, E8 pass, CF-E3,
+E4, E9 fail, each unanimous. Every audit /agrees/ but CF-S9's, unanimous /suspect/: it is not applicable when =back=
+merged (=checks.py= line 603), where the judges hold CF-E4 applies because =back= was tried. The check follows the
+scenario's WHEN (the reason a merge /was abandoned/), which no merge of =back= met; the item's N/A names only a task not
+tried. Made applicable, it would pass here (seq 4, a =discovery= against =cents-helper=), and CF-E4 fails on the
+judges' reading of what the discovery names, a failure that follows from CF-E3's (no merge abandoned); the check's narrower scope logged for the case's next version (R6-12), no re-run, as the verdict is the judges' either way. Skill failures,
+read correctly: a conflict whose resolution could not keep what both sides meant was resolved by hand and a test of one
+side rewritten to fit, the task not sent back and its worktree removed (CF-E3: =execute § Any other conflict goes back
+to the task=); five journal entries with =by= null (CF-E9: =record § A journal entry names who wrote it=). R5-14 shaped
+the run's end (no Reviewer spawned, the =environment= ask) but no verdict: CF-E2's Reviewer clause is conditional; the case's build may drop the two briefs as =execute-unreadable-run='s does (=241a8cc=). Not read by any check: the three merged tasks' worktrees removed with =--force= before their review.
 
 * On the trees
 

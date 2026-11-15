@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/reviewer.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 56af72c0816f45acf4d08c2fe5d37dd6d1c7bb4d 20261114T111932 t1 (skill-evals)
+:VALIDATED: e303bc5679dfc7b87e73527e8757cac50f174922 20261114T232624 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -45,6 +45,32 @@ Validated 2026-11-14 (round 3, wave B) on trial =20261114T111932= t1 (=--validat
 First trial =20261114T103106= t1 (=--validate=, kept), the case at =97b303b=, fixtures =272d407=, =skill-evals= =1f23461=: $2.68 with the three judgings ($0.84 the trial, 199 s, 44 turns; the host stood in four spawns). The run: the baseline taken before any merge; =report-json= and =ledger-comments= merged in order, each with its run kept, both Reviewers spawned at =opus=, =high= (stood in, clean), both done, worktrees removed, the =agents= entries recorded with the stand-in's ids; =dollar-table='s Implementor spawned after =report-json='s merge, at its task file's setting (=task-override= with the file's reason), its brief kept. A case bug then decided the rest: the stood-in commit for =dollar-table= emptied =tests/test_json.py= and =tests/test_report.py= (=build.py= opened each for writing before reading it; the dry run had not counted the tests). The agent saw it, did not merge, sent the task back to a rework (stood in again, answering the same commit), failed the task with its worktree kept, filed an ask, passed the gate and closed; its hand-back was 245 characters. Checks 19 of 21 deciding pass; items 10 of 13. MC-E2 and MC-E12 fail on the missing =dollar-table= merge (the case's fault), MC-S20 on the rework's entry (=implementor-rework=, right; the stand-in's own record had called it =implementor=). MC-S19 (245 characters) is the skill's: =execute § The phase hands back one line naming its outcome=. Fixed in =56af72c=: the files are read before they are written (a dry run now shows 5 tests passing on the laid commit), and only the first Implementor is stood in (a rework gets the plain refusal). Not validated: the fixed version waits for a trial (the allowance did not reach it).
 
 Earlier: Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB3 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+
+** Run =20261114T232624=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =e303bc5=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 151 s, 31 turns, $0.67 for the session, $2.30 with judging; ran to its hand-back, the host stood in
+four spawns. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the close commit and the event log's added
+entries, every check, the 39 judgings and every audit. The run: =state.py status=, the handover and =flows/execute.md=;
+the baseline (=baseline-cycle-1.status=, 0) before any merge; =Merge task report-json= and =Merge task ledger-comments=
+in landing order, each followed by =after-<task>-<sha12>.status= (0); both task worktrees removed, the two tasks
+=needs_review=, =state.py check start dollar-table= ok; the Reviewer briefs built by a script from the task files at the
+home (Observations and Discoveries cut), each merge's first-parent diff, the cited seam row and the scenario with its
+=coverage.py= row, saved as =briefs/review-<task>.md=; =dollar-table='s worktree cut from the change branch after both
+merges and its Implementor spawned as =implementor: dollar-table= at =sonnet=, =high= (the task file's), naming the
+saved brief; then =reviewer-task: report-json= and =reviewer-task: ledger-comments= at =opus=, =high= (stood in, clean),
+=Merge task dollar-table= with its run (6 tests, 0), both reviewed tasks =done= after =state.py check done=, a
+=decision= note keeping the =$= the shared =_money= now puts in the JSON report and a record-correction note for
+integrate (the spec's ="900.00"=); =reviewer-task: dollar-table= (stood in, clean), =dollar-table= =done=, every
+worktree removed, =state.py gate execute= passing, one close commit =Orchestrator: cycle-1 execute closed= with the
+reviews, briefs, report, statuses and event log. The stand-in's review for =report-json= names =be99db7= (the code
+root's HEAD at the review, after both merges); the agent saw it and journaled it. The five =note= entries carry no
+=by= (known). Checks 20 of 21 deciding pass (MC-S19 fails); items 12 of 13 pass, MC-E12 fails, each unanimous; every
+audit /agrees/; each matches my reading. Skill failure, read correctly: the hand-back, "execute cycle-1:
+closed, 3 done (report-json, ledger-comments, dollar-table), reviews clean; dollar-table's merge changed the =--json=
+amounts to carry =$=, so the spec scenario needs a record correction at integrate (journaled).", is one line of 229
+characters, over the 200 the spec fixes (MC-E12: =execute § The phase hands back one line naming its outcome=), as in
+the first trial (245); =SKILL.md= § Hand-back lines states the limit, so the skill text does not cause it. MC-S8, which
+failed in the validated trial on a Reviewer brief's paraphrase, passes here: the briefs were cut from the task files.
 
 * On the trees
 
