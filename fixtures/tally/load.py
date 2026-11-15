@@ -434,5 +434,17 @@ def seam_row(root, seam="seam/json-report"):
     row = next(l for l in text.splitlines() if l.startswith(f"| {seam} "))
     return "| " + " | ".join(c.strip() for c in row.strip().strip("|").split("|")) + " |"
 
+# The main line's second goal (G2, seam/options) has a pending test and, in these homes, no task: on the state layer,
+# whose main path is read from task files, they would read "main path ended" and refuse the next plan (plan § A main
+# path that has ended starts no cycle before the MVP decision). Their story is a later plan with main-path work left,
+# so the task an earlier plan drafted for G2 and no cycle took is laid with the cycle's close: `refuse-options`, ready,
+# on the main path (research/skill-evals/state-layer/plan.org § Decided, 2026-11-14).
+OPEN_OPTIONS = ["premise-cycle1", "closed-base", "closed-nohandshake", "closed-candidates", "closed-refine",
+                "drift-open", "drift-exact", "drift-free", "drift-split"]
+for _name in OPEN_OPTIONS:
+    _steps = HOMES[_name]["steps"]
+    _i = max(i for i, (msg, _) in enumerate(_steps) if msg and msg.startswith("Orchestrator: cycle-"))
+    _steps[_i] = (_steps[_i][0], list(_steps[_i][1]) + ["open-options"])
+
 # G1-FB7's name for two-repos-first (dispatcher-hb-second-opening).
 HOMES["opened-two-repos"] = HOMES["two-repos-first"]

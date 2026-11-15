@@ -14,7 +14,8 @@ description laid so far, the record the state layer reads (`orchestrate/state.md
   `in_progress`), `on_critical_path`, `relations: blocked_by` and provenance; a task with no file gets one;
 - the test runs at each merge, `after-<task>-<sha12>.status` (from the run's output: unittest's FAILED or TAP's
   `not ok` is 1) with `.compare` against a red baseline, and `baseline-<cycle>.status`;
-- the handshakes with the PM's goal-drift recommendation (read from the cycle's digest) for `pm_digest_path`;
+- the handshakes with the PM's goal-drift recommendation (read from the cycle's digest) for `pm_digest_path`, and no
+  other field added (a handshake a case plants without a required field keeps that defect);
 - the closes: a home commit `Orchestrator: <cycle> <phase> closed` for each phase the description closed.
 
 What the state layer has no place for is removed: every `state.json`, and per closed cycle the archived
@@ -319,7 +320,6 @@ class Converter:
                     out[k] = v
             out.setdefault("goal_drift_recommendation", {"recommendation": "none",
                                                          "reason": "nothing drifted from the intent's goals"})
-            out.setdefault("candidate_tasks", [])
             open(p, "w").write(json.dumps(out, indent=2) + "\n")
 
 

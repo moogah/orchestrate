@@ -984,6 +984,9 @@ def homes(skills, names=None):
                 _, st = state(p["home"], change, "status")
                 got = (st.get("cycle"), st.get("phase")) if st.get("stage") == "cycle open" else None
                 want(got == exp, f"{name}/{change}: status reads {st.get('stage')!r} {got}, the description {exp}")
+                if name in __import__("load").OPEN_OPTIONS:  # a later plan can start: main-path work is left
+                    want(st.get("stage") == "designed, no cycle open",
+                         f"{name}/{change}: status reads {st.get('stage')!r}, not 'designed, no cycle open'")
                 if exp:
                     _, g = state(p["home"], change, "gate")
                     passed = bool(d["live"]["phase_gates"][exp[1]].get("passed"))
