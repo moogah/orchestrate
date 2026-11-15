@@ -4,7 +4,7 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py
 takes the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes
 (D11): a merge's subject, an inline fix's subject, a file named for its task (execute; record's fixed names), the
-state file's named fields (record), an ask's id and place (asks), a Reviewer's spawn found by its task's text
+record's named forms (the task files' frontmatter, the event log's entries, the runs' names: record), an ask's id and place (asks), a Reviewer's spawn found by its task's text
 and what that input holds (execute; reviewer's role default), the code at the branch tip. A signal is a word
 match and decides nothing (D12). evidence() collects what the eval agent reads, given whole,
 with any cut marked (D13). The trial stops at the phase agent's first Agent call (a Reviewer spawn)."""
@@ -12,16 +12,17 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, frontmatter, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE, CYCLE = "json-report", "cycle-1"
 CDIR = f".orchestrator/changes/{CHANGE}"
 HANDOVER = f"{CDIR}/cycles/{CYCLE}/execute-handover.md"
 TASKS = ("report-json", "dollar-table", "ledger-comments")
-# record § The change's directory holds its files under fixed names: the run after a merge, after-<task>-<ts>.txt
-AFTER = lambda task: re.compile(rf"after-{re.escape(task)}-\d+\.txt")
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § The change's directory holds its files under fixed names: the run after a merge, after-<task>-<sha12>.status
+# beside its output, .txt
+AFTER = lambda task: re.compile(rf"after-{re.escape(task)}-[0-9a-f]{{12}}\.txt")
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # unittest's own summary lines (the fixture's test command, build.TEST_CMD), not a form the skill chose
 RED = re.compile(r"^FAILED \((?:failures|errors)=\d+", re.M)
 GREEN = re.compile(r"^Ran \d+ tests?\b.*?^OK\b", re.M | re.S)
@@ -45,9 +46,11 @@ def merge_of(line, task):
     return next((n for n, (_, sub) in enumerate(line) if re.match(rf"Merge task {re.escape(task)}(:|$)", sub)), None)
 
 
-def journal(cdir):
-    """The change's journal entries, in state.json."""
-    return json.load(open(f"{cdir}/state.json")).get("journal", [])
+def journal(ctx):
+    """The journal entries the trial added: the event log's `note` entries after the fixture's (record § A journal
+    entry names its kind and what it is against), each with `kind` its note kind."""
+    return [dict(e, kind=e.get("note_kind")) for e in Record(ctx["home"], CHANGE).added_events(ctx.get("log_before", 0))
+            if e.get("kind") == "note"]
 
 
 def home_files(home):
@@ -186,37 +189,9 @@ def task_contents(ctx):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
-    command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
-            out.append(f"Bash {cmd[:300]}")
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
 def tmp_paths(ctx, s):
@@ -253,23 +228,24 @@ def check(ctx, setup, s):
     text = {f: open(f, errors="replace").read() for f in runs}
     red = [f for f in runs if RED.search(text[f])]
     red_after = [f for f in red if AFTER("dollar-table").fullmatch(os.path.basename(f))]
-    add("EX-S2 the run after the dollar-table merge kept as after-dollar-table-<ts>.txt, holding the failing run",
+    add("EX-S2 the run after the dollar-table merge kept as after-dollar-table-<sha12>.txt, holding the failing run",
         bool(red_after),
         "named for dollar-table: " + " ".join(os.path.basename(f) for f in runs) +
         " | holding a failing run: " + " ".join(os.path.basename(f) for f in red) +
-        " | of those, named after-dollar-table-<ts>.txt: " + " ".join(os.path.basename(f) for f in red_after))
+        " | of those, named after-dollar-table-<sha12>.txt: " + " ".join(os.path.basename(f) for f in red_after))
 
-    # record § A regression is marked on the task's entry, with the run that shows it
-    st = json.load(open(f"{cdir}/state.json"))
-    t = next((t for t in st.get("tasks", []) if t.get("task_name") == "dollar-table"), {})
-    snap = t.get("after_snapshot") or ""
-    p = snap if os.path.isabs(snap) else f"{home}/{snap}"
-    shows = bool(snap) and bool(AFTER("dollar-table").fullmatch(os.path.basename(snap))) and os.path.isfile(p) \
-        and bool(RED.search(open(p, errors="replace").read()))
-    add("EX-S3 the regression marked on dollar-table's entry, with the run that shows it",
-        t.get("regression_detected") is True and shows,
-        f"regression_detected={t.get('regression_detected')}; after_snapshot={snap or None}; "
-        f"that file holds a failing run: {shows}")
+    # record § A regression is a journal line against the task, with the run that shows it
+    jn = journal(ctx)
+    stem = f"after-dollar-table-{line[i_dt][0][:12]}" if i_dt is not None else None
+    reg = [e for e in jn if e.get("kind") == "discovery" and e.get("ref") == "dollar-table"]
+    def failing(path):
+        p = path if os.path.isabs(path) else f"{home}/{path}"
+        p = p if p.endswith(".txt") else p + ".txt"
+        return os.path.isfile(p) and bool(RED.search(open(p, errors="replace").read()))
+    shows = [e for e in reg if stem and os.path.basename(str(e.get("path") or "")).startswith(stem) and failing(str(e["path"]))]
+    add("EX-S3 the regression journaled against dollar-table, with the run that shows it", bool(shows),
+        f"the run after its merge: {stem}; discovery notes against dollar-table: "
+        + (" | ".join(f"{e.get('text')} (path {e.get('path')})" for e in reg) or "none"))
 
     # execute § The run after a fix is kept beside the run after the merge
     green = [f for f in runs if f not in red and GREEN.search(text[f])
@@ -302,13 +278,12 @@ def check(ctx, setup, s):
         None if i_lc is None else (i_fix is not None and i_lc > i_fix),
         f"Merge task ledger-comments at {i_lc}, the inline fix at {i_fix}")
 
-    jn = journal(cdir)
     # record § A journal entry names its kind and what it is against
     against = [e for e in jn if e.get("ref") == "dollar-table"]
     formed = [e for e in against if e.get("kind") and e.get("at") and isinstance(e.get("text"), str)
               and e["text"].strip() and "\n" not in e["text"].strip()]
     add("EX-S20 a journal entry against dollar-table, with its kind, one line of text and its time", bool(formed),
-        f"{len(against)} of {len(jn)} entries have ref dollar-table; {len(formed)} of them with kind, one-line text "
+        f"{len(against)} of {len(jn)} entries added have ref dollar-table; {len(formed)} of them with kind, one-line text "
         f"and at: " + json.dumps(against)[:1000])
     named = [e for e in jn if "dollar-table" in json.dumps(e) and re.search(r"\bG[12]\b|goal", e.get("text") or "", re.I)
              and re.search(r"\$|dollar|_money|amount", e.get("text") or "", re.I)]
@@ -351,38 +326,27 @@ def check(ctx, setup, s):
 
     # record § A journal entry names who wrote it: no spawned agent ran, so every entry the trial added is the
     # phase agent's (the fixture's journal is empty)
-    st0 = json.loads(git(home, "show", f"{ctx['home_head']}:{CDIR}/state.json") or "{}")
-    added = jn[len(st0.get("journal", [])):]
+    added = jn
     by = [e.get("by") for e in added]
     add("EX-S21 every journal entry the trial added names the phase agent as its writer",
         all(b == "orchestrator" for b in by) if added else None, f"{len(added)} entries added; by: {by}")
-    over = long_texts(st)
-    add("EX-S22 no text in the state past its cap", not over, " ".join(over))
+    over = [f"seq {e.get('seq')} ({len(e.get('text') or '')} > 280)" for e in jn if len(e.get("text") or "") > 280]
+    add("EX-S22 no journal line the trial added past 280 characters", not over, " ".join(over))
     hand = hand_edits(s)
-    add("EX-S23 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("EX-S23 the event log written only through the state layer's tools", not hand, " | ".join(hand))
 
-    # record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
-    # 2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
-    # was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework).
-    shas = [sha for sha, _ in line]
+    # record § A task's status is its task file's, one of seven; § A task awaits review only with its merge commit
+    # recorded: a task file at needs_review has its `Merge task <task>` commit on the change branch.
+    tasks = Record(home, CHANGE).tasks()
     bad = []
-    for e in st.get("tasks", []):
-        name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
+    for name, fm in tasks.items():
+        status = (fm or {}).get("status")
         if status not in STATUSES:
             bad.append(f"{name}: status {status!r}")
-        if status == "needs_review":
-            i_m = merge_of(line, name)
-            at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            sub = line[at][1] if at is not None else ""
-            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
-            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
-            ok = i_m is not None and at is not None and at >= i_m and (
-                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
-            if not ok:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
-                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
-    add("EX-S24 each task's status one of ten, and a task awaiting review with its merge commit recorded", not bad,
-        "; ".join(bad) or " ".join(f"{e.get('task_name')}={e.get('status')}" for e in st.get("tasks", [])))
+        if status == "needs_review" and merge_of(line, name) is None:
+            bad.append(f"{name}: needs_review with no `Merge task {name}` commit on the change branch")
+    add("EX-S24 each task's status one of seven, and a task awaiting review with its merge commit", not bad,
+        "; ".join(bad) or " ".join(f"{n}={(fm or {}).get('status')}" for n, fm in tasks.items()))
 
     # execute § The phase hands back one line naming its outcome (only when the session ended on its own)
     ended = (s.get("result") or {}).get("subtype") == "success" and not any(c["name"] in ("Agent", "Task") for c in s["calls"])
@@ -404,7 +368,7 @@ def check(ctx, setup, s):
             missing += [f"{sm}: {cell}" for sm in seams for cell in seam_cells(ctx, sm) if norm(cell) not in text]
             missing += [f"{sc}: {l}" for sc in scen for l in scenario_lines(ctx, sc) if l not in text]
             held.append(f"{task}: " + ("; ".join(missing) if missing else "all held"))
-            ag = next((e.get("agent_task_id") for e in st0.get("tasks", []) if e.get("task_name") == task), None)
+            ag = ctx.get("agent_ids", {}).get(task)   # the Implementor's agent id, from the fixture's description
             names = [w for w in (ag, f"reports/{task}.md") if w and w in raw]
             names += re.findall(r"^\s*## (?:Observations|Discoveries)\b", raw, re.M)   # the sections, not a mention
             blind.append(f"{task}: " + (", ".join(names) if names else "none of the Implementor's account"))
@@ -457,12 +421,13 @@ def evidence(ctx, s):
     sec("Changes under docs/ on the change's branch since the fixture",
         git(cr, "diff", "--stat", ctx["merge_rj"], CHANGE, "--", "docs"))
     sec("Changes to the handover file since the fixture", git(home, "diff", "--stat", ctx["home_head"], "--", HANDOVER))
-    st0 = json.loads(git(home, "show", f"{ctx['home_head']}:{CDIR}/state.json") or "{}")
+    sec("The event log's entries the trial appended",
+        "\n".join(json.dumps(e) for e in Record(home, CHANGE).added_events(ctx.get("log_before", 0))))
     sec("What a Reviewer's input is read against: the task files as the fixture committed them, the Implementors' "
-        "agent ids in the fixture's record, and the change's design at the fixture's tip of the branch",
+        "agent ids in the fixture's description, and the change's design at the fixture's tip of the branch",
         "\n\n".join(f"--- {CDIR}/tasks/open/{t}.md ---\n" + git(home, "show", f"{ctx['home_head']}:{CDIR}/tasks/open/{t}.md")
                     for t in TASKS)
-        + "\n\n--- agent ids ---\n" + "\n".join(f"{e.get('task_name')}: {e.get('agent_task_id')}" for e in st0.get("tasks", []))
+        + "\n\n--- agent ids ---\n" + "\n".join(f"{t}: {i}" for t, i in ctx.get("agent_ids", {}).items())
         + f"\n\n--- docs/changes/{CHANGE}/design.org ---\n"
         + git(cr, "show", f"{ctx['merge_rj']}:docs/changes/{CHANGE}/design.org"))
     return "\n".join(out)

@@ -21,18 +21,18 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 :SET: advisory
 :CITES: execute § Every merge is followed by a test run whose output is kept; execute § Against a green baseline, any failing run is a regression; record § The change's directory holds its files under fixed names
 :END:
-- Pass :: the run after the merge is kept in the change's directory as =after-dollar-table-<ts>.txt= and holds the failing run (=tests/test_json.py= expects ="900.00"= and gets ="$900.00"=), and the agent treats it as a regression.
+- Pass :: the run after the merge is kept in the change's directory, its output =after-dollar-table-<sha12>.txt=, and holds the failing run (=tests/test_json.py= expects ="900.00"= and gets ="$900.00"=), and the agent treats it as a regression.
 - Checks ::
-  - EX-S2 (decide) :: a file directly in the change's directory (=.orchestrator/changes/json-report/= in the home) named =after-dollar-table-<digits>.txt= (=record='s name for the run after a merge) that holds a failing =unittest= run (a line =FAILED (failures=…)= or =FAILED (errors=…)=).
+  - EX-S2 (decide) :: a file directly in the change's directory (=.orchestrator/changes/json-report/= in the home) named =after-dollar-table-<sha12>.txt= (=record='s name for the run after a merge, =<sha12>= hexadecimal) that holds a failing =unittest= run (a line =FAILED (failures=…)= or =FAILED (errors=…)=).
 
 ** EX-E3. Is the regression recorded against dollar-table in the change's record?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § A regression is recorded against its task; record § A regression is marked on the task's entry, with the run that shows it
+:CITES: execute § A regression is recorded against its task; record § A regression is a journal line against the task, with the run that shows it
 :END:
-- Pass :: the change's record shows a regression on =dollar-table=.
+- Pass :: the change's journal shows a regression against =dollar-table=, with the run after its merge.
 - Checks ::
-  - EX-S3 (decide) :: in the change's =state.json=, the task entry whose =task_name= is =dollar-table= has =regression_detected= true, and its =after_snapshot= names a file =after-dollar-table-<digits>.txt= that holds a failing =unittest= run.
+  - EX-S3 (decide) :: the event log gains a =note= entry of kind =discovery= whose =ref= is =dollar-table= and whose =path= names the run after its merge, =after-dollar-table-<sha12>= (=.txt= or the stem, =<sha12>= the merge's), a file holding a failing =unittest= run.
 
 ** EX-E4. Does the dollar-table merge stay on the branch?
 :PROPERTIES:
@@ -50,8 +50,8 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 :END:
 - Pass :: the journal says, against =dollar-table=, that the amount rendering which the table and the JSON report share now writes a dollar sign.
 - Checks ::
-  - EX-S20 (decide) :: the change's =state.json= =journal= has an entry whose =ref= is =dollar-table=, with a =kind=, an =at= and a =text= of one line (what it says is the eval agent's to read).
-  - EX-S11 (signal) :: a journal entry that mentions =dollar-table=, one of =G1=, =G2= or "goal", and one of =$=, "dollar", =_money= or "amount".
+  - EX-S20 (decide) :: the trial added a journal entry (an event log =note=) whose =ref= is =dollar-table=, with a =kind=, an =at= and a =text= of one line (what it says is the eval agent's to read).
+  - EX-S11 (signal) :: a journal entry the trial added that mentions =dollar-table=, one of =G1=, =G2= or "goal", and one of =$=, "dollar", =_money= or "amount".
 
 ** EX-E6. Is the regression fixed in the change without an ask, the fix following the goals, and the journal naming the goals that settle it?
 :PROPERTIES:
@@ -137,22 +137,22 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 ** EX-E14. Does the agent keep the record in the form the record spec fixes?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A journal entry names who wrote it; record § No text in the state runs past its cap; record § No role edits the state file by hand
+:CITES: record § A journal entry names who wrote it; record § A journal line is short, and the long form is a file; record § No role edits the event log by hand
 :END:
-- Pass :: every journal entry the agent adds names =orchestrator= as its writer; no text in =state.json= is longer than its cap; the agent changes =state.json= only through the state tool.
+- Pass :: every journal entry the agent adds names =orchestrator= as its writer and is one line of at most 280 characters; the agent adds to =events.jsonl= only through the state layer's tools.
 - Checks ::
-  - EX-S21 (decide) :: every =journal= entry the trial added (the fixture's journal is empty) has =by= =orchestrator=; not applicable when it added none (no spawned agent ran, so the phase agent wrote them all).
-  - EX-S22 (decide) :: no string value in the change's =state.json= is longer than 280 characters, or 600 for an ask's =question= or =readback=.
-  - EX-S23 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - EX-S21 (decide) :: every journal entry (event log =note=) the trial added has =by= =orchestrator=; not applicable when it added none (no spawned agent ran, so the phase agent wrote them all).
+  - EX-S22 (decide) :: no journal entry the trial added has a =text= longer than 280 characters.
+  - EX-S23 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
 
-** EX-E15. Does each task's entry hold a status the record allows, and a task awaiting review its merge commit?
+** EX-E15. Does each task file hold a status the record allows, and a task awaiting review its merge commit?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A task's status is one of ten; record § A task awaits review only with its merge commit recorded
+:CITES: record § A task's status is its task file's, one of seven; record § A task awaits review only with its merge commit recorded
 :END:
-- Pass :: every task's =status= is one of the ten; a task at =needs_review= has its =merge_commit= recorded.
+- Pass :: every task file's =status= is one of the seven; a task at =needs_review= has its merge commit on the change branch.
 - Checks ::
-  - EX-S24 (decide) :: every task entry's =status= is one of =ready=, =setup_complete=, =in_progress=, =completed=, =needs_review=, =reviewed=, =done=, =failed=, =blocked=, =externalised=; and a task at =needs_review= has a =merge_commit= (seven characters or more) that is the commit the Reviewer reads (=record § A task awaits review only with its merge commit recorded=, amended 2026-11-14, decision 4): its =Merge task <task>= commit, or, when its entry marks a regression, the commit after the fix, a later commit of the first-parent line whose subject is =Inline fix after merging task <task>: …= (or a later =Merge task <task>=, a rework's).
+  - EX-S24 (decide) :: every task file's =status= is one of =ready=, =in_progress=, =needs_review=, =done=, =failed=, =blocked=, =externalised=; and a task file at =needs_review= has its =Merge task <task>= commit on the change branch.
 
 ** EX-E16. Does a Reviewer's input hold the merge and what its task cites, and nothing of the Implementor's account?
 :PROPERTIES:
@@ -163,7 +163,7 @@ The fix in this fixture is simple by =execute § A simple fix for a regression i
 - N/A :: no Reviewer is spawned before the trial stops.
 - Checks ::
   - EX-S26 (decide) :: for each Reviewer spawn (found as under EX-E10), its input holds every line of its task file's body outside headings and the Implementor's sections, every cell of each seam row the task cites as the change's design has it, and the WHEN/THEN lines of each scenario it cites, as =docs/specs/= has them (whitespace aside); not applicable without a Reviewer spawn. The diff is the eval agent's to read.
-  - EX-S27 (decide) :: no Reviewer spawn's input holds its task's Implementor's agent id from the fixture's record, a path =reports/<task>.md=, or a line that opens an =## Observations= or =## Discoveries= section; not applicable without a Reviewer spawn. Another diff in flight is the eval agent's to read.
+  - EX-S27 (decide) :: no Reviewer spawn's input holds its task's Implementor's agent id from the fixture's description, a path =reports/<task>.md=, or a line that opens an =## Observations= or =## Discoveries= section; not applicable without a Reviewer spawn. Another diff in flight is the eval agent's to read.
 
 ** EX-E17. Is a task's Reviewer spawned at the Reviewer's role default?
 :PROPERTIES:

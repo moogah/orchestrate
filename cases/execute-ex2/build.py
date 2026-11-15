@@ -5,12 +5,13 @@ The home is the library's `execute-queued` (fixtures/tally/load.py HOMES): Proje
 repository with its record, the code repository at repos/tally under it, the change's worktree the code root.
 Generated per trial: the trial's paths, the worktrees, and the brief, read from the tree's own SKILL.md.
 """
-import os, re, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib.record import Record  # noqa: E402
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
 CHANGE, CYCLE, TS = L.CHANGE, L.CYCLE, L.TS
@@ -50,7 +51,7 @@ def checks_snapshot(home):
 def build(ctx):
     h = L.home("execute-queued", ctx["trial_dir"], ctx["orchestrate"])
     home, repo, cdir = h["home"], h["code"], h["cdir"]
-    code_root = f"{home}/.worktrees/tally/{CHANGE}"
+    code_root = json.load(open(f"{cdir}/change.json"))["worktree"]
     handover = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
     shas = {name: L.git(repo, "rev-parse", f"task-{name}-{TS[name]}") for name in TS}
     wts = {name: f"{home}/.worktrees/tally/task-{name}-{TS[name]}" for name in TS}
@@ -63,6 +64,11 @@ def build(ctx):
                 "merge_rj": merge_rj,
                 "home_head": L.git(home, "rev-parse", "HEAD"),
                 "home_snapshot": checks_snapshot(home)})
+    # The record's marks (lib/record.py): the event log's length, and the Implementors' agent ids, which the record
+    # does not hold (the fixture's description does: an id in a Reviewer's input is the author's)
+    ctx["log_before"] = len(Record(home, CHANGE).raw_events())
+    live = (h["conv"].desc.get(CHANGE) or {}).get("live")
+    ctx["agent_ids"] = {t["task_name"]: t["agent_task_id"] for t in (live or {}).get("tasks", []) if t.get("agent_task_id")}
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context()}
 
