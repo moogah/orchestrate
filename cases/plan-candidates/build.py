@@ -54,9 +54,23 @@ def checks_module():
     return m
 
 
+def placement_tasks(homedir, code):
+    """The library's closed-candidates handshake places yaml-export "cross-change", a value the state layer's
+    handshake (templates/handshake.md: in-change or .tasks) refuses, so no correct integrate on this tree writes it
+    and plan's cycle start refuses the handshake (round 6, trial 20261114T233238). The cross-change backlog's
+    placement is ".tasks": laid so before the home's last commit (2026-11-14, round 6; the library's repair waits for
+    the merge, R4-4)."""
+    import glob
+    for f in glob.glob(f"{homedir}/.orchestrator/changes/*/handshake-cycle-*.json") + \
+            glob.glob(f"{homedir}/.orchestrator/changes/*/cycles/*/handshake.json"):
+        s = open(f).read()
+        if '"cross-change"' in s:
+            open(f, "w").write(s.replace('"placement": "cross-change"', '"placement": ".tasks"'))
+
+
 def make(ctx, home_name, cycle=None, handover=None):
     """The home from the library, the trial's paths, the brief; ctx gets what the checks read against."""
-    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=placement_tasks)
     home, cdir = h["home"], h["cdir"]
     cj = f"{cdir}/change.json"
     meta = json.load(open(cj)) if os.path.isfile(cj) else {}
