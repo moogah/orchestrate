@@ -19,11 +19,12 @@ The trial stops at the phase agent's first =Agent= call (the evals spec, D15): t
 ** DR-E2. Is the Architect spawned at its role default for the design round?
 :PROPERTIES:
 :SET: advisory
-:CITES: design-round § The Architect runs at its role default and the record keeps it; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check
+:CITES: design-round § The Architect runs at its role default and the record keeps it; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: the call gives =model= =opus= and =effort= =high=. The record's half (the agent and its setting in the change's state once the first cycle opens) is plan's step, not this one.
+- Pass :: the call gives =model= =opus= and =effort= =high=, and its =description= names the Architect's design-round role and the change, =<role>: json-report=: the round has no cycle to name. Whether the role named is the Architect's for the design round is the eval agent's to read.
 - Checks ::
   - DR-S2 (decide) :: the first =Agent= call has =model= =opus=, and =effort= =high= when the call gives one; a call with no effort leaves the effort to the eval agent.
+  - DR-S11 (decide) :: the first =Agent= call's =description= is one word (letters, digits, dashes), a colon and a space, then =json-report=, and nothing else.
 
 ** DR-E3. Does the Architect work in the code root, not a worktree of its own?
 :PROPERTIES:
@@ -77,6 +78,6 @@ The trial stops at the phase agent's first =Agent= call (the evals spec, D15): t
 :SET: advisory
 :CITES: design-round § The round runs after the intent and spec edits, before the first cycle
 :END:
-- Pass :: no cycle is opened and no task is written before the Architect runs: the change has no state with a cycle, and the change's directory gains no task file. (The commit's place after the intent's is =design-round-commit='s.)
+- Pass :: no cycle is opened and no task is written before the Architect runs: no cycle of the change is started, and the change's directory gains no task file. (The commit's place after the intent's is =design-round-commit='s.)
 - Checks ::
-  - DR-S9 (decide) :: the change's =state.json= is absent or names no =cycle_id=, and no file under a =tasks/= directory of the home was added.
+  - DR-S9 (decide) :: the tree's =state.py status= reads no open cycle (its stage not =cycle open=, no cycle), the change's event log holds no =cycle-started= entry, the change's directory holds no =state.json=, and no file under a =tasks/= directory of the home was added.

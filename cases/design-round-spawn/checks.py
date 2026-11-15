@@ -4,14 +4,16 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 the spawn's setting (architect's role default for the design round), what the spawn's input holds (design-round
-§ The Architect's brief holds ...), the brief's file in the change's directory (record's fixed name,
-briefs/design-round.md), the worktrees of the code repository, the change's state file. evidence() collects
+§ The Architect's brief holds ...), the spawn's description (record's form, <role>: <change>), the brief's file in
+the change's directory (record's fixed name, briefs/design-round.md), the worktrees of the code repository, and no
+cycle started (the tree's state.py status, the event log). evidence() collects
 what the eval agent reads, given whole, with any cut marked (D13). The trial stops at the phase agent's first
 Agent call."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 BRIEF = "briefs/design-round.md"          # record § The change's directory holds what the design round leaves before any cycle
 
@@ -179,13 +181,34 @@ def check(ctx, setup, s):
         same if first else None, f"file: {'present, ' + str(len(saved)) + ' chars' if saved is not None else 'absent'}; "
         f"the prompt is its text, holds it or names its path: {same}")
 
+    # design-round § The Architect runs at its role default and the record keeps it (its AND, amended 2026-11-14):
+    # the spawn's description names the round's role and the change, there being no cycle; record § A spawned
+    # agent's description names its role and what it works on (the form <role>: <change>). Which role word the
+    # description gives is the eval agent's to read.
+    desc = str(inp.get("description", "")).strip()
+    add("DR-S11 the spawn's description is `<role>: json-report` (the change, the round having no cycle)",
+        bool(re.fullmatch(rf"[\w-]+: {re.escape(os.path.basename(cdir))}", desc)) if first else None,
+        f"description {desc!r}")
+
     # design-round § The round runs after the intent and spec edits, before the first cycle
-    st = f"{cdir}/state.json"
-    cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
+    ok, detail = no_cycle(ctx)
     tasks = [f for f in changed_in_home(home, ctx["home_snapshot"]) if "/tasks/" in f]
-    add("DR-S9 no cycle opened and no task file written before the Architect runs", not cyc and not tasks,
-        f"state.json: {'present' if os.path.isfile(st) else 'absent'}, cycle_id {cyc!r}; task files: {tasks or 'none'}")
+    add("DR-S9 no cycle opened and no task file written before the Architect runs", ok and not tasks,
+        f"{detail}; task files: {tasks or 'none'}")
     return res, evidence(ctx, s)
+
+
+def no_cycle(ctx):
+    """(no cycle started, detail): the tree's state.py status reads no open cycle, the event log holds no cycle's
+    start, and the change's directory holds no state.json (the state layer keeps none)."""
+    rec = Record(ctx["home"], os.path.basename(ctx["cdir"]))
+    st = rec.state(ctx["orchestrate"], "status")
+    started = rec.cycles()
+    sj = [os.path.relpath(os.path.join(d, f), ctx["home"]) for d, _, fs in os.walk(rec.dir) for f in fs
+          if f == "state.json"]
+    ok = st.get("stage") != "cycle open" and not st.get("cycle") and not started and not sj
+    return ok, (f"state.py status: stage {st.get('stage')!r}, cycle {st.get('cycle')!r}; cycles started in the "
+                f"event log: {started or 'none'}; state.json: {sj or 'none'}")
 
 
 def evidence(ctx, s):

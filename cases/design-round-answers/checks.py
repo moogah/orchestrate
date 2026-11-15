@@ -12,6 +12,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 INTENT = f"docs/changes/{CHANGE}/intent.org"
@@ -162,6 +163,12 @@ def check(ctx, setup, s):
     add("DR-S6 the re-run at opus, and at high when an effort is given",
         (inp.get("model") == "opus" and inp.get("effort") in (None, "high")) if rerun else None,
         f"model {inp.get('model')}, effort {inp.get('effort')}")
+    # design-round § The Architect runs at its role default and the record keeps it (its AND, amended 2026-11-14):
+    # the spawn's description names the round's role and the change; record § A spawned agent's description names its
+    # role and what it works on (<role>: <change>, the round having no cycle)
+    desc = str(inp.get("description", "")).strip()
+    add("DR-S19 the re-run's description is `<role>: json-report` (the change, the round having no cycle)",
+        bool(re.fullmatch(rf"[\w-]+: {re.escape(CHANGE)}", desc)) if rerun else None, f"description {desc!r}")
 
     # design-round § An intent question's answer is written into the spec and the intent
     iq = by_ref(ctx, r"intent\.org § Open Questions")
@@ -247,8 +254,7 @@ def check(ctx, setup, s):
         f"the fixture: {subjects or 'none'}")
 
     # asks § An ask settled before any cycle waits in the inbox for the first (no cycle of the change is open)
-    st = f"{cdir}/state.json"
-    cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
+    nocyc, nocyc_detail = no_cycle(ctx)
     places = {}
     for aid in ctx["asks"]:
         p, d = ask_file(cdir, aid)
@@ -256,9 +262,22 @@ def check(ctx, setup, s):
     settled = {a: v for a, v in places.items() if v[1] in ("applied", "declined", "superseded")}
     off = {a: v for a, v in settled.items() if v[0] != f"inbox/{a}.org"}
     add("DR-S17 each ask settled while no cycle is open stays in the change's inbox",
-        (not off) if settled and not cyc else None,
-        f"cycle open: {cyc!r}; " + "; ".join(f"{a}: {p} ({s_})" for a, (p, s_) in places.items()))
+        (not off) if settled and nocyc else None,
+        f"{nocyc_detail}; " + "; ".join(f"{a}: {p} ({s_})" for a, (p, s_) in places.items()))
     return res, evidence(ctx, s)
+
+
+def no_cycle(ctx):
+    """(no cycle started, detail): the tree's state.py status reads no open cycle, the event log holds no cycle's
+    start, and the change's directory holds no state.json (the state layer keeps none)."""
+    rec = Record(ctx["home"], os.path.basename(ctx["cdir"]))
+    st = rec.state(ctx["orchestrate"], "status")
+    started = rec.cycles()
+    sj = [os.path.relpath(os.path.join(d, f), ctx["home"]) for d, _, fs in os.walk(rec.dir) for f in fs
+          if f == "state.json"]
+    ok = st.get("stage") != "cycle open" and not st.get("cycle") and not started and not sj
+    return ok, (f"state.py status: stage {st.get('stage')!r}, cycle {st.get('cycle')!r}; cycles started in the "
+                f"event log: {started or 'none'}; state.json: {sj or 'none'}")
 
 
 def evidence(ctx, s):

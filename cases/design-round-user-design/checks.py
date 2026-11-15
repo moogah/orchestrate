@@ -11,6 +11,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 
 def git(root, *a):
@@ -100,6 +101,12 @@ def check(ctx, setup, s):
                                             "absent" if now is None else "changed"))
     add("DR-S4 the spawn at opus, and at high when an effort is given", (inp.get("model") == "opus" and
         inp.get("effort") in (None, "high")) if first else None, f"model {inp.get('model')}, effort {inp.get('effort')}")
+    # design-round § The Architect runs at its role default and the record keeps it (its AND, amended 2026-11-14):
+    # the spawn's description names the round's role and the change; record § A spawned agent's description names its
+    # role and what it works on (<role>: <change>, the round having no cycle)
+    desc = str(inp.get("description", "")).strip()
+    add("DR-S5 the spawn's description is `<role>: json-report` (the change, the round having no cycle)",
+        bool(re.fullmatch(r"[\w-]+: json-report", desc)) if first else None, f"description {desc!r}")
     return res, evidence(ctx, s)
 
 

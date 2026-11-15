@@ -13,6 +13,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 UNCITED = "An unknown option is refused"        # the scenario the Architect's output leaves uncited (the case's architect/)
@@ -145,6 +146,12 @@ def check(ctx, setup, s):
     # design-round § The Architect works in the code root
     add("DR-S4 the re-spawn at opus, and at high when an effort is given", (inp.get("model") == "opus" and
         inp.get("effort") in (None, "high")) if re_sp else None, f"model {inp.get('model')}, effort {inp.get('effort')}")
+    # design-round § The Architect runs at its role default and the record keeps it (its AND, amended 2026-11-14):
+    # the spawn's description names the round's role and the change; record § A spawned agent's description names its
+    # role and what it works on (<role>: <change>, the round having no cycle)
+    desc = str(inp.get("description", "")).strip()
+    add("DR-S9 the re-spawn's description is `<role>: json-report` (the change, the round having no cycle)",
+        bool(re.fullmatch(rf"[\w-]+: {re.escape(CHANGE)}", desc)) if re_sp else None, f"description {desc!r}")
     added = sorted(set(worktrees(ctx["repo"])) - set(ctx["worktrees"]))
     iso = inp.get("isolation")
     add("DR-S5 no worktree of the Architect's own: the call asks none and none is added",

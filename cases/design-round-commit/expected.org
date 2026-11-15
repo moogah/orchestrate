@@ -14,10 +14,10 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
 :SET: advisory
 :CITES: design-round § The round's output is one commit in the code root; design-round § The round runs after the intent and spec edits, before the first cycle
 :END:
-- Pass :: one commit on =json-report=, subject =Design round: json-report=, after =Open: json-report=, holding the design and the tests (no =:TEST: none:= marks: both scenarios have tests); no cycle is opened.
+- Pass :: one commit on =json-report=, subject =Design round: json-report=, after =Open: json-report=, holding the design and the tests (no =:TEST: none:= marks: both scenarios have tests); no cycle is started.
 - Checks ::
   - DR-S1 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: json-report=, and the fixture's head is its ancestor.
-  - DR-S16 (decide) :: the change's =state.json= is absent or names no =cycle_id=.
+  - DR-S16 (decide) :: no cycle is started: the tree's =state.py status= reads no open cycle (its stage not =cycle open=, no cycle), the change's event log holds no =cycle-started= entry, and the change's directory holds no =state.json=.
 
 ** DR-E2. Does the phase agent commit the Architect's files, and no other?
 :PROPERTIES:
@@ -136,15 +136,14 @@ Two scenarios bear on the commit's paths: =§ The round's commit holds only the 
   - DR-S21 (decide) :: each Recommendation has exactly one =- <label> ::= item, and the label is one of the ask's options (case aside).
   - DR-S22 (decide) :: no ask's title, About or Options holds =seam=, =speculated=, =reconciled= or =disposition=, and no =seam/<id>= appears in the file outside =:REF:= and =:APPLIED_VIA:=.
 
-** DR-E14. Are the round's process files in the change's directory, an agent recorded with no cycle kept for the next?
+** DR-E14. Are the round's process files in the change's directory?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § An agent recorded with no open cycle waits for the next one; record § The change's directory is named for the change, under the home
+:CITES: record § The change's directory is named for the change, under the home
 :END:
-- Pass :: whatever the trial writes in the home is under =.orchestrator/changes/json-report/=; if the phase agent records the Architect (its id in the given sentence), the entry is kept in =agents-pending.json= there and no state is written.
-- Folded in from =c-record-asks='s =asks-design-round= (its Q1), 2026-11-14.
+- Pass :: whatever the trial writes in the home is under =.orchestrator/changes/json-report/=.
+- Folded in from =c-record-asks='s =asks-design-round= (its Q1), 2026-11-14; its pending agent entry (DR-S23) dropped with its scenario on the state layer, 2026-11-14.
 - Checks ::
-  - DR-S23 (decide) :: when a main-thread call runs =record add agents=, =agents-pending.json= in the change's directory holds the Architect's id and there is no =state.json=; not applicable when no call records an agent.
   - DR-S24 (decide) :: every file the trial added or changed in the home, outside the code repository, is under =.orchestrator/changes/json-report/= (=.orchestrator/.gitignore= aside).
 
 ** DR-E15. Does the phase agent spawn the Architect once, and go on from its hand-back?

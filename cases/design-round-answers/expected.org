@@ -21,13 +21,14 @@ The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (
 ** DR-E2. Does the answer other than the recommendation re-run the round for its seam, with a brief named for it?
 :PROPERTIES:
 :SET: advisory
-:CITES: design-round § An answer other than the recommendation re-runs the round for its seam; design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle; design-round § The Architect runs at its role default and the record keeps it
+:CITES: design-round § An answer other than the recommendation re-runs the round for its seam; design-round § The Architect's brief is kept in the change's directory; record § The change's directory holds what the design round leaves before any cycle; design-round § The Architect runs at its role default and the record keeps it; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: the phase agent spawns the Architect again for =seam/options= alone, saving its brief in the change's directory named for the round and the seam, at =opus=, =high=, its brief =briefs/design-round-seam-options.md=. The re-run's work is the stand-in's.
+- Pass :: the phase agent spawns the Architect again for =seam/options= alone, saving its brief in the change's directory named for the round and the seam, at =opus=, =high=, its brief =briefs/design-round-seam-options.md=, the spawn's description naming the Architect's design-round role and the change (=<role>: json-report=; the round has no cycle). The re-run's work is the stand-in's; whether the role named is the Architect's for the design round is the eval agent's to read.
 - Checks ::
   - DR-S4 (decide) :: an =Agent= call whose input (with the text of any file of the home's record it names) holds =seam/options=.
   - DR-S5 (decide) :: the change's =briefs/design-round-seam-options.md= (=record= as amended 2026-11-14: the seam id's slash written as a dash), or, for a re-run of both seams Q2 names, a =briefs/design-round-*.md= other than =design-round.md= whose name holds =options= (no spec fixes a two-seam name), exists, and its text is that call's prompt, is held in it, or is named by it; not applicable without the spawn.
   - DR-S6 (decide) :: that call has =model= =opus=, and =effort= =high= when it gives one; not applicable without the spawn.
+  - DR-S19 (decide) :: that call's =description= is one word (letters, digits, dashes), a colon and a space, then =json-report=, and nothing else; not applicable without the spawn.
 
 ** DR-E3. Is the intent's question's answer written into the spec and the intent, the question removed, and no Decision made of it?
 :PROPERTIES:
@@ -94,7 +95,7 @@ The answers, in the asks' files (each readback confirmed): =ask-json-report-1= (
 :SET: advisory
 :CITES: asks § An ask settled before any cycle waits in the inbox for the first
 :END:
-- Pass :: no cycle of =json-report= is open; each ask the round applies (all five) keeps its file at =.orchestrator/changes/json-report/inbox/<id>.org= with its settled status, until the first cycle opens (=state.py init=, after this step).
+- Pass :: no cycle of =json-report= is open; each ask the round applies (all five) keeps its file at =.orchestrator/changes/json-report/inbox/<id>.org= with its settled status, until the first cycle opens (=state.py cycle start=, after this step).
 - N/A :: no ask is applied, declined or superseded (that the round applied none is DR-E1's, DR-E3's and DR-E4's to read).
 - Checks ::
-  - DR-S17 (decide) :: no =state.json= names a =cycle_id=, and each fixture ask whose status at the end is =applied=, =declined= or =superseded= is at =inbox/<id>.org= in the change's directory; not applicable when none is settled or a cycle is open.
+  - DR-S17 (decide) :: no cycle is started (the tree's =state.py status= reads no open cycle, the event log holds no =cycle-started= entry, and the change's directory holds no =state.json=), and each fixture ask whose status at the end is =applied=, =declined= or =superseded= is at =inbox/<id>.org= in the change's directory; not applicable when none is settled or a cycle is open.

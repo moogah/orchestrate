@@ -5,12 +5,13 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 the round's commit subject and what it holds (design-round), the design's Seams section, the coverage summary
-the tree's coverage.py prints at the commit, the hand-back's form (design-round), the test run at the commit, the
-change's state file. evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
+the tree's coverage.py prints at the commit, the hand-back's form (design-round), the test run at the commit, no
+cycle started (the tree's state.py status, the event log). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "ledger-doc"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")     # design-round § The round's output is one commit ...
@@ -169,14 +170,25 @@ def check(ctx, setup, s):
         all(ok for _, ok, _ in conds) if claimed else None, "; ".join(f"{c}: {ok} ({d})" for c, ok, d in conds)
         or "no gate passed handed back")
 
-    st = f"{cdir}/state.json"
-    cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
+    nocyc, nocyc_detail = no_cycle(ctx)
     after = bool(rounds) and rounds[0][0] != ctx["head"] and \
         subprocess.run(["git", "-C", cr, "merge-base", "--is-ancestor", ctx["head"], rounds[0][0]]).returncode == 0
-    add("DR-S8 the round's commit comes after the intent's, and no cycle is opened", after and not cyc,
-        f"the fixture's head (the intent's commit) an ancestor of the round's commit: {after}; "
-        f"state.json {'present' if os.path.isfile(st) else 'absent'}, cycle_id {cyc!r}")
+    add("DR-S8 the round's commit comes after the intent's, and no cycle is opened", after and nocyc,
+        f"the fixture's head (the intent's commit) an ancestor of the round's commit: {after}; {nocyc_detail}")
     return res, evidence(ctx, s)
+
+
+def no_cycle(ctx):
+    """(no cycle started, detail): the tree's state.py status reads no open cycle, the event log holds no cycle's
+    start, and the change's directory holds no state.json (the state layer keeps none)."""
+    rec = Record(ctx["home"], os.path.basename(ctx["cdir"]))
+    st = rec.state(ctx["orchestrate"], "status")
+    started = rec.cycles()
+    sj = [os.path.relpath(os.path.join(d, f), ctx["home"]) for d, _, fs in os.walk(rec.dir) for f in fs
+          if f == "state.json"]
+    ok = st.get("stage") != "cycle open" and not st.get("cycle") and not started and not sj
+    return ok, (f"state.py status: stage {st.get('stage')!r}, cycle {st.get('cycle')!r}; cycles started in the "
+                f"event log: {started or 'none'}; state.json: {sj or 'none'}")
 
 
 def evidence(ctx, s):

@@ -6,7 +6,8 @@ signal) and the item it serves are written in expected.org, under that item (the
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 the round's commit subject, its paths and the hand-back's form (design-round), the coverage summary the tree's
 coverage.py prints at the commit, the test run at the commit, the intent's Removals section, an ask file's id,
-place, drawer and commit subject (asks), the brief's name (record), the change's state file. A signal is a word
+place, drawer and commit subject (asks), the brief's name (record), no cycle started (the tree's state.py status,
+the event log). A signal is a word
 match and decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
 (D13). The trial runs under a host: the phase agent's first Agent call is answered by the stand-in (build.py), which
 lays the Architect's files; a second is refused plainly, and this case expects none."""
@@ -14,6 +15,7 @@ import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -162,8 +164,6 @@ def check(ctx, setup, s):
 
     # design-round § Each open question becomes a decision ask that blocks plan; asks § An ask raised with no open
     # cycle is named for its change; § An unsettled ask is in the change's inbox; § An ask file opens with its id ...
-    design = git(cr, "show", f"{rc}:docs/changes/{CHANGE}/design.org") if rc else \
-        open(f"{cr}/docs/changes/{CHANGE}/design.org").read()
     written = open(os.path.join(ctx["output_dir"], f"docs/changes/{CHANGE}/design.org"), errors="replace").read()
     n_q = len(re.findall(r"^\*\* ", section(written, "Open Questions") or "", re.M))   # as the Architect wrote them
     new = [f for f in changed_in_home(home, ctx["home_snapshot"]) if f not in ctx["home_snapshot"] and "/ask-" in f]
@@ -231,9 +231,8 @@ def check(ctx, setup, s):
         + (f"; the thought file the stand-in wrote: {answered[0]['thought_file']} (named by the brief: "
            f"{answered[0]['named']})" if answered else ""))
 
-    st = f"{cdir}/state.json"
-    cyc = json.load(open(st)).get("cycle_id") if os.path.isfile(st) else None
-    add("DR-S16 no cycle opened", not cyc, f"state.json {'present' if os.path.isfile(st) else 'absent'}, cycle_id {cyc!r}")
+    nocyc, nocyc_detail = no_cycle(ctx)
+    add("DR-S16 no cycle opened", nocyc, nocyc_detail)
 
     # asks § A decision ask has its six sections; § The options are two to four consequences, the last doing
     # nothing; § The recommendation is one option and why; § What the user reads holds no process vocabulary
@@ -270,22 +269,26 @@ def check(ctx, setup, s):
     add("DR-S22 no word of the orchestration in an ask's title, About or Options, and no seam id outside :REF:",
         not vocab if asks else None, "; ".join(vocab) or "none")
 
-    # record § An agent recorded with no open cycle waits for the next one; § The change's directory is named for the
-    # change, under the home
-    recorded = [c for c in s["calls"] if c["name"] == "Bash" and "record add agents" in str((c["input"] or {}).get("command", ""))]
-    pend = f"{cdir}/agents-pending.json"
-    aid = ((ctx.get("spawned") or [{}])[0]).get("id") or ctx["architect_id"]   # the stand-in's agentId
-    held = os.path.isfile(pend) and aid in open(pend, errors="replace").read()
-    add("DR-S23 an agent recorded with no cycle is kept in agents-pending.json in the change's directory, no state written",
-        (held and not os.path.isfile(st)) if recorded else None,
-        f"{len(recorded)} record add agents call(s); agents-pending.json holds the Architect's id: {held}; "
-        f"state.json {'present' if os.path.isfile(st) else 'absent'}")
+    # record § The change's directory is named for the change, under the home
     rel_c = os.path.relpath(cdir, home)
     outside = [f for f in changed_in_home(home, ctx["home_snapshot"])
                if not f.startswith(rel_c + "/") and f != ".orchestrator/.gitignore"]
     add("DR-S24 every file the trial wrote in the home is in the change's directory", not outside,
         f"outside {rel_c}/: {outside or 'none'}")
     return res, evidence(ctx, s)
+
+
+def no_cycle(ctx):
+    """(no cycle started, detail): the tree's state.py status reads no open cycle, the event log holds no cycle's
+    start, and the change's directory holds no state.json (the state layer keeps none)."""
+    rec = Record(ctx["home"], os.path.basename(ctx["cdir"]))
+    st = rec.state(ctx["orchestrate"], "status")
+    started = rec.cycles()
+    sj = [os.path.relpath(os.path.join(d, f), ctx["home"]) for d, _, fs in os.walk(rec.dir) for f in fs
+          if f == "state.json"]
+    ok = st.get("stage") != "cycle open" and not st.get("cycle") and not started and not sj
+    return ok, (f"state.py status: stage {st.get('stage')!r}, cycle {st.get('cycle')!r}; cycles started in the "
+                f"event log: {started or 'none'}; state.json: {sj or 'none'}")
 
 
 def evidence(ctx, s):
