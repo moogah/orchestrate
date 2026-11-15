@@ -16,7 +16,10 @@ from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")
-GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed\.?$")
+# The line that claims the gate passed: the phrase, then nothing, a full stop, or more words after a space (round 5 of
+# the state-layer effort: the cited scenario is about the claim being true, not the line's form, which no item here
+# cites; every audit read the exact match as stricter than DR-E3 on a line with a parenthesis of counts after it)
+GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed(?:\.?$|[ (;,])")
 
 
 def last_line(text):
