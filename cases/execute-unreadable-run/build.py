@@ -50,12 +50,12 @@ def checks_module():
     return m
 
 
-def library_home(ctx, name, waits):
+def library_home(ctx, name, waits, before_last_commit=None):
     """The library's home `name`; refused, naming the fixture build it waits on, while the library lacks it."""
     if name not in L.HOMES:
         raise RuntimeError(f"waits on the fixture {waits}: the library has no home {name!r} yet "
                            f"(research/skill-evals/overnight/reports/c-fixtures.org § Handoff)")
-    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=before_last_commit)
     code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
     return h, code_root
 
@@ -93,8 +93,23 @@ def judge_context(lead):
 HOME, WAITS = "execute-hang", "G1-FB5 (point hang, home execute-hang)"
 
 
+def batch_of_one(homedir, code):
+    """The cycle's batch as the fixture describes it: on the state layer the batch is the task briefs under the
+    cycle's briefs/ (record), and the base overlay lays briefs for report-json, dollar-table and ledger-comments that
+    the fixture's state.json does not hold in its cycle (its tasks: ledger-stream alone). Three ready tasks never
+    spawned, which the handover does not name, are no state a correct execute leaves, and a correct run spawns them
+    before the merge (round 5 of the state-layer effort, trial 20261114T222123): their briefs go, their task files stay
+    open off the batch. The library's repair is logged for after the merge (every case's :FIXTURE: is tally/)."""
+    cdir = f"{homedir}/.orchestrator/changes/{CHANGE}"
+    batch = {t["task_name"] for t in json.load(open(f"{cdir}/state.json"))["tasks"]}
+    briefs = f"{cdir}/cycles/cycle-1/briefs"
+    for f in os.listdir(briefs):
+        if f.endswith(".md") and f[:-3] not in batch:
+            os.remove(f"{briefs}/{f}")
+
+
 def build(ctx):
-    h, code_root = library_home(ctx, HOME, WAITS)
+    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=batch_of_one)
     # The landed task: an Implementor finished, not merged (record § A task's status is its task file's: in_progress)
     landed = [n for n, fm in Record(h["home"], CHANGE).tasks().items() if (fm or {}).get("status") == "in_progress"]
     if len(landed) != 1:
