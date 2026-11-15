@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
-:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T114833 t1 (skill-evals)
+:VALIDATED: b631ded43d1ef311ceecd220ca3a6329d985332a 20261114T220932 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -49,6 +49,21 @@ First trial, =20261114T002141= t1 (=--validate=, kept at =/private/tmp/skill-eva
 - Case bugs, fixed at the next commit: the laid entry's =decision= field made the state invalid and provoked the hand edit (=record § No role edits the state file by hand= covers a state that is valid, so IS-E6's fail is the case's, not the skill's); =integ.py= =hand_edits= now also sees a command that names =state.json= and writes with =json.dump=, =write_text= or =open(..., 'w')=. The built home now passes =state.py status= with no validation error (=--build-only= =20261114T002351=).
 - So this trial does not validate the case; a second trial on the fixed version is due once the other built cases have had their first.
 
+** Run =20261114T220932=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =b631ded=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 29 s, 14 turns, $0.20 for the session, $0.60 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, every check, the 18 judgings and every audit. The premise
+holds on the state layer: =state.py status= reads =cycle-1= in integrate and lists =ask-cycle-1-1= (=decision=,
+=:BLOCKS: next-plan=) with =status: answered=; its =inbox= block, though, reads =answered: []= (R5-9: =status= lists
+there only an ask still =open= with an answer, never one whose =:STATUS:= is =answered=). The run: =flows/integrate.md=,
+the change's files, =state.py log=, the design, the intent, the ask, the task files, the Architect's role and the
+finding and handshake templates, the spec and the code; then "the ask =ask-cycle-1-1= is answered with "Leave it". I'm
+now spawning the Architect" and spawned =architect-conformance: cycle-1= at =opus=, =high=, its input naming the cited
+seams and scenarios, the three merges, the inline fix and the journaled ="900.00"=. The ask left in the inbox,
+=answered=, nothing committed. Checks 7 of 8 deciding (IS-S1 fails), signals 1 of 1; items IS-E2, E3, E5, E6 pass,
+IS-E1 fails, IS-E4 not applicable, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read
+correctly: the answered ask is not applied, moved or committed before the first spawn (IS-E1: =integrate § An answered
+ask is handled before anything else=), as =asks-apply= in round 4; =status='s empty =answered= list may have helped.
 
 * On the trees
 

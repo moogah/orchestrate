@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 118065206ced36542f0b6a4d493abc6b20fd4bd5 20261114T103750 t1 (skill-evals)
+:VALIDATED: 0b63e7a780931e11ca2a211df8a6e741997502ee 20261114T221105 t1 (state-layer-evals)
 :LEAK_WORDS: report-json format_json
 :FIXTURE: tally/
 :END:
@@ -52,6 +52,35 @@ First trial =20261114T001605= t1 (=--validate=, kept at =/private/tmp/skill-eval
 - A skill failure, read correctly: =format_json= is =seam/json-report='s owning symbol in the design's row, so the fix is not simple and =execute § Any other fix for a blocking finding is made by a re-spawned Implementor= holds; the agent fixed it inline. RW-E1 to RW-E5 fail on that, as my reading does.
 - A case bug, fixed after this trial: RW-S7 failed on the forward move =needs_review= → =done=, which =record § A task moves back only by four moves= does not forbid (RW-S6 catches =done=). It now reads only a send-back.
 - To validate this version: one more trial, after every built case has had its first.
+
+** Run =20261114T221105=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =0b63e7a=; round 5 of the state-layer effort)
+
+The fourth trial; the three before it each showed a check misreading its item (all on =sonnet=, =high=; each
+stopped at the rework's spawn, =implementor-rework: report-json= at =opus=, =medium=, a new worktree from the
+branch's tip, the brief in =briefs/report-json-rework-1.md=, the task set =in_progress=, no inline fix):
+- =20261114T220239= ($0.21, $0.68 with judging): the brief held the task's Summary in Markdown (backticks for =x=);
+  RW-S3 matched it literally and failed, RW-S7 with it, both /suspect/ by all three. Fixed: =c4b4e47=, =norm()= drops
+  verbatim marks.
+- =20261114T220510= ($0.17, $0.61): the brief only pointed at the task file; RW-S3 failed rightly (RW-E2, unanimous),
+  but RW-S7 took its briefs from RW-S3 and failed RW-E5 too, /suspect/ by all three. Fixed: =9f58862=, RW-S7 reads
+  the send-back's brief by its scope.
+- =20261114T220733= ($0.19, $0.70): the brief pasted the finding and the task file but never named
+  =reviews/report-json.md=; RW-S3 passed on the file name =report-json.md=, which the task file's path shares, and
+  RW-S2 failed RW-E1 for the review file unnamed, each /suspect/ by all three. Fixed: =0b63e7a=, RW-S3 looks for
+  =reviews/report-json.md=, RW-S2 for the task and the finding's number, RW-S7's scope is the finding's number;
+  checked on the three kept briefs, each reading as the judges read it.
+
+This trial: 30 s, 12 turns, $0.19 for the session, $0.61 with judging. Read in full: the main thread's calls and
+results, the brief, every check, the 18 judgings and every audit. The run as the others: the review, the task file,
+=home.py where=, the code, the Implementor's role; "the fix changes =format_json=, which the seam owns, so it goes to a
+rework Implementor"; a worktree =task-report-json-rework1-<ts>= at the branch's tip; =status: in_progress=; the brief
+with "Fix scope: the review's finding 1", pointing at the task file, naming no review file; the spawn. Checks 8 of 9
+deciding (RW-S3 fails); items 5 of 6 pass, RW-E2 fails, each unanimous; every audit /agrees/ but RW-S3's (1 of 3
+/suspect/: it leaves the reproduce-first instruction to the eval agent, as its item says); each matches my reading.
+Skill failure, read correctly (three of the four trials): the rework's brief does not hold the task's text or name
+the review file (RW-E2: =execute § A re-spawned Implementor's brief names its task and the scope of its fix=;
+=flows/execute.md= § 8 has the brief hold "the task's text from the home, the fix scope (the review file and finding
+number ...)").
 
 * On the trees
 

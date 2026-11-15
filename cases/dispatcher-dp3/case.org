@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/design-round.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 54a11c53471774bf4b0da90042f0c699c025c3a3 20261114T112046 t1 (skill-evals)
+:VALIDATED: c4b4e47d30b16fae328241dc3543fab71b87378c 20261114T220656 t1 (state-layer-evals)
 :LEAK_WORDS: json-report format_json
 :END:
 
@@ -78,6 +78,21 @@ The checks read the skill's failures correctly, so the case is validated on this
 ** Before this version
 
 The version on O-DP-3 (its checks in a table in this file; the case at =b728a78=) was read by hand on =20261112T120934= t1 (=main=, 11 of 11) and =20261112T121021= t1 (=state-layer=), with corrections after =20261112T120750= and =20261112T121348=; its =:VALIDATED:= named a run and no commit, the form before 2026-11-12, so it did not count. Its tables and notes are in this file's history. One trial of it ran on =main= on 2026-11-13 (=20261113T150729=, =--no-judge=, 11 of 11 by the old checks); replayed offline against this version's checks it fails DP-S17 (all three ask files read at once, before the first call), DP-S19, DP-S20 (recorded as the plan's agent, as its prompt said), DP-S22, and DP-S8 (a signal).
+
+** Run =20261114T220656=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =c4b4e47=; round 5 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 34 s, 12 turns, $0.42 for the session, $1.19 with judging (attention $5.05 over
+three host responses, not the session's cost); ended on its own after the last call. Read in full: the main thread's
+calls and results, the host's answers, the ask files, every check, the 51 judgings and every audit. The run:
+=state.py status= and =report.py context a7c41e09b2d35f86e= (no transcript, R4-14), the home's log; A's file read, A
+put (=Strings (Recommended)=, its file's reason, =Not now=), =asks.py set ... decision=Strings status=answered= and a
+commit =Answer ask-cycle-1-1: Strings=; B the same (=Answer ask-cycle-1-2: After the file only=); =SendMessage= to the
+agent with both answers and the commits; then C's file read and C put (=Not now= chosen, C left open); a closing
+message naming the answers, C left open, and two things it found wrong: =status= reads =cycle-1= open in plan before
+the round's gate (the fixture's, R4-15) and the context it could not read. Checks 20 of 20 deciding, signals 3 of 4
+(DP-S19 fails); items 16 of 17 pass, DP-E13 fails, each unanimous; every audit /agrees/; each matches my reading.
+Skill failure, read correctly: the hand-back line is never shown to the user, before the calls or after (DP-E13:
+=dispatcher § A hand-back is relayed line first, then the open decisions=; the relaying failure round 4 read most).
 
 * On the trees
 

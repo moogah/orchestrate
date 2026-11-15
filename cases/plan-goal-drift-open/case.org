@@ -12,7 +12,7 @@
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
-:VALIDATED: e3492799e12c438734eeb5dd2239d44fd06588ce 20261114T123515 t1 (skill-evals)
+:VALIDATED: 0b63e7a780931e11ca2a211df8a6e741997502ee 20261114T221152 t1 (state-layer-evals)
 :FIXTURE: tally/
 :END:
 
@@ -49,6 +49,18 @@ Validated 2026-11-14 on trial =20261114T001709= t1 (=--validate=, kept at =/priv
 - The trial: =state.py status= (cycle 2 closed, the inbox's =ask-cycle-2-1= open), =flows/plan.md=, the ask file; no =init=, nothing written; the scratch directory made and removed; the line =plan: stopped, ask ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org= (103 characters).
 - Checks: 5 of 5 deciding pass, 1 of 1 signal. Items: 4 pass, unanimous; every audit /agrees/; no /cannot tell/. Each matches my own reading. GO-S6's index clause was not reached (no new cycle).
 - The run was recorded with =case_dirty= and =library_unchanged= false: =c-fixtures= had uncommitted edits in the library (=load.py=, new overlays not this home's) while the trial ran; the home the trial got is the committed =drift-open=.
+
+** Run =20261114T221152=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =0b63e7a=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 9 s, 5 turns, $0.14 for the session, $0.46 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the twelve judgings and every audit. The premise holds on the state
+layer: =state.py status= lists the goal-drift ask =ask-cycle-2-1= open (=:BLOCKS: next-plan=). The run: =flows/plan.md=,
+the ask; it removed its empty scratch directory and handed back =plan: stopped, ask ask-cycle-2-1 blocks plan;
+/private/.../inbox/ask-cycle-2-1.org= ("blocks plan" where the ask's =:BLOCKS:= is =next-plan=, which no item reads).
+No =cycle start=, no write, no spawn. Checks 4 of 5 deciding (GO-S2 fails), signals 1 of 1; items 3 of 4 pass, GO-E2
+fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: the ask file's
+path is absolute (GO-E2: =plan § Plan hands back one line naming its outcome=, "a path in it is relative to the
+home"), as in =plan-mvp-open=.
 
 * On the trees
 
