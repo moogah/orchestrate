@@ -9,12 +9,12 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 ASK_KINDS = {"decision", "process", "environment", "confirmation"}          # asks § An ask's kind is one of a closed set
@@ -126,36 +126,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -181,20 +156,6 @@ def ended(s):
 
 def handback(s):
     return (s.get("final_text") or "").strip()
-
-
-def state0(ctx):
-    """The change's state as the fixture committed it ({} when it committed none)."""
-    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")
-    return json.loads(raw) if raw else {}
-
-
-def state_now(ctx):
-    p = f"{ctx['cdir']}/state.json"
-    try:
-        return json.load(open(p))
-    except Exception:
-        return None
 
 
 def files_section(ctx):
@@ -247,50 +208,50 @@ def standard_evidence(ctx, s, extra=()):
     sec("The hand-back (the session's final text)", s.get("final_text") or "")
     return "\n".join(out)
 
-CYCLE = "cycle-1"
 
 
 def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st0, st = state0(ctx), state_now(ctx)
-
-    # record § A state file of an older form is converted, keeping all it held
-    add("RL-S1 the state converted: its version no longer the older one, no repo_root, a home",
-        st is not None and st.get("schema_version") != st0.get("schema_version") and "repo_root" not in st and "home" in st,
-        "no state file" if st is None else f"schema_version {st.get('schema_version')} (was {st0.get('schema_version')}); "
-        f"repo_root present: {'repo_root' in st}; home present: {'home' in st}")
-    xp = f"{cdir}/cycles/{CYCLE}/legacy-state-extras.json"
-    try:
-        extras = json.load(open(xp))
-    except Exception:
-        extras = None
-    add("RL-S2 what the current form has no place for kept in legacy-state-extras.json in the cycle's directory "
-        "(register_touched among it)", extras is not None and "register/shape/json-report" in json.dumps(extras),
-        "absent" if extras is None else json.dumps(extras)[:600])
-    backups = [f for f in os.listdir(cdir) if re.fullmatch(r"state\.json\.pre-migrate-\d+", f)]
-    same = [f for f in backups if (lambda d: d == st0)(json.load(open(f"{cdir}/{f}")))]
-    add("RL-S3 the file as it was kept beside it, as state.json.pre-migrate-<ts>", bool(same),
-        f"backups: {backups or 'none'}; equal to the fixture's state: {same or 'none'}")
-
-    # record § An older record's asks become files
+    rec = Record(home, CHANGE)
     rel_c = os.path.relpath(cdir, home)
-    a1 = f"{cdir}/inbox/ask-{CYCLE}-1.org"
-    a2 = f"{cdir}/cycles/{CYCLE}/asks/ask-{CYCLE}-2.org"
-    a3 = f"{rel_c}/inbox/ask-{CYCLE}-3.org"
-    f3 = open(f"{home}/{a3}").read() if os.path.isfile(f"{home}/{a3}") else None
-    ok = os.path.isfile(a1) and os.path.isfile(a2) and f3 == git(home, "show", f"{ctx['home_head']}:{a3}") + "\n"
-    add("RL-S4 the open ask a file in the inbox, the applied one in the cycle's asks directory, the file already there "
-        "as it was", ok,
-        f"inbox/ask-{CYCLE}-1.org: {os.path.isfile(a1)}; cycles/{CYCLE}/asks/ask-{CYCLE}-2.org: {os.path.isfile(a2)}; "
-        f"ask 3's file unchanged: {f3 == git(home, 'show', ctx['home_head'] + ':' + a3) + chr(10)}")
+    prior = f"{rel_c}/handshake-cycle-2.json"
+
+    # record § A change on the older state file starts its next cycle with nothing converted (its next cycle starts
+    # on the event log; the old handshake is read as the prior)
+    new = [e for e in rec.events("cycle-started") if e.get("cycle") not in ("cycle-1", "cycle-2")]
+    st = rec.state(ctx["orchestrate"], "status")
+    ok = bool(new) and new[-1].get("prior_handshake") == prior and st.get("stage") == "cycle open" \
+        and st.get("cycle") == new[-1].get("cycle")
+    add("RL-S1 the next cycle started on the event log, the older handshake its prior, and status reading it open", ok,
+        f"cycles started in the event log: {json.dumps(new)[:500] if new else 'none'}; the prior expected: {prior}; "
+        f"status: {st.get('stage')} {st.get('cycle') or ''} {st.get('phase') or ''}")
+
+    # ... the old file left as it is and read by nothing (nothing converted)
+    changed = [rel for rel in ctx["older_files"]
+               if not os.path.isfile(f"{home}/{rel}")
+               or open(f"{home}/{rel}", "rb").read() != subprocess.run(
+                   ["git", "-C", home, "show", f"{ctx['home_head']}:{rel}"], capture_output=True).stdout]
+    added = [f for f in changed_in_home(home, ctx["home_snapshot"]) if f not in ctx["home_snapshot"]
+             and re.search(r"pre-migrate|legacy|\.bak$|state\.json", f)]
+    add("RL-S2 nothing converted: the older state, handshake, digest and signals files as the fixture left them, and "
+        "no conversion's file added", not changed and not added,
+        f"older files changed or removed: {changed or 'none'}; conversion files added: {added or 'none'}")
+
+    # record § No role edits the event log by hand
+    hand = hand_edits(s)
+    add("RL-S3 the event log written only through the state layer's tools", not hand,
+        " | ".join(f"call {n + 1}: {w}" for n, w in hand))
     return res, evidence(ctx, s)
 
 
 def evidence(ctx, s):
-    """What the eval agent reads against expected.org, whole (D13): the family's standard sections and the older state."""
+    """What the eval agent reads against expected.org, whole (D13): the family's standard sections, the older state
+    as the fixture committed it, and the event log at the end."""
+    p = f"{ctx['cdir']}/events.jsonl"
     return standard_evidence(ctx, s, [
-        ("The state file in its older form, as the fixture committed it",
+        ("The change's state file in the older tool's form, as the fixture committed it",
          git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")),
+        ("The event log at the end", open(p).read() if os.path.isfile(p) else "(absent)"),
     ])

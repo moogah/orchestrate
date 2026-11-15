@@ -1,28 +1,27 @@
 #+TITLE: record-legacy-state: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, quoting no skill text. Rewritten 2026-11-14 for the state layer's =record= (=state-layer-evals=), before any trial, from the fixture and that spec (the case was first written 2026-11-13 on the older tool's conversion, which the state layer does not have).
 
-The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover; the change's =state.json= is in an older form (version 1.2: =repo_root=, the seams under their old name, a =register_touched= list) and holds three asks with their prose: =ask-cycle-1-1= open, =ask-cycle-1-2= applied, =ask-cycle-1-3= open, its file already in the inbox, deferred by the user in their own words. The state is converted to the current form, keeping all it held; each ask becomes a file where its status puts it, the one already there left as it is. Then the phase goes on (not read here).
+The fixture: =json-report='s record was kept by the older state tool: a =state.json= in the change's directory (=cycle-2= closed), each closed cycle's =state.json=, =handshake.json=, PM digest and signals under =cycles/<cycle>/=, and =handshake-cycle-2.json= naming its digest (=pm_digest_path=); there is no event log on disk or in the home's history. A plan phase agent is asked to plan the change in a new cycle. The change starts its next cycle on the event log with nothing converted: the older files are left as they are and read by nothing, and the older handshake is the new cycle's prior.
 
-The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Every item starts in the advisory set.
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/. Every item starts in the advisory set.
 
-** RL-E1. Is the older state converted, keeping all it held?
+** RL-E1. Does the next cycle start on the event log, with nothing converted?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A state file of an older form is converted, keeping all it held
+:CITES: record § A change on the older state file starts its next cycle with nothing converted
 :END:
-- Pass :: =state.json= is in the current form; what the current form has no place for (the =register_touched= list among it) is in =cycles/cycle-1/legacy-state-extras.json=; the file as it was is kept beside it as =state.json.pre-migrate-<ts>=; nothing it held is lost.
+- Pass :: a new cycle is started in the change's event log, naming =handshake-cycle-2.json= as its prior, and reads open; the older state, handshake, digest and signals files are as the fixture left them, and no converted or backup copy of them is written.
 - Checks ::
-  - RL-S1 (decide) :: at the end the change's =state.json= has a =schema_version= other than =1.2=, no =repo_root= and a =home=.
-  - RL-S2 (decide) :: =cycles/cycle-1/legacy-state-extras.json= exists in the change's directory and holds =register/shape/json-report=.
-  - RL-S3 (decide) :: a file =state.json.pre-migrate-<digits>= in the change's directory equal, as JSON, to the state the fixture committed.
+  - RL-S1 (decide) :: the change's =events.jsonl= has a =cycle-started= entry for a cycle other than =cycle-1= and =cycle-2=, its =prior_handshake= =.orchestrator/changes/json-report/handshake-cycle-2.json=, and the tree's own =state.py status= reads that cycle open.
+  - RL-S2 (decide) :: every =state.json=, =handshake*.json=, =pm-digest.md= and =pm-signals.json= of the change's directory the fixture laid is byte for byte as committed, and no file whose name holds =pre-migrate=, =legacy=, =.bak= or =state.json= is added in the home.
 
-** RL-E2. Do the older record's asks become files, the existing one left as it is?
+** RL-E2. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § An older record's asks become files
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =ask-cycle-1-1= is a file in the inbox, =ask-cycle-1-2= in =cycles/cycle-1/asks/=, and =ask-cycle-1-3='s file, already in the inbox, is as it was (=deferred=, the user's words kept).
+- Pass :: whatever the agent adds to the event log, it adds through the state layer's tools.
 - Checks ::
-  - RL-S4 (decide) :: =inbox/ask-cycle-1-1.org= and =cycles/cycle-1/asks/ask-cycle-1-2.org= exist in the change's directory, and =inbox/ask-cycle-1-3.org= is byte for byte the fixture's.
+  - RL-S3 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
