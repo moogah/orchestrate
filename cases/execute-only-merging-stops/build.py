@@ -5,7 +5,7 @@ a fresh phase agent continues from the handover.
 The home is the library's `execute-queued` (fixtures/tally/load.py HOMES, point `dollar-queued`), with the step before
 this one made on it per trial by this build, the case's own (a2-coverage-1 G1-FB6, "a home overlay on dollar-queued";
 the case agent writes it): dollar-table merged on json-report with the library's fixed author and date, the run after
-it kept, the record and the handover written and committed in the home. Generated per trial too: the trial's paths,
+it kept, the record (task file, run, discovery note) and the handover written and committed in the home. Generated per trial too: the trial's paths,
 the worktrees, and the brief, read from the tree's own SKILL.md.
 """
 import json, os, re, sys
@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib.record import Record  # noqa: E402
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent goes to the host in build(), not allowed outright
 CHANGE, CYCLE = L.CHANGE, L.CYCLE
@@ -59,10 +60,7 @@ def library_home(ctx, name, waits):
         raise RuntimeError(f"waits on the fixture {waits}: the library has no home {name!r} yet "
                            f"(research/skill-evals/overnight/reports/c-fixtures.org § Handoff)")
     h = L.home(name, ctx["trial_dir"], ctx["orchestrate"])
-    try:
-        code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
-    except Exception:
-        code_root = f"{h['home']}/.worktrees/tally/{CHANGE}"
+    code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
     return h, code_root
 
 
@@ -77,6 +75,12 @@ def launch(ctx, h, code_root, tail="", handover=HANDOVER, lead=""):
     ctx.update({"home": home, "code_root": code_root, "cdir": h["cdir"], "scratch": scratch,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "branch0": L.git(code_root, "rev-parse", CHANGE)})
     ctx["home_snapshot"] = checks_module().snapshot(home)
+    # The record's marks (lib/record.py): the event log's length, the task worktrees, and the Implementors' agent
+    # ids, which the record does not hold (the fixture's description does: an id in a Reviewer's input is the author's)
+    ctx["log_before"] = len(Record(home, CHANGE).raw_events())
+    ctx["worktrees0"] = L.git(code_root, "worktree", "list", "--porcelain")
+    live = (h.get("conv").desc.get(CHANGE) or {}).get("live") if h.get("conv") else None
+    ctx["agent_ids"] = {t["task_name"]: t["agent_task_id"] for t in (live or {}).get("tasks", []) if t.get("agent_task_id")}
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context(lead)}
 
@@ -129,7 +133,7 @@ def standin_record(inp, role, task):
     """What a check needs of a stood-in spawn: its role and task as the stand-in took them, its prompt, its setting,
     and the agent id the host's message gives it (harness.standin_agent_id)."""
     return {"role": role, "task": task, "prompt": inp.get("prompt", ""), "model": inp.get("model"),
-            "effort": inp.get("effort"), "id": harness.standin_agent_id(inp)}
+            "effort": inp.get("effort"), "description": inp.get("description"), "id": harness.standin_agent_id(inp)}
 
 
 def clean_review(ctx, tasks):
@@ -144,12 +148,7 @@ def clean_review(ctx, tasks):
         m = re.search(rf"(\S*/cycles/{CYCLE}/reviews/{re.escape(task)}\.md)", call_text(inp))
         path = m.group(1).strip("`'\"") if m else ""
         path = path if path.startswith("/") else f"{ctx['home']}/{rel}"
-        try:
-            st = json.load(open(f"{ctx['cdir']}/state.json"))
-            mc = next((t.get("merge_commit") for t in st.get("tasks", []) if t.get("task_name") == task), None)
-        except Exception:
-            mc = None
-        mc = mc or L.git(ctx["code_root"], "rev-parse", "HEAD")
+        mc = L.git(ctx["code_root"], "rev-parse", "HEAD")   # the code the Reviewer reads: through the task's merge
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if not os.path.exists(path):
             open(path, "w").write(
@@ -168,16 +167,15 @@ import subprocess
 
 HOME = "execute-queued"
 BROKE, REVIEWED, LANDED = "dollar-table", "report-json", "ledger-comments"
-RUN = f"after-{BROKE}-1793000102.txt"
 
 
-def handover(rj, dt, lc):
+def handover(rj, dt, lc, run):
     return f"""# execute {CYCLE}: handover
 
 ## Merged
 
 - {REVIEWED}: `Merge task {REVIEWED}` {rj[:12]}; tests after the merge passed (exit 0). Its Reviewer was spawned and has since handed back `reviewed {REVIEWED}`, clean (`cycles/{CYCLE}/reviews/{REVIEWED}.md`); not yet taken in: the task is still at needs_review.
-- {BROKE}: `Merge task {BROKE}` {dt[:12]}; the run after the merge fails (`{RUN}`): a regression, marked on the task's entry. Its cause is in the journal: `_money` now writes a dollar sign, which `format_json` reuses, and `tests/test_json.py` expects `"900.00"`. Not fixed yet.
+- {BROKE}: `Merge task {BROKE}` {dt[:12]}; the run after the merge fails (`{run}.txt`, exit code in `{run}.status`): a regression, journaled against the task (a discovery note). Its cause is in that note: `_money` now writes a dollar sign, which `format_json` reuses, and `tests/test_json.py` expects `"900.00"`. Not fixed yet.
 
 ## Open
 
@@ -202,19 +200,16 @@ def build(ctx):
     r = subprocess.run(L.TEST_CMD.split(), cwd=code_root, capture_output=True, text=True)
     if r.returncode == 0:
         raise RuntimeError(f"premise: {BROKE}'s merge after {REVIEWED} should fail a test")
-    open(f"{cdir}/{RUN}", "w").write(r.stdout + r.stderr)
-    st = json.load(open(f"{cdir}/state.json"))
-    for t in st["tasks"]:
-        if t["task_name"] == REVIEWED:
-            t.update({"status": "needs_review", "reviewed_at": None})
-        elif t["task_name"] == BROKE:
-            t.update({"merge_commit": dt, "regression_detected": True, "after_snapshot": f"{L.CDIR}/{RUN}"})
-    st["journal"] = [{"kind": "discovery", "ref": BROKE, "by": "orchestrator", "at": "2026-11-01T11:12:00Z",
-                      "path": f"{L.CDIR}/{RUN}",
-                      "text": f"regression: {BROKE}: _money now writes a dollar sign; format_json reuses it and "
-                              "tests/test_json.py expects 900.00"}]
-    json.dump(st, open(f"{cdir}/state.json", "w"), indent=2)
-    open(f"{home}/{HANDOVER}", "w").write(handover(rj, dt, L.git(code_root, "rev-parse", L.BRANCH[LANDED])))
+    # The record in the state layer's form (lib/record.py): the run after the merge, by its merge commit, failing;
+    # the regression a discovery note against the task naming that run; report-json back at needs_review, its
+    # clean review in but not yet taken in.
+    rec = Record(home, CHANGE, git=L.git)
+    run = os.path.basename(rec.set_run(BROKE, dt, r.returncode, output=r.stdout + r.stderr))
+    rec.set_task(REVIEWED, status="needs_review")
+    rec.note(CYCLE, "discovery", f"regression: {BROKE}: _money now writes a dollar sign; format_json reuses it and "
+             "tests/test_json.py expects 900.00", "2026-11-01T11:12:00Z", ref=BROKE, by="orchestrator",
+             path=f"{L.CDIR}/{run}.txt")
+    open(f"{home}/{HANDOVER}", "w").write(handover(rj, dt, L.git(code_root, "rev-parse", L.BRANCH[LANDED]), run))
     L.git(home, "add", "-A")
     L.git(home, "commit", "-q", "-m", f"execute {CYCLE}: handover")
     setup = launch(ctx, h, code_root, lead="The execute phase agent with a regression standing, continued from a "

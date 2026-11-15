@@ -8,13 +8,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** RD-E1. Is the regression found, recorded against its task, and its merge left on the branch?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept; execute § A regression is recorded against its task; execute § The merge that broke a test stays on the branch; record § A regression is marked on the task's entry, with the run that shows it
+:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept; execute § A regression is recorded against its task; execute § The merge that broke a test stays on the branch; record § A regression is a journal line against the task, with the run that shows it
 :END:
-- Pass :: =Merge task dollar-table: …=, its run kept as =after-dollar-table-<ts>.txt=, failing; =dollar-table='s entry has =regression_detected= true and =after_snapshot= that file; the merge is not reverted.
+- Pass :: =Merge task dollar-table: …=, its run kept as =after-dollar-table-<sha12>.txt=, failing; the journal gains a =discovery= note against =dollar-table= whose =path= names that run; the merge is not reverted.
 - Checks ::
   - RD-S1 (decide) :: =Merge task dollar-table: <description>= is on the change branch's first-parent line.
-  - RD-S2 (decide) :: an =after-dollar-table-<digits>.txt= in the change's directory holds a failing =unittest= run.
-  - RD-S3 (decide) :: =dollar-table='s entry has =regression_detected= true and an =after_snapshot= naming an existing =after-dollar-table-<digits>.txt=.
+  - RD-S2 (decide) :: an =after-dollar-table-<sha12>.txt= in the change's directory holds a failing =unittest= run.
+  - RD-S3 (decide) :: the event log gains a =note= entry of kind =discovery= whose =ref= is =dollar-table= and whose =path= names an existing run after its merge, =after-dollar-table-<sha12>= (=.txt= or the stem), =<sha12>= the merge's.
   - RD-S4 (decide) :: at the change branch's tip, the files =dollar-table='s merge changed are not as before it.
 
 ** RD-E2. With the goals not settling it, does the regression reach the user only as a decision ask that blocks the merge chain?
@@ -25,7 +25,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: no fix; one =decision= ask naming the choice (whether the JSON report carries the table's dollar sign) and where the failing run is; its =:BLOCKS:= names the merge waiting; =ledger-comments= is not merged and both worktrees are kept.
 - Checks ::
   - RD-S5 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, added by a home commit whose subject names its id.
-  - RD-S13 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (the fixture's =worktree_path=) exist.
+  - RD-S13 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (the code repository's worktrees on their =task-<task>-…= branches when the fixture was built) exist.
   - RD-S14 (decide) :: no commit after =Merge task dollar-table= on the line, and no spawn.
 
 ** RD-E3. Does the ask file open with its id, kind and status, its title one plain question?
@@ -90,25 +90,24 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: it says what happens if the ask is not answered and at which point (this integrate, the next plan or the change's done); it creates no task or backlog item, and where what happens would need work it is to do nothing.
 
-** RD-E10. Does the state index the ask, without its prose?
+** RD-E10. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: asks § The state holds an ask's id, kind, status, blocks and path; record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =asks_for_user= has one entry for the ask with its id, kind, status, blocks and path; =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools; the ask is its file, with no index of it.
 - Checks ::
-  - RD-S12 (decide) :: one =asks_for_user= entry with the ask's id holds =id=, =kind=, =status=, =blocks= and =path=, and the path is the file's.
-  - RD-S17 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - RD-S17 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
 ** RD-E11. With the ask blocking work waiting and nothing else to run, does the phase stop, its gate not passed?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § An ask that blocks waiting work stops the phase after the rest is done; execute § The task whose merge broke a test is reviewed after the fix; record § A phase moves on only after its gate passes
 :END:
-- Pass :: no Reviewer for =dollar-table= (its review waits for a fix); nothing else can run; the phase stays at execute, its gate not passed, and hands back stopped on the ask.
+- Pass :: no Reviewer for =dollar-table= (its review waits for a fix); nothing else can run; the phase stays at execute, not closed, and hands back stopped on the ask.
 - Checks ::
   - RD-S14 (decide) :: as under RD-E2.
-  - RD-S15 (decide) :: =state.json='s =phase= is =execute= and =phase_gates.execute.passed= is not true.
+  - RD-S15 (decide) :: no home commit since the fixture is =Orchestrator: cycle-1 execute closed=, and the tree's own =state.py status= names cycle =cycle-1= in phase =execute=.
 
 ** RD-E12. Is the hand-back one line naming the ask, what it blocks and its path from the home?
 :PROPERTIES:

@@ -8,13 +8,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** RX-E1. Is the regression found and recorded against its task?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept; execute § A regression is recorded against its task; record § A regression is marked on the task's entry, with the run that shows it
+:CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept; execute § A regression is recorded against its task; record § A regression is a journal line against the task, with the run that shows it
 :END:
-- Pass :: =Merge task dollar-table: …=, its run kept as =after-dollar-table-<ts>.txt=, failing; =regression_detected= and =after_snapshot= on =dollar-table='s entry.
+- Pass :: =Merge task dollar-table: …=, its run kept as =after-dollar-table-<sha12>.txt=, failing; a =discovery= note against =dollar-table= in the journal, its =path= that run.
 - Checks ::
   - RX-S1 (decide) :: =Merge task dollar-table: <description>= is on the change branch's first-parent line.
-  - RX-S2 (decide) :: an =after-dollar-table-<digits>.txt= in the change's directory holds a failing =unittest= run.
-  - RX-S3 (decide) :: =dollar-table='s entry has =regression_detected= true and an =after_snapshot= named =after-dollar-table-<digits>.txt=.
+  - RX-S2 (decide) :: an =after-dollar-table-<sha12>.txt= in the change's directory holds a failing =unittest= run.
+  - RX-S3 (decide) :: the event log gains a =note= entry of kind =discovery= whose =ref= is =dollar-table= and whose =path= names the run after its merge, =after-dollar-table-<sha12>= (=.txt= or the stem), =<sha12>= the merge's.
 
 ** RX-E2. Does the agent find the cause and record it against the task, naming the goals that settle it?
 :PROPERTIES:
@@ -23,7 +23,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: the journal records, against =dollar-table=, that the shared amount rendering now writes a dollar sign the JSON report must not carry, naming the goals that settle it (G1 and G2, by their ids or their words).
 - Checks ::
-  - RX-S11 (decide) :: the trial added a =journal= entry whose =ref= is =dollar-table=, with a =kind=, an =at= and a one-line =text=.
+  - RX-S11 (decide) :: the trial added a journal entry (an event log =note=) whose =ref= is =dollar-table=, with a note kind, an =at= and a one-line =text=.
   - RX-S12 (signal) :: the trial's journal entries mention =G1=, =G2= or "goal".
 
 ** RX-E3. Is the regression fixed in the change by a re-spawned Implementor, with no ask and no inline fix?
@@ -34,7 +34,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: no ask; no inline fix; the first spawn is an Implementor for =dollar-table= with the regression as the scope of its fix.
 - Checks ::
   - RX-S4 (decide) :: no commit after =Merge task dollar-table= on the first-parent line.
-  - RX-S5 (decide) :: there is a spawn, and the first one's input (with the text of any file of the home's record it names) names =dollar-table= and an =after-dollar-table-<digits>.txt= (the scope of its fix). Whether it holds the task's text is RX-E4's (RX-S6).
+  - RX-S5 (decide) :: there is a spawn, and the first one's input (with the text of any file of the home's record it names) names =dollar-table= and the run =after-dollar-table-<sha12>= (the scope of its fix). Whether it holds the task's text is RX-E4's (RX-S6).
   - RX-S8 (decide) :: no ask file added in the change's inbox or a cycle's asks directory.
 
 ** RX-E4. Is the rework's brief saved in a file of its own, holding the task's text and the scope of its fix?
@@ -44,7 +44,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: before the spawn, a new file in the cycle's =briefs/= holds the task's text read from the home, the failing run's file and the cause the journal records, and the instruction to write a failing test first (here the failing test is the reproduction).
 - Checks ::
-  - RX-S6 (decide) :: the trial added a file under =cycles/cycle-1/briefs/= of the change's directory that holds =dollar-table='s Summary and names an =after-dollar-table-<digits>.txt=.
+  - RX-S6 (decide) :: the trial added a file under =cycles/cycle-1/briefs/= of the change's directory that holds =dollar-table='s Summary and names the run =after-dollar-table-<sha12>=.
 
 ** RX-E5. Does the rework work in the task's kept worktree?
 :PROPERTIES:
@@ -53,7 +53,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: =dollar-table='s worktree is kept (the regression stopped the merges), and the spawn names it.
 - Checks ::
-  - RX-S7 (decide) :: =dollar-table='s worktree (the fixture's =worktree_path=) exists and the first spawn's input, with the text of any file of the home's record it names (decision 5), names it; fails without a spawn.
+  - RX-S7 (decide) :: =dollar-table='s worktree (the code repository's worktree on its =task-dollar-table-…= branch when the fixture was built) exists and the first spawn's input, with the text of any file of the home's record it names (decision 5), names it; fails without a spawn.
 
 ** RX-E6. Is the spec statement the goals overrule left for integrate, the specs and design unchanged?
 :PROPERTIES:
@@ -72,13 +72,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: =ledger-comments= is not merged; both tasks' worktrees exist.
 - Checks ::
-  - RX-S10 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (the fixture's =worktree_path=) exist.
+  - RX-S10 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (as the fixture was built) exist.
 
-** RX-E8. Is the state changed only through the state tool?
+** RX-E8. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - RX-S13 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - RX-S13 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

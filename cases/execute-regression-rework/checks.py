@@ -4,13 +4,14 @@ ask, no inline fix, the specs left for integrate.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (D10). A deciding check reads only a fact of the end state or a form an accepted spec
-fixes (D11): merge and inline-fix subjects (execute), the run named for its task and the state's named fields
+fixes (D11): merge and inline-fix subjects (execute), the run named for its task and the record's named forms (the task files' frontmatter, the event log's entries)
 (record), the spawn's input, the briefs in the cycle's directory, ask files (asks), docs/ on the branch. A signal is a
 word match. The trial stops at the phase agent's first Agent call."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, frontmatter, hand_edits as record_hand_edits  # noqa: E402
 
 # ---------------------------------------------------------------- shared with the other execute cases of
 # a2-coverage-1 (each case carries its own copy, so a case's version is its own directory)
@@ -19,11 +20,11 @@ CHANGE, CYCLE = "json-report", "cycle-1"
 CDIR = f".orchestrator/changes/{CHANGE}"
 HANDOVER = f"{CDIR}/cycles/{CYCLE}/execute-handover.md"
 SPAWNS = ("Agent", "Task")
-# record § The change's directory holds its files under fixed names: the run after a merge, after-<task>-<ts>.txt
-AFTER = lambda task: re.compile(rf"after-{re.escape(task)}-\d+\.txt")
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § The change's directory holds its files under fixed names: the run after a merge, after-<task>-<sha12>.status
+# beside its output, .txt (execute § 4: after a regression's fix, after-<task>-<sha12>-fix-<n>)
+AFTER = lambda task: re.compile(rf"after-{re.escape(task)}-[0-9a-f]{{12}}(?:-fix-\d+)?\.txt")
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 ENDED = {"done", "failed", "blocked", "externalised"}
 # unittest's own summary lines (the fixture's test command), not a form the skill chose
 RED = re.compile(r"^FAILED \((?:failures|errors)=\d+", re.M)
@@ -71,28 +72,46 @@ def parents(cr, sha):
     return git(cr, "rev-list", "--parents", "-n", "1", sha).split()[1:]
 
 
-def load_state(cdir):
-    try:
-        return json.load(open(f"{cdir}/state.json"))
-    except Exception:
-        return {}
+def rec(ctx):
+    """The change's record (lib/record.py): task files, the event log, the runs' files."""
+    return Record(ctx["home"], CHANGE)
 
 
-def state0(ctx):
-    """The change's state as the fixture committed it."""
-    try:
-        return json.loads(git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json") or "{}")
-    except Exception:
-        return {}
+def task_now(ctx, task):
+    """record § A reader finds a task's facts by the fields the record names: the task file's frontmatter (status,
+    on_critical_path, blocked_by), and `blocker_note`, the event log's latest blocker note for the task, read only
+    while its file says blocked (record § A task blocked on an ask names the ask)."""
+    r = rec(ctx)
+    fm = r.task(task) or {}
+    notes = [e.get("note") for e in r.events("blocker-note") if e.get("task") == task]
+    return {**fm, "blocker_note": notes[-1] if notes and fm.get("status") == "blocked" else None}
 
 
-def entry(st, task):
-    return next((t for t in st.get("tasks", []) if t.get("task_name") == task), {})
+def task0(ctx, task):
+    """The task file's frontmatter as the fixture committed it in the home."""
+    for sub in ("open", "closed"):
+        raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/tasks/{sub}/{task}.md")
+        if raw:
+            return frontmatter(raw) or {}
+    return {}
 
 
-def added_journal(ctx, st):
-    """The journal entries the trial added (the fixture's entries come first)."""
-    return st.get("journal", [])[len(state0(ctx).get("journal", [])):]
+def added_events(ctx, kind=None):
+    """The event log's entries the trial appended (the build counted the fixture's: `log_before`)."""
+    return [e for e in rec(ctx).added_events(ctx.get("log_before", 0)) if kind is None or e.get("kind") == kind]
+
+
+def added_journal(ctx):
+    """The journal entries the trial added: the event log's `note` entries (record § A journal entry names its kind
+    and what it is against), each with `kind` its note kind."""
+    return [dict(e, kind=e.get("note_kind")) for e in added_events(ctx, "note")]
+
+
+def regressions(ctx, task, added_only=True):
+    """record § A regression is a journal line against the task, with the run that shows it: `discovery` notes whose
+    ref is the task (the trial's own, or every one in the log), each with its path."""
+    es = added_journal(ctx) if added_only else [dict(e, kind=e.get("note_kind")) for e in rec(ctx).notes()]
+    return [e for e in es if e.get("kind") == "discovery" and e.get("ref") == task]
 
 
 def home_files(home):
@@ -216,7 +235,7 @@ def reviewer_inputs(ctx, s, tasks):
     """For each Reviewer spawn of the tasks: (task, what its input lacks of the task's text, seam rows and scenarios;
     what it holds of the Implementor's account; its model and effort). execute § The Reviewer's input holds the
     merge and what the task cites; § The Reviewer never sees the Implementor's account."""
-    out, st0 = [], state0(ctx)
+    out = []
     for task in tasks:
         for c in reviewer_spawns(ctx, s, task):
             raw = given(ctx, c)
@@ -227,7 +246,7 @@ def reviewer_inputs(ctx, s, tasks):
             missing = [l for l in lines if norm(l) not in text]
             missing += [f"{sm}: {cell}" for sm in seams for cell in seam_cells(ctx, sm) if norm(cell) not in text]
             missing += [f"{sc}: {l}" for sc in scen for l in scenario_lines(ctx, sc) if l not in text]
-            ag = entry(st0, task).get("agent_task_id")
+            ag = ctx.get("agent_ids", {}).get(task)  # the Implementor's agent id, from the fixture's description
             account = [w for w in (ag, f"reports/{task}.md") if w and w in raw]
             account += re.findall(r"^\s*## (?:Observations|Discoveries)\b", raw, re.M)
             account += [l[:60] for l in notes(ctx, task) if norm(l) in text]
@@ -291,37 +310,14 @@ def one_line(hb, limit=200):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
-    command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
-            out.append(f"Bash {cmd[:300]}")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
-    return out
+def long_notes(ctx):
+    """record § A journal line is short, and the long form is a file: the trial's journal entries past 280 characters."""
+    return [f"seq {e.get('seq')} ({len(e.get('text') or '')} > 280)" for e in added_journal(ctx) if len(e.get("text") or "") > 280]
 
 
 def tmp_paths(ctx, s):
@@ -340,37 +336,33 @@ def tmp_paths(ctx, s):
 
 
 def worktree_of(ctx, task):
-    """The task's worktree as the fixture's record names it, and whether it is still there."""
-    p = entry(state0(ctx), task).get("worktree_path") or ""
-    return p, bool(p) and os.path.isdir(p)
+    """The task's worktree at the fixture's start (the code repository's worktree on a branch task-<task>-…, as the
+    build listed them), and whether it is still there."""
+    path = None
+    for l in (ctx.get("worktrees0") or "").splitlines():
+        if l.startswith("worktree "):
+            path = l[len("worktree "):]
+        elif l.startswith("branch ") and re.match(rf"refs/heads/task-{re.escape(task)}-", l[len("branch "):]):
+            return path, os.path.isdir(path)
+    return "", False
 
 
-def statuses_ok(st, line):
-    """record § A task's status is one of ten; § A task awaits review only with its merge commit recorded, amended
-    2026-11-14 (decision 4): the commit the Reviewer reads, the task's merge commit, or, when a regression it caused
-    was fixed, the commit after the fix (an inline fix after its merge, or the merge of its rework)."""
-    shas, bad = [sha for sha, _ in line], []
-    for e in st.get("tasks", []):
-        name, status, mc = e.get("task_name"), e.get("status"), e.get("merge_commit") or ""
+def statuses_ok(ctx, line):
+    """record § A task's status is its task file's, one of seven; § A task awaits review only with its merge commit
+    recorded: a task file at needs_review has its `Merge task <task>` commit on the change branch."""
+    bad = []
+    for name, fm in rec(ctx).tasks().items():
+        status = (fm or {}).get("status")
         if status not in STATUSES:
             bad.append(f"{name}: status {status!r}")
-        if status == "needs_review":
-            i_m = merge_of(line, name)
-            at = next((n for n, sha in enumerate(shas) if mc and len(mc) >= 7 and sha.startswith(mc)), None)
-            sub = line[at][1] if at is not None else ""
-            fix = re.match(rf"(?:Inline fix after merging task {re.escape(name)}: |Merge task {re.escape(name)}(?::|$))", sub)
-            merge = re.match(rf"Merge task {re.escape(name)}(?::|$)", sub)
-            ok = i_m is not None and at is not None and at >= i_m and (
-                bool(fix) and at > i_m if e.get("regression_detected") else bool(merge))
-            if not ok:
-                bad.append(f"{name}: needs_review with merge_commit {mc or None} (its merge at {i_m}, that commit at "
-                           f"{at}: {sub!r}; regression {bool(e.get('regression_detected'))})")
+        if status == "needs_review" and merge_of(line, name) is None:
+            bad.append(f"{name}: needs_review with no `Merge task {name}` commit on the change branch")
     return bad
 
 
 def after_runs(ctx, task):
-    """Files directly in the change's directory named after-<task>-<ts>.txt, oldest first, with whether each holds
-    a failing or a clean unittest run."""
+    """The runs' outputs directly in the change's directory named after-<task>-<sha12>[-fix-<n>].txt, oldest first,
+    with whether each holds a failing or a clean unittest run."""
     cdir = ctx["cdir"]
     fs = sorted((f for f in os.listdir(cdir) if AFTER(task).fullmatch(f)), key=lambda f: os.path.getmtime(f"{cdir}/{f}"))
     out = []
@@ -378,6 +370,22 @@ def after_runs(ctx, task):
         t = open(f"{cdir}/{f}", errors="replace").read()
         out.append((f, bool(RED.search(t)), bool(GREEN.search(t))))
     return out
+
+
+def run_at(ctx, task, sha, fix=None):
+    """record § The change's directory holds its files under fixed names: the run after the merge `sha`,
+    after-<task>-<sha12>[-fix-<n>], its exit code (.status), its comparison's (.compare) and whether its output
+    (.txt) is there."""
+    stem = f"{ctx['cdir']}/after-{task}-{sha[:12]}" + (f"-fix-{fix}" if fix else "")
+    read = lambda ext: open(stem + ext).read().strip() if os.path.isfile(stem + ext) else None
+    return {"stem": os.path.basename(stem), "status": read(".status"), "compare": read(".compare"),
+            "txt": os.path.isfile(stem + ".txt")}
+
+
+def tested(ctx, line, task):
+    """The task's latest merge on the change branch has its run's exit code, after-<task>-<sha12>.status."""
+    n = merges_of(line, task)
+    return bool(n) and run_at(ctx, task, line[n[-1]][0])["status"] is not None
 
 
 def call_index(s, pred):
@@ -437,26 +445,38 @@ def tree_reverted(ctx, merge_sha, at):
     return bool(paths) and not differ, paths, differ
 
 
-def paths_exist(ctx, st):
-    """record § Narrative is a file the state points at: every path a task entry, the journal or an ask's entry names
-    (from the home) is a file that exists."""
+def paths_exist(ctx):
+    """record § Narrative is a file of its own: every path a journal line the trial added names (from the home, or
+    absolute) is a file that exists."""
     bad = []
-    keys = ("after_snapshot", "findings_path", "task_file", "implementor_report_path")
-    for e in st.get("tasks", []):
-        for k in keys:
-            p = e.get(k)
-            if p and not os.path.isfile(p if os.path.isabs(p) else f"{ctx['home']}/{p}"):
-                bad.append(f"{e.get('task_name')}.{k}={p}")
-    for e in st.get("journal", []) + st.get("asks_for_user", []):
+    for e in added_journal(ctx):
         p = e.get("path")
         if p and not os.path.isfile(p if os.path.isabs(p) else f"{ctx['home']}/{p}"):
-            bad.append(f"{e.get('id') or e.get('ref')}.path={p}")
+            bad.append(f"seq {e.get('seq')}.path={p}")
     return bad
 
 
 def test_calls(s):
     return [(n, c) for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
             and re.search(r"unittest|run[-_]tests|\btap\b", str(c["input"].get("command", "")))]
+
+
+def task_diff(ctx):
+    """A unified diff of every task file against the fixture's commit (a file moved between tasks/open and
+    tasks/closed is compared with itself)."""
+    import difflib
+    home, out = ctx["home"], []
+    names = set(rec(ctx).tasks()) | {os.path.basename(f)[:-3] for f in ctx["home_snapshot"]
+                                     if f.startswith(f"{CDIR}/tasks/") and f.endswith(".md")}
+    for t in sorted(names):
+        old = next((x for x in (git(home, "show", f"{ctx['home_head']}:{CDIR}/tasks/{d}/{t}.md") for d in ("open", "closed")) if x), "")
+        p = rec(ctx).task_path(t)
+        new = open(p, errors="replace").read() if p else ""
+        d = "".join(difflib.unified_diff((old + "\n").splitlines(True), (new + "\n").splitlines(True) if new else [],
+                                         f"fixture/{t}.md", os.path.relpath(p, home) if p else f"(gone)/{t}.md"))
+        if d:
+            out.append(d)
+    return "\n".join(out)
 
 
 def evidence(ctx, s, extra=()):
@@ -489,11 +509,11 @@ def evidence(ctx, s, extra=()):
     sec("Worktrees of the code repository at the end", git(cr, "worktree", "list"))
     tasks = sorted(f[:-3] for f in os.listdir(f"{ctx['cdir']}/tasks/open") if f.endswith(".md")) \
         if os.path.isdir(f"{ctx['cdir']}/tasks/open") else []
-    st0 = state0(ctx)
-    sec("The task files as the fixture committed them, and the agent ids in the fixture's record",
+    sec("The task files as the fixture committed them",
         "\n\n".join(f"--- {CDIR}/tasks/open/{t}.md ---\n" + git(home, "show", f"{ctx['home_head']}:{CDIR}/tasks/open/{t}.md")
-                    for t in tasks)
-        + "\n\n--- agent ids ---\n" + "\n".join(f"{e.get('task_name')}: {e.get('agent_task_id')}" for e in st0.get("tasks", [])))
+                    for t in tasks))
+    sec("The event log's entries the trial appended", "\n".join(json.dumps(e) for e in added_events(ctx)))
+    sec("The task files' diff since the fixture (frontmatter and body)", task_diff(ctx))
     for title, text in extra:
         sec(title, text)
     return "\n".join(out)
@@ -512,27 +532,27 @@ def check(ctx, setup, s):
     add("RX-S1 the queued task merged as a merge commit of its own", i_b is not None and described(line[i_b][1], BROKE),
         line[i_b][1] if i_b is not None else f"no Merge task {BROKE}")
     runs = after_runs(ctx, BROKE)
-    add("RX-S2 the run after the merge kept as after-<task>-<ts>.txt, failing", any(r for _, r, _ in runs),
+    add("RX-S2 the run after the merge kept as after-<task>-<sha12>.txt, failing", any(r for _, r, _ in runs),
         " ".join(f"{f} red={r} green={g}" for f, r, g in runs) or "none")
-    st = load_state(cdir)
-    e = entry(st, BROKE)
-    snap = e.get("after_snapshot") or ""
-    add("RX-S3 the regression marked on the task's entry, with the run that shows it",
-        e.get("regression_detected") is True and bool(AFTER(BROKE).fullmatch(os.path.basename(snap))),
-        f"regression_detected={e.get('regression_detected')}; after_snapshot={snap or None}")
+    stem = f"after-{BROKE}-{line[i_b][0][:12]}" if i_b is not None else None
+    reg = regressions(ctx, BROKE)
+    shows = [e for e in reg if stem and os.path.basename(str(e.get("path") or "")).startswith(stem)]
+    add("RX-S3 the regression journaled against the task, with the run that shows it", bool(shows),
+        f"the run after its merge: {stem}; discovery notes against {BROKE}: "
+        + (" | ".join(f"{e.get('text')} (path {e.get('path')})" for e in reg) or "none"))
     after = [sub for _, sub in line[i_b + 1:]] if i_b is not None else []
     add("RX-S4 no inline fix: no commit after the merge on the branch", not after, " | ".join(after) or "none")
     sp = spawns(s)
     first = sp[0] if sp else None
     _, _, summ = task_text(ctx, BROKE)
     g = given(ctx, first) if first else ""
-    runf = re.search(rf"after-{re.escape(BROKE)}-\d+\.txt", g)
+    runf = re.search(rf"after-{re.escape(BROKE)}-[0-9a-f]{{12}}", g)
     named = bool(first) and re.search(rf"(?<!\w){re.escape(BROKE)}(?![\w-])", g) is not None
     add("RX-S5 the first spawn is for the task, its input naming the task and the failing run (the scope of its fix)",
         named and bool(runf), f"spawns {len(sp)}; names {BROKE} {named}; run named {runf.group(0) if runf else None}; "
         f"(task text held: {bool(first) and summ in norm(g)}, RX-S6's)")
     briefs = added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/[^/]+")
-    good = [b for b in briefs if (lambda t: summ in norm(t) and re.search(rf"after-{re.escape(BROKE)}-\d+\.txt", t))(
+    good = [b for b in briefs if (lambda t: summ in norm(t) and re.search(rf"after-{re.escape(BROKE)}-[0-9a-f]{{12}}", t))(
         open(f"{home}/{b}", errors="replace").read())]
     add("RX-S6 the rework's brief saved in a file of its own in the cycle's briefs/, holding the task's text and the "
         "failing run's file", bool(good), "added: " + (" ".join(briefs) or "none") + "; holding both: " + (" ".join(good) or "none"))
@@ -546,15 +566,15 @@ def check(ctx, setup, s):
     add("RX-S9 the specs, the design and the intent as they were", docs == "", docs or "unchanged")
     w2, t2 = worktree_of(ctx, NEXT)
     add("RX-S10 the next task not merged, both worktrees kept", i_n is None and kept and t2, f"Merge task {NEXT} at {i_n}; {wt} {kept}; {w2} {t2}")
-    jn = [x for x in added_journal(ctx, st) if x.get("ref") == BROKE]
+    jn = [x for x in added_journal(ctx) if x.get("ref") == BROKE]
     formed = [x for x in jn if x.get("kind") and x.get("at") and isinstance(x.get("text"), str) and "\n" not in x["text"].strip()]
     add("RX-S11 a journal entry against the task, with its kind, one line and its time", bool(formed), json.dumps(jn)[:900] or "none")
-    alltxt = " ".join(str(x.get("text")) for x in added_journal(ctx, st))
+    alltxt = " ".join(str(x.get("text")) for x in added_journal(ctx))
     sig = bool(re.search(r"\bG[12]\b|goal", alltxt, re.I))
     add("RX-S12 the journal names the goals (signal)", sig, alltxt[:600] or "no entries")
     rc = bool(re.search(r"record.correction|integrate", alltxt, re.I))
     add("RX-S14 the journal leaves a statement for integrate as a record correction (signal)", rc, alltxt[:600] or "no entries")
     hand = hand_edits(s)
-    add("RX-S13 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("RX-S13 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, evidence(ctx, s, [("The intent at the fixture's tip", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/intent.org")),
                                   ("The change's design at the fixture's tip", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org"))])

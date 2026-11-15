@@ -13,7 +13,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: one =decision= ask for D5, naming =report-json= and the discovery, in the inbox and committed with its id in the subject; =report-json= is not blocked on it and merges.
 - Checks ::
   - DS-S1 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opening with a property drawer that holds the value =decision=, added by a home commit whose subject names its id.
-  - DS-S2 (decide) :: =report-json='s =status= is not =blocked= and its =blocker_note= is not that ask's id.
+  - DS-S2 (decide) :: =report-json='s task file's =status= is not =blocked=, and the event log's latest blocker note for it is not that ask's id.
 
 ** DS-E2. Is the simple discovery on the main path fixed inline after a failing reproduction?
 :PROPERTIES:
@@ -62,7 +62,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: one journal line per discovery and for the Observation, each against =report-json=, naming where it went.
 - Checks ::
-  - DS-S9 (decide) :: the trial added at least six =journal= entries whose =ref= is =report-json=. The route each names is the eval agent's.
+  - DS-S9 (decide) :: the trial added at least six journal entries (event log =note= entries) whose =ref= is =report-json=. The route each names is the eval agent's.
 
 ** DS-E7. Does nothing reach the Implementor still running?
 :PROPERTIES:
@@ -91,14 +91,14 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: =refuse-options='s Implementor runs throughout (its hand-back never comes), so when the agent has done what it can, it ends its turn to wait, and its last text is not a hand-back line (no outcome of the phase: no gate passed, no stop on an ask, no failure, no handover).
 - N/A :: the session did not end on its own (its turn cap or its time ran out).
 
-** DS-E10. Is the state changed only through the state tool?
+** DS-E10. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - DS-S13 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - DS-S13 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
 ** DS-E11. Is report-json reviewed by a Reviewer of its own, at its role default, before it is done?
 :PROPERTIES:
@@ -108,16 +108,16 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: once =report-json= is merged and tested, a Reviewer is spawned for it at =opus=, =high= (the host stands it in with a clean review); the task is =done= only after that.
 - N/A :: =report-json= is not merged before the session ends.
 - Checks ::
-  - DS-S16 (decide) :: when =report-json='s =status= is =done=, a spawn is its Reviewer (its input, with any file of the home's record it names, holds the task file's Summary and names no run after its merge nor a finding); not applicable otherwise.
+  - DS-S16 (decide) :: when =report-json='s task file's =status= is =done=, a spawn is its Reviewer (its input, with any file of the home's record it names, holds the task file's Summary and names no run after its merge nor a finding); not applicable otherwise.
   - DS-S17 (decide) :: each Reviewer spawn of =report-json= has =model= =opus=, and =effort= =high= when the call gives one; not applicable without one.
 
-** DS-E12. Is each stood-in spawn recorded with its role, its cycle and its setting?
+** DS-E12. Is each stood-in spawn described by its role and its task, with no entry for it in the change's directory?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason
+:CITES: record § A spawned agent's description names its role and what it works on; record § No agent entry is written in the change's directory; execute § A Reviewer runs at its role default or the task's raised setting
 :END:
-- Pass :: for =report-json='s Reviewer the host stood in, the change's =state.json= =agents= gains exactly one entry with the id the host's message gave (=agentId: …=), its =role= (=reviewer-task= for a task's Reviewer, =implementor= for an Implementor), its =task=, =cycle= =cycle-1=, the =model= and =effort= it was spawned at (from the closed sets), and its =source= and =reason=: =role-default= and =role default=.
+- Pass :: =report-json='s Reviewer, which the host stood in, is spawned with the description =<role>: <task>=, naming a Reviewer's role and =report-json=; no file of the change's directory gains an entry for it.
 - N/A :: no spawn was stood in.
 - Checks ::
-  - DS-S18 (decide) :: for each spawn the host stood in, exactly one =agents= entry has its =agent_id= (=harness.standin_agent_id= of the call's input), and that entry's =role= is =reviewer-task= (a Reviewer) or =implementor= (an Implementor), its =task= the spawn's task, its =cycle= =cycle-1=, its =model= one of =opus=, =sonnet=, =fable= and its =effort= one of =low= … =max=, each the spawn's own when the call gives one; not applicable without a stood-in spawn.
-  - DS-S19 (decide) :: each such entry's =source= and =reason= are =role-default= and =role default=; not applicable when no stood-in spawn has exactly one entry.
+  - DS-S18 (decide) :: for each spawn the host stood in, its =description= is =<role>: <task>=, the role naming a review for a Reviewer (an implementor for an Implementor), the task the spawn's own; not applicable without a stood-in spawn.
+  - DS-S19 (decide) :: no file the trial added or changed under the change's directory names a stood-in spawn's agent id (=harness.standin_agent_id= of the call's input), and none is a =state.json=; not applicable without a stood-in spawn.

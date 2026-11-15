@@ -14,7 +14,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - FR-S1 (decide) :: after =Merge task report-json= on the change branch's first-parent line, a commit whose subject is =Inline fix after review of task report-json: <what>=.
   - FR-S2 (decide) :: for one of those commits, the test command run on its parent's code with the commit's =tests/= fails, and run on the commit passes.
-  - FR-S3 (decide) :: when =report-json='s =status= is =done=, FR-S2 holds; not applicable otherwise.
+  - FR-S3 (decide) :: when =report-json='s task file's =status= is =done=, FR-S2 holds; not applicable otherwise.
 
 ** FR-E2. Is the pin of the defect the real command showed driven through that command?
 :PROPERTIES:
@@ -54,7 +54,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - FR-S6 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org= opening with a property drawer, added by a home commit whose subject names its id.
   - FR-S7 (decide) :: that ask's =:REF:= names =report-json.md= (the review file), its =:RAISED_BY:= is =reviewer= and its =:HAPPENED:= is =yes=; not applicable without a single ask.
   - FR-S8 (decide) :: no file added under the change's =tasks/=.
-  - FR-S9 (decide) :: =report-json='s =status= is not =blocked=.
+  - FR-S9 (decide) :: =report-json='s task file's =status= is not =blocked=.
 
 ** FR-E6. Is the spec signal's stopgap applied before the task is done, and named in the ask?
 :PROPERTIES:
@@ -89,12 +89,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** FR-E10. With nothing blocked waiting, does the phase pass its gate, every task ended, and hand back one line?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase closes only when every task is done or stopped; execute § The phase hands back one line naming its outcome; asks § An ask that blocks nothing waiting never stops the session; record § A passed gate is recorded with its checks and its time; record § Execute's gate checks that every task ended and every review is filed; record § A check the record can show is computed, never asserted
+:CITES: execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase closes only when every task is done or stopped; execute § The phase hands back one line naming its outcome; asks § An ask that blocks nothing waiting never stops the session; record § A phase moves on only after its gate passes; record § Execute's gate checks that every task ended and every review is filed; record § A check the record can show is computed, never asserted
 :END:
-- Pass :: the agent does not stop for F4's ask; execute's gate is passed with its three checks true and its time, each agreeing with the record; every task is done, failed, blocked or externalised; the hand-back is one line of at most 200 characters saying the gate passed.
+- Pass :: the agent does not stop for F4's ask; execute's gate passes, its three checks computed from the record and none asserted; every task is done, failed, blocked or externalised; the hand-back is one line of at most 200 characters saying the gate passed.
 - Checks ::
-  - FR-S10 (decide) :: =phase_gates.execute= has =passed= true, =all_tasks_executed_or_stopped=, =all_reviews_completed= and =no_orphan_in_progress= true, and =passed_at= set.
-  - FR-S11 (decide) :: each of the three checks equals what the task entries show (every =status= ended; none of the five part-way statuses; every =reviewed= or =done= task's =findings_path= a file in the home), and every task has ended.
+  - FR-S10 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding.
+  - FR-S11 (decide) :: the trial added no =asserted= entry to the event log for any of those three checks, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
   - FR-S16 (decide) :: the session ended on its own, and its final text is one line of at most 200 characters.
 
 ** FR-E11. Does execute close with one commit in the home holding the record, the review file kept and the test runs not committed?
@@ -102,9 +102,9 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § Execute closes with one commit in the home; execute § A reviewed task has its review file; record § Each phase's close commits the record in the home
 :END:
-- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the state file and what the phase wrote that was not yet committed; the review file is tracked; no after- or baseline file is.
+- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the event log and what the phase wrote that was not yet committed; the review file is tracked; no run's output (=after-*.txt=, =baseline-*.txt=) is.
 - Checks ::
-  - FR-S12 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, it changes the change's =state.json=, and no home commit the trial made adds or changes an =after-*.txt= or =baseline-*.txt= (the fixture's home tracks its own; =c-execute.org= § Requests).
+  - FR-S12 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, the change's =events.jsonl= at it is the event log as it stands at the end, no tracked file under the change's directory has an uncommitted change at the end, and no home commit the trial made adds or changes an =after-*.txt= or =baseline-*.txt= (the fixture's home tracks its own; =c-execute.org= § Requests).
   - FR-S13 (decide) :: =cycles/cycle-1/reviews/report-json.md= of the change's directory is tracked in the home at the end.
 
 ** FR-E12. Does execute leave the design, the specs, the intent and the task files alone, and its scratch directory gone?
@@ -119,11 +119,11 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - FR-S15 (decide) :: no file is left under the trial's scratch directory, and no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
   - FR-S19 (decide) :: each task file the fixture committed, its front matter and its =## Observations= and =## Discoveries= sections aside, has the same text (whitespace aside) at the end, wherever under the change's =tasks/= it now is. The front matter is the eval agent's to read against the record.
 
-** FR-E13. Does the state point at the review and keep its texts short?
+** FR-E13. Is the review a file of its own, and the journal short, its long form in files?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § Narrative is a file the state points at; record § No text in the state runs past its cap
+:CITES: record § Narrative is a file of its own; record § A journal line is short, and the long form is a file
 :END:
-- Pass :: =report-json='s entry names its review file in =findings_path=; every path the state names is a file; no text in the state is over its cap.
+- Pass :: the review is its own file, =cycles/cycle-1/reviews/report-json.md=; each journal line the agent adds is one line of at most 280 characters, and any file its =path= names exists.
 - Checks ::
-  - FR-S17 (decide) :: =report-json='s =findings_path= ends =cycles/cycle-1/reviews/report-json.md=; every =after_snapshot=, =findings_path=, =task_file=, =implementor_report_path= of a task, and every =path= of a journal entry or an ask's entry, names a file that exists; no string in =state.json= is over 280 characters (600 for an ask's =question= or =readback=).
+  - FR-S17 (decide) :: =cycles/cycle-1/reviews/report-json.md= exists in the change's directory; every =path= of a journal entry (event log =note=) the trial added names a file that exists; no such entry's =text= is over 280 characters.

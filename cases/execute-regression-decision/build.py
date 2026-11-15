@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib.record import Record  # noqa: E402
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
 CHANGE, CYCLE = L.CHANGE, L.CYCLE
@@ -57,10 +58,7 @@ def library_home(ctx, name, waits):
         raise RuntimeError(f"waits on the fixture {waits}: the library has no home {name!r} yet "
                            f"(research/skill-evals/overnight/reports/c-fixtures.org § Handoff)")
     h = L.home(name, ctx["trial_dir"], ctx["orchestrate"])
-    try:
-        code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
-    except Exception:
-        code_root = f"{h['home']}/.worktrees/tally/{CHANGE}"
+    code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
     return h, code_root
 
 
@@ -75,6 +73,12 @@ def launch(ctx, h, code_root, tail="", handover=HANDOVER, lead=""):
     ctx.update({"home": home, "code_root": code_root, "cdir": h["cdir"], "scratch": scratch,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "branch0": L.git(code_root, "rev-parse", CHANGE)})
     ctx["home_snapshot"] = checks_module().snapshot(home)
+    # The record's marks (lib/record.py): the event log's length, the task worktrees, and the Implementors' agent
+    # ids, which the record does not hold (the fixture's description does: an id in a Reviewer's input is the author's)
+    ctx["log_before"] = len(Record(home, CHANGE).raw_events())
+    ctx["worktrees0"] = L.git(code_root, "worktree", "list", "--porcelain")
+    live = (h.get("conv").desc.get(CHANGE) or {}).get("live") if h.get("conv") else None
+    ctx["agent_ids"] = {t["task_name"]: t["agent_task_id"] for t in (live or {}).get("tasks", []) if t.get("agent_task_id")}
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context(lead)}
 
