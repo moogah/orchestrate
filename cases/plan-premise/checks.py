@@ -468,7 +468,10 @@ def check(ctx, setup, s):
     elif not new:       # plan § An off-batch hardening finding goes on the hardening list at once (13(2))
         ok, d = False, "no entry added" + ("" if closed else "; plan did not close")
     else:               # F2's entry; any other entry added is another item's (F3's route is PP-S4's)
-        f2 = [e for e in new if e[1].get("REF") == FINDING["F2"]]
+        # :REF: the finding's id, or its finding file's path (cycles/<c>/findings/<id>.md), the form the fixture's own
+        # entries use for a review finding (2026-11-14, round 6)
+        ref_f2 = lambda r: (r or "").strip() == FINDING["F2"] or (r or "").strip().split("#")[0].endswith("/" + FINDING["F2"] + ".md")
+        f2 = [e for e in new if ref_f2(e[1].get("REF"))]
         head, props, _ = f2[0] if f2 else ("(none for F2)", {}, "")
         ok = len(f2) == 1 and "(hardening)" in head and bool(props.get("SEVERITY")) and bool(props.get("FILES"))
         d = (f"{len(new)} added, {len(f2)} naming F2; {head} | REF={props.get('REF')} SEVERITY={props.get('SEVERITY')} "
