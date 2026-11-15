@@ -18,9 +18,9 @@
 
 * What it covers
 
-The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13): each open change has its own state in its own directory, and a cycle of one runs while a cycle of the other is open. Tier 3 case 45 of =overnight/reports/a2-coverage-1.org=. With it, from the =asks= spec as amended 2026-11-14: an ask the second change's design round settled before any of its cycles waits in its inbox and moves to the first cycle's asks directory when that cycle opens (round 2; the plan's bullet for this agent).
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13): each open change has its own record (its own event log, in its own directory), and a cycle of one runs while a cycle of the other is open. Tier 3 case 45 of =overnight/reports/a2-coverage-1.org=. With it, from the =asks= spec as amended 2026-11-14: an ask the second change's design round settled before any of its cycles waits in its inbox and moves to the first cycle's asks directory when that cycle opens (round 2; the plan's bullet for this agent).
 
-Cited: 3 =record= scenarios and 2 =asks=, in 3 items.
+Cited: 2 =record= scenarios and 2 =asks=, in 3 items.
 
 * Input
 
@@ -32,7 +32,7 @@ Cited: 3 =record= scenarios and 2 =asks=, in 3 items.
 
 * Expected result
 
-In =expected.org=: three items with 5 deciding checks. The evidence: the home's commits, every file added or changed in the home, the first change's state, the main thread's calls, the state tool's results, the hand-back.
+In =expected.org=: three items with 4 deciding checks. The evidence: the home's commits, every file added or changed in the home, each change's event log, the main thread's calls, the state tool's results, the hand-back.
 
 * Validation
 
@@ -47,3 +47,7 @@ Audit 2026-11-14, after the runner fix =f5d7e1b= (before it, a stop at a spawn l
 * On the trees
 
 One state per change is the reference skill's on =main= and =skill-evals= alike. The settled ask's move at the first cycle's =init= is =skill-evals='s (=state.py init=, brought to the amended =asks= on 2026-11-14); on =main= TC-E3 may fail.
+
+* Rewritten for the state layer, 2026-11-14
+
+The user's decision (=research/skill-evals/state-layer/plan.org= § Decided: "rewrite the five and retire the three"): the case keeps its step, fixture and settled ask, and now tests =record § Each open change has its own record=: TC-S1 reads the second change's own event log and =state.py status --change ledger-doc=, TC-S2 the first change's log and status; TC-S4 the ask moved by the second change's first =cycle start=; TC-S5 (the index entry) is gone with the =asks= index (2026-11-14). The fixture's record is the state layer's. Not validated since.

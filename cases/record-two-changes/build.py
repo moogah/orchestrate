@@ -13,7 +13,8 @@ import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
-from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib import harness  # noqa: E402
+from lib.record import Record  # noqa: E402  (run.py puts evals/ on the path)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at the first one
 CHANGE = "ledger-doc"                      # the second change; json-report is the first
@@ -115,7 +116,7 @@ def build(ctx):
     brief = phase_brief(ctx["orchestrate"], home, code_root, scratch)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir,
-                "first_state": open(f"{home}/{L.CDIR}/state.json").read(), "settled_ask": AID, "settled_text": ASK,
+                "first_log_before": len(Record(home, L.CHANGE).raw_events()), "settled_ask": AID, "settled_text": ASK,
                 "home_head": L.git(home, "rev-parse", "HEAD"),
                 "home_snapshot": checks_mod().snapshot(home)})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
