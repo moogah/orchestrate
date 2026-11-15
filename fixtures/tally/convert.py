@@ -208,7 +208,8 @@ class Converter:
             rec.set_task(name, **fields)
         elif path and os.path.exists(path):           # externalised, under .tasks/: the same keys
             from lib.record import set_frontmatter
-            open(path, "w").write(set_frontmatter(open(path).read(), fields))
+            text = open(path).read()                     # read before the open for writing truncates it
+            open(path, "w").write(set_frontmatter(text, fields))
 
     def first_parent(self, rec):
         """[(sha, subject, merge?)] on the change branch, oldest first (the code repository at its point)."""

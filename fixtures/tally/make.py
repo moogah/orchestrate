@@ -989,6 +989,11 @@ def homes(skills, names=None):
                     passed = bool(d["live"]["phase_gates"][exp[1]].get("passed"))
                     want(g.get("passes") == passed, f"{name}/{change}: {exp[1]}'s gate passes={g.get('passes')}, "
                          f"described passed={passed}: " + "; ".join(c["check"] for c in g.get("checks", []) if not c["ok"]))
+                if exp and exp[1] == "execute":         # the batch is the briefs plan wrote (flows/plan.md § 5)
+                    have = {os.path.basename(f)[:-3] for f in
+                            glob.glob(f"{p['home']}/.orchestrator/changes/{change}/cycles/{exp[0]}/briefs/*.md")}
+                    need = {t["task_name"] for t in d["live"].get("tasks", []) if t.get("status") != "externalised"}
+                    want(need <= have, f"{name}/{change}: in execute, tasks with no brief: {sorted(need - have)}")
                 _, c = state(p["home"], change, "conventions")
                 for b in c.get("breaks", []):
                     want(False, f"{name}/{change}: convention break at {b['where']}: {b['problem']}")

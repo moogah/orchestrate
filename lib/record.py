@@ -131,7 +131,8 @@ class Record:
         p = self.task_path(name)
         if not p:
             raise FileNotFoundError(f"no task file {name}.md under {self.dir}/tasks/")
-        open(p, "w").write(set_frontmatter(open(p).read(), fields))
+        text = open(p).read()                            # read before the open for writing truncates it
+        open(p, "w").write(set_frontmatter(text, fields))
 
     def move_task(self, name, to):
         """tasks/open <-> tasks/closed (to: "open" or "closed")."""
