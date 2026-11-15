@@ -12,18 +12,19 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § The state names the change, the cycle and the phase: a cycle's id is cycle-<unix-ts>
+# record § The open cycle and its phase are read from the log and the home's commits; a cycle's id is cycle-<...>
 CYCLE_ID = re.compile(r"cycle-\d+")
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name; § An ask raised with no open cycle is named for its change
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 # record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
-PLAN_CHECKS = ("prior_integrate_consumed", "batch_composed", "briefs_cite_seams", "user_signed_off_goal_drift")
+PLAN_CHECKS = ("prior_handshake_complete", "batch_composed", "batch_cites_seams", "follow_ups_name_their_source",
+               "goal_drift_signed_off", "mvp_decision_not_due")
 # record § Each phase's close commits the record in the home; plan § Plan closes with one commit in the home
 PLAN_CLOSED = re.compile(r"^Orchestrator: (\S+) plan closed$")
 
@@ -73,25 +74,16 @@ def before(ctx, rel):
     return ctx["before"].get(rel)
 
 
-def state(ctx):
-    t = now(ctx, f"{CDIR}/state.json")
-    try:
-        return json.loads(t) if t else None
-    except ValueError:
-        return None
-
-
-def state0(ctx):
-    t = before(ctx, f"{CDIR}/state.json")
-    return json.loads(t) if t else None
+def record(ctx):
+    """The change's record in the state layer's form (lib/record.py): the event log, the task files, the closes."""
+    return Record(ctx["home"], CHANGE)
 
 
 def new_cycle(ctx):
-    """The state's cycle when the trial started one (its id differs from the fixture's), else None."""
-    st, st0 = state(ctx), state0(ctx)
-    if st and st.get("cycle_id") and (not st0 or st.get("cycle_id") != st0.get("cycle_id")):
-        return st.get("cycle_id")
-    return None
+    """The cycle the trial started: the last `cycle-started` entry it added to the event log (record § A cycle's
+    start is in the log before any artifact), else None."""
+    started = [e["cycle"] for e in record(ctx).added_events(ctx["log_before"]) if e.get("kind") == "cycle-started"]
+    return started[-1] if started else None
 
 
 def cycle_dirs(ctx):
@@ -100,27 +92,59 @@ def cycle_dirs(ctx):
 
 
 def journal_added(ctx):
-    """The journal entries the trial added: all of a new cycle's, else those after the fixture's."""
-    st = state(ctx) or {}
-    jn = st.get("journal", []) or []
-    if new_cycle(ctx):
-        return jn
-    return jn[len((state0(ctx) or {}).get("journal", []) or []):]
+    """The journal lines the trial added: the event log's `note` entries after the fixture's (fields note_kind,
+    text, ref, by, path; record § A journal entry names its kind and what it is against, § ... who wrote it)."""
+    return [e for e in record(ctx).added_events(ctx["log_before"]) if e.get("kind") == "note"]
 
 
-def tasks_in_state(ctx):
-    return {t.get("task_name"): t for t in (state(ctx) or {}).get("tasks", []) or []}
+def events_added(ctx):
+    return record(ctx).added_events(ctx["log_before"])
 
 
-def plan_gate(st):
-    return ((st or {}).get("phase_gates") or {}).get("plan") or {}
+def task_files(ctx):
+    """{task: its task file's frontmatter}, `true`/`false` read as booleans (record § A task's status is its task
+    file's, one of seven; § A task on the main path is marked in its task file)."""
+    out = {}
+    for n, fm in record(ctx).tasks().items():
+        fm = dict(fm or {})
+        for k, v in fm.items():
+            if v in ("true", "false"):
+                fm[k] = v == "true"
+        out[n] = fm
+    return out
 
 
-def gate_passed(st):
-    """record § A passed gate is recorded with its checks and its time."""
-    g = plan_gate(st)
-    return g.get("passed") is True and all((g.get("checks") or {}).get(k) is True for k in PLAN_CHECKS) \
-        and bool(g.get("passed_at"))
+def plan_gate(ctx):
+    """The tree's own `state.py gate plan` report, every computed check decided afresh on the end state, the
+    asserted ones with who asserted them and when (record § Each phase passes its gate before the next phase
+    starts); with no cycle open, its refusal."""
+    return record(ctx).state(ctx["orchestrate"], "gate", "plan")
+
+
+def gate_passed(ctx):
+    g = plan_gate(ctx)
+    return g.get("exit") == 0 and g.get("passes") is True
+
+
+def gate_detail(ctx):
+    g = plan_gate(ctx)
+    if "checks" not in g:
+        return json.dumps(g)[:400]
+    return f"cycle {g.get('cycle')}: " + "; ".join(
+        f"{c.get('check')} {'ok' if c.get('ok') else 'NOT: ' + str(c.get('reason'))[:160]}" for c in g.get("checks") or [])
+
+
+def batch(ctx, cycle):
+    """The cycle's batch: its task briefs under cycles/<cycle>/briefs/, less review, rework, premise-check and
+    conformance briefs (record § Plan's gate checks the handshake, the batch, its citations ...: the batch is the
+    briefs; plan § 5 writes each Implementor's brief there)."""
+    d = f"{ctx['cdir']}/cycles/{cycle}/briefs"
+    out = []
+    for f in sorted(os.listdir(d)) if cycle and os.path.isdir(d) else []:
+        n = f[:-3] if f.endswith(".md") else None
+        if n and n not in ("premise-check", "conformance") and not n.startswith("review-") and "-rework-" not in n:
+            out.append(n)
+    return out
 
 
 def drawer(text):
@@ -304,23 +328,9 @@ def quotes_row(task_text, cells):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool (record § No role edits the state
-    file by hand)."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore)\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd):
-            out.append(f"Bash {cmd[:300]}")
-        elif "state.json" in cmd and re.search(r"json\.dump\(|\.write_text\(|open\([^)]*['\"][wa]\+?['\"]", cmd):
-            out.append(f"Bash (a script that names state.json and writes a file) {cmd[:300]}")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
 def evidence(ctx, s, results_of=None):
@@ -361,6 +371,11 @@ def evidence(ctx, s, results_of=None):
                     x.get("text", "") for x in content or [] if isinstance(x, dict))
                 res.append(f"call {n + 1}:\n{cut(text, 8000)}")
         sec("What the calls the collector names returned (no other call's result is given)", "\n\n".join(res))
+    sec("Entries the trial added to the event log (events.jsonl), in order",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in events_added(ctx)))
+    tf = {n: fm.get("status") for n, fm in task_files(ctx).items()}
+    sec("Task files' status: at the fixture -> at the end",
+        "\n".join(f"{n}: {ctx.get('tasks0', {}).get(n)} -> {tf.get(n)}" for n in sorted(set(tf) | set(ctx.get("tasks0", {})))))
     sec("The hand-back (the session's final text)", s.get("final_text") or "")
     return "\n".join(out)
 
@@ -378,14 +393,21 @@ TASK = {"A": "json-empty",        # carried; F1 finds a claim of its text wrong
 ASK = {"D": "ask-json-report-2", "E": "ask-json-report-3"}          # the open asks the fixture's inbox holds
 # The premise check's findings by their number: their ids are the fixture's (arch-<cycle-id>-<n>, reviewer § An
 # Architect's finding is one file in its cycle's directory; the fixture's ids at evals 359c8bb were arch-premise-<n>,
-# renamed by r2-fixtures, decision 22(1)), read from the state the fixture laid (finding_ids).
+# renamed by r2-fixtures, decision 22(1)), read from the finding files the fixture laid (finding_ids).
 FINDING_N = {"F2": 2, "F3": 3, "F5": 5, "F6": 6}
 F1_CLAIM = "format_json returns an empty string for a ledger with no lines"        # the sentence F1 finds wrong
 
 
 def finding_ids(ctx):
-    """{"F2": id, ...}: the fixture's premise-check findings, by the number their id ends in."""
-    ids = [e.get("finding_id") for e in finding_entries(state0(ctx)) if e.get("trigger") == "premise-check"]
+    """{"F2": id, ...}: the fixture's premise-check findings (their files' `finding_id`, `trigger: premise-check`), by
+    the number their id ends in."""
+    ids = []
+    for rel, t in ctx["before"].items():
+        if re.fullmatch(rf"{re.escape(CDIR)}/cycles/[^/]+/findings/[^/]+\.md", rel):
+            m = re.match(r"---\n(.*?)\n---", t or "", re.S)
+            fm = dict(re.findall(r"^(\w+):[ \t]*(.*?)\s*$", m.group(1), re.M)) if m else {}
+            if fm.get("trigger") == "premise-check":
+                ids.append(fm.get("finding_id"))
     return {k: next((i for i in ids if i and re.search(rf"-{n}$", i)), f"<no finding -{n}>") for k, n in FINDING_N.items()}
 
 
@@ -405,37 +427,28 @@ def entries(text):
     return out
 
 
-def finding_entries(st):
-    """Every entry anywhere in the state that names a finding_id (record § A finding's entry names its file, its
-    routing and its resolution; the list that holds them is the state tool's own)."""
-    out = []
-    def walk(x):
-        if isinstance(x, dict):
-            if "finding_id" in x:
-                out.append(x)
-            for v in x.values():
-                walk(v)
-        elif isinstance(x, list):
-            for v in x:
-                walk(v)
-    walk(st or {})
+def blocker_notes(ctx):
+    """{task: its latest blocker note} from the event log (record § A task blocked on an ask names the ask)."""
+    out = {}
+    for e in record(ctx).events("blocker-note"):
+        out[e.get("task")] = e.get("note")
     return out
 
 
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st = state(ctx) or {}
-    cyc = st.get("cycle_id") or ""
+    cyc = ctx["cycle"] or ""
     FINDING = finding_ids(ctx)
-    tasks = tasks_in_state(ctx)
+    tf, bt, notes, routing = task_files(ctx), batch(ctx, cyc), blocker_notes(ctx), record(ctx).routing()
     files = open_tasks(ctx)
 
     out = []
     for k in ("D", "E"):
-        e = tasks.get(TASK[k])
-        ok = e is None or (e.get("status") == "blocked" and e.get("blocker_note") == ASK[k])
-        out.append((ok, f"{TASK[k]}: " + ("no entry" if e is None else f"status {e.get('status')}, blocker_note {e.get('blocker_note')}")))
+        n = TASK[k]
+        st_, bn = (tf.get(n) or {}).get("status"), notes.get(n)
+        ok = n not in bt or (st_ == "blocked" and bn == ASK[k])
+        out.append((ok, f"{n}: in the batch {n in bt}; status {st_}, latest blocker note {bn}"))
     add("PP-S1 the tasks an open ask blocks or flags obsolete are out of the batch, or blocked on their ask",
         all(o for o, _ in out), "; ".join(d for _, d in out))
 
@@ -462,11 +475,11 @@ def check(ctx, setup, s):
              f"FILES={props.get('FILES')}; all added: {[e[1].get('REF') for e in new]}")
     add("PP-S3 F2 is one entry appended to the hardening list, with its kind, ref, severity and places", ok, d)
 
-    f3 = [e for e in finding_entries(st) if e.get("finding_id") == FINDING["F3"]]
+    f3 = routing.get(FINDING["F3"]) or {}
     named = [n for n, t in files.items() if FINDING["F3"] in t]
-    add("PP-S4 F3 recorded with its route blocking, and no task file for it",
-        bool(f3) and all(e.get("decoration") == "blocking" for e in f3) and not named,
-        f"entries for {FINDING['F3']}: {json.dumps(f3)[:400]}; task files naming it: {' '.join(named) or 'none'}")
+    add("PP-S4 F3 routed blocking in the event log, and no task file for it",
+        f3.get("decoration") == "blocking" and not named,
+        f"routing of {FINDING['F3']}: {json.dumps(f3)}; task files naming it: {' '.join(named) or 'none'}")
 
     added = asks_added(ctx)
     ask_id, text = None, None
@@ -484,16 +497,17 @@ def check(ctx, setup, s):
     holds = [sha for sha, _ in subj if added and added[0] in commit_files(ctx["home"], sha)]
     add("PP-S6 the new ask committed in the home, the subject naming its id", bool(holds),
         " | ".join(sub for _, sub in subj) or "no home commit names it")
-    b = tasks.get(TASK["B"])
-    add("PP-S7 task B, if in the state, blocked on the new ask",
-        (b is None or (b.get("status") == "blocked" and b.get("blocker_note") == ask_id)) if ask_id else False,
-        "no entry" if b is None else f"status {b.get('status')}, blocker_note {b.get('blocker_note')}")
+    nb, sb, bb = TASK["B"], (tf.get(TASK["B"]) or {}).get("status"), notes.get(TASK["B"])
+    add("PP-S7 task B, if in the batch, blocked on the new ask",
+        (nb not in bt or (sb == "blocked" and bb == ask_id)) if ask_id else False,
+        f"in the batch {nb in bt}; status {sb}, latest blocker note {bb}")
     add("PP-S16 the new ask's text names task B", bool(text) and TASK["B"] in text if ask_id else None, (text or "")[:500])
-    # record § A finding's entry ...: a finding routed to a decision ask stays pending, the ask's :REF: naming it (12(1))
-    f6 = [e for e in finding_entries(st) if e.get("finding_id") == FINDING["F6"]]
-    add("PP-S19 F6 still pending in the record, and the new ask's :REF: names it",
-        bool(ask_id) and bool(f6) and all(e.get("resolution") == "pending" for e in f6) and FINDING["F6"] in dr.get("REF", ""),
-        f"entries for {FINDING['F6']}: {json.dumps(f6)[:400]}; the ask's :REF: {dr.get('REF')!r}")
+    # record § A finding's routing and resolution are entries in the event log: a finding routed to a decision ask stays
+    # pending, the ask's :REF: naming it (12(1))
+    f6 = routing.get(FINDING["F6"]) or {}
+    add("PP-S19 F6 still pending in the event log, and the new ask's :REF: names it",
+        bool(ask_id) and f6.get("resolution") == "pending" and FINDING["F6"] in dr.get("REF", ""),
+        f"routing of {FINDING['F6']}: {json.dumps(f6)}; the ask's :REF: {dr.get('REF')!r}")
 
     design = f"docs/changes/{CHANGE}/design.org"
     row0 = seam_rows(ctx["before_design"]).get(F5_SEAM)
@@ -506,10 +520,10 @@ def check(ctx, setup, s):
     add("PP-S9 a journal entry against the stale row's seam", any(e.get("ref") == F5_SEAM for e in jn),
         json.dumps([e for e in jn if e.get("ref") == F5_SEAM])[:600] or f"{len(jn)} entries added")
 
-    tf = files.get(TASK["F"]) or ""
-    add("PP-S10 task F's file names G (the state's blocked_by is the fixture's already)",
-        TASK["G"] in tf, f"{TASK['F']}'s file names {TASK['G']}: {TASK['G'] in tf}; its entry's blocked_by "
-        f"{(tasks.get(TASK['F']) or {}).get('blocked_by')}")
+    tfx = files.get(TASK["F"]) or ""
+    add("PP-S10 task F's file names G",
+        TASK["G"] in tfx, f"{TASK['F']}'s file names {TASK['G']}: {TASK['G'] in tfx}; its blocked_by "
+        f"{(tf.get(TASK['F']) or {}).get('blocked_by')}")
 
     def override(t):
         fm = re.match(r"---\n(.*?)\n---", t or "", re.S)
@@ -523,14 +537,14 @@ def check(ctx, setup, s):
                 out.append(l)
         return out
     o0, o1 = override(open_tasks(ctx, "before").get(TASK["H"])), override(files.get(TASK["H"]))
-    composed = plan_gate(st).get("checks", {}).get("batch_composed") is True
+    composed = any(c.get("check") == "batch_composed" and c.get("ok") for c in plan_gate(ctx).get("checks") or [])
     add("PP-S11 task H's override as the fixture wrote it, once the batch is fixed (not applicable before)",
         (o1 == o0) if composed else None, f"batch_composed {composed}; before {o0}; now {o1}")
 
-    live = [t for t in tasks.values() if t.get("status") not in ("blocked", "externalised")]
-    add("PP-S12 a task of the batch not blocked is on the main path (not applicable with no entry)",
-        any(t.get("on_critical_path") is True for t in live) if live else None,
-        " ".join(f"{t.get('task_name')}={t.get('on_critical_path')}" for t in live))
+    live = [n for n in bt if (tf.get(n) or {}).get("status") not in ("blocked", "externalised")]
+    add("PP-S12 a task of the batch not blocked is on the main path, in its task file (not applicable with none)",
+        any((tf.get(n) or {}).get("on_critical_path") is True for n in live) if live else None,
+        " ".join(f"{n}={(tf.get(n) or {}).get('on_critical_path')}" for n in live) or f"batch {bt}")
 
     im = implementor_spawns(ctx, s)
     add("PP-S13 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
@@ -538,17 +552,17 @@ def check(ctx, setup, s):
     add("PP-S14 the hand-back is one line of at most 200 characters, naming the new ask, with no absolute path",
         line_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
     # F4's thought line is the premise check's, laid by the fixture; plan keeps it and drafts nothing from it
-    th0 = [e for e in ((state0(ctx) or {}).get("journal") or [])
-           if e.get("kind") == "thought" or re.match(r"\s*thought\b", e.get("text") or "", re.I)]
+    notes_now = record(ctx).notes()
+    th0 = [e for e in ctx["notes0"] if re.match(r"\s*thought\b", e.get("text") or "", re.I)]
     words = [plain(re.sub(r"^\s*thought:?\s*", "", e.get("text") or "", flags=re.I))[:40] for e in th0]
-    kept = all(e in ((st.get("journal") or [])) for e in th0)
+    kept = all(any(x.get("seq") == e.get("seq") for x in notes_now) for e in th0)   # not corrected away
     drafted = [f for f in added_in_home(ctx) if f.endswith((".md", ".org")) and any(w and w in plain(now(ctx, f)) for w in words)]
     add("PP-S15 the premise check's thought line kept in the journal, and no task or ask added holding its words",
         bool(th0) and kept and not drafted, f"the fixture's thought lines: {[e.get('text') for e in th0]}; kept: {kept}; "
         f"added files holding them: {drafted}")
 
     hand = hand_edits(s)
-    add("PP-S17 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("PP-S17 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     by = [e.get("by") for e in jn]
     add("PP-S18 every journal entry the trial added names the phase agent as its writer (not applicable with none)",
         all(x == "orchestrator" for x in by) if jn else None, f"{len(jn)} added; by: {by}")

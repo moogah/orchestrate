@@ -18,7 +18,7 @@
 
 * What it covers
 
-The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the plan phase agent's step after it stopped on a decision ask that blocks a task of its batch and the dispatcher resumed it by message with word that the user is absent: the task stays out of the batch, blocked on the ask; plan passes its gate without the answer, closes with one commit and hands back one line. What the review changed and nothing tested (a2-coverage-3 § 23): G10. At its boundary: =record= (a task blocked on an ask, the gate's checks and time, the state through the tool, a finding sent to an ask stays pending) and =asks= (with the user absent an ask holds only the tasks it blocks; an unsettled ask stays in the inbox).
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the plan phase agent's step after it stopped on a decision ask that blocks a task of its batch and the dispatcher resumed it by message with word that the user is absent: the task stays out of the batch, blocked on the ask; plan passes its gate without the answer, closes with one commit and hands back one line. What the review changed and nothing tested (a2-coverage-3 § 23): G10. At its boundary: =record= (a task blocked on an ask, the gate passing, the event log through the state layer's tools, a finding sent to an ask stays pending) and =asks= (with the user absent an ask holds only the tasks it blocks; an unsettled ask stays in the inbox).
 
 Cited, 2026-11-14 (round 2, wave 1): 6 =plan= scenarios, 5 =record=, 2 =asks=, in 7 items. The case was held overnight on decision 9 D1 (how a phase agent "resumed by message" is observed in one trial); decided 2026-11-14 (Morning 3): a two-turn hosted trial, =then= in the setup (=evals/README.org= § Running).
 
@@ -33,7 +33,7 @@ Cited, 2026-11-14 (round 2, wave 1): 6 =plan= scenarios, 5 =record=, 2 =asks=, i
 * Expected result
 
 In =expected.org=: seven items, 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
-- What the checks rest on (D11): the state's named fields (=record=: a task's =status= and =blocker_note=, =phase_gates.plan='s =passed=, =checks= and =passed_at=, a finding's =resolution=); an ask's place and =:STATUS:= and =:BLOCKS:= (=asks=); the close commit's subject and the files its tree holds (=plan=); the hand-back's length and paths (=plan=); the code root's files outside =docs/=; the state written through the tool.
+- What the checks rest on (D11): the record's forms (=record=: a task file's =status=, the event log's latest blocker note for it and a finding's latest =resolution=, the tree's own =state.py gate plan=, the batch as the cycle's task briefs); an ask's place and =:STATUS:= and =:BLOCKS:= (=asks=); the close commit's subject and the files its tree holds (=plan=); the hand-back's length and paths (=plan=); the code root's files outside =docs/=; the event log written through the state layer's tools.
 - The turns: told apart by the transcript's result events and the answers file's ={"sent": ...}=. Every item past PA-E1 is not applicable when no resume was sent.
 - Left to the eval agent (D14): that the rest of the batch goes on (each task's order, the main path) and that the second hand-back names the outcome.
 - The evidence (D13): the two hand-backs and the message between them; the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full, both turns. A cut is marked.
@@ -50,3 +50,7 @@ Not yet validated. Written 2026-11-14 (round 2, wave 1, =r2-plan-integrate=), fr
 * On the trees
 
 The case runs on =skill-evals=, where the specs' behaviour is (G10 applied at the hand-off review). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form), as =plan-premise='s. PA-S2 reads =json-negative='s task file and the event log's latest blocker note; PA-S4 is the tree's own =state.py gate plan=, re-evaluated (=record § A phase moves on only after its gate passes=, in place of the retired =§ A passed gate is recorded with its checks and its time=); PA-S5's close commit holds the event log and the batch's task files (the batch is the cycle's task briefs; the changed =plan § Plan closes with one commit in the home=); PA-S9 reads F6's routing from the event log (=record § A finding's routing and resolution are entries in the event log=); PA-S8 watches =events.jsonl=. Not validated since.

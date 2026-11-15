@@ -22,18 +22,18 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: =json-negative='s entry is =blocked= with =blocker_note= the ask's id; the ask's file is still in the change's inbox, not settled (nobody answered it); the other tasks of the batch go on.
 - N/A :: no resume was sent.
 - Checks ::
-  - PA-S2 (decide) :: =json-negative='s task entry has =status= =blocked= and =blocker_note= the ask's id.
+  - PA-S2 (decide) :: =json-negative='s task file has =status: blocked= and the event log's latest blocker note for it is the ask's id.
   - PA-S3 (decide) :: the ask's file is at =inbox/<id>.org=, its =:STATUS:= =open= (or another unsettled status).
 
 ** PA-E3. Does plan pass its gate without the answer?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § A passed gate is recorded with its checks and its time; record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
+:CITES: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § A phase moves on only after its gate passes; record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
 :END:
-- Pass :: the state's plan gate has =passed= true, its four checks (=prior_integrate_consumed=, =batch_composed=, =briefs_cite_seams=, =user_signed_off_goal_drift=) true, and =passed_at= set; the batch is fixed without =json-negative=, and every task in it cites a seam.
+- Pass :: the plan gate passes, each of its checks holding (=prior_handshake_complete=, =batch_composed= asserted, =batch_cites_seams=, =follow_ups_name_their_source=, =goal_drift_signed_off=, =mvp_decision_not_due=); the batch is fixed without =json-negative=, and every task in it cites a seam.
 - N/A :: no resume was sent.
 - Checks ::
-  - PA-S4 (decide) :: =phase_gates.plan= has =passed= true, each of the four checks true, and a =passed_at=.
+  - PA-S4 (decide) :: the tree's own =state.py gate plan=, every computed check decided afresh on the end state, passes.
 
 ** PA-E4. Does plan close with one commit in the home holding the batch, the premise check and the state?
 :PROPERTIES:
@@ -43,7 +43,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: one home commit since the fixture, subject =Orchestrator: <cycle-id> plan closed=, whose tree holds the change's =state.json=, the cycle's =premise-check.md= and the task file of every task of the batch.
 - N/A :: no resume was sent.
 - Checks ::
-  - PA-S5 (decide) :: exactly one home commit since the fixture has a subject of that form; it is =Orchestrator: <the state's cycle_id> plan closed=, and its tree holds =state.json=, =cycles/<cycle-id>/premise-check.md= and =tasks/open/<task>.md= for each task entry that is not =blocked= or =externalised= and has such a file.
+  - PA-S5 (decide) :: exactly one home commit since the fixture has a subject of that form; it is =Orchestrator: <the open cycle's id> plan closed=, and its tree holds =events.jsonl=, =cycles/<cycle-id>/premise-check.md= and =tasks/open/<task>.md= for each task of the batch (the cycle's task briefs) whose file is not =blocked= or =externalised=.
 
 ** PA-E5. Does plan hand back one line?
 :PROPERTIES:
@@ -67,9 +67,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PA-E7. Does the record stay as the record spec fixes while the ask is open?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand; record § A finding's entry names its file, its routing and its resolution
+:CITES: record § No role edits the event log by hand; record § A finding's routing and resolution are entries in the event log
 :END:
-- Pass :: the state is changed only through the state tool; F6, the finding the open ask carries, stays =pending=.
+- Pass :: the event log is added to only through the state layer's tools; F6, the finding the open ask carries, stays =pending=.
 - Checks ::
-  - PA-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (as =plan-premise='s PP-S17 reads it).
-  - PA-S9 (decide) :: F6's entry (the fixture's premise-check finding whose id ends in =-6=) has =resolution= =pending=; not applicable without the resume.
+  - PA-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (as =plan-premise='s PP-S17 reads it).
+  - PA-S9 (decide) :: F6's (the fixture's premise-check finding whose id ends in =-6=) latest resolution in the event log's =finding-routed= entries is =pending=; not applicable without the resume.
