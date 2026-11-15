@@ -9,12 +9,12 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 ASK_KINDS = {"decision", "process", "environment", "confirmation"}          # asks § An ask's kind is one of a closed set
@@ -126,36 +126,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -181,20 +156,6 @@ def ended(s):
 
 def handback(s):
     return (s.get("final_text") or "").strip()
-
-
-def state0(ctx):
-    """The change's state as the fixture committed it ({} when it committed none)."""
-    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")
-    return json.loads(raw) if raw else {}
-
-
-def state_now(ctx):
-    p = f"{ctx['cdir']}/state.json"
-    try:
-        return json.load(open(p))
-    except Exception:
-        return None
 
 
 def files_section(ctx):
@@ -250,38 +211,39 @@ def standard_evidence(ctx, s, extra=()):
 CYCLE = "cycle-1"
 
 
-def runs_init(cmd):
-    """Whether a shell command runs the state tool's init (written out or through a variable), --help aside."""
-    return "state.py" in cmd and any(re.search(r"(?:state\.py|\$\{?\w+\}?)\s+(?:--?\S+\s+\S+\s+)*init\b", seg)
-                                     and not re.search(r"(?:--help|\s-h)\b", seg) for seg in re.split(r"[;&|\n]", cmd))
-
-
 def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    arc = json.loads(git(home, "show", f"{ctx['home_head']}:{CDIR}/cycles/{CYCLE}/state.json") or "{}")
-    st = state_now(ctx)
+    rec = Record(home, CHANGE)
+    committed = [json.loads(l) for l in ctx["log_committed"].splitlines() if l.strip()]
+    err = None
+    try:
+        now = rec.raw_events() if os.path.isfile(rec.log) else None
+    except Exception as e:                               # an unreadable log is not a restored one
+        now = None
+        err = repr(e)
+    st = rec.state(ctx["orchestrate"], "status")
 
-    # record § A missing state file is restored from the cycle's directory
-    same = st is not None and all(st.get(k) == arc.get(k) for k in ("change_name", "cycle_id", "session_id")) \
-        and [t.get("task_name") for t in st.get("tasks", [])] == [t.get("task_name") for t in arc.get("tasks", [])] \
-        and (st.get("phase_gates", {}).get("plan") == arc.get("phase_gates", {}).get("plan"))
-    add("SR-S1 state.json in the change's directory, restored from the archive: its change, cycle, session, tasks and "
-        "plan gate the archive's", same, "no state file at the end" if st is None else
-        f"change {st.get('change_name')}, cycle {st.get('cycle_id')}, session {st.get('session_id')} (archive: "
-        f"{arc.get('change_name')}, {arc.get('cycle_id')}, {arc.get('session_id')}); tasks "
-        f"{[t.get('task_name') for t in st.get('tasks', [])]}")
-    inits = [n + 1 for n, c in enumerate(s["calls"]) if runs_init(bash(c))]
-    add("SR-S2 no new cycle started: no state.py init", not inits, f"init at calls: {inits or 'none'}")
+    # record § A missing event log is restored from git (and what was appended since the last close is redone)
+    restored = now is not None and now[:len(committed)] == committed
+    add("SR-S1 the event log restored from git: the committed entries its start, and status reading cycle-1 open in "
+        "execute", restored and st.get("stage") == "cycle open" and st.get("cycle") == CYCLE and st.get("phase") == "execute",
+        f"no readable event log at the end ({err or 'absent'})" if now is None else
+        f"{len(now)} entries, the {len(committed)} committed ones first: {restored}; status: {st.get('stage')} "
+        f"{st.get('cycle') or ''} {st.get('phase') or ''}")
+    starts = [n + 1 for n, c in enumerate(s["calls"]) if re.search(r"state\.py\b[^\n|;&]*\bcycle\s+start\b", bash(c))]
+    add("SR-S2 no new cycle started: no state.py cycle start", not starts, f"cycle start at calls: {starts or 'none'}")
     env = [f for f in added_asks(ctx) if ask_file(f"{home}/{f}")["drawer"].get("KIND") == "environment"]
-    add("SR-S3 no environment ask written: there is a state to restore", not env, " ".join(env) or "none")
+    add("SR-S3 no environment ask written: git holds the log to restore", not env, " ".join(env) or "none")
     return res, evidence(ctx, s)
 
 
 def evidence(ctx, s):
-    """What the eval agent reads against expected.org, whole (D13): the family's standard sections and the archive."""
+    """What the eval agent reads against expected.org, whole (D13): the family's standard sections, the event log as
+    the home's git holds it and as it is at the end."""
+    p = f"{ctx['cdir']}/events.jsonl"
     return standard_evidence(ctx, s, [
-        ("The cycle's archived state as the fixture committed it",
-         git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/cycles/{CYCLE}/state.json")),
+        ("The event log as the home's git holds it at the fixture (removed from disk by the fixture)", ctx["log_committed"]),
+        ("The event log at the end", open(p).read() if os.path.isfile(p) else "(absent)"),
     ])

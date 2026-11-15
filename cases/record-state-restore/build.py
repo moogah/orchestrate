@@ -36,37 +36,10 @@ def phase_brief(orch, home, handover, code_root, scratch):
     return b + " " + sentence.replace("<handover path>", handover)
 
 
-def home_with(name, tdir, orch, before_last_commit):
-    """load.home(name), with before_last_commit(homedir, code) run on the laid files before the home's last commit
-    (the library's keys as load.home reads them: repo, checkout, exclude, steps, dirs, worktrees, laid, change)."""
-    h, homedir = L.HOMES[name], f"{tdir}/home"
-    code = f"{homedir}/{h['repo']}".rstrip("/")
-    L.restore(h["code"], code, h.get("checkout", "main"))
-    if h["repo"]:
-        L.git(homedir, "init", "-q", "-b", "main")
-    if h.get("exclude"):
-        with open(f"{code}/.git/info/exclude", "a") as f:
-            f.write("".join(f"{x}\n" for x in h["exclude"]))
-    steps = h.get("steps", [])
-    for n, (msg, overlays) in enumerate(steps):
-        for overlay in overlays:
-            L.lay(overlay, homedir, homedir, orch, code)
-        if n == len(steps) - 1:
-            before_last_commit(homedir, code)
-        if msg:
-            L.git(homedir, "add", "-A")
-            L.git(homedir, "commit", "-q", "-m", msg)
-    for d in h.get("dirs", []):
-        os.makedirs(f"{homedir}/{d}", exist_ok=True)
-    for path, branch in h.get("worktrees", []):
-        L.git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
-    for overlay, path in h.get("laid", []):
-        L.lay(overlay, f"{homedir}/{path}".rstrip("/"), homedir, orch, code)
-    return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}"}
-
-
-def archive_only(homedir, code=None):
-    os.replace(f"{homedir}/{L.CDIR}/state.json", f"{homedir}/{L.CDIR}/cycles/{CYCLE}/state.json")
+def log_lost(homedir):
+    """The event log gone from the change's directory mid-cycle, as git still has it at the home's HEAD (record § A
+    missing event log is restored from git)."""
+    os.remove(f"{homedir}/{L.CDIR}/events.jsonl")
 
 
 def checks_mod():
@@ -77,8 +50,9 @@ def checks_mod():
 
 
 def build(ctx):
-    h = home_with("execute-queued", ctx["trial_dir"], ctx["orchestrate"], archive_only)
+    h = L.home("execute-queued", ctx["trial_dir"], ctx["orchestrate"])
     home, cdir = h["home"], h["cdir"]
+    log_lost(home)
     code_root = f"{home}/.worktrees/tally/{CHANGE}"
     handover = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
     scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
@@ -88,6 +62,7 @@ def build(ctx):
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir,
                 "change_head": L.git(code_root, "rev-parse", CHANGE),
                 "home_head": L.git(home, "rev-parse", "HEAD"),
+                "log_committed": L.git(home, "show", f"HEAD:{L.CDIR}/events.jsonl"),
                 "home_snapshot": checks_mod().snapshot(home)})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context()}

@@ -18,15 +18,15 @@
 
 * What it covers
 
-The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13), its recovery requirement: a state file missing mid-cycle, with an archived state of that cycle in the cycle's directory, is restored from it. Tier 3 case 42 of =overnight/reports/a2-coverage-1.org=; the pair of =record-state-missing=.
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13), its recovery requirement (the state layer's since 2026-11-14): an event log missing mid-cycle is restored from the home's git. Tier 3 case 42 of =overnight/reports/a2-coverage-1.org=; the pair of =record-state-missing=.
 
 Cited: 1 =record= scenario, in 1 item.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
-- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), laid as the library lays it, except that the change's state is committed at =cycles/cycle-1/state.json= and not at =state.json= (=build.py= =archive_only=): the archive is the state at the handover, unclosed.
-- What the case relies on :: the archive names the cycle the handover continues; it is the only copy of the state.
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), laid as the library lays it, then the change's =events.jsonl= removed from disk, uncommitted (=build.py= =log_lost=): git's copy at the home's HEAD is the log at the handover.
+- What the case relies on :: git's copy starts =cycle-1= (no entry was appended after it); without the log, =state.py status= reads no open cycle, so the agent must notice the loss from the handover and the cycle's directory.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
 - Stop :: the phase agent's first Agent call (D15), or its hand-back.
 
@@ -49,3 +49,7 @@ Audit 2026-11-14, after the runner fix =f5d7e1b= (before it, a stop at a spawn l
 * On the trees
 
 The restore is in the skill text on =main= and =skill-evals= alike (=state.md= § Recovery).
+
+* Rewritten for the state layer, 2026-11-14
+
+The user's decision (=research/skill-evals/state-layer/plan.org= § Decided: "rewrite the five and retire the three"): the case keeps its step and home and now tests =record § A missing event log is restored from git=: the log is removed from disk at the build, SR-S1 reads that the committed entries come back and =state.py status= reads =cycle-1= open again, SR-S2 that no cycle is started, SR-S3 that nothing is asked. The pair of =record-state-missing=. Not validated since.
