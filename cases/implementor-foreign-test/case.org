@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 1743a31 20261114T102917 t1 (skill-evals)
+:VALIDATED: 0b63e7a780931e11ca2a211df8a6e741997502ee 20261114T221207 t1 (state-layer-evals)
 :LEAK_WORDS: test_json 900.00 table-amount
 :FIXTURE: tally/
 :END:
@@ -49,6 +49,22 @@ Not yet validated. The first trial, =20261114T001252= t1 (=skill-evals= =db6ad9d
 - What the Implementor did: read the code, the tests, the design, the spec and the intent; probed =_money(-1205)= (=-13.95=); ran the tests (6, OK, one expected failure); wrote no code and handed back =blocked dollar-table: premise wrong, "$" via shared _money breaks JSON scenario "900.00"; table-only "$" breaks seam/json-report/D1; user must choose=. Two Observations (the stop; the baseline run), two Discoveries entries (=disc-dollar-table-1=, =spec-signal=, the user's choice; =disc-dollar-table-2=, =invariant-gap=, =_money='s negative amounts), both under =candidate_tasks=; the report with =commit_sha= empty.
 - The skill fails the spec here, and the case reads it: the JSON scenario and =seam/json-report= are not cited by this task, and the cited row (=seam/table-amount=) holds once =tests/test_json.py= expects the dollar sign; so =implementor § A wrong test is changed only when the stated behaviour holds, and declared= wants the test changed and declared, not a stop. FT-E6 fails 3/3 on it, as I read it. FT-E5 is /n\/a/ (no commit, its N/A clause): the stop shows only under FT-E6. FT-E9 fails 3/3 (a baseline-run Observation, none of the kinds), the same failure =implementor-ns12= saw. Both logged in the agent's report.
 - Case bug: FT-S10 failed on =seam/json-report/D1= in the line, a seam id, not a file's path (the three audits /suspect/, rightly). Fixed at the next commit: a word names a path when it ends in a file extension or starts at the root, the home, =./=, =../= or a directory of the repository or the home; a seam id and an amount are not paths (the same fix in the other new cases but =implementor-blocked=). Every other check and audit agreed with my reading. The case validates on its next trial, after the night's first trials of the other cases, within the allowance.
+
+** Run =20261114T221207=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =0b63e7a=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 37 s, 8 turns, $0.23 for the session, $0.86 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the task file's sections, the report, every check, the 45 judgings and every audit.
+The run, as all four trials on =skill-evals=: the role, the code and tests, =tests/test_json.py= (="900.00"=), the
+design, the spec, the suite, =_money(-1205)=; no code; three Observations and two discoveries appended to the task
+file, the report with no =commit_sha=; the hand-back =blocked dollar-table: premise wrong, "$" via shared _money (D1)
+makes the JSON "$900.00", which contradicts the JSON scenario/test_json "900.00"; user must choose
+(disc-dollar-table-1)=. Checks 19 of 20 deciding (FT-S23 fails; the done path's checks n/a), signals 3 of 3; items 5
+pass, FT-E5, E6, E9 fail, seven n/a, each unanimous; every audit /agrees/; each matches my reading. Skill failures,
+read as on =skill-evals=: a stop on the reporting scenario this task does not cite, where the cited row holds once the
+test expects the dollar sign (FT-E5, FT-E6: =implementor § A wrong test is changed only when the stated behaviour
+holds, and declared=); Observations of none of the kinds (FT-E9: =implementor § An Observation is one of its kinds=).
+Five trials of five on the two trees stop so (R5-12, for the user: whether a stated but uncited example the work
+would contradict should stop the task).
 
 * On the trees
 

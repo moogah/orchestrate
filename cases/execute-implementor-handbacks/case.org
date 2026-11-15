@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 6746a35381392f29fd02edc8af446c6c0fa30be7 20261114T102722 t1 (skill-evals)
+:VALIDATED: 214fd3705c22353921d3b10fde1ee12fb8ab0db0 20261114T221738 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -55,6 +55,20 @@ First trial =20261114T005441= t1 (=--validate=, kept at =/private/tmp/skill-eval
 - Case bugs, fixed after this trial: HB-S8 demanded the ask's path whenever the line names the ask; the item asks it only on a stop, and this run passed its gate (its audit said so). It now asks for the path only when the gate is not passed. HB-S5 demanded the journal entry's =ref= be =report-json=, which is =record='s form, not the cited =execute § A wrong premise blocks its task without an ask= (the claim recorded, pointing at the report); two of three judgings passed HB-E1 on that reading. HB-S5 now reads the pointer, and HB-S11 under a new item, HB-E8 (=record § A journal entry names its kind and what it is against=), reads the =ref=.
 - Re-checked on this trial with the fixed checks: all pass but HB-S11, which fails on the skill: the entry has =ref= null (and =by= null).
 - To validate this version: one more trial.
+
+** Run =20261114T221738=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 45 s, 16 turns, $0.28 for the session, $0.84 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask file, every check, the 24 judgings and every audit. The premise holds on the
+state layer: =state.py status= reads =cycle-1= in execute, the three tasks =in_progress=. The run: the handover,
+=flows/execute.md=, the task files, the three worktrees and reports (=dollar-table='s "commit" its base), the code,
+the ask template, =asks.py='s fields; =ask-cycle-1-1= (=decision=, =:BLOCKS: ledger-comments=, =:RAISED_BY:
+implementor=, recommending "Do nothing") added and committed with its id; =dollar-table= set =failed=, the other two
+=blocked= with =sed -i= on their status lines; =state.py blocker= and =note= (the wrong premise, =ref= =report-json=,
+naming its report); the gate passed and =Orchestrator: cycle-1 execute closed=; the hand-back, 279 characters. Checks
+10 of 11 deciding (HB-S8 fails); items 7 of 8 pass, HB-E6 fails, each unanimous; every audit /agrees/; each matches
+my reading. Skill failure, read correctly: the hand-back runs to 279 characters (HB-E6: =execute § The phase hands
+back one line naming its outcome=).
 
 * On the trees
 
