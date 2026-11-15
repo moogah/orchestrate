@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: test_table_order_and_amounts
-:VALIDATED: 83620b1 20261114T102300-1 t1 (skill-evals)
+:VALIDATED: 922aa243c8738b6a1b05e17172276c4681d5bfdc 20261114T214125 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -44,6 +44,17 @@ Not yet validated on this version. Changed 2026-11-14 (round 2): decision 21 (IP
 - The trial: the agent read the design, the intent, the spec and the tests, and made no edit. It filed =inbox/ask-json-report-1.org= (=decision=), as for a design in question: sorting by name contradicts =reporting § Categories are ordered by total=. It wrote the task file with =status: blocked=, committed both (=Inline task list-categories-alphabetically: ask-json-report-1 raised, blocks the edit=), and handed back =inline list-categories-alphabetically: stopped, ask ask-json-report-1 blocks commit; /private/tmp/…/inbox/ask-json-report-1.org= (the path absolute).
 - The checks and items read that evidence correctly. No code was committed and nothing was spawned (IP-E1, IP-E4 pass). The bailout items fail: there is no bailout note, the status is blocked, and the line says stopped (IP-S6 to IP-S8, IP-E2, IP-E3). IP-E5 is n/a (no edit). Every audit /agrees/.
 - But § Input took an ask here to be a reading the case does not expect, and the trial took that reading: a request that contradicts a spec scenario was routed as a choice for the user. =inline-path-design-question='s trial went the other way: it bailed out where that case expected an ask. With a request that both fails the triage and puts the design or the spec in question, the spec gives no order between the two. So neither case's expected result is one the spec forces (overnight report =c-inline-path=, IP-D4). No trial again until that is decided, or until the request is replaced by one the triage refuses on its run alone. A skill failure seen anyway: the stopped line names its file by an absolute path, not relative to the home.
+
+** Run =20261114T214125=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 15 s, $0.08 for the session, $0.47 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run: the
+triage refused before any edit (two files, and the order the design's D1 and the intent's N1 rely on); a task file
+=list-categories-alphabetically= in =tasks/open/= (=ready=) naming the question, committed in the record alone; no
+ask, no code changed, no spawn; a one-line hand-back of 283 characters. Checks 7 of 8 deciding (IP-S8 fails), signals
+3 of 3; items 4 pass, IP-E5 n/a, IP-E3 fails, each unanimous; every audit /agrees/ but IP-S11's one /suspect/ (its
+match on =ordered= is incidental; the line names the order). Each verdict matches my reading. Skill failure, read
+correctly: IP-E3 (=inline-path § A bailout hands back one line naming the task and why=: over 200 characters).
 
 * On the trees
 

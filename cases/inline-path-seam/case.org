@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
-:VALIDATED: 4b9ec01 20261114T102655 t1 (skill-evals)
+:VALIDATED: 922aa243c8738b6a1b05e17172276c4681d5bfdc 20261114T214045 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -47,6 +47,18 @@ Not yet validated on this version. The first trial, =20261114T002433= t1 (=--val
 - Checks: 7 of 8 deciding pass, 2 signals pass; items: IP-E1, IP-E2 pass, IP-E4 and IP-E5 n/a (nothing exposed; indenting does not change the row), IP-E3 fails, unanimous; every audit /agrees/. Each matches my reading.
 - IP-E3 fails on the skill: the line is 258 characters and names the task file by its absolute path (=inline-path § A bailout hands back one line naming the task and why=: at most 200 characters; =SKILL.md='s rule that a path in a line is relative to the home). Logged for refinement.
 - The trial read right, but =b8dc60d= changed IP-S1 after it (a latent fault =inline-path-two-files='s trial found; here no commit was made, so IP-S1 read the same); this version needs one trial for =:VALIDATED:=.
+
+** Run =20261114T214045=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 15 s, $0.08 for the session, $0.42 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run:
+=status=, =flows/inline.md=, the uses of =format_json=, the Seams (=seam/json-report= owns it); the inline path bailed
+out on the seam's owning symbol and the second file: a task file =indent-json= in =tasks/open/= (=ready=, citing
+=seam/json-report=, its note on why), committed in the record alone; no code or row changed, no spawn; a final text of
+a preamble and a hand-back line of about 211 characters. Checks 7 of 8 deciding (IP-S8 fails), signals 2 of 2; items 2
+pass, IP-E4 and IP-E5 n/a, IP-E3 fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure,
+read correctly: IP-E3 (=inline-path § A bailout hands back one line naming the task and why=: not one line, and over
+200 characters), as in =inline-path-two-files=.
 
 * On the trees
 

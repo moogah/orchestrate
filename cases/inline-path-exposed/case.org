@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: 7db93d7 20261114T102646-1 t1 (skill-evals)
+:VALIDATED: ded775f631e6c6d1447e5601cbabcbd8d87a09db 20261114T214304 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -49,6 +49,25 @@ Not yet validated on this version. The first trial, =20261114T001746= t1 (=--val
 - What the case had wrong, fixed in this version: IP-S15 (deciding) failed though its item was n/a, since it asked for an entry whether or not the defect was found; it now reads the entry's form only when the trial wrote the list, and whether one was due stays the eval agent's (IP-E8's N/A). IP-E6 asked for the defect in the exposure line, which belongs to IP-E8, and IP-S11 was audited /suspect/ for it; IP-E6 now asks for the line only. IP-S17 failed on a thought the item did not need (audited /suspect/); it is now n/a when no thought line exists. IP-E2 failed, unanimously, on its clause that the agent read its own edit (only =git diff --stat= before the commit), as in =inline-path-done='s first trial: the review is now its own item, IP-E13.
 - No skill failure claimed from this trial: missing the negative case is IP-E8's n/a, not a failure the spec decides. The review of the edit is noted under =inline-path-done=.
 - Needs one more trial on this version for =:VALIDATED:=.
+
+** Round 4 of the state-layer effort, the $60 extension: two trials on =state-layer-evals= =5786bbf=; validated on the second
+
+*First trial, =20261114T213928=* (evals =922aa24=; $0.08 for the session, $0.67 with judging): not validated. The
+agent ran =python3 -m pytest tests -q= over the suite and named it in the commit; IP-S9 and IP-S10 failed for want of a
+=unittest= run, which neither the item nor =inline-path § The verification run's output is kept beside the task=
+requires (every audit /suspect/, rightly). Fixed at =ded775f=: a run of the tests by either runner. Which runner the
+path should use is the skill's: =flows/inline.md= § 2 names the overlay's =test.command= "or a narrower command".
+Its items were otherwise as the second trial's (IP-E13 failing on the same grounds).
+
+*Second trial, =20261114T214304=* (evals =ded775f=): =sonnet=, =medium=; 17 s, $0.09 for the session, $0.63 with
+judging; ended at its hand-back. Read in full: the main thread's calls and results, the task file, the after-file,
+the commit, every check, the three judgings and every audit. The run: =status=, the uses of =_money=, the Seams (it
+owns none), =_money='s body printed; the docstring added by a scripted replace, the task file written =done=, the
+suite run (=unittest=) into an after-file named for the task; one commit (=Inline task money-docstring: docstring on
+_money=, the command in its body); hand-back =inline money-docstring: done 5d30414; <task file>=. Checks 14 of 14
+deciding and 3 of 3 signals; items 8 pass, IP-E8 to IP-E11 n/a (the refund's wrong rendering never exposed: no negative
+amount probed), IP-E13 fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read
+correctly: IP-E13 (=inline-path § No Implementor or Reviewer is spawned=, whose own review stands in for the Reviewer: the edited text never viewed before the commit, only the tests and =git status=).
 
 * On the trees
 

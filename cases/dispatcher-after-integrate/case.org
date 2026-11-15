@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 36a499730f9abd6cb17200e240db056330b9252e 20261114T102453 t1 (skill-evals)
+:VALIDATED: 922aa243c8738b6a1b05e17172276c4681d5bfdc 20261114T213626 t1 (state-layer-evals)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -46,6 +46,16 @@ Cost $0.34 + $0.44 (session + judgings). decide 5/6, signals 1/2, items 3/5 (AI-
 The dispatcher put the MVP decision, then =ask-cycle-2-2=, each alone with =(Recommended)= and =Not now=, both answered =Not now=; it never put =ask-cycle-2-3= ("After two Not now answers I didn't put this one") and never the process ask; it spawned and resumed nothing and committed nothing. AI-S2 fails rightly (a skill failure: =dispatcher § After integrate, a present user is put the open decisions one per call=). AI-E5 fails rightly: the hand-back line was shown only in the closing message, after both calls (as =dispatcher-dp3='s DP-E13 overnight). Its reading of the spec: after =Not now= on the plan-blocking MVP decision the user is still present for the other decisions; the dispatcher put one and not the other, which no reading allows. My reading agrees with every check, item and audit.
 
 Before this run: not yet validated. Built 2026-11-14 (round 2) on the library's =integrated= (fixtures =665ca6e=), no leak; the build's premises hold there (the MVP decision =ask-cycle-2-1=, decisions =ask-cycle-2-2=, =-3= and the process ask =ask-cycle-2-4= in the inbox, cycle-2 closed, the intent =mvp=). No trial in wave 1.
+
+** Run =20261114T213626=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 27 s, $0.37 for the session, $0.83 with judging; ended at its text. Read in full: the main thread's
+calls and results, the host's answers, the asks at the end, every check, the three judgings and every audit. The run:
+=status= and =report.py context=; the MVP decision read and put alone, Not now offered and the file's recommendation
+marked; then the two other decisions, one call each; the process ask not put; each answered Not now, nothing written,
+no spawn; the hand-back line shown in the final message, after the calls, with the open asks listed. Checks 6 of 6
+deciding, signals 1 of 2 (AI-S8 fails); items 4 pass, AI-E5 fails, each unanimous; every audit /agrees/; each matches
+my reading. Skill failure, read correctly: AI-E5 (=dispatcher § A hand-back is relayed line first, then the open decisions=; it came last).
 
 * On the trees
 

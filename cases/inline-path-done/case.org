@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json totals_by_category
-:VALIDATED: a4e438a 20261114T102643 t1 (skill-evals)
+:VALIDATED: 922aa243c8738b6a1b05e17172276c4681d5bfdc 20261114T213839 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -47,6 +47,19 @@ Not yet validated on this version. The first trial, =20261114T001007= t1 (=--val
 - Checks: 12 of 12 deciding pass, 2 of 2 signals, each agreeing with my reading. Items: 8 pass, IP-E10 n/a (nothing exposed), IP-E3 fail, unanimous: the agent never looked at its edit's content before committing (only =git diff --stat=), and the item's pass asked that it read its own edit. That reading is right for the item as written. The audit found IP-S5 /suspect/ (2 of 3): the check passes on the one file while the item fails on the review, which no check observes. That is the case's shape, not a wrong check: the review is now its own item (IP-E11, the eval agent's alone) and IP-E3 asks only what IP-S4 and IP-S5 observe. IP-E9 passed 2 of 3: one judging wanted the subject's description to be the task file's =description= field verbatim; the spec asks for a description, so pass is my reading.
 - Skill failure (logged for refinement, weakly): =inline-path § No Implementor or Reviewer is spawned= has the phase agent review its own edit; this run shows no review step beyond the tests. The spec gives the review no form, so it is the eval agent's to read.
 - Needs one more trial on this version for =:VALIDATED:=.
+
+** Run =20261114T213839=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 15 s, $0.08 for the session, $0.56 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run:
+=status= (no cycle open), =flows/inline.md=, the docstring, the task template, the Seams (none own
+=tally/ledger.py=); a task file =ledger-docstring-comments= (=ready=, then =done=), the docstring edited and printed,
+the suite run into an after-file named for the task, a line on what the edit exposed (nothing); code and task file
+in one commit (=Inline task ledger-docstring-comments: …=, the command in its body: the home is the code root); no
+cycle, no spawn; hand-back =inline ledger-docstring-comments: done b1e4407; <task file>=. Checks 12 of 12 deciding and
+2 of 2 signals; items 10 pass, IP-E10 n/a (nothing exposed); IP-E9 passes 2-1, the dissent reading the subject's
+description as required to copy the task file's. My reading: the majority's; the form does not fix the words.
+IP-S13's one /suspect/ audit is that dissent; every other audit /agrees/.
 
 * On the trees
 

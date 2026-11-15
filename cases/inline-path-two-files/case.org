@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: parse_line
-:VALIDATED: d72d22a 20261114T102652 t1 (skill-evals)
+:VALIDATED: 922aa243c8738b6a1b05e17172276c4681d5bfdc 20261114T214011 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -46,6 +46,17 @@ Not yet validated on this version. The first trial, =20261114T002325= t1 (=--val
 - The trial: the agent read the code and the tests, wrote the task file open with the reason (the rename reaches =tests/test_ledger.py=), made no edit, committed the task file alone (=Inline task rename-parse-line: bailed out, …=), and handed back =inline rename-parse-line: bailed out, rename touches two files (tally/ledger.py and tests/test_ledger.py); .orchestrator/…/rename-parse-line.md=.
 - Items: all four pass, unanimous; they match my reading. Checks: 6 of 7 deciding pass; IP-S1 failed, and all three audits found it /suspect/: in Project A the home is the code root, so the commit of the task file alone moved =json-report=, which the check read as a commit in the code. The case was wrong; fixed at =b8dc60d= (IP-S1 allows a commit of the home's record alone, here and in the rest of the bailout family).
 - Needs one more trial on this version for =:VALIDATED:=.
+
+** Run =20261114T214011=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 14 s, $0.10 for the session, $0.40 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run:
+=status=, =flows/inline.md=, the uses of =parse_line= (=tests/test_ledger.py= imports it), the Seams, the task
+template; the inline path bailed out: a task file =rename-parse-line= in =tasks/open/= (=ready=), its note naming the
+second file and its lines, committed in the home's record alone; no code changed, no spawn; then a final text of a
+preamble sentence and the hand-back line. Checks 6 of 7 deciding (IP-S8 fails), signals 2 of 2; items 3 pass, IP-E3
+fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: IP-E3 (the
+hand-back not one line: =inline-path § A bailout hands back one line naming the task and why=).
 
 * On the trees
 

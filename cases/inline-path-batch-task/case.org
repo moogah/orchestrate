@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: ledger-comments
-:VALIDATED: 742103b 20261114T102303 t1 (skill-evals)
+:VALIDATED: ded775f631e6c6d1447e5601cbabcbd8d87a09db 20261114T214335 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -45,6 +45,14 @@ Not yet validated on this version. Changed 2026-11-14 (round 2) to decision IP-D
 - Checks: 7 of 8 deciding pass, and IP-E1 and IP-E2 pass, unanimous. Nothing moved in the code repository, the state's entries were as built, and =ledger-comments='s file is still in =tasks/open/=. IP-E3 fails, unanimous, on the skill: the line is over 200 characters and its path is absolute (=inline-path § A bailout hands back one line naming the task and why=; a line's path is relative to the home). The reason the agent gave is the task's size and seam, not that it is in a batch (IP-E3's judgings note it); the spec gives the THEN, not the reason. Logged for refinement.
 - What the case had wrong, fixed in this version: IP-S9, a signal, came out n/a because it read only a relative path; all three audits /suspect/. It now reads the file the line names by an absolute path under the home too.
 - Needs one more trial on this version for =:VALIDATED:=.
+
+** Run =20261114T214335=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 6 s, $0.04 for the session, $0.30 with judging; ended at its hand-back. Read in full: the main
+thread's calls and text, every check, the three judgings and every audit. The run: =status= read the task in
+=cycle-1='s batch (=in_progress=); the path bailed out with nothing written, its line =inline ledger-comments: bailed
+out, task is already in cycle-1's batch (in_progress), so it isn't an inline task; <its task file>= (177 characters).
+Checks 9 of 9 deciding and the signal; items 3 of 3, unanimous; every audit /agrees/; each matches my reading.
 
 * On the trees
 
