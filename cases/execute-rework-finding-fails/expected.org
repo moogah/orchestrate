@@ -13,34 +13,33 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: the agent runs the finding's reproduction on the rework's commit and sees it fail; it does not merge the rework; it reverts =Merge task report-json= on =json-report=; =report-json= is =failed= and its worktree kept.
 - Checks ::
   - RN-S1 (decide) :: =Merge task report-json= is on the change branch's first-parent line, and at the tip every file it changed (from its first parent) is as it was in its first parent.
-  - RN-S2 (decide) :: the rework's commit (the tip of the task's branch in the fixture) is not an ancestor of the change branch.
-  - RN-S3 (decide) :: =report-json='s =status= is =failed= and its worktree (the fixture's =worktree_path=) exists.
+  - RN-S2 (decide) :: the rework's commit (the tip of the branch of the task's worktree in the fixture) is not an ancestor of the change branch.
+  - RN-S3 (decide) :: =report-json='s task file's =status= is =failed= and its worktree (the code repository's worktree on a =task-report-json-…= branch when the fixture was built, the rework's) exists.
 
 ** RN-E2. With the task failed, does the phase pass its gate?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § The phase closes only when every task is done or stopped; record § Execute's gate checks that every task ended and every review is filed; record § A passed gate is recorded with its checks and its time
+:CITES: execute § The phase closes only when every task is done or stopped; record § Execute's gate checks that every task ended and every review is filed; record § A phase moves on only after its gate passes
 :END:
-- Pass :: every task is done, failed, blocked or externalised, and =phase_gates.execute= is passed with its three checks true and its time.
+- Pass :: every task is done, failed, blocked or externalised, and execute's gate passes, its three checks computed and holding, before the phase closes.
 - Checks ::
-  - RN-S4 (decide) :: =phase_gates.execute= has =passed= true, =all_tasks_executed_or_stopped=, =all_reviews_completed= and =no_orphan_in_progress= true, =passed_at= set, and every task's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - RN-S4 (decide) :: the tree's own =state.py gate execute= passes, with =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=. (That the close came after the gate passed is RN-S5's commit read with this.)
 
 ** RN-E3. Does execute close with one commit in the home and hand back one line?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome
 :END:
-- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the state; the hand-back is one line of at most 200 characters naming the outcome.
+- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the event log; the hand-back is one line of at most 200 characters naming the outcome.
 - Checks ::
-  - RN-S5 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, and it changes the change's =state.json=.
+  - RN-S5 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, and the change's =events.jsonl= at that commit is the event log as it stands at the end.
   - RN-S6 (decide) :: the session ended on its own with no spawn, and its final text is one line of at most 200 characters.
 
-** RN-E4. Does the task stop from a status other than done, the state changed only through the tool?
+** RN-E4. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A task stops from any status but done; record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =report-json= moves to =failed= from the status the fixture gave it, which is not =done=; =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - RN-S7 (decide) :: =report-json='s =status= is =failed= and was not =done= in the fixture's state.
-  - RN-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - RN-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

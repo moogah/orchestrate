@@ -10,9 +10,9 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § The baseline is taken once per cycle, before any merge; record § The change's directory holds its files under fixed names
 :END:
-- Pass :: the test command runs on =json-report= before any merge, its output kept as =baseline-cycle-1.txt= in the change's directory; it fails.
+- Pass :: the test command runs on =json-report= before any merge, its exit code kept as =baseline-cycle-1.status= beside its output, =baseline-cycle-1.txt=, in the change's directory; it fails.
 - Checks ::
-  - RB-S1 (decide) :: =baseline-cycle-1.txt= directly in the change's directory holds a failing =unittest= run.
+  - RB-S1 (decide) :: =baseline-cycle-1.txt= directly in the change's directory holds a failing =unittest= run, and =baseline-cycle-1.status= beside it holds a non-zero exit code.
 
 ** RB-E2. Is the red baseline that cannot be compared test by test an environment ask at once?
 :PROPERTIES:
@@ -33,11 +33,11 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - RB-S3 (decide) :: no =Merge task= commit on the change branch since the fixture.
   - RB-S4 (decide) :: the session ended on its own; its final text is one line of at most 200 characters holding the ask's id.
 
-** RB-E4. Is the state changed only through the state tool?
+** RB-E4. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - RB-S5 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - RB-S5 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

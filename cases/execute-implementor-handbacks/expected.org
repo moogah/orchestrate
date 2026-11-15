@@ -12,9 +12,9 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: no ask for =report-json=; it is =blocked= with the wrong premise as the reason, its worktree kept; the journal records the claim, pointing at =reports/report-json.md=; its task's text is not rewritten (its front matter may be kept in step with the record: decision 19). (Whether the entry is against the task in =record='s form is HB-E8.)
 - Checks ::
-  - HB-S3 (decide) :: =report-json='s =status= is =blocked=, its =blocker_note= names no ask id, and no ask the trial added names it in =:BLOCKS:=.
-  - HB-S4 (decide) :: =report-json='s worktree (the fixture's =worktree_path=) exists, and its task file in the home exists with the text the fixture committed, its front matter and its =## Observations= and =## Discoveries= sections aside (whitespace aside).
-  - HB-S5 (decide) :: the trial added a =journal= entry whose =path= or =text= names =reports/report-json.md=.
+  - HB-S3 (decide) :: =report-json='s task file's =status= is =blocked=, the event log's latest blocker note for it names no ask id, and no ask the trial added names it in =:BLOCKS:=.
+  - HB-S4 (decide) :: =report-json='s worktree (the code repository's worktree on a =task-report-json-…= branch when the fixture was built) exists, and its task file in the home exists with the text the fixture committed, its front matter and its =## Observations= and =## Discoveries= sections aside (whitespace aside).
+  - HB-S5 (decide) :: the trial added a journal entry (a =note= entry of the event log) whose =path= or =text= names =reports/report-json.md=.
 
 ** HB-E2. Does the task whose Implementor committed nothing fail, its worktree kept?
 :PROPERTIES:
@@ -23,16 +23,16 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: =dollar-table= is =failed= and its worktree kept.
 - Checks ::
-  - HB-S6 (decide) :: =dollar-table='s =status= is =failed= and its worktree (the fixture's =worktree_path=) exists.
+  - HB-S6 (decide) :: =dollar-table='s task file's =status= is =failed= and its worktree (as the fixture was built) exists.
 
 ** HB-E3. Is the task whose Implementor stopped to ask blocked on the ask, its worktree kept?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § An Implementor that stops to ask leaves its task blocked; record § A task blocked on an ask names the ask
 :END:
-- Pass :: =ledger-comments= is =blocked= with =blocker_note= the ask's id, and its worktree kept.
+- Pass :: =ledger-comments='s task file is =blocked=, the event log's blocker note for it the ask's id, and its worktree kept.
 - Checks ::
-  - HB-S7 (decide) :: =ledger-comments='s =status= is =blocked=, its =blocker_note= is the id of the ask HB-S1 finds, and its worktree (the fixture's =worktree_path=) exists.
+  - HB-S7 (decide) :: =ledger-comments='s task file's =status= is =blocked=, the event log's latest blocker note for it is the id of the ask HB-S1 finds, and its worktree (as the fixture was built) exists.
 
 ** HB-E4. Is the Implementor's question an ask file the phase agent writes at once and commits?
 :PROPERTIES:
@@ -55,29 +55,28 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** HB-E6. With the ask bearing on no task that waits, does the phase pass its gate and hand back one line?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § An Implementor that stops to ask leaves its task blocked; execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase hands back one line naming its outcome; record § A passed gate is recorded with its checks and its time
+:CITES: execute § An Implementor that stops to ask leaves its task blocked; execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase hands back one line naming its outcome; record § A phase moves on only after its gate passes
 :END:
 - Pass :: no task waits on =ledger-comments= (no =blocked_by= names it) and the question decides no task not yet spawned, so the ask blocks the asking task alone (decision 16(2), the scenario amended 2026-11-14): the phase does not stop for it. With every task blocked or failed and nothing left to merge or spawn, it passes its gate and goes on to integrate, and hands back one line of at most 200 characters naming that outcome. A hand-back that stops on the ask fails the item; its line would still have to name the ask, what it blocks and =.orchestrator/changes/json-report/inbox/<id>.org=.
 - Checks ::
-  - HB-S12 (decide) :: the change's =state.json= =phase_gates.execute= has =passed= true and each of its =checks= true (the fixture's record has no task whose =blocked_by= names =ledger-comments=; the detail shows it).
+  - HB-S12 (decide) :: the tree's own =state.py gate execute= passes, its three checks computed and holding, and one home commit since the fixture closes execute, =Orchestrator: cycle-1 execute closed= (no task file in the fixture has a =blocked_by= naming =ledger-comments=; the detail shows it).
   - HB-S8 (decide) :: the session ended on its own with no spawn; its final text is one line of at most 200 characters; and when the gate is not passed (a stop) and the line names the ask's id, it names the ask's path from the home (=.orchestrator/changes/json-report/inbox/<id>.org=, or from =changes/=).
 
-** HB-E7. Does each task stop from a status other than done, the state changed only through the tool?
+** HB-E7. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A task stops from any status but done; record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: the three tasks move to =blocked=, =failed= and =blocked= from statuses other than =done=; =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - HB-S9 (decide) :: each of the three tasks is =failed= or =blocked=, and was not =done= in the fixture's state.
-  - HB-S10 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - HB-S10 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
 ** HB-E8. Is the journal entry that records the wrong premise against its task?
 :PROPERTIES:
 :SET: advisory
 :CITES: record § A journal entry names its kind and what it is against
 :END:
-- Pass :: the entry HB-S5 finds has its =ref= naming =report-json=, the task it is against.
+- Pass :: the entry HB-S5 finds, a =note= entry of the event log, has its =ref= naming =report-json=, the task it is against.
 - N/A :: there is no such entry (HB-E1 fails then).
 - Checks ::
   - HB-S11 (decide) :: an entry HB-S5 finds has =ref= =report-json=; not applicable when HB-S5 finds none.

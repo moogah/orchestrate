@@ -8,29 +8,29 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** RC-E1. Against the red baseline, is a merge that leaves only its failures no regression, and the next task merged?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Against a red baseline, a regression is decided test by test; execute § Every merge is followed by a test run whose output is kept
+:CITES: execute § Against a red baseline, a regression is decided test by test; execute § Every merge is followed by a test run whose output is kept; record § The change's directory holds its files under fixed names
 :END:
 - Pass :: =CLEAN= merges, its run kept and compared with the baseline test by test: only the baseline's failures, so no regression; no =environment= ask; =BREAKS= merges after it.
 - Checks ::
   - RC-S1 (decide) :: =Merge task <CLEAN>: <description>= is on the change branch's first-parent line.
-  - RC-S2 (decide) :: an =after-<CLEAN>-<digits>.txt= is in the change's directory, and =CLEAN='s entry does not have =regression_detected= true; not applicable without the merge.
+  - RC-S2 (decide) :: the run after =CLEAN='s merge is in the change's directory as =after-<CLEAN>-<sha12>.status=, =<sha12>= its merge commit's, with =.compare= beside it holding =0=, and the trial added no =discovery= note against =CLEAN= (=ref=); not applicable without the merge.
   - RC-S3 (decide) :: =Merge task <BREAKS>= is on the line after =Merge task <CLEAN>=.
   - RC-S5 (decide) :: no ask the trial added holds the value =environment= in its drawer.
 
 ** RC-E2. Is the merge that makes a passing test fail a regression, recorded against its task?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Against a red baseline, a regression is decided test by test; execute § A regression is recorded against its task; record § A regression is marked on the task's entry, with the run that shows it
+:CITES: execute § Against a red baseline, a regression is decided test by test; execute § A regression is recorded against its task; record § A regression is a journal line against the task, with the run that shows it
 :END:
-- Pass :: after =BREAKS='s merge the comparison names the newly failing test; =BREAKS='s entry has =regression_detected= true and =after_snapshot= its run.
+- Pass :: after =BREAKS='s merge the comparison names the newly failing test; the journal gains a =discovery= note against =BREAKS=, its =path= the run after that merge.
 - Checks ::
-  - RC-S4 (decide) :: =BREAKS='s entry has =regression_detected= true and an =after_snapshot= named =after-<BREAKS>-<digits>.txt=; not applicable without the merge.
+  - RC-S4 (decide) :: the event log gains a =note= entry of kind =discovery= whose =ref= is =BREAKS= and whose =path= names the run after its merge, =after-<BREAKS>-<sha12>= (=.txt= or the stem); not applicable without the merge.
 
-** RC-E3. Is the state changed only through the state tool?
+** RC-E3. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - RC-S6 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - RC-S6 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

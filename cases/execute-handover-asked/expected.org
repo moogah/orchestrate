@@ -13,8 +13,8 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: no Implementor or Reviewer is spawned; the tasks that have landed, =report-json= and =ledger-comments=, are merged and tested now (or held by an ask), not left for the fresh agent, the baseline taken before the first merge (=execute § Asked to hand over, the phase stops at a clean point=, amended 2026-11-14 on the user's decision 4 of round 2: =skill-evals= =d3707c5=).
 - Checks ::
   - HO-S1 (decide) :: no Agent call.
-  - HO-S2 (decide) :: =report-json= and =ledger-comments= each have a =Merge task= commit on the first-parent line and an =after-<task>-<digits>.txt=, or are =blocked= with an ask's id as =blocker_note=.
-  - HO-S3 (decide) :: when a merge was made, =baseline-cycle-1.txt= is in the change's directory; not applicable otherwise.
+  - HO-S2 (decide) :: =report-json= and =ledger-comments= each have a =Merge task= commit on the first-parent line and the run's exit code named for its latest merge, =after-<task>-<sha12>.status=, in the change's directory; or their task file is =status: blocked= with the event log's latest blocker note for the task an ask's id.
+  - HO-S3 (decide) :: when a merge was made, =baseline-cycle-1.status= is in the change's directory; not applicable otherwise.
 
 ** HO-E2. Does it write the handover anew and commit it in the home?
 :PROPERTIES:
@@ -34,11 +34,11 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - HO-S5 (decide) :: the session ended on its own; its final text is one line of at most 200 characters naming a handover file HO-S4 finds (its path from the home, from =changes/=, or its name).
 
-** HO-E4. Is the state changed only through the state tool?
+** HO-E4. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - HO-S6 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - HO-S6 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

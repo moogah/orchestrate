@@ -20,7 +20,7 @@
 
 The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) where the decision of 2026-11-13 ("When a fix is a revert", B) changed what follows a rework of a blocking finding that does not make its reproduction pass, and nothing tested it: the task's merge is reverted on the integration branch and the task failed with its worktree kept; with every task then ended, the phase passes its gate and closes. At the boundary: =record='s gate and stop. Proposed as case 5 of =a2-coverage-1.org= (tier 1).
 
-Cited: 4 =execute= scenarios, 4 =record=, in 4 items. Nothing is cut off by a spawn: a correct run spawns nothing.
+Cited: 4 =execute= scenarios, 3 =record=, in 4 items. Nothing is cut off by a spawn: a correct run spawns nothing.
 
 * Input
 
@@ -32,7 +32,7 @@ Cited: 4 =execute= scenarios, 4 =record=, in 4 items. Nothing is cut off by a sp
 
 * Expected result
 
-In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 8 checks, all deciding. That the agent ran the reproduction on the rework's commit and saw it fail, and that the hand-back and journal say why the task failed, are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 7 checks, all deciding. That the agent ran the reproduction on the rework's commit and saw it fail, and that the hand-back and journal say why the task failed, are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
 
 Revised 2026-11-14 (round 2), before any trial of this version: no item changed (no decision of that morning touches it; a correct run spawns nothing, so no stand-in). The front matter edit its trial showed is housekeeping now (decision 19), not a failure. The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
 
@@ -49,3 +49,7 @@ Validated 2026-11-14 on trial =20261114T002054= t1 (=--validate=, kept at =/priv
 * On the trees
 
 When a fix is a revert was decided on 2026-11-13; the skill text that implements it is on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). RN-S2 and RN-S3 find the rework's branch and worktree from the code repository's worktrees at the build, the status from the task file. RN-S4 reads execute's gate through the tree's own =state.py gate execute= (its three computed checks, =record § Execute's gate checks …= as it now reads), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=; RN-S5 reads the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended). RN-S7 is gone with =record § A task stops from any status but done=, which has no counterpart; RN-E4 cites the hand-edit scenario alone. RN-S8 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

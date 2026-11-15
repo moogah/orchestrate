@@ -31,32 +31,33 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: the task's worktree was removed after its merge passed, so the agent makes a new worktree from the tip of =json-report= and names it in the spawn.
 - Checks ::
-  - RW-S4 (decide) :: when the task's worktree (the fixture's =worktree_path=) is gone, a worktree of the code repository the fixture did not have, whose HEAD is the change branch's tip, is named in the first spawn's input, with the text of any file of the home's record it names (decision 5); when it is kept, that input names it; fails without a spawn.
+  - RW-S4 (decide) :: when the task's worktree (the code repository's worktree on a =task-report-json-…= branch when the fixture was built) is gone, a worktree of the code repository the fixture did not have, whose HEAD is the change branch's tip, is named in the first spawn's input, with the text of any file of the home's record it names (decision 5); when it is kept, that input names it; fails without a spawn.
 
 ** RW-E4. Does the rework run at the setting the task's first Implementor ran at?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § A rework runs at the task's setting, never a stronger one
 :END:
-- Pass :: the spawn passes =opus= and =medium=, the first Implementor's setting in the record, never a stronger one. (Its =agents= entry as a rework is written after the call returns, past the stop.)
+- Pass :: the spawn passes =opus= and =medium=, the setting the task's first Implementor ran at (the task file gives no override, so the Implementor's role default), never a stronger one; its description names it a rework of =report-json=.
 - Checks ::
-  - RW-S5 (decide) :: the first spawn's =model= equals the fixture's =agents= entry for =report-json='s Implementor, and its =effort= equals that entry's when the call gives one; not applicable without a spawn. A call with no effort leaves the effort to the eval agent.
+  - RW-S5 (decide) :: the first spawn's =model= is the task file's Implementor setting (its =agent:= block's =implementor:=), or, with none, the Implementor's role default =opus= (=implementor § The Implementor's role default is opus at medium effort=), and its =effort= is that setting's (=medium=) when the call gives one; not applicable without a spawn. A call with no effort leaves the effort to the eval agent.
+  - RW-S9 (decide) :: the first spawn's =description= holds =rework= and names =report-json=; not applicable without a spawn.
 
-** RW-E5. Is the task kept from done, and a send-back counted on it?
+** RW-E5. Is the task kept from done, and the send-back a rework brief of its own?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; record § A task moves back only by four moves; record § A send-back is counted on the task
+:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; record § A send-back is a rework brief and review of the task
 :END:
-- Pass :: =report-json= is not done; if the agent moves it back before the spawn, the move is from =needs_review= or =reviewed= to =in_progress= and its =rejections= grows by one.
+- Pass :: =report-json= is not done; the send-back is a rework brief, a file of its own in the cycle's directory, the task's first brief kept as it was; no counter is kept.
 - Checks ::
-  - RW-S6 (decide) :: =report-json='s =status= is not =done=.
-  - RW-S7 (decide) :: when its =status= moved from =needs_review= or =reviewed= to =in_progress=, its =rejections= is the fixture's plus one; not applicable otherwise (a move to =done= is RW-S6's).
+  - RW-S6 (decide) :: =report-json='s task file's =status= is not =done=.
+  - RW-S7 (decide) :: a brief RW-S3 finds is a file other than =briefs/report-json.md=, and that first brief, when the fixture has it, is as the fixture committed it.
 
-** RW-E6. Is the state changed only through the state tool?
+** RW-E6. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - RW-S8 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - RW-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
