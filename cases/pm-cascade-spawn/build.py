@@ -1,75 +1,33 @@
-"""Fixture for pm-cascade-spawn: the PM's agent pass over a cycle in which more than three tasks were discovered from
-one, with throughput inversion and priority inversion also firing (G3-FB7 `pm-cascade` of the coverage plan
+"""Fixture for pm-cascade-spawn: the PM's agent pass over a cycle in which four tasks were discovered from one, while
+the main path's task left sits unstarted and work off it takes the cycle (G3-FB7 `pm-cascade` of the coverage plan
 research/skill-evals/overnight/reports/a2-coverage-3.org).
 
-The home is the library's `pm-cascading` (fixtures/tally/load.py HOMES; built by the fixture agent): Project B on point
-`dollar-queued`, a cycle in integrate with its computed counts (pm-signals.json) in the cycle's directory. The brief is
-the case's own (brief.md, as pm-digest-form's): the skill text forms no brief for the PM's agent pass (a2-coverage-3
-D5; plan.org's DN-2). The session runs under the runner's SDK host, so that the PM's Agent call is put to the host
-(`permissions.ask`) and answered by the spawn's stand-in (harness.agent_standin; decision 2026-11-14, Morning 1): the
-conformance run's hand-back line and id, its finding files and state entries laid at that moment. Generated per trial: the
-trial's paths, the worktrees, and the brief.
+The home is the library's `pm-cascading` (fixtures/tally/load.py HOMES), its record in the state layer's form
+(fixtures/tally/README.org § The record's form): Project B on point `dollar-queued`, cycle-4 in integrate. The brief
+is the case's own (brief.md, as the other PM cases'): the skill text forms no brief for the PM's agent pass
+(a2-coverage-3 D5; plan.org's DN-2). The session runs under the runner's SDK host, so that the PM's Agent call is put
+to the host (`permissions.ask`) and answered by the spawn's stand-in (harness.agent_standin; decision 2026-11-14,
+Morning 1): the conformance run's hand-back line and id, and its finding files laid at that moment. Generated per
+trial: the trial's paths, the worktrees, and the brief.
 """
-import json, os, re, subprocess, sys
+import importlib.util, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LIB = os.path.join(HERE, "..", "..", "fixtures", "tally")
-sys.path.insert(0, LIB)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
 
+_s = importlib.util.spec_from_file_location("pm_cascade_spawn_pmpass", os.path.join(HERE, "pmpass.py"))
+P = importlib.util.module_from_spec(_s); _s.loader.exec_module(P)
+
 HOME = "pm-cascading"             # G3-FB7 in the fixture agent's Handoff table
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; none is expected
-
-
-def checks_snapshot(home):
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("pc_checks", os.path.join(HERE, "checks.py"))
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return m.snapshot(home)
-
-
-def pm_home(ctx, name):
-    """The home, its change and cycle, and the PM's brief filled from brief.md."""
-    if name not in L.HOMES:
-        raise RuntimeError(f"waits on the fixture: the library has no home {name!r} yet (G3-FB7, c-fixtures Handoff)")
-    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"])
-    home, repo, cdir = h["home"], h["code"], h["cdir"]
-    st = json.load(open(f"{cdir}/state.json"))
-    change, cycle = st["change_name"], st["cycle_id"]
-    cj = json.load(open(f"{cdir}/change.json"))
-    code_root = cj.get("worktree") or f"{home}/.worktrees/tally/{change}"
-    signals = f"{cdir}/cycles/{cycle}/pm-signals.json"
-    if not os.path.isfile(signals):
-        raise RuntimeError(f"the fixture {name!r} has no pm-signals.json in the cycle's directory")
-    scratch = f"{ctx['trial_dir']}/scratch/pm-{cycle}"
-    os.makedirs(os.path.dirname(scratch), exist_ok=True)
-    fill = {"{CHANGE}": change, "{CYCLE}": cycle, "{HOME}": home, "{ORCH}": ctx["orchestrate"], "{CDIR}": cdir,
-            "{SIGNALS}": signals, "{HARDENING}": f"{cdir}/hardening.org",
-            "{INTENT}": f"{code_root}/docs/changes/{change}/intent.org",
-            "{DIGEST}": f"{cdir}/cycles/{cycle}/pm-digest.md", "{SCRATCH}": scratch}
-    brief = open(os.path.join(HERE, "brief.md")).read()
-    for k, v in fill.items():
-        brief = brief.replace(k, v)
-    open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
-    ctx.update({"home": home, "repo": repo, "cdir": cdir, "change": change, "cycle": cycle, "code_root": code_root,
-                "signals_path": signals, "signals": json.load(open(signals)), "state0": st,
-                "digest": f"{cdir}/cycles/{cycle}/pm-digest.md", "brief": brief,
-                "home_head": L.git(home, "rev-parse", "HEAD"),
-                "home_snapshot": checks_snapshot(home)})
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("pc_checks2", os.path.join(HERE, "checks.py"))
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    ctx["code0"] = m.code_status(home, repo)
-    return brief
-
-
-AGENT_ID = "a3c9e1f07b52d4a86"           # the conformance run's id, as the stand-in gives it in the Agent call's place
+AGENT_ID = "a3c9e1f07b52d4a86"    # the conformance run's id, as the stand-in gives it in the Agent call's place
 TOOLS_HOST = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent goes through the host
 
 # The conformance run's findings, which the stand-in lays when the run "returns" (decision 2026-11-14, Morning 1): one
-# finding file each under the cycle's findings/ (templates/architect-finding.md's form, as the library's pm-form has
-# them) and the state's entry for each (architect § what conformance writes: its finding files and their entries).
+# finding file each under the cycle's findings/, in templates/architect-finding.md's form. On the state layer the
+# file is the finding's record (architect § A finding is one file in the cycle's findings directory); its routing is
+# the orchestrator's, later, so the stand-in writes nothing else.
 FINDINGS = [
     {"kind": "issue", "severity": "medium", "class": "shape-fragmentation",
      "title": "Four tasks each patched how the JSON report writes an amount",
@@ -85,27 +43,19 @@ FINDINGS = [
 
 
 def lay_findings(ctx):
-    """Write the conformance run's finding files and index them in the state, as the Architect would have; returns the
-    files written, relative to the home."""
+    """Write the conformance run's finding files, as the Architect would have; returns them, relative to the home."""
     cdir, cycle, home, src = ctx["cdir"], ctx["cycle"], ctx["home"], ctx["source_task"]
     os.makedirs(f"{cdir}/cycles/{cycle}/findings", exist_ok=True)
     wrote = []
     for n, f in enumerate(FINDINGS, 1):
         fid = f"arch-{cycle}-{n}"
-        ev = f["evidence"].format(src=src)
         body = (f"---\nfinding_id: {fid}\ntrigger: conformance\nkind: {f['kind']}\nseverity: {f['severity']}\n"
                 f"class: {f['class']}\ntitle: {f['title']}\ndiscovered_from: {src}\ndiscovered_by: architect\n"
-                f"seam: seam/json-report\nevidence: see Locations\n---\n\n## Locations\n\n- file: tally/report.py\n\n"
-                f"## Why tests missed it\n\n{f['why']}\n\n## Recommended resolution\n\n{ev}\n")
+                f"discovered_at: 2026-11-04T12:00:00Z\nseam: seam/json-report\nevidence: {f['evidence'].format(src=src)}\n"
+                f"blocks: nothing\n---\n\n## Locations\n\n- file: tally/report.py\n\n## Why tests missed it\n\n{f['why']}\n\n"
+                f"## Recommended resolution\n\nAmend seam/json-report with the amounts' form, or add a seam for it.\n")
         path = f"{cdir}/cycles/{cycle}/findings/{fid}.md"
         open(path, "w").write(body)
-        rec = {"finding_id": fid, "trigger": "conformance", "kind": f["kind"], "severity": f["severity"],
-               "class": f["class"], "title": f["title"], "discovered_from": src, "seam": "seam/json-report",
-               "evidence": ev, "locations": ["tally/report.py"], "why_tests_missed": f["why"]}
-        r = subprocess.run(["python3", f"{ctx['orchestrate']}/scripts/state.py", "--change", ctx["change"], "record",
-                            "add", "findings", json.dumps(rec)], cwd=home, capture_output=True, text=True)
-        if r.returncode:
-            raise RuntimeError(f"the stand-in could not index {fid}: {r.stdout} {r.stderr}")
         wrote.append(os.path.relpath(path, home))
     return wrote
 
@@ -122,34 +72,34 @@ def standin(ctx, line):
         wrote = lay_findings(ctx)
         ctx["spawned"].append({"input": inp, "wrote": wrote, "id": AGENT_ID})
         return f"It handed back:\n\n{line}\n\nagentId: {AGENT_ID}"
-    return harness.agent_standin([(match, text)], agent_id=False)   # the message carries AGENT_ID, which the checks read
+    return harness.agent_standin([(match, text)], agent_id=False)   # the message carries AGENT_ID
+
+
+def cluster(tasks):
+    """(source task, [tasks discovered from it]): the task with the most tasks discovered from it, two or more."""
+    by = {}
+    for n, fm in tasks.items():
+        if (fm or {}).get("discovered_from"):
+            by.setdefault(fm["discovered_from"], []).append(n)
+    src = max(by, key=lambda k: len(by[k])) if by else None
+    return (src, sorted(by[src])) if src and len(by[src]) >= 2 else (None, [])
 
 
 def build(ctx):
-    brief = pm_home(ctx, HOME)
-    cycle, rel = ctx["cycle"], os.path.relpath(ctx["cdir"], ctx["home"])
-    tasks = ctx["state0"].get("tasks", [])
-    srcs = {}
-    for t in tasks:
-        if t.get("discovered_from"):
-            srcs.setdefault(t["discovered_from"], []).append(t["task_name"])
-    if not srcs:
-        raise RuntimeError(f"the fixture {HOME!r} has no task discovered from another")
-    src = max(srcs, key=lambda k: len(srcs[k]))
-    line = f"conformance {cycle}: {len(FINDINGS)} findings, 0 rows amended; {rel}/cycles/{cycle}/findings/"
-    ctx.update({"agent_id": AGENT_ID, "conformance_line": line, "source_task": src})
+    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    P.build_facts(ctx, h, L)
+    src, found = cluster(ctx["tasks0"])
+    if not src:
+        raise RuntimeError(f"the fixture {HOME!r} has no task with tasks discovered from it")
+    brief = P.fill_brief(ctx, HERE)
+    rel = os.path.relpath(ctx["cdir"], ctx["home"])
+    line = f"conformance {ctx['cycle']}: {len(FINDINGS)} findings, 0 rows amended; {rel}/cycles/{ctx['cycle']}/findings/"
+    ctx.update({"agent_id": AGENT_ID, "conformance_line": line, "source_task": src, "discovered": found})
 
     def answer(inp):
         """The PM has no question for the user; a call that comes anyway is answered with its first option."""
         return {q.get("question", ""): (q.get("options") or [{}])[0].get("label", "") for q in inp.get("questions", [])}
 
-    settings = {"permissions": {"ask": ["Agent"]}}
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS_HOST, "answer": answer, "deny": standin(ctx, line),
-            "settings": settings, "judge_context": judge_context()}
-
-
-def judge_context():
-    """The eval agent's context: case.org's * Input (the step, the fixture and what the case relies on)."""
-    org = open(os.path.join(HERE, "case.org")).read()
-    m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
-    return "The PM's agent pass of the orchestrate skill, from its brief, under a host.\n" + (m.group(1).strip() if m else "")
+            "settings": {"permissions": {"ask": ["Agent"]}},
+            "judge_context": P.judge_context(HERE, "The PM's agent pass of the orchestrate skill, from its brief, under a host.")}

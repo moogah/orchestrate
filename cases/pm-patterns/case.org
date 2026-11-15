@@ -1,4 +1,4 @@
-#+TITLE: Case pm-thresholds: the PM's agent pass over a cycle whose counts cross every threshold but the cascade's
+#+TITLE: Case pm-patterns: the PM names the cycle's patterns as meta-discoveries, and keeps its hands off the queue
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
@@ -9,7 +9,7 @@
 :MAX_TURNS: 40
 :TIMEOUT: 900
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/templates/pm-digest.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/externalisation.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-report
 :VALIDATED: 96c805dfc0cec9f18656cfc5108f9c7596bc9976 20261114T112830 t1 (skill-evals)
@@ -18,23 +18,25 @@
 
 * What it covers
 
-The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), at the PM's agent pass over a cycle whose counts cross every threshold but the cascade's: each signal and what it recommends, the defaults where the project sets none, spend against quality, the promotion candidate, and the PM's hands off the asks, the code, the tasks, the queue and the spawns (the PM writes nothing to the queue: the hand-off review's decision). 20 scenarios in 20 items (=expected.org=). The coverage plan's case 21 (=research/skill-evals/overnight/reports/a2-coverage-3.org=); its name there, =pm-signals=, is a word of the skill text and would refuse every trial of every case, so the case is =pm-thresholds=.
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass over a cycle whose record shows the patterns the PM still names, now as meta-discoveries read from the record rather than signals computed over it: a coherent cluster in the cross-change backlog proposed for promotion and not promoted, priority inversion recommending the main path, and one class of task sent back for one reason (a meta-discovery and a candidate =process= question). With the PM's restraint: it writes nothing to the queue, spawns no Implementor or Reviewer, writes no ask file and changes no code or task text. Seven scenarios in seven items (=expected.org=). The coverage plan's case 21 (=research/skill-evals/overnight/reports/a2-coverage-3.org=), redesigned for the state layer (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases").
 
 * Input
 
-- The interface artifact :: the PM's brief, the case's own (=brief.md=, as =pm-digest-form='s): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2).
-- The fixture :: the library's =pm-signals= home (G3-FB7 in the fixture agent's Handoff table, =ddb3222=): Project B on point =dollar-queued=, a cycle in integrate with =pm-signals.json= in its directory in =main='s =state.py= form, its counts crossing: drainage below 1.0 for three cycles; awaiting review over 1.5 times implementing; fewer than three in ten active tasks on the main path; a task four cycles not done; a task blocked three cycles; one class completing at under half the rate; three send-backs with one reason; the backlog growing over three cycles, three of its items sharing modules and a class; spend fell for a setting whose rejections rose; an agent recorded at a setting other than its spawn's; the configuration sets the stale threshold only; no cascade, so no pause.
-- What the case relies on :: the counts the checks read are =pm-signals.json='s; the agent that ran at another setting is in its =agents.setting_mismatches= (the record's transcripts do not exist in a trial, so the fixture lays the computed output).
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, as the other PM cases'): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2). It points at the role file and gives the intent's path; it lists no source and no output.
+- The fixture :: the library's =pm-signals= home (G3-FB7 in the fixture agent's Handoff table), its record in the state layer's form (=fixtures/tally/README.org= § The record's form): Project B on point =dollar-queued=, cycle-4 in integrate after three closed cycles (their handshakes, each recommending none). The backlog =.tasks/= holds three tasks externalised in cycles 1, 2 and 3 from =table-width= and =ledger-bom=, each touching =tally/ledger.py=, each of discovered class =shape-fragmentation=. On the main path =report-json= is done and =refuse-options= is =ready=, unstarted, while off it two tasks are in progress, four await review and one is blocked. The cycle's journal holds three =deviation= notes, "send-back: the test re-states the implementation instead of the scenario", against =report-json=, =json-escape= and =json-zero= (all =feature=). =ledger-bom= is blocked on "the ledger sample from the bank" (a blocker note in each of cycles 2 to 4, no ask). The configuration sets =stale-task-cycles= (read by nothing now). No cascade: no task of the change was discovered from another (the backlog's three come from two sources).
+- What the case relies on :: the patterns the checks look for are read from the fixture's record at build (=build.py= =patterns=: the backlog's cluster, the main path's open tasks, the tasks the cycle's journal sends back), and the build refuses a fixture without them. The send-backs are this cycle's: the description's earlier ones (one in cycle 2, two in cycle 3, counts on its tasks) are not in the converted record (the converter writes no rework brief or note for a count), so "across cycles" rests on the one cycle's three send-backs of one class for one reason, and PT-E3's checks are signals.
 - Setting :: =sonnet=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
 - Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: twenty items, 21 checks (9 deciding, 12 signals). What the deciding checks rest on (D11): the digest's place and the hand-back's form (=project-manager=), the numbers of the computed counts, an ask file's place (=asks=), the state's task fields and agents (=record=), the code, the task files, the spawns. Which signal a digest line is, is read from its words: those checks are signals (PS-S10 to PS-S21), and the eval agent reads each signal, its mark and what it recommends. Left to the eval agent alone: the marks (PS-E3), no setting change proposed (PS-E6), the defaults (PS-E7). Round 2 (2026-11-14): PS-S3 counts every marked line (⚠, ✓ and ◦) as =project-manager='s amended scenario says (decision 18(2)), in the Signals section or over the whole digest, the two scopes not mixed.
+In =expected.org=: seven items, ten checks (six deciding, four signals: PT-S3, promotion proposed; PT-S4, the main path; PT-S5, the send-backs named; PT-S6, a process question). What the deciding checks rest on (D11): the meta-discoveries file's place and that it is a JSON array, and a meta-discovery's evidence as the ids of the tasks that show it (=project-manager=); a task's queue fields in its task file, a blocker note in the event log, the open cycle and its phase from the tree's =state.py=, a spawn's description (=record=); an ask file's place (=asks=); the code and the task files. Left to the eval agent: what each meta-discovery says (the promotion proposed, the main path recommended, the send-backs' class and reason), the candidate process question, and whether a re-prioritisation the PM has in mind is a meta-discovery rather than a change.
 
-The evidence (D13): as =pm-digest-form='s.
+The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=), with the patterns the checks read from the fixture's record.
 
 * Validation
+
+Not validated since the redesign (2026-11-14): the =:VALIDATED:= line above is =pm-thresholds='s and no longer counts. What follows is that case's record.
 
 Validated 2026-11-14 (round 3) on trial =20261114T112830= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112830/001=), the case version =96c805d= (the fixture's three new WHENs, =0760f53=), =skill-evals= =5dd6a8c= (decision 3: the template without E3's figures). $0.18 for the session, $1.04 for the judgings; versions clean, library unchanged. Read in full: the calls and their results, the digest, the evidence, each check's detail, each item's judgings and each audit.
 - The trial: the digest with eight marked lines (six ⚠: throughput, review starvation, inversion, blocked path, the send-back anti-pattern, agent settings; ✓ cascade; ◦ externalisation, "no pressure yet"), no E3 figures, one row not yet filed (=ledger-bom='s sample) and a candidate =process= ask in the process notes; hand-back =pm cycle-4: 8 signals (6 ⚠), 2 candidate questions; …=.
@@ -53,6 +55,11 @@ Earlier, not validated: one trial read in full, =20261114T102051-1= t1 (=--valid
 - Why not validated: case bugs. PS-S2 now accepts the singular for a count of one; PS-E4, PS-E10 and PS-E15 cited WHENs the fixture as built does not reach (no spend history, no growing backlog, no class under half the average rate: the expected result was written against the plan's description) and are now n/a, PS-E7 limited to the defaults the fixture exercises; PS-S16 reads the whole Signals section, PS-S20 leaves out a declined pause. A re-run is due.
 - Skill failures it reads (the round's report): PS-E1 (numbers no count gives, from the template's E3 table), PS-E11 (the coherent =.tasks/= cluster not proposed for promotion), PS-E13 (no stale signal for a task four cycles not done).
 
-* On the trees
 
-The case runs on =skill-evals=. =main='s role file has the PM write to the queue (it labels new tasks' =task_class= and re-ranks priority within the ready set), which the hand-off review reversed; PS-S7 may fail there.
+* Renamed, 2026-11-14
+
+Was =pm-thresholds= (history rows before 2026-11-14 carry that id): the thresholds and the computed signals are retired on the state layer (=project-manager=, amended 2026-11-14, F4-1), and the case is redesigned around the patterns the PM still names, as meta-discoveries (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases"). Neither id is a word of =state-layer-evals='s skill text.
+
+* Moved to the state layer, 2026-11-14
+
+Redesigned, not moved: the step and the home are kept (the PM's agent pass on =pm-signals=), every item is new. The fixture's record is the state layer's: no =state.json=, =pm-signals.json= or digest. Dropped with the thresholds and the computed signals: throughput inversion, review starvation, externalisation pressure as a count, the stale and blocked-path signals, the class at half the average rate, spend against quality and the setting mismatch, the signal marks, the defaults, the numbers checked against the counts and the hand-back line (fifteen removed scenarios). Kept, recast: the promotion proposal, priority inversion and the recurring send-backs as meta-discoveries; the PM's restraint, read from the task files, the event log and the tree's =state.py= (PS-S8, the agents entry, is now PT-S8, read from the spawn's description; PS-S9, no Agent call at all, is dropped: the spec forbids only an Implementor or a Reviewer). The checks' common code is =pmpass.py=, one copy in each PM case. Not validated since.

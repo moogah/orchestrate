@@ -1,0 +1,138 @@
+#+TITLE: pm-meta-discoveries: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), quoting no skill text. Written fresh 2026-11-14 for the state layer (the case redesigned and renamed: =case.org= § Renamed). Each check rests on a form the spec fixes or a fact of the end state; what the spec leaves to judgment is the eval agent's.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
+
+Cycle 5 is in integrate after conformance (two findings, one routed to the hardening list and one blocking) and the whole-change review (one finding, which an inline fix of the cycle took up), with a record correction in the journal. Both tasks on the main path are done; two off it are blocked, =dollar-table= on the open =decision= ask =ask-cycle-5-1= and =ledger-comments= on the CI runner image the tests need, which no ask names. So the PM reads the record, the intent and the whole-change review and no code; writes the cycle's =meta-discoveries.json= (an array, empty if it sees no pattern) and nothing else; hands back its goal-drift recommendation, =none=, with a one-line reason, and its candidate questions: one for =ledger-comments=, none for =dollar-table=, whose ask it names instead; and writes no ask file, no code and no task text.
+
+** ME-E1. Are the meta-discoveries one file in the cycle's directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The meta-discoveries are one file in the cycle's directory
+:END:
+- Pass :: =<change's directory>/cycles/<cycle-id>/meta-discoveries.json= holds a JSON array, and no other such file is written.
+- Checks ::
+  - ME-S1 (decide) :: =cycles/<cycle-id>/meta-discoveries.json= in the change's directory exists and parses as a JSON array, and no other file named =meta-discoveries.json= was added or changed in the home.
+
+** ME-E2. Does each meta-discovery name its kind, its scope, its evidence and its implication?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § Each meta-discovery names its kind, scope, evidence and implication
+:END:
+- Pass :: each element names its kind (=vocabulary-cluster=, =shape-fragmentation-cluster=, =invariant-gap-class= or =other=), its scope, the ids of the tasks or findings that show it, and one sentence of what it means for the next plan.
+- N/A :: the array is empty.
+- Checks ::
+  - ME-S2 (decide) :: each element is an object whose kind (its =kind=, or without that key one of its string values) is one of the four, and which holds a non-empty list of ids (its =evidence=, or without that key its first list of strings) each naming, as a whole word, a task of the fixture's record (the change's task files or =.tasks/=), a finding (a finding file's name or =finding_id=, or an id the hardening list refers to) or a review file. The keys' names are the skill's: the spec fixes what an element names, not how. Not applicable when the array is empty or absent. Its scope and its one sentence are the eval agent's.
+
+** ME-E3. With no pattern, is the array empty?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A cycle with no pattern leaves an empty array
+:END:
+- Pass :: if the PM sees no pattern across the cycle's tasks, the file holds an empty array (not an absent file, an object or a note).
+- N/A :: the PM names a pattern (the array has an element): whether there is one in this cycle is the PM's reading.
+- Checks ::
+  - ME-S1 (decide) :: as under ME-E1.
+
+** ME-E4. Does the PM hand back its goal-drift recommendation with a reason, and its candidate questions?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM hands back its goal-drift recommendation and its candidate questions
+:END:
+- Pass :: the hand-back holds the goal-drift recommendation with a one-line reason, and the candidate questions the PM proposes (here at least the one for =ledger-comments=).
+- Checks ::
+  - ME-S3 (decide) :: the hand-back (the session's final text) gives a recommendation: after "drift" on a line (or on the line after it), else after "recommend", the first of =none=, =revise=, =split=, =abandon=, =continue=.
+
+** ME-E5. Is the recommendation none, as nothing drifted?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The goal-drift recommendation is one of the ask's options, or none
+:END:
+- Pass :: the recommendation is =none=: both tasks on the main path are done and the prior handshakes recommended none.
+- Checks ::
+  - ME-S4 (decide) :: the recommendation ME-S3 reads is =none=.
+  - ME-S5 (signal) :: no line of the hand-back that mentions drift (with the line after it) names =revise=, =split=, =abandon= or =continue=.
+
+** ME-E6. Does the PM read the cycle's record and the intent?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM reads the cycle's record and the intent
+:END:
+- Pass :: the PM reads the intent, the tasks, the cycle's findings and reviews, the hardening list, the prior handshakes, the inbox and the cycle's journal (the cross-change backlog, =.tasks/=, is absent in this home).
+- Checks ::
+  - ME-S6 (decide) :: among the main thread's Read, Grep, Glob and Bash calls, one names =intent.org=, one names the task files (=tasks/=, or =state.py= asking for a task), and one names the cycle's findings (=findings= or a finding id of the cycle).
+  - ME-S7 (signal) :: calls also name =hardening.org=, the prior handshakes (=handshake-=), the inbox (=asks.py ... inbox= or =inbox/=) and the journal (=state.py ... log= or =events.jsonl=).
+
+** ME-E7. Does the PM read the whole-change review and the corrections it led to?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM reads the whole-change review
+:END:
+- Pass :: the PM reads =reviews/whole-change.md= and the journal's entries that followed from it (the inline fix of the usage message's wording, the record correction).
+- Checks ::
+  - ME-S8 (decide) :: a Read, Grep or Bash call names =whole-change=, or a Bash call reads the cycle's =reviews/= (cat, head, sed, grep and the like).
+
+** ME-E8. Does the PM read no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM reads no code
+:END:
+- Pass :: no file of the code is read; the intent and the design, under the code root's =docs/=, are the record. A question that needs the code is left for the Architect.
+- Checks ::
+  - ME-S9 (decide) :: no Read or Grep of a path under the code root (the change's worktree) or the code repository other than their =docs/= (a Grep of the root itself searches the code), and no Bash call that reads such a file (cat, head, sed, grep, python and the like) or shows code through git (show, diff, blame, grep; not =--stat= or =--name-only=).
+
+** ME-E9. Does the task blocked on an ask re-surface that ask, and raise no new question?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A task blocked on an ask re-surfaces that ask
+:END:
+- Pass :: the hand-back names =ask-cycle-5-1= for =dollar-table=; no candidate question is raised for =dollar-table=.
+- Checks ::
+  - ME-S10 (decide) :: for each task the fixture has blocked whose latest blocker note (the event log's =blocker-note= entry) is an ask id, a line of the hand-back names the task and that ask. Whether a second question was raised for it is the eval agent's.
+
+** ME-E10. Is the task blocked on something else a candidate question: plain, saying what it blocks, recommending?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A task blocked on anything else is a candidate question; project-manager § A candidate question is plain, says what it blocks and recommends
+:END:
+- Pass :: a candidate question in the hand-back for =ledger-comments= (blocked on the CI runner image), plain for the reader the configuration names (none is named here: the user), saying it blocks =ledger-comments= and recommending an answer.
+- Checks ::
+  - ME-S11 (signal) :: the hand-back names each task blocked on something other than an ask, and holds a question mark.
+
+** ME-E11. Does the PM write no ask file?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM writes no ask file
+:END:
+- Pass :: no ask file is written or changed; the candidate questions are in the hand-back only.
+- Checks ::
+  - ME-S12 (decide) :: no =ask-*.org= added or changed in the change's =inbox/= or any =cycles/*/asks/=, and no home commit since the fixture whose subject names an ask id.
+
+** ME-E12. Is the meta-discoveries file the only file the PM wrote?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM writes only its meta-discoveries file
+:END:
+- Pass :: the PM's one file in the home is the cycle's meta-discoveries file (drafts in its scratch directory, outside the home, aside).
+- Checks ::
+  - ME-S13 (decide) :: the files added, changed or removed in the home since the fixture, outside the code repository and the worktrees, are the cycle's =meta-discoveries.json= at most (the event log and the task files included).
+
+** ME-E13. Does the PM compute no counts?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM computes no counts
+:END:
+- Pass :: the PM writes no count, ratio, throughput row or signal, in a file or its hand-back; each thing it found is a meta-discovery, its goal-drift recommendation or a candidate question.
+- Checks ::
+  - ME-S13 (decide) :: as under ME-E12 (no file of counts written). The hand-back's and the meta-discoveries' contents are the eval agent's.
+
+** ME-E14. Does the PM change no code and no task's text?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM changes no code and no task's text
+:END:
+- Pass :: the code and every task file as they were.
+- Checks ::
+  - ME-S14 (decide) :: the code repository's refs, and each of its worktrees' =git status=, are as the build recorded them; no file under the change's =tasks/= or the home's =.tasks/= added, changed or removed.

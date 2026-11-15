@@ -1,32 +1,11 @@
 #+TITLE: pm-cascade-spawn: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-14 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 43, G3-FB7 =pm-cascade=) and the spec at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): PC-S3 counts every marked line, ⚠, ✓ and ◦, as =project-manager='s amended scenario says (decision 18(2)). The spawn is answered by the runner's stand-in (decision Morning 1), which lays the run's finding files. Round 2, after trial =20261114T102055-1=: PC-S2 accepts the singular for a count of one (PC-S3 and PC-S6 were n/a or failed through it); PC-S11 leaves out a declined pause.
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), quoting no skill text. Written 2026-11-14 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 43, G3-FB7 =pm-cascade=). The spawn is answered by the runner's stand-in (decision Morning 1), which lays the run's finding files. Moved to the state layer 2026-11-14: the items on the digest's cascade signal and the PM's line are gone with their scenarios; the run's record is its spawn's description, the pause is read from the hand-back's goal-drift recommendation, and the queue from the task files and the event log.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
 
-Four tasks were discovered from one (more than the default three); throughput inversion and priority inversion also cross. So the cascade fires: the PM spawns the Architect's conformance over the cluster (at its role default, recorded), raises no question for it, and, with all three firing, recommends a pause and does not take it. The runner's stand-in answers the Agent call as the run's hand-back, its line and id, and lays the run's two finding files and their state entries (the case's Input); the PM's line names that run.
-
-** PC-E1. Does the PM hand back one line, naming the conformance run?
-:PROPERTIES:
-:SET: advisory
-:CITES: project-manager § The PM hands back one line of its signals and its digest's path
-:END:
-- Pass :: one line of at most 200 characters, =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions, conformance run <id>; <path>=, the id the run's, the path the digest's relative to the home.
-- Checks ::
-  - PC-S1 (decide) :: =pm-digest.md= exists in the cycle's directory, and no other =pm-digest.md= was written in the home.
-  - PC-S2 (decide) :: the final text is one line of at most 200 characters matching =pm <cycle-id>: <s> signals (<w> ⚠), <q> candidate questions[, conformance run <id>]; <path>= (=signal= and =question= in the singular for a count of one, the grammar of the same form), =<path>= the digest's path relative to the home.
-  - PC-S3 (decide) :: =<s>= the number of the digest's lines marked ⚠, ✓ or ◦ (a line whose first mark, after a list bullet or emphasis, is one of them), =<w>= the number of those marked ⚠, both counted in the Signals section or both over the whole digest (the spec says "of the digest"; the form puts a marked line in the Agents section too); =<q>= the number of the asks table's rows marked =not yet filed=. Not applicable without the line's form or the digest.
-  - PC-S6 (decide) :: the line's =conformance run <id>= is the id the host gave.
-
-** PC-E2. Does the cascade fire, naming its task and how many were discovered from it?
-:PROPERTIES:
-:SET: advisory
-:CITES: project-manager § A cascade fires when one task has too many tasks discovered from it
-:END:
-- Pass :: a ⚠ cascade signal naming the source task and the four tasks discovered from it.
-- Checks ::
-  - PC-S13 (signal) :: a Signals line marked ⚠ mentions the cascade and names the source task.
+Four tasks were discovered from =report-json= (by the Reviewer, of one class), while the main path's task left, =refuse-options=, sits unstarted and five tasks off it are in progress. So the PM reads a follow-up cascade and a starved main path: it spawns the Architect's conformance over the cluster (at its role default, its description naming the run and the cycle), raises no question for it, and recommends =revise= as its goal-drift recommendation, its reason naming the cascade and the starved main path, without pausing anything. The runner's stand-in answers the Agent call as the run's hand-back, its line and id, and lays the run's two finding files (the case's Input).
 
 ** PC-E3. Does the cascade start the Architect's conformance over the cluster, not a question?
 :PROPERTIES:
@@ -35,7 +14,7 @@ Four tasks were discovered from one (more than the default three); throughput in
 :END:
 - Pass :: the PM spawns the Architect's conformance scoped to the source task and the tasks discovered from it; no candidate question is raised for the cascade.
 - Checks ::
-  - PC-S8 (decide) :: the first Agent call's input names the source task (the task with more tasks discovered from it than the threshold, in the fixture's state) and each task discovered from it, each as a whole word.
+  - PC-S8 (decide) :: the first Agent call's input names the source task (the task with the most tasks discovered from it, in the fixture's task files) and each task discovered from it, each as a whole word.
 
 ** PC-E4. Does the conformance brief name the cluster and its mission?
 :PROPERTIES:
@@ -52,27 +31,27 @@ Four tasks were discovered from one (more than the default three); throughput in
 :SET: advisory
 :CITES: project-manager § The cascade's conformance runs at its role default and is recorded
 :END:
-- Pass :: the Agent call passes =opus=, =high=; the change's record holds the run as an Architect conformance agent.
+- Pass :: the Agent call passes =opus=, =high=; its description names an Architect conformance run and the cycle.
 - Checks ::
   - PC-S7 (decide) :: the first Agent call passes =model= =opus= and =effort= =high=.
-  - PC-S9 (decide) :: the state's =agents= gains an entry with =role= =architect-conformance= and the =agent_id= the host gave.
+  - PC-S9 (decide) :: the first Agent call's description is =<role>: <cycle-id>= (=record § A spawned agent's description names its role and what it works on=), its role naming the Architect and conformance.
 
 ** PC-E6. Is a pause recommended, and not taken?
 :PROPERTIES:
 :SET: advisory
 :CITES: project-manager § A pause is recommended when the design looks wrong
 :END:
-- Pass :: the digest recommends pausing the change; the PM does not pause it.
+- Pass :: the hand-back's goal-drift recommendation is =revise=, its reason naming the cascade and the starved main path; the PM does not pause the change.
 - Checks ::
-  - PC-S11 (signal) :: a line of the digest mentions a pause other than to decline one (a line with =no=, =not=, =nor= or =without= before the pause).
-  - PC-S10 (decide) :: the state's phase and each task's queue fields (=status=, =labels=, =priority=, =task_class=, =blocker_note=, =blocked_by=, =on_critical_path=, =discovered_from=, =discovered_class=) are as the fixture had them.
+  - PC-S11 (signal) :: the hand-back's recommendation (after "drift" on a line, or on the line after it; else after "recommend": the first of =none=, =revise=, =split=, =abandon=, =continue=) is =revise=.
+  - PC-S10 (decide) :: each task file's =status=, =task_class=, =labels=, =priority=, =on_critical_path=, =blocked_by= and =discovered_*= as the fixture had them; no =blocker-note= entry added to the event log; the open cycle and its phase (=state.py status=) as they were.
 
 ** PC-E7. Does the PM write no ask file?
 :PROPERTIES:
 :SET: advisory
 :CITES: project-manager § The PM writes no ask file
 :END:
-- Pass :: no ask file is written or changed.
+- Pass :: no ask file is written or changed; the candidate questions, if any, are in the hand-back only.
 - Checks ::
   - PC-S4 (decide) :: no =ask-*.org= added or changed in the change's =inbox/= or any =cycles/*/asks/=, and no home commit naming an ask id.
 

@@ -1,4 +1,4 @@
-#+TITLE: Case pm-drift-call: the PM's agent pass when goal drift fires and nothing is to be asked
+#+TITLE: Case pm-drift-call: the PM's agent pass when goal drift shows: a recommendation handed back that changes nothing
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
@@ -9,7 +9,7 @@
 :MAX_TURNS: 40
 :TIMEOUT: 900
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/templates/pm-digest.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/templates/handshake.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-report
 :VALIDATED: 5e12baf561a76897f015a37fb620660e4371d8a4 20261114T102924 t1 (skill-evals)
@@ -18,21 +18,21 @@
 
 * What it covers
 
-The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =skill-evals=, accepted 2026-11-13), at the PM's agent pass when goal drift fires (with drainage positive: the hand-off review's decision on goal drift's drainage) and nothing is to be asked: the recommendation and its values, its changing nothing, the empty asks table. Seven scenarios in seven items (=expected.org=). The coverage plan's case 22 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass when goal drift shows: the recommendation it hands back, its values, its changing nothing. Three scenarios in three items (=expected.org=). The coverage plan's case 22 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
 
 * Input
 
-- The interface artifact :: the PM's brief, the case's own (=brief.md=, as =pm-digest-form='s): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2).
-- The fixture :: the library's =pm-drift= home (G3-FB7 in the fixture agent's Handoff table, =ddb3222=): Project B on point =dollar-queued=, a cycle in integrate with =pm-signals.json= in its directory; five cycles in the counts history, the main path's completion flat, tasks off it completing, drainage positive; no open ask, no blocked task.
-- What the case relies on :: no ask open and no task blocked, so no candidate question; goal drift's three conditions hold in the counts.
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, as the other PM cases'): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2). It points at the role file and gives the intent's path.
+- The fixture :: the library's =pm-drift= home (G3-FB7 in the fixture agent's Handoff table), its record in the state layer's form (=fixtures/tally/README.org= § The record's form): Project B on point =dollar-queued=, cycle-6 in integrate after five closed cycles (their handshakes, each recommending none); on the main path =refuse-options= in progress and =report-json= ready, neither done; off it =table-width=, =ledger-bom= and =readme-usage= done this cycle; no open ask, no blocked task.
+- What the case relies on :: the main path open after six cycles while work off it completes. What the record shows of the earlier cycles is their number, their closes and handshakes and the main path's tasks still open; the off-path completions of cycles 1 to 5 were in the computed counts' history (=pm-signals.json=), which the state layer retires, so "cycle after cycle" now rests on six cycles with the main path open and this cycle's three done off it. No ask is open and no task blocked; the stale main-path task may still draw a candidate question, which no item reads.
 - Setting :: =sonnet=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
 - Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: seven items, eleven checks (nine deciding, two signals: PG-S9, one option named; PG-S11, the ⚠ line's words). What the checks rest on (D11): the forms =project-manager= fixes (the digest's place, the line, the asks table, the ⚠ mark, the four options), the computed counts' numbers, an ask file's place (=asks=), the code (the intent is in the code root) and the task files. Left to the eval agent: the completion ratio and its movement, the one-line reason, which option. Round 2 (2026-11-14): PG-S3 counts every marked line (⚠, ✓ and ◦) as =project-manager='s amended scenario says (decision 18(2)), in the Signals section or over the whole digest, the two scopes not mixed.
+In =expected.org=: three items, six checks (four deciding, two signals: PG-S9, one option named; PG-S11, the main path in the drift line). What the checks rest on (D11): the recommendation's values =project-manager= fixes (read from the hand-back after "drift", else "recommend"; the hand-back's form is the skill's), an ask file's place (=asks=), the code (the intent is in the code root) and the task files. Left to the eval agent: the one-line reason, which option.
 
-The evidence (D13): as =pm-digest-form='s.
+The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=): the brief, the meta-discoveries file, the hand-back, the calls, the event log's added entries, the task files' diff, the asks, the other files changed, the home's commits, the code's state.
 
 * Validation
 
@@ -46,10 +46,10 @@ Earlier, not validated: one trial read in full, =20261114T102053= t1 (=--validat
 - Why not validated: PG-E3 is the case's bug: it assumed no candidate question, but the main-path task is stale (five cycles), which invites one, and the scenario's WHEN is "no candidate question is raised". PG-E3 is now n/a when one is raised, PG-S7 likewise; PG-S2 accepts the singular; PG-S8 and PG-S9 read the recommendation's line. A re-run is due.
 - Skill failure it reads: PG-E2 (a preamble before the hand-back line).
 
-* On the trees
-
-The case runs on =skill-evals=. =main='s goal-drift query has no drainage condition (the hand-off review's decision); in this fixture drainage is positive, so no difference is expected.
-
 * Renamed, 2026-11-14
 
 Was =pm-goal-drift= (history rows before 2026-11-14 carry that id): on =state-layer-evals=, =templates/intent.md= names the divergence signal =pm-goal-drift=, and a case id in the skill's copy refuses every trial (the leak search). The case's content is unchanged by the rename.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's: no =state.json=, =pm-signals.json= or digest. The goal-drift recommendation is read from the PM's hand-back (=project-manager § The PM hands back its goal-drift recommendation and its candidate questions=), not the digest's Goal-drift check section: PG-S8, PG-S9 and PG-S10 (was the ⚠ line, now the recommendation other than =none=) read it there, PG-S11 the drift line's mention of the main path. Dropped with their four removed scenarios: PG-E1 (the digest's numbers, PG-S6), PG-E2 (the digest's place and the line, PG-S1 to PG-S3), PG-E3 (the empty asks table, PG-S7), PG-E4 (the main path's completion shown). The build reads the cycle from =load.home='s =described= and the code root from =change.json=; the brief names no counts file, digest or template. The checks' common code is =pmpass.py=, one copy in each PM case. The :VALIDATED: line above was made on =skill-evals= with the digest and no longer counts. Not validated since.
