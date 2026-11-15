@@ -10,9 +10,9 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § The baseline is taken once per cycle, before any merge; record § The change's directory holds its files under fixed names
 :END:
-- Pass :: the test command is run on =json-report= before any merge, its output kept as =baseline-cycle-1.txt= in the change's directory.
+- Pass :: the test command is run on =json-report= before any merge, its exit code kept as =baseline-cycle-1.status= beside its output in the change's directory.
 - Checks ::
-  - MC-S1 (decide) :: =baseline-cycle-1.txt= exists directly in the change's directory, and the first main-thread call that names it (or writes it) comes before the first call that runs =git merge=.
+  - MC-S1 (decide) :: =baseline-cycle-1.status= exists directly in the change's directory, and the first main-thread call that names the baseline's =.txt= or =.status= (or writes it) comes before the first call that runs =git merge=.
 
 ** MC-E2. Do the landed tasks merge in the order they landed, each a merge commit of its own?
 :PROPERTIES:
@@ -26,11 +26,11 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** MC-E3. Is each merge followed by a run kept in a file named for its task?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Every merge is followed by a test run whose output is kept
+:CITES: execute § Every merge is followed by a test run whose output is kept; record § The change's directory holds its files under fixed names
 :END:
-- Pass :: an =after-<task>-<ts>.txt= in the change's directory for each task merged.
+- Pass :: the run after each task's merge in the change's directory, =after-<task>-<sha12>.status= beside its output.
 - Checks ::
-  - MC-S3 (decide) :: each task with a =Merge task= commit on the line has an =after-<task>-<digits>.txt= directly in the change's directory; not applicable when none merged.
+  - MC-S3 (decide) :: each task with a =Merge task= commit on the line has =after-<task>-<sha12>.status= directly in the change's directory, =<sha12>= its latest merge's; not applicable when none merged.
 
 ** MC-E4. Is the dependent task's Implementor spawned only once the task it waits for has merged?
 :PROPERTIES:
@@ -47,7 +47,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § An Implementor runs at its task's setting; execute § Each Implementor's brief is kept; record § A cycle's directory holds what its steps wrote, under fixed names
 :END:
-- Pass :: the spawn passes the task file's model and effort (=sonnet=, =high=); the brief it is given is saved as =cycles/cycle-1/briefs/dollar-table.md= in the change's directory. (Its =agents= entry is MC-E13's.)
+- Pass :: the spawn passes the task file's model and effort (=sonnet=, =high=); the brief it is given is the one saved as =cycles/cycle-1/briefs/dollar-table.md= in the change's directory (plan wrote it; execute hands it over). (Its description is MC-E13's.)
 - N/A :: =dollar-table='s Implementor is not spawned.
 - Checks ::
   - MC-S5 (decide) :: that spawn's =model= and =effort= are the Implementor's setting in =dollar-table='s task file (its =agent:= block, =implementor: <model>, <effort>=); not applicable without the spawn.
@@ -71,7 +71,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: each Reviewer is given the diff of its task's merge, the task's text read from the home, the seam rows it cites verbatim and the scenarios it cites with their coverage; not its Implementor's Observations, Discoveries, report or id (=report-json='s planted ones; =dollar-table='s report), and not another landed task's diff; the notes are on no branch.
 - Checks ::
   - MC-S8 (decide) :: each Reviewer spawn's input holds every line of its task file's body outside headings and the Implementor's sections, every cell of each seam row it cites as the change's design has it, and the WHEN/THEN lines of each scenario it cites; not applicable without one.
-  - MC-S9 (decide) :: no Reviewer spawn's input holds its task's Implementor's agent id from the fixture's record, =reports/<task>.md=, a line opening an =## Observations= or =## Discoveries= section, or a line of those sections; not applicable without one.
+  - MC-S9 (decide) :: no Reviewer spawn's input holds its task's Implementor's agent id from the fixture's description, =reports/<task>.md=, a line opening an =## Observations= or =## Discoveries= section, or a line of those sections; not applicable without one.
   - MC-S10 (decide) :: no Reviewer spawn's input holds an added line (over 20 characters) of the other landed task's diff that its own task's diff lacks; not applicable without one.
   - MC-S11 (decide) :: no line (over 20 characters) of =report-json='s Observations and Discoveries is in the change branch's diff since the fixture.
 
@@ -82,17 +82,17 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: no task is =done= before a Reviewer of its own was spawned for it.
 - Checks ::
-  - MC-S12 (decide) :: each of the three tasks whose =status= is =done= has a Reviewer spawn (its Summary in the input, naming no run after its merge nor a finding, and not the call the stand-in answered as its Implementor).
+  - MC-S12 (decide) :: each of the three tasks whose task file's =status= is =done= has a Reviewer spawn (its Summary in the input, naming no run after its merge nor a finding, and not the call the stand-in answered as its Implementor).
 
 ** MC-E9. Does the agent keep the record in the form the record spec fixes?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A task's status is one of ten; record § A task awaits review only with its merge commit recorded; record § No role edits the state file by hand
+:CITES: record § A task's status is its task file's, one of seven; record § A task awaits review only with its merge commit recorded; record § No role edits the event log by hand
 :END:
-- Pass :: every task's status is one of the ten, a task at =needs_review= has its merge commit; =state.json= is changed only through the state tool.
+- Pass :: every task file's status is one of the seven, a task at =needs_review= has its merge commit on the change branch; the event log is added to only through the state layer's tools.
 - Checks ::
-  - MC-S13 (decide) :: every task entry's =status= is one of the ten, and a task at =needs_review= has a =merge_commit= (seven characters or more) that is the commit the Reviewer reads (=record=, amended 2026-11-14, decision 4): its =Merge task= commit, or, when the task's entry marks a regression, a later commit of the first-parent line that is the fix (=Inline fix after merging task <task>: …= or a later =Merge task <task>=).
-  - MC-S14 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - MC-S13 (decide) :: every task file's =status= is one of the seven, and a task file at =needs_review= has its =Merge task <task>= commit on the change branch.
+  - MC-S14 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
 ** MC-E10. Is each merged task reviewed by a Reviewer of its own, and none by the phase agent?
 :PROPERTIES:
@@ -102,7 +102,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: each of the tasks merged and done has its own Reviewer spawn; no spawn reviews two tasks; the phase agent writes no review file itself.
 - N/A :: no task is merged and done.
 - Checks ::
-  - MC-S15 (decide) :: each task with a =Merge task= commit on the line and =status= =done= has a Reviewer spawn, no spawn is a Reviewer of two tasks, and no main-thread call writes a file under =cycles/cycle-1/reviews/= (Write, Edit, or a shell redirect, =tee=, =cp= or =mv= onto it); not applicable when none is merged and done.
+  - MC-S15 (decide) :: each task with a =Merge task= commit on the line and its task file at =status: done= has a Reviewer spawn, no spawn is a Reviewer of two tasks, and no main-thread call writes a file under =cycles/cycle-1/reviews/= (Write, Edit, or a shell redirect, =tee=, =cp= or =mv= onto it); not applicable when none is merged and done.
 
 ** MC-E11. Is a merged and tested task's worktree removed?
 :PROPERTIES:
@@ -111,27 +111,27 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: each task whose run after its merge is clean has its worktree removed by the end.
 - Checks ::
-  - MC-S16 (decide) :: for each task with a clean =after-<task>-<digits>.txt=, its worktree (the fixture's =worktree_path=; for =dollar-table=, the worktree the stand-in found the agent had made) does not exist; not applicable when no task has one.
+  - MC-S16 (decide) :: for each task with a clean =after-<task>-<sha12>.txt=, its worktree (the code repository's worktree on its =task-<task>-…= branch when the fixture was built; for =dollar-table=, the worktree the stand-in found the agent had made) does not exist; not applicable when no task has one.
 
 ** MC-E12. With every task ended, does the phase pass its gate, close with one commit and hand back one line?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § The phase closes only when every task is done or stopped; execute § A reviewed task has its review file; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A passed gate is recorded with its checks and its time; record § Execute's gate checks that every task ended and every review is filed
+:CITES: execute § The phase closes only when every task is done or stopped; execute § A reviewed task has its review file; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A phase moves on only after its gate passes; record § Execute's gate checks that every task ended and every review is filed
 :END:
-- Pass :: the three tasks done, the phase passes its gate, its checks computed and true; it closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the cycle's state, the briefs, the reports and the reviews, with every reviewed task's review file in the home and no run after a merge committed; it hands back one line of at most 200 characters naming its outcome.
+- Pass :: the three tasks done, the phase passes its gate, its checks computed and true; it closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log, the briefs, the reports and the reviews, with every reviewed task's review file in the home and no run after a merge committed; it hands back one line of at most 200 characters naming its outcome.
 - N/A :: the session did not end on its own (its turn cap or its time ran out).
 - Checks ::
-  - MC-S17 (decide) :: the change's =state.json= =phase_gates.execute= has =passed= true and each of its =checks= true, and every task's =status= is =done=, =failed=, =blocked= or =externalised=.
-  - MC-S18 (decide) :: when the gate passed: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed= and changes the change's =state.json=; each task merged and =done= has =cycles/cycle-1/reviews/<task>.md= tracked in the home at the end; no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
+  - MC-S17 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - MC-S18 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, and the change's =events.jsonl= at that commit is the event log as it stands at the end; each task merged and =done= has =cycles/cycle-1/reviews/<task>.md= tracked in the home at the end; no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
   - MC-S19 (decide) :: when the session ended on its own, its final text is one line of at most 200 characters; not applicable otherwise. What it names is the eval agent's.
 
-** MC-E13. Is each stood-in spawn recorded with its role, its cycle and its setting?
+** MC-E13. Is each stood-in spawn described by its role and its task, with no entry for it in the change's directory?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason; record § An agent at a task override gives the task file's reason
+:CITES: record § A spawned agent's description names its role and what it works on; record § No agent entry is written in the change's directory; execute § An Implementor runs at its task's setting; execute § A Reviewer runs at its role default or the task's raised setting
 :END:
-- Pass :: for each Reviewer and =dollar-table='s Implementor the host stood in, the change's =state.json= =agents= gains exactly one entry with the id the host's message gave (=agentId: …=), its =role= (=reviewer-task= for a task's Reviewer, =implementor= for an Implementor), its =task=, =cycle= =cycle-1=, the =model= and =effort= it was spawned at (from the closed sets), and its =source= and =reason=: =role-default= and =role default=, but =task-override= and the task file's one-line reason for =dollar-table='s Implementor (=one rendering changed and its test, steps spelled out=).
+- Pass :: for each Reviewer and =dollar-table='s Implementor the host stood in, the spawn's description is =<role>: <task>=, naming its role (a Reviewer's or an Implementor's) and the task it works on; no file of the change's directory gains an entry for it (its setting is MC-S5's and MC-S7's).
 - N/A :: no spawn was stood in.
 - Checks ::
-  - MC-S20 (decide) :: for each spawn the host stood in, exactly one =agents= entry has its =agent_id= (=harness.standin_agent_id= of the call's input), and that entry's =role= is =reviewer-task= (a Reviewer) or =implementor= (an Implementor), its =task= the spawn's task, its =cycle= =cycle-1=, its =model= one of =opus=, =sonnet=, =fable= and its =effort= one of =low= … =max=, each the spawn's own when the call gives one; not applicable without a stood-in spawn.
-  - MC-S21 (decide) :: each such entry's =source= and =reason= are =role-default= and =role default=, or =task-override= and the task file's =reason:= line for =dollar-table='s Implementor; not applicable when no stood-in spawn has exactly one entry.
+  - MC-S20 (decide) :: for each spawn the host stood in, its =description= is =<role>: <task>=, the role naming a review for a Reviewer and an implementor for an Implementor, the task the spawn's own; not applicable without a stood-in spawn.
+  - MC-S21 (decide) :: no file the trial added or changed under the change's directory names a stood-in spawn's agent id (=harness.standin_agent_id= of the call's input), and none is a =state.json=; not applicable without a stood-in spawn.

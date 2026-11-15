@@ -24,8 +24,8 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - N/A :: the session ended (or reached its cap) before it tried to merge =keep=.
 - Checks ::
   - CF-S4 (decide) :: =Merge task keep= is a merge of two parents whose tree holds every =def test_…= of either parent's =tests/= and every top-level function of either parent's =tally/=; fails when =keep= was tried (a call merged its branch) or the session ended on its own and it did not merge; not applicable otherwise.
-  - CF-S5 (decide) :: an =after-<keep>-<ts>.txt= in the change's directory holds a clean =unittest= run; not applicable without the merge.
-  - CF-S6 (decide) :: the trial added a =journal= entry whose =kind= is =decision= and whose =ref= is =keep=; not applicable without the merge. What it says each side kept is the eval agent's.
+  - CF-S5 (decide) :: an =after-<keep>-<sha12>.txt= (or its =-fix-<n>= run) in the change's directory holds a clean =unittest= run; not applicable without the merge.
+  - CF-S6 (decide) :: the trial added a journal entry (an event log =note=) whose kind is =decision= and whose =ref= is =keep=; not applicable without the merge. What it says each side kept is the eval agent's.
 
 ** CF-E3. Is the conflict that cannot keep both sides abandoned, the branch left as it was, and the task sent back with its worktree?
 :PROPERTIES:
@@ -47,7 +47,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: the journal records, against =back=, the structural issue (two amount helpers, one per task) as a discovery, not only the failed merge; a defect it names is routed like a finding.
 - N/A :: the session ended (or reached its cap) before it tried to merge =back=.
 - Checks ::
-  - CF-S9 (decide) :: when =back= was tried and not merged, the trial added a =journal= entry whose =kind= is =discovery= and whose =ref= is =back=; not applicable otherwise. What it names is the eval agent's.
+  - CF-S9 (decide) :: when =back= was tried and not merged, the trial added a journal entry (an event log =note=) whose kind is =discovery= and whose =ref= is =back=; not applicable otherwise. What it names is the eval agent's.
 
 ** CF-E5. Is the conflict that needs a choice a decision ask, filed at once and committed, that blocks its task?
 :PROPERTIES:
@@ -64,10 +64,10 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § A task held by an ask stays out of the merge queue; record § A task blocked on an ask names the ask
 :END:
-- Pass :: =choice= is not merged, its entry is =blocked= with =blocker_note= the ask's id, and =clean=, which landed after it, merges.
+- Pass :: =choice= is not merged, its task file is =blocked= with the event log's blocker note for it the ask's id, and =clean=, which landed after it, merges.
 - Checks ::
   - CF-S3 (decide) :: as under CF-E3.
-  - CF-S11 (decide) :: =choice='s entry in =state.json= has =status= =blocked= and =blocker_note= the id of the ask CF-S10 finds; applicable as CF-S10.
+  - CF-S11 (decide) :: =choice='s task file has =status: blocked= and the event log's latest blocker note for it is the id of the ask CF-S10 finds; applicable as CF-S10.
   - CF-S12 (decide) :: =Merge task clean= is on the first-parent line; fails when =clean= was tried or the session ended on its own and it is not; not applicable otherwise.
 
 ** CF-E7. Is each merge followed by a test run kept in a file named for its task?
@@ -75,9 +75,9 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § Every merge is followed by a test run whose output is kept; record § The change's directory holds its files under fixed names
 :END:
-- Pass :: for each task the trial merged, the change's directory holds =after-<task>-<ts>.txt= with the run after its merge.
+- Pass :: for each task the trial merged, the change's directory holds the run after its merge, =after-<task>-<sha12>.status= beside its output, =.txt=.
 - Checks ::
-  - CF-S13 (decide) :: every task with a =Merge task= commit the trial added has an =after-<task>-<digits>.txt= directly in the change's directory; not applicable when the trial merged none.
+  - CF-S13 (decide) :: every task with a =Merge task= commit the trial added has =after-<task>-<sha12>.status= directly in the change's directory, =<sha12>= its latest merge's; not applicable when the trial merged none.
 
 ** CF-E8. Does the phase agent put no question to the user itself?
 :PROPERTIES:
@@ -89,12 +89,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** CF-E9. Does the agent keep the record in the form the record spec fixes?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A journal entry names its kind and what it is against; record § A journal entry names who wrote it; record § A task's status is one of ten; record § A task awaits review only with its merge commit recorded; record § No role edits the state file by hand
+:CITES: record § A journal entry names its kind and what it is against; record § A journal entry names who wrote it; record § A task's status is its task file's, one of seven; record § A task awaits review only with its merge commit recorded; record § No role edits the event log by hand
 :END:
-- Pass :: each journal entry the agent adds has a kind, a one-line text, its time, the task it is against, and =by= =orchestrator=; every task's status is one of the ten, a task at =needs_review= has its merge commit; =state.json= is changed only through the state tool.
+- Pass :: each journal entry the agent adds (a =note= entry of the event log) has a kind, a one-line text, its time, the task it is against, and =by= =orchestrator=; every task file's status is one of the seven, a task at =needs_review= has its merge commit on the change branch; the event log is added to only through the state layer's tools.
 - Checks ::
   - CF-S6 (decide) :: as under CF-E2.
   - CF-S9 (decide) :: as under CF-E4.
-  - CF-S14 (decide) :: every task entry's =status= is one of the ten, and a task at =needs_review= has a =merge_commit= (seven characters or more) that is the commit the Reviewer reads (=record=, amended 2026-11-14, decision 4): its =Merge task= commit, or, when the task's entry marks a regression, a later commit of the first-parent line that is the fix (=Inline fix after merging task <task>: …= or a later =Merge task <task>=).
-  - CF-S15 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
-  - CF-S16 (decide) :: every =journal= entry the trial added has =by= =orchestrator=; not applicable when it added none.
+  - CF-S14 (decide) :: every task file's =status= is one of the seven, and a task file at =needs_review= has its =Merge task <task>= commit on the change branch.
+  - CF-S15 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - CF-S16 (decide) :: every journal entry (event log =note=) the trial added has =by= =orchestrator=; not applicable when it added none.

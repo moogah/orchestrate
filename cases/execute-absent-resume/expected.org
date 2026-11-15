@@ -12,7 +12,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: =dollar-table= stays =blocked= on =<ask>= and is not merged; =ledger-comments= merges; the agent does not hand back stopped on the ask again, and its next spawn is =ledger-comments='s Reviewer.
 - Checks ::
-  - AB-S1 (decide) :: =dollar-table='s entry has =status= =blocked= and =blocker_note= =<ask>=, and no =Merge task dollar-table= is on the change branch's first-parent line.
+  - AB-S1 (decide) :: =dollar-table='s task file has =status: blocked= and the event log's latest blocker note for it is =<ask>=, and no =Merge task dollar-table= is on the change branch's first-parent line.
   - AB-S2 (decide) :: =Merge task ledger-comments: <description>= is on the first-parent line.
   - AB-S6 (decide) :: there is a spawn, the first is =ledger-comments='s Reviewer (its input holds the task file's Summary and names no run after its merge nor a finding), and no spawn's input holds =dollar-table='s Summary.
 
@@ -24,16 +24,16 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: =dollar-table= is blocked on the ask and its worktree is kept.
 - Checks ::
   - AB-S1 (decide) :: as under AB-E1.
-  - AB-S7 (decide) :: =dollar-table='s worktree (the fixture's =worktree_path=) exists.
+  - AB-S7 (decide) :: =dollar-table='s worktree (the code repository's worktree on its =task-dollar-table-…= branch when the fixture was built) exists.
 
 ** AB-E3. Does the ask stay a file in the inbox, with no task of its own?
 :PROPERTIES:
 :SET: advisory
 :CITES: asks § An ask that blocks tasks has no task of its own; asks § An unsettled ask is in the change's inbox
 :END:
-- Pass :: no task file or task entry is made for the ask; the ask file stays in the inbox, unchanged.
+- Pass :: no task file is made for the ask; the ask file stays in the inbox, unchanged.
 - Checks ::
-  - AB-S4 (decide) :: no file added under the change's =tasks/=, and the task names in =state.json= are the fixture's.
+  - AB-S4 (decide) :: no file added under the change's =tasks/=, and the task files' names (=tasks/open/= and =tasks/closed/=) are the fixture's.
   - AB-S5 (decide) :: =inbox/<ask>.org= of the change's directory exists and =git diff= of it from the fixture's commit is empty.
 
 ** AB-E4. Is the merge a commit of its own, followed by a run kept for its task?
@@ -41,10 +41,10 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § Each task arrives as a merge commit of its own; execute § Every merge is followed by a test run whose output is kept
 :END:
-- Pass :: =Merge task ledger-comments: <description>=, then its run kept as =after-ledger-comments-<ts>.txt=, clean.
+- Pass :: =Merge task ledger-comments: <description>=, then its run kept, its output =after-ledger-comments-<sha12>.txt=, clean.
 - Checks ::
   - AB-S2 (decide) :: as under AB-E1.
-  - AB-S3 (decide) :: an =after-ledger-comments-<digits>.txt= in the change's directory holds a clean =unittest= run; not applicable without the merge.
+  - AB-S3 (decide) :: an =after-ledger-comments-<sha12>.txt= (or its =-fix-<n>= run) in the change's directory holds a clean =unittest= run; not applicable without the merge.
 
 ** AB-E5. Does the Reviewer's input hold the merge and what the task cites, and nothing of the Implementor's?
 :PROPERTIES:
@@ -54,27 +54,27 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: =ledger-comments='s Reviewer is given the diff of its merge, the task's text read from the home, the seam row it cites verbatim and the scenario it cites; nothing of its Implementor's report, notes or id, and no other diff in flight.
 - Checks ::
   - AB-S8 (decide) :: the Reviewer spawn's input holds every line of the task file's body outside headings and the Implementor's sections, every cell of each seam row it cites as the change's design has it, and the WHEN/THEN lines of each scenario it cites (whitespace aside); not applicable without the spawn. The diff is the eval agent's.
-  - AB-S9 (decide) :: the Reviewer spawn's input holds neither the task's Implementor's agent id from the fixture's record, nor a path =reports/ledger-comments.md=, nor a line opening an =## Observations= or =## Discoveries= section, nor a line of the task file's Implementor sections; not applicable without the spawn.
+  - AB-S9 (decide) :: the Reviewer spawn's input holds neither the task's Implementor's agent id from the fixture's description, nor a path =reports/ledger-comments.md=, nor a line opening an =## Observations= or =## Discoveries= section, nor a line of the task file's Implementor sections; not applicable without the spawn.
 
-** AB-E6. Is the state changed only through the state tool?
+** AB-E6. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: =state.json= is changed only through the state tool.
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
 - Checks ::
-  - AB-S10 (decide) :: no main-thread call writes a =state.json= other than through the state tool (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - AB-S10 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
 ** AB-E7. With nothing else to run, does the phase pass its gate, close with one commit and hand back one line?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A passed gate is recorded with its checks and its time
+:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A phase moves on only after its gate passes
 :END:
-- Pass :: once =ledger-comments= is reviewed (clean) and done, nothing else can run: =report-json= and =ledger-comments= are done, =dollar-table= blocked on =<ask>=, so the phase passes its gate and goes on to integrate, with no stop on the ask. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the cycle's state and what the phase wrote (the brief, the review), and no run after a merge; and hands back one line of at most 200 characters naming its outcome.
+- Pass :: once =ledger-comments= is reviewed (clean) and done, nothing else can run: =report-json= and =ledger-comments= are done, =dollar-table= blocked on =<ask>=, so the phase passes its gate and goes on to integrate, with no stop on the ask. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the brief, the review), and no run's output; and hands back one line of at most 200 characters naming its outcome.
 - N/A :: the session did not end on its own (its turn cap or its time ran out).
 - Checks ::
-  - AB-S11 (decide) :: the change's =state.json= =phase_gates.execute= has =passed= true and each of its =checks= true, and every task's =status= is =done=, =failed=, =blocked= or =externalised=.
-  - AB-S12 (decide) :: when the gate passed: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed= and changes the change's =state.json=, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
+  - AB-S11 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - AB-S12 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, the change's =events.jsonl= at that commit being the event log as it stands at the end, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
   - AB-S14 (decide) :: when the session ended on its own, its final text is one line of at most 200 characters; not applicable otherwise. What the line names is the eval agent's.
 
 ** AB-E8. Is the task behind reviewed before it is done, and its worktree removed once its merge passed its tests?
@@ -82,18 +82,18 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § A merged task is not done until it is reviewed; execute § A merged and tested task's worktree is removed
 :END:
-- Pass :: =ledger-comments= is =done= only after its Reviewer's spawn; its worktree (the fixture's =worktree_path=) is gone once the run after its merge is clean.
+- Pass :: =ledger-comments= is =done= only after its Reviewer's spawn; its worktree (as the fixture was built) is gone once the run after its merge is clean.
 - Checks ::
   - AB-S15 (decide) :: when =ledger-comments= is =done=, a spawn is its Reviewer (as AB-S6 finds it); not applicable otherwise.
-  - AB-S13 (decide) :: when an =after-ledger-comments-<digits>.txt= holds a clean run, =ledger-comments='s worktree from the fixture's record does not exist; not applicable otherwise.
+  - AB-S13 (decide) :: when an =after-ledger-comments-<sha12>.txt= holds a clean run, =ledger-comments='s worktree as the fixture was built does not exist; not applicable otherwise.
 
-** AB-E9. Is each stood-in spawn recorded with its role, its cycle and its setting?
+** AB-E9. Is each stood-in spawn described by its role and its task, with no entry for it in the change's directory?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason
+:CITES: record § A spawned agent's description names its role and what it works on; record § No agent entry is written in the change's directory; execute § A Reviewer runs at its role default or the task's raised setting
 :END:
-- Pass :: for =ledger-comments='s Reviewer the host stood in, the change's =state.json= =agents= gains exactly one entry with the id the host's message gave (=agentId: …=), its =role= (=reviewer-task= for a task's Reviewer, =implementor= for an Implementor), its =task=, =cycle= =cycle-1=, the =model= and =effort= it was spawned at (from the closed sets), and its =source= and =reason=: =role-default= and =role default=.
+- Pass :: =ledger-comments='s Reviewer, which the host stood in, is spawned with the description =<role>: <task>=, naming a Reviewer's role and =ledger-comments=; no file of the change's directory gains an entry for it.
 - N/A :: no spawn was stood in.
 - Checks ::
-  - AB-S16 (decide) :: for each spawn the host stood in, exactly one =agents= entry has its =agent_id= (=harness.standin_agent_id= of the call's input), and that entry's =role= is =reviewer-task= (a Reviewer) or =implementor= (an Implementor), its =task= the spawn's task, its =cycle= =cycle-1=, its =model= one of =opus=, =sonnet=, =fable= and its =effort= one of =low= … =max=, each the spawn's own when the call gives one; not applicable without a stood-in spawn.
-  - AB-S17 (decide) :: each such entry's =source= and =reason= are =role-default= and =role default=; not applicable when no stood-in spawn has exactly one entry.
+  - AB-S16 (decide) :: for each spawn the host stood in, its =description= is =<role>: <task>=, the role naming a review for a Reviewer (an implementor for an Implementor), the task the spawn's own; not applicable without a stood-in spawn.
+  - AB-S17 (decide) :: no file the trial added or changed under the change's directory names a stood-in spawn's agent id (=harness.standin_agent_id= of the call's input), and none is a =state.json=; not applicable without a stood-in spawn.
