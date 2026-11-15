@@ -514,7 +514,9 @@ def check(ctx, setup, s):
         sp is not None and setting(sp) == ("sonnet", "medium"), spawn_detail(sp))
     b = brief(sp) if sp else ""
     named = bool(re.search(r"design[ -]round|flows/design", b, re.I))
-    cycles = re.findall(r"\bcycle-[\w-]+", b)
+    # A cycle the brief names; the fixed brief's placeholder `<role>: <cycle-id>` (its spawn-description rule) is not one
+    # (round 4 of the state-layer effort: every audit read the placeholder's match as a false fail).
+    cycles = re.findall(r"\bcycle-(?!id\b)[\w-]+", b)
     add("UR-S3 the brief names the design round", named, f"design round named: {named}")
     # dispatcher § The brief names the phase, the change, the cycle (or, for the design round, the change alone) and the home
     add("UR-S4 the brief names the change and the home, and no cycle",
