@@ -434,6 +434,13 @@ def seam_row(root, seam="seam/json-report"):
     row = next(l for l in text.splitlines() if l.startswith(f"| {seam} "))
     return "| " + " | ".join(c.strip() for c in row.strip().strip("|").split("|")) + " |"
 
+# The dollar line opened and through its design round (point dollar-planned), with execute-ready's project additions
+# to the Implementor's role and its prior, and no cycle: a first plan drafts its three tasks from the seams and writes
+# their Implementor briefs (flows/plan.md § 5; implementor-brief, round 3 of research/skill-evals/state-layer).
+HOMES["plan-dollar"] = {"code": "dollar-planned", "repo": "repos/tally",
+                        "steps": [("home", ["execute-home"]), ("Orchestrator: open json-report", ["plan-dollar"])],
+                        "dirs": [], "worktrees": [(".worktrees/tally/json-report", CHANGE)]}
+
 # The main line's second goal (G2, seam/options) has a pending test and, in these homes, no task: on the state layer,
 # whose main path is read from task files, they would read "main path ended" and refuse the next plan (plan § A main
 # path that has ended starts no cycle before the MVP decision). Their story is a later plan with main-path work left,

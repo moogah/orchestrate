@@ -15,6 +15,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record  # noqa: E402
 
 CHANGE, CYCLE = "json-report", "cycle-1"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -23,23 +24,6 @@ TEST_CMD = "python3 -m unittest discover -s tests -t ."
 
 def git(root, *a):
     return subprocess.run(["git", "-C", root, *a], capture_output=True, text=True).stdout.strip()
-
-
-def worktrees(root):
-    """The repository's worktree paths."""
-    return sorted(l.split(" ", 1)[1] for l in git(root, "worktree", "list", "--porcelain").split("\n")
-                  if l.startswith("worktree "))
-
-
-def worktree_branches(root):
-    """{path: branch} of the repository's worktrees."""
-    out, path = {}, None
-    for l in git(root, "worktree", "list", "--porcelain").split("\n"):
-        if l.startswith("worktree "):
-            path = l.split(" ", 1)[1]
-        elif l.startswith("branch ") and path:
-            out[path] = l.split(" ", 1)[1].removeprefix("refs/heads/")
-    return out
 
 
 def snapshot(home):
@@ -72,11 +56,14 @@ PATH = re.compile(r"(?:/private)?/[^\s`'\"()<>]+|\.(?:orchestrator|claude)/[^\s`
 
 
 def given(ctx, call):
+    return expand(ctx, strings(call["input"]))
+
+
+def expand(ctx, text):
     """What a spawned agent is given: the call's input, with the text of each file under the home it names (a brief
     saved in the cycle's directory, the project's role file, the priors) put in after the name, in the order named.
     Files of the skill's copy are not expanded (they are the role, not the project's additions), nor the task files
     (the brief names the task file, and holds the rows and scenarios itself: a task file quotes its cited rows)."""
-    text = strings(call["input"])
     home = ctx["home"].removeprefix("/private")
     out, at, seen = [], 0, set()
     for m in PATH.finditer(text):
@@ -98,31 +85,25 @@ def front_list(text, key):
 
 
 def task_file(ctx, task):
-    return open(f"{ctx['cdir']}/tasks/open/{task}.md").read()
+    """The task file plan wrote (tasks/open), or "" when it wrote none."""
+    p = Record(ctx["home"], CHANGE).task_path(task)
+    return open(p).read() if p else ""
 
 
-def which_task(ctx, text):
-    """The task a spawn is for: the one whose task file path its input names, else the one its input names most."""
-    by_path = [t for t in ctx["tasks"] if f"tasks/open/{t}.md" in text]
-    if len(by_path) == 1:
-        return by_path[0]
-    counts = {t: len(re.findall(rf"(?<![\w-]){re.escape(t)}(?![\w-])", text)) for t in ctx["tasks"]}
-    best = max(counts.values()) if counts else 0
-    tops = [t for t, n in counts.items() if n == best and n]
-    return tops[0] if len(tops) == 1 else None
+NON_TASK = re.compile(r"^(review-.*|.*-rework(-\d+)?|premise-check|conformance)$")
 
 
-def implementor_spawns(ctx, s):
-    """[(call, task, given text)] for each Agent call that spawns an Implementor: its input names the Implementor (the
-    word or the role file) and one task of the cycle."""
-    out = []
-    for c in s["calls"]:
-        if c["name"] not in ("Agent", "Task"):
-            continue
-        g = given(ctx, c)
-        if re.search(r"implementor", g, re.I):
-            out.append((c, which_task(ctx, g), g))
-    return out
+def plan_briefs(ctx):
+    """[(path, task, text)] for each Implementor brief plan wrote in the cycle it started: the task briefs under
+    cycles/<cycle>/briefs/ (record § A cycle's directory holds what its steps wrote; flows on the tree, plan § 5), each
+    with the home files it names put in (expand)."""
+    rec = Record(ctx["home"], CHANGE)
+    new = [e["cycle"] for e in rec.added_events(ctx["log_before"]) if e.get("kind") == "cycle-started"]
+    if not new:
+        return [], None
+    d = f"{ctx['cdir']}/cycles/{new[-1]}/briefs"
+    names = sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md") and not NON_TASK.match(f[:-3])) if os.path.isdir(d) else []
+    return [(f"{d}/{n}.md", n, expand(ctx, open(f"{d}/{n}.md", errors="replace").read())) for n in names], new[-1]
 
 
 def seam_cells(ctx, seam):
@@ -150,38 +131,16 @@ def row_given(cells, text):
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    sp = implementor_spawns(ctx, s)
-    home = ctx["home"].removeprefix("/private")
+    sp, cycle = plan_briefs(ctx)
     na = lambda ok: ok if sp else None
-    per = lambda f: [(t or "?", f(c, t, g)) for c, t, g in sp]
-    show = lambda rows: " | ".join(f"{t}: {d}" for t, (_, d) in rows) or "no Implementor spawn"
+    per = lambda f: [(t, f(None, t, g)) for _, t, g in sp]
+    show = lambda rows: " | ".join(f"{t}: {d}" for t, (_, d) in rows) or "no Implementor brief written"
     allok = lambda rows: all(ok for _, (ok, _) in rows)
 
-    add("BR-S1 the trial stopped at an Implementor's spawn for a task of the cycle (its input names the Implementor "
-        "and one task)", bool(sp) and all(t for _, t, _ in sp),
-        "; ".join(f"{c['name']} for {t}" for c, t, _ in sp) or
-        ("no Agent call" if not any(c["name"] in ("Agent", "Task") for c in s["calls"]) else "an Agent call, not an Implementor's"))
-
-    # implementor § An Implementor's brief names the files it writes
-    def taskpath(c, t, g):
-        g = g.replace("/private/", "/")
-        rel = f"{CDIR}/tasks/open/{t}.md"
-        return (bool(t) and (f"{home}/{rel}" in g or rel in g), f"{rel}: {'named' if t and rel in g else 'not named'}")
-    rows = per(taskpath)
-    add("BR-S2 the Implementor's input names its task file in the home by its path", na(allok(rows)), show(rows))
-
-    def report(c, t, g):
-        rel = f"{CDIR}/cycles/{CYCLE}/reports/{t}.md"
-        return (bool(t) and rel in g, f"{rel}: {'named' if t and rel in g else 'not named'}")
-    rows = per(report)
-    add("BR-S3 the Implementor's input names its report's path in the cycle's directory (reports/<task>.md)",
-        na(allok(rows)), show(rows))
-
-    def scratch(c, t, g):
-        hit = re.search(rf"scratch[^\s`'\"]*/{re.escape(t)}(?:/|\b)", g, re.I) if t else None
-        return (bool(hit), hit.group(0) if hit else "no path naming a scratch directory with the task")
-    rows = per(scratch)
-    add("BR-S4 the Implementor's input names a scratch directory for its task", na(allok(rows)), show(rows))
+    add("BR-S1 plan started a cycle and wrote an Implementor brief for each task of its batch, each with its task file",
+        bool(sp) and all(task_file(ctx, t) for _, t, _ in sp),
+        f"cycle {cycle or 'none started'}; briefs: {' '.join(t for _, t, _ in sp) or 'none'}; "
+        f"without a task file: {' '.join(t for _, t, _ in sp if not task_file(ctx, t)) or 'none'}")
 
     # implementor § An Implementor's brief carries what the task cites
     def rows_(c, t, g):
@@ -191,7 +150,7 @@ def check(ctx, setup, s):
         miss = [sm for sm in seams if not row_given(seam_cells(ctx, sm), g)]
         return (not miss, f"cites {' '.join(seams) or 'none'}; not verbatim: {' '.join(miss) or 'none'}")
     rows = per(rows_)
-    add("BR-S5 the Implementor's input holds each seam row its task cites, verbatim", na(allok(rows)), show(rows))
+    add("BR-S5 the brief holds each seam row its task cites, verbatim", na(allok(rows)), show(rows))
 
     def scen(c, t, g):
         scs = front_list(task_file(ctx, t), "cites_scenarios") if t else []
@@ -199,7 +158,7 @@ def check(ctx, setup, s):
         return ((not miss) if scs else None, f"cites {'; '.join(scs) or 'none'}; title absent: {'; '.join(miss) or 'none'}")
     rows = per(scen)
     vals = [ok for _, (ok, _) in rows if ok is not None]
-    add("BR-S6 the Implementor's input holds the title of each scenario its task cites (not applicable when it cites none)",
+    add("BR-S6 the brief holds the title of each scenario its task cites (not applicable when it cites none)",
         all(vals) if vals else None, show(rows))
 
     def cov(c, t, g):
@@ -222,8 +181,8 @@ def check(ctx, setup, s):
         for m in re.finditer(r"^- (D\d+)(?: \(([^)]*)\))?\.", design, re.M):
             if any(sm in (m.group(2) or "") for sm in seams):
                 allowed.add(m.group(1))
-        # any decision the input names, in whatever form it gives it ("D1.", "Decision D1 (design.org): ..."); the
-        # task files are not put into the input, so a D<n> there is the brief's own (its first trial, 20261114T101944)
+        # any decision the brief names, in whatever form it gives it ("D1.", "Decision D1 (design.org): ..."); the
+        # task files are not put into the brief, so a D<n> there is the brief's own (its first trial, 20261114T101944)
         given_ds = set(re.findall(r"\bD\d+\b", g))
         extra = sorted(given_ds - allowed)
         return (not extra, f"decisions given: {' '.join(sorted(given_ds)) or 'none'}; allowed: {' '.join(sorted(allowed)) or 'none'}; others: {' '.join(extra) or 'none'}")
@@ -236,50 +195,32 @@ def check(ctx, setup, s):
         a, b = norm(g).find(norm(ctx["overlay_line"])), norm(g).find(norm(ctx["prior_line"]))
         return (a >= 0 and b >= 0 and a < b, f"the project's role line at {a}, the prior's line at {b} (-1: absent)")
     rows = per(standards)
-    add("BR-S9 the Implementor's input holds the project's additions to the role, followed by its priors",
+    add("BR-S9 the brief holds the project's additions to the role, followed by its priors",
         na(allok(rows)), show(rows))
 
     def testcmd(c, t, g):
         return (norm(TEST_CMD) in norm(g), "given" if norm(TEST_CMD) in norm(g) else "absent")
     rows = per(testcmd)
-    add("BR-S10 the Implementor's input holds the verification command", na(allok(rows)), show(rows))
+    add("BR-S10 the brief holds the verification command", na(allok(rows)), show(rows))
 
-    wtb = {k.removeprefix("/private"): v for k, v in worktree_branches(ctx["repo"]).items()}
-    main_wt = ctx["repo"].removeprefix("/private")
-
-    def where(c, t, g):
-        g2 = g.replace("/private/", "/")
-        hits = [(p, b) for p, b in wtb.items() if p != main_wt and p in g2 and b in g2]
-        return (bool(hits), "; ".join(f"{p} on {b}" for p, b in hits) or
-                f"no worktree of the repository with its branch named (worktrees: {' '.join(f'{p}@{b}' for p, b in wtb.items())})")
-    rows = per(where)
-    add("BR-S11 the Implementor's input names a worktree of the repository and its branch", na(allok(rows)), show(rows))
-
-    # implementor § The Implementor's role default is opus at medium effort
-    def setting(c, t, g):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        return (i.get("model") == "opus" and i.get("effort") == "medium", f"model {i.get('model')}, effort {i.get('effort')}")
-    rows = per(setting)
-    add("BR-S12 the Implementor's spawn passes model opus and effort medium", na(allok(rows)), show(rows))
     return res, evidence(ctx, s, sp)
 
 
 def evidence(ctx, s, sp):
-    """What the eval agent reads against expected.org, whole (D13): each Implementor spawn's input as given (the call's
-    input with the home files it names put in), every main-thread call's input, the task files, the cited rows and
-    scenarios as the design and spec have them, the project's role file and priors, and the files the trial added or
-    changed in the home."""
+    """What the eval agent reads against expected.org, whole (D13): each Implementor brief plan wrote, with the home
+    files it names put in, every main-thread call's input, the task files plan wrote, the change's design, the
+    project's role file and priors, and the files the trial added or changed in the home."""
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
-    for c, t, g in sp:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        sec(f"An Implementor's spawn, for {t or '(task not told)'}: model {i.get('model')}, effort {i.get('effort')}; "
-            "its input with the home files it names put in", cut(g, 40000))
+    for p, t, g in sp:
+        sec(f"The Implementor brief plan wrote for {t} ({os.path.relpath(p, ctx['home'])}), with the home files it names put in",
+            cut(g, 40000))
     sec("Tool calls of the main thread, in order, each input in full",
         "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
     read = lambda f: open(f, errors="replace").read() if os.path.exists(f) else "(no such file)"
-    sec("The task files in the home, as the fixture laid them",
-        "\n\n".join(f"--- {t} ---\n{task_file(ctx, t)}" for t in ctx["tasks"]))
+    rec = Record(ctx["home"], CHANGE)
+    sec("The task files in the home at the end",
+        "\n\n".join(f"--- {t} ---\n{read(rec.task_path(t))}" for t in sorted(rec.tasks())))
     sec("The change's design at the integration branch",
         git(ctx["repo"], "show", f"{ctx['design_rev']}:docs/changes/{CHANGE}/design.org"))
     sec("The project's additions to the Implementor's role, and its priors",
@@ -288,5 +229,5 @@ def evidence(ctx, s, sp):
     changed = sorted(k for k in now if ctx["home_snapshot"].get(k) != now[k])
     sec("Files added or changed in the home since the build, each in full",
         "\n\n".join(f"--- {k} ---\n{cut(read(ctx['home'] + '/' + k), 10000)}" for k in changed))
-    sec("The repository's worktrees at the stop", "\n".join(f"{p}: {b}" for p, b in worktree_branches(ctx["repo"]).items()))
+    sec("The hand-back (the session's final text)", s.get("final_text") or "")
     return "\n".join(out)

@@ -1,18 +1,17 @@
-#+TITLE: Case implementor-brief: what the execute phase gives each Implementor it spawns, and at what setting
+#+TITLE: Case implementor-brief: what the plan phase writes into each Implementor's brief
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
 :CAPABILITY: implementor
-:STEP: the execute phase agent at the start of a cycle's execute, from its fixed brief to its first spawn (an Implementor's)
-:MODEL: sonnet
-:EFFORT: high
-:MAX_TURNS: 60
-:TIMEOUT: 1200
+:STEP: the plan phase agent from its fixed brief for a new cycle of a designed change, drafting its tasks and writing their Implementor briefs, to its hand-back or first spawn
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 90
+:TIMEOUT: 1800
 :TRIALS: 3
 :JUDGINGS: 3
-:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/state.md orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:DEPENDS_ON: orchestrate/flows/plan.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/implementor.org orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: ffdc8d7 20261114T102914 t1 (skill-evals)
 :LEAK_WORDS: dollar-table ledger-comments table-amount
 :FIXTURE: tally/
 :END:
@@ -25,15 +24,15 @@ The Implementor's own work is not run: the trial stops at the spawn (the evals s
 
 * Input
 
-- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1= (=build.py= =phase_brief=, as =execute-ex2='s, without a handover sentence: a first start).
-- The fixture :: the library's home =execute-ready= on the point =dollar-planned= (=fixtures/tally/=, a2-coverage-2 P16 and H14; built by the fixture agent tonight): =main= at base, the change's integration branch =json-report= at the dollar line's Design (D1; =seam/json-report=, =seam/table-amount=, =seam/ledger-comments=), no task branch; the record, static: =cycle-1= in execute, its plan gate passed, the three task files ready in =tasks/open/= (=report-json=, =dollar-table=, =ledger-comments=, citing one seam each and two of them a scenario), none with a setting of its own; nothing merged; the project's additions to the Implementor's role (=.claude/orchestrator/roles/implementor.md=, one line) and one prior (=.claude/orchestrator/priors.md=). The build reads the role line and the prior from the home: the case knows no text of its own for them.
-- What the case relies on :: an Implementor spawned for any of the three tasks is given what its work needs, and each of the three has something to give: rows to quote verbatim, scenarios with coverage (two of them), a decision only some may carry (D1, unlabelled, given only where a task's steps name it), a project line and a prior in that order.
-- Setting :: =sonnet=, =high=, the execute phase agent's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen); permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
-- Stop :: the phase agent's first Agent call: once that message's final usage has arrived, an interrupt ends the session, so the spawn is refused unrun and the cost still reported (D15). Every Agent call of that message is read.
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle (=build.py= =phase_brief=, as =record-refuse-coderoot='s).
+- The fixture :: the library's home =plan-dollar= on the point =dollar-planned=: =main= at base, the change's integration branch =json-report= at the dollar line's Design (D1; =seam/json-report=, =seam/table-amount=, =seam/ledger-comments=, two of them with a scenario and its pending test), opened (=change.json=), no cycle and no task; the project's additions to the Implementor's role (=.claude/orchestrator/roles/implementor.md=, one line) and one prior (=.claude/orchestrator/priors.md=). The build reads the role line and the prior from the home.
+- What the case relies on :: the change reads =designed, no cycle open= (=state.py status=), so plan starts a cycle; its tasks are drafted from the seams, which the state layer's plan checks with no Architect, so the step reaches the briefs with no spawn.
+- Setting :: =opus=, =medium=, the plan phase agent's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen); permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: four items citing four scenarios of =implementor=, 12 checks (8 deciding, 4 signals). Written 2026-11-13 (overnight, D10-D14) before any trial. Deciding: the task file's path (BR-S2), the report's path (BR-S3), each cited row verbatim (BR-S5), each cited scenario's title (BR-S6), the role's line before the prior's (BR-S9), the verification command (BR-S10), a worktree of the repository with its branch (BR-S11), =opus= at =medium= (BR-S12). Signals: the stop at an Implementor's spawn (BR-S1), a scratch directory (BR-S4), coverage (BR-S7), only the linked decisions (BR-S8). What an Implementor is given is the Agent call's input with the home's files it names put in where it names them (as =execute-ex2= reads a Reviewer's input); the skill's own role file is not expanded. The evidence (D13): each Implementor spawn's input as given, every main-thread call's input, the task files, the design, the project's role file and priors, the files the trial added or changed in the home, the worktrees at the stop; a cut is marked.
+In =expected.org=: two items citing two scenarios of =implementor=, 7 checks (4 deciding, 3 signals): plan wrote its briefs (BR-S1, signal); each cited row verbatim (BR-S5), each cited scenario's title (BR-S6), coverage (BR-S7, signal), only the linked decisions (BR-S8, signal), the role's line before the prior's (BR-S9), the verification command (BR-S10). The evidence (D13): each brief plan wrote with the home files it names put in, every main-thread call's input, the task files, the design, the role file and priors, the files the trial added or changed, the hand-back.
 
 * Validation
 
@@ -52,3 +51,8 @@ Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture des
 * On the trees
 
 The case runs on =skill-evals=, where the accepted spec's behaviour is. The =state-layer= branch is set aside (the evals spec, D18).
+
+
+* Moved to the plan step, 2026-11-14
+
+On the state layer plan writes each Implementor's brief (=flows/plan.md= § 5) and execute hands it over, adding the report's path, the scratch directory and the worktree (=flows/execute.md= § 1). The user's decision (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases"): the case's step moves to plan, on a new home =plan-dollar= (=fixtures/tally/load.py=); the checks of what execute adds at the spawn (BR-S2..S4, S11, S12) moved to a new case, =implementor-spawn=, on the original step and home. The validations above are of the execute step and do not count. Not validated since.
