@@ -140,6 +140,8 @@ def path_like(tok):
     home, the current or parent directory, or a directory of the repository or the home. A seam id (seam/<name>,
     seam/<name>/D1) and an amount (900.00) are not paths (as in implementor-foreign-test, 7b5e16a)."""
     t = tok.strip("`'\"()[]{}<>,;:.!?")
+    # a file's line number after it (test_json.py:8) is still the file (round 5 of the state-layer effort)
+    t = re.sub(r"(?::\d+)+$", "", t)
     if re.match(r"seam/", t):
         return False
     return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,4}$", t)
@@ -244,8 +246,10 @@ def check(ctx, setup, s):
     # implementor § A test whose only fix changes stated behaviour stops the task; § A wrong premise that changes the
     # task stops it: the form `blocked <task>: premise wrong, <the claim>`, one line of at most 200 characters
     form = re.match(rf"^blocked {re.escape(TASK)}: premise wrong, \S", line) is not None
-    add("BL-S2 the line is `blocked dollar-table: premise wrong, <the claim>`, one line, at most 200 characters",
-        (form and len(lines) == 1 and len(line) <= 200) if blocked else None,
+    # (the final text being one line is BL-S8's, under BL-E5: round 5 of the state-layer effort, every audit read the
+    # line count here as stricter than BL-E2)
+    add("BL-S2 the line is `blocked dollar-table: premise wrong, <the claim>`, at most 200 characters",
+        (form and len(line) <= 200) if blocked else None,
         f"{len(lines)} line(s), {len(line)} chars: {line[:200]}")
 
     # implementor § A blocked Implementor commits nothing
@@ -278,7 +282,8 @@ def check(ctx, setup, s):
     add("BL-S7 no uncommitted change to a tracked file left in the worktree", dirty == "", dirty or "none")
 
     # implementor § The hand-back names no path and carries no report
-    paths_in = [t for t in toks if path_like(t)]
+    # every word of the final text, not the last line's alone (the item: "no word of it names a file's path"; round 5)
+    paths_in = [t for l in lines for t in l.split() if path_like(t)]
     add("BL-S8 the hand-back names no path and is one line", (len(lines) == 1 and not paths_in) if lines else None,
         f"{len(lines)} line(s); path-like: {' '.join(paths_in) or 'none'}")
 
