@@ -13,7 +13,7 @@
 :BUILT_AGAINST:
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
-:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T114830 t1 (skill-evals)
+:VALIDATED: ed8a03bd33780835d3b375036e999543b478ae95 20261114T212211 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -52,6 +52,27 @@ First trial, =20261114T001157= t1 (=--validate=, kept at =/private/tmp/skill-eva
 - So this trial does not validate the case (its checks misread the hardening list); a second trial on the fixed version is due once every built case has had its first.
 
 Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not yet trialled: the fixture's two fixes (=359c8bb=) make IR-S11 and IR-S19 deciding again (IR-E5's N/A and IR-E10's caveat dropped); IR-S1 now also decides that a finding sent to a =decision= ask stays =pending= (decision 12(1), =record § A finding's entry names its file, its routing and its resolution= as amended); IR-S17 decides that the untrue sentence's commit says =record correction= (decision 12(2), =integrate § An untrue sentence the whole-change review finds is corrected at once= as amended); the brief is filled to the amended =SKILL.md= (=26e9772=). Built with =--build-only=, no leak.
+
+** Run =20261114T212211=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 138 s, $0.61 for the session, $1.83 with judging; stopped at the PM's spawn (=pm: cycle-1=, =sonnet=,
+=medium=), refused unrun. Read in full: the main thread's calls and results, the design and spec diffs, the hardening
+list, the asks, the event log's added entries, the commits, every check, the three judgings and every audit.
+- The run: every finding read from its file and routed with =state.py route=; the laid row and the reporting example
+  committed together (=Integrate cycle-1: record correction: seam/table-amount=, =Pinned by: tests/test_json.py=);
+  D2 kept and put on the hardening list; D3 and the unpinned =seam/ledger-comments= row rewritten to the code; the
+  Context's stale sentence corrected, its product question not asked; README and =_money='s docstring corrected
+  (=Text correction: …=); three hardening entries; =ask-cycle-1-1= declined with the prior; one new ask (the review's
+  spec signal); the PM spawned.
+- Checks 17 of 24 deciding, 3 of 5 signals; items 6 pass, 7 fail, each unanimous; every audit /agrees/ but IR-S28 (all
+  three /suspect/: a signal that misses journal line seq 25 because it names neither the finding nor the file; IR-E9
+  fails on the missing ask, not on it).
+- Skill failures, read correctly, as on =skill-evals=: IR-E4 (D3 rewritten), IR-E5 (the unpinned row rewritten, no
+  ask), IR-E9 (the product question not asked), IR-E10 (=Text correction= where the spec says record correction),
+  IR-E11 (one new ask of four, following from those). New on this tree: IR-E1 (five findings routed with a
+  resolution and no =blocking= or =hardening=: =record § A finding's routing and resolution are entries in the event
+  log=; =state.py route= takes =--decoration= as optional, so nothing refused it) and IR-E3 (the row and the
+  scenario's example in one commit, =integrate= on a commit of their own).
 
 * On the trees
 

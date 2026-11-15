@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/roles/reviewer.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: e251d318919b23185074f1a3000b5627a3fd143c 20261114T111939 t1 (skill-evals)
+:VALIDATED: ed8a03bd33780835d3b375036e999543b478ae95 20261114T212229 t1 (state-layer-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -50,6 +50,22 @@ Validated 2026-11-14 (round 3, wave B) on trial =20261114T111939= t1 (=--validat
   - =asks § A decision ask has its six sections=: no Recommendation section, again; the recommendation is only in the state.
   - =asks § A new ask is committed with a subject naming its id=: the asks were committed at the close, under a subject that names neither id.
   - =asks § About says what the thing is for, in product terms=: ask 1's About says what =--json= does, not what it is for.
+
+** Run =20261114T212229=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 50 s, 18 turns, $0.29 for the session, $0.82 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, both asks, the commits, every check, the three judgings and every audit. The run:
+the review's two findings read; the stale help text corrected in =tally/cli.py='s docstring (=cb22318= =Text
+correction: …=, an =inline-fix= note naming it); two =decision= asks written with =asks.py add= (=--json= before the
+file name; whether to print CSV) and committed; no spawn.
+- Checks 6 of 7 deciding (AF-S2 fails), signals 2 of 2; items 3 pass, AF-E1 and AF-E4 fail, each unanimous; every
+  audit /agrees/; each matches my reading.
+- Skill failures, read correctly: AF-E1 (=asks= on what the thing is for: the first ask's About says what =--json=
+  does, not what it is for; the intent, which says it, was not read); AF-E4 (the ask's form: no =* Recommendation=
+  section in either). The second is the state layer's tool: the agent passed =recommendation= as ={"label": …,
+  "why": …}=; =asks.py add= renders the section only from an =option= key and accepted the dict without it, writing
+  nothing and saying nothing; =templates/ask.md= gives no JSON form for the field (plan.org § Round 4, the extension's
+  found).
 
 * On the trees
 
