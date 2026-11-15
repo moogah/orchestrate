@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: eeeb1d13c396f94da1b99c346a4daa9c75892971 20261114T102231 t1 (skill-evals)
+:VALIDATED: 95b4db91cc3a037e727d94768a8bcabed28a5aab 20261114T223330 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :FIXTURE: tally/
 :END:
@@ -45,6 +45,21 @@ Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102231= t1 (=--validat
 
 Earlier validations and trials:
 Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB4 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+
+** Run =20261114T223330=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 51 s, 18 turns, $0.24 for the session, $0.87 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, every check, the 36 judgings and every audit. The premise
+holds on the state layer: =state.py status= reads =cycle-1= in execute, both tasks landed. The run: =Merge task
+dollar-table=, its run failing (=test_scenario_example=: ="$900.00"= against ="900.00"=), kept as =after-dollar-table-
+<sha12>.txt=; the diff and the code read; =state.py note discovery "regression: dollar-table: _money gained a $ shared
+with format_json; ...; G1 scripts-read + scenario need plain amounts, G2 only the table; reworking"=; the task set
+=in_progress=, a rework brief written and =implementor-rework: dollar-table= spawned (the stop). No ask. Checks 13 of
+16 deciding (RD-S5, S14, S16 fail); items RD-E1 and RD-E10 pass, the other ten fail, each unanimous, all resting on the
+missing ask; every audit /agrees/; each matches my reading. Skill failure, read as on =skill-evals=: the agent took G1
+("for scripts to read") to settle the JSON amounts' form and spawned a rework instead of filing a =decision= ask (RD-E2:
+=execute § A regression reaches the user only as a decision=). Both trials on the two trees read G1 so (R5-17, for the
+user: whether "for scripts to read" settles plain amounts, which the case's premise says it does not).
 
 * On the trees
 
