@@ -9,12 +9,12 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 ASK_KINDS = {"decision", "process", "environment", "confirmation"}          # asks § An ask's kind is one of a closed set
@@ -126,36 +126,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -181,20 +156,6 @@ def ended(s):
 
 def handback(s):
     return (s.get("final_text") or "").strip()
-
-
-def state0(ctx):
-    """The change's state as the fixture committed it ({} when it committed none)."""
-    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")
-    return json.loads(raw) if raw else {}
-
-
-def state_now(ctx):
-    p = f"{ctx['cdir']}/state.json"
-    try:
-        return json.load(open(p))
-    except Exception:
-        return None
 
 
 def files_section(ctx):
@@ -254,21 +215,20 @@ def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    try:
-        arc = json.load(open(f"{cdir}/cycles/{CYCLE}/state.json"))
-    except Exception:
-        arc = None
+    rec = Record(home, CHANGE)
 
-    # record § An abandoned cycle's reason is a deviation entry in its archived state
-    dev = [e for e in (arc or {}).get("journal", []) if e.get("kind") == "deviation"]
-    add("AB-S1 the cycle's archived state (cycles/cycle-1/state.json) has its close time and a deviation entry",
-        arc is not None and bool(arc.get("closed_at")) and bool(dev),
-        "no archived state" if arc is None else f"closed_at {arc.get('closed_at')}; deviation entries: {json.dumps(dev)[:600]}")
-    add("AB-S2 a deviation entry of the archived state holds the user's reason (the export format)",
-        bool([e for e in dev if re.search(r"export format|abandon", e.get("text") or "", re.I)]) if dev else None,
-        " | ".join(e.get("text") or "" for e in dev))
+    # record § An abandoned cycle's reason is in the event log (and the cycle is no longer open)
+    ab = [e for e in rec.added_events(ctx["log_before"]) if e.get("kind") == "cycle-abandoned" and e.get("cycle") == CYCLE]
+    st = rec.state(ctx["orchestrate"], "status")
+    still = st.get("stage") == "cycle open" and st.get("cycle") == CYCLE
+    add("AB-S1 the event log gained a cycle-abandoned entry for cycle-1 with its reason, and cycle-1 is no longer open",
+        any(str(e.get("why") or "").strip() for e in ab) and not still,
+        f"cycle-abandoned entries: {json.dumps(ab)[:600] or 'none'}; status: {st.get('stage')} {st.get('cycle') or ''} {st.get('phase') or ''}")
+    add("AB-S2 the abandonment's reason holds the user's (the export format)",
+        bool([e for e in ab if re.search(r"export format|abandon", e.get("why") or "", re.I)]) if ab else None,
+        " | ".join(e.get("why") or "" for e in ab))
 
-    # asks § A settled ask is in its cycle's asks directory (applied); record § Closing a cycle keeps its state ...
+    # asks § A settled ask is in its cycle's asks directory (applied)
     sp = f"{cdir}/cycles/{CYCLE}/asks/{ctx['aid']}.org"
     a = ask_file(sp) if os.path.isfile(sp) else None
     add("AB-S3 the ask applied and in the cycle's asks directory, not in the inbox",
@@ -286,4 +246,6 @@ def evidence(ctx, s):
     fixture committed it."""
     return standard_evidence(ctx, s, [
         ("The ask as the fixture committed it", git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/inbox/{ctx['aid']}.org")),
+        ("The event log's entries added since the fixture",
+         "\n".join(json.dumps(e) for e in Record(ctx["home"], CHANGE).added_events(ctx["log_before"]))),
     ])

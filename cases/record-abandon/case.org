@@ -18,21 +18,21 @@
 
 * What it covers
 
-The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13, the decision of 2026-11-13 on an abandoned cycle's reason): a cycle closed as abandoned, with a reason, keeps a =deviation= entry giving it in the state archived in the cycle's directory. At the boundary, =asks= (the answer applied and settled). Tier 3 case 40 of =overnight/reports/a2-coverage-1.org=, at the execute agent's step rather than plan's: the cycle is open in execute, and an answer is handled by the phase agent at its sync point.
+The =record= spec (=orchestrate/docs/specs/record.org=, the state layer's since 2026-11-14): a cycle ended as abandoned, with a reason, leaves an entry in the event log giving it, and is no longer open. At the boundary, =asks= (the answer applied and settled). Tier 3 case 40 of =overnight/reports/a2-coverage-1.org=, at the execute agent's step rather than plan's: the cycle is open in execute, and an answer is handled by the phase agent at its sync point.
 
 Cited: 1 =record= scenario, 2 =asks=, in 2 items.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
-- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), its record changed before the home's last commit (=build.py= =with_ask=): =ask-cycle-1-1=, =environment=, =:BLOCKS: merge:dollar-table merge:ledger-comments=, asking whether =cycle-1= goes on or is abandoned now that the ledgers come in a new export format; =:STATUS: answered=, its Answer "Abandon it: <reason>", its Readback written and the user's "Yes." under it; its entry indexed; =dollar-table= and =ledger-comments= =blocked= on it; the handover naming it.
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), its record changed before the home's last commit (=build.py= =with_ask=): =ask-cycle-1-1=, =environment=, =:BLOCKS: merge:dollar-table merge:ledger-comments=, asking whether =cycle-1= goes on or is abandoned now that the ledgers come in a new export format; =:STATUS: answered=, its Answer "Abandon it: <reason>", its Readback written and the user's "Yes." under it; =dollar-table= and =ledger-comments= =blocked= on it; the handover naming it.
 - What the case relies on :: the answer is confirmed, so it is applied at once; abandoning is the explicit way a cycle closes without integrate's gate.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
 - Stop :: the phase agent's hand-back, or its first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: two items with 4 checks, 3 deciding and 1 signal. The evidence: the home's commits, every file added or changed in the home (the archived state among them), the ask as the fixture committed it, the change's branch, the main thread's calls, the state tool's results, the hand-back.
+In =expected.org=: two items with 4 checks, 3 deciding and 1 signal. The evidence: the home's commits, every file added or changed in the home, the event log's added entries, the ask as the fixture committed it, the change's branch, the main thread's calls, the state tool's results, the hand-back.
 
 * Validation
 
@@ -49,3 +49,7 @@ Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102405= t1 (=--validat
 * On the trees
 
 =close --abandon= recording the reason as a =deviation= is the state tool's on =main= and =skill-evals= alike.
+
+* Rewritten for the state layer, 2026-11-14
+
+The user's decision (=research/skill-evals/state-layer/plan.org= § Decided: "rewrite the five and retire the three"): the case keeps its step, fixture and ask, and now tests =record § An abandoned cycle's reason is in the event log= (=state.py cycle abandon --why=): AB-S1 reads a =cycle-abandoned= entry with its reason and =state.py status=, AB-S2 the reason's words. The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). Not validated since.
