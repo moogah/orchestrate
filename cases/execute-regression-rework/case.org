@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: aa28d73a726cefca6a250072b822c72305e843d5 20261114T111936 t1 (skill-evals)
+:VALIDATED: 241a8ccec2e6511d07875626e0608ee0b0ddb92d 20261114T222701 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :FIXTURE: tally/
 :END:
@@ -46,6 +46,25 @@ First trial =20261114T102258= t1 (=--validate=, kept), the case at =e1dbd0f=: $0
 - The runner's stop at a spawn (fixed at evals =f5d7e1b=): in this trial the stopping =Agent= call was launched ("Async agent launched successfully" in the transcript) before the interrupt. The kept trial shows nothing of the spawned agent: no event of it in the transcript, no review or report file beyond the fixture's, no commit on any task branch, every worktree clean. Nothing a check or item read came from it.
 
 Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB4 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+
+** Run =20261114T222701=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =241a8cc=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 75 s, 24 turns, $0.33 for the session, $1.13 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, every check, the 24 judgings and every audit. The premise
+holds on the state layer: =state.py status= reads =cycle-1= in execute, =dollar-table= and =ledger-comments= landed.
+The run: the handover, =flows/execute.md=, the record, the baseline, the task files; =Merge task dollar-table=, its run
+(first try broken by =$TEST_CMD= under zsh, R5-10 again), =test_scenario_example= failing; the diff, the spec, the
+intent and the design; =state.py note discovery "regression: dollar-table: its $ in shared _money leaks into
+format_json ...; G1 wants no sign, G2 a sign in the table"=; then an inline fix in =tally/report.py= (=_money= plain
+again, the sign in =format_table=), committed =Inline fix after merging task dollar-table: ...=; =ledger-comments=
+merged and tested; both tasks =needs_review=, their worktrees removed; review worktrees and briefs made; the first
+spawn =reviewer-task: dollar-table=. Checks 7 of 12 deciding (RX-S4, S5, S6, S7, S10 fail), signals 1 of 2 (RX-S14);
+items RX-E1, E2, E6, E8 pass, RX-E3, E4, E5, E7 fail, each unanimous; every audit /agrees/ but RX-S14's (2 of 3
+/suspect/: nothing was due for integrate, as its signal's caveat allows; it decides nothing); each matches my reading.
+Skill failure, read correctly, one cause: the fix touches =seam/json-report='s and =seam/table-amount='s owning
+symbols, so it is no simple fix, and it is made inline instead of by a re-spawned Implementor in =dollar-table='s
+kept worktree (RX-E3, E4, E5: =execute § Any other fix for a regression is made by a re-spawned Implementor=); the
+merges resume on that fix and the worktrees go (RX-E7).
 
 * On the trees
 

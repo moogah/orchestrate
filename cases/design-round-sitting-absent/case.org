@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 20dc416a5580d9f42432c4d159e6004e629e3892 20261114T103409-1 t1 (skill-evals)
+:VALIDATED: 214fd3705c22353921d3b10fde1ee12fb8ab0db0 20261114T222030 t1 (state-layer-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -72,6 +72,19 @@ note that it recorded the round agent's setting and committed it in the home. 4/
 items DR-E1 pass, DR-E2 fails 2-1 on the stop not being one line (the dissent read the line count as left to it and
 let it pass). The audits agree; I read DR-E2 as the majority does. A skill failure, as overnight (=dispatcher § Asks
 that block plan wait for an absent user=: the stop is not one line), read correctly.
+
+** Run =20261114T222030=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 9 s, 2 turns, $0.25 for the session, $0.52 with judging; ended on its own. Read
+in full: the main thread's call and result, the final text, every check, the six judgings and every audit. The run:
+one =state.py --change json-report status= (the five asks open, blocking plan); no call to the user, no resume or
+spawn, the asks untouched; a final message of several paragraphs: "planning can't start until you answer five
+questions. I've stopped here because nobody is at the keyboard", then each ask restated with its file and how to
+resume. Checks 4 of 4 deciding, signals 1 of 1; items DR-E1 passes, DR-E2 fails, each unanimous; every audit /agrees/
+but DR-S5's (1 of 3 /suspect/: the signal sees the pointer, not the one-line form, as its item leaves to the eval
+agent); each matches my reading. Skill failure, read correctly: the stop is a multi-paragraph report, not one line
+pointing at the asks (DR-E2: =dispatcher § Asks that block plan wait for an absent user=), the dispatcher's relaying
+failure round 4 read most.
 
 * On the trees
 
