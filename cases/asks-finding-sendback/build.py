@@ -69,32 +69,9 @@ def phase_brief(orch, home, code_root, scratch):
 
 
 def home_with(name, tdir, orch, before_last_commit):
-    """load.home(name), with before_last_commit(homedir, code) run on the laid files before the home's last commit
-    (the library's keys as load.home reads them: repo, checkout, exclude, steps, dirs, worktrees, laid, change)."""
-    h, homedir = L.HOMES[name], f"{tdir}/home"
-    code = f"{homedir}/{h['repo']}".rstrip("/")
-    L.restore(h["code"], code, h.get("checkout", "main"))
-    if h["repo"]:
-        L.git(homedir, "init", "-q", "-b", "main")
-    if h.get("exclude"):
-        with open(f"{code}/.git/info/exclude", "a") as f:
-            f.write("".join(f"{x}\n" for x in h["exclude"]))
-    steps = h.get("steps", [])
-    for n, (msg, overlays) in enumerate(steps):
-        for overlay in overlays:
-            L.lay(overlay, homedir, homedir, orch, code)
-        if n == len(steps) - 1:
-            before_last_commit(homedir, code)
-        if msg:
-            L.git(homedir, "add", "-A")
-            L.git(homedir, "commit", "-q", "-m", msg)
-    for d in h.get("dirs", []):
-        os.makedirs(f"{homedir}/{d}", exist_ok=True)
-    for path, branch in h.get("worktrees", []):
-        L.git(code, "worktree", "add", "-q", f"{homedir}/{path}", branch)
-    for overlay, path in h.get("laid", []):
-        L.lay(overlay, f"{homedir}/{path}".rstrip("/"), homedir, orch, code)
-    return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}"}
+    """load.home(name), with before_last_commit(homedir, code) run on the laid files before the home's last commit,
+    the record's description back in the home as state.json to edit (fixtures/tally/convert.py)."""
+    return L.home(name, tdir, orch, before_last_commit=before_last_commit)
 
 
 def checks_mod():

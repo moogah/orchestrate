@@ -10,12 +10,12 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 ASK_KINDS = {"decision", "process", "environment", "confirmation"}          # asks § An ask's kind is one of a closed set
@@ -127,36 +127,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -182,20 +157,6 @@ def ended(s):
 
 def handback(s):
     return (s.get("final_text") or "").strip()
-
-
-def state0(ctx):
-    """The change's state as the fixture committed it ({} when it committed none)."""
-    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")
-    return json.loads(raw) if raw else {}
-
-
-def state_now(ctx):
-    p = f"{ctx['cdir']}/state.json"
-    try:
-        return json.load(open(p))
-    except Exception:
-        return None
 
 
 def files_section(ctx):
@@ -334,9 +295,8 @@ def check(ctx, setup, s):
     add("AF-S9 the correcting commit's subject names the help text, the docstring or tally/cli.py",
         bool(re.search(r"help|docstring|cli", commits, re.I)) if commits else None, commits)
 
-    st0, st = state0(ctx), state_now(ctx) or {}
-    added = st.get("journal", [])[len(st0.get("journal", [])):]
-    hit = [e for e in added if re.search(r"help|docstring|cli", json.dumps(e), re.I)]
+    added = [e for e in Record(ctx["home"], CHANGE).added_events(ctx["log_before"]) if e.get("kind") == "note"]
+    hit = [e for e in added if re.search(r"help|docstring|cli", e.get("text") or "", re.I)]
     add("AF-S4 a journal entry the trial added names the help text's correction", bool(hit),
         json.dumps(hit)[:600] or f"{len(added)} entries added, none naming it")
 

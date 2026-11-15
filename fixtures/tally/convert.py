@@ -66,6 +66,17 @@ class Converter:
             if (cycle, phase) not in have and (cycle, phase) != own:
                 self.git(self.home, "commit", "-q", "--allow-empty", "-m", f"Orchestrator: {cycle} {phase} closed")
 
+    def lay_description(self):
+        """Put the description back in the home as state.json files (the live one and each closed cycle's), for a
+        build to edit as before; the next step() takes them again and writes the record from them."""
+        for change, d in self.desc.items():
+            cdir = f"{self.home}/.orchestrator/changes/{change}"
+            if d["live"]:
+                open(f"{cdir}/state.json", "w").write(json.dumps(d["live"], indent=2) + "\n")
+            for cycle, st in d["archived"].items():
+                os.makedirs(f"{cdir}/cycles/{cycle}", exist_ok=True)
+                open(f"{cdir}/cycles/{cycle}/state.json", "w").write(json.dumps(st, indent=2) + "\n")
+
     def _commit(self, msg):
         if msg:
             self.git(self.home, "add", "-A")

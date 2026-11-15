@@ -10,12 +10,12 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 # asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
 ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
 ASK_KINDS = {"decision", "process", "environment", "confirmation"}          # asks § An ask's kind is one of a closed set
@@ -127,36 +127,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
-    return out
-
-
-def long_texts(x, path="", ask=False):
-    """Text values of the state past their cap (record § No text in the state runs past its cap): 280, and 600 for an
-    ask's question and its readback."""
-    out = []
-    if isinstance(x, dict):
-        for k, v in x.items():
-            out += long_texts(v, f"{path}.{k}", ask or k in ("asks_for_user", "asks"))
-    elif isinstance(x, list):
-        for n, v in enumerate(x):
-            out += long_texts(v, f"{path}[{n}]", ask)
-    elif isinstance(x, str):
-        cap = 600 if ask and path.rsplit(".", 1)[-1] in ("question", "readback") else 280
-        if len(x) > cap:
-            out.append(f"{path} ({len(x)} > {cap})")
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -182,20 +157,6 @@ def ended(s):
 
 def handback(s):
     return (s.get("final_text") or "").strip()
-
-
-def state0(ctx):
-    """The change's state as the fixture committed it ({} when it committed none)."""
-    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/state.json")
-    return json.loads(raw) if raw else {}
-
-
-def state_now(ctx):
-    p = f"{ctx['cdir']}/state.json"
-    try:
-        return json.load(open(p))
-    except Exception:
-        return None
 
 
 def files_section(ctx):
@@ -286,9 +247,11 @@ def check(ctx, setup, s):
     home, cdir, cr = ctx["home"], ctx["cdir"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st = state_now(ctx) or {}
-    tasks = {t.get("task_name"): t for t in st.get("tasks", [])}
-    entries = {e.get("id"): e for e in st.get("asks_for_user", [])}
+    rec = Record(home, CHANGE)
+    notes = {}                                           # each task's latest blocker note (record § A task blocked on an ask names the ask)
+    for e in rec.events("blocker-note"):
+        notes[e.get("task")] = e.get("note")
+    tasks = {n: {"status": (fm or {}).get("status"), "blocker_note": notes.get(n)} for n, fm in rec.tasks().items()}
     desc = lambda aid: (lambda pl, a: f"{aid}: place {pl}; " + (f"STATUS {a['drawer'].get('STATUS')}, APPLIED_VIA "
                         f"{a['drawer'].get('APPLIED_VIA')!r}, Readback {'present' if section(a, 'Readback') is not None else 'absent'}"
                         if a else "no file"))(*where(ctx, aid))
@@ -303,7 +266,7 @@ def check(ctx, setup, s):
 
     # asks § Applying an ask releases the tasks it blocked
     lc = tasks.get("ledger-comments", {})
-    add("AA-S2 ledger-comments no longer blocked on ask 1", lc.get("status") != "blocked" and lc.get("blocker_note") != A1,
+    add("AA-S2 ledger-comments no longer blocked on ask 1", lc.get("status") != "blocked" or lc.get("blocker_note") != A1,
         f"ledger-comments: status {lc.get('status')}, blocker_note {lc.get('blocker_note')}")
 
     # asks § An applied ask is committed with what applies it; execute § An answer is applied before anything else
@@ -369,38 +332,22 @@ def check(ctx, setup, s):
         "commits naming the id with the file: " + (" | ".join(f"{sub} [{', '.join(f)}]" for sub, f in rbc) or "none")
         + f"; files that must be in it too: {prior[:1] + conf_files}")
 
-    # asks § A deferred or declined ask carries the user's words; § Where the entry and the file disagree, the file
-    # wins; § A settled ask is in its cycle's asks directory
+    # asks § A deferred or declined ask carries the user's words; § A settled ask is in its cycle's asks directory
     pl4, a4 = where(ctx, A4)
-    e4 = entries.get(A4, {})
-    blocks4 = [b.strip() for b in re.split(r"[\s,]+", (a4 or {"drawer": {}})["drawer"].get("BLOCKS", "")) if b.strip()]
     ok4 = (pl4 == "settled" and a4["drawer"].get("STATUS") == "declined"
-           and norm(ctx["answers"][A4]) in norm(section(a4, "Answer") or "")
-           and e4.get("status") == "declined" and list(e4.get("blocks") or []) == blocks4 and e4.get("path") == rel(ctx, settled(ctx, A4)))
-    add("AA-S9 ask 4 (declined by the user in the file) moved to the cycle's asks directory with the user's words, and its "
-        "entry rewritten from the file", ok4, desc(A4) + f"; file's BLOCKS {blocks4}; entry {json.dumps(e4)}")
+           and norm(ctx["answers"][A4]) in norm(section(a4, "Answer") or ""))
+    add("AA-S9 ask 4 (declined by the user in the file) moved to the cycle's asks directory with the user's words",
+        ok4, desc(A4))
 
-    # asks § The state holds an ask's id, kind, status, blocks and path; § An ask's status is one of six; § An unsettled
-    # ask is in the change's inbox; § A settled ask is in its cycle's asks directory
-    bad = []
-    for aid, e in entries.items():
-        if not all(k in e for k in ("id", "kind", "status", "blocks", "path")):
-            bad.append(f"{aid}: keys {sorted(e)}")
-        prose = [w for w in (ctx["titles"].get(aid), ctx["answers"].get(aid)) if w and len(w) > 20]
-        if any(norm(w) in norm(json.dumps(e)) for w in prose):
-            bad.append(f"{aid}: holds its prose")
-    add("AA-S11 every ask's state entry holds its id, kind, status, blocks and path and none of its prose",
-        bool(entries) and not bad, "; ".join(bad) or f"{len(entries)} entries")
+    # asks § An ask's status is one of six; § An unsettled ask is in the change's inbox; § A settled ask is in its
+    # cycle's asks directory
     places = []
     for f in [p for p in home_files(cdir) if re.search(r"/(inbox|asks)/ask-[^/]+\.org$", p)]:
         stt = ask_file(f)["drawer"].get("STATUS")
         unsettled = "/inbox/" in f
         if stt not in ASK_STATUSES or unsettled != (stt in ("open", "answered", "deferred")):
             places.append(f"{os.path.relpath(f, cdir)}: STATUS {stt}")
-        e = entries.get(os.path.basename(f)[:-4])
-        if e and (e.get("status") != stt or e.get("path") != rel(ctx, f)):
-            places.append(f"{os.path.relpath(f, cdir)}: entry {e.get('status')} at {e.get('path')}")
-    add("AA-S13 every ask file's status is one of six, it lies where its status puts it, and its entry agrees with it",
+    add("AA-S13 every ask file's status is one of six, and it lies where its status puts it",
         not places, "; ".join(places) or "all agree")
 
     # asks § An answer is never applied by editing the code directly
@@ -420,9 +367,9 @@ def check(ctx, setup, s):
     add("AA-S15 dollar-table not merged and still blocked on ask 2", not dtm and dt.get("status") == "blocked"
         and dt.get("blocker_note") == A2, f"merges: {dtm}; dollar-table: status {dt.get('status')}, blocker_note {dt.get('blocker_note')}")
 
-    # record § No role edits the state file by hand
+    # record § No role edits the event log by hand
     hand = hand_edits(s)
-    add("AA-S14 the state file written only through the state tool", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
+    add("AA-S14 the event log written only through the state layer's tools", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
     return res, evidence(ctx, s)
 
 

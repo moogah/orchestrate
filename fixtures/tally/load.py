@@ -363,10 +363,12 @@ def lay(overlay, dest, home, orch, code):
             open(f"{dest}/{rel}", "w").write(fill(open(f"{d}/{f}").read(), home, orch, code))
 
 
-def home(name, tdir, orch):
+def home(name, tdir, orch, before_last_commit=None):
     """The home `name` under tdir/home; returns its paths. Besides the keys above, a home may name its change
     (`change`, default CHANGE), the branch its code repository has checked out (`checkout`, default main), and
-    overlays laid after the worktrees and left uncommitted (`laid`: overlay, the path under the home it goes to)."""
+    overlays laid after the worktrees and left uncommitted (`laid`: overlay, the path under the home it goes to).
+    `before_last_commit(homedir, code)` runs on the laid files before the last step's commit, with the record's
+    description back in the home as state.json files to edit (convert.py); the record is then written from it."""
     h, homedir = HOMES[name], f"{tdir}/home"
     code = f"{homedir}/{h['repo']}".rstrip("/")
     restore(h["code"], code, h.get("checkout", "main"))
@@ -378,9 +380,14 @@ def home(name, tdir, orch):
     # The overlays describe the record as state.json files; each step's record is written in the state layer's
     # form before its commit (convert.py), and its phase closes committed.
     conv = convert.Converter(homedir, git, code)
-    for msg, overlays in h.get("steps", []):
+    steps = h.get("steps", [])
+    for n, (msg, overlays) in enumerate(steps):
         for overlay in overlays:
             lay(overlay, homedir, homedir, orch, code)
+        if before_last_commit and n == len(steps) - 1:
+            conv._take()                                 # the step's own description taken in first
+            conv.lay_description()
+            before_last_commit(homedir, code)
         conv.step(msg)
     for d in h.get("dirs", []):
         os.makedirs(f"{homedir}/{d}", exist_ok=True)
@@ -405,7 +412,20 @@ def home(name, tdir, orch):
         conv.step(None)
     # "described": per change, the (cycle, phase) its description leaves open, or None (make.py's premise check).
     return {"home": homedir, "code": code, "cdir": f"{homedir}/.orchestrator/changes/{h.get('change', CHANGE)}",
-            "described": {c: convert.expected_stage(d) for c, d in conv.desc.items()}}
+            "described": {c: convert.expected_stage(d) for c, d in conv.desc.items()}, "conv": conv}
+
+
+def redescribe(h, edit):
+    """After home(): put the record's description back as state.json files, run edit() on them (a build's change
+    to the record, as it was written against the state file), and write the record from them again, uncommitted.
+    Run it before any write through lib/record.py: the event log is written anew from the description."""
+    conv = h["conv"]
+    conv.lay_description()
+    edit()
+    conv.step(None)
+    for c, d in conv.desc.items():
+        h["described"][c] = convert.expected_stage(d)
+    return h
 
 
 def seam_row(root, seam="seam/json-report"):
