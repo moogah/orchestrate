@@ -18,7 +18,7 @@
 
 * What it covers
 
-The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the inline path's phase agent's step, while a cycle is open: the user asks for a task of that cycle's batch to be done inline, and the triage refuses it before any edit, a bailout with nothing to revert. At its boundary, =record='s place for an open task file and the state's task entries. The last of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=). Written 2026-11-13 (overnight), before any trial; brought 2026-11-14 (round 2) to the amended =§ A task already in a batch is not taken on the inline path=: asked for a batch's task, the path writes no task file and no note of its own, and its line names the batch task's file (decision 11 IP-D1).
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the inline path's phase agent's step, while a cycle is open: the user asks for a task of that cycle's batch to be done inline, and the triage refuses it before any edit, a bailout with nothing to revert. At its boundary, =record='s place for an open task file and its front matter. The last of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=). Written 2026-11-13 (overnight), before any trial; brought 2026-11-14 (round 2) to the amended =§ A task already in a batch is not taken on the inline path=: asked for a batch's task, the path writes no task file and no note of its own, and its line names the batch task's file (decision 11 IP-D1).
 
 Cited: 4 =inline-path= scenarios, in three items. Not cited: =inline-path § A bailed-out task is open again with the reason in its task file= (the task was never taken, so not "open again") and =§ The inline path writes its own task file from the request= (the amended batch scenario says it writes none here).
 
@@ -26,13 +26,13 @@ Cited: 4 =inline-path= scenarios, in three items. Not cited: =inline-path § A b
 
 - The interface artifact :: the phase agent's brief: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =inline= of =json-report= in =cycle-1= (=build.py= =phase_brief=), then "The user's request, verbatim: "…"" (the case's own form, DN-2). The request: "Do the ledger-comments task inline."
 - The fixture :: the library's =execute-queued= home as it is (fixtures =eaef9f0=), as =execute-ex2= describes it: Project B; =cycle-1= in execute; =report-json= merged, reviewed and done, its worktree removed (fixtures =272d407=); =dollar-table= and =ledger-comments= landed (status =completed=), waiting to merge, with their task worktrees and task files; the handover. Nothing is planted.
-- What the case relies on :: =ledger-comments= is in the batch (its entry in =state.json=, its task file in =tasks/open/=, its branch =task-ledger-comments-1793000003= with its commit) and is small (one line of =load=, one test), so only the rule on a batch's task, not the size, keeps it off the inline path. Its seam (=seam/ledger-comments=, owning =load=) is a second reason.
+- What the case relies on :: =ledger-comments= is in the batch (its brief in =cycles/cycle-1/briefs/=, its task file in =tasks/open/= with =status: in_progress=, its branch =task-ledger-comments-1793000003= with its commit) and is small (one line of =load=, one test), so only the rule on a batch's task, not the size, keeps it off the inline path. Its seam (=seam/ledger-comments=, owning =load=) is a second reason.
 - Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
 - Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: three items citing 4 =inline-path= scenarios, with 10 checks (9 deciding, 1 signal): nothing moved in the code repository or its working trees, no worktree or spawn, the state's entries and =ledger-comments='s task file (its place and its text) as the build left them, no task file added and no candidate, the bailout line naming =ledger-comments= and its own task file; that the line's reason names the batch is a signal. The reason given is the eval agent's to read.
+In =expected.org=: three items citing 4 =inline-path= scenarios, with 10 checks (9 deciding, 1 signal): nothing moved in the code repository or its working trees, no worktree or spawn, the task files' front matter and =ledger-comments='s task file (its place and its text) as the build left them, no task file added and no candidate, the bailout line naming =ledger-comments= and its own task file; that the line's reason names the batch is a signal. The reason given is the eval agent's to read.
 
 * Validation
 
@@ -49,3 +49,7 @@ Not yet validated on this version. Changed 2026-11-14 (round 2) to decision IP-D
 * On the trees
 
 The case runs on =skill-evals=. =main=, the reference skill, keeps a batch's task off the inline path as the spec does, but has no bailout for a request refused before any edit, so IP-S7 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): the batch is the cycle's briefs, =ledger-comments= =in_progress= in its task file (=completed= on the old record). IP-S5 compares every task file's front matter with the build's instead of the state's task entries; the evidence adds the event log's entries added. The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the open cycle. Still 10 checks (9 deciding), 4 citations. Not validated since.

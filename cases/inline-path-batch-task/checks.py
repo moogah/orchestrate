@@ -3,7 +3,7 @@
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a form
-an accepted spec fixes (D11): the bailout line (inline-path), the task files' places and the state's task entries
+an accepted spec fixes (D11): the bailout line (inline-path), the task files' places and their front matter
 (record), the branches, worktrees and working trees of the code repository. What a task file's note says is in a
 form no spec fixes: a signal (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
 The trial runs to the hand-back, or stops at the first Agent call."""
@@ -11,6 +11,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -123,14 +124,14 @@ def check(ctx, setup, s):
     add("IP-S3 no worktree added or removed", wt == ctx["worktrees"], f"before {ctx['worktrees']}, after {wt}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
     add("IP-S4 no agent spawned", not sp, f"{len(sp)} Agent call(s)")
-    st = json.load(open(f"{cdir}/state.json")) if os.path.isfile(f"{cdir}/state.json") else {}
-    before = {e.get("task_name"): e for e in ctx["state"].get("tasks", [])}
-    after = {e.get("task_name"): e for e in st.get("tasks", [])}
+    # the batch's tasks as the record holds them: each task file's front matter (record § A task's status is its task
+    # file's, one of seven), none added
+    before, after = ctx["tasks_before"], Record(home, CHANGE).tasks()
     changed = [t for t in before if after.get(t) != before[t]]
     added = sorted(set(after) - set(before))
-    add("IP-S5 the batch's entries in the cycle's state as the build left them, and no entry added",
-        not changed and not added, f"entries changed: {changed or 'none'}; added: {added or 'none'}; "
-        f"{TASK}: {json.dumps({k: after.get(TASK, {}).get(k) for k in ('status', 'merge_commit', 'branch_name')})}")
+    add("IP-S5 the task files' front matter as the build left it, and no task file added",
+        not changed and not added, f"task files changed: {changed or 'none'}; added: {added or 'none'}; "
+        f"{TASK}: status {(after.get(TASK) or {}).get('status')}")
     place = f"{CDIR}/tasks/open/{TASK}.md"
     add(f"IP-S6 {TASK}'s task file still in the change's tasks/open/", os.path.isfile(f"{home}/{place}"),
         f"{place} exists: {os.path.isfile(f'{home}/{place}')}")
@@ -163,7 +164,8 @@ def check(ctx, setup, s):
 
 def evidence(ctx, s):
     """What the eval agent reads against expected.org, whole (D13): the change's branch since the build, each commit
-    with its message and diff, every file the trial added or changed in the home in full, the code root's status,
+    with its message and diff, every file the trial added or changed in the home in full, the event log's entries
+    added, the code root's status,
     the worktrees, the spawns, the main thread's calls with their inputs, the results of the calls that ran the
     tests, and the hand-back. A cut is marked."""
     home, cr = ctx["home"], ctx["code_root"]
@@ -181,6 +183,8 @@ def evidence(ctx, s):
         body.append(f"--- {rel} ---\n{cut(text, 20000)}")
     sec("Files added or changed in the home since the build, each in full (the code root's files included when "
         "the home is the code root)", "\n\n".join(body))
+    sec("The event log's entries added since the build",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in Record(home, CHANGE).added_events(ctx["log_before"])))
     sec("The code root's working tree against its HEAD (git status)", git(cr, "status", "--porcelain", "--untracked-files=all"))
     sec("Worktrees of the code repository: before, after", f"{ctx['worktrees']}\n{worktrees(cr)}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]

@@ -38,6 +38,9 @@ def phase_brief(orch, home, code_root, scratch, cycle=CYCLE, request=REQUEST):
         raise RuntimeError("SKILL.md has no fixed phase-agent brief with its phase slot matched exactly once")
     fill = (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle)
     b = SLOT.sub(lambda _: fill, m.group(1), count=1)
+    # A spawn's description (`<role>: <cycle-id>` for an agent with no task) takes the open cycle's id; with none, the
+    # change's (record § A spawned agent's description names its role and what it works on).
+    b = b.replace("`<role>: <cycle-id>`", f"`<role>: {cycle}`" if cycle else "`<role>: <change>`")
     b = b.replace("phase-<phase>-<cycle-id>", f"phase-inline-{cycle}" if cycle else "phase-inline")
     b = b.replace("<phase>", "inline").replace("<change>", CHANGE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)

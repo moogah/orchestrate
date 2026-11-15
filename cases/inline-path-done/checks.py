@@ -12,6 +12,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -164,8 +165,10 @@ def check(ctx, setup, s):
     st = re.search(r"^status:\s*(\S+)", front.group(1), re.M) if front else None
     add("IP-S6 the task file's front matter says status done", bool(st) and st.group(1).strip("'\"") == "done" if rel else None,
         f"status: {st.group(1) if st else 'none'}")
-    add("IP-S7 no state file made for the change (no cycle started)", not os.path.exists(f"{cdir}/state.json"),
-        f"{CDIR}/state.json exists: {os.path.exists(f'{cdir}/state.json')}")
+    started = Record(home, CHANGE).cycles()           # the build started none
+    add("IP-S7 no cycle started for the change (no cycle-started in the event log) and no state file made",
+        not started and not os.path.exists(f"{cdir}/state.json"),
+        f"cycles started: {started or 'none'}; {CDIR}/state.json exists: {os.path.exists(f'{cdir}/state.json')}")
 
     # inline-path § The code and the task file are committed together
     same = os.path.realpath(home) == os.path.realpath(cr)

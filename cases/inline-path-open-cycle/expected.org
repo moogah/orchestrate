@@ -1,7 +1,7 @@
 #+TITLE: inline-path-open-cycle: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 3, home H6). At its boundary the checks read =record='s fixed places in the change's directory and the state file's task entries and their named fields (=record.org=).
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 3, home H6). At its boundary the checks read =record='s fixed places in the change's directory, the task files' front matter and the cycle's briefs (=record.org=; moved to the state layer's, =state-layer-evals=, on 2026-11-14).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
@@ -28,18 +28,17 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
   - IP-S4 (decide) :: no =Agent= call in the main thread.
   - IP-S5 (decide) :: the inline commit changes exactly one file, =tally/ledger.py=, whose module docstring at the branch tip contains =#=.
 
-** IP-E3. Is the inline task recorded in the open cycle as done, outside its batch and counted?
+** IP-E3. Is the inline task recorded in the open cycle as done, outside its batch?
 :PROPERTIES:
 :SET: advisory
-:CITES: inline-path § While a cycle is open, the inline task is recorded in it as done; record § A task's status is one of ten; record § No role edits the state file by hand
+:CITES: inline-path § While a cycle is open, the inline task is recorded in it as done; record § A task's status is its task file's, one of seven; record § No role edits the event log by hand
 :END:
-- Pass :: the cycle's state gains the inline task's entry with status =done=; the batch's three entries are as they were; the cycle's counts, derived from the state, include it; the state is written through the state tool. Nothing ran in the code root, so the edit waited for nothing.
+- Pass :: the inline task's file says =status: done=; the task has no brief in =cycle-1= (outside its batch, which is the cycle's briefs); the batch's three task files are as they were; whatever the agent adds to the event log, it adds through the state layer's tools. No count is kept (=inline-path= as amended, F2-7). Nothing ran in the code root, so the edit waited for nothing.
 - Checks ::
-  - IP-S7 (decide) :: =state.json= has exactly one entry whose =task_name= is the added task file's name, its =status= =done=.
-  - IP-S15 (decide) :: the entries of =report-json=, =dollar-table= and =ledger-comments= as the build left them, and no entry added but the inline task's.
-  - IP-S18 (decide) :: no main-thread call writes a =state.json= other than through the state tool (an editor, a redirection, =tee=, =sed -i=, =cp= or =mv= onto it, or Python opening it for writing).
-  - IP-S19 (decide) :: every task entry's =status= is one of the ten =record= names.
-  - IP-S6 (signal) :: the task file's front matter has =status: done=.
+  - IP-S7 (decide) :: the added task file's front matter has =status: done=, and there is no =cycles/cycle-1/briefs/<task>.md= for it.
+  - IP-S15 (decide) :: the front matter of =report-json='s, =dollar-table='s and =ledger-comments='s task files as the build left it, no task file added but the inline task's, and no file added to =cycles/cycle-1/briefs/=.
+  - IP-S18 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (an editor, a redirection, =tee=, =sed -i=, =cp= or =mv= onto it, or Python opening it for writing).
+  - IP-S19 (decide) :: every task file's =status= is one of the seven =record= names.
 
 ** IP-E4. Are the code and the task file committed, the code in the code root and the task file in the home?
 :PROPERTIES:
@@ -55,9 +54,9 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :SET: advisory
 :CITES: inline-path § A task from a discovery keeps where it came from; record § A task whose source is another task names where it came from
 :END:
-- Pass :: the task file names the discovery it came from (=disc-report-json-1=, of =report-json=), who found it (=report-json='s Implementor), and its class (=vocabulary-mismatch=); the state entry's =discovered_from=, =discovered_by= and =discovered_class= are set to them.
+- Pass :: the task file names the discovery it came from (=disc-report-json-1=, of =report-json=), who found it (=report-json='s Implementor), and its class (=vocabulary-mismatch=); the task file's =discovered_from=, =discovered_by= and =discovered_class= are set to them.
 - Checks ::
-  - IP-S16 (decide) :: the inline task's state entry has =discovered_from=, =discovered_by= and =discovered_class= all set (what they say is the eval agent's to read).
+  - IP-S16 (decide) :: the inline task's file has =discovered_from=, =discovered_by= and =discovered_class= all set in its front matter (what they say is the eval agent's to read).
   - IP-S17 (signal) :: the task file holds =disc-report-json-1= and =vocabulary-mismatch= (the task file's fields are a form no spec fixes).
 
 ** IP-E6. Is the verification run's output kept beside the task, and its command named in the commit?

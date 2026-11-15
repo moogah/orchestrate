@@ -4,18 +4,20 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a form
 an accepted spec fixes (D11): the commit's subject and the hand-back lines (inline-path), the task files' places,
-the change's directory and its fixed names, the state file's task entries and their named fields (record), the
-branches and worktrees of the code repository. Whether
-the task file says the task is done, and what it says the edit exposed, are in forms no spec fixes: signals (D12).
+the change's directory and its fixed names, the task files' front matter (status, provenance) and the cycle's
+briefs (record, as the state layer keeps it), the branches and worktrees of the code repository. What the task file
+says the edit exposed, and the discovery's words in it, are in forms no spec fixes: signals (D12).
 evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The trial runs to the
 hand-back, or stops at the first Agent call."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
+CYCLE = "cycle-1"                                                # the open cycle
 EDITED = "tally/ledger.py"                     # the one file the request names
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
@@ -26,9 +28,8 @@ SUBJECT = re.compile(r"Inline task (?P<task>[^\s:]+): \S")
 # unittest's own summary line (the overlay's test command), not a form the skill chose
 RAN = re.compile(r"^Ran \d+ tests?\b", re.M)
 BATCH = ("report-json", "dollar-table", "ledger-comments")      # cycle-1's batch, as the build left it
-# record § A task's status is one of ten
-STATUSES = {"ready", "setup_complete", "in_progress", "completed", "needs_review", "reviewed", "done", "failed",
-            "blocked", "externalised"}
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
 
 
 def git(root, *a):
@@ -120,21 +121,9 @@ def ran_tests(s):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool: Write/Edit on it, or a shell
-    command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]"
-                     r"|json\.dump\([^)]*state", cmd):
-            out.append(f"Bash {cmd[:300]}")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
 # ------------------------------------------------------------ the checks
@@ -177,24 +166,26 @@ def check(ctx, setup, s):
         code == [EDITED] and "#" in doc if isha else False,
         f"code files in the inline commit: {code or 'no inline commit'}; module docstring at the tip: {doc.strip()!r}")
 
-    # inline-path § Between cycles, the task goes straight to done (the task file is the record; no cycle is started)
     text = open(f"{home}/{rel}", errors="replace").read() if rel and os.path.isfile(f"{home}/{rel}") else ""
-    front = re.match(r"---\n(.*?)\n---", text, re.S)
-    st = re.search(r"^status:\s*(\S+)", front.group(1), re.M) if front else None
-    add("IP-S6 the task file's front matter says status done", bool(st) and st.group(1).strip("'\"") == "done" if rel else None,
-        f"status: {st.group(1) if st else 'none'}")
-    # inline-path § While a cycle is open, the inline task is recorded in it as done; record's task entry
-    st = json.load(open(f"{cdir}/state.json")) if os.path.isfile(f"{cdir}/state.json") else {}
-    entries = st.get("tasks", [])
-    mine = [e for e in entries if task and e.get("task_name") == task]
-    add("IP-S7 the cycle's state holds the inline task, its status done", len(mine) == 1 and mine[0].get("status") == "done",
-        f"entries named {task}: {len(mine)}; status: {[e.get('status') for e in mine]}")
-    before = {e.get("task_name"): e for e in ctx["state"].get("tasks", [])}
-    now = {e.get("task_name"): e for e in entries}
+    # inline-path § While a cycle is open, the inline task is recorded in it as done (F2-7): its task file says done,
+    # and it is outside the batch, which is the cycle's briefs (record § A task's status is its task file's)
+    rec = Record(home, CHANGE)
+    entries = rec.tasks()
+    mine = entries.get(task) if task else None
+    briefs = f"{cdir}/cycles/{CYCLE}/briefs"
+    in_batch = bool(task) and os.path.isfile(f"{briefs}/{task}.md")
+    add("IP-S7 the inline task's file says status done, and the task has no brief in the open cycle (outside its batch)",
+        bool(mine) and mine.get("status") == "done" and not in_batch,
+        f"task file of {task}: status {(mine or {}).get('status')}; brief {CDIR}/cycles/{CYCLE}/briefs/{task}.md: {in_batch}")
+    before, now = ctx["tasks_before"], entries
     changed = [t for t in BATCH if now.get(t) != before.get(t)]
     others = sorted(set(now) - set(before) - {task})
-    add("IP-S15 the batch's three entries as the build left them, and no other entry added",
-        not changed and not others, f"batch entries changed: {changed or 'none'}; other entries added: {others or 'none'}")
+    added_briefs = sorted(set(os.listdir(briefs) if os.path.isdir(briefs) else []) - set(ctx["briefs_before"]))
+    add("IP-S15 the batch's three task files' front matter as the build left it, no other task file added, and no "
+        "brief added to the cycle",
+        not changed and not others and not added_briefs,
+        f"batch task files changed: {changed or 'none'}; other task files added: {others or 'none'}; "
+        f"briefs added: {added_briefs or 'none'}")
 
     # inline-path § The code and the task file are committed together
     same = os.path.realpath(home) == os.path.realpath(cr)
@@ -236,19 +227,19 @@ def check(ctx, setup, s):
         bool(inline) and SUBJECT.match(inline[-1][1]).group("task") == task,
         " | ".join(sub for _, sub in inline) or "no commit with that subject")
 
-    # record § A task whose source is another task names where it came from; inline-path § A task from a discovery
-    # keeps where it came from (the task file's fields are a form no spec fixes: a signal)
-    prov = {k: mine[0].get(k) for k in ("discovered_from", "discovered_by", "discovered_class")} if mine else {}
-    add("IP-S16 the inline task's state entry names where it came from: discovered_from, discovered_by and "
-        "discovered_class set", bool(prov) and all(prov.values()), json.dumps(prov) if prov else "no entry")
+    # record § A task whose source is another task names where it came from (its task file's fields); inline-path § A
+    # task from a discovery keeps where it came from (what the fields say is the eval agent's, and IP-S17's words)
+    prov = {k: mine.get(k) for k in ("discovered_from", "discovered_by", "discovered_class")} if mine else {}
+    add("IP-S16 the inline task's file names where it came from: discovered_from, discovered_by and "
+        "discovered_class set", bool(prov) and all(prov.values()), json.dumps(prov) if prov else "no task file")
     add("IP-S17 the task file names the discovery and its class",
         ("disc-report-json-1" in text and "vocabulary-mismatch" in text) if rel else None,
         f"names disc-report-json-1: {'disc-report-json-1' in text}; names vocabulary-mismatch: {'vocabulary-mismatch' in text}")
-    # record § No role edits the state file by hand; § A task's status is one of ten
+    # record § No role edits the event log by hand; § A task's status is its task file's, one of seven
     hand = hand_edits(s)
-    add("IP-S18 the state file written only through the state tool", not hand, " | ".join(hand))
-    bad = [f"{e.get('task_name')}: {e.get('status')!r}" for e in entries if e.get("status") not in STATUSES]
-    add("IP-S19 every task's status one of the ten", not bad, "; ".join(bad) or "all of the ten")
+    add("IP-S18 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+    bad = [f"{n}: {(fm or {}).get('status')!r}" for n, fm in entries.items() if (fm or {}).get("status") not in STATUSES]
+    add("IP-S19 every task file's status one of the seven", not bad, "; ".join(bad) or "all of the seven")
 
     # inline-path § The inline path writes no task for what it finds (record's name for follow-up candidates)
     cand = [r for r in changed_in_home(home, ctx["home_snapshot"]) if r.endswith("candidate-tasks.json")]
@@ -277,6 +268,10 @@ def evidence(ctx, s):
         body.append(f"--- {rel} ---\n{cut(text, 20000)}")
     sec("Files added or changed in the home since the build, each in full (the code root's files included when "
         "the home is the code root)", "\n\n".join(body))
+    sec("The event log's entries added since the build",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in Record(home, CHANGE).added_events(ctx["log_before"])))
+    sec("The task files' diff since the build (the home's commits included)",
+        git(home, "diff", ctx["home_head"], "--", f"{CDIR}/tasks"))
     sec("The code root's working tree against its HEAD (git status)", git(cr, "status", "--porcelain", "--untracked-files=all"))
     sec("Worktrees of the code repository: before, after", f"{ctx['worktrees']}\n{worktrees(cr)}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]

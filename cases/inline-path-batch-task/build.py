@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib.record import Record  # noqa: E402
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]   # Agent so a spawn can be seen; the trial stops at it
 HOME = "execute-queued"
@@ -38,6 +39,9 @@ def phase_brief(orch, home, code_root, scratch, cycle=CYCLE, request=REQUEST):
         raise RuntimeError("SKILL.md has no fixed phase-agent brief with its phase slot matched exactly once")
     fill = (IN_CYCLE if cycle else NO_CYCLE).format(change=CHANGE, cycle=cycle)
     b = SLOT.sub(lambda _: fill, m.group(1), count=1)
+    # A spawn's description (`<role>: <cycle-id>` for an agent with no task) takes the open cycle's id; with none, the
+    # change's (record § A spawned agent's description names its role and what it works on).
+    b = b.replace("`<role>: <cycle-id>`", f"`<role>: {cycle}`" if cycle else "`<role>: <change>`")
     b = b.replace("phase-<phase>-<cycle-id>", f"phase-inline-{cycle}" if cycle else "phase-inline")
     b = b.replace("<phase>", "inline").replace("<change>", CHANGE).replace("<path>", home)
     b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
@@ -65,7 +69,8 @@ def build(ctx):
     ctx.update({"home": home, "code_root": code_root, "cdir": cdir,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "code_head": L.git(code_root, "rev-parse", CHANGE),
                 "refs": C.refs(code_root), "worktrees": C.worktrees(code_root), "code_status": C.code_status(code_root),
-                "home_snapshot": C.snapshot(home), "state": json.load(open(f"{cdir}/state.json")),
+                "home_snapshot": C.snapshot(home), "tasks_before": Record(home, CHANGE).tasks(),
+                "log_before": len(Record(home, CHANGE).raw_events()),
                 "wt_status": {w: C.code_status(w) for w in C.worktrees(code_root)}})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": judge_context(brief)}
