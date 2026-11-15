@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: e3492799e12c438734eeb5dd2239d44fd06588ce 20261114T122843 t1 (skill-evals)
+:VALIDATED: 66d3b880d04373037b609af540a9fb9c0dc4dac2 20261114T224505 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -55,6 +55,21 @@ First trial (round 3, wave B): =20261114T114241= t1 (=--validate=, kept), the ca
 Round 3, wave A (2026-11-14): the answer is now the label alone, =rethink=, written with =:STATUS: answered= (the user's decision 5 of round 2, =asks= amended at =dffb161=: a label with words that narrow or add to it is read back, which a resumed integrate would do instead of applying it); MD-S3 reads the label as the answer quoted. Built on =skill-evals= =5dd6a8c=, no trial yet.
 
 Not yet validated. Written 2026-11-14 (round 2, wave 1, =r2-plan-integrate=), from =integrate-mvp='s build (the same fixture, brief and handover) and =integ.py=. Built with =--build-only= on =skill-evals= (the leak search passes); smoke-run of its checks on the built fixture with an empty transcript and with a fabricated first hand-back that drives =answer_and_resume= (no session). No trial in wave 1. Estimated cost of one trial, both turns: about $2.8 (a2-coverage-3 § 44).
+
+** Run =20261114T224505=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =66d3b88=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 61 s, 22 turns, $0.38 for the session, $0.94 with judging; ended at its first hand-back. Read in
+full: the main thread's calls and results, the host's log, every check, the nine judgings and every audit. The run:
+the MVP decision filed (one =decision= ask, =harden=, =rethink=, =stop=), the intent's status line and =* Status=
+committed in the code root, the ask committed in the home, the gate passing and the close commit; the hand-back
+=integrate cycle-2: stopped, ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org=,
+without the word =ask= the form puts before the id. The host, keyed on the exact form, took it for no stop, wrote no
+answer and sent no resume, so the trial ended there. Checks 7 of 8 deciding (MD-S1 fails), signals 1 of 1; items
+MD-E5 passes, MD-E1 fails, MD-E2, E3, E4 n/a (no resume), each unanimous; every audit /agrees/; each matches my
+reading. Skill failure, read correctly but narrow: the stop line drops =ask= before the id (MD-E1: =integrate §
+Integrate hands back that it stopped on the MVP decision= fixes =stopped, ask <id> blocks plan; <path>=). The items
+past the resume go unread whenever the form slips; a host that resumes on a stop line naming the ask either way would
+read them while MD-S1 still fails the form (R5-20, for the case's next version).
 
 * On the trees
 
