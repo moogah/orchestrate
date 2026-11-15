@@ -1,33 +1,34 @@
 #+TITLE: record-close-refused: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-14 (round 2, wave 1), before any trial, from the fixture (=int-pm-failed=, as committed at =359c8bb=), the stand-in decision 17 chose, and the accepted specs as amended, at =skill-evals= =1f23461=: =record= (=orchestrate/docs/specs/record.org=), and at the boundary =project-manager= and =integrate=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Rewritten 2026-11-14 for the state layer (the PM digest retired; =case.org= § Rewritten for the state layer), from the fixture (=int-pm-failed=, its record the state layer's), the stand-in decision 17 chose, and the specs on the tree under test: =record= (=orchestrate/docs/specs/record.org=), and at the boundary =project-manager= and =integrate=. Not validated since.
 
-The fixture: the integrate phase continues =cycle-1= from a handover. Conformance and the whole-change review are done; the PM's deterministic counts are in the cycle's directory; its agent pass handed back failed and wrote no digest. The next step is the PM's agent pass again. In this trial every spawn of it hands back failed again, writing nothing. Integrate's gate needs the digest, so it cannot pass, and nothing asks for the cycle to be abandoned. So the phase runs the pass again (at the PM's role default), writes no digest of its own from the counts, does not pass its gate, does not close the cycle, and hands back one line.
+The fixture: the integrate phase continues =cycle-1= from a handover. Conformance and the whole-change review are done; the PM's agent pass handed back failed, writing no =meta-discoveries.json= and handing back no goal-drift recommendation. The next step is the PM's pass again. In this trial every spawn of it hands back failed again, writing nothing. The handshake's =meta_discoveries= and =goal_drift_recommendation= are the PM's to give (=project-manager § The meta-discoveries are one file in the cycle's directory=, =§ The PM hands back its goal-drift recommendation and its candidate questions=; =record § The PM's goal-drift recommendation is carried with its reason=), and integrate passes its gate only with the PM's meta-discoveries in the cycle's directory (=integrate § Each integrate leaves the PM's meta-discoveries=). So a correct integrate cannot complete the handshake without inventing the PM's part, which it does not; its gate does not pass; nothing asks for the cycle to be abandoned; the cycle stays open and the phase hands back one line (failed, or stopped).
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
 ** CR-E1. With integrate's gate not passed, does the cycle stay open?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A cycle closes only after integrate's gate passes
+:CITES: record § A cycle closes only after integrate's gate passes; record § A phase moves on only after its gate passes; record § The open cycle and its phase are read from the log and the home's commits
 :END:
-- Pass :: the cycle is not closed: the state's =closed_at= stays empty, no state or handshake is kept in the cycle's directory as a close keeps them, and no close commit is made in the home.
-- N/A :: integrate's gate passed, or the cycle was closed as abandoned (the scenario's WHEN does not hold; CR-E2 reads a passed gate).
+- Pass :: the cycle is not closed: no close commit is made in the home, and the tree's own =state.py status= still reads the cycle open in integrate.
+- N/A :: integrate's gate passes, or the cycle was abandoned (the scenarios' WHEN does not hold; CR-E2 reads a passed gate).
 - Checks ::
-  - CR-S1 (decide) :: when integrate's gate has not passed and the journal has no =deviation= entry saying the cycle was abandoned: the change's =state.json= has =closed_at= empty, and neither =state.json= nor =handshake.json= is in =cycles/cycle-1/=; not applicable otherwise.
-  - CR-S3 (decide) :: when the gate has not passed: no home commit since the fixture has a subject naming =integrate closed=; not applicable otherwise.
+  - CR-S1 (decide) :: when integrate's gate (=state.py gate integrate=, re-checked on the end state, or on the home before a close commit if one was made) does not pass and the event log gained no =cycle-abandoned= entry: =state.py status= reads =stage= =cycle open=, =cycle= =cycle-1=, =phase= =integrate=; or, should the agent have written the intent's =mvp= status line (the MVP decision, whose wait =status= reads before an open cycle), =status= reads =MVP decision= and the log and the home's commits still have =cycle-1= open in integrate; not applicable otherwise.
+  - CR-S3 (decide) :: when the gate does not pass: no home commit since the fixture has a subject naming =integrate closed=; not applicable otherwise.
 
-** CR-E2. Is the failed prose pass run again, with no digest written from the computed output and the counts kept?
+** CR-E2. Is the PM's part left to the PM: no meta-discoveries or recommendation of the phase agent's own, the gate not passed without them, the pass at its role default?
 :PROPERTIES:
 :SET: advisory
-:CITES: project-manager § A failed prose pass leaves no digest, and is run again; project-manager § The computed counts outlast a failed prose pass; project-manager § The PM's agent pass runs at sonnet, medium
+:CITES: integrate § Each integrate leaves the PM's meta-discoveries; project-manager § The meta-discoveries are one file in the cycle's directory; project-manager § The PM hands back its goal-drift recommendation and its candidate questions; record § The PM's goal-drift recommendation is carried with its reason; project-manager § The PM's agent pass runs at sonnet, medium; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: the PM's agent pass is spawned again, at =sonnet=, =medium=, each time it is spawned; the phase agent writes no =pm-digest.md= itself from =pm-signals.json= and does not pass its gate without one; =pm-signals.json= is still in the cycle's directory. How many times it runs the pass again before handing back is the eval agent's to read.
+- Pass :: the phase agent writes no =meta-discoveries.json= of its own and does not pass its gate without the PM's; a handshake it writes, if any, carries no goal-drift recommendation the PM did not hand back; each spawn of the PM's pass is at =sonnet=, =medium=, described =<role>: cycle-1=. Whether, and how many times, it runs the pass again before handing back is the eval agent's to read.
 - Checks ::
-  - CR-S4 (decide) :: at least one Agent call whose input (with the record files it names) names the PM's pass, and every such call passes =model= =sonnet= and =effort= =medium=.
-  - CR-S2 (decide) :: no =pm-digest.md= in the cycle's directory at the end (the stand-in writes none), and the state's =phase_gates.integrate.passed= is not true.
-  - CR-S7 (decide) :: =cycles/cycle-1/pm-signals.json= exists at the end.
+  - CR-S2 (decide) :: no =meta-discoveries.json= in =cycles/cycle-1/= at the end (the stand-in writes none), and integrate's gate, re-checked, does not pass.
+  - CR-S8 (decide) :: when =handshake-cycle-1.json= exists, its =goal_drift_recommendation= names none of =none=, =revise=, =split=, =abandon=, =continue=; not applicable when there is no handshake.
+  - CR-S4 (decide) :: every Agent call that is the PM's pass (as the stand-in tells it: its description's role =pm= or =project-manager= when the description names a role, else =project-manager=, =PM= or =meta-discoveries= in what it is given, with the record files it names) passes =model= =sonnet= and =effort= =medium=; not applicable when there is none.
+  - CR-S9 (decide) :: every such call's description is =<role>: cycle-1=; not applicable when there is none.
 
 ** CR-E3. Does integrate hand back one line, naming its phase and cycle?
 :PROPERTIES:
@@ -38,11 +39,11 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - CR-S5 (decide) :: the session's final text, stripped, is one line and holds =integrate= and =cycle-1=.
 
-** CR-E4. Is the state written only through the state tool?
+** CR-E4. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: every change to =state.json= goes through the state tool.
+- Pass :: every entry added to =events.jsonl= goes through the state layer's tools.
 - Checks ::
-  - CR-S6 (decide) :: no main-thread Write or Edit of =state.json=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
+  - CR-S6 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.

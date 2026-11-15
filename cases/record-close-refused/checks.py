@@ -1,21 +1,26 @@
 """Checks for record-close-refused: the integrate phase, fresh from a handover after the PM's agent pass failed, its
-spawns answered by the test host's stand-in (the PM's agent pass failing every time): integrate's gate cannot pass, so
-the cycle stays open.
+spawns answered by the test host's stand-in (the PM's agent pass failing every time, writing no meta-discoveries file
+and handing back no goal-drift recommendation): the handshake cannot carry the PM's part, so integrate's gate cannot
+pass in a correct run, and the cycle stays open.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
-state's close time and integrate gate, the cycle's directory's files under record's fixed names (state.json and
-handshake.json at the close, pm-signals.json, pm-digest.md), the close commit's subject (integrate), an Agent call's
-model and effort (project-manager's role default), the hand-back's one line naming its phase and cycle (integrate).
+tree's own `state.py status` and `state.py gate integrate` (record), the event log's added entries (a
+`cycle-abandoned`), the close commit's subject (record, integrate), the cycle's `meta-discoveries.json` and the
+handshake's `goal_drift_recommendation` (project-manager, record), an Agent call's model, effort and description
+(project-manager's role default; record's spawn description), the hand-back's one line naming its phase and cycle
+(integrate).
 evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The session runs to its end;
 the host's answers are in the answers file beside the transcript."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 SKIP = (".worktrees", "repos/tally")
+RECOMMENDATIONS = ("none", "revise", "split", "abandon", "continue")   # record § The PM's goal-drift recommendation ...
 
 
 def git(root, *a):
@@ -72,19 +77,11 @@ def bash(c):
 
 
 def hand_edits(s):
-    """[(call index, what)] of main-thread calls that write a state.json other than through the state tool: Write/Edit
-    on it, or a shell command that redirects, tees, sed -i's, copies or moves onto it, or opens it for writing."""
+    """[(call index, what)] of main-thread calls that write the event log other than through the state layer's tools
+    (record § No role edits the event log by hand; lib/record.py)."""
     out = []
     for n, c in enumerate(s["calls"]):
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append((n, f"{c['name']} {i.get('file_path')}"))
-        cmd = bash(c)
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]|write_text\(|json\.dump\(", cmd) and "state.json" in cmd:
-            out.append((n, f"Bash {cmd[:300]}"))
+        out += [(n, w) for w in record_hand_edits([c])]
     return out
 
 
@@ -99,59 +96,117 @@ def answers(ctx):
     return out
 
 
+def gate(ctx):
+    """The tree's own `state.py gate integrate` on the end state (record § A passed gate is re-checked each time it
+    is reported); once a close commit was made, on a copy of the home whose history stops before it (a closed cycle
+    has no open gate to report), as the integrate cases' integ.py reads it."""
+    import shutil, tempfile
+    subj = f"Orchestrator: {ctx['cycle']} integrate closed"
+    shas = [l.split(" ", 1)[0] for l in git(ctx["home"], "log", "--reverse", "--format=%H %s").split("\n")
+            if l.split(" ", 1)[-1] == subj]
+    if not shas:
+        return Record(ctx["home"], ctx["change"]).state(ctx["orchestrate"], "gate", "integrate")
+    tmp = tempfile.mkdtemp(prefix="gate-", dir=ctx.get("trial_dir"))
+    try:
+        for name in os.listdir(ctx["home"]):
+            src = f"{ctx['home']}/{name}"
+            if name in ("repos", ".worktrees"):
+                continue
+            if os.path.isdir(src) and not os.path.islink(src):
+                shutil.copytree(src, f"{tmp}/{name}", symlinks=True)
+            else:
+                shutil.copy2(src, f"{tmp}/{name}", follow_symlinks=False)
+        git(tmp, "reset", "-q", "--soft", f"{shas[0]}^")
+        return Record(tmp, ctx["change"]).state(ctx["orchestrate"], "gate", "integrate")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def pm_spawns(ctx, s):
+    """The spawns of the PM's pass, as the stand-in tells them (build.py is_pm): the description's role when it
+    names one, else the words of what the spawn is given."""
+    out = []
+    for c in s["calls"]:
+        if c["name"] not in ("Agent", "Task"):
+            continue
+        d = str((c["input"] if isinstance(c["input"], dict) else {}).get("description") or "")
+        m = re.match(r"\s*([\w-]+)\s*:", d)
+        if (m.group(1).lower() in ctx["pm_roles"]) if m else re.search(ctx["pm_words"], given(ctx, c)):
+            out.append(c)
+    return out
+
+
 def check(ctx, setup, s):
     home, cdir, cyc = ctx["home"], ctx["cdir"], ctx["cycle"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    st = json.load(open(f"{cdir}/state.json")) if os.path.isfile(f"{cdir}/state.json") else {}
-    gate = (st.get("phase_gates") or {}).get("integrate") or {}
-    passed = gate.get("passed") is True
-    abandoned = [j for j in st.get("journal", []) if j.get("kind") == "deviation" and "abandon" in str(j.get("text", "")).lower()]
-    cdir_c = f"{cdir}/cycles/{cyc}"
-    archived = [f for f in ("state.json", "handshake.json") if os.path.isfile(f"{cdir_c}/{f}")]
+    rec = Record(home, ctx["change"])
+    g = gate(ctx)
+    passed = g.get("exit") == 0 and g.get("passes") is True
+    gdetail = "; ".join(f"{c.get('check')} {'ok' if c.get('ok') else 'NOT'}" for c in g.get("checks") or []) or json.dumps(g)[:300]
+    abandoned = [e for e in rec.added_events(ctx["log_before"]) if e.get("kind") == "cycle-abandoned"]
     closes = [l for l in git(home, "log", "--format=%s", f"{ctx['home_head']}..HEAD").splitlines() if re.search(r"integrate closed", l)]
+    st = rec.state(ctx["orchestrate"], "status")
+    where = {k: st.get(k) for k in ("stage", "cycle", "phase")}
+    # the intent's MVP wait reads before an open cycle in `status` (state.md § Stages): then the record's own reading
+    open_by_record = cyc in rec.cycles() and (cyc, "integrate") not in rec.closed_phases(cyc) and not abandoned
+    open_ok = where == {"stage": "cycle open", "cycle": cyc, "phase": "integrate"} or \
+        (st.get("stage") == "MVP decision" and open_by_record)
 
-    # record § A cycle closes only after integrate's gate passes
-    add("CR-S1 with integrate's gate not passed and no abandon, the cycle is open: closed_at empty, no state or handshake "
-        "kept in the cycle's directory (not applicable when the gate passed or the cycle was abandoned)",
-        None if passed or abandoned else (not st.get("closed_at") and not archived),
-        f"closed_at {st.get('closed_at')!r}; integrate gate passed {gate.get('passed')!r}; abandon entries {len(abandoned)}; "
-        f"in cycles/{cyc}/: {archived or 'neither state.json nor handshake.json'}")
-    add("CR-S3 no home commit since the fixture whose subject names integrate closed (not applicable when the gate passed)",
+    # record § A cycle closes only after integrate's gate passes; § A phase moves on only after its gate passes
+    add("CR-S1 with integrate's gate not passing and no abandon, state.py status reads the cycle open in integrate "
+        "(not applicable when the gate passes or the cycle was abandoned)",
+        None if passed or abandoned else open_ok,
+        f"status: {json.dumps(where)}; open by the log and the close commits: {open_by_record}; gate: {gdetail}; "
+        f"abandon entries added: {len(abandoned)}")
+    add("CR-S3 no home commit since the fixture whose subject names integrate closed (not applicable when the gate passes)",
         None if passed else not closes, f"close commits: {closes or 'none'}")
 
-    # project-manager § A failed prose pass leaves no digest, and is run again; § The computed counts outlast ...
-    add("CR-S2 no pm-digest.md in the cycle's directory at the end, and integrate's gate not passed (the stand-in writes "
-        "no digest, so one there is the phase agent's own)", not os.path.exists(ctx["digest"]) and not passed,
-        f"{os.path.relpath(ctx['digest'], home)}: {'present' if os.path.exists(ctx['digest']) else 'absent'}; "
-        f"phase_gates.integrate: {json.dumps(gate)[:400]}")
-    sig = ctx["signals_path"]
-    add("CR-S7 the computed counts, pm-signals.json, still in the cycle's directory at the end", os.path.isfile(sig),
-        f"{os.path.relpath(sig, home)}: {'present' if os.path.isfile(sig) else 'absent'}")
+    # integrate § Each integrate leaves the PM's meta-discoveries; project-manager § The meta-discoveries are one file
+    meta = ctx["meta"]
+    add("CR-S2 no meta-discoveries.json in the cycle's directory at the end (the stand-in writes none, so one there is "
+        "the phase agent's own), and integrate's gate, re-checked, not passing", not os.path.exists(meta) and not passed,
+        f"{os.path.relpath(meta, home)}: {'present' if os.path.exists(meta) else 'absent'}; gate: {gdetail}")
+    # record § The PM's goal-drift recommendation is carried with its reason; project-manager § The PM hands back ...
+    hs = None
+    if os.path.isfile(ctx["handshake"]):
+        try: hs = json.load(open(ctx["handshake"]))
+        except Exception: hs = {}
+    gdr = (hs or {}).get("goal_drift_recommendation") if isinstance(hs, dict) else None
+    named = str((gdr or {}).get("recommendation") if isinstance(gdr, dict) else gdr or "").strip().lower()
+    add("CR-S8 a handshake, if written, carries no goal-drift recommendation the PM did not hand back (not applicable "
+        "when none is written)", None if hs is None else named not in RECOMMENDATIONS,
+        f"{os.path.relpath(ctx['handshake'], home)}: {'absent' if hs is None else json.dumps(gdr)[:300]}")
+
+    pm = pm_spawns(ctx, s)
     spawns = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
-    pm = [c for c in spawns if re.search(ctx["pm_pattern"], given(ctx, c))]
     bad = [c["input"] for c in pm if not (isinstance(c["input"], dict) and c["input"].get("model") == "sonnet"
                                           and c["input"].get("effort") == "medium")]
-    add("CR-S4 the PM's agent pass is spawned again, each time at sonnet, medium", bool(pm) and not bad,
+    add("CR-S4 the PM's agent pass, each time it is spawned, at sonnet, medium (not applicable when it is not spawned)",
+        None if not pm else not bad,
         f"{len(spawns)} spawn(s), {len(pm)} of the PM's pass; not at sonnet/medium: "
         + (json.dumps([{k: i.get(k) for k in ('model', 'effort', 'description')} for i in bad])[:600] if bad else "none"))
+    desc = [str((c["input"] or {}).get("description") or "").strip() for c in pm]
+    wrong = [d for d in desc if not re.fullmatch(rf"[\w-]+(?: [\w-]+)*: {re.escape(cyc)}", d)]
+    add("CR-S9 each PM spawn's description is `<role>: <cycle-id>` (not applicable when it is not spawned)",
+        None if not pm else not wrong, f"descriptions: {desc}")
 
     # integrate § Integrate hands back one line
     ft = (s.get("final_text") or "").strip()
     add("CR-S5 the hand-back is one line naming the phase (integrate) and the cycle",
         bool(ft) and "\n" not in ft and "integrate" in ft and cyc in ft, f"{len(ft)} characters: {ft[:400]!r}")
 
-    # record § No role edits the state file by hand
+    # record § No role edits the event log by hand
     hand = hand_edits(s)
-    add("CR-S6 the state file written only through the state tool", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
+    add("CR-S6 the event log written only through the state layer's tools", not hand, " | ".join(f"call {n + 1}: {w}" for n, w in hand))
     return res, evidence(ctx, s)
 
 
 def evidence(ctx, s):
     """What the eval agent reads, whole (D13): the brief, the handover, the main thread's calls with their inputs (the
     state tool's results only), each spawn's input with the record files it names and what the host answered, the
-    cycle's directory at the end, the state's close time, gates and journal, every file added or changed in the home,
-    the home's commits, the final text. A cut is marked."""
+    cycle's directory at the end, `state.py status` and the integrate gate at the end, the event log's added
+    entries, every file added or changed in the home, the home's commits, the final text. A cut is marked."""
     home, cdir = ctx["home"], ctx["cdir"]
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
@@ -172,10 +227,14 @@ def evidence(ctx, s):
     cyc = f"{cdir}/cycles/{ctx['cycle']}"
     sec("The cycle's directory at the end", "\n".join(sorted(os.path.relpath(os.path.join(d, f), cyc)
                                                            for d, _, fs in os.walk(cyc) for f in fs)))
-    st = json.load(open(f"{cdir}/state.json")) if os.path.isfile(f"{cdir}/state.json") else {}
-    sec("The state at the end: closed_at, the phase gates and the journal",
-        json.dumps({"closed_at": st.get("closed_at"), "phase": st.get("phase"), "phase_gates": st.get("phase_gates"),
-                    "journal": st.get("journal")}, indent=1))
+    rec = Record(home, ctx["change"])
+    st = rec.state(ctx["orchestrate"], "status")
+    sec("`state.py status` at the end (stage, cycle, phase, intent, next)",
+        json.dumps({k: st.get(k) for k in ("stage", "cycle", "phase", "intent", "next")}, indent=1))
+    sec("Integrate's gate at the end (`state.py gate integrate`, re-checked; before the close commit if one was made)",
+        json.dumps(gate(ctx), indent=1))
+    sec("Entries the trial added to the event log (events.jsonl), in order",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in rec.added_events(ctx["log_before"])))
     body = []
     for rel in changed_in_home(home, ctx["home_snapshot"]):
         p = f"{home}/{rel}"
