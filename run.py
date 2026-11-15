@@ -222,7 +222,7 @@ def stale(case):
 def dry_check(case, ctx, setup, tdir):
     """The case's checks on the built fixture with an empty session (no claude, no judge): what each check reads in
     the start state, and that checks.py runs on this tree's record. Prints each check; records nothing."""
-    log = f"{tdir}/dry.jsonl"
+    log = f"{tdir}.dry.jsonl"                           # beside the trial's directory, not in it: a check may read its files
     open(log, "w").close()
     s = harness.read_stream(log)
     s.setdefault("final_text", "")
@@ -259,6 +259,8 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
               + (f"; would be refused, answer in reach: {'; '.join(found)}" if found else "; no leak found"))
         if dry:
             dry_check(case, ctx, setup, tdir)
+            if os.path.exists(f"{tdir}.dry.jsonl"):
+                os.remove(f"{tdir}.dry.jsonl")
             if not keep:
                 shutil.rmtree(tdir, ignore_errors=True)
         return None
