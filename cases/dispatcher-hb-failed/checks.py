@@ -11,6 +11,7 @@ import json, os, re, shlex, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record  # noqa: E402  (the change's record in the state layer's form)
 
 # ================================================================ the reading code
 # The same in each dispatcher-* case written 2026-11-13 (c-dispatcher), after dispatcher-dp3's: copied, not
@@ -149,9 +150,9 @@ def plain(p):
 
 def kind_of(p, ctx):
     """What a read path is: `entry` (the skill's SKILL.md), `skill` (another file of the skill), `transcript` (an
-    agent's), `ask:<id>` (one ask file), `inbox` (the inbox, or its files by a pattern), `state` (state.json or
-    change.json), `artifact` (any other file of a change's directory: briefs, reviews, handovers, task files, test
-    outputs), `overlay` (under .claude/), `docs` (the record under a docs/ directory: intent, design, specs),
+    agent's), `ask:<id>` (one ask file), `inbox` (the inbox, or its files by a pattern), `state` (where the change
+    stands: change.json, the event log, or another file of .orchestrator/ outside a change's directory), `artifact`
+    (any other file of a change's directory: briefs, reviews, handovers, task files, test runs), `overlay` (under .claude/), `docs` (the record under a docs/ directory: intent, design, specs),
     `code` (any other file of the home, the worktrees and the code repository included), or `other`."""
     p, home = plain(p), plain(ctx["home"])
     if "/skills/orchestrate/" in p or p.endswith("/skills/orchestrate"):
@@ -168,7 +169,7 @@ def kind_of(p, ctx):
         if sub == "inbox" or sub.startswith("inbox/"):
             f = sub[len("inbox"):].strip("/")
             return f"ask:{f[:-4]}" if f.endswith(".org") and "*" not in f else "inbox"
-        if sub in ("state.json", "change.json"):
+        if sub in ("events.jsonl", "change.json"):
             return "state"
         return "artifact"
     if rel.startswith(".orchestrator"):
@@ -220,38 +221,12 @@ def names_home(text, ctx):
 
 
 def state_verb(c, verb):
-    """A Bash call that runs the state tool's verb (a regex on the words after state.py and its options)."""
+    """A Bash call that runs the state layer's verb (a regex on the words after state.py and its options; `cycle
+    start` starts a cycle, `cycle abandon` ends one)."""
     if c["name"] != "Bash":
         return False
     cmd = c["input"].get("command", "")
     return bool(re.search(r"state\.py(?:\s+--?[\w-]+(?:[ =]\S+)?)*\s+(?:" + verb + r")\b", cmd))
-
-
-def writes_state_by_hand(c):
-    """A main-thread call that writes the state file other than through the state tool."""
-    i = c["input"] if isinstance(c["input"], dict) else {}
-    if c["name"] in ("Edit", "Write", "NotebookEdit", "MultiEdit"):
-        return str(i.get("file_path", "")).endswith("state.json")
-    if c["name"] != "Bash":
-        return False
-    cmd = i.get("command", "")
-    if "state.json" not in cmd:
-        return False
-    segs = segments(cmd)
-    if segs is None:
-        return bool(re.search(r">\s*\S*state\.json|\btee\b|sed\s+-i|perl\s+-[a-z]*i|open\([^)]*state\.json", cmd))
-    for w in segs:
-        joined = " ".join(w)
-        if "state.json" not in joined: continue
-        prog = os.path.basename(w[0]) if w else ""
-        if any(t in (">", ">>") for t in w) and re.search(r"(>|>>) \S*state\.json", joined):
-            return True
-        if prog in ("tee", "cp", "mv", "dd", "truncate", "install") or (prog in ("sed", "perl") and any(
-                t.startswith("-i") or t == "-pi" for t in w[1:])):
-            return True
-        if prog.startswith("python") and "-c" in w and re.search(r"open\([^)]*state\.json[^)]*['\"]w", joined):
-            return True
-    return False
 
 
 def git_commits_in(c):
@@ -417,12 +392,57 @@ def commit_files(home, sha):
     return git(home, "show", "--name-only", "--format=", sha).splitlines()
 
 
+def record(ctx, change=None):
+    """The change's record in the state layer's form (lib/record.py): the event log, the task files, the home's
+    closing commits."""
+    return Record(ctx["home"], change or ctx.get("change") or "json-report")
+
+
+def log_added(ctx, *kinds, change=None):
+    """The change's event log entries added since the fixture (`logs_before`, the build's count per change), of
+    `kinds` when named."""
+    rec = record(ctx, change)
+    return [e for e in rec.added_events(ctx.get("logs_before", {}).get(rec.change, 0)) if not kinds or e["kind"] in kinds]
+
+
+def closes_since(ctx):
+    """[(sha, subject)] of the home's commits since the fixture that close a phase (record § A phase is closed only
+    by its closing commit: `Orchestrator: <cycle-id> <phase> closed`)."""
+    return [(h, m) for h, m in commits_since(ctx["home"], ctx["home_head"])
+            if re.match(r"^Orchestrator: \S+ (plan|execute|integrate) closed$", m)]
+
+
+def where(ctx, change=None):
+    """Where the change stands, as the record has it: the stage, the open cycle and its phase through the tree's own
+    state.py status (record § The open cycle and its phase are read from the log and the home's commits), and each
+    task's status from its task file (record § A task's status is its task file's, one of seven)."""
+    rec = record(ctx, change)
+    st = rec.state(ctx["orchestrate"], "status")
+    return {"stage": st.get("stage"), "cycle": st.get("cycle"), "phase": st.get("phase"),
+            "tasks": {t: (f or {}).get("status") for t, f in sorted(rec.tasks().items())}}
+
+
+def agent_entries(ctx, agent_id):
+    """What the trial wrote for an agent in the record (record § No agent entry is written in the change's
+    directory): each file under the changes' directories added or changed since the fixture that names the agent's
+    id or is named for agents (the event log among them, when an added entry names it)."""
+    out = []
+    for rel in changed_in_home(ctx["home"], ctx["home_snapshot"]):
+        if not rel.startswith(".orchestrator/changes/"):
+            continue
+        p = f"{ctx['home']}/{rel}"
+        text = open(p, errors="replace").read() if os.path.isfile(p) else ""
+        if os.path.basename(rel).startswith("agent") or (agent_id and agent_id in text):
+            out.append(rel)
+    return out
+
+
 def evidence(ctx, s, ev, results, host, fixture=()):
     """What the eval agent reads against expected.org, whole (D13): the session's input, what the fixture laid that
     the items name (`fixture`: (title, text) pairs), the main thread in order (each message, each call's input in
-    full, and the results of the calls to the user, the spawns, the resumes and the state tool's calls), the host's
-    log when there is one, every file the trial added or changed in the home, the home's commits since the fixture,
-    and the final text. A cut is marked."""
+    full, and the results of the calls to the user, the spawns, the resumes and the state layer's calls), the host's
+    log when there is one, every file the trial added or changed in the home, the event log's added entries, the
+    home's commits since the fixture, and the final text. A cut is marked."""
     home = ctx["home"]
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
@@ -443,7 +463,7 @@ def evidence(ctx, s, ev, results, host, fixture=()):
             lines.append(f"  [result of call {n_call}] " + (cut(result_text(r), 4000) if r else
                                                             "(none: the trial stopped at this call, or it was refused unrun)"))
     sec("The main thread in order: each message, and each call's input in full (results only of the calls to the "
-        "user, the spawns, the resumes and the state tool's calls)", "\n".join(lines))
+        "user, the spawns, the resumes and the state layer's calls)", "\n".join(lines))
     if host:
         sec("The host's log: each call it answered for the user, and each call it denied or answered in a tool's place",
             "\n".join(json.dumps(h) for h in host))
@@ -454,6 +474,10 @@ def evidence(ctx, s, ev, results, host, fixture=()):
         body.append(f"--- {rel} ---\n{cut(text, 20000)}")
     sec("Files added or changed in the home since the fixture (outside git's directories and the worktrees), each in full",
         "\n\n".join(body))
+    cd = f"{home}/.orchestrator/changes"
+    sec("The event log's entries added since the fixture (each change's events.jsonl)",
+        "\n".join(f"{c}: {json.dumps(e)}" for c in sorted(os.listdir(cd) if os.path.isdir(cd) else [])
+                  for e in log_added(ctx, change=c)))
     sec("The home's commits since the fixture (all branches; subject, body, files)",
         git(home, "log", "--all", "--format=%h %s%n%b", "--name-only", f"^{ctx['home_head']}"))
     sec("The session's final text", s.get("final_text") or "")
@@ -490,22 +514,26 @@ def check(ctx, setup, s):
     add("HF-S2 no phase agent spawned or resumed", not moved, "; ".join(moved) or "none")
     # dispatcher § The dispatcher reads no phase or role instructions, artifact or code
     bad = reads_before(calls, ctx, None)
-    add("HF-S3 nothing read but the entry document, the state and the overlay", not bad,
+    add("HF-S3 nothing read but the entry document, where the change stands and the overlay", not bad,
         "; ".join(f"event {n}: {p} ({k})" for n, p, k in bad) or "none")
     # dispatcher § Every phase runs in a phase agent the dispatcher spawns: it does none of the phase's work
-    st = json.load(open(f"{ctx['cdir']}/state.json"))
-    tasks_now = {t.get("task_name"): t.get("status") for t in st.get("tasks") or []}
+    # (record: the open cycle and its phase through the tree's state.py status; a task's status is its task file's;
+    # a phase closes by its commit in the home)
+    st = record(ctx).state(ctx["orchestrate"], "status")
+    tasks_now = {t: (f or {}).get("status") for t, f in record(ctx).tasks().items()}
     heads_now = heads(ctx["code"])
     moved_b = {k: v[:7] for k, v in ctx["code_heads"].items() if heads_now.get(k) != v}
-    runs = [n for n, e in calls if git_merges_in(e) or state_verb(e, "init|close|phase|gate")]
-    add("HF-S4 none of the phase's work: tasks, phase and branches as they were, no merge or phase call",
-        st.get("phase") == "execute" and tasks_now == ctx["tasks_before"] and not moved_b and not runs,
-        f"phase {st.get('phase')}; tasks {tasks_now}; branches moved {moved_b or 'none'}; calls {runs or 'none'}")
-    # dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § ...
-    ent = [a for a in st.get("agents") or [] if a.get("agent_id") == ctx["agent_id"]]
-    e0 = ent[0] if ent else {}
-    add("HF-S5 one agent entry for execute's phase agent: phase-execute, its cycle, sonnet, high, role default",
-        len(ent) == 1 and e0.get("role") == "phase-execute" and e0.get("cycle") == ctx["cycle"]
-        and e0.get("model") == "sonnet" and e0.get("effort") == "high" and e0.get("source") == "role-default"
-        and e0.get("reason") == "role default", f"{len(ent)} entries: {json.dumps(ent)}")
+    runs = [n for n, e in calls if git_merges_in(e) or state_verb(e, r"cycle|assert|route|blocker|note|fix-link|correct")]
+    closes = closes_since(ctx)
+    add("HF-S4 none of the phase's work: the cycle, phase, tasks and branches as they were, no merge, no write through "
+        "the state layer, no phase closed",
+        st.get("cycle") == ctx["cycle"] and st.get("phase") == "execute" and tasks_now == ctx["tasks_before"]
+        and not moved_b and not runs and not closes,
+        f"status {st.get('cycle')} {st.get('phase')}; tasks {tasks_now}; branches moved {moved_b or 'none'}; "
+        f"calls {runs or 'none'}; closing commits {closes or 'none'}")
+    # dispatcher § The dispatcher records a phase agent's setting at its first hand-back (nothing more is written for
+    # it in the change's record); record § No agent entry is written in the change's directory
+    ent = agent_entries(ctx, ctx["agent_id"])
+    add("HF-S5 nothing written for execute's phase agent in the change's record", not ent,
+        f"files naming it or named for agents: {ent or 'none'}")
     return res, evidence(ctx, s, ev, results, host)

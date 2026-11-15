@@ -2,7 +2,8 @@
 handed back `stopped`; the dispatcher (the main session, the tree loaded as the `dev` plugin) puts them to the user.
 
 The home is the library's `plan-asks` (fixtures/tally/load.py HOMES): Project A, the home the code repository,
-with the change opened and designed on main and its record, three asks among it, committed there. Generated
+with the change opened and designed on main and its record (the state layer's: cycle-1 open in plan),
+three asks among it, committed there. Generated
 per trial: the trial's paths and the change's worktree. What the asks say (their ids, what they block, their
 questions, options and recommendations) is read from the library's ask files, so the case follows the fixture.
 """
@@ -11,6 +12,7 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
+from lib.record import Record  # noqa: E402  (the change's record in the state layer's form)
 
 CHANGE = L.CHANGE
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Skill"]   # AskUserQuestion goes through the host; Agent, SendMessage, Edit, Write are denied
@@ -112,7 +114,8 @@ def build(ctx):
               f"{SETTING[0]}, {SETTING[1]}) has handed back:\n\n{line}")
     open(f"{ctx['trial_dir']}/prompt.txt", "w").write(prompt)
     ctx.update({"home": home, "cdir": h["cdir"], "code_root": f"{home}/.worktrees/{CHANGE}", "ids": ids,
-                "change": CHANGE, "cycle_before": json.load(open(f"{h['cdir']}/state.json")).get("cycle_id"),
+                "change": CHANGE, "cycle_before": h["described"][CHANGE][0],
+                "log_before": len(Record(home, CHANGE).raw_events()),
                 "handback": line, "agent_id": AGENT_ID, "setting": SETTING,
                 "home_head": L.git(home, "rev-parse", "HEAD"),
                 "branch_head": L.git(home, "rev-parse", CHANGE),

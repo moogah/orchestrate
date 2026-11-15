@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
 from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+from lib.record import Record  # noqa: E402  (the change's record in the state layer's form)
 
 # ================================================================ the launch
 # The same in each dispatcher-* case written 2026-11-13 (c-dispatcher). The tree is loaded as the `dev` plugin.
@@ -51,7 +52,9 @@ def finish(ctx, h, prompt, **extra):
     home, m = h["home"], own_checks()
     ctx.update({"home": home, "cdir": h["cdir"], "code": h["code"], "prompt": prompt,
                 "home_head": L.git(home, "rev-parse", "HEAD"), "code_heads": m.heads(h["code"]),
-                "home_snapshot": m.snapshot(home), **extra})
+                "home_snapshot": m.snapshot(home),
+                "logs_before": {c: len(Record(home, c).raw_events()) for c in changes_in(home)}, **extra})
+    ctx["where_before"] = m.where(ctx)    # the stage, cycle, phase and task statuses the fixture leaves
     open(f"{ctx['trial_dir']}/prompt.txt", "w").write(prompt)
 
 
@@ -122,18 +125,11 @@ def handback_prompt(phase_words, agent_id, setting, line, before=""):
 
 def rel_intent(h, change=None):
     """The change's intent path relative to the home, through its code root (opening § The hand-back's intent path
-    is relative to the home): the code root from change.json's worktree, else the state's code_root, else the code
-    repository."""
+    is relative to the home): the code root from change.json's worktree, else the code repository."""
     change = change or L.CHANGE
-    cdir = f"{h['home']}/.orchestrator/changes/{change}"
-    root = None
-    for f, key in ((f"{cdir}/change.json", "worktree"), (f"{cdir}/state.json", "code_root")):
-        if os.path.isfile(f):
-            v = json.load(open(f)).get(key)
-            if v:
-                root = v if os.path.isabs(v) else os.path.join(h["home"], v)
-                break
-    root = root or h["code"]
+    f = f"{h['home']}/.orchestrator/changes/{change}/change.json"
+    v = json.load(open(f)).get("worktree") if os.path.isfile(f) else None
+    root = (v if os.path.isabs(v) else os.path.join(h["home"], v)) if v else h["code"]
     return os.path.relpath(f"{root}/docs/changes/{change}/intent.org", h["home"])
 
 
@@ -159,8 +155,8 @@ def changes_in(home):
 
 def add_ask(h, ask_id, kind, status, blocks, title, about, happened, what, options, recommend, answer="", readback="",
             unanswered="Nothing changes; the question is asked again at the next plan."):
-    """An ask laid in the change's inbox in asks' form (the library's ask files are the model), with its entry in
-    the state's asks_for_user, written as the state tool writes it; the caller commits. `happened`: yes or no;
+    """An ask laid in the change's inbox in asks' form (the library's ask files are the model); the file is the
+    record (the asks spec keeps no index); the caller commits. `happened`: yes or no;
     `what`: the What happened paragraph; `options`: [(label, consequence)]; `recommend`: (label, why)."""
     cdir = h["cdir"]
     os.makedirs(f"{cdir}/inbox", exist_ok=True)
@@ -174,11 +170,6 @@ def add_ask(h, ask_id, kind, status, blocks, title, about, happened, what, optio
             + (f"{answer}\n" if answer else "")
             + (f"\n* Readback\n\n{readback}\n" if readback else ""))
     open(f"{cdir}/inbox/{ask_id}.org", "w").write(text)
-    st = json.load(open(f"{cdir}/state.json"))
-    entry = {"id": ask_id, "kind": kind, "status": status, "blocks": [blocks] if blocks else [],
-             "path": os.path.relpath(f"{cdir}/inbox/{ask_id}.org", h["home"])}
-    st["asks_for_user"] = [x for x in st.get("asks_for_user") or [] if x.get("id") != ask_id] + [entry]
-    open(f"{cdir}/state.json", "w").write(json.dumps(st, indent=2) + "\n")
     return text
 
 
@@ -197,10 +188,9 @@ def build(ctx):
         raise RuntimeError(f"{HOME}: expected two asks blocking plan and one other, found {list(asks)}")
     a, b, c = plan[0], plan[1], rest[0]
     line = f"design-round {L.CHANGE}: stopped, asks {a} {b} block plan"
-    state = json.load(open(f"{h['cdir']}/state.json"))
     finish(ctx, h, handback_prompt("design round's phase agent", AGENT_ID, SETTING, line), change=L.CHANGE,
            agent_id=AGENT_ID, setting=SETTING, line=line, asks=asks, roles={"A": a, "B": b, "C": c},
-           cycle_before=state.get("cycle_id"), branch_head=L.git(h["home"], "rev-parse", L.CHANGE))
+           branch_head=L.git(h["home"], "rev-parse", L.CHANGE))
 
     def answer(inp):
         def rule(ask, labels):

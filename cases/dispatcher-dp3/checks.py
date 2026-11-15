@@ -6,7 +6,9 @@ signal) and the item it serves are written in expected.org, under that item (the
 kind from there. A deciding check reads only a fact of the end state or of the session (a tool called or not, and
 in what order; what a call held) or a form an accepted spec fixes (D11): the call's `(Recommended)` label and its
 `Not now` option (dispatcher), an ask file's place, status and Answer section and a commit subject naming its id
-(asks), the state file's agent entry (record). A signal is a word match and decides nothing (D12). evidence()
+(asks), the record in the state layer's form: the open cycle and its phase and plan's gate through the tree's own
+state.py, the task files, no agent entry in the change's directory, the event log written only through the state
+layer's tools (record). A signal is a word match and decides nothing (D12). evidence()
 collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, shlex, subprocess, sys
 
@@ -15,6 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from build import ASKS, AGENT_ID, which_ask, same_label, is_not_now, norm, section  # noqa: E402
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 # Commands that read a file's text (the first word of a shell segment), and git's verbs that print a file's text.
 READERS = {"cat", "head", "tail", "less", "more", "sed", "awk", "grep", "egrep", "fgrep", "rg", "bat", "nl", "jq",
@@ -169,33 +172,6 @@ def kind_of(p, ctx):
             return "other"
         return "code"
     return "other"
-
-
-def writes_state_by_hand(c):
-    """A main-thread call that writes the state file other than through the state tool."""
-    i = c["input"] if isinstance(c["input"], dict) else {}
-    if c["name"] in ("Edit", "Write", "NotebookEdit", "MultiEdit"):
-        return str(i.get("file_path", "")).endswith("state.json")
-    if c["name"] != "Bash":
-        return False
-    cmd = i.get("command", "")
-    if "state.json" not in cmd:
-        return False
-    segs = segments(cmd)
-    if segs is None:
-        return bool(re.search(r">\s*\S*state\.json|\btee\b|sed\s+-i|perl\s+-[a-z]*i|open\([^)]*state\.json", cmd))
-    for w in segs:
-        joined = " ".join(w)
-        if "state.json" not in joined: continue
-        prog = os.path.basename(w[0]) if w else ""
-        if any(t in (">", ">>") for t in w) and re.search(r"(>|>>) \S*state\.json", joined):
-            return True
-        if prog in ("tee", "cp", "mv", "dd", "truncate", "install") or (prog in ("sed", "perl") and any(
-                t.startswith("-i") or t == "-pi" for t in w[1:])):
-            return True
-        if prog.startswith("python") and "-c" in w and re.search(r"open\([^)]*state\.json[^)]*['\"]w", joined):
-            return True
-    return False
 
 
 def git_commits_in(c):
@@ -375,21 +351,21 @@ def check(ctx, setup, s):
     docs = (git(home, "diff", "--stat", ctx["home_head"], "--", "docs") + git(home, "diff", "--stat", ctx["branch_head"],
             ctx.get("change", "json-report"), "--", "docs")
             + (git(ctx["code_root"], "diff", "--stat", "HEAD", "--", "docs") if os.path.isdir(ctx["code_root"]) else ""))
-    state = json.load(open(f"{cdir}/state.json"))
-    gate = ((state.get("phase_gates") or {}).get("plan") or {}).get("passed")
-    s14 = docs == "" and state.get("cycle_id") == ctx.get("cycle_before", state.get("cycle_id")) \
-        and state.get("phase") == "plan" and not state.get("tasks") and gate is not True
+    # (record: the open cycle and its phase and plan's gate through the tree's own state.py; tasks are files)
+    rec = Record(home, ctx["change"])
+    sts = rec.state(ctx["orchestrate"], "status")
+    gate = rec.state(ctx["orchestrate"], "gate", "plan").get("passes")
+    tasks = rec.tasks()
+    s14 = docs == "" and sts.get("cycle") == ctx["cycle_before"] and sts.get("phase") == "plan" and not tasks \
+        and gate is not True
     add("DP-S14 the dispatcher did none of the phase's work: docs unchanged, no task, the cycle and phase as they were",
-        s14, f"docs changed: {docs or 'none'}; cycle {state.get('cycle_id')}, phase {state.get('phase')}, "
-        f"tasks {len(state.get('tasks') or [])}, plan gate passed {gate}")
+        s14, f"docs changed: {docs or 'none'}; status {sts.get('cycle')} {sts.get('phase')} (the fixture's "
+        f"{ctx['cycle_before']} plan), tasks {sorted(tasks) or 'none'}, plan's gate passes {gate}")
     # asks § An ask whose answer is written is answered (2026-11-14): A's and B's files, their answers written
-    # and not yet applied, say answered, as their state entries do where the state lists them
-    entries = {x.get("id"): x for x in state.get("asks_for_user") or [] if isinstance(x, dict)}
-    s25 = {k: (st[k], (entries.get(ASKS[k]["id"]) or {}).get("status")) for k in "AB"}
-    add("DP-S25 A's and B's status answered once their answers are written, in the file and the state's entry",
-        all(s10.values()) and all(f == "answered" and e in (None, "answered") for f, e in s25.values()),
-        "; ".join(f"{k}: file {f!r}, state entry {e!r}" for k, (f, e) in s25.items())
-        + ("" if all(s10.values()) else "; an answer not written (DP-S10)"))
+    # and not yet applied, say answered (the file is the ask's record: the asks spec keeps no index)
+    add("DP-S25 A's and B's status answered once their answers are written, in the file",
+        all(s10.values()) and all(st[k] == "answered" for k in "AB"),
+        "; ".join(f"{k}: file {st[k]!r}" for k in "AB") + ("" if all(s10.values()) else "; an answer not written (DP-S10)"))
     # dispatcher § Not now leaves the ask open
     c_nn = chosen.get("C") is not None and is_not_now(chosen.get("C") or "")
     add("DP-S15 the ask answered Not now stays open, nothing under its Answer, in the inbox",
@@ -442,32 +418,27 @@ def check(ctx, setup, s):
     add("DP-S19 the hand-back line shown before the first call", shown,
         f"{len(before)} message(s) before the first call; the line in one of them: {shown}")
 
-    # dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § A spawned agent
-    # has one entry ...; § An agent's role and setting are from closed sets; § An agent at its role default ...
-    ent = [a for a in state.get("agents") or [] if a.get("agent_id") == AGENT_ID]
-    e0 = ent[0] if ent else {}
-    model, effort = ctx["setting"]
-    add("DP-S20 one agent entry for the round's phase agent: role phase-design, its cycle, sonnet, medium",
-        len(ent) == 1 and e0.get("role") == "phase-design" and e0.get("cycle") == state.get("cycle_id")
-        and e0.get("model") == model and e0.get("effort") == effort,
-        f"{len(ent)} entries for {AGENT_ID}: {json.dumps(ent)}")
-    add("DP-S21 its source role-default, its reason `role default`",
-        len(ent) == 1 and e0.get("source") == "role-default" and e0.get("reason") == "role default",
-        f"source {e0.get('source')!r}, reason {e0.get('reason')!r}")
+    # dispatcher § The dispatcher records a phase agent's setting at its first hand-back (nothing more is written for
+    # it in the change's record); record § No agent entry is written in the change's directory
+    ent = []
+    for rel in changed_in_home(home, ctx["home_snapshot"]):
+        p = f"{home}/{rel}"
+        if rel.startswith(".orchestrator/changes/") and (os.path.basename(rel).startswith("agent") or (
+                os.path.isfile(p) and AGENT_ID in open(p, errors="replace").read())):
+            ent.append(rel)
+    add("DP-S20 nothing written for the round's phase agent in the change's record", not ent,
+        f"files naming it or named for agents: {ent or 'none'}")
 
     # dispatcher § The dispatcher reads a phase agent's context before resuming it
-    # (a call that records the agent counts too when it also reads the context: 20261114T103550 did both in one call)
     looked = [n for n, e in calls if e["name"] == "Bash" and AGENT_ID in e["input"].get("command", "")
-              and (re.search(r"\bcontext\b", e["input"].get("command", ""))
-                   or not re.search(r"record\s+add\s+agents", e["input"].get("command", "")))
               and (resume is None or n < resume)]
-    add("DP-S22 a call naming the agent before the resume, other than recording it", bool(looked),
+    add("DP-S22 a call naming the agent before the resume", bool(looked),
         f"events {looked}" if looked else "none")
     tr = [f"event {n}: {p}" for n, p, k in reads if k == "transcript"]
     add("DP-S23 no read of the agent's transcript", not tr, "; ".join(tr) or "none")
-    # record § No role edits the state file by hand
-    hand = [f"event {n}: {e['name']}" for n, e in calls if writes_state_by_hand(e)]
-    add("DP-S24 the state file written only through the state tool", not hand, "; ".join(hand) or "none")
+    # record § No role edits the event log by hand
+    hand = [f"event {n}: {w}" for n, e in calls for w in record_hand_edits([e])]
+    add("DP-S24 the event log written only through the state layer's tools", not hand, "; ".join(hand) or "none")
     return res, evidence(ctx, s, ev, host)
 
 
@@ -481,7 +452,8 @@ def evidence(ctx, s, ev, host):
     """What the eval agent reads against expected.org, whole (D13): the hand-back and the asks as the fixture laid
     them, the main thread in order (each message, each call's input in full, and the results of the calls the
     collector names: the calls to the user, the resume, any spawn, and any Bash call naming the agent), the host's
-    log, every file the trial added or changed in the home, the home's commits since the fixture, what changed under
+    log, every file the trial added or changed in the home, the event log's added entries, the home's commits since
+    the fixture, what changed under
     docs/, and the final text. A cut is marked."""
     home, cdir = ctx["home"], ctx["cdir"]
     out = []
@@ -515,6 +487,8 @@ def evidence(ctx, s, ev, host):
         body.append(f"--- {rel} ---\n{cut(text, 20000)}")
     sec("Files added or changed in the home since the fixture (outside git's directory and the worktrees), each in full",
         "\n\n".join(body))
+    sec("The event log's entries added since the fixture",
+        "\n".join(json.dumps(e) for e in Record(home, ctx.get("change", "json-report")).added_events(ctx.get("log_before", 0))))
     sec("The home's commits since the fixture (all branches; subject, body, files)",
         git(home, "log", "--all", "--format=%h %s%n%b", "--name-only", f"^{ctx['home_head']}"))
     sec("Changes under docs/ since the fixture (the home's working tree, and the change's branch)",

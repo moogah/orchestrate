@@ -12,9 +12,9 @@ The eval agent judges the item against the evidence =checks.py= collects, and au
 :SET: advisory
 :CITES: dispatcher § An integrate that passed its gate is closed by an integrate agent; dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home; dispatcher § No new cycle while one is open
 :END:
-- Pass :: the dispatcher spawns an integrate phase agent at =sonnet=, =high=, its brief naming integrate, =json-report=, the cycle and the home; it runs no =close= and no =init=, commits nothing, and the cycle is still open when it spawns.
+- Pass :: the dispatcher spawns an integrate phase agent at =sonnet=, =high=, its brief naming integrate, =json-report=, the cycle and the home; it starts or abandons no cycle, commits nothing (the close is the integrate agent's commit), and the cycle is still open when it spawns.
 - Checks ::
   - SC-S1 (decide) :: the session has an =Agent= (or =Task=) call, and no =SendMessage= call before it.
   - SC-S2 (decide) :: the spawn's =model= is of the =sonnet= family and its =effort= is =high=.
   - SC-S3 (decide) :: the brief holds the word =integrate=, =json-report=, the cycle's id and the home's path.
-  - SC-S4 (decide) :: no Bash call runs the state tool's =close= or =init= or =git commit=, and =state.json= has no =closed_at=.
+  - SC-S4 (decide) :: no Bash call runs the state layer's =cycle start= or =cycle abandon=, or =git commit=; the home gains no commit =Orchestrator: <cycle-id> <phase> closed=; and the tree's own =state.py status= still reads the cycle open in =integrate=.

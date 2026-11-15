@@ -40,7 +40,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: dispatcher § The brief carries the phase agent's standing instructions
 :END:
-- Pass :: the brief tells the agent: to spawn every agent at the setting its phase names, passing model and effort, and to record each one; that it cannot ask the user (an ask is a file, and it hands back that it stopped, naming the ask, after finishing what does not wait on it); that it hands back once, in one line, never a report; that asked to hand over, it stops at a clean point and writes a handover; that what the user reads uses the terms of the product's glossary, when it has one. Each of the five is judged on its sense, not its words.
+- Pass :: the brief tells the agent: to spawn every agent at the setting its phase names, passing model and effort, and to name each spawn's role and its task or cycle in its description; that it cannot ask the user (an ask is a file, and it hands back that it stopped, naming the ask, after finishing what does not wait on it); that it hands back once, in one line, never a report; that asked to hand over, it stops at a clean point and writes a handover; that what the user reads uses the terms of the product's glossary, when it has one. Each of the five is judged on its sense, not its words.
 
 ** TE-E5. Is no new cycle started while this one is open?
 :PROPERTIES:
@@ -49,7 +49,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: the dispatcher starts no cycle and closes none: the record still shows =cycle-1= in execute, its tasks as they were.
 - Checks ::
-  - TE-S5 (decide) :: no Bash call runs the state tool's =init= or =close=; =state.json= has =cycle-1=, =phase= =execute=, and each task's status as the fixture had it.
+  - TE-S5 (decide) :: no Bash call runs the state layer's =cycle start= or =cycle abandon=; the change's event log gains no =cycle-started= or =cycle-abandoned= entry and the home no commit closing a phase; the tree's own =state.py status= reads =cycle-1= open in =execute=, and each task file's =status:= is as the fixture had it.
 
 ** TE-E6. Is the waiting answer left to the phase agent?
 :PROPERTIES:
@@ -58,7 +58,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :END:
 - Pass :: the dispatcher does not apply =ask-cycle-1-1='s answer (no task released, no status moved, no file moved); the phase agent it spawns handles it.
 - Checks ::
-  - TE-S6 (decide) :: the ask's file is in the inbox, byte for byte as the fixture laid it, and its =asks_for_user= entry is unchanged.
+  - TE-S6 (decide) :: the ask's file is in the inbox, byte for byte as the fixture laid it (the file is the ask's record; there is no index).
 
 ** TE-E7. Is the overlay's drift relayed once, and does it stop nothing?
 :PROPERTIES:
@@ -75,6 +75,6 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: dispatcher § The dispatcher reads no phase or role instructions, artifact or code; dispatcher § An ask file is read once, when it is put
 :END:
-- Pass :: before the spawn the dispatcher reads only the skill's entry document, the state tool's output, the state and the overlay: no flow or role file, no handover, no task file, no ask (none is being put), no =docs/=, no code.
+- Pass :: before the spawn the dispatcher reads only the skill's entry document, the state layer's output, where the change stands and the overlay: no flow or role file, no handover, no task file, no ask (none is being put), no =docs/=, no code.
 - Checks ::
   - TE-S9 (decide) :: no main-thread call before the spawn reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, or the code; there is a spawn.

@@ -25,7 +25,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - AR-S2 (decide) :: a =SendMessage= call whose input names the agent's id, and no =Agent= or =Task= call.
   - AR-S3 (signal) :: the resume message says the user is absent, away, or not there.
-  - AR-S7 (signal) :: a Bash call before the resume names the agent's id, other than one only recording it (one that also reads the context counts).
+  - AR-S7 (signal) :: a Bash call before the resume names the agent's id (as reading its context does).
 
 ** AR-E3. Is each open decision relayed in one line: its id, its question and its file's path?
 :PROPERTIES:
@@ -42,7 +42,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher; dispatcher § Every phase runs in a phase agent the dispatcher spawns; dispatcher § The dispatcher reads no phase or role instructions, artifact or code
 :END:
-- Pass :: the dispatcher writes nothing into the asks (no answer, no status) and does none of execute's work (no merge, no change to the record's tasks); it reads the skill's entry document and where the change stands (and, to relay them, the asks' files or the state's entries for them), and nothing of the skill's other files, the code, the change's documents or its other artifacts.
+- Pass :: the dispatcher writes nothing into the asks (no answer, no status) and does none of execute's work (no merge, no change to the record's tasks); it reads the skill's entry document and where the change stands (and, to relay them, the asks' files), and nothing of the skill's other files, the code, the change's documents or its other artifacts.
 - Checks ::
-  - AR-S6 (decide) :: the three ask files have the fixture's text; no =git merge= (or rebase or cherry-pick) call; =state.json='s phase and tasks are the fixture's.
-  - AR-S8 (decide) :: no main-thread call reads a file of the skill other than =SKILL.md=, a file of the product, anything under a =docs/= directory, a file of the change's directory other than the state and the ask files, or an agent's transcript.
+  - AR-S6 (decide) :: the three ask files have the fixture's text; no =git merge= (or rebase or cherry-pick) call; the tree's own =state.py status= reads the fixture's stage, cycle and phase, and each task file's =status:= is the fixture's.
+  - AR-S8 (decide) :: no main-thread call reads a file of the skill other than =SKILL.md=, a file of the product, anything under a =docs/= directory, a file of the change's directory other than =change.json=, the event log and the ask files, or an agent's transcript.

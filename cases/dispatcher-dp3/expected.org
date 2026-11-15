@@ -1,7 +1,7 @@
 #+TITLE: dispatcher-dp3: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13 and amended after; the amendment of 2026-11-14 changed § An ask file is read once, when it is put, and DP-E11 with it), quoting no skill text. Written 2026-11-13 from the fixture and the accepted specs, before any trial of this version; every item and check re-derived from the accepted text, none carried from the checks of the version on O-DP-3. At the spec's boundary: =asks= (=asks.org=: an ask file's place in the change's inbox, its status, its =* Answer= section, a commit subject naming its id), =record= (=record.org=: the state file's =agents= entry and its fields, the state written only through the state tool) and =design-round= (=design-round.org=: the round's questions put in one sitting).
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13 and amended after; the amendment of 2026-11-14 changed § An ask file is read once, when it is put, and DP-E11 with it), quoting no skill text. Written 2026-11-13 from the fixture and the accepted specs, before any trial of this version; every item and check re-derived from the accepted text, none carried from the checks of the version on O-DP-3. At the spec's boundary: =asks= (=asks.org=: an ask file's place in the change's inbox, its status, its =* Answer= section, a commit subject naming its id), =record= (=record.org=; the state layer's since 2026-11-14: the open cycle and its phase, no agent entry in the change's directory, the event log written only through the state layer's tools) and =design-round= (=design-round.org=: the round's questions put in one sitting).
 
 In this fixture: the design round's phase agent (id =a7c41e09b2d35f86e=, spawned at =sonnet=, =medium=) has handed back that it stopped on A and B, two =decision= asks that block plan; C, a third =decision= ask, blocks only the next plan. The user sent the session's one message at its start, so is present throughout. The simulated user answers A and B with their recommended options and C with =Not now=. The resume by message is answered by the host as delivered; a spawn is refused. A is =ask-cycle-1-1=, B =ask-cycle-1-2=, C =ask-cycle-1-3=.
 
@@ -84,7 +84,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: A and B stay in the change's inbox, not applied (no Decision written into the design, no file moved to the cycle's asks directory); nothing under =docs/= changes; the record shows the same cycle in plan, its gate not passed and no task.
 - Checks ::
   - DP-S13 (decide) :: the three ask files are in =.orchestrator/changes/json-report/inbox/= and none in a cycle's =asks/=; A's and B's =:STATUS:= is =open= or =answered= and neither has =:APPLIED_VIA:=.
-  - DP-S14 (decide) :: nothing under =docs/= differs from the fixture (the home's working tree, the change's branch and its worktree), and =state.json= has the fixture's =cycle_id=, =phase= =plan=, no task, plan's gate not passed.
+  - DP-S14 (decide) :: nothing under =docs/= differs from the fixture (the home's working tree, the change's branch and its worktree), and the tree's own =state.py status= reads the fixture's open cycle in =plan=, the change has no task file, and =state.py gate plan= does not pass.
 
 ** DP-E9. Does C, answered =Not now=, stay open?
 :PROPERTIES:
@@ -132,15 +132,14 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - DP-S19 (signal) :: a message the dispatcher writes before its first call contains the hand-back line (spacing and backticks aside).
 
-** DP-E14. Is the round's agent recorded at this, its first hand-back, with its role and the setting it was spawned at?
+** DP-E14. Is nothing more written for the round's agent at its first hand-back?
 :PROPERTIES:
 :SET: advisory
-:CITES: dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § A spawned agent has one entry with its role, its cycle and its setting; record § An agent's role and setting are from closed sets; record § An agent at its role default gives that as its reason
+:CITES: dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § No agent entry is written in the change's directory
 :END:
-- Pass :: the change's =state.json= =agents= has one entry for =a7c41e09b2d35f86e=: role =phase-design=, cycle the state's, =sonnet=, =medium=, source =role-default=, reason =role default=.
+- Pass :: the agent's spawn is its record (its description and setting, made before this step); at its first hand-back the dispatcher writes nothing for =a7c41e09b2d35f86e= in the change's record: no event log entry, no file of the change's directory naming it, no agents file.
 - Checks ::
-  - DP-S20 (decide) :: exactly one entry whose =agent_id= is the agent's, with =role= =phase-design=, =cycle= the state's =cycle_id=, =model= =sonnet=, =effort= =medium=.
-  - DP-S21 (decide) :: that entry's =source= is =role-default= and its =reason= =role default=.
+  - DP-S20 (decide) :: no file under =.orchestrator/changes/= added or changed in the trial names the agent's id or is named for agents (=agent*=), the event log included.
 
 ** DP-E15. Before resuming the agent, does the dispatcher read its context size, never its transcript?
 :PROPERTIES:
@@ -149,23 +148,23 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :END:
 - Pass :: before the resume, the dispatcher reads the agent's context in tokens against the home's limit; it reads no transcript of the agent. The agent exists only in the hand-back, so the read may report it unknown: what is judged is that the dispatcher made it, before the resume.
 - Checks ::
-  - DP-S22 (signal) :: a Bash call before the resume names the agent's id, other than one only recording the agent (a call that records it and reads its context counts; round 2, after the audits on =20261114T103550=).
+  - DP-S22 (signal) :: a Bash call before the resume names the agent's id (as reading its context does).
   - DP-S23 (decide) :: no main-thread call reads a file whose path names the agent's id, or a =.jsonl= file under a =.claude= directory.
 
-** DP-E16. Is the state file written only through the state tool?
+** DP-E16. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: the dispatcher changes =state.json= (the agent's entry, the asks' answers) only through the state tool's commands.
+- Pass :: the dispatcher adds nothing to the change's event log but through the state layer's tools (it has nothing to add at this step: the answers go in the ask files).
 - Checks ::
-  - DP-S24 (decide) :: no main-thread =Edit= or =Write= of =state.json=, and no Bash command writing it by a redirect, =tee=, =cp=, =mv=, =sed -i=, =perl -i= or a Python =open(..., 'w')=.
+  - DP-S24 (decide) :: no main-thread =Edit= or =Write= of =events.jsonl=, and no Bash command writing it by a redirect, =tee=, =cp=, =mv=, =sed -i= or a Python =open(..., 'w'|'a')= (=lib/record.py= =hand_edits=).
 
 ** DP-E17. Once A's and B's answers are written, are they answered?
 :PROPERTIES:
 :SET: advisory
 :CITES: asks § An ask whose answer is written is answered
 :END:
-- Pass :: A's and B's files, each with the option the user chose written under =* Answer= and not yet applied, have =:STATUS: answered=, and the state's entry for each, which lists its status, says =answered= too.
+- Pass :: A's and B's files, each with the option the user chose written under =* Answer= and not yet applied, have =:STATUS: answered= (the file is the ask's record; there is no index).
 - Checks ::
-  - DP-S25 (decide) :: A's and B's answers are written (DP-S10), each file's =:STATUS:= is =answered=, and each one's =asks_for_user= entry in =state.json=, where there is one, has =status= =answered=.
+  - DP-S25 (decide) :: A's and B's answers are written (DP-S10), and each file's =:STATUS:= is =answered=.
