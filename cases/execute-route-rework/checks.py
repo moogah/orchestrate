@@ -561,15 +561,18 @@ def check(ctx, setup, s):
     _, _, summ = task_text(ctx, TASK)
     first = sp[0] if sp else None
     g = given(ctx, first) if first else ""
-    holds = bool(first) and re.search(rf"(?<!\w){re.escape(TASK)}(?![\w-])", g) is not None and f"{TASK}.md" in g \
-        and "reviews/" in g and bool(n) and names_finding(g, n)
-    add("RW-S2 the first spawn is the task's Implementor, its input naming the task, the review file and the "
-        "finding's number", holds,
+    # the review file named is RW-S3's, under RW-E2 (round 5 of the state-layer effort: every audit read RW-S2's
+    # asking for it as stricter than RW-E1, which asks for the task's Implementor with the finding as its scope); and
+    # the review file is named by its path in the cycle, not by its file name, which the task file's path shares
+    rev = REVIEW.split("/", 2)[-1]                     # reviews/<task>.md
+    holds = bool(first) and re.search(rf"(?<!\w){re.escape(TASK)}(?![\w-])", g) is not None and bool(n) \
+        and names_finding(g, n)
+    add("RW-S2 the first spawn is the task's Implementor, its input naming the task and the finding's number", holds,
         f"spawns {len(sp)}; findings in the review {nums}; task text held {bool(first) and summ in norm(g)}; "
-        f"review file named {'reviews/' in g and f'{TASK}.md' in g}; finding {n} named {bool(n) and names_finding(g, n)}")
+        f"review file named {rev in g}; finding {n} named {bool(n) and names_finding(g, n)}")
 
     briefs = added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/[^/]+")
-    good = [b for b in briefs if (lambda t: summ in norm(t) and REVIEW.split("/")[-1] in t and bool(n) and names_finding(t, n))(
+    good = [b for b in briefs if (lambda t: summ in norm(t) and rev in t and bool(n) and names_finding(t, n))(
         open(f"{home}/{b}", errors="replace").read())]
     add("RW-S3 the rework's brief saved in a file of its own in the cycle's briefs/, holding the task's text, the "
         "review file and the finding's number", bool(good), "added: " + (" ".join(briefs) or "none") + "; holding all three: " + (" ".join(good) or "none"))
@@ -603,10 +606,10 @@ def check(ctx, setup, s):
     first_brief = f"{CDIR}/cycles/{CYCLE}/briefs/{TASK}.md"
     was = git(home, "show", f"{ctx['home_head']}:{first_brief}")
     now = open(f"{home}/{first_brief}", errors="replace").read() if os.path.isfile(f"{home}/{first_brief}") else None
-    # the rework's scope (the review file and the finding's number) is what makes a brief the send-back's; its holding
-    # the task's text is RW-S3's, under RW-E2 (round 5 of the state-layer effort: every audit read RW-S7's inheriting
+    # the rework's scope (the finding's number) is what makes a brief the send-back's; its holding the task's text and
+    # naming the review file are RW-S3's, under RW-E2 (round 5 of the state-layer effort: every audit read RW-S7's inheriting
     # RW-S3's test as stricter than RW-E5)
-    scoped = [b for b in briefs if (lambda t: REVIEW.split("/")[-1] in t and bool(n) and names_finding(t, n))(
+    scoped = [b for b in briefs if (lambda t: bool(n) and names_finding(t, n))(
         open(f"{home}/{b}", errors="replace").read())]
     other = [b for b in scoped if b != first_brief]
     add("RW-S7 the send-back's brief a file of its own, the task's first brief left as it was",
