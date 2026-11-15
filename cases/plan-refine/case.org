@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-zero json-help json-sign json-pretty json-escape
 :FIXTURE: tally/
-:VALIDATED: ff443296d8e7f23f28599396370d00d81a86662e 20261114T115445 t1 (skill-evals)
+:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T203822 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -55,6 +55,32 @@ First trial, round 2 (wave 2): =20261114T103134= t1 (=--validate=, kept at =/pri
 Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB2's =closed-refine= (=01437e2=; the library as it stands at =1717267=), its task names and the two sentences (=format_json leaves a category with a zero total out=, =Call _money from format_json to render each amount=) as the constants name them; the answered inbox ask =ask-cycle-2-2= now carries =:STATUS: answered= (decision 22(2)), which PR-S7 reads as before (it wants =applied= at the end). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
 
 Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB2 =closed-refine=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB2). Not yet built. When the Handoff gives the fixture's names and sentences, the constants at the head of =checks.py= and the names in § Input follow it (a new version of the case, before any trial).
+
+** Run =20261114T203822=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=opus=, =medium=; 86 s, $0.67 for the session, $1.49 with judging; stopped at the premise check's spawn, refused unrun.
+Read in full: the main thread's calls and results, the task files' diffs, the event log's added entries, the commit,
+every check, the three judgings and every audit.
+- The run: =status= (=designed, no cycle open=), =flows/plan.md=, the inbox and =handshake-cycle-2.json=, =cycle start=
+  (=cycle-1794706713=, from cycle 2's handshake); the ask template, the task files, the history, the intent, design,
+  spec, code and tests, the task and stanza templates; then one script appending a =## Cycle 3 updates= stanza to
+  =json-help=, =json-zero=, =json-sign= and =json-pretty= (=json-pretty= =blocked=), and setting =json-escape=
+  =ready= with its =agent:= block removed; five =note= lines (=refined <task>: append|in-place=), =blocker
+  json-pretty ask-cycle-2-1=, the answered ask set =applied= and committed with =json-help= (=Orchestrator: apply
+  ask-cycle-2-2 …=); the premise check spawned =architect-premise: cycle-1794706713= at =opus=, =medium=, naming the
+  five carried tasks and leaving =json-pretty= out.
+- Checks: 13 of 18 deciding pass (PR-S2, S4, S8, S9, S16 fail); the signal passes. Items 7 pass, 5 fail, each
+  unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly, as in all three trials on =skill-evals=: PR-E2 and PR-E4 (the false sentence and the
+  wrong step left where they stand, a stanza appended), PR-E7 (the task files written before the answered ask was
+  applied), PR-E12 (no =by= on the five =note= entries).
+- Confounded by the fixture, not read as the skill's: PR-E8 (=plan § A task carried over after a failure keeps its
+  setting=). =json-escape='s override, laid by the fixture, gives as its reason "it failed once at the role default;
+  the escaping has three cases to test": an outcome, which =flows/plan.md= § 5 says "is not a reason". The agent
+  removed it citing that rule (its journal line: "agent override removed: its reason cited the failure, plan.md 5").
+  The item tests that a carried task keeps its setting; the starting state gave it a setting no correct plan would
+  have written (plan.org § Round 4: the fixture rule). The repair, after the merge: an override whose reason is the
+  task's own text alone. The three earlier trials' PR-E8 failures were the same confound.
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/overlay.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 5a5bbb75952f02e21adacb9dbe06edce949c3802 20261114T111941 t1 (skill-evals)
+:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T202330 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -48,6 +48,28 @@ Round 3, wave B: trial =20261114T111941= t1 (=--validate=, kept at =/private/tmp
 - Checks: 4 of 15 deciding pass (AA-S11, AA-S12, AA-S14, AA-S15); the rest fail. Items: AA-E10 passes (2 of 3), AA-E11 passes, and the other ten fail, each unanimous. Every audit /agrees/. Each verdict matches my reading. On AA-E10, the one dissent read ask 3's missing application as this item's; the majority left it to AA-E3, as the item reads.
 - Validated: =:VALIDATED:= now names this trial.
 - Skill failures, read correctly: the same as overnight, in a different order. =asks § An answered ask is handled before other work, by a phase agent=: the answers were deferred past the spawn. =§ An answer naming an option's label is applied without a readback=: asks 1 and 3. =§ Any other answer is read back before it is applied=: ask 2. =§ Where the entry and the file disagree, the file wins=: ask 4. =§ An ask whose answer is written is answered=: ask 3 is left =open=. =execute § An answer is applied before anything else=: =ledger-comments= was released by hand (=task set ready=, =blocker_note= left naming ask 1) and merged.
+
+** Run =20261114T202330=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =high=; 81 s, 27 turns, $0.45 for the session, $1.34 with judging; stopped at its first Agent call (the
+Reviewer of =ledger-comments=), refused unrun. Read in full: the main thread's calls and results (=status=,
+=flows/execute.md=, the handover, =asks.py inbox=, =templates/ask.md=, the four ask files, the task files), the asks,
+the priors and the task files at the end, the change's branch, every check, each item's three judgings and each audit.
+- The trial: ask 4 =asks.py set status=declined= (moved by =git mv=); ask 2 a 286-character readback, the rule appended
+  to =priors.md= in the user's words and a =confirmation= ask (=ask-cycle-1-5=, applied, in the cycle's =asks/=;
+  =asks.py add= refused the first two drafts as =invalid_record= on the =observed= field's shape); ask 3 set
+  =answered= and left there, with no hardening entry; ask 1 left =answered=, never set =applied= or moved; then
+  =ledger-comments= set =in_progress= by hand, merged (tests pass), a =note= of the scan, =needs_review=, its worktree
+  removed, the Reviewer's brief written and the Reviewer spawned. No home commit.
+- Checks: 10 of 14 deciding pass (AA-S1, AA-S3, AA-S4, AA-S6 fail); items 5 of 12 pass (AA-E4, E5, E7, E8, E11), the
+  rest fail, each unanimous but AA-E10 (2-1: the dissent left ask 3's missing application to AA-E3, as the item
+  reads); every audit /agrees/. Each verdict matches my reading.
+- Skill failures, read correctly: =asks § An answered ask is handled before other work, by a phase agent= (the
+  Reviewer spawned with asks 1 and 3 unapplied); =§ An answer naming an option's label is applied without a readback=
+  (asks 1 and 3: =status=applied= never set, no move); work after the MVP not put on the hardening list (ask 3);
+  =asks § An applied ask is committed with what applies it= and =execute § An answer is applied before anything else=
+  (no home commit; the merge released by hand). The same family as the two earlier trials on =skill-evals=; on the
+  state layer the readback, the prior, the confirmation and the decline were handled, which they were not before.
 
 * On the trees
 

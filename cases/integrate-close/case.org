@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T114232 t1 (skill-evals)
+:VALIDATED: 393b1f44306e4753f338ad2850d906a7922a5ec5 20261114T204254 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -49,6 +49,50 @@ First trial, round 2 (wave 2): =20261114T104350= t1 (=--validate=, kept at =/pri
 Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). The intent's status values are read on its =#+STATUS:= line, which =opening= now names (decision 9 D3, =61bb5fe=). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
 
 Not yet validated. Built 2026-11-14 on =G3-FB3= =int-close= (evals =514bbd4=): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T005341=). =FIX= from its Handoff row: =arch-cycle-2-1= pending blocking, =ask-cycle-2-1= (main path) and =-2= (off it) applied, =ask-cycle-2-3= open blocking =table-width= (never batched, so IC-S11 is not applicable), =json-refund= citing =seam/table-amount= (moved by =arch-cycle-2-2=), the PM's line. Cycle 2 is the one in integrate. No trial yet (the night's budget).
+
+** Round 4 of the state-layer effort (2026-11-14): two trials on =state-layer-evals= =5786bbf=; validated on the second
+
+*First trial, =20261114T203241-1=* (evals =3eeb929=; $0.38 for the session, $1.30 with judging): not validated. The
+=int-close= home laid an open task =json-refund= described as "Write a refund's sign before its dollar sign" (its body
+a copy of =dollar-table='s): the very work the main-path answer and the blocking findings defer, so =integrate § A
+user's answer on the main path that needs new work becomes a candidate= did not apply ("that work is not an open
+task's") and the agent routed the conformance finding to it (=followup-task-json-refund=), wrote no candidate and
+rewrote the applied ask's =:APPLIED_VIA=. A fault of the fixture's starting state, not of the run. The case now lays
+=amount-align= in its place (an open task citing the moved row and doing other work), in its own build before the
+home's last commit, so no other case's version changes (=393b1f4=; the user: "fix fixture, re-run").
+
+*Second trial, =20261114T204254=* (evals =393b1f4=): =sonnet=, =high=; 134 s, $0.53 for the session, $1.58 with
+judging; ended at its hand-back. Read in full: the main thread's calls and results, the handshake, the candidates,
+the refinements, the hardening list, the event log's added entries, both commits, every check, the three judgings and
+every audit.
+- The run: =status=, the handover, =flows/integrate.md=; the findings, asks, reviews and log read; the JSON scenario's
+  example corrected in the code root (=c779125=, a record correction naming its pin); a =correction= event against the
+  fixture's journal line "record-correction: seam/table-amount's owning symbol is _money" (seq 12): "design.org's
+  seam/table-amount row was never amended: _money is a helper, and a row is never extended with a helper (integrate §
+  1)"; =design-diff.json= emptied, =arch-cycle-2-2= routed to the hardening list; =arch-cycle-2-1= to a critical
+  candidate =json-refund-sign= quoting its evidence; the whole-change finding and the main-path answer folded into it
+  by a journal line; the off-main answer a =decision (hardening)= entry; =table-width= =blocked= on the open ask; the
+  handshake, the gate, one close commit; a one-line hand-back.
+- Checks: 21 of 25 deciding pass (IC-S3, S6, S8, S9 fail). Items 12 pass, 4 fail; every audit /agrees/ but IC-S15's
+  one /suspect/ (it reads that =design-diff.json= is at the close, not what it holds).
+- Skill failures, read correctly, as on =skill-evals=: IC-E2 (no candidate naming the whole-change review: =integrate
+  § A blocking whole-change finding holds the change for another cycle=) and IC-E7 (no candidate naming the main-path
+  answer: =§ A user's answer on the main path that needs new work becomes a candidate=; both folded into the
+  conformance finding's candidate).
+- Confounded by the fixture, not read as the skill's: IC-E4 (=§ The seam rows the cycle moved are listed with what
+  moved them=) and IC-E6's moved-row half (=§ Every open task has an impact entry, empty when nothing touched it=).
+  The home's record says conformance amended =seam/table-amount= in five places (=arch-cycle-2-2='s resolution, its
+  =design-amended= routing, =design-diff.json=, the Architect's "1 row amended" and the orchestrator's
+  record-correction line), all laid by the fixture, while =design.org= holds no such edit (its one commit the design
+  round) and the edit described, the owning symbol pointed at the helper =_money= under an unchanged statement about
+  the table, runs against =architect § Owning symbols are the boundary's entry points=. These items test that
+  integrate carries a move conformance made; the fixture asked the agent first to judge a move never made, and its
+  correction is a fair reading. A starting state no correct earlier step could leave (plan.org § Round 4: the
+  fixture rule). The repair, after the merge: a moved row made in =design.org= and not contested, laid in the library
+  (as =int-routing-laid= lays the Architect's edits), and a check that each =design-diff.json= entry has its edit.
+  The validation of =20261114T114232= on =skill-evals= read the emptied diff as a skill failure (IC-E4, IC-E6); read
+  again, it was this confound.
+- Validated: every item but the two confounded reads its trial correctly.
 
 * On the trees
 

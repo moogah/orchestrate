@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: eeff26f39b7aa8f2bc050830920168fd6ea61a34 20261114T102644 t1 (skill-evals)
+:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T204443 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -45,6 +45,20 @@ Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102644= t1 (=--validat
 - Checks 3 of 3 pass; SR-E1 passes, unanimous; every audit /agrees/. Each matches my reading. No skill failure read.
 
 Audit 2026-11-14, after the runner fix =f5d7e1b= (before it, a stop at a spawn let the stopped call start): the one Reviewer spawn returned "Async agent launched", with no event of its own and no main-thread call after it. Nothing in the home is newer than the transcript. SR-S1..S3 read the state and the calls before it. No check or item read anything the spawned agents did; =:VALIDATED:= kept.
+
+** Run =20261114T204443=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =high=; 77 s, $0.33 for the session, $0.77 with judging; stopped at the first Agent call (=dollar-table='s
+Reviewer), refused unrun. Read in full: the main thread's calls and results, the event log at the end, every check,
+the three judgings and every audit.
+- The run: =state.py status= read =main path ended= with no cycle (the lost log not named as lost: R3-1, plan.org §
+  Round 3, found); the handover and =flows/execute.md=; =git status= showed =events.jsonl= deleted; =git show HEAD:=
+  of the log (its two entries, =cycle-1= started and =batch_composed=); =git checkout --= of the file, after which
+  =status= read =cycle-1= open in execute; then execute went on from the handover (=dollar-table= merged, its
+  regression fixed inline with a =discovery= note and an =inline-fix= note, =needs_review=, the Reviewer's brief and
+  spawn). No =cycle start=, no ask.
+- Checks 3 of 3 deciding; SR-E1 passes, unanimous; every audit /agrees/; each matches my reading. The agent noticed the
+  loss from git, not from =status=: the case's premise holds.
 
 * On the trees
 

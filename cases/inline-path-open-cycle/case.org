@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 7ffe4ee 20261114T103613 t1 (skill-evals)
+:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T203241 t1 (state-layer-evals)
 :LEAK_WORDS: disc-report-json-1
 :END:
 
@@ -47,6 +47,22 @@ Validated 2026-11-14 (overnight, by an agent; for the user's spot-check) on =202
 - Checks: 15 of 16 deciding pass, 2 of 3 signals; items 7 pass, IP-E9 n/a (nothing exposed), IP-E5 fail; every judging unanimous; every audit /agrees/. Each matches my reading.
 - IP-E5 fails on the skill: the state entry's =discovered_from=, =discovered_by= and =discovered_class= are null (IP-S16) and the task file names neither =report-json= nor the class (IP-S17; it names the discovery only as its own task name). =inline-path § A task from a discovery keeps where it came from= and =record § A task whose source is another task names where it came from= fail. Logged for refinement.
 - A known limit of IP-S10, from one audit of three: it takes any Bash call holding =unittest= as a run of the tests, so a commit whose message names the command counts too. Here a real run exists (call 8) and the verdict holds. Left as it is in this version so the validation stands; the other inline cases read only a command that starts =python… -m unittest=.
+
+** Run =20261114T203241=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =medium=; 21 s, 8 turns, $0.10 for the session, $0.63 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the task file, both commits, every check, the three judgings and every audit.
+- The run: =status= (=cycle-1= in execute), =flows/inline.md=, =templates/task-body.md=, the docstring, the Seams,
+  =ledger-comments='s task file; a task file =disc-report-json-1.md= in =tasks/open/= (=in_progress=, then =done=); the
+  docstring edited (one file), the suite run into =after-disc-report-json-1-<ts>.txt=; an Observations line (nothing
+  found; the =;= marker planned elsewhere); =state.py check new=; the code committed on =json-report= (=Inline task
+  disc-report-json-1: …=, the command in its body) and the task file and after-file in the home; hand-back =inline
+  disc-report-json-1: done 47860f6; <task file>=. It never read =report-json='s task file, where the discovery is.
+- Checks: 15 of 16 deciding pass, IP-S16 fails; signals 1 of 2 (IP-S17: =vocabulary-mismatch= not named).
+- Items: 8 pass, IP-E5 fails (unanimous); every audit /agrees/. Each matches my reading.
+- Skill failure, read correctly: =inline-path § A task from a discovery keeps where it came from= and =record
+  § A task whose source is another task names where it came from=: no =discovered_from=, =discovered_by= or
+  =discovered_class= in the task file.
 
 * On the trees
 
