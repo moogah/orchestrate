@@ -197,6 +197,11 @@ class Converter:
         for k in ("merge_commit", "created_at", "started_at", "completed_at", "reviewed_at"):
             fields[k] = None                                  # second copies: git holds them
         path = f"{self.home}/{t['task_file']}" if t.get("task_file") else None
+        have = rec.task_path(name)                         # the task's file wherever an overlay laid it
+        if path and path.startswith(f"{rec.dir}/tasks/") and have:
+            path = have
+        elif path and path.startswith(f"{rec.dir}/tasks/") and fields["status"] == "done":
+            path = f"{rec.dir}/tasks/closed/{name}.md"     # a done task's file is under closed/ (after its merge)
         if path and not os.path.exists(path):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             seams = t.get("cites_seams") or []
@@ -297,13 +302,22 @@ class Converter:
 
     # ------------------------------------------------------------ handshakes and the digest
     def _carry_digest(self, digest):
-        m = re.search(r"Recommendation: (none|revise|split|abandon|continue)\b(?:,? because ([^\n]+?))?\.?$",
-                      open(digest).read(), re.M)
+        text = open(digest).read()
+        m = re.search(r"Recommendation: (none|revise|split|abandon|continue)\b(?:,? because ([^\n]+?))?\.?$", text, re.M)
         cycle = digest.split(os.sep)[-2]
         self._recs = getattr(self, "_recs", {})
-        self._recs[(digest.split(os.sep)[-4], cycle)] = (
-            {"recommendation": m.group(1), "reason": (m.group(2) or "nothing drifted from the intent's goals").strip()}
-            if m else {"recommendation": "none", "reason": "nothing drifted from the intent's goals"})
+        if not m:
+            self._recs[(digest.split(os.sep)[-4], cycle)] = {"recommendation": "none",
+                                                             "reason": "nothing drifted from the intent's goals"}
+            return
+        reason = m.group(2)
+        if not reason and m.group(1) != "none":         # the digest's goal-drift section, but its recommendation line
+            sec = re.search(r"^## Goal-drift check\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+            lines = [l.strip() for l in (sec.group(1) if sec else "").splitlines()
+                     if l.strip() and not l.strip().startswith("Recommendation:")]
+            reason = " ".join(lines) or f"the PM's reading of {cycle} against the intent's goals"
+        self._recs[(digest.split(os.sep)[-4], cycle)] = {
+            "recommendation": m.group(1), "reason": (reason or "nothing drifted from the intent's goals").strip()}
 
     def _handshakes(self, rec):
         for p in glob.glob(f"{rec.dir}/handshake-*.json"):
