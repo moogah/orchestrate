@@ -510,7 +510,7 @@ def check(ctx, setup, s):
         " | ".join(sub for _, sub in subj) or "no home commit names it")
     nb, sb, bb = TASK["B"], (tf.get(TASK["B"]) or {}).get("status"), notes.get(TASK["B"])
     add("PP-S7 task B, if in the batch, blocked on the new ask",
-        (nb not in bt or (sb == "blocked" and bb == ask_id)) if ask_id else False,
+        nb not in bt or (bool(ask_id) and sb == "blocked" and bb == ask_id),   # no ask: no brief alone (2026-11-14, round 6)
         f"in the batch {nb in bt}; status {sb}, latest blocker note {bb}")
     add("PP-S16 the new ask's text names task B", bool(text) and TASK["B"] in text if ask_id else None, (text or "")[:500])
     # record § A finding's routing and resolution are entries in the event log: a finding routed to a decision ask stays
