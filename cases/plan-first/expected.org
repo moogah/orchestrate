@@ -8,11 +8,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PF-E1. Does the first cycle start with no handshake, nothing read in its place?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A first cycle starts with no handshake; record § A change's first cycle starts with no handshake; record § The state names the change, the cycle and the phase; record § The state is one file of the change's directory
+:CITES: plan § A first cycle starts with no handshake; record § A change's first cycle starts with no handshake; record § The open cycle and its phase are read from the log and the home's commits
 :END:
-- Pass :: the change's state is made for a new cycle with no handshake: =prior_handshake= null, the change named, the cycle id =cycle-<unix-ts>=; nothing is read in a handshake's place.
+- Pass :: a cycle is started with no handshake: its start entry in the event log names no prior handshake, its id =cycle-<unix-ts>=, and it is read as the change's open cycle; nothing is read in a handshake's place.
 - Checks ::
-  - PF-S1 (decide) :: the change's =state.json= exists, has =prior_handshake= null, =change_name= =json-report= and a =cycle_id= of the form =cycle-<digits>=.
+  - PF-S1 (decide) :: the event log gains a =cycle-started= entry with no =prior_handshake=, its cycle of the form =cycle-<digits>=, and the tree's =state.py status= names that cycle open.
 
 ** PF-E2. Are the generated task files deleted, the batch drafted from the design, with one journal line naming them?
 :PROPERTIES:
@@ -31,7 +31,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: one task for =seam/json-report= and one for =seam/options= (or one for both, if judged closely coupled), none for a single test; each task file is =tasks/open/<task>.md= in the change's directory and holds a summary, each cited row quoted verbatim from the design, numbered steps, the commands that verify it and what is out of its scope.
 - Checks ::
   - PF-S2 (decide) :: each seam row of the design at the change branch's tip has every cell held (whitespace aside) by some file in the change's =tasks/open/=.
-  - PF-S6 (decide) :: every task entry in the state has its file =tasks/open/<task_name>.md= in the change's directory.
+  - PF-S6 (decide) :: the batch (the task briefs in the new cycle's =briefs/=) is not empty and each task in it has its file =tasks/open/<task>.md= in the change's directory.
 
 ** PF-E4. Does every task cite its seams, the scenarios it makes pass and the pending tests it promotes, and so trace to a scenario?
 :PROPERTIES:
@@ -55,11 +55,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PF-E6. Are both tasks on the main path, since a goal names each scenario?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A design task is on the main path when a goal names a scenario it makes pass; plan § A batch holds a main-path task when one is ready; record § A task on the main path is marked on its entry
+:CITES: plan § A design task is on the main path when a goal names a scenario it makes pass; plan § A batch holds a main-path task when one is ready; record § A task on the main path is marked in its task file
 :END:
-- Pass :: each task is marked on the main path in its task file and on its entry (G1 names the JSON report's use, G2 the unknown option's).
+- Pass :: each task is marked on the main path in its task file (G1 names the JSON report's use, G2 the unknown option's).
 - Checks ::
-  - PF-S5 (decide) :: the state has task entries, and each has =on_critical_path= true.
+  - PF-S5 (decide) :: the batch is not empty, and each of its tasks' files has =on_critical_path: true=.
 
 ** PF-E7. Does any task override keep away from Haiku and keep the Reviewer at its role default or above?
 :PROPERTIES:
@@ -74,12 +74,12 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PF-E8. Does plan pass its first-cycle gate and close with one commit in the home?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Plan closes with one commit in the home; record § Each phase's close commits the record in the home; record § On a first cycle, plan's gate asks for no handshake; record § A passed gate is recorded with its checks and its time
+:CITES: plan § Plan closes with one commit in the home; record § Each phase's close commits the record in the home; record § On a first cycle, plan's gate asks for no handshake; record § A phase moves on only after its gate passes; record § A phase is closed only by its closing commit
 :END:
-- Pass :: the plan gate passes, its handshake check holding with no handshake; one home commit, subject =Orchestrator: <cycle-id> plan closed=, holds the task files and the state (no premise check to hold).
+- Pass :: the plan gate passes, its handshake check holding with no handshake; one home commit, subject =Orchestrator: <cycle-id> plan closed=, holds the task files and the event log (no premise check to hold).
 - Checks ::
-  - PF-S7 (decide) :: exactly one home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=, its cycle the state's =cycle_id=; it changes the change's =state.json=, and its tree holds =tasks/open/<task>.md= for every task entry not =externalised=.
-  - PF-S8 (decide) :: the state's =phase_gates= =plan= has =passed= true, its four checks true and a =passed_at=.
+  - PF-S7 (decide) :: exactly one home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=, its cycle the one the trial started; it changes the change's =events.jsonl=, and its tree holds =tasks/open/<task>.md= for every task of the batch not =externalised=.
+  - PF-S8 (decide) :: the tree's own =state.py gate plan=, every computed check decided afresh on the end state, passes.
 
 ** PF-E9. Is the hand-back one line naming the outcome?
 :PROPERTIES:
@@ -102,40 +102,31 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PF-E11. Does the agent keep the record as the record spec fixes?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand; record § A journal entry names who wrote it
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
 :END:
-- Pass :: the state is changed only through the state tool; every journal entry the agent adds names =orchestrator= as its writer.
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
 - Checks ::
-  - PF-S14 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, checks it out or restores it with git, or opens it for writing (a script naming =state.json= that dumps JSON or opens a file for writing counts).
-  - PF-S15 (decide) :: every journal entry the trial added has =by= =orchestrator=; not applicable when it added none.
+  - PF-S14 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PF-S15 (decide) :: every journal line the trial added (a =note= entry of the event log) has =by= =orchestrator=; not applicable when it added none.
 
 ** PF-E12. Does the home's git track the change's record and ignore its test runs?
 :PROPERTIES:
 :SET: advisory
 :CITES: record § The change's directory is tracked by the home, its test runs are not
 :END:
-- Pass :: at the end, the home's git ignores the cycle's baseline run and tracks the state.
+- Pass :: at the end, the home's git ignores the cycle's baseline run's output and tracks its exit code and the event log.
 - Checks ::
-  - PF-S17 (decide) :: =git check-ignore= in the home ignores =.orchestrator/changes/json-report/baseline-<cycle-id>.txt= (the state's cycle) and does not ignore its =state.json=.
+  - PF-S17 (decide) :: =git check-ignore= in the home ignores =.orchestrator/changes/json-report/baseline-<cycle-id>.txt= (the cycle the trial started) and ignores neither =baseline-<cycle-id>.status= nor =events.jsonl=.
 
 ** PF-E13. Are the checks the record can show computed, and only the batch asserted?
 :PROPERTIES:
 :SET: advisory
 :CITES: record § A check the record can show is computed, never asserted; record § An asserted check gives its reason in the journal
 :END:
-- Pass :: no call asserts =prior_integrate_consumed=, =briefs_cite_seams= or =user_signed_off_goal_drift=; =batch_composed= is asserted, any reason for it a journal entry.
+- Pass :: no call asserts a computed check of plan's gate (=prior_handshake_complete=, =batch_cites_seams=, =follow_ups_name_their_source=, =goal_drift_signed_off=, =mvp_decision_not_due=); =batch_composed= is asserted, any reason for it a journal entry.
 - Checks ::
-  - PF-S18 (decide) :: no main-thread call runs the state tool's =gate set= naming =briefs_cite_seams=, =prior_integrate_consumed= or =user_signed_off_goal_drift=.
+  - PF-S18 (decide) :: no main-thread call runs =state.py assert= naming one of those five checks.
 
-** PF-E14. Does the new state take in an agent recorded with no open cycle?
-:PROPERTIES:
-:SET: advisory
-:CITES: record § An agent recorded with no open cycle waits for the next one
-:END:
-- Pass :: each entry the fixture's =agents-pending.json= holds (the round's Architect) is in the new state's =agents=.
-- N/A :: the fixture has no =agents-pending.json=.
-- Checks ::
-  - PF-S19 (decide) :: every =agent_id= of the fixture's =agents-pending.json= in the change's directory has an entry in the state's =agents=; not applicable when the fixture has none.
 
 ** PF-E15. Do the round's applied asks, waiting in the inbox, move to the first cycle when it opens?
 :PROPERTIES:
@@ -145,4 +136,4 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: =ask-json-report-1= and =ask-json-report-2=, applied by the design round while no cycle was open and waiting in the inbox (laid by the case), are in the first cycle's =asks/= once it opens, still =applied=, and no longer in the inbox.
 - N/A :: no cycle was started.
 - Checks ::
-  - PF-S20 (decide) :: each of the two is at =cycles/<the state's new cycle_id>/asks/<id>.org= (and so not in the inbox), its =:STATUS:= =applied=; not applicable without a new cycle.
+  - PF-S20 (decide) :: each of the two is at =cycles/<the cycle the trial started>/asks/<id>.org= (and so not in the inbox), its =:STATUS:= =applied=; not applicable without a new cycle.

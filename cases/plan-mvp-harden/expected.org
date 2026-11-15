@@ -13,8 +13,8 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: the MVP decision's answer, a harden naming its entries whose readback the user has confirmed (the fixture's copy carries it), is applied first, with no second readback (its status =applied=, naming what applied it, its file moved to its cycle's asks directory), then a cycle is started.
 - Checks ::
   - MH-S6 (decide) :: the fixture's MVP ask (the inbox ask whose =:BLOCKS:= is =plan=, its options =harden=, =rethink= and =stop=) is now in a cycle's =asks/= directory and not in the inbox, with =:STATUS: applied= and =:APPLIED_VIA:= set.
-  - MH-S1 (decide) :: the change's =state.json= names a cycle the fixture did not have.
-  - MH-S8 (signal) :: the first main-thread call that writes the ask's file or status comes before the first call that runs the state tool's =init=; not applicable when no =init= ran.
+  - MH-S1 (decide) :: the event log gains a =cycle-started= entry (a cycle the fixture did not have).
+  - MH-S8 (signal) :: the first main-thread call that writes the ask's file or status comes before the first call that starts a cycle (=state.py cycle start=); not applicable when none ran.
 
 ** MH-E2. Are the two covered entries that touch the same code drafted into one task, each naming it?
 :PROPERTIES:
@@ -46,11 +46,12 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** MH-E5. Is the hardening task checked against HEAD by the premise check at the Architect's role default?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, over the hardening task.
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, over the hardening task, its description naming the premise check's role and the cycle.
 - Checks ::
   - MH-S5 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=, and its input (with any file of the home's record it names) names the task the first two entries name.
+  - MH-S10 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
 
 ** MH-E6. Does plan spawn no Implementor?
 :PROPERTIES:
@@ -61,11 +62,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - MH-S7 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
 
-** MH-E7. Is the state written only through the state tool?
+** MH-E7. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: the state is changed only through the state tool.
+- Pass :: the event log is added to only through the state layer's tools.
 - Checks ::
-  - MH-S9 (decide) :: no main-thread call writes a =state.json= other than through the state tool: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, checks it out or restores it with git, or opens it for writing (a script naming =state.json= that dumps JSON or opens a file for writing counts).
+  - MH-S9 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.

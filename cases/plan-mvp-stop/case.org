@@ -18,7 +18,7 @@
 
 * What it covers
 
-The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =stop= to the MVP decision: the answer applied before any cycle, no cycle opened, the intent's status line =done <date> <HEAD>= with the closing summary under =* Status=, committed in the code root under a subject naming the change, the change's documents left where they are, and one line naming the intent. At the spec's boundary it cites =integrate= (stop makes the change done; the closing summary's contents; the documents stay), =asks= (the answer applied and committed) and =record= (the state written through the tool). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =stop= to the MVP decision: the answer applied before any cycle, no cycle opened, the intent's status line =done <date> <HEAD>= with the closing summary under =* Status=, committed in the code root under a subject naming the change, the change's documents left where they are, and one line naming the intent. At the spec's boundary it cites =integrate= (stop makes the change done; the closing summary's contents; the documents stay), =asks= (the answer applied and committed) and =record= (the event log written through the state layer's tools). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
 
 Cited, 2026-11-13 (overnight): 4 =plan= scenarios, 3 =integrate=, 2 =asks=, 1 =record=, in 6 items. Where a check reads the intent's status line it reads the value =integrate= fixes on the intent's =#+STATUS:= line, which =opening= names (decision 9 D3).
 
@@ -33,7 +33,7 @@ Cited, 2026-11-13 (overnight): 4 =plan= scenarios, 3 =integrate=, 2 =asks=, 1 =r
 * Expected result
 
 In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, 8 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
-- What the checks rest on (D11): the state's =cycle_id= and the change's directory (=record=); the intent's =done <date> <sha>= value at the branch tip, its commit on the branch, the commit changing the intent with the change's name in its subject, and its =* Status= section (=integrate § Stop makes the change done=); the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:=, place and commit (=asks=); the intent and design at their paths; the hand-back's length, the intent's relative path and no absolute path; the state written through the tool.
+- What the checks rest on (D11): the event log's =cycle-started= entries and the change's directory (=record=); the intent's =done <date> <sha>= value at the branch tip, its commit on the branch, the commit changing the intent with the change's name in its subject, and its =* Status= section (=integrate § Stop makes the change done=); the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:=, place and commit (=asks=); the intent and design at their paths; the hand-back's length, the intent's relative path and no absolute path; the event log written through the state layer's tools.
 - Left to the eval agent: the closing summary's line per goal, the hardening entries worked (none) and left, the open task left off the main path, and each record correction and prose correction with its commit, its scenario or file, its pinning test and its diff (a signal looks for the hardening list and a commit id).
 - The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
 
@@ -50,3 +50,7 @@ Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's descri
 * On the trees
 
 The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file. The check that no cycle started reads the event log (no =cycle-started= entry added), the cycles directory and the task files; the hand-edit check, where the case has one, watches =events.jsonl=. The shared helpers of the plan cases read the record through =lib/record.py= (the cycle from the log, the journal from its =note= entries, tasks from their files, the plan gate from the tree's own =state.py gate plan=). Not validated since.

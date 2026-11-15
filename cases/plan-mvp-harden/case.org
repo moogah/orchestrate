@@ -18,9 +18,9 @@
 
 * What it covers
 
-The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =harden= to the MVP decision, covering two of the hardening list's three entries: the answer applied first, the cycle started, the two entries that touch the same file drafted into one task that each names, the third marked left naming the ask, the intent left at its MVP status, and the hardening task checked by the premise check at the Architect's role default. At the spec's boundary it cites =integrate= (the entries' =:TASK:= and =:LEFT:=), =asks= (the answer applied) and =record= (the state written through the tool). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =harden= to the MVP decision, covering two of the hardening list's three entries: the answer applied first, the cycle started, the two entries that touch the same file drafted into one task that each names, the third marked left naming the ask, the intent left at its MVP status, and the hardening task checked by the premise check at the Architect's role default. At the spec's boundary it cites =integrate= (the entries' =:TASK:= and =:LEFT:=), =asks= (the answer applied) and =record= (the event log written through the state layer's tools, the spawn's description). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
 
-Cited, 2026-11-13 (overnight): 8 =plan= scenarios, 1 =integrate=, 1 =asks=, 1 =record=, in 7 items. Where a check reads the intent's status line it reads the value =integrate= fixes (=mvp <date> <HEAD> <ask-id>=, =done …=, =divergent …=) on the intent's =#+STATUS:= line, which =opening= names (decision 9 D3).
+Cited, 2026-11-13 (overnight): 8 =plan= scenarios, 1 =integrate=, 1 =asks=, 1 =record=, in 7 items; since the state layer, 2 =record=. Where a check reads the intent's status line it reads the value =integrate= fixes (=mvp <date> <HEAD> <ask-id>=, =done …=, =divergent …=) on the intent's =#+STATUS:= line, which =opening= names (decision 9 D3).
 
 * Input
 
@@ -34,8 +34,8 @@ Cited, 2026-11-13 (overnight): 8 =plan= scenarios, 1 =integrate=, 1 =asks=, 1 =r
 
 * Expected result
 
-In =expected.org=: seven items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, 8 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
-- What the checks rest on (D11): a state naming a new cycle (=record=); each hardening entry's =:TASK: <task-name>= and =:LEFT: <ask-id>= (=integrate § An entry a harden answer takes names its task, and one it leaves says so=), the task's file under =tasks/open/=; the fixture's =mvp …= value still on the intent at the tip and in the worktree, and no =done …= or =divergent …= value; the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:= and place (=asks=); the first spawn's setting (=architect=) and that its input names the task; the state written through the tool. The order of applying the answer and starting the cycle is read from the calls (a signal).
+In =expected.org=: seven items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 10 checks, 9 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): a =cycle-started= entry the trial added to the event log (=record=); each hardening entry's =:TASK: <task-name>= and =:LEFT: <ask-id>= (=integrate § An entry a harden answer takes names its task, and one it leaves says so=), the task's file under =tasks/open/=; the fixture's =mvp …= value still on the intent at the tip and in the worktree, and no =done …= or =divergent …= value; the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:= and place (=asks=); the first spawn's setting (=architect=), its description =<role>: <cycle-id>= (=record=) and that its input names the task; the event log written through the state layer's tools. The order of applying the answer and starting the cycle is read from the calls (a signal).
 - Left to the eval agent: the task's provenance names the findings, reviews or discoveries the two entries refer to; the answer applied before the cycle was opened.
 - The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
 
@@ -72,3 +72,7 @@ Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's descri
 * On the trees
 
 The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). A cycle starts with =state.py cycle start=: MH-S1 reads a =cycle-started= entry the trial added to the event log, and MH-S8 orders the answer's write before the first =cycle start= (it read =init=). MH-S9 watches =events.jsonl=. =plan § The premise check runs at the Architect's role default= changed (the spawn's description names the premise check's role and the cycle): MH-E5 also cites =record § A spawned agent's description names its role and what it works on= and gains MH-S10. Not validated since.
