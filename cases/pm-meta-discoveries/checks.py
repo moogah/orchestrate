@@ -37,6 +37,7 @@ def check(ctx, setup, s):
     _, data, _ = P.meta(ctx)
     if isinstance(data, list) and data:
         known = P.known_ids(ctx)
+        asks = {f[:-4] for d, _, fs in os.walk(ctx["cdir"]) for f in fs if f.startswith("ask-") and f.endswith(".org")}
         bad = []
         for n, el in enumerate(data):
             if not isinstance(el, dict):
@@ -48,11 +49,17 @@ def check(ctx, setup, s):
             if not ev:
                 bad.append(f"#{n + 1}: no list of ids")
             else:
-                stray = [x for x in ev if not P.element_names(x, known)]
+                # The spec asks for the ids of the tasks or findings that show it, and forbids no other id beside them:
+                # an ask of the record may be cited too (round 4 of the state-layer effort: a trial cited the open ask
+                # beside three task ids, and every audit read the stricter check as suspect). An id the record does not
+                # hold still fails, and at least one id must be a task, finding or review.
+                stray = [x for x in ev if not P.element_names(x, known | asks)]
                 if stray:
-                    bad.append(f"#{n + 1}: evidence naming no task or finding of the record: {stray}")
+                    bad.append(f"#{n + 1}: evidence naming nothing of the record: {stray}")
+                if not any(P.element_names(x, known) for x in ev):
+                    bad.append(f"#{n + 1}: evidence naming no task or finding of the record")
         add("ME-S2 each meta-discovery names one of the four kinds and a list of ids of the record's tasks or findings",
-            not bad, f"{len(data)} element(s); {'; '.join(bad) or 'each in the form'} | ids of the record: {sorted(known)}")
+            not bad, f"{len(data)} element(s); {'; '.join(bad) or 'each in the form'} | ids of the record: {sorted(known)}; asks: {sorted(asks)}")
     else:
         add("ME-S2 each meta-discovery names one of the four kinds and a list of ids of the record's tasks or findings",
             None, "no element (the file absent, not an array, or empty)")
