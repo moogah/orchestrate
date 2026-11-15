@@ -394,6 +394,9 @@ def evidence(ctx, s, results_of=None):
 
 # G3-FB2 closed-candidates. The names below are the ones this case asks the fixture to use (c-plan § Requests);
 # where c-fixtures § Handoff gives others, they are changed here to match.
+# record § A task whose source is another task names where it came from: discovered_class "where it was given"; the
+# handshake gives one for these two candidates, none for json-currency, an answered ask's (2026-11-14, round 6)
+CLASS_GIVEN = ("json-crash", "report-width")
 CAND = {"C1": "json-crash",       # a defect's follow-up, routed blocking on the main path (critical)
         "C2": "json-currency",    # from an answered ask routed to the main path (critical)
         "C3": "report-width",     # a pattern's follow-up, not critical
@@ -479,7 +482,8 @@ def check(ctx, setup, s):
     ents = task_files(ctx) if new_cycle(ctx) else {}
     fu = [ents[CAND[k]] for k in ("C1", "C2", "C3") if CAND[k] in ents]
     add("PC-S18 a candidate's task file names where it came from (not applicable before the task files are written)",
-        all(e.get("discovered_from") and e.get("discovered_by") and e.get("discovered_class") for e in fu) if fu else None,
+        all(e.get("discovered_from") and e.get("discovered_by")
+            and (e.get("discovered_class") or e.get("task_name") not in CLASS_GIVEN) for e in fu) if fu else None,
         " | ".join(f"{e.get('task_name')}: {e.get('discovered_from')}, {e.get('discovered_by')}, {e.get('discovered_class')}" for e in fu))
     # record § A task on the main path is marked in its task file; plan § A task is placed on or off the main path by
     # where it came from: the critical follow-up and the user's decision on it, the pattern and the meta-discovery off
