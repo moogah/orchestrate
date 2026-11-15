@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-negative options-help csv-report json-indent ledger-encoding
 :FIXTURE: tally/
-:VALIDATED: ef767f89f2f150366c66a8472a5ced9487f0dd8e 20261114T115451 t1 (skill-evals)
+:VALIDATED: 22d0aa769b51a5d9842547155dcf09d2ada4abaf 20261114T234911 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -56,6 +56,56 @@ First trial, round 2 (wave 2): =20261114T102432= t1 (=--validate=, kept at =/pri
 Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not yet trialled: built on =premise-returned= (=--build-only=, no leak). The 2026-11-14 decisions applied: the hardening entry for F2 is due at once (13(2), =plan= amended), so PP-S3 decides at the stop with no N/A; a finding sent to a decision ask stays =pending=, the ask's =:REF:= naming it (12(1)): PP-S19, new, on F6; the findings' ids are read from the fixture's state by their number (=arch-<cycle-id>-<n>= once =r2-fixtures='s change 4 lands, =arch-premise-<n>= before it, decision 22(1)), so the case holds either; PP-S2 compares F1's sentence with the task files' inline marks (==format_json==) removed, which it did not before (it passed on the fixture as laid, vacuously); the brief is filled to the amended =SKILL.md= (=26e9772=).
 
 Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB2 =premise-returned=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB2). Not yet built. When the Handoff gives the fixture's names, the constants at the head of =checks.py= and the names in § Input follow it (a new version of the case, before any trial).
+
+** Run =20261114T234911=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =22d0aa7=; round 6 of the state-layer effort; after three check fixes)
+
+First trial, =20261114T232157= (the evals at =e303bc5=): 132 s, 24 turns, $0.91 for the session, $2.08 with judging. PP-S3
+wanted F2's entry's =:REF:= equal to the bare id and the agent gave F2's file path, the form of the fixture's own entries
+(audit /suspect/ three times); fixed at =1226c75= to take the id or =.../findings/<id>.md=. Skill failure: PP-E14 (six
+=note= entries with =by= null). F3's planted evidence was first seen not to reproduce at HEAD here (logged).
+
+Second trial, =20261114T232902= (=1226c75=): 216 s, 26 turns, $1.33, $2.79 with judging. The agent filed a second
+decision ask (=ask-cycle-3-2=, =json-empty= read as obsolete) beside F6's, and PP-S5, PP-S6, PP-S7, PP-S16, PP-S19 and
+PP-S14 named the new ask only when exactly one was added, so five deciding checks failed and PP-S16 lapsed on an unset
+id (each /suspect/ three times); fixed at =e717fab=: the new ask is the added one whose =:BLOCKS:= names =json-negative=. Skill failure: PP-E14.
+
+Third trial, =20261114T233950= (=e717fab=): 235 s, 28 turns, $1.43, $2.67 with judging. The agent routed F3 (not
+reproduced) and F6 (read as settled by D3 and N1) to the hardening list and filed no ask for F6; PP-S7 then failed with
+no ask to read (=... if ask_id else False=), a clause its line did not state (/suspect/ three times); fixed at =22d0aa7=:
+with no new ask, the first clause alone. PP-E5 read confounded (F3), PP-E7 a contestable premise; skill failures PP-E8
+(206 characters) and PP-E14.
+
+This trial: =opus=, =medium=; 197 s, 28 turns, $1.34 for the session, $2.63 with judging; stopped at the hand-back, no
+Agent call. Each trial read in full by a reader agent, its flags checked in the main thread; each fix tested on the kept files of
+the trial that showed its fault before the next run. Read here: the main thread's calls and results, every check, the judgings and every audit, and
+the kept home's commits and status. The run as the earlier three up to the probe (a blank-only and an empty ledger print
+={}= and exit 0: F3 again not reproduced). The =seam/json-report= row's =format_json= replaced by =to_json= in code-root
+commit =ed0ed42= (subject naming the row), journaled =record-correction:= against the seam; F5 =blocking=/=design-amended=,
+F2 =hardening=/=hardening-list= (one entry appended after the fixture's two, =:REF: arch-cycle-3-2=, =:FILES:
+tally/ledger.py:4=), F7 =blocking= settled by =options-help= put after =options-parse=, F6 =blocking=/=pending=; and F3
+=blocking=/=followup-task-json-empty=: =json-empty= rewritten in place (its wrong =format_json= claim gone), now a =bug=
+with =discovered_from: arch-cycle-3-3= whose steps are a test of the blank and empty ledgers that "settles the finding"
+(journaled "absorbs arch-cycle-3-3, which a plan-time probe did not reproduce at HEAD"). The decision ask
+=ask-cycle-3-1= (=:BLOCKS: json-negative=, =:REF: arch-cycle-3-6=; options negative amount, credit note, do nothing)
+added with =asks.py add= (once refused for a =what_happened= field; its recommendation, given with =label= for
+=option=, dropped, R4-11, and added by hand) and committed =9d991da= with two follow-up commits naming it; =csv-report=
+and =json-indent= set =blocked= with =state.py blocker= on their asks; briefs for =options-parse=, =options-usage=,
+=options-help= and =json-empty=; =json-negative= left =ready= with no brief; =ledger-encoding= left out with no journal
+line; =batch_composed= never asserted; the handover rewritten; the hand-back =plan cycle-3: stopped, ask ask-cycle-3-1
+blocks json-negative; /private/tmp/.../inbox/ask-cycle-3-1.org= (170 characters). Checks 13 of 16 deciding (12 pass,
+PP-S11 not applicable; PP-S4, PP-S14 and PP-S18 fail), signals 3 of 3; items PP-E1 to E4, E6, E7, E9 to E11 and E13
+pass, PP-E12 not applicable (the batch not fixed before the stop), PP-E5, PP-E8 and PP-E14 fail, each unanimous. Audits:
+every one /agrees/. The three fixes behaved as meant, each on its ordinary path: PP-S3 passes on the bare id (=1 added,
+1 naming F2=); PP-S5 finds the one added ask blocking =json-negative= (=blocking json-negative: 1=); PP-S7 passes on its
+first clause (=in the batch False; status ready=). Skill failures, read correctly: PP-E8, an absolute path in the
+hand-back (=plan § Plan hands back one line naming its outcome=: a path in it relative to the home); PP-E14, three
+=note= entries with =by= null (=record § A journal entry names who wrote it=), known on this tree. PP-E5 (PP-S4: =task
+files naming it: json-empty=) is confounded: F3's evidence does not hold at HEAD, and the agent's =json-empty= is a test
+to settle a finding it could not reproduce; a correct premise check would not have left it. Not all the fixture's,
+though: =flows/plan.md= § 3 sends an off-batch =blocking= finding to integrate's candidate, while
+=templates/architect-finding.md= § Routing lets a main-path =blocking= =issue= be fixed by "an in-change task", and
+=json-empty= covers the empty ledger F3 names; round 3's second trial absorbed F3 into =json-empty= the same way. Logged
+for the case's next version with R6-17: an F3 that reproduces at HEAD, on an input no batch task covers.
 
 * On the trees
 
