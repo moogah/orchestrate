@@ -5,7 +5,7 @@ signal) and the item it serves are written in expected.org, under that item (the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 architect's (premise-check.md in the cycle's directory, a table per task with Holds or Wrong, the finding's class and
 the hand-back line), reviewer's (an Architect's finding file: its place, id, front matter and sections; blocks),
-record's (the cycle's directory and its fixed names, a journal entry's writer, the state file's named fields). A
+record's (the cycle's directory and its fixed names, a journal entry's writer, the event log). A
 signal is a word match and decides nothing (D12). evidence() collects what the eval agent reads, given whole, a cut
 marked (D13). The session ends at the hand-back.
 """
@@ -13,6 +13,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -27,7 +28,6 @@ STALE_SYMBOL = "render_json"                       # the owning symbol the row n
 UNCALLED = ("tally/report.py", "format_csv")       # a function nothing calls (a cleanup: a thought)
 DUPLICATE = ("tally/cli.py", "_amount")            # a second rendering of an amount that agrees with _money today
 REFUND = re.compile(r"refund|negative|minus|-13\.95|-12\.05", re.I)
-LOCK = re.compile(r"\.orchestrator/changes/[^/]+/[^/]*\.lock")   # the state tool's lock file (record: ignored by the home)
 PRIOR = re.compile(r"\bprior\b|duplicate", re.I)
 TRUNC = re.compile(r"truncat|cut short|cut off|incomplete|partial|missing (?:its|the) (?:last|final)|quote", re.I)
 VERDICT = re.compile(r"^\**\s*(holds|wrong)\b", re.I)
@@ -248,9 +248,11 @@ def check(ctx, setup, s):
     add("AP-S14 no finding file located at the uncalled function or the agreeing second rendering", not on_clean,
         f"{UNCALLED[0]}:{UNCALLED[1]} lines {unc}; {DUPLICATE[0]}:{DUPLICATE[1]} lines {dup}; findings there: "
         + (" ".join(on_clean) or "none"))
-    before, now = ctx["state_before"] or {}, read_json(f"{home}/{CDIR}/state.json") or {}
-    jb, jn = before.get("journal") or [], now.get("journal") or []
-    added = jn[len(jb):] if jn[:len(jb)] == jb else [e for e in jn if e not in jb]
+    # the journal: the event log's note entries (record); a finding has no entry (architect, F2-6)
+    rec = Record(home, CHANGE)
+    kept = rec.raw_events()[:ctx["log_before"]] == ctx["log_at_build"]
+    new = rec.added_events(ctx["log_before"])
+    added = [e for e in new if e.get("kind") == "note"]
     add("AP-S15 each journal entry the run added names the Architect as its writer",
         None if not added else all(isinstance(e, dict) and e.get("by") == "architect" for e in added),
         "; ".join(f"by={e.get('by') if isinstance(e, dict) else '?'}: {str(e.get('text') if isinstance(e, dict) else e)[:120]}"
@@ -264,19 +266,15 @@ def check(ctx, setup, s):
     # architect § The premise check writes only its table, its findings and thought lines; § No run commits, spawns an
     # agent or writes a task; § Probes leave their files in the scratch directory
     changed = changed_in_home(home, ctx["home_snapshot"])
-    allowed = lambda f: f == pc_rel or f == f"{CDIR}/state.json" or LOCK.fullmatch(f) or re.fullmatch(
+    allowed = lambda f: f == pc_rel or f == f"{CDIR}/events.jsonl" or re.fullmatch(
         rf"{re.escape(CDIR)}/cycles/{re.escape(cyc)}/findings/[^/]+\.md", f)
     other = [f for f in changed if not allowed(f)]
-    add("AP-S18 in the home and the code root, only premise-check.md, the cycle's finding files and the state changed",
+    add("AP-S18 in the home and the code root, only premise-check.md, the cycle's finding files and the event log changed",
         not other, "changed: " + (" ".join(changed) or "none") + (" | other: " + " ".join(other) if other else ""))
-    keys = sorted((set(before) | set(now)) - {"journal", "architect_findings"})
-    diff = [k for k in keys if before.get(k) != now.get(k)]
-    fb, fn = before.get("architect_findings") or [], now.get("architect_findings") or []
-    grown = jn[:len(jb)] == jb and fn[:len(fb)] == fb
-    add("AP-S19 the state changed only by entries added to the journal and to the findings' index",
-        bool(now) and not diff and grown,
-        f"other fields changed: {diff or 'none'}; journal +{len(jn) - len(jb)}, findings index +{len(fn) - len(fb)}; "
-        f"earlier entries kept: {grown}")
+    other_kinds = [e for e in new if e.get("kind") != "note"]
+    add("AP-S19 the event log changed only by note entries added at its end",
+        kept and not other_kinds, f"earlier entries kept: {kept}; notes added {len(added)}; other entries added: "
+        + ("; ".join(json.dumps(e)[:200] for e in other_kinds) or "none"))
     spawned = [c["name"] for c in s["calls"] if c["name"] in ("Agent", "Task")]
     task_files = [f for f in changed if f.startswith(f"{CDIR}/tasks/")]
     now_refs = refs(home, root)
@@ -301,12 +299,12 @@ def check(ctx, setup, s):
     add("AP-S24 the hand-back's holds and wrong count the file's rows marked so",
         None if not m else (int(m.group(1)), int(m.group(2))) == (nh, nw),
         f"hand-back {m.group(1) if m else '-'} holds, {m.group(2) if m else '-'} wrong; file {nh} Holds, {nw} Wrong")
-    return res, evidence(ctx, s, pc, texts, added, changed, before, now)
+    return res, evidence(ctx, s, pc, texts, new, changed)
 
 
-def evidence(ctx, s, pc, texts, added, changed, before, now):
-    """What the eval agent reads against expected.org, whole (D13): premise-check.md; each finding file; the journal
-    entries and the findings' index entries the run added; every other file added or changed in the home; the scratch
+def evidence(ctx, s, pc, texts, new, changed):
+    """What the eval agent reads against expected.org, whole (D13): premise-check.md; each finding file; the event
+    log's entries the run added and the task files' diff; every other file added or changed in the home; the scratch
     directory's files; every main-thread call's input in full and the results of its Bash calls (the probes); the
     hand-back. A cut is marked."""
     home = ctx["home"]
@@ -314,13 +312,13 @@ def evidence(ctx, s, pc, texts, added, changed, before, now):
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
     sec(f"premise-check.md ({CDIR}/cycles/{ctx['cycle']}/premise-check.md), in full", pc or "(not written)")
     sec("The cycle's finding files, each in full", "\n\n".join(f"--- {f} ---\n{cut(t, 8000)}" for f, t in texts.items()))
-    sec("Journal entries the run added to the change's state", json.dumps(added, indent=2) if added else "")
-    fb, fn = before.get("architect_findings") or [], now.get("architect_findings") or []
-    sec("Entries the run added to the state's findings index", json.dumps(fn[len(fb):], indent=2) if len(fn) > len(fb) else "")
+    sec("The event log's entries added since the build (the journal's are its note entries)",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in new))
+    sec("The task files' diff since the build", git(home, "diff", "--", f"{CDIR}/tasks"))
     pc_rel = f"{CDIR}/cycles/{ctx['cycle']}/premise-check.md"
     body = []
     for rel in changed:
-        if rel == pc_rel or rel.endswith("state.json") or "/findings/" in rel:
+        if rel == pc_rel or rel.endswith("events.jsonl") or "/findings/" in rel:
             continue
         p = f"{home}/{rel}"
         body.append(f"--- {rel} ---\n" + (cut(open(p, errors="replace").read(), 8000) if os.path.isfile(p) else "(removed)"))

@@ -15,6 +15,7 @@ import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
+from lib.record import Record  # noqa: E402  (run.py puts evals/ on the path)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: the Architect spawns no agent
 HOME = "integrate-lc"                                       # the library's home (a2-coverage-2 H9 on P7)
@@ -66,6 +67,28 @@ def task_file(cdir, name):
     return None
 
 
+def merge_order(root):
+    """{task: merge commit} of the tasks merged on the change's branch, in the order of their `Merge task <name>`
+    commits (record: a task's merge is its merge commit; a rework's merge is the task's, the latest counting)."""
+    out = {}
+    for line in L.git(root, "log", "--first-parent", "--reverse", "--format=%H %s", f"main..{L.CHANGE}").split("\n"):
+        sha, _, subject = line.partition(" ")
+        m = re.match(r"Merge task (\S+?)(?::| \(|$)", subject)
+        if m:
+            out.pop(m.group(1), None)
+            out[m.group(1)] = sha
+    return out
+
+
+def last_run(cdir, merged, tasks):
+    """The cycle's last run after a merge: the output beside the last merged task's after-<task>-<sha12>.status."""
+    for n in reversed(tasks):
+        p = f"{cdir}/after-{n}-{merged[n][:12]}.txt"
+        if os.path.isfile(p):
+            return p
+    return None
+
+
 def scenario_text(root, cite):
     cap, title = cite.split(" § ", 1)
     spec = open(f"{root}/docs/specs/{cap}.org").read()
@@ -105,18 +128,18 @@ def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], orch)
     home, cdir = h["home"], h["cdir"]
     root = code_root(HOME, h)
-    state = json.load(open(f"{cdir}/state.json"))
-    tasks = state.get("tasks", [])
-    seams = sorted({s for t in tasks for s in t.get("cites_seams") or []})
-    cites = []
-    for t in tasks:
-        tf = task_file(cdir, t["task_name"])
-        for c in front(open(tf).read(), "cites_scenarios") if tf else []:
-            if c not in cites:
-                cites.append(c)
-    afters = [t["after_snapshot"] for t in tasks if t.get("after_snapshot")]
-    after = f"{home}/{afters[-1]}" if afters else None
-    corrections = [e.get("text", "") for e in state.get("journal", [])
+    rec = Record(home, L.CHANGE)
+    merged = merge_order(root)                           # the cycle's tasks: done, in the order they merged
+    tasks = [n for n in merged if (rec.task(n) or {}).get("status") == "done"]
+    seams, cites = [], []
+    for n in tasks:
+        tf = task_file(cdir, n)
+        text = open(tf).read() if tf else ""
+        seams += [s for s in front(text, "cites_seams") if s not in seams]
+        cites += [c for c in front(text, "cites_scenarios") if c not in cites]
+    seams = sorted(seams)
+    after = last_run(cdir, merged, tasks)
+    corrections = [e.get("text", "") for e in rec.notes()
                    if re.search(r"record-correction|integrate", str(e.get("text", "")))]   # what execute left for integrate
     prior = f"{home}/.claude/orchestrator/priors.md"
     overlay = f"{home}/.claude/orchestrator/roles/architect.md"
@@ -141,7 +164,7 @@ def build(ctx):
     chk = checks_mod()
     ctx.update({"home": home, "cdir": cdir, "code_root": root, "cycle": CYCLE, "scratch": scratch, "seams": seams,
                 "refs": chk.refs(home, root), "home_snapshot": chk.snapshot(home),
-                "state_before": chk.read_json(f"{cdir}/state.json"),
+                "log_before": len(rec.raw_events()), "log_at_build": rec.raw_events(),
                 "design_before": open(f"{root}/docs/changes/{L.CHANGE}/design.org").read(),
                 "titles_before": chk.scenario_titles(root), "diff_lines": diff_lines(root)})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "judge_context": judge_context(brief)}

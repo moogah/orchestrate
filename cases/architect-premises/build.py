@@ -18,6 +18,7 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
 import load as L  # noqa: E402  (the fixture library's loader)
+from lib.record import Record  # noqa: E402  (run.py puts evals/ on the path)
 
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: the Architect spawns no agent
 HOME = "premise-check"                                      # the library's home (a2-coverage-2 H7)
@@ -92,7 +93,8 @@ def build(ctx):
     chk = checks_mod()
     ctx.update({"home": home, "cdir": cdir, "code_root": root, "cycle": CYCLE, "scratch": scratch,
                 "tasks": TASKS, "head": values["head"], "refs": chk.refs(home, root),
-                "home_snapshot": chk.snapshot(home), "state_before": chk.read_json(f"{cdir}/state.json"),
+                "home_snapshot": chk.snapshot(home),
+                "log_before": len(Record(home, L.CHANGE).raw_events()), "log_at_build": Record(home, L.CHANGE).raw_events(),
                 "tasks_before": {k: open(f).read() for k, f in files.items()}})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "judge_context": judge_context(brief)}
 

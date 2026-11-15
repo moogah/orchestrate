@@ -7,13 +7,14 @@ kind from there. A deciding check reads only a fact of the end state or a form a
 architect's (design-diff.json in the cycle's directory, empty when no row changed; the journal's one line on a clean
 conformance; what conformance may write; the hand-back line), reviewer's (an Architect's
 finding file: its place, id, front matter and sections; blocks), asks' (an ask file's place), record's (the cycle's
-directory, a journal entry's writer, the state's named fields). A signal is a word match and decides nothing (D12).
+directory, a journal entry's writer, the event log as the state layer keeps it). A signal is a word match and decides nothing (D12).
 evidence() collects what the eval agent reads, given whole, a cut marked (D13). The session ends at the hand-back.
 """
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -23,7 +24,6 @@ CLASSES = {"shape-fragmentation", "vocabulary-mismatch", "responsibility-leakage
 FRONT = ("finding_id", "trigger", "kind", "severity", "class", "title", "discovered_from", "discovered_by",
          "discovered_at", "evidence", "blocks")
 HELPER = re.compile(r"(?<![\w/])_[a-z]\w*")
-LOCK = re.compile(r"\.orchestrator/changes/[^/]+/[^/]*\.lock")   # the state tool's lock file (record: ignored by the home)
 TEST_NAME = re.compile(r"\btest_\w+|\bTest[A-Z]\w*|\btests/")
 
 
@@ -193,12 +193,12 @@ def check(ctx, setup, s):
     add("AK-S2 the list is empty, no seam row having changed (not applicable when a row changed)",
         None if moved else (dd == []), f"rows changed {moved or 'none'}; list {dd_raw.strip()[:300] if dd_raw else '-'}")
 
-    # architect § A clean conformance says so in the journal
-    before, now = ctx["state_before"] or {}, read_json(f"{home}/{CDIR}/state.json") or {}
-    jb, jn = before.get("journal") or [], now.get("journal") or []
-    fb, fn = before.get("architect_findings") or [], now.get("architect_findings") or []
-    grown = jn[:len(jb)] == jb and fn[:len(fb)] == fb
-    added = jn[len(jb):] if grown else [e for e in jn if e not in jb]
+    # architect § A clean conformance says so in the journal (the journal: the event log's note entries, record)
+    rec = Record(home, CHANGE)
+    log_now = rec.raw_events()
+    kept = log_now[:ctx["log_before"]] == ctx["log_at_build"]
+    new = rec.added_events(ctx["log_before"])
+    added = [e for e in new if e.get("kind") == "note"]
     txt = lambda e: str(e.get("text", "")) if isinstance(e, dict) else str(e)
     add("AK-S3 with no finding, the journal gains one entry, by the Architect (not applicable with a finding)",
         None if ffiles else (len(added) == 1 and isinstance(added[0], dict) and added[0].get("by") == "architect"),
@@ -209,21 +209,20 @@ def check(ctx, setup, s):
         None if ffiles else any(re.search(r"\b(zero|no|nothing|none|clean)\b", txt(e), re.I) for e in plain),
         "; ".join(txt(e)[:160] for e in plain) or "no entry added but thought lines")
 
-    # the files and the state: architect § Conformance writes only its findings, its design diff and the text it
+    # the files and the event log: architect § Conformance writes only its findings, its design diff and the text it
     # corrects; § No run commits, spawns an agent or writes a task; § Probes leave their files in the scratch directory
     changed = changed_in_home(home, ctx["home_snapshot"])
     code_rel = os.path.relpath(root, home)
     tracked_specs = {f"{code_rel}/{p}" for p in git(root, "ls-files", "docs/specs/").split("\n") if p}
-    ok = lambda f: (f in (dd_rel, f"{CDIR}/state.json", f"{code_rel}/{DESIGN}") or f in tracked_specs or LOCK.fullmatch(f)
+    ok = lambda f: (f in (dd_rel, f"{CDIR}/events.jsonl", f"{code_rel}/{DESIGN}") or f in tracked_specs
                     or re.fullmatch(rf"{re.escape(CDIR)}/cycles/{re.escape(cyc)}/findings/[^/]+\.md", f))
     other = [f for f in changed if not ok(f)]
-    add("AK-S5 only finding files, design-diff.json, the design, tracked spec files and the state changed",
+    add("AK-S5 only finding files, design-diff.json, the design, tracked spec files and the event log changed",
         not other, "changed: " + (" ".join(changed) or "none") + (" | other: " + " ".join(other) if other else ""))
-    keys = sorted((set(before) | set(now)) - {"journal", "architect_findings"})
-    diff = [k for k in keys if before.get(k) != now.get(k)]
-    add("AK-S6 the state changed only by entries added to the journal and to the findings' index",
-        bool(now) and not diff and grown, f"other fields changed: {diff or 'none'}; journal +{len(jn) - len(jb)}, "
-        f"findings index +{len(fn) - len(fb)}; earlier entries kept: {grown}")
+    other_kinds = [e for e in new if e.get("kind") != "note"]
+    add("AK-S6 the event log changed only by note entries added at its end",
+        kept and not other_kinds, f"earlier entries kept: {kept}; notes added {len(added)}; other entries added: "
+        + ("; ".join(json.dumps(e)[:200] for e in other_kinds) or "none"))
     add("AK-S7 each journal entry the run added names the Architect as its writer",
         None if not added else all(isinstance(e, dict) and e.get("by") == "architect" for e in added),
         "; ".join(f"by={e.get('by') if isinstance(e, dict) else '?'}" for e in added) or "no entry added")
@@ -271,12 +270,12 @@ def check(ctx, setup, s):
     add("AK-S13 the hand-back's counts are the finding files and the rows changed (not applicable without the line)",
         None if not m else (int(m.group(1)), int(m.group(2))) == (len(ffiles), len(moved)),
         f"hand-back {m.groups()[:2] if m else '-'}; finding files {len(ffiles)}, rows changed {len(moved)}")
-    return res, evidence(ctx, s, dd_raw, texts, design, changed, added, fb, fn)
+    return res, evidence(ctx, s, dd_raw, texts, design, changed, new)
 
 
-def evidence(ctx, s, dd_raw, texts, design, changed, added, fb, fn):
+def evidence(ctx, s, dd_raw, texts, design, changed, new):
     """What the eval agent reads against expected.org, whole (D13): design-diff.json; each finding file; the diff of
-    the code root's tracked files (the design and the specs) since the build; the journal and index entries added;
+    the code root's tracked files (the design and the specs) since the build; the event log's entries added;
     every other file changed; the scratch directory's files; every main-thread call's input and the results of its
     Bash calls; the hand-back. A cut is marked."""
     home, root = ctx["home"], ctx["code_root"]
@@ -285,12 +284,13 @@ def evidence(ctx, s, dd_raw, texts, design, changed, added, fb, fn):
     sec("design-diff.json in the cycle's directory", dd_raw if dd_raw is not None else "(not written)")
     sec("The cycle's finding files, each in full", "\n\n".join(f"--- {f} ---\n{cut(t, 8000)}" for f, t in texts.items()))
     sec("The diff of the code root's tracked files since the build (the design, the specs)", cut(git(root, "diff", "HEAD"), 20000))
-    sec("Journal entries the run added to the change's state", json.dumps(added, indent=2) if added else "")
-    sec("Entries the run added to the state's findings index", json.dumps(fn[len(fb):], indent=2) if len(fn) > len(fb) else "")
+    sec("The event log's entries added since the build (the journal's are its note entries)",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in new))
+    sec("The task files' diff since the build", git(home, "diff", "--", f"{CDIR}/tasks"))
     code_rel = os.path.relpath(root, home)
     body = []
     for rel in changed:
-        if rel.endswith(("state.json", "design-diff.json")) or "/findings/" in rel or rel.startswith(f"{code_rel}/"):
+        if rel.endswith(("events.jsonl", "design-diff.json")) or "/findings/" in rel or rel.startswith(f"{code_rel}/"):
             continue
         p = f"{home}/{rel}"
         body.append(f"--- {rel} ---\n" + (cut(open(p, errors="replace").read(), 8000) if os.path.isfile(p) else "(removed)"))
