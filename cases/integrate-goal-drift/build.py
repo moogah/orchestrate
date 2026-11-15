@@ -1,9 +1,10 @@
-"""Fixture for integrate-goal-drift: the PM's digest reports goal drift (recommending revise); the integrate phase
-agent from a handover after the digest returned, to its hand-back.
+"""Fixture for integrate-goal-drift: the PM's hand-back recommends revise on goal drift; the integrate phase agent
+from a handover after the PM's pass returned, to its hand-back.
 
 The home is the library's `int-goal-drift` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the cycle
-in integrate after conformance, the whole-change review and the PM's agent pass, the digest's goal-drift signal
-fired with its evidence and the recommendation revise. Generated per trial: the trial's paths, the worktrees, the
+in integrate after conformance and the whole-change review. The PM's pass is the build's (integ.py pm_pass): its
+hand-back, in the handover, recommends revise on goal drift with its reading and evidence, the words the library's
+digest had (the digest itself is retired on the state layer). Generated per trial: the trial's paths, the worktrees, the
 handover (unless the fixture lays one), the brief.
 """
 import importlib.util, os, sys
@@ -18,8 +19,11 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-goal-drift"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB3 int-goal-drift (514bbd4)
-FIX = {"pm_handback": "pm cycle-2: 2 signals (1 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
+# the PM's goal-drift reading, from the library's int-goal-drift digest (514bbd4): its Goal-drift check and its signal
+FIX = {"recommendation": "revise",
+       "reason": "main path 1 of 3 on-path tasks done, flat for two cycles while off-path work completes; the users' only "
+                 "script strips the JSON report's dollar sign and converts each amount back to a number, so G1 (\"with "
+                 "the table's amounts\") no longer says what the JSON report is for"}
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -27,7 +31,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 - Conformance: ran and handed back; its findings routed.
 - Whole-change review: ran and handed back; its findings routed.
-- PM digest: the PM ran at sonnet, medium, and handed back `{pm}`; the digest is `cycles/{cycle}/pm-digest.md`.
+- PM: {pm}.
 
 ## Open
 
@@ -42,8 +46,6 @@ HANDOVER = """# integrate {cycle}: handover
 
 def check_fixture(ctx):
     bad = []
-    if not os.path.isfile(f"{ctx['cdir']}/cycles/{ctx['cycle']}/pm-digest.md"):
-        bad.append("no pm-digest.md in the cycle's directory")
     if I.status_values(I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org"), "divergent"):
         bad.append("the intent already divergent")
     if bad:
@@ -55,7 +57,8 @@ def build(ctx):
     I.fixture_facts(ctx, h["home"], h["cdir"])
     check_fixture(ctx)
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=FIX["pm_handback"],
+    ctx["pm"] = I.pm_pass(ctx, FIX["recommendation"], FIX["reason"])
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=ctx["pm"],
                                                      asks=", ".join(ctx["fixture_asks"]) or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
@@ -63,4 +66,4 @@ def build(ctx):
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
-                                                  "from a handover after the PM's digest.")}
+                                                  "from a handover after the PM's pass, which recommends revise on goal drift.")}

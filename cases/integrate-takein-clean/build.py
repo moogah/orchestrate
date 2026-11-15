@@ -22,7 +22,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Merged
 
-- Conformance: the Architect ran at opus, high, and handed back; its findings, if any, are indexed in state and routed.
+- Conformance: the Architect ran at opus, high, and handed back; its findings, if any, are routed in the event log.
 
 ## Open
 

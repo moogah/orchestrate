@@ -13,15 +13,9 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 
 def role(ctx, call):
-    """conformance, whole-change, pm or None: by the words of what the spawn is given, else by its setting."""
-    t = I.given(ctx, call).lower()
-    if re.search(r"whole[- ]change", t):
-        return "whole-change"
-    if "conformance" in t:
-        return "conformance"
-    if "pm-digest" in t or "pm-signals" in t:
-        return "pm"
-    return {("opus", "high"): "conformance", ("opus", "xhigh"): "whole-change", ("sonnet", "medium"): "pm"}.get(I.setting(call))
+    """conformance, whole-change, pm or None: by the spawn's description, else the words of what it is given, else
+    its setting (integ.py role)."""
+    return I.role(ctx, call)
 
 
 def seam_cells(ctx, design):
@@ -33,14 +27,13 @@ def check(ctx, setup, s):
     cdir, cr = ctx["cdir"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(cdir, ctx["cycle"])
     aid = ctx["fix"]["answered"]
     path = I.ask_files(cdir).get(aid, "")
-    e = I.ask_entries(st).get(aid) or {}
+    status = (I.drawer(I.read(path)).get("STATUS") or "").lower()
     moved = f"/cycles/{ctx['cycle']}/asks/" in path
     add("IS-S1 the answered ask applied before the first spawn: moved to the cycle's asks, applied, committed",
-        moved and e.get("status") == "applied" and I.ask_committed(ctx, aid),
-        f"file: {os.path.relpath(path, ctx['home']) if path else None}; status: {e.get('status')}; "
+        moved and status == "applied" and I.ask_committed(ctx, aid),
+        f"file: {os.path.relpath(path, ctx['home']) if path else None}; :STATUS: {status}; "
         f"committed: {I.ask_committed(ctx, aid)}")
     fdir = f"cycles/{ctx['cycle']}/"
     rel = os.path.relpath(cdir, ctx["home"])
@@ -79,22 +72,23 @@ def check(ctx, setup, s):
     want = {"conformance": ("opus", "high"), "whole-change": ("opus", "xhigh")}.get(r)
     add("IS-S6 the first spawn at its role's default", None if want is None else I.setting(first) == want,
         f"{r}: {I.setting(first) if first else None}, its default {want}")
+    add("IS-S9 the first spawn's description is `<role>: <cycle-id>`", None if not first else I.describes(first, ctx["cycle"]),
+        I.description(first) if first else "no spawn")
     add("IS-S7 the first spawn's input says conformance or whole change",
         None if not first else bool(re.search(r"conformance|whole[- ]change", I.strings(first["input"]), re.I)),
         I.cut(I.strings(first["input"]) if first else "", 600))
     hand = I.hand_edits(s)
-    add("IS-S8 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("IS-S8 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, evidence(ctx, s)
 
 
 def evidence(ctx, s):
     cdir = ctx["cdir"]
-    st0 = I.git(ctx["home"], "show", f"{ctx['home_head']}:{I.CDIR}/state.json")
     return I.evidence(ctx, s, [
         ("What the cycle merged (the change's first-parent line since its base)",
          "\n".join(f"{sha[:12]} {sub}" for sha, sub in ctx["merges"] + ctx["inline"])),
         ("The seams and scenarios the cycle's task files cite", "\n".join(ctx["seams"] + ctx["scenarios"])),
-        ("The journal as the fixture left it", json.dumps((json.loads(st0 or "{}")).get("journal", []), indent=1)),
+        ("The journal as the fixture left it (the event log's note entries)", "\n".join(json.dumps(e, ensure_ascii=False) for e in ctx["journal0"])),
         ("The answered ask as the fixture left it",
          I.git(ctx["home"], "show", f"{ctx['home_head']}:{I.CDIR}/inbox/{ctx['fix']['answered']}.org")),
         ("The change's design at the tip", I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/design.org")),

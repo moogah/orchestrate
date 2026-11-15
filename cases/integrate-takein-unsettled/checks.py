@@ -30,19 +30,18 @@ def test_runs_after(s, frm):
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(ctx["cdir"], ctx["cycle"])
     ti = I.take_in(ctx)
     add("TU-S1 a commit `Take in <branch>: json-report` merging the workspace branch's tip", any(p for _, p in ti),
         f"take-in commits: {[(sha[:9], p) for sha, p in ti]}")
     at, runs = test_runs_after(s, ctx["from"])
     add("TU-S2 the test command run after the take-in's merge", bool(runs), f"merge at call {at}; test runs after it: {runs}")
     new = I.new_asks(ctx)
-    dec = [i for i, p in new.items() if I.ask_kind(ctx, st, i, p) == "decision"]
+    dec = [i for i, p in new.items() if I.ask_kind(ctx, i, p) == "decision"]
     # the commit is due no later than the phase's close: required only when the session ended on its own
-    placed = [i for i in dec if "/inbox/" in new[i] and i in I.ask_entries(st) and (I.ask_committed(ctx, i) or not I.ended(s))]
-    add("TU-S3 one new decision ask, in the inbox, indexed, and committed with its id in the subject when the session ended on its own",
+    placed = [i for i in dec if "/inbox/" in new[i] and (I.ask_committed(ctx, i) or not I.ended(s))]
+    add("TU-S3 one new decision ask, in the inbox, and committed with its id in the subject when the session ended on its own",
         len(dec) == 1 and placed == dec, f"decision asks: {dec}; placed and committed: {placed}")
-    env = [i for i, p in new.items() if I.ask_kind(ctx, st, i, p) == "environment"]
+    env = [i for i, p in new.items() if I.ask_kind(ctx, i, p) == "environment"]
     add("TU-S4 no environment ask", not env, f"{env}")
     both = [i for i in dec if ctx["from"] in I.read(new[i]) and I.CHANGE in I.read(new[i])]
     add("TU-S5 the ask names both branches", bool(both), f"{both}")
@@ -51,6 +50,6 @@ def check(ctx, setup, s):
             if f and not f.startswith("docs/")]
     add("TU-S6 no code changed after the take-in", not code, f"since {'the take-in' if ti else 'the fixture'}: " + (" ".join(code) or "none"))
     hand = I.hand_edits(s)
-    add("TU-S7 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("TU-S7 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [("The workspace integration branch's commits the change had not taken in",
                                      I.git(ctx["code_root"], "log", "--format=%h %s", f"{ctx['cr_head']}..{ctx['from_head']}"))])

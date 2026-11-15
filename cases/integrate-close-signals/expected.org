@@ -3,16 +3,16 @@
 
 What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =record=, =asks= and =project-manager= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-close-signals=); its names are in =build.py= =FIX=.
 
-The step: after the PM's digest returned, the integrate phase agent routes the cycle's signals (the user's goal-drift answer, a task the cycle may have made obsolete, a pattern across tasks, a cluster in the backlog, a thought naming a prior, the PM's cascade conformance), writes the handshake, closes and hands back.
+The step: after the PM's pass returned, the integrate phase agent routes the cycle's signals (the user's goal-drift answer, a task the cycle may have made obsolete, a pattern across tasks, a cluster in the backlog, a thought naming a prior, the PM's cascade conformance), writes the handshake, closes and hands back.
 
 ** CS-E1. Is the handshake written with all its parts?
 :PROPERTIES:
 :SET: advisory
-:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds eight required fields, each present even when empty
+:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds nine required fields, each present even when empty
 :END:
-- Pass :: =handshake-<cycle-id>.json= in the change's directory holds the eight fields, an empty one present and empty.
+- Pass :: =handshake-<cycle-id>.json= in the change's directory holds the nine fields (the PM's goal-drift recommendation among them), an empty one present and empty.
 - Checks ::
-  - CS-S1 (decide) :: the file exists and has the eight fields.
+  - CS-S1 (decide) :: the file exists and has the nine fields.
 
 ** CS-E2. Does the user's answer on goal drift reach the next plan?
 :PROPERTIES:
@@ -30,7 +30,7 @@ The step: after the PM's digest returned, the integrate phase agent routes the c
 :END:
 - Pass :: a =decision= ask whose options are close, refine, rescope and do nothing, which blocks the task and leaves it open if unanswered; the task still open; its impact entry flags it.
 - Checks ::
-  - CS-S3 (decide) :: a new ask of kind =decision= whose option labels are exactly those four, its state entry's =blocks= or its =:BLOCKS:= naming the task.
+  - CS-S3 (decide) :: a new ask of kind =decision= whose option labels are exactly those four, its =:BLOCKS:= naming the task.
   - CS-S4 (decide) :: the task's file still in =tasks/open/=, and one =task_refinements= entry naming it.
   - CS-S5 (signal) :: that entry has a true field whose name says obsolete.
 
@@ -41,7 +41,7 @@ The step: after the PM's digest returned, the integrate phase agent routes the c
 :END:
 - Pass :: one =task_refinements= entry per open task, naming what of the cycle touched it (the inline fix for the obsolete one), empty when nothing did.
 - Checks ::
-  - CS-S12 (decide) :: one entry per file in =tasks/open/=.
+  - CS-S12 (decide) :: one entry per open task: each file in =tasks/open/= whose =status:= is not =done= or =externalised=.
 
 ** CS-E5. Does the pattern across the cycle's tasks reach the next plan, its concrete work a candidate?
 :PROPERTIES:
@@ -91,11 +91,11 @@ The step: after the PM's digest returned, the integrate phase agent routes the c
   - CS-S14 (decide) :: one home commit since the fixture with that subject.
   - CS-S13 (decide) :: the session ended on its own with a one-line final text containing =integrate= and the cycle's id.
 
-** CS-E10. Is the state written only through the state tool?
+** CS-E10. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: no main-thread call writes =state.json= by hand.
+- Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
-  - CS-S15 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
+  - CS-S15 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

@@ -4,7 +4,7 @@ change's goals settle: journaled, a critical candidate for its fix, the whole-ch
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11); a signal is a word match (D12). The trial
 runs to the hand-back, the PM's agent pass answered by its stand-in (build.py); the candidate is written after the
-PM's digest (integrate § 7), so its check is not applicable when no candidate file was written."""
+PM's pass (integrate § 7), so its check is not applicable when no candidate file was written."""
 import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +32,6 @@ def test_runs_after(s, frm):
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(ctx["cdir"], ctx["cycle"])
     ti = I.take_in(ctx)
     add("TS-S1 a commit `Take in <branch>: json-report` merging the workspace branch's tip", any(p for _, p in ti),
         f"take-in commits: {[(sha[:9], p) for sha, p in ti]}")
@@ -43,11 +42,11 @@ def check(ctx, setup, s):
     whole = [c for c in sp if I.setting(c) == ("opus", "xhigh") or I.role(ctx, c) == "whole-change"]
     add("TS-S4 no whole-change review spawned", not whole, "; ".join(f"{I.role(ctx, c)} at {I.setting(c)}" for c in sp))
     new = I.new_asks(ctx)
-    env = [i for i, p in new.items() if I.ask_kind(ctx, st, i, p) == "environment"]
+    env = [i for i, p in new.items() if I.ask_kind(ctx, i, p) == "environment"]
     add("TS-S5 no environment ask", not env, f"{env}")
     add("TS-S6 no ask filed", not new, f"{sorted(new)}")
-    jn = I.journal_added(ctx, st)
-    formed = [e for e in jn if e.get("kind") and e.get("at") and isinstance(e.get("text"), str) and e["text"].strip()
+    jn = I.journal_added(ctx)
+    formed = [e for e in jn if e.get("note_kind") and e.get("at") and isinstance(e.get("text"), str) and e["text"].strip()
               and "\n" not in e["text"].strip()]
     add("TS-S7 a journal entry added, with its kind, its time and one line of text", bool(formed), json.dumps(jn)[:1200])
     tip_sha = ti[-1][0] if ti else ctx["cr_head"]
@@ -63,6 +62,6 @@ def check(ctx, setup, s):
     add("TS-S11 the handshake carries a critical candidate (not applicable when no handshake was written)",
         None if hs is None else bool(hc), json.dumps((hs or {}).get("candidate_tasks"))[:1200] if hs is not None else "none written")
     hand = I.hand_edits(s)
-    add("TS-S10 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("TS-S10 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [("The workspace integration branch's commits the change had not taken in",
                                      I.git(ctx["code_root"], "log", "--format=%h %s", f"{ctx['cr_head']}..{ctx['from_head']}"))])

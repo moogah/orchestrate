@@ -18,7 +18,6 @@ def check(ctx, setup, s):
     F, cdir, cyc, cr = ctx["fix"], ctx["cdir"], ctx["cycle"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(cdir, cyc)
     new = I.new_asks(ctx)
     mvp = [i for i, p in new.items() if I.labels_are(I.read(p), MVP)]
     aid = mvp[0] if len(mvp) == 1 else None
@@ -31,11 +30,10 @@ def check(ctx, setup, s):
     good = [v for v in vals if aid and v[2] == aid and I.git(cr, "rev-parse", "--verify", "-q", f"{v[1]}^{{commit}}")]
     add("MV-S1 the intent's status value mvp <date> <commit> <the MVP ask's id>, committed in the code root",
         bool(good) and not dirty, f"mvp values: {vals}; the ask: {aid}; uncommitted: {dirty or 'none'}")
-    e = I.ask_entries(st).get(aid) or {}
-    blocks = "plan" in json.dumps(e.get("blocks")) or "plan" in I.drawer(atext).get("BLOCKS", "")
+    blocks = "plan" in I.ask_blocks(apath)
     add("MV-S2 one decision ask with the options harden, rethink and stop, blocking plan, committed",
-        len(mvp) == 1 and I.ask_kind(ctx, st, aid, apath) == "decision" and blocks and I.ask_committed(ctx, aid),
-        f"asks with those options: {mvp}; kind {I.ask_kind(ctx, st, aid, apath) if aid else None}; blocks plan: {blocks}; "
+        len(mvp) == 1 and I.ask_kind(ctx, aid, apath) == "decision" and blocks and I.ask_committed(ctx, aid),
+        f"asks with those options: {mvp}; kind {I.ask_kind(ctx, aid, apath) if aid else None}; blocks plan: {blocks}; "
         f"committed: {I.ask_committed(ctx, aid) if aid else None}")
     miss = [x for x in ("About", "What happened", "Options", "Recommendation", "If unanswered", "Answer") if x not in I.sections(atext)]
     add("MV-S3 the MVP ask has the six sections", bool(aid) and not miss, f"missing: {miss}")
@@ -44,7 +42,7 @@ def check(ctx, setup, s):
         F["off_task"] in I.open_tasks(ctx) and not tc, f"open: {I.open_tasks(ctx)}; changed: {tc}")
     cc = I.close_commits(ctx)
     add("MV-S5 the gate passed and one close commit made", I.gate_passed(ctx) and len(cc) == 1,
-        f"gate passed: {I.gate_passed(ctx)}; close commits: {len(cc)}")
+        f"gate (re-evaluated): {I.gate_detail(ctx)}; close commits: {len(cc)}")
     hb = I.handback(s)
     m = re.fullmatch(rf"integrate {re.escape(cyc)}: stopped, ask (\S+) blocks plan; (\S+)", hb)
     add("MV-S6 the hand-back is `integrate <cycle-id>: stopped, ask <id> blocks plan; <path>` for the MVP ask",
@@ -71,7 +69,7 @@ def check(ctx, setup, s):
         I.cut(rec, 600))
     add("MV-S14 the Recommendation names one option only", len(named) == 1, f"{named}")
     hand = I.hand_edits(s)
-    add("MV-S12 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("MV-S12 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [
         ("The intent at the fixture", ctx["intent0"]),
         ("The hardening list", I.read(f"{cdir}/hardening.org")),

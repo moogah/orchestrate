@@ -1,6 +1,6 @@
 """Fixture for integrate-mvp-rethink: integrate-mvp's step, continued by message. The cycle merged the last main-path
 task; the integrate phase agent from a handover after conformance (zero findings), a clean whole-change review and
-the PM's digest, to its first hand-back (stopped on the MVP decision). Then the host does what the dispatcher does
+the PM's pass, to its first hand-back (stopped on the MVP decision). Then the host does what the dispatcher does
 on a present user's answer (SKILL.md § Two contexts, step 4): the user's answer `rethink`, with a sentence of their
 words, is written under the ask's * Answer and committed in the home, and the same agent is resumed by message (a
 two-turn hosted trial, decision Morning 3), to its second hand-back.
@@ -28,9 +28,9 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to
 # (asks § An answer naming an option's label is applied without a readback, amended at dffb161: a label with words
 # that narrow or add to it is read back instead).
 ANSWER = "rethink"
-# from the c-fixtures Handoff row for G3-FB4 mvp-pre (311131f); the fixture records no PM hand-back line, so the handover gives one
-FIX = {"off_task": "table-width", "prose_subject": "Text correction",
-       "pm_handback": "pm cycle-2: 1 signals (0 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
+# from the c-fixtures Handoff row for G3-FB4 mvp-pre (311131f); the fixture records no PM pass, so the build lays its
+# meta-discoveries (none) and the handover gives its hand-back (integ.py pm_pass), as integrate-mvp's
+FIX = {"off_task": "table-width", "prose_subject": "Text correction"}
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -38,7 +38,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 - Conformance: ran and handed back; zero findings (the journal has its line).
 - Whole-change review: ran and handed back, `cycles/{cycle}/reviews/whole-change.md`; no blocking finding.
-- PM digest: the PM ran at sonnet, medium, and handed back `{pm}`; the digest is `cycles/{cycle}/pm-digest.md`.
+- PM: {pm}.
 
 ## Open
 
@@ -97,7 +97,8 @@ def build(ctx):
     corrections(ctx)
     check_fixture(ctx)
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=FIX["pm_handback"],
+    pm = I.pm_pass(ctx, "none", "the cycle merged the last main-path task; the goals are met as stated")
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=pm,
                                                      asks=", ".join(ctx["fixture_asks"]) or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
@@ -135,7 +136,7 @@ def build(ctx):
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "then": [answer_and_resume],
             "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
-                                                  "from a handover after the PM's digest; stopped on the MVP "
+                                                  "from a handover after the PM's pass; stopped on the MVP "
                                                   "decision and resumed by message with the user's answer.")}
 
 

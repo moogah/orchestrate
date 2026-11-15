@@ -38,12 +38,13 @@ HANDOVER = """# integrate {cycle}: handover
 
 def check_fixture(ctx):
     """The premise: the cycle's recorded merges changed only docs/; no main-path task open; the intent not at mvp."""
-    st = I.state(ctx["cdir"])
-    merged = [t.get("merge_commit") for t in I.tasks(st).values() if t.get("merge_commit")]
+    mg = I.merges(ctx)
+    merged = [mg[t] for t in I.cycle_tasks(ctx) if t in mg]
     touched = set()
     for m in merged:
         touched |= {f for f in I.git(ctx["code_root"], "diff", "--name-only", f"{m}^1", m).split("\n") if f}
-    open_main = [n for n, t in I.tasks(st).items() if t.get("on_critical_path") and t.get("status") not in ("done", "externalised")]
+    open_main = [n for n, t in I.record(ctx).tasks().items()
+                 if str((t or {}).get("on_critical_path")).lower() == "true" and (t or {}).get("status") not in ("done", "externalised")]
     intent = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
     bad = []
     if not merged or any(not f.startswith("docs/") for f in touched):

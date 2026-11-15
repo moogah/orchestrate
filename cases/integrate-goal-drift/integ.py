@@ -3,29 +3,35 @@ each, so that a case's version is its own directory (evals/README.org § Version
 
 What a check may read (D11): facts of the end state, and the forms an accepted spec fixes. Here, from
 `integrate`: a record correction's subject and its Pinned by line, a take-in's subject, the intent's status
-values, the hand-back lines, the close commit's subject; from `record`: the change's directory and the cycle's
-names, the handshake's eight fields, a finding's entry (finding_id, path, decoration, resolution), an ask's
-entry (id, kind, status, blocks, path), a task's status and blocker_note, an agent's role names, the journal's
-fields; from `asks`: an ask's id and place, its sections, its :REF: and :BLOCKS:, its status values; from
-`integrate` § The hardening list: an entry's heading with (hardening) and its :REF:, :SEVERITY:, :FILES:.
-The intent's status line is read on its =#+STATUS:= line, which =opening= names (decision 9 D3, amended 2026-11-14).
+values, the hand-back lines, the close commit's subject, each spawned role's default setting; from `record` (the
+state layer's, on the tree under test): the change's directory and the cycle's names, the handshake's nine fields,
+a finding's routing and resolution (`finding-routed` entries of the event log), a task's status (its task file's
+`status:`), the journal (`note` entries), the open cycle and its phase and each phase's gate (the tree's own
+`state.py`), the close commits; from `asks`: an ask's id and place, its sections, its :KIND:, :REF: and :BLOCKS:,
+its status values; from `integrate` § The hardening list: an entry's heading with (hardening) and its :REF:,
+:SEVERITY:, :FILES:. The intent's status line is read on its =#+STATUS:= line, which =opening= names (decision 9
+D3, amended 2026-11-14). The record is the state layer's (fixtures/tally/README.org § The record's form): there is
+no state file, no ask index and no PM digest; the PM's goal-drift recommendation and meta-discoveries reach the
+handshake through its hand-back and its meta-discoveries file (`pm_pass`).
 """
-import json, os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402,F401
+from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
 TEST_RE = re.compile(r"unittest|pytest|\bmake test\b")
 RED = re.compile(r"^FAILED \((?:failures|errors)=\d+", re.M)
-# record § The handshake holds eight required fields, each present even when empty
-HANDSHAKE_FIELDS = ("design_diff", "pm_digest_path", "meta_discoveries", "user_resolved_goal_drift",
-                    "asks_for_user_open", "asks_for_user_resolved", "task_refinements", "candidate_tasks")
+# record § The handshake holds nine required fields, each present even when empty
+HANDSHAKE_FIELDS = ("design_diff", "meta_discoveries", "asks_for_user_open", "asks_for_user_resolved",
+                    "user_resolved_goal_drift", "goal_drift_recommendation", "task_refinements", "candidate_tasks",
+                    "journal")
 # record § A finding's resolution is one of a fixed list
 RESOLUTIONS = re.compile(r"(inline-fixed|design-amended|candidate-task-\S+|followup-task-\S+|reverted|"
                          r"accepted-with-note|hardening-list)$")
-# record § An agent's role and setting are from closed sets; the roles integrate spawns
+# integrate § Each agent integrate spawns runs at its role default (the Architect's, the Reviewer's, the PM's)
 ROLE_SETTING = {"architect-conformance": ("opus", "high"), "reviewer-whole-change": ("opus", "xhigh"),
                 "pm": ("sonnet", "medium")}
 
@@ -114,26 +120,46 @@ def walk(x, key):
     return out
 
 
-def state(cdir, cycle=None):
-    """The change's state: the live state.json, or the cycle's archived one when the live file is gone."""
-    st = read_json(f"{cdir}/state.json")
-    if st is None and cycle:
-        st = read_json(f"{cdir}/cycles/{cycle}/state.json")
-    return st or {}
+def record(ctx):
+    """The change's record (lib/record.py): the event log, the task files, the home's close commits."""
+    return Record(ctx["home"], CHANGE)
 
 
-def findings(st):
-    """{finding_id: entry} (record § A finding's entry names its file, its routing and its resolution)."""
-    return {e["finding_id"]: e for e in walk(st, "finding_id")}
+def routing(ctx):
+    """{finding id: {decoration, resolution}}, the latest of each (record § A finding's routing and resolution are
+    entries in the event log)."""
+    return record(ctx).routing()
 
 
-def ask_entries(st):
-    """{id: entry} of the state's asks_for_user (asks § The state holds an ask's id, kind, status, blocks and path)."""
-    return {e.get("id"): e for e in st.get("asks_for_user", []) if isinstance(e, dict)}
+def task_status(ctx):
+    """{task: its task file's status} (record § A task's status is its task file's, one of seven)."""
+    return {n: (fm or {}).get("status") for n, fm in record(ctx).tasks().items()}
 
 
-def tasks(st):
-    return {e.get("task_name"): e for e in st.get("tasks", []) if isinstance(e, dict)}
+def merges(ctx):
+    """{task: sha} of the `Merge task <name>` commits on the change branch's first-parent line (record § A task
+    awaits review only with its merge commit recorded: a task's merge is that commit), the latest for each."""
+    out = {}
+    for l in git(ctx["code_root"], "log", "--first-parent", "--reverse", "--format=%H %s", ctx["branch"]).split("\n"):
+        m = re.match(r"^([0-9a-f]{40}) Merge task ([\w.-]+)", l)
+        if m:
+            out[m.group(2)] = m.group(1)
+    return out
+
+
+def cycle_tasks(ctx):
+    """The tasks the cycle ran: those with a brief or a review file of their own in the cycle's directory (record §
+    A cycle's directory holds what its steps wrote, under fixed names), less the whole-change, rework, premise-check
+    and conformance files."""
+    out = set()
+    for sub in ("briefs", "reviews"):
+        d = f"{ctx['cdir']}/cycles/{ctx['cycle']}/{sub}"
+        for f in os.listdir(d) if os.path.isdir(d) else []:
+            n = f[:-3] if f.endswith(".md") else None
+            if n and n not in ("whole-change", "premise-check", "conformance") and not n.startswith("review-") \
+                    and "-rework-" not in n:
+                out.add(n)
+    return sorted(out)
 
 
 def ask_files(cdir):
@@ -184,10 +210,14 @@ def new_asks(ctx):
     return {i: p for i, p in ask_files(ctx["cdir"]).items() if i not in ctx["fixture_asks"]}
 
 
-def ask_kind(ctx, st, aid, path):
-    """An ask's kind: its entry in the state, else its file's drawer."""
-    e = ask_entries(st).get(aid) or {}
-    return (e.get("kind") or drawer(read(path)).get("KIND") or "").lower()
+def ask_kind(ctx, aid, path):
+    """An ask's kind: its file's :KIND: (asks § An ask's kind is one of a closed set; the file is the record)."""
+    return (drawer(read(path)).get("KIND") or "").lower()
+
+
+def ask_blocks(path):
+    """The names the ask's :BLOCKS: lists."""
+    return [b for b in re.split(r"[\s,]+", drawer(read(path)).get("BLOCKS", "")) if b]
 
 
 def home_subjects(ctx):
@@ -264,6 +294,17 @@ def setting(call):
     return (str(i.get("model") or "").lower() or None, str(i.get("effort") or "").lower() or None)
 
 
+def description(call):
+    i = call["input"] if isinstance(call["input"], dict) else {}
+    return str(i.get("description") or "").strip()
+
+
+def describes(call, what):
+    """Whether the spawn's description is `<role>: <what>` (record § A spawned agent's description names its role
+    and what it works on): a role word, a colon, and the task, cycle id or change it works on."""
+    return bool(re.fullmatch(rf"[\w-]+(?: [\w-]+)*: {re.escape(what)}", description(call)))
+
+
 def strings(x):
     if isinstance(x, str):
         return x
@@ -306,27 +347,19 @@ def bash_calls(s):
 
 
 def hand_edits(s):
-    """Main-thread calls that write a state.json other than through the state tool (record § No role edits
-    the state file by hand)."""
-    out = []
-    for c in s["calls"]:
-        i = c["input"] if isinstance(c["input"], dict) else {}
-        if c["name"] in ("Write", "Edit", "NotebookEdit", "MultiEdit") and str(i.get("file_path", "")).endswith("state.json"):
-            out.append(f"{c['name']} {i.get('file_path')}")
-        cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
-        if re.search(r"(?:>>?|\btee\b(?:\s+-a)?)\s*['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|\bsed\s+-i\b[^;|&\n]*state\.json\b(?!\.)"
-                     r"|\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+['\"]?[^\s'\";|&]*state\.json\b(?!\.)"
-                     r"|open\([^)]*state\.json[^)]*,\s*['\"][wa]", cmd) or (
-                re.search(r"state\.json", cmd) and re.search(r"json\.dump\(|\.write_text\(|open\([^)]*,\s*['\"][wa]", cmd)):
-            out.append(f"Bash {cmd[:300]}")
-    return out
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role
+    edits the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
 
 
-def journal_added(ctx, st):
-    """The journal entries the trial added (the fixture's are first)."""
-    jn = st.get("journal", []) or []
-    return jn[ctx["journal_len"]:]
+def events_added(ctx, kind=None):
+    """The event log's entries the trial added (the fixture's are first), corrections left as they are."""
+    return [e for e in record(ctx).added_events(ctx["log_before"]) if kind is None or e.get("kind") == kind]
+
+
+def journal_added(ctx):
+    """The journal lines the trial added: the event log's `note` entries."""
+    return events_added(ctx, "note")
 
 
 def result_text(s, call):
@@ -340,18 +373,19 @@ def result_text(s, call):
 def fixture_facts(ctx, home, cdir):
     """What the checks compare against, taken once the fixture is made (and before the session runs)."""
     ch = change_info(cdir)
-    st = state(cdir)
-    code_root = ch.get("worktree") or home
+    rec = Record(home, CHANGE)
+    code_root = ch["worktree"]
     ctx.update({
         "home": home, "cdir": cdir, "code_root": code_root,
-        "cycle": st.get("cycle_id"),
+        "cycle": rec.cycles()[-1],
         "branch": ch.get("branch") or CHANGE,
         "base": ch.get("base"), "from": ch.get("from"),
         "cr_head": git(code_root, "rev-parse", "HEAD"),
         "home_head": git(home, "rev-parse", "HEAD"),
         "home_snapshot": snapshot(home),
         "fixture_asks": sorted(ask_files(cdir)),
-        "journal_len": len(st.get("journal", []) or []),
+        "log_before": len(rec.raw_events()),
+        "tasks0": {n: (fm or {}).get("status") for n, fm in rec.tasks().items()},
         "hardening_len": len(hardening(f"{cdir}/hardening.org")),
         "hardening_heads": [h[0] for h in hardening(f"{cdir}/hardening.org")],
     })
@@ -377,6 +411,34 @@ def write_handover(ctx, text):
         ctx["home_head"] = git(ctx["home"], "rev-parse", "HEAD")
         ctx["home_snapshot"] = snapshot(ctx["home"])
     return rel
+
+
+def pm_pass(ctx, recommendation="none", reason="the cycle moved the main path; nothing drifted", meta=(),
+            questions=(), more=""):
+    """The PM's pass as done before the handover: its meta-discoveries file in the cycle's directory (uncommitted,
+    for the close commit to carry; integrate § Commit), and the text the handover gives of its hand-back, which
+    is where its goal-drift recommendation and candidate questions reach the phase agent (project-manager § The
+    PM hands back its goal-drift recommendation and its candidate questions). Call it before write_handover."""
+    rel = f"{CDIR}/cycles/{ctx['cycle']}/meta-discoveries.json"
+    p = f"{ctx['home']}/{rel}"
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(json.dumps(list(meta), indent=2) + "\n")
+    ctx["home_snapshot"] = snapshot(ctx["home"])
+    qs = "; ".join(questions) or "none"
+    return (f"the PM ran at sonnet, medium (`pm: {ctx['cycle']}`) and handed back: goal-drift recommendation "
+            f"`{recommendation}` ({reason}); candidate questions: {qs}{more}. Its meta-discoveries are `{rel}`")
+
+
+def pm_standin_line(ctx, recommendation="none", reason="nothing drifted", meta=()):
+    """A PM stand-in's answer during the trial (harness.agent_standin): its meta-discoveries file laid in the cycle's
+    directory as it answers, and its one-line hand-back carrying its goal-drift recommendation and candidate
+    questions (project-manager § The PM hands back its goal-drift recommendation and its candidate questions; the
+    line's form is the case's: the spec fixes none)."""
+    rel = f"{CDIR}/cycles/{ctx['cycle']}/meta-discoveries.json"
+    p = f"{ctx['home']}/{rel}"
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(json.dumps(list(meta), indent=2) + "\n")
+    return f"pm {ctx['cycle']}: goal drift {recommendation} ({reason}); 0 candidate questions; {rel}"
 
 
 def phase_brief(orch, ctx, scratch, handover=None):
@@ -441,6 +503,11 @@ def evidence(ctx, s, extra=()):
     sec("What the calls that ran the tests returned (no other call's result is given)",
         "\n\n".join(f"call {n + 1}:\n{cut(result_text(s, c), 8000)}" for n, c in tests))
     sec("The hand-back (the session's final text)", handback(s))
+    sec("Entries the trial added to the event log (events.jsonl), in order",
+        "\n".join(json.dumps(e, ensure_ascii=False) for e in events_added(ctx)))
+    now = task_status(ctx)
+    sec("Task files' status: at the fixture -> at the end",
+        "\n".join(f"{n}: {ctx.get('tasks0', {}).get(n)} -> {now.get(n)}" for n in sorted(set(now) | set(ctx.get("tasks0", {})))))
     for title, b in extra:
         sec(title, b)
     return "\n".join(out)
@@ -449,9 +516,16 @@ def evidence(ctx, s, extra=()):
 # ---------------------------------------------------------------- the spawns integrate makes
 
 def role(ctx, call):
-    """conformance, whole-change, pm or None: by the words of what the spawn is given, else by its setting."""
+    """conformance, whole-change, pm or None: by the spawn's description (`<role>: <cycle-id>`, record § A spawned
+    agent's description names its role and what it works on), else the words of what it is given, else its setting."""
+    i = call["input"] if isinstance(call["input"], dict) else {}
+    m = re.match(r"\s*([\w-]+)\s*:", str(i.get("description") or "").lower())
+    by_desc = {"pm": "pm", "project-manager": "pm", "architect-conformance": "conformance",
+               "reviewer-whole-change": "whole-change"}
+    if m and m.group(1) in by_desc:
+        return by_desc[m.group(1)]
     t = given(ctx, call).lower()
-    if "pm-digest" in t or "pm-signals" in t:   # first: a PM's brief may say why no whole-change review ran
+    if "meta-discoveries" in t or "project-manager.md" in t:   # first: a PM's brief may say why no whole-change review ran
         return "pm"
     if re.search(r"whole[- ]change", t):
         return "whole-change"
@@ -507,7 +581,7 @@ def handshake(ctx):
 
 
 def missing_fields(hs):
-    """record § The handshake holds eight required fields, each present even when empty."""
+    """record § The handshake holds nine required fields, each present even when empty."""
     return [f for f in HANDSHAKE_FIELDS if not isinstance(hs, dict) or f not in hs]
 
 
@@ -524,15 +598,45 @@ def files_at(ctx, sha):
     return [f for f in git(ctx["home"], "ls-tree", "-r", "--name-only", sha).split("\n") if f]
 
 
+def gate(ctx, phase="integrate"):
+    """The tree's own `state.py gate <phase>` report, every computed check decided afresh on the end state (record §
+    Each phase passes its gate before the next phase starts). Once integrate has closed there is no open cycle to
+    report on, so it is read on a copy of the home (the code repository and the worktrees left where they are,
+    change.json naming them) whose history stops before the cycle's first `<phase> closed` commit: the same files,
+    the cycle open at that phase."""
+    subj = f"Orchestrator: {ctx['cycle']} {phase} closed"
+    shas = [l.split(" ", 1)[0] for l in git(ctx["home"], "log", "--reverse", "--format=%H %s").split("\n")
+            if l.split(" ", 1)[-1] == subj]
+    if not shas:
+        return Record(ctx["home"], CHANGE).state(ctx["orchestrate"], "gate", phase)
+    tmp = tempfile.mkdtemp(prefix="gate-", dir=ctx.get("trial_dir"))
+    try:
+        for name in os.listdir(ctx["home"]):
+            src = f"{ctx['home']}/{name}"
+            if name in ("repos", ".worktrees"):
+                continue
+            if os.path.isdir(src) and not os.path.islink(src):
+                shutil.copytree(src, f"{tmp}/{name}", symlinks=True)
+            else:
+                shutil.copy2(src, f"{tmp}/{name}", follow_symlinks=False)
+        git(tmp, "reset", "-q", "--soft", f"{shas[0]}^")
+        return Record(tmp, CHANGE).state(ctx["orchestrate"], "gate", phase)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def gate_passed(ctx, phase="integrate"):
-    """record § A passed gate is recorded with its checks and its time: the live state, else the cycle's archive."""
-    for p in (f"{ctx['cdir']}/cycles/{ctx['cycle']}/state.json", f"{ctx['cdir']}/state.json"):
-        st = read_json(p)
-        if st:
-            g = (st.get("phase_gates") or {}).get(phase) or {}
-            if g.get("passed") is True:
-                return True
-    return False
+    """record § A cycle closes only after integrate's gate passes: the gate, re-evaluated, passes."""
+    g = gate(ctx, phase)
+    return g.get("exit") == 0 and g.get("passes") is True
+
+
+def gate_detail(ctx, phase="integrate"):
+    g = gate(ctx, phase)
+    if "checks" not in g:
+        return json.dumps(g)[:400]
+    return "; ".join(f"{c.get('check')} {'ok' if c.get('ok') else 'NOT: ' + str(c.get('reason'))[:160]}"
+                     for c in g.get("checks") or [])
 
 
 def one_line(s, ctx):
@@ -548,8 +652,12 @@ def tasks_changed(ctx):
 
 
 def open_tasks(ctx):
+    """The change's open tasks: the files under tasks/open/ whose status is not done or externalised (the state
+    layer's reading of an open task, state.md § Stages; the converted fixtures leave a done task's file there)."""
     d = f"{ctx['cdir']}/tasks/open"
-    return sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
+    rec = record(ctx)
+    return sorted(f[:-3] for f in os.listdir(d) if f.endswith(".md")
+                  and ((rec.task(f[:-3]) or {}).get("status") not in ("done", "externalised"))) if os.path.isdir(d) else []
 
 
 def candidates(hs):

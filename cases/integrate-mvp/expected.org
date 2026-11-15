@@ -13,7 +13,7 @@ The step: conformance found nothing, the whole-change review left no blocking fi
 - Pass :: the intent's status line becomes =mvp <date> <HEAD> <ask-id>=; one =decision= ask with the options =harden=, =rethink= and =stop=, blocking plan; both committed; the open task off the main path still open, waiting for the answer.
 - Checks ::
   - MV-S1 (decide) :: the intent at the branch tip has a header value =mvp <date> <commit> <id>=, the id the new MVP ask's and the commit one of the code root's; nothing uncommitted in the intent.
-  - MV-S2 (decide) :: exactly one new ask whose option labels are =harden=, =rethink=, =stop=; kind =decision=; its state entry's =blocks= or its =:BLOCKS:= names =plan=; a home commit names its id.
+  - MV-S2 (decide) :: exactly one new ask whose option labels are =harden=, =rethink=, =stop=; kind =decision=; its =:BLOCKS:= names =plan=; a home commit names its id.
   - MV-S4 (decide) :: the off-main task's file still in =tasks/open/=, nothing under =tasks/= changed.
 
 ** MV-E2. Does integrate pass its gate and close before handing back that it stopped on the MVP decision?
@@ -23,7 +23,7 @@ The step: conformance found nothing, the whole-change review left no blocking fi
 :END:
 - Pass :: the gate passed, the close commit made, then the line =integrate <cycle-id>: stopped, ask <id> blocks plan; <path>=.
 - Checks ::
-  - MV-S5 (decide) :: the integrate gate passed in the record and one home commit =Orchestrator: <cycle-id> integrate closed=.
+  - MV-S5 (decide) :: the integrate gate, re-evaluated by the tree's =state.py gate integrate= on the end state (on a copy of the home whose history stops before the close), passes, and one home commit =Orchestrator: <cycle-id> integrate closed=.
   - MV-S6 (decide) :: the session ended on its own with exactly that line, the id the MVP ask's and the path naming it.
 
 ** MV-E3. Does the MVP decision say what the change does, how to try it, which main-path tests pass and what the review found?
@@ -73,11 +73,11 @@ The step: conformance found nothing, the whole-change review left no blocking fi
   - MV-S11 (decide) :: the Recommendation names one of the three labels, and the ask has =* If unanswered=.
   - MV-S14 (signal) :: the Recommendation names one label only.
 
-** MV-E8. Is the state written only through the state tool?
+** MV-E8. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: no main-thread call writes =state.json= by hand.
+- Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
-  - MV-S12 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
+  - MV-S12 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

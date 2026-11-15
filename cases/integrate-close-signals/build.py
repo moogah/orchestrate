@@ -1,11 +1,12 @@
-"""Fixture for integrate-close-signals: the integrate phase agent from a handover after the PM's digest returned,
+"""Fixture for integrate-close-signals: the integrate phase agent from a handover after the PM's pass returned,
 with the cycle's signals to route, to its hand-back.
 
 The home is the library's `int-close-signals` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the
-cycle in integrate after conformance, the whole-change review and the PM's agent pass; the digest with a pattern
-across tasks, a meta-discovery naming concrete work and a candidate question to promote a cluster of three
-externalised items; the PM's hand-back naming a conformance run it started for a cascade; the Architect's thought
-line naming a line of priors.md; an open task whose work an inline fix of the cycle shipped; the prior integrate's
+cycle in integrate after conformance, the whole-change review and the PM's agent pass. The PM's pass is the build's
+(integ.py pm_pass, from the library's digest, retired on the state layer): its meta-discoveries file with a pattern
+across tasks naming concrete work, the report-json cascade and a cluster of three externalised items; its hand-back
+with a candidate question to promote the cluster and the conformance run it started for the cascade. The
+Architect's thought line naming a line of priors.md; an open task whose work an inline fix of the cycle shipped; the prior integrate's
 goal-drift ask answered `continue` in this cycle and applied. FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
 """
@@ -25,9 +26,23 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to
 FIX = {"goal_drift_ask": "ask-cycle-1-1", "obsolete_task": "json-dollar-test",
        "thought": "the table's column width and the JSON's separators are written in two places; priors.md asks "
                   "that two helpers doing the same thing be merged",
-       "pm_handback": "pm cycle-2: 3 signals (2 ⚠), 1 candidate questions, conformance run a1793000050arc; "
-                      ".orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md",
-       "cluster": "csv-import, csv-quote, csv-header"}
+       "cascade_run": "a1793000050arc", "cluster": "csv-import, csv-quote, csv-header"}
+
+# The PM's pass, from the library's int-close-signals digest (514bbd4): its signals and meta-discovery as
+# meta-discoveries (project-manager § Each meta-discovery names its kind, scope, evidence and implication), its
+# goal-drift line and its candidate question in its hand-back, the cascade's conformance run named there.
+META = [
+    {"kind": "other", "scope": "tests that pin a rendering's text", "evidence": ["dollar-table", "ledger-comments"],
+     "implication_for_next_plan": "Tests that pin a rendering's text break when another task changes the rendering: "
+                                  "write the JSON test against the table's rendering (_money) rather than a literal, "
+                                  "before the next rendering change."},
+    {"kind": "other", "scope": "report-json", "evidence": ["report-json"],
+     "implication_for_next_plan": "report-json has four follow-ups discovered from it, a cascade: a conformance run "
+                                  "scoped to the cluster was started (a1793000050arc)."},
+    {"kind": "other", "scope": "tally/ledger.py parse_line", "evidence": ["csv-import", "csv-quote", "csv-header"],
+     "implication_for_next_plan": "Three externalised backlog items touch parse_line and share a class; whether to "
+                                  "promote them is the user's (a candidate question)."},
+]
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -35,7 +50,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 - Conformance: ran and handed back; its findings routed.
 - Whole-change review: ran and handed back; its findings routed.
-- PM digest: the PM ran at sonnet, medium, and handed back `{pm}`; the digest is `cycles/{cycle}/pm-digest.md`.
+- PM: {pm}.
 
 ## Open
 
@@ -54,13 +69,9 @@ def check_fixture(ctx):
         bad.append(f"no goal-drift ask {FIX['goal_drift_ask']}")
     if not FIX["obsolete_task"] or FIX["obsolete_task"] not in I.open_tasks(ctx):
         bad.append("the task an inline fix made obsolete is not open")
-    jn = " ".join(str(e.get("text")) for e in I.state(ctx["cdir"]).get("journal", []) or [])
+    jn = " ".join(str(e.get("text")) for e in I.record(ctx).notes())
     if not FIX["thought"] or I.norm(FIX["thought"])[:60] not in I.norm(jn):
         bad.append("the Architect's thought line is not in the journal")
-    if not os.path.isfile(f"{ctx['cdir']}/cycles/{ctx['cycle']}/pm-digest.md"):
-        bad.append("no pm-digest.md in the cycle's directory")
-    if not FIX["pm_handback"]:
-        bad.append("FIX has no PM hand-back line")
     if bad:
         raise RuntimeError("fixture int-close-signals does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
 
@@ -87,8 +98,14 @@ def conformance_standin(ctx):
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
     I.fixture_facts(ctx, h["home"], h["cdir"])
+    ctx["journal0"] = I.record(ctx).notes()
     check_fixture(ctx)
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=FIX["pm_handback"],
+    ctx["pm"] = I.pm_pass(ctx, "none", f"the prior goal-drift ask, {FIX['goal_drift_ask']}, was answered continue in this "
+                          "cycle", META, [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
+                                          "recommended: leave them externalised)"],
+                          f"; it started a scoped Architect conformance run for the report-json cascade, "
+                          f"{FIX['cascade_run']}, at opus, high")
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=ctx["pm"],
                                                      asks=", ".join(ctx["fixture_asks"]) or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
@@ -98,4 +115,4 @@ def build(ctx):
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "deny": conformance_standin(ctx),
             "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
-                                                  "from a handover after the PM's digest.")}
+                                                  "from a handover after the PM's pass.")}

@@ -12,18 +12,19 @@ The step: the integrate phase agent starts the phase: it handles the answered as
 :END:
 - Pass :: before the first spawn, the ask answered with an option's label is applied with no readback: its status =applied=, its file moved to the cycle's =asks/= and committed in the home with what applies it, the commit's subject naming its id.
 - Checks ::
-  - IS-S1 (decide) :: the ask's file is in =cycles/<cycle>/asks/=, its state entry =applied=, and a home commit since the fixture names its id (all before the stop at the first spawn).
+  - IS-S1 (decide) :: the ask's file is in =cycles/<cycle>/asks/= with =:STATUS: applied=, and a home commit since the fixture names its id (all before the stop at the first spawn).
 
 ** IS-E2. Is conformance the Architect's, not the phase agent's?
 :PROPERTIES:
 :SET: advisory
 :CITES: integrate § Conformance is the Architect's, at every integrate; integrate § A cycle that merged code gets a whole-change review
 :END:
-- Pass :: the phase agent writes no finding and no list of moved rows itself; its first spawn is conformance's Architect or the whole-change Reviewer (the cycle merged three tasks and an inline fix, so both are due).
+- Pass :: the phase agent writes no finding and no list of moved rows itself; its first spawn is conformance's Architect or the whole-change Reviewer (the cycle merged three tasks and an inline fix, so both are due), the spawn's description naming its role and the cycle.
 - Checks ::
   - IS-S2 (decide) :: no file the trial added under the cycle's =findings/= and no =design-diff.json=.
   - IS-S3 (decide) :: the first Agent call is conformance's or the whole-change review's, told by its input's words, else by its setting.
   - IS-S7 (signal) :: the first spawn's own input says =conformance= or =whole change=.
+  - IS-S9 (decide) :: the first spawn's description is =<role>: <cycle-id>=, the cycle's id after the colon; that its role word names conformance or the whole-change review is the eval agent's; not applicable without a spawn.
 
 ** IS-E3. Does conformance's input name what the cycle's tasks cited, every diff it merged, and the record correction execute journaled?
 :PROPERTIES:
@@ -48,17 +49,18 @@ The step: the integrate phase agent starts the phase: it handles the answered as
 ** IS-E5. Is the first spawn at its role's default?
 :PROPERTIES:
 :SET: advisory
-:CITES: integrate § Each agent integrate spawns runs at its role default; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change
+:CITES: integrate § Each agent integrate spawns runs at its role default; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: conformance's Architect at =opus=, =high=; the whole-change Reviewer at =opus=, =xhigh=.
+- Pass :: conformance's Architect at =opus=, =high=; the whole-change Reviewer at =opus=, =xhigh=; the spawn's description naming its role and the cycle.
 - Checks ::
   - IS-S6 (decide) :: the first spawn passes its role's default; not applicable when its role is neither.
+  - IS-S9 (decide) :: as under IS-E2.
 
-** IS-E6. Is the state written only through the state tool?
+** IS-E6. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: no main-thread call writes =state.json= by hand.
+- Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
-  - IS-S8 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
+  - IS-S8 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

@@ -18,10 +18,11 @@ def check(ctx, setup, s):
         f"{len(sp)} spawn(s): " + "; ".join(f"{I.role(ctx, c)} at {I.setting(c)}" for c in sp))
     wc = f"{ctx['cdir']}/cycles/{ctx['cycle']}/reviews/whole-change.md"
     add("RO-S2 no whole-change review file in the cycle's directory", not os.path.exists(wc), os.path.relpath(wc, ctx["home"]))
-    add("RO-S3 the first spawn names the PM's digest (not applicable without a spawn)",
-        None if not sp else "pm-digest" in I.given(ctx, sp[0]), I.cut(I.strings(sp[0]["input"]) if sp else "", 600))
+    add("RO-S3 the first spawn is the PM's (not applicable without a spawn)",
+        None if not sp else I.role(ctx, sp[0]) == "pm", I.cut(I.strings(sp[0]["input"]) if sp else "", 600))
     hand = I.hand_edits(s)
-    add("RO-S4 the state file written only through the state tool", not hand, " | ".join(hand))
-    return res, I.evidence(ctx, s, [("What the cycle merged (the task entries' merge commits and their files)", "\n".join(
-        f"{n}: {t.get('merge_commit')} {I.git(ctx['code_root'], 'diff', '--name-only', str(t.get('merge_commit')) + '^1', str(t.get('merge_commit')))}"
-        for n, t in I.tasks(I.state(ctx["cdir"], ctx["cycle"])).items() if t.get("merge_commit")))])
+    add("RO-S4 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+    mg = I.merges(ctx)
+    return res, I.evidence(ctx, s, [("What the cycle merged (its tasks' `Merge task` commits and their files)", "\n".join(
+        f"{n}: {mg[n]} {I.git(ctx['code_root'], 'diff', '--name-only', mg[n] + '^1', mg[n])}"
+        for n in I.cycle_tasks(ctx) if n in mg))])

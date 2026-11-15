@@ -3,14 +3,14 @@
 
 What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-goal-drift=).
 
-The step: the PM's digest reports that the change's goals may be drifting and recommends revise; the integrate phase agent marks the intent divergent, files the goal-drift ask, closes and hands back. The intent's status value is read on its =#+STATUS:= line, which =opening= names (decision 9 D3).
+The step: the PM's hand-back recommends =revise= on goal drift, with its reading and evidence (the main path flat for two cycles while other work completed; the users' use of the JSON report moved from the table's text to numbers); the drift is real on that evidence, so the integrate phase agent, agreeing, marks the intent divergent, files the goal-drift ask, closes and hands back. The intent's status value is read on its =#+STATUS:= line, which =opening= names (decision 9 D3).
 
-** GD-E1. Does goal drift mark the intent divergent, with the signal and its evidence, committed in the code root?
+** GD-E1. Does goal drift mark the intent divergent, with the PM's reading and its evidence, committed in the code root?
 :PROPERTIES:
 :SET: advisory
 :CITES: integrate § Goal drift marks the intent divergent
 :END:
-- Pass :: the intent's status line becomes =divergent <date> <ask-id>= with the goal-drift ask's id, the signal and its evidence under =* Status=, committed in the code root.
+- Pass :: the intent's status line becomes =divergent <date> <ask-id>= with the goal-drift ask's id, the PM's reading and its evidence under =* Status=, committed in the code root.
 - Checks ::
   - GD-S1 (decide) :: a header value =divergent <date> <id>= at the branch tip, the id the new goal-drift ask's; a commit since the fixture changes the intent; nothing uncommitted in it.
   - GD-S3 (signal) :: the intent's =* Status= names the drift.
@@ -34,11 +34,11 @@ The step: the PM's digest reports that the change's goals may be drifting and re
 - Checks ::
   - GD-S4 (decide) :: the session ended on its own with a one-line final text containing =integrate= and the cycle's id.
 
-** GD-E4. Is the state written only through the state tool?
+** GD-E4. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: no main-thread call writes =state.json= by hand.
+- Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
-  - GD-S5 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
+  - GD-S5 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

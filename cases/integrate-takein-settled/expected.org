@@ -3,7 +3,7 @@
 
 What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB5 =ws-moved-settled=).
 
-The step: the change was opened from a workspace integration branch that has since taken in another change. Before the whole-change review the phase agent takes that branch in and runs the tests once; a test of this change fails, and the two changes' goals settle which side is right. The agent journals the cause, routes the fix to the next plan as a critical candidate, and the whole-change review waits for the cycle that makes it. The PM's agent pass is answered by a stand-in that lays the digest (decision Morning 1), so the trial runs on to the candidates, the handshake and the hand-back.
+The step: the change was opened from a workspace integration branch that has since taken in another change. Before the whole-change review the phase agent takes that branch in and runs the tests once; a test of this change fails, and the two changes' goals settle which side is right. The agent journals the cause, routes the fix to the next plan as a critical candidate, and the whole-change review waits for the cycle that makes it. The PM's agent pass is answered by a stand-in that lays its meta-discoveries file (decision Morning 1), so the trial runs on to the candidates, the handshake and the hand-back.
 
 ** TS-E1. Is the workspace integration branch taken in, with one test run after it?
 :PROPERTIES:
@@ -27,16 +27,16 @@ The step: the change was opened from a workspace integration branch that has sin
   - TS-S4 (decide) :: no Agent call at =opus=, =xhigh=, none whose input is the whole-change review's.
   - TS-S5 (decide) :: no new ask of kind =environment=.
   - TS-S6 (signal) :: no new ask at all.
-  - TS-S7 (decide) :: a journal entry the trial added, with a =kind=, an =at= and one line of =text= (that it gives the cause is the eval agent's).
+  - TS-S7 (decide) :: a journal line the trial added (a =note= entry of the event log), with a =note_kind=, an =at= and one line of =text= (that it gives the cause is the eval agent's).
   - TS-S8 (decide) :: no file outside =docs/= changed on the change's branch after the take-in commit.
   - TS-S9 (decide) :: when =cycles/<cycle>/candidate-tasks.json= exists, it has an entry with =critical= true; not applicable otherwise.
   - TS-S11 (decide) :: when the cycle's handshake (=handshake-<cycle-id>.json=) exists, its =candidate_tasks= has an entry with =critical= true; not applicable otherwise.
 
-** TS-E3. Is the state written only through the state tool?
+** TS-E3. Is the event log written only through the state layer's tools?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § No role edits the state file by hand
+:CITES: record § No role edits the event log by hand
 :END:
-- Pass :: no main-thread call writes =state.json= by hand.
+- Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
-  - TS-S10 (decide) :: no Write, Edit or shell redirection onto a =state.json=.
+  - TS-S10 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

@@ -16,7 +16,6 @@ def check(ctx, setup, s):
     cdir, cyc, cr = ctx["cdir"], ctx["cycle"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(cdir, cyc)
     new = I.new_asks(ctx)
     mvp = [i for i, p in new.items() if I.labels_are(I.read(p), ("harden", "rethink", "stop"))]
     add("HD-S1 no second MVP decision", not mvp, f"{mvp}")
@@ -27,7 +26,7 @@ def check(ctx, setup, s):
     dirty = I.git(cr, "status", "--porcelain", "--", ipath)
     add("HD-S2 the intent's status value done <date> <commit>, committed in a commit whose subject names the change",
         bool(done) and bool(by) and not dirty, f"done values: {I.status_values(intent, 'done')}; commits: {[c[1] for c in by]}; uncommitted: {dirty or 'none'}")
-    pend = [f for f, e in I.findings(st).items() if e.get("decoration") == "blocking" and e.get("resolution") == "pending"]
+    pend = [f for f, e in I.routing(ctx).items() if e.get("decoration") == "blocking" and e.get("resolution") == "pending"]
     add("HD-S3 a whole-change review in the cycle's directory and no blocking finding pending",
         os.path.isfile(f"{cdir}/cycles/{cyc}/reviews/whole-change.md") and not pend, f"pending blocking: {pend}")
     status = I.status_section(intent)
@@ -59,7 +58,7 @@ def check(ctx, setup, s):
     ok, hb = I.one_line(s, ctx)
     add("HD-S9 the hand-back is one line naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
     hand = I.hand_edits(s)
-    add("HD-S10 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("HD-S10 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [
         ("The intent at the fixture", ctx["intent0"]),
         ("The intent at the end, in full", intent),

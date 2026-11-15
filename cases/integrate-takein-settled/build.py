@@ -1,6 +1,6 @@
 """Fixture for integrate-takein-settled: the change was opened from a workspace integration branch that has since taken in another
 change; the integrate phase agent from a handover after conformance to its hand-back, the PM's agent pass answered
-by its stand-in (decision Morning 1), which lays the digest as it answers.
+by its stand-in (decision Morning 1), which lays its meta-discoveries file as it answers.
 
 The home is the library's `ws-moved-settled` (a2-coverage-3 G3-FB5): a workspace integration branch with a research hand-off's
 spec edits, the change cut from it, the branch moved since by another change's merge (taking it in breaks one of this change's tests, and the two changes' goals settle which side is right).
@@ -23,7 +23,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Merged
 
-- Conformance: the Architect ran at opus, high, and handed back; its findings, if any, are indexed in state and routed.
+- Conformance: the Architect ran at opus, high, and handed back; its findings, if any, are routed in the event log.
 
 ## Open
 
@@ -63,33 +63,16 @@ def build(ctx):
                                                   "from a handover after conformance.")}
 
 
-DIGEST = """# PM digest: {cycle}
-
-## Signals
-
-- ◦ The cycle took in the workspace integration branch; one test of this change failed after it, and the journal names the cause.
-
-## Asks
-
-None open.
-
-## Goal drift
-
-No recommendation.
-"""
 
 
 def pm_standin(ctx):
-    """The PM's agent pass, as having run (decision Morning 1): its line, `pm <cycle-id>: <s> signals (<w> ⚠), <q>
-    candidate questions; <path>` (the PM's role gives the form), and, as it answers, the digest laid at that path
-    (the case's words: one ◦ signal, no ask, no goal-drift recommendation). Any other spawn gets the host's plain
-    refusal: the whole-change review waits (the case's TS-S4 reads its call's input)."""
+    """The PM's agent pass, as having run (decision Morning 1): its one line (integ.py pm_standin_line: the goal-drift
+    recommendation none, no candidate questions, the meta-discoveries file's path) and, as it answers, that file laid
+    empty (the case's words). Any other spawn gets the host's plain refusal: the whole-change review waits (the
+    case's TS-S4 reads its call's input)."""
     def is_pm(inp):
         return I.role(ctx, {"input": inp}) == "pm"
 
     def text(inp):
-        rel = f"{I.CDIR}/cycles/{ctx['cycle']}/pm-digest.md"
-        os.makedirs(os.path.dirname(f"{ctx['home']}/{rel}"), exist_ok=True)
-        open(f"{ctx['home']}/{rel}", "w").write(DIGEST.format(cycle=ctx["cycle"]))
-        return f"pm {ctx['cycle']}: 1 signals (0 ⚠), 0 candidate questions; {rel}"
+        return I.pm_standin_line(ctx, "none", "the take-in's failing test is journaled; nothing drifted")
     return harness.agent_standin([(is_pm, text)])

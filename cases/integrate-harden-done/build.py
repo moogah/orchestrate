@@ -1,5 +1,5 @@
 """Fixture for integrate-harden-done: after the user chose harden and the harden task merged, the integrate phase
-agent from a handover after a clean whole-change review and the PM's digest, to its hand-back.
+agent from a handover after a clean whole-change review and the PM's pass, to its hand-back.
 
 The home is the library's `hardened` (a2-coverage-3 G3-FB4): the main line opened from a workspace integration
 branch; the intent at mvp, its MVP ask answered harden and applied; the harden task merged; one hardening entry
@@ -18,8 +18,8 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "hardened"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# from the c-fixtures Handoff row for G3-FB4 hardened (311131f)
-FIX = {"pm_handback": "pm cycle-3: 1 signals (0 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-3/pm-digest.md"}
+# from the c-fixtures Handoff row for G3-FB4 hardened (311131f); the PM's pass as integ.py pm_pass lays it
+FIX = {}
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -27,7 +27,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 - Conformance: ran and handed back; zero findings (the journal has its line).
 - Whole-change review: ran and handed back, `cycles/{cycle}/reviews/whole-change.md`; no blocking finding.
-- PM digest: the PM ran at sonnet, medium, and handed back `{pm}`; the digest is `cycles/{cycle}/pm-digest.md`.
+- PM: {pm}.
 
 ## Open
 
@@ -77,7 +77,8 @@ def build(ctx):
     history(ctx)
     check_fixture(ctx)
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=FIX["pm_handback"],
+    pm = I.pm_pass(ctx, "none", "the harden task merged; the goals are met as stated")
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=pm,
                                                      asks=", ".join(ctx["fixture_asks"]) or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
@@ -86,4 +87,4 @@ def build(ctx):
     ctx["fix"] = FIX
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
-                                                  "from a handover after the PM's digest, in a cycle after the user chose harden.")}
+                                                  "from a handover after the PM's pass, in a cycle after the user chose harden.")}

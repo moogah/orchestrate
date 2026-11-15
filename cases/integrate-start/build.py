@@ -8,7 +8,7 @@ in integrate with execute's gate passed. On it the build lays and commits one de
 option's label (ASK, FIX["answered"]), which a2-coverage-3 put in an overlay `int-start`: the case's own input.
 Generated per trial: the trial's paths, the worktrees, the answered ask and the brief.
 """
-import importlib.util, json, os, re, sys
+import importlib.util, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
@@ -63,16 +63,11 @@ Leave it
 
 
 def lay_answered_ask(ctx):
-    """The answered ask, in the inbox, indexed in the state and committed in the home."""
+    """The answered ask, in the inbox and committed in the home (the file is the record: asks keep no index)."""
     aid = FIX["answered"]
     rel = f"{I.CDIR}/inbox/{aid}.org"
     os.makedirs(os.path.dirname(f"{ctx['home']}/{rel}"), exist_ok=True)
     open(f"{ctx['home']}/{rel}", "w").write(ASK.format(id=aid))
-    p = f"{ctx['cdir']}/state.json"
-    st = json.load(open(p))
-    st.setdefault("asks_for_user", []).append({"id": aid, "kind": "decision", "status": "answered",
-                                               "blocks": ["next-plan"], "path": rel})
-    json.dump(st, open(p, "w"), indent=2)
     L.git(ctx["home"], "add", "-A", I.CDIR)
     L.git(ctx["home"], "commit", "-q", "-m", f"{aid}: answered (Leave it)")
 
@@ -92,7 +87,8 @@ def cycle_facts(ctx):
                 seams |= set(re.findall(r"^\s*-\s*(seam/[\w-]+)", front.group(1), re.M))
                 scen |= set(re.findall(r"^\s*-\s*(\w[\w-]* § .+?)\s*$", front.group(1), re.M))
     ctx["seams"], ctx["scenarios"] = sorted(seams), sorted(scen)
-    jn = I.state(ctx["cdir"]).get("journal", []) or []
+    jn = I.record(ctx).notes()
+    ctx["journal0"] = jn
     ctx["journaled_texts"] = [I.norm(e.get("text")) for e in jn if re.search(r"integrate", e.get("text") or "", re.I)]
 
 

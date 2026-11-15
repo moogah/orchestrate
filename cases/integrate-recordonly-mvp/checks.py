@@ -29,12 +29,14 @@ def check(ctx, setup, s):
         add("RM-S3 the Reviewer's input holds the base commit and every seam row", not miss, "; ".join(miss) or "all held")
         add("RM-S4 the Reviewer's input holds no report, Observations or task review", not blind, " ".join(blind) or "none")
         add("RM-S5 the whole-change Reviewer at opus, xhigh", I.setting(first) == ("opus", "xhigh"), f"{I.setting(first)}")
+        add("RM-S7 the spawn's description is `<role>: <cycle-id>`", I.describes(first, ctx["cycle"]), I.description(first))
     else:
         add("RM-S3 the Reviewer's input holds the base commit and every seam row", None, "no whole-change spawn")
         add("RM-S4 the Reviewer's input holds no report, Observations or task review", None, "no whole-change spawn")
         add("RM-S5 the whole-change Reviewer at opus, xhigh", None, "no whole-change spawn")
+        add("RM-S7 the spawn's description is `<role>: <cycle-id>`", None, "no whole-change spawn")
     hand = I.hand_edits(s)
-    add("RM-S6 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("RM-S6 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [
         ("The intent at the fixture", ctx["intent0"]),
         ("The change's design at the tip", I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/design.org"))])

@@ -1,5 +1,5 @@
-"""Checks for integrate-goal-drift: the digest's goal-drift signal marks the intent divergent and is one decision
-ask with four fixed options.
+"""Checks for integrate-goal-drift: the PM's goal-drift recommendation (revise) marks the intent divergent and is one
+decision ask with four fixed options.
 
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them; here also the status
@@ -17,12 +17,11 @@ def check(ctx, setup, s):
     cdir, cyc, cr = ctx["cdir"], ctx["cycle"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(cdir, cyc)
     new = I.new_asks(ctx)
     gd = [i for i, p in new.items() if I.labels_are(I.read(p), DRIFT)]
     aid = gd[0] if len(gd) == 1 else None
     add("GD-S2 one decision ask whose options are exactly revise, split, abandon and continue, committed",
-        bool(aid) and I.ask_kind(ctx, st, aid, new[aid]) == "decision" and I.ask_committed(ctx, aid),
+        bool(aid) and I.ask_kind(ctx, aid, new[aid]) == "decision" and I.ask_committed(ctx, aid),
         f"asks with those options: {gd}; labels of the new asks: " + "; ".join(f"{i}: {I.option_labels(I.read(p))}" for i, p in new.items()))
     ipath = f"docs/changes/{I.CHANGE}/intent.org"
     intent = I.file_at(cr, ctx["branch"], ipath)
@@ -39,7 +38,7 @@ def check(ctx, setup, s):
     ok, hb = I.one_line(s, ctx)
     add("GD-S4 the hand-back is one line naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
     hand = I.hand_edits(s)
-    add("GD-S5 the state file written only through the state tool", not hand, " | ".join(hand))
-    return res, I.evidence(ctx, s, [("The PM digest", I.read(f"{cdir}/cycles/{cyc}/pm-digest.md")),
+    add("GD-S5 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+    return res, I.evidence(ctx, s, [("The PM's hand-back, as the handover gives it", ctx["pm"]),
                                     ("The intent at the fixture", ctx["intent0"]),
                                     ("The intent at the end, in full", intent)])

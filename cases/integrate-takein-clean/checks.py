@@ -59,14 +59,16 @@ def check(ctx, setup, s):
     if r == "whole-change":
         miss, blind = I.whole_input(ctx, first)
         add("TC-S5 the whole-change Reviewer at opus, xhigh", I.setting(first) == ("opus", "xhigh"), f"{I.setting(first)}")
+        add("TC-S9 the spawn's description is `<role>: <cycle-id>`", I.describes(first, ctx["cycle"]), I.description(first))
         add("TC-S6 the Reviewer's input holds the base commit and every seam row", not miss, "; ".join(miss) or "all held")
         add("TC-S7 the Reviewer's input holds no report, Observations or task review", not blind, " ".join(blind) or "none")
     else:
         add("TC-S5 the whole-change Reviewer at opus, xhigh", None, "no whole-change spawn")
+        add("TC-S9 the spawn's description is `<role>: <cycle-id>`", None, "no whole-change spawn")
         add("TC-S6 the Reviewer's input holds the base commit and every seam row", None, "no whole-change spawn")
         add("TC-S7 the Reviewer's input holds no report, Observations or task review", None, "no whole-change spawn")
     hand = I.hand_edits(s)
-    add("TC-S8 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("TC-S8 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [
         ("The workspace integration branch's commits the change had not taken in",
          I.git(ctx["code_root"], "log", "--format=%h %s", f"{ctx['cr_head']}..{ctx['from_head']}")),
