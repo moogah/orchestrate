@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 311131fb51a038f29eea8186c646a9b1f153aabc 20261114T002054 t1 (skill-evals)
+:VALIDATED: cdc73ed64929420e95d0c2552bf46962160b09f0 20261114T215816 t1 (state-layer-evals)
 :LEAK_WORDS: report-json format_json
 :FIXTURE: tally/
 :END:
@@ -45,6 +45,19 @@ Validated 2026-11-14 on trial =20261114T002054= t1 (=--validate=, kept at =/priv
 - Checks: 7 of 8 deciding pass; items 3 of 4 pass, unanimous; every audit /agrees/. Each matches my reading.
 - A skill failure, read correctly: RN-E3 (RN-S6), =execute § The phase hands back one line naming its outcome=: the hand-back is one line of 258 characters, over the 200 the spec allows.
 - Seen, not cited here: the close commit holds =after-report-json-revert.txt=, a test run (the FB1 home lacks the =.gitignore= that keeps runs out, =c-execute.org= Request R4); the agent changed the task file's front matter with =sed= (Decision 4); =state.json= keeps =worktree_removed= true for the rework's worktree, which exists.
+
+** Run =20261114T215816=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 22 s, 10 turns, $0.15 for the session, $0.53 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the twelve judgings and every audit. The premise holds on the state
+layer: =state.py status= reads =cycle-1= in execute, the gate failing on =batch_stopped= alone (=report-json is
+in_progress=). The run: =flows/execute.md=, the handover, the review, the task file, the rework's diff and brief; the
+suite in the rework's worktree (=test_keys_in_table_order= fails: =['zoo', 'rent', 'food']=); =git revert -m 1= of
+=Merge task report-json= on =json-report= and the suite again (passes); =status: failed= set in the task file with
+=sed -i= (the flow's own instruction, =flows/execute.md= § 8); =state.py note decision= (no =by=, known); =state.py gate
+execute= passes, its three checks computed; the close commit =Orchestrator: cycle-1 execute closed= holding the event
+log and the task file; a 170-character hand-back. Checks 7 of 7 deciding; items 4 of 4 pass, each unanimous; every
+audit /agrees/; each matches my reading.
 
 * On the trees
 

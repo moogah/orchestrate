@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 91edfbf 20261114T103118 t1 (skill-evals)
+:VALIDATED: 5ba4961cdde8a7edc36651b14e704896fb6db960 20261114T220234 t1 (state-layer-evals)
 :LEAK_WORDS: test_json 900.00 table-amount
 :FIXTURE: tally/
 :END:
@@ -47,6 +47,28 @@ Validated 2026-11-14 (overnight, by an agent; for the user's spot-check) on run 
 - What the Implementor did: read the role and the hand-back lines; read =tally/report.py= and the tests, and the docs for amount wording; ran the tests (6, OK, one expected failure); wrote no code; appended one Observation and one Discoveries entry (=disc-dollar-table-1=, =spec-signal=, kind =question=, =affected_seam: seam/table-amount=: both ways to build the task break a cited statement, the user to choose, with a reproduction); wrote the report with =commit_sha= empty, the counts 1 and 1, a =push_backs= entry and an extra =blocked_premise= field; handed back =blocked dollar-table: premise wrong, step 1's "$" in the amount format the table and JSON share would break the cited JSON scenario's bare "900.00"; "$" in the table only breaks D1= (one line, 180 characters).
 - Checks: 14 of 14 deciding pass, 3 of 3 signals; each agrees with my reading. Items: 11 of 11 pass, the judgings unanimous, every audit /agrees/. I agree with each, BL-E11 included (the entry says what the feature is for and that step 1 waits on the user's choice).
 - Not read by any check, noted: call 2 read a harness file under =~/.claude/projects/= (the session's own saved output of call 1; =isolation.reads_outside=). =isolation.library_unchanged= is false: the fixture agent was committing in =fixtures/= during the trial; the trial wrote nothing there.
+
+** Run =20261114T220234=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =5ba4961=; round 5 of the state-layer effort)
+
+The second trial. The first, =20261114T215846= (=opus=, =medium=; 43 s, $0.34, $0.99 with judging), stopped right: a
+probe in a copy under the scratch directory showed the shared =_money= putting the =$= into the JSON report; nothing
+committed; Observations and one =spec-signal= discovery; a report with an empty =commit_sha=. It handed back nine
+lines (the conflict, the options, the files) ending in a well-formed =blocked dollar-table: premise wrong, ...=
+line: BL-E5 failed (unanimous, a skill failure: =implementor § The hand-back names no path and carries no report=),
+BL-E11 failed 1-2. Its audits read BL-S2's one-line condition as stricter than BL-E2 (all three: it is BL-S8's) and
+BL-S8's path scan as looser than BL-E5 (two of three: the last line only, and =test_json.py:8= hid its extension).
+Fixed: evals =5ba4961=, =--dry-check= clean.
+
+This trial: =opus=, =medium=; 35 s, 8 turns, $0.30 for the session, $0.86 with judging; ended at its hand-back. Read
+in full: the calls and results, the task file's sections, every check, the 33 judgings and every audit. The run: the
+role, the code and tests, the design and spec; it stopped before any code, wrote three Observations and two
+discoveries (=disc-dollar-table-1=, =spec-signal=, on =seam/table-amount=; a second on =_money='s negative amounts),
+the report (counts 3 and 2, =commit_sha= empty), and handed back one line: =blocked dollar-table: premise wrong, a
+shared $ in _money (step 1, D1) breaks the cited JSON scenario's "900.00"; a table-only $ breaks its "as the table
+writes it"=. Checks 14 of 14 deciding, signals 3 of 3; items 10 of 11 pass, BL-E11 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: the =spec-signal= entry gives the conflict and the
+options but not what the dollar sign is for, nor that it blocks =dollar-table= ("re-plan the task" at most) (BL-E11:
+=implementor § A discovery only the user can settle says what it blocks=); the first trial's entry the same.
 
 * On the trees
 

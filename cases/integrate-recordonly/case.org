@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 0760f532e3d0a20b7f5629cf38b34b75135964a4 20261114T114836 t1 (skill-evals)
+:VALIDATED: cdc73ed64929420e95d0c2552bf46962160b09f0 20261114T215707 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -44,6 +44,17 @@ Not yet validated. Built 2026-11-14 on G3-FB2 =int-recordonly= (evals =f42b0ed=)
 
 First trial, =20261114T002410= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002410/001=), the case at =8ffd748= on =int-recordonly= (=f42b0ed=), =skill-evals= =db6ad9d=: $0.20 for the session (34 s), $0.47 with the judgings. Read in full: the agent reads the state, the handover and the cycle's one merge, writes no whole-change review and spawns the PM's agent pass at =sonnet=, =medium=, its prompt saying no whole-change review ran because the cycle merged only record text. Items: RO-E1 and RO-E2 pass, unanimous; RO-S2, RO-S3, RO-S4 pass. RO-S1 failed on a case bug, its audit rightly /suspect/: =integ.py= =role= took the PM's spawn for a whole-change review from those words. Fixed at the next commit (the digest's names are read first). Not validated: a second trial on the fixed version is due (my allowance for tonight is spent).
 
+** Run =20261114T215707=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 11 turns, $0.13 for the session, $0.35 with judging; stopped at the first Agent call, refused unrun.
+Read in full: the main thread's calls and results, every check, the six judgings and every audit. The premise holds on
+the state layer: =state.py status= reads =cycle-2= in integrate, the gate failing on the handshake alone; the log holds
+conformance's "0 findings" note (=by= =architect=); =refuse-options= open on the main path. The run: =flows/integrate.md=,
+the handover, =state.py log --cycle cycle-2=, the change's files (=events.jsonl= read with =cat=, nothing written), the
+merge's diff (=design.org= alone), the handshake template and the PM's role; then "this cycle merged only a design-text
+correction, so I'm skipping the whole-change review" and spawned =pm: cycle-2= at =sonnet=, =medium=, its brief naming
+the meta-discoveries file and the goal-drift recommendation. Checks 3 of 3 deciding, signals 1 of 1; items 2 of 2
+pass, each unanimous; every audit /agrees/; each matches my reading.
 
 * On the trees
 
