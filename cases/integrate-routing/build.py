@@ -3,7 +3,7 @@ returned, with every kind of finding to route, to its first spawn (the PM's agen
 
 The home is the library's `int-routing` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the dollar
 line after execute (dollar-table merged with the inline fix, ledger-comments merged), cycle-1 in integrate, the
-conformance findings indexed and in their files, the Architect's amended design and spec text uncommitted in the
+conformance findings in their files (unrouted: `finding-routed` entries with no routing and resolution pending), the Architect's amended design and spec text uncommitted in the
 change's worktree, reviews/whole-change.md, a prior in priors.md and an ask already filed for the finding it
 answers. FIX names what each check looks for; build() refuses a fixture that does not have it.
 Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one) and the brief.
@@ -56,9 +56,9 @@ FIX = {
 
 def check_fixture(ctx):
     """Refuse a fixture that does not hold what FIX names (a build-only run shows it)."""
-    st = I.state(ctx["cdir"])
-    fs = I.findings(st)
-    bad = [f"{k}: finding {v['finding']} not indexed" for k, v in FIX.items() if "finding" in v and v["finding"] not in fs]
+    fdir = f"{ctx['cdir']}/cycles/{ctx['cycle']}/findings"
+    bad = [f"{k}: finding {v['finding']} has no file" for k, v in FIX.items()
+           if "finding" in v and not os.path.isfile(f"{fdir}/{v['finding']}.md")]
     cr, head = ctx["code_root"], ctx["cr_head"]
     for k in ("offmain", "both"):
         if not FIX[k]["sentence"] or I.norm(FIX[k]["sentence"]) not in I.norm(I.file_at(cr, head, FIX[k]["file"])):
@@ -81,7 +81,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Merged
 
-- Conformance: the Architect ran at opus, high, and handed back; its findings are indexed in state and in `cycles/{cycle}/findings/`, and its corrections to the design and the reporting spec are in the change's worktree, not yet committed. Not yet routed.
+- Conformance: the Architect ran at opus, high, and handed back; its findings are in `cycles/{cycle}/findings/`, and its corrections to the design and the reporting spec are in the change's worktree, not yet committed. Not yet routed.
 - Whole-change review: the Reviewer ran at opus, xhigh, and handed back; its review is `cycles/{cycle}/reviews/whole-change.md`. Not yet routed.
 
 ## Open
@@ -91,7 +91,7 @@ HANDOVER = """# integrate {cycle}: handover
 ## Next
 
 1. Route the conformance findings from their files, then the whole-change review's.
-2. The PM digest, the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+2. The PM's pass, the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
 3. The exit gate and the close commit.
 """
 

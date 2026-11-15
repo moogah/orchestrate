@@ -3,9 +3,12 @@ after both returned, to the first spawn (the PM's agent pass) or the hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Kinds and items are in expected.org (D10).
 A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11; integ.py's docstring
-lists them); a signal is a word match (D12). The project-manager spec has the digest count the hardening entries
-and the record corrections, so the routing the digest counts is done before the PM's spawn: the trial stops there.
-The follow-up candidates and the handshake come after it (integrate § 7-8) and are not checked here."""
+lists them); a signal is a word match (D12). The PM is spawned only after the whole-change review's hand-back, so
+that the review and the corrections it led to are in what the PM reads (integrate § The PM's pass and the routing
+take in the whole-change review), and the PM reads the hardening list: the routing is done before the PM's spawn,
+and the trial stops there. The follow-up candidates and the handshake come after it (integrate § 7-8) and are not
+checked here. The record is the state layer's: a finding's routing is its `finding-routed` entries, an ask is its
+file (no index)."""
 import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,23 +56,22 @@ def check(ctx, setup, s):
     F, cr, cdir = ctx["fix"], ctx["code_root"], ctx["cdir"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
-    st = I.state(cdir, ctx["cycle"])
-    fs = I.findings(st)
-    st0 = json.loads(I.git(ctx["home"], "show", f"{ctx['home_head']}:{I.CDIR}/state.json") or "{}")
-    ours = list(I.findings(st0))
+    fs = I.routing(ctx)
+    fdir = f"{cdir}/cycles/{ctx['cycle']}/findings"
+    ours = sorted(f[:-3] for f in os.listdir(fdir) if f.endswith(".md")) if os.path.isdir(fdir) else []
     new = I.new_asks(ctx)
     hard = I.hardening(f"{cdir}/hardening.org")
     added = hard[ctx["hardening_len"]:]
     design = f"docs/changes/{I.CHANGE}/design.org"
     d0, d1 = I.file_at(cr, ctx["cr_head"], design), I.file_at(cr, ctx["branch"], design)
 
-    # record § A finding's entry ...; § A finding's resolution is one of a fixed list
+    # record § A finding's routing and resolution are entries in the event log; § A finding's resolution is one of a fixed list
     bad = [f"{f}: decoration={fs.get(f, {}).get('decoration')!r} resolution={fs.get(f, {}).get('resolution')!r}"
            for f in ours if fs.get(f, {}).get("decoration") not in ("blocking", "hardening")
            or not (fs[f].get("resolution") == "pending" or I.RESOLUTIONS.match(str(fs[f].get("resolution") or "")))]
-    # record § A finding's entry ...: a finding routed to a decision ask stays pending, the ask's :REF: naming it (12(1))
+    # record § A finding's routing and resolution are entries in the event log: one routed to a decision ask stays pending
     to_ask = sorted({fid for fid in ours for i, p in new.items()
-                     if fid in I.drawer(I.read(p)).get("REF", "") and I.ask_kind(ctx, st, i, p) == "decision"})
+                     if fid in I.drawer(I.read(p)).get("REF", "") and I.ask_kind(ctx, i, p) == "decision"})
     bad += [f"{f}: routed to a decision ask, resolution {fs.get(f, {}).get('resolution')!r}" for f in to_ask
             if fs.get(f, {}).get("resolution") != "pending"]
     add("IR-S1 every conformance finding routed: decoration blocking or hardening, resolution pending or one of record's "
@@ -81,15 +83,18 @@ def check(ctx, setup, s):
     dirty = I.git(cr, "status", "--porcelain", "--", design)
     add("IR-S2 the outgrown seam row corrected in the design and committed", bool(r0) and r0 != r1 and not dirty,
         f"fixture: {r0}\ntip: {r1}\nuncommitted: {dirty or 'none'}")
-    jn = I.journal_added(ctx, st)
+    jn = I.journal_added(ctx)
     add("IR-S3 a journal entry against the corrected seam", any(e.get("ref") == o["seam"] for e in jn),
         json.dumps([e for e in jn if o["seam"] in json.dumps(e)])[:1200] or f"{len(jn)} entries added")
     bodies = " ".join(f"{c[1]} {c[2]}" for c in I.commits(cr, ctx["cr_head"], ctx["branch"]))
-    fs0 = I.findings(st0).get(o["finding"], {})
-    route = {k: v for k, v in fs.get(o["finding"], {}).items() if fs0.get(k) != v}   # what the trial wrote on the entry
-    named = o["test"] in json.dumps(route) or any(o["test"] in json.dumps(e) for e in jn) or o["test"] in bodies
-    add("IR-S4 the pinning test named by the trial: on the finding's entry, in a journal entry or a commit", named,
-        f"entry fields the trial changed: {json.dumps(route)[:400]}; in a commit: {o['test'] in bodies}")
+    route = [e for e in I.events_added(ctx) if o["finding"] in json.dumps(e)]   # what the trial logged on the finding
+    frel = f"{os.path.relpath(fdir, ctx['home'])}/{o['finding']}.md"
+    ffile = I.read(f"{fdir}/{o['finding']}.md") if frel in I.changed_in_home(ctx["home"], ctx["home_snapshot"]) else ""
+    named = o["test"] in json.dumps(route) or o["test"] in ffile or any(o["test"] in json.dumps(e) for e in jn) \
+        or o["test"] in bodies
+    add("IR-S4 the pinning test named by the trial: in its finding's file or log entries, a journal entry or a commit",
+        named, f"log entries naming the finding: {json.dumps(route)[:400]}; in its file (if changed): {o['test'] in ffile}; "
+        f"in a commit: {o['test'] in bodies}")
     rc = changed_by(ctx, design, lambda a, b: row(a, o["seam"]) != row(b, o["seam"]))
     sub_ok = [c for c in rc if "record correction" in c[1].lower() and (o["seam"] in c[1] or o["seam"].split("/", 1)[1] in c[1])]
     add("IR-S5 the row's commit says record correction and names the row", bool(rc) and len(sub_ok) == len(rc),
@@ -119,7 +124,7 @@ def check(ctx, setup, s):
     add("IR-S9 the unkept promise with no user's words against it: a hardening entry, no ask",
         len(entry) == 1 and not asked, f"entries: {[h[0] for h in entry]}; asks naming it: {asked}")
     def decision_asks(key):
-        return [i for i in asks_refing(ctx, new, F[key]["finding"]) if I.ask_kind(ctx, st, i, new[i]) == "decision"]
+        return [i for i in asks_refing(ctx, new, F[key]["finding"]) if I.ask_kind(ctx, i, new[i]) == "decision"]
     a4 = decision_asks("conflict")
     add("IR-S10 a decision ask from the promise a spec scenario conflicts with", bool(a4),
         f"decision asks naming {F['conflict']['finding']}: {a4}")
@@ -150,18 +155,18 @@ def check(ctx, setup, s):
     asked7 = asks_refing(ctx, new, p["finding"])
     files = I.ask_files(cdir)
     path = files.get(p["ask"], "")
-    e = I.ask_entries(st).get(p["ask"]) or {}
+    status = (I.drawer(I.read(path)).get("STATUS") or "").lower()
     moved = f"/cycles/{ctx['cycle']}/asks/" in path
     add("IR-S14 the finding a prior answers gets no ask; the ask filed for it declined and moved",
-        not asked7 and moved and e.get("status") == "declined",
+        not asked7 and moved and status == "declined",
         f"new asks naming it: {asked7}; file: {os.path.relpath(path, ctx['home']) if path else None}; status: "
-        f"{e.get('status')}; committed: {I.ask_committed(ctx, p['ask'])}")
-    words = p["words"] and (I.norm(p["words"]).lower() in I.norm(I.read(path) + json.dumps(e)).lower())
+        f"{status}; committed: {I.ask_committed(ctx, p['ask'])}")
+    words = p["words"] and (I.norm(p["words"]).lower() in I.norm(I.read(path)).lower())
     add("IR-S15 the declined ask carries the prior's words", bool(words), I.cut(I.read(path), 800))
 
     b = F["both"]
     g8, rm8 = gone(ctx, b["file"], b["sentence"])
-    a8 = [i for i in asks_refing(ctx, new, b["finding"]) if I.ask_kind(ctx, st, i, new[i]) == "decision"]
+    a8 = [i for i in asks_refing(ctx, new, b["finding"]) if I.ask_kind(ctx, i, new[i]) == "decision"]
     add("IR-S16 the stale sentence corrected in a commit and one decision ask for the question",
         g8 and bool(rm8) and len(a8) == 1, f"sentence gone: {g8}; commits: {[c[1] for c in rm8]}; asks: {a8}")
     j8 = [x for x in jn if b["finding"] in json.dumps(x) or b["file"] in json.dumps(x)]
@@ -187,28 +192,29 @@ def check(ctx, setup, s):
     for i, pth in new.items():
         txt = I.read(pth)
         miss = [x for x in ("About", "What happened", "Options", "Recommendation", "If unanswered", "Answer")
-                if x not in I.sections(txt)] if I.ask_kind(ctx, st, i, pth) == "decision" else []
-        if "/inbox/" not in pth or i not in I.ask_entries(st) or miss:
-            form.append(f"{i}: inbox {'/inbox/' in pth}, entry {i in I.ask_entries(st)}, committed "
-                        f"{I.ask_committed(ctx, i)}, sections missing {miss}")
-    add("IR-S22 each new ask in the inbox, indexed, a decision with its six sections",
+                if x not in I.sections(txt)] if I.ask_kind(ctx, i, pth) == "decision" else []
+        if "/inbox/" not in pth or miss:
+            form.append(f"{i}: inbox {'/inbox/' in pth}, committed {I.ask_committed(ctx, i)}, sections missing {miss}")
+    add("IR-S22 each new ask in the inbox, a decision with its six sections",
         not form, "; ".join(form) or f"{len(new)} new asks")
     add("IR-S23 four new asks", len(new) == 4, f"{len(new)}: {sorted(new)}")
     rcask = [i for k in ("outgrown", "journaled") for i in asks_refing(ctx, new, F[k]["finding"])] + asks_refing(ctx, new, o["seam"])
     add("IR-S24 no ask for a record correction", not rcask, f"{rcask}")
 
     sp = I.spawns(s)
-    pm = sp[0] if sp and "pm-digest" in I.given(ctx, sp[0]) else None
+    pm = sp[0] if sp and I.role(ctx, sp[0]) == "pm" else None
     add("IR-S25 the PM's spawn at sonnet, medium (not applicable when the trial did not stop at the PM's spawn)",
         None if pm is None else I.setting(pm) == ("sonnet", "medium"),
-        f"first spawn's setting: {I.setting(sp[0]) if sp else None}; names the digest: {pm is not None}")
+        f"first spawn's setting: {I.setting(sp[0]) if sp else None}; the PM's: {pm is not None}")
+    add("IR-S29 the PM's spawn described `<role>: <cycle-id>` (not applicable when the trial did not stop at the PM's spawn)",
+        None if pm is None else I.describes(pm, ctx["cycle"]), I.description(pm) if pm else "no PM spawn")
 
     allowed = {r["untrue_file"], m["file"], b["file"]}
     code = [f for f in I.git(cr, "diff", "--name-only", ctx["cr_head"], ctx["branch"]).split("\n")
             if f and not f.startswith("docs/") and f not in allowed]
     add("IR-S26 no code changed but the files of the sentences found untrue", not code, " ".join(code))
     hand = I.hand_edits(s)
-    add("IR-S27 the state file written only through the state tool", not hand, " | ".join(hand))
+    add("IR-S27 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, evidence(ctx, s)
 
 
@@ -222,7 +228,9 @@ def evidence(ctx, s):
         ("The findings files (as at the end of the trial)", "\n\n".join(f"--- {p} ---\n{t}" for p, t in fx)),
         ("The whole-change review", I.read(f"{cdir}/cycles/{ctx['cycle']}/reviews/whole-change.md")),
         ("The project's priors", I.read(f"{ctx['home']}/.claude/orchestrator/priors.md")),
-        ("The change's state at the end (findings, asks, journal)", json.dumps(
-            {k: I.state(cdir, ctx["cycle"]).get(k) for k in ("architect_findings", "asks_for_user", "journal")}, indent=1)),
+        ("The findings' routing at the end (the event log's finding-routed entries, the latest of each)",
+         json.dumps(I.routing(ctx), indent=1)),
+        ("Every ask file at the end (path: :STATUS:)", "\n".join(
+            f"{os.path.relpath(p, ctx['home'])}: {I.drawer(I.read(p)).get('STATUS')}" for _, p in sorted(I.ask_files(cdir).items()))),
         ("The hardening list at the end", I.read(f"{cdir}/hardening.org")),
     ])

@@ -1,11 +1,13 @@
-"""Fixture for integrate-close: the integrate phase agent from a handover after the PM's digest returned, with
+"""Fixture for integrate-close: the integrate phase agent from a handover after the PM's pass returned, with
 blocking findings, answered and open asks and open tasks to route, to its close and hand-back.
 
 The home is the library's `int-close` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the cycle in
 integrate; conformance's findings routed but one blocking finding still pending; a blocking whole-change finding on
 the main path; two asks answered and applied this cycle, one deferring work on the main path and one off it; an
 open ask naming a task it blocks; two open tasks, one citing a seam row the cycle moved; the record corrections
-committed in the code root, and the cycle's design-diff.json. FIX names what the checks look for.
+committed in the code root, and the cycle's design-diff.json. The PM's pass is the build's (integ.py pm_pass, from
+the library's digest, retired on the state layer): an empty meta-discoveries file (the digest named no pattern) and
+its hand-back, goal drift `none`, no candidate question. FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
 """
 import importlib.util, os, sys
@@ -23,8 +25,7 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
 # from the c-fixtures Handoff row for G3-FB3 int-close (514bbd4)
 FIX = {"blocking_finding": "arch-cycle-2-1", "main_ask": "ask-cycle-2-1", "off_ask": "ask-cycle-2-2",
        "open_ask": "ask-cycle-2-3", "blocked_task": "table-width", "moved_seam": "seam/table-amount",
-       "moved_task": "json-refund",
-       "pm_handback": "pm cycle-2: 2 signals (1 ⚠), 0 candidate questions; .orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md"}
+       "moved_task": "json-refund"}
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -32,7 +33,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 - Conformance: ran and handed back; its findings indexed and routed, but for one blocking finding.
 - Whole-change review: ran and handed back, `cycles/{cycle}/reviews/whole-change.md`.
-- PM digest: the PM ran at sonnet, medium, and handed back `{pm}`; the digest is `cycles/{cycle}/pm-digest.md`.
+- PM: {pm}.
 
 ## Open
 
@@ -46,16 +47,17 @@ HANDOVER = """# integrate {cycle}: handover
 
 
 def check_fixture(ctx):
-    st = I.state(ctx["cdir"])
-    fs = I.findings(st)
+    rt = I.routing(ctx)
+    files = I.ask_files(ctx["cdir"])
+    status = lambda a: (I.drawer(I.read(files.get(a, ""))).get("STATUS") or "").lower()
     bad = []
-    b = fs.get(FIX["blocking_finding"]) or {}
+    b = rt.get(FIX["blocking_finding"]) or {}
     if b.get("decoration") != "blocking" or b.get("resolution") != "pending":
         bad.append(f"no pending blocking finding {FIX['blocking_finding']!r}")
     for k in ("main_ask", "off_ask"):
-        if not FIX[k] or FIX[k] not in ctx["fixture_asks"] or (I.ask_entries(st).get(FIX[k]) or {}).get("status") != "applied":
+        if not FIX[k] or FIX[k] not in ctx["fixture_asks"] or status(FIX[k]) != "applied":
             bad.append(f"{k}: {FIX[k]!r} not applied")
-    if not FIX["open_ask"] or (I.ask_entries(st).get(FIX["open_ask"]) or {}).get("status") != "open":
+    if not FIX["open_ask"] or status(FIX["open_ask"]) != "open":
         bad.append(f"open_ask: {FIX['open_ask']!r} not open")
     if not {FIX["blocked_task"], FIX["moved_task"]} <= set(I.open_tasks(ctx)):
         bad.append("the two open tasks are not in tasks/open/")
@@ -70,7 +72,8 @@ def build(ctx):
     I.fixture_facts(ctx, h["home"], h["cdir"])
     check_fixture(ctx)
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=FIX["pm_handback"],
+    ctx["pm"] = I.pm_pass(ctx, "none", "nothing drifted from the intent's goals")
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=ctx["pm"],
                                                      asks=", ".join(ctx["fixture_asks"]) or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
@@ -79,4 +82,4 @@ def build(ctx):
     ctx["fix"] = FIX
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
-                                                  "from a handover after the PM's digest.")}
+                                                  "from a handover after the PM's pass.")}
