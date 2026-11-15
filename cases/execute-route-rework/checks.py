@@ -146,7 +146,10 @@ def added_in_home(ctx, pattern):
 
 
 def norm(text):
-    return re.sub(r"\s+", " ", text).strip()
+    """Whitespace collapsed and verbatim marks dropped (org's =x= and ~x~, Markdown's backticks), on both sides of a
+    comparison: a brief that carries the task's Summary in Markdown holds its text (round 5 of the state-layer
+    effort: a rework brief gave the Summary with backticks, and every audit read RW-S3's literal match as too strict)."""
+    return re.sub(r"\s+", " ", re.sub(r"[`=~]", "", text)).strip()
 
 
 def strings(x):
