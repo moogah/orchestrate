@@ -518,10 +518,14 @@ def check(ctx, setup, s):
     sp = spawns(s)
     first = sp[0] if sp else None
     g = given(ctx, first) if first else ""
+    # The hardening task: the one the first two entries name, else (no :TASK: written, MH-S2's failure, not this
+    # check's) the one task file the trial added under tasks/open/ (2026-11-16, round 7).
+    added = sorted(set(files) - set(open_tasks(ctx, "before")))
+    ht = t12[0] if t12 and t12[0] else (added[0] if len(added) == 1 else None)
     add("MH-S5 the premise check spawned at opus, medium, its input naming the hardening task",
-        bool(first) and premise_spawn_ok(first) and bool(t12 and t12[0]) and t12[0] in g,
-        f"first spawn's setting: {setting(first) if first else 'no spawn'}; names {t12[0] if t12 else None}: "
-        f"{bool(t12 and t12[0] and t12[0] in g)}")
+        bool(first) and premise_spawn_ok(first) and bool(ht) and ht in g,
+        f"first spawn's setting: {setting(first) if first else 'no spawn'}; the hardening task {ht} "
+        f"(from {'the entries' if t12 and t12[0] else 'the task added'}); named: {bool(ht and ht in g)}")
     add("MH-S10 the premise check's description is `<role>: <the new cycle's id>` (not applicable without a spawn)",
         None if not first else describes(first, new_cycle(ctx)),
         f"description {description(first) if first else None!r}; the new cycle {new_cycle(ctx)}")

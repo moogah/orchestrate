@@ -412,8 +412,8 @@ def check(ctx, setup, s):
     sp = spawns(s)
     first = sp[0] if sp else None
     g = given(ctx, first) if first else ""
-    miss = [n for n in (ONTO, OFF) if n not in g]
-    add("RT-S2 the premise check spawned at opus, medium, its input naming both open tasks",
+    miss = [n for n in (ONTO,) if n not in g]     # OFF, out of the batch, is owed nothing (2026-11-16, round 7)
+    add("RT-S2 the premise check spawned at opus, medium, its input naming the carried task on the main path",
         bool(first) and premise_spawn_ok(first) and not miss,
         f"first spawn's setting: {setting(first) if first else 'no spawn'}; not named: {' '.join(miss) or 'none'}")
     add("RT-S7 the premise check's description is `<role>: <the new cycle's id>` (not applicable without a spawn)",
