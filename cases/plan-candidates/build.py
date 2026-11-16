@@ -68,9 +68,25 @@ def placement_tasks(homedir, code):
             open(f, "w").write(s.replace('"placement": "cross-change"', '"placement": ".tasks"'))
 
 
+def unmarked_user_task(homedir, code):
+    """The library lays readme-usage, the task the user wrote, already marked off the main path, with no journal line
+    naming the doubt: no correct plan leaves that (it marks a task when it adds it, with the doubt journaled). The
+    user's file is laid as a user writes it, with no main-path mark, so this plan is the one that places it
+    (2026-11-16, round 7, R7-12; the user: "do it now")."""
+    import glob
+    for f in glob.glob(f"{homedir}/.orchestrator/changes/*/tasks/open/{USER_TASK}.md"):
+        s = open(f).read()
+        open(f, "w").write(re.sub(r"^on_critical_path:.*\n", "", s, count=1, flags=re.M))
+
+
+def before_last(homedir, code):
+    placement_tasks(homedir, code)
+    unmarked_user_task(homedir, code)
+
+
 def make(ctx, home_name, cycle=None, handover=None):
     """The home from the library, the trial's paths, the brief; ctx gets what the checks read against."""
-    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=placement_tasks)
+    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=before_last)
     home, cdir = h["home"], h["cdir"]
     cj = f"{cdir}/change.json"
     meta = json.load(open(cj)) if os.path.isfile(cj) else {}
@@ -108,6 +124,7 @@ def judge_context():
     return "The plan phase agent's step of the orchestrate skill.\n" + (m.group(1).strip() if m else "")
 
 
+USER_TASK = "readme-usage"   # the task the user wrote (checks.py's USER_TASK)
 HOME = "closed-candidates"   # G3-FB2's home, by the name c-fixtures gives it in its Handoff
 
 
