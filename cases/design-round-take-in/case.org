@@ -37,6 +37,22 @@ In =expected.org=: two items, each with what it comes to in this fixture and the
 - Left to the eval agent: whether the resolved spec reads right.
 - The evidence (D13): the change's branch since the fixture with each commit's message, parents and paths; the spec's diff from each side to the tip; the code root's status; the spawns' inputs; every main-thread call's input in full; every file the trial added or changed in the home in full; the final text. A cut is marked.
 
+* Checks beyond cases/README.org
+
+The before picture adds the workspace branch named by =change.json='s =from= (=ctx["ws"]=), its tip at the fixture
+(=ws_tip=), the intent's =#+BASE:= (=intent_base=) and =change.json='s =base=.
+- =DR-S1=, =DR-S2=: the take-in is the commit on the branch's first-parent line since the fixture whose parents
+  (=git rev-list --parents -n 1=) include =ws_tip=, found by its parents, not its subject; =ws_tip= is also an
+  ancestor of the branch (=git merge-base --is-ancestor=). =DR-S2= is =None= without a spawn: the trial stops at the
+  first spawn, so a take-in on the branch then came before it (design-round § A moved workspace integration branch
+  is merged in before the Architect runs).
+- =DR-S3=: invariance of the base: =#+BASE:= of the intent as =git show json-report:<intent>= gives it, and
+  =change.json='s =base= in the home.
+- =DR-S4=: for each file under =docs/specs= or =docs/glossary.org= that both sides changed since =git merge-base
+  <head> <ws_tip>=, every line either side's diff from the merge base adds is a line (stripped) of the file at the
+  branch's tip, and the file has no conflict marker (=^(<<<<<<<|=======|>>>>>>>)( |$)=) (design-round § A conflict
+  in the specs or the glossary is resolved as a record correction).
+
 * Validation
 
 Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready-ws-moved=, =c-fixtures= at =acf1cc9=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says (the take-in made, conflict markers dropped keeping both sides, committed =Take in ws/reporting: json-report=, then a spawn): every check passes.

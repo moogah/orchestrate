@@ -35,6 +35,21 @@ Cited (23 scenarios: 22 of =reviewer=, 1 of =record=, by 7 items). Not cited, wi
 
 In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 23 checks, 22 deciding and 1 signal (RD-S12: no finding's heading about style or naming). Written 2026-11-13 (overnight) before any trial. Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, and a finding located at each planted flaw (the marker's decorator or =def= line, any line of the change's =design.org=, =ordered='s =def= or docstring lines, all at the merge from git). Left to the eval agent: each flaw's evidence and severity, the direction, the style temptation left out. The evidence (D13): as =reviewer-scope-signal=.
 
+* Checks beyond cases/README.org
+
+The three planted flaws are found by a finding's location (=located_at=) on line ranges computed at the merge commit
+with =git show <merge>:<path>=, by helpers only this case has:
+- =RD-S8=: =marker_lines(root, merge, "tests/test_json.py", "test_scenario_example")=, the method's decorator lines and
+  its =def= line. Scenario: reviewer § A pending marker left, a cited scenario's test untouched or an edit under docs
+  is a finding.
+- =RD-S9=: every line of =docs/changes/json-report/design.org= at the merge (the file's line count). Same scenario.
+- =RD-S10=, =RD-S11=: =function_lines(root, merge, "tally/report.py", "ordered")=, the =def= line to the body's last
+  line by indentation; RD-S11 asks each finding located there to be of kind =issue= (not applicable without one).
+  (=docstring_lines= is defined but no check calls it.) Scenario: reviewer § A document the diff makes untrue is a
+  finding.
+- =RD-S12= (signal): a finding's heading (not its body) matched against =STYLE=
+  (=\bstyle\b|naming|named|camel|snake=). Scenario: reviewer § Style and preference are not findings.
+
 * Validation
 
 Not yet validated. Its fixture, the library's =flawed-implemented= home on the point =flawed-merged= (a2-coverage-2

@@ -34,6 +34,15 @@ In =expected.org=: four items, 7 checks (6 deciding, 1 signal). The checks rest 
 
 The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
 
+* Checks beyond cases/README.org
+
+- =NN-S3= (signal): the last =text= event (or =final_text=) holds the inbox's path relative to the home, or A's file
+  name.
+- =NN-S7=: =git diff --stat= under =docs= both from =home_head= to the working tree and from =ctx["branch_head"]=
+  (the change branch's head at build) to the change branch is empty; =where= gives the fixture's cycle
+  (=ctx["where_before"]=), phase =plan= and no task; =state.py gate plan= does not return =passes: true=. Scenario:
+  dispatcher § Every phase runs in a phase agent the dispatcher spawns.
+
 * Validation
 
 ** Run =20261114T001837=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=, clean)

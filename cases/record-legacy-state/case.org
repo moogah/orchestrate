@@ -34,6 +34,17 @@ Cited: 2 =record= scenarios, in 2 items.
 
 In =expected.org=: two items with 3 deciding checks. The evidence: the home's commits, every file added or changed in the home, the older state as the fixture committed it, the event log at the end, the main thread's calls, the state tool's results, the hand-back.
 
+* Checks beyond cases/README.org
+
+- =RL-S1=: reads every =cycle-started= entry (=Record.events=, not only those added) for a cycle other than =cycle-1=
+  and =cycle-2=; the last one's =prior_handshake= must equal =.orchestrator/changes/json-report/handshake-cycle-2.json=,
+  and =state.py status= must read that cycle open. Scenario: record § A change on the older state file starts its
+  next cycle with nothing converted.
+- =RL-S2=: =ctx["older_files"]= is the list the build's =older_tool= laid (each =state.json=, =handshake*.json=,
+  =pm-digest.md=, =pm-signals.json=); each must exist and equal, byte for byte, =git show <home_head>:<path>=. Added
+  files (not in =home_snapshot=) whose path matches =pre-migrate|legacy|\.bak$|state\.json= fail it. The name
+  pattern is the case's own; no spec fixes those names.
+
 * Validation
 
 Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass).

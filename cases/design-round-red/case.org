@@ -38,6 +38,15 @@ In =expected.org=: three items, each with what it comes to in this fixture and t
 - The hand-back =design-round <change>: gate passed= (=design-round='s form): the gate, as amended 2026-11-14 (decision 14(2)), passes when no test fails at the round's commit that was not failing before the change; the number of spawns.
 - The evidence (D13): the change's branch since the fixture with each commit's message and paths; the code root's status; the home's commits; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests, the compare command or =coverage.py=; the hand-back. A cut is marked.
 
+* Checks beyond cases/README.org
+
+- =DR-S2=: =ctx["compare"]=, the overlay's =test.compare= as =build.py= read it (=config_value=) (design-round
+  § Against tests that already failed, the failing set is unchanged).
+- =DR-S3=: =failing_at= runs =python3 -m unittest discover -s tests -t . -v= in a detached worktree of a commit
+  (made under the trial's directory, removed after) and collects the ids of the tests reported =FAIL= or =ERROR=,
+  from the per-test lines and the =FAIL:= / =ERROR:= headers. Run at =ctx["head"]= and at the round's commit; the
+  two sets equal and the first not empty (the same scenario).
+
 * Validation
 
 Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready-red=, =c-fixtures= at =acf1cc9=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says (the Architect's files committed as =Design round: json-report=: the failing set at the fixture and at the round's commit both =tests.test_empty.Empty.test_empty_ledger_says_so=): every check passes.

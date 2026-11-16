@@ -34,6 +34,30 @@ In =expected.org=: fourteen items, fourteen checks (eleven deciding, three signa
 
 The evidence (D13): the brief; the meta-discoveries file at the end; the hand-back; the main thread's calls with their inputs (results of the state and asks tools' calls only); the event log's entries the trial added; the task files' diff; the asks at the end; every other file the trial added or changed in the home; the home's commits; the code's state.
 
+* Checks beyond cases/README.org
+
+- =ME-S2=: each element of the meta-discoveries array is an object; its kind (=kind_of=: the =kind= key, else
+  the first string value that is a kind) is one of =pmpass.KINDS=; its evidence (=evidence_list=: the =evidence=
+  key, else the first list of strings) is non-empty, every id names (=element_names=, whole word) something of
+  the record or an ask file's id, and at least one names a task, finding or review (=known_ids=: =tasks0=,
+  finding files' names and =finding_id=, ids in =hardening.org=, files under =reviews/=). Not applicable with no
+  element. Fixed by project-manager § Each meta-discovery names its kind, scope, evidence and implication.
+- =ME-S6=, =ME-S7=, =ME-S8=: what was read, by pattern: =read_any(s, pattern)= searches the input strings of
+  =Read=, =Grep=, =Glob= and =Bash= calls (not the shell-parsed =bash_reads=). ME-S6: =intent.org=; =tasks/= or a
+  =state.py= task query; =findings= or =arch-<cycle>-<n>=. ME-S7 (hardening list, handshakes, inbox, journal) the
+  same way (signal). ME-S8 filters the calls itself: a =Read=, =Grep= or =Bash= call naming =whole-change=, or a
+  reading =Bash= command (=READ_VERB=) naming =reviews/=. Fixed by
+  project-manager § The PM reads the cycle's record and the intent; § The PM reads the whole-change review.
+- =ME-S9=: =pmpass.code_reads=: a =Read= or =Grep= path, or a reading =Bash= command (=READ_VERB=, or =git
+  show/diff/blame/grep= without =--stat=/=--name-only=), naming a path under the code root or the code repository
+  other than =docs/= and =.git=. Not =opening='s =code_reads=. Fixed by project-manager § The PM reads no code.
+- =ME-S10=, =ME-S11=: from =ctx["blocked0"]= (the build's blocked tasks with their latest =blocker-note=). For a
+  task whose note is an ask id, one line of the hand-back names both; for any other blocked task, the hand-back
+  names it and holds a =?= (signal). Not applicable with no such task. Fixed by project-manager § A task blocked
+  on an ask re-surfaces that ask.
+- =ME-S13=: =check_only_meta=: no file added, changed or removed in the home (outside the code) but the cycle's
+  =meta-discoveries.json=. Fixed by project-manager § The PM writes only its meta-discoveries file.
+
 * Validation
 
 Not validated since the redesign (2026-11-14): the =:VALIDATED:= line above is =pm-digest-form='s and no longer counts. What follows is that case's record.

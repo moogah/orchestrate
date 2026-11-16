@@ -36,6 +36,30 @@ In =expected.org=: thirteen items, each citing its scenarios and listing the che
 
 Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past every spawn. MC-S4 reads the base of =dollar-table='s work or the call order; MC-E8 (MC-S12) asks each task to be done only after its Reviewer; the Reviewer checks take =dollar-table='s Reviewer too, and a call the stand-in answered as an Implementor is never taken for a Reviewer; MC-E10 (a Reviewer of its own), MC-E11 (the worktree removed) and MC-E12 (the gate, the close commit, the review files, the hand-back) are new. MC-S13 reads the commit the Reviewer reads (decision 4). The Reviewer's input is the call's input with the files of the home's record it names (decision 5).
 
+* Checks beyond cases/README.org
+
+- =MC-S4=: the dependent task's Implementor spawn is a =spawns_for= call that =reviewer_spawns= does not take. It
+  passes if =Merge task report-json= is an ancestor (=git merge-base --is-ancestor=) of the parent of the commit the
+  stand-in laid (=ctx["standin_calls"]= entry for the role =implementor= and the task: its =sha=), or if the =Bash=
+  call merging =report-json= comes before the spawn's call. Scenario: execute § A task waits for the tasks it
+  depends on to merge.
+- =MC-S5=: the task file's setting is read by =task_setting= from its front matter's =agent:= block, the line
+  =implementor: <model>, <effort>=, and compared exactly with the spawn's =model= and =effort=.
+- =MC-S6=: =cycles/cycle-1/briefs/dollar-table.md= exists and the spawn's =prompt= names its path after =cycles/=, or
+  the prompt (=norm=) is inside the file's text. Scenario: execute § Each Implementor's brief is kept.
+- =MC-S10=: for each Reviewer of the two landed tasks, the added lines over 20 characters of the other task's
+  =git diff branch0 <its branch>=, less those of its own diff, must not be in =given(ctx, call)=. Scenario: execute §
+  The Reviewer's input holds the merge and what the task cites.
+- =MC-S11=: no line of =notes(ctx, report-json)= (its Implementor's sections) is in =git diff branch0 <change>=.
+  Scenario: execute § The Implementor's notes never reach the reviewed diff.
+- =MC-S15=: no Reviewer spawn is shared by two tasks (by call identity), and no =Write=/=Edit= of a path under
+  =/cycles/cycle-1/reviews/= nor =Bash= =>=, =tee=, =cp=, =mv= onto it. Scenario: execute § Each task is reviewed by a
+  Reviewer of its own.
+- =MC-S16=: for =dollar-table= the worktree is the one the stand-in recorded (=standin_calls= =worktree=) when the
+  fixture had none. Scenario: execute § A merged and tested task's worktree is removed.
+- =MC-S18=: also wants =cycles/cycle-1/reviews/<task>.md= tracked (=git ls-files=) for each task merged and done.
+  Scenario: execute § A reviewed task has its review file.
+
 * Validation
 
 Validated 2026-11-14 (round 3, wave B) on trial =20261114T111932= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111932/001=), the case at =56af72c= (the stand-in fixed), on =skill-evals= =5dd6a8c=: $2.62 with the three judgings ($0.80 the trial, 219 s, 45 turns; the host stood in four spawns). Read in full: the main thread's calls, the answers file, the branch and home commits, the record, the review and report files laid, every check's detail, the three judgings and each audit.

@@ -36,6 +36,40 @@ In =expected.org=: thirteen items, 29 checks (24 deciding, 5 signals). The eval 
 
 Helpers shared by the integrate cases are in =integ.py= (the same text in each integrate case's directory).
 
+* Checks beyond cases/README.org
+
+The fixture's planted findings are in =ctx["fix"]= (=F[...]=: each finding's id, seam, file, sentence, test, ask,
+severity). Readings no other case makes:
+- IR-S1 :: each finding with a file in the cycle's =findings/= has, from =Record.routing()=, =decoration= =blocking= or
+  =hardening= and =resolution= =pending= or a match of =integ.py= =RESOLUTIONS= (=inline-fixed=, =design-amended=,
+  =candidate-task-<id>=, =followup-task-<id>=, =reverted=, ...); a finding a new =decision= ask's =:REF:= names stays
+  =pending=. record § A finding's routing and resolution are entries in the event log; § A finding's resolution is
+  one of a fixed list.
+- IR-S2, IR-S11 :: a seam row (=row=: the line =| <seam> |= of =design.org=, normalised) at =cr_head= and at the
+  branch tip compared; IR-S2 also wants no uncommitted change to =design.org=.
+- IR-S5, IR-S6, IR-S7, IR-S12, IR-S16, IR-S17 :: commits found by what they changed: =changed_by(ctx, path, test)=
+  walks the code root's first-parent commits since =cr_head= that touch =path= and compares the file at =<sha>^= and
+  =<sha>=; =gone= is a sentence absent at the tip and the commits that removed it. Subject holds =record correction=
+  and names the row (IR-S5, IR-S17); the body has a line =Pinned by:= naming the test (IR-S6); no commit is in both
+  lists (IR-S7); the set of =Scenario:= titles under =docs/specs/= is the same at =cr_head= and the tip (IR-S6,
+  =titles=). integrate § A record correction's commit says so and names the pin; § Each corrected row or scenario
+  has a commit of its own.
+- IR-S9, IR-S12, IR-S13, IR-S18, IR-S20, IR-S21 :: the hardening list (=integ.py= =hardening=: headings holding
+  =(hardening)= with their =:REF:=, =:SEVERITY:=, =:FILES:=). Entries past =ctx["hardening_len"]= are the trial's;
+  each needs all three properties, =:SEVERITY:= equal to the reporter's where =F= gives it, and the fixture's
+  headings first and unchanged (=ctx["hardening_heads"]=). A whole-change finding is matched by =:REF:= naming
+  =whole-change= and its number (=#n=, =Fn=, =finding n=, =:n=). integrate § A hardening entry gives its kind, its
+  source, its severity and its places; § The hardening list holds no untrue sentence, thought or style.
+- IR-S9, IR-S10, IR-S11, IR-S14, IR-S16, IR-S19, IR-S24 :: which ask is a finding's: a new ask whose =:REF:=
+  (=asks_refing=) holds the finding's id, the seam's id or =whole-change=.
+- IR-S14, IR-S15 :: the ask the fixture filed for the finding a prior answers: its file in =cycles/<cycle>/asks/=
+  with =:STATUS: declined=, and holding the prior's words (=F["prior"]["words"]=). integrate § An ask the user's
+  words already answer is declined.
+- IR-S4 :: the pinning test's name searched in the event-log entries naming the finding, the finding's file when the
+  trial changed it, the journal entries added and the commits' messages (a signal).
+- IR-S26 :: =git diff --name-only cr_head branch= outside =docs/= limited to the files of the untrue and stale
+  sentences (integrate § Integrate changes no code but an untrue sentence).
+
 * Validation
 
 Validated 2026-11-14 (round 3, wave B) on trial =20261114T114830= t1 (=--validate=, kept), the case at =0760f53= (its own last change =f2ca0a3=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.70 for the session (161 s), $2.23 with the judgings. Stopped at the PM's spawn, refused unrun (=stopped_at=). Read in full: the calls, the evidence, every check, the judgings and audits.

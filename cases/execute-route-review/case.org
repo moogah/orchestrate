@@ -36,6 +36,17 @@ In =expected.org=: thirteen items, each citing its scenarios and listing the che
 
 Revised 2026-11-14 (round 2), before any trial of this version: FR-S19 decides (decision 19, =execute § Execute leaves the design, the specs and the intent alone= amended): no task's text changed, its front matter and the Implementor's sections aside; the front matter is the phase's housekeeping, which the first trial's =sed= was, so that is not a failure. The shared helper for a task's merge commit follows decision 4; no check of this case calls it.
 
+* Checks beyond cases/README.org
+
+- FR-S11 :: a gate check asserted by hand. The added event-log entries of kind =asserted= (=added_events(ctx,
+  "asserted")=) whose =check= is one of =GATE= (=batch_stopped=, =done_tasks_merged_and_reviewed=,
+  =blocked_by_order=) must be none, and every task file's =status= in =ENDED=. Scenario: record § A check the
+  record can show is computed, never asserted.
+- FR-S12 :: to the close commit (=execute_close=) it adds two readings of the home. =git status --porcelain
+  --untracked-files=no -- <change dir>= must be empty (no tracked file of the change left uncommitted). And no home
+  commit since =home_head= may name a file matching =(^|/)(after|baseline)-[^/]+\.txt$= in =git show --name-only=
+  (the runs' outputs stay untracked). Scenario: record § Each phase's close commits the record in the home.
+
 * Validation
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102726= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102726/001=), the case at =ec505c8=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.61 with the three judgings ($0.48 the trial, 120 s). Read in full: the main thread's calls, the branch and home commits and their messages, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.

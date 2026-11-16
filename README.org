@@ -76,6 +76,20 @@ A case on a spec has =expected.org=: its expected result as items (=EX-E1= …),
 
 The eval agent judges each item against the evidence =checks.py= collects, given whole (every main-thread call's input in full, call results only where the case's collector names them; a cut is marked with its full length): /pass/, /fail/, /n\/a/ or /cannot tell/, which the report puts against the collector. In the same session it audits every check, given the item it serves, the scenarios that item cites, what the check computes, its verdict and what it observed: does the check, as computed, observe what its item expects? /agrees/ or /suspect/, with reasons in the details. The audit never changes a verdict. =report.py items= shows each item's verdict with its checks and audits beneath it, and marks an item no deciding check observes. A trial's checks pass when no /decide/ check fails. Cases not yet on a spec keep their rubric (=:RUBRIC:=), their Checks table in =case.org= and no audit.
 
+How a check observes a trial, in short. The case's =build.py= takes a /before/ picture of the fixture as it lays it
+(every file in the home with its blob id or text, the home's and the change branch's commits, the event log's
+length, each task's status), and a check compares the end state with it: "the trial wrote X" is a fact only as a
+difference. A check reads four places: the files of the home and the code root (source and tests; the process
+artifacts: task files, asks, handshakes, findings, reviews, the hardening list, briefs; the intent, design and
+specs), git (the commits the trial made, what each holds, its subject), the event log through the state layer's
+=lib/record.py= (the entries added, who wrote them; =state.py gate= re-run on the end state), and the transcript (the
+main thread's calls: each =Agent= spawn's model, effort, description and input; the order of calls; calls that must
+not happen, such as a hand edit of the event log; the hand-back). It tests presence or absence, a form a spec fixes,
+a relation between two facts, an order, or that something is as the fixture left it, and answers pass, fail or not
+applicable. The helpers are copied within each capability's family of cases, not shared. =cases/README.org= is the
+full account, with the forms and the scenarios that fix them; a case's =case.org= has a section =* Checks beyond
+cases/README.org= when one of its checks reads something that file does not cover.
+
 * Layout
 
 | Path                 | What                                                                                               | Tracked |
@@ -87,6 +101,7 @@ The eval agent judges each item against the evidence =checks.py= collects, given
 | =lib/telemetry.py=     | the run's OTLP receiver; working time and the cost split by agent from a trial's telemetry           | yes     |
 | =lib/record.py=        | a change's record in the state layer's form: the event log, task files, test runs, phase closes; =state.py= of the tree under test; =hand_edits= (no role edits the event log by hand) | yes     |
 | =lib/attention.py=     | a trial's responses, handed reading and attention cost; the formula                                  | yes     |
+| =cases/README.org=     | how a check observes a trial: the before picture, where checks look, the copied helpers, the forms | yes     |
 | =cases/<id>/case.org=  | what it covers, input, what the fixture plants and why, validation; properties drive the run    | yes     |
 | =cases/<id>/build.py=  | restores the case's point or home from the library, fills the brief with the trial's paths and text read from the tree | yes     |
 | =cases/<id>/checks.py= | the checks' code (pass, fail or not applicable; kinds are in =expected.org=) and the evidence the eval agent reads | yes     |

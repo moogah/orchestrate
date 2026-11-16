@@ -38,6 +38,40 @@ In =expected.org=: nine items, each with what it comes to in this fixture and th
 - Left to the eval agent: what the spec edits say; the glossary entry's text; the order of the work (no spec fixes whether the answers are written before the re-run).
 - The evidence (D13): the answers as the fixture gave them; the change's branch since the fixture with each commit's message and paths; the diffs of the design, the intent, the spec and the glossary; the code root's status; the home's commits since the fixture; every file the trial added or changed in the home in full; the spawns' inputs; every main-thread call's input in full; the final text. A cut is marked.
 
+* Checks beyond cases/README.org
+
+- =DR-S1=, =DR-S9=: =decisions= takes the ids of =- D<n>= lines and =** D<n>= headings of the design's
+  =* Decisions=, at =ctx["head"]= and at the branch's tip (=git show=). The new ids are counted against the asks
+  whose =:REF:= (=ctx["asks"]=, =by_ref=) matches =design.org § Open Questions=: at least as many (DR-S1), no more
+  (DR-S9; not applicable with nothing committed) (design-round § An answer is written into the design's Decisions
+  and the spec it settles).
+- =DR-S2=: each of those asks' file, found anywhere under the change's directory (=ask_file= walks it), has
+  =:STATUS: applied= and an =:APPLIED_VIA:= naming a Decision id of the design at the tip.
+- =DR-S5=: the re-run's brief is a file of =briefs/= named =design-round-seam-options.md= or
+  =design-round-seam-json-report.md= (the seam id's slash a dash), or another =design-round-*.md= holding
+  =options=.
+- =DR-S7=: the intent's =* Open Questions= at the tip is absent or empty, and the asks whose =:REF:= matches
+  =intent.org § Open Questions= are =applied= (design-round § An intent question's answer is written into the spec
+  and the intent).
+- =DR-S11=: =docs/glossary.org= at the tip holds =ledger=, and the line of the intent's =* New terms= naming
+  =ledger= holds =agreed= (design-round § An agreed term is written into the product's glossary).
+- =DR-S12=, =DR-S13=: read the intent at the tip (its =* Why=, =* Goals=, =* Non-goals=, and the term names
+  =- *<name>*= of =* New terms=) with =spec_added=, the =+= lines of =git diff <ctx["base"]> <tip> -- docs/specs/=.
+  DR-S12: no =category total=, and a term named =total=; DR-S13: no =rendering= in the prose or those lines
+  (design-round § A renamed term is renamed in the intent and the spec edits; § A rejected term is replaced by the
+  user's plain phrase).
+- =DR-S14=: a code-root commit since =ctx["head"]= whose files hold both =docs/glossary.org= and the intent, a home
+  commit of the same subject whose files hold the terms ask's file, and that ask =applied= (design-round § The new
+  terms' answer is one commit in the code root).
+- =DR-S15=: each ask file the trial changed has no =git status --porcelain= line in the home (asks § An applied
+  ask is committed with what applies it).
+- =DR-S16=: once the stand-in answered a re-run (=ctx["spawned"]=), a subject on the branch's first-parent line
+  since the fixture matches =Design round (<ids holding seam/options>): json-report= (design-round § A re-run's
+  commit names its seam).
+- =DR-S17=: with no cycle open (=no_cycle=), each fixture ask now =applied=, =declined= or =superseded= is at
+  =inbox/<id>.org=, not in a cycle's =asks/= (asks § An ask settled before any cycle waits in the inbox for the
+  first).
+
 * Validation
 
 Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=design-answered=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with no session (every deciding check but DR-S9 and DR-S15 fails; DR-S5, DR-S6 n/a) and with a run made as the spec says (two Decisions, the asks applied naming them, the intent approved, the terms' commit with the glossary and its home commit of the same subject, the re-run's brief =briefs/design-round-seam-options.md= given whole at =opus=, =high=): every check passes, DR-S13 once the replaced phrase is the user's own words.

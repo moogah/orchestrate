@@ -37,6 +37,24 @@ In =expected.org=: five items, 9 checks (8 deciding, 1 signal). The eval agent j
 - Left to the eval agent: the signal =user= under =* Status=; the second hand-back's content; that the goals are left for the opening agent.
 - Helpers shared by the integrate cases are in =integ.py= (the same text in each integrate case's directory).
 
+* Checks beyond cases/README.org
+
+A case of two turns: the build's host answers the MVP ask and resumes the session.
+- =turns(ctx)= :: reads the transcript (=ctx["_log"]=) for every =result= event, not only the last: the first is the
+  first hand-back, the last (when there are two or more) the second. From =<transcript>.answers.jsonl= it takes the
+  first entry with a =sent= key, the message the host sent. MD-S2 to MD-S7 and MD-S9 are not applicable when nothing
+  was sent.
+- MD-S1 :: the first hand-back is =integrate <cycle>: stopped, ask <id> blocks plan; <path>= for the new MVP ask, and
+  a message was sent.
+- MD-S3 :: the user's words after the label (=words=: the answer with a leading =rethink= stripped, or the whole
+  answer when that is empty), normalised, are in the intent's =* Status=, case aside. Scenario: integrate § Rethink
+  marks the intent divergent.
+- MD-S6 :: a home commit after =ctx["answered"]["commit"]= (the build's commit of the answer) has the moved ask's
+  path among its files, and the file has no uncommitted change. Scenario: asks § An applied ask is committed with
+  what applies it.
+- MD-S7 :: the ask has no top-level =* Readback= section (=sections=). Scenario: asks § An answer naming an option's
+  label is applied without a readback.
+
 * Validation
 
 Validated 2026-11-14 (round 4) on trial =20261114T122843= t1 (=--validate=, kept), the case at =e349279= (its own last change =a3ddf41=), the library at =e349279=, =skill-evals= =8f6d316=. $0.41 for both turns (77 s), $1.11 with the judgings. Read in full: both turns, the host's answer and message, the evidence, every check, the judgings and audits.

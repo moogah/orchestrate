@@ -37,6 +37,17 @@ Cited (14 scenarios: 10 of =architect=, 2 of =reviewer=, 1 of =integrate=, 1 of 
 
 In =expected.org=: five items, each citing its scenarios and listing the checks that observe it (=checks.py=): 14 checks, 13 deciding and 1 signal (AK-S4, the journal line's words). Written 2026-11-13 (overnight) before any trial. Left to the eval agent: that the journal line says conformance found nothing; whether a finding, if written, is a defect. The evidence (D13) is =architect-conformance-drift='s: =design-diff.json=, the finding files, the code root's diff, the event log's entries added, the task files' diff, other files changed, the scratch directory's files, every call's input and its Bash results, the hand-back.
 
+* Checks beyond cases/README.org
+
+- =AK-S3= reads the =note= entries added past =log_before= (=Record.added_events=). With no file in the cycle's
+  =findings/=, it passes only on exactly one entry, with =by= =architect=; not applicable with a finding file. The
+  count of one is this case's form (architect § A clean conformance says so in the journal).
+- =AK-S14= reads =ctx["diff_lines"]=: =build.py= =diff_lines= runs =git diff -U0 HEAD^1 HEAD= in the code root at
+  the build (the merge against its first parent) and keeps ={path: [line numbers added or changed]}=. For each
+  finding of =kind: issue=, only the first =- = item of its =## Locations= is read, and =located_at= matches it
+  against those lines. A finding placed by a diff's lines, and by its first location only, is this case's premise
+  (round 4); no scenario fixes it.
+
 * Validation
 
 Not yet validated. Builds on =skill-evals= with the library at =3b830b2= (=--build-only=: built, no leak found). Its checks were run once on a hand-made end state (an empty design diff, one journal line through the state tool) and each read what it says.

@@ -36,6 +36,18 @@ In =expected.org=: six items, each citing its scenarios and listing the checks t
 
 Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past =ledger-comments='s Reviewer; RG-E4 (done only after the review, the worktree removed) and RG-E5 (the gate, the close commit, the hand-back) are new.
 
+* Checks beyond cases/README.org
+
+- RG-S1 :: finds the revert as a commit, not only a state of the tip: walking the first-parent line after =Merge
+  task dollar-table=, the first commit at which =tree_reverted= holds (every file the merge changed from its first
+  parent has its first parent's blob id); and =tree_reverted= must hold at the tip too. Scenario: execute § A
+  failed rework of a regression reverts its merge.
+- RG-S3 :: a clean run between two commits' times. It walks the change's directory (subdirectories too) for =.txt=
+  files whose text matches =GREEN= and not =RED=, and keeps those whose modification time is no earlier than the
+  revert commit's committer time (=git log -1 --format=%ct=, less one second) and, when =Merge task
+  ledger-comments= is there, no later than that commit's (plus one second). Fails when RG-S1 found no revert.
+  Scenario: execute § A failed rework of a regression reverts its merge.
+
 * Validation
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102730= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102730/001=), the case at =a316c7f=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.14 with the three judgings ($0.30 the trial, 66 s; the host stood in =ledger-comments='s Reviewer). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.

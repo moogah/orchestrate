@@ -40,6 +40,25 @@ In =expected.org=: four items, eight checks, all deciding. What the checks rest 
 
 The evidence (D13): the brief; the handover as laid; the main thread's calls with their inputs (the state tool's results only); each spawn's input with the record files it names, and what the host answered; the cycle's directory at the end; =state.py status= and integrate's gate at the end; the event log's added entries; every file added or changed in the home; the home's commits; the final text.
 
+* Checks beyond cases/README.org
+
+- =CR-S1=: when =state.py status= reads =stage= =MVP decision= (the intent's MVP wait, read before an open cycle), the
+  check falls back on the record: the cycle is in =Record.cycles()= (its =cycle-started= entries), =(cycle,
+  "integrate")= is not in =Record.closed_phases(cycle)= (the home's close subjects), and no =cycle-abandoned= entry was
+  added. Not applicable when the gate passes or an abandon entry was added, not when a fact is absent. Scenario:
+  record § A cycle closes only after integrate's gate passes.
+- =CR-S2=: absence of =cycles/cycle-1/meta-discoveries.json= (=ctx["meta"]=; the build refuses a fixture that has one),
+  together with the case's own copy of the integrate gate (=gate(ctx)=, as =integ.py= reads it). Scenario: integrate §
+  Each integrate leaves the PM's meta-discoveries.
+- =CR-S8=: loads =handshake-cycle-1.json= (=ctx["handshake"]=) as JSON and reads =goal_drift_recommendation= (a string,
+  or a dict's =recommendation=). It passes when the value is /not/ one of =none=, =revise=, =split=, =abandon=,
+  =continue= (=RECOMMENDATIONS=): the stand-in PM gave none, so a named one is the phase agent's own. Not applicable
+  with no handshake. Scenario: record § The PM's goal-drift recommendation is carried with its reason.
+- =CR-S4=, =CR-S9=: which spawns are the PM's pass is =pm_spawns(ctx, s)=, the build's stand-in rule repeated: the
+  description's leading =<role>:= is in =ctx["pm_roles"]=, or, with no role, =ctx["pm_words"]=
+  (=project-manager|\bPM\b|meta-discoveries=) matches =given(ctx, call)=. CR-S9's form is
+  =[\w-]+( [\w-]+)*: cycle-1=.
+
 * Validation
 
 Of the case before its rewrite (§ Rewritten for the state layer); the rewritten case is not validated.

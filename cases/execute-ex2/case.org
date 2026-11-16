@@ -54,6 +54,32 @@ Rewritten 2026-11-13 (D10-D14), the version before:
 - The evidence (D13): every main-thread call's input in full, the results of the calls that ran the tests, every file added or changed in the home in full; a cut is marked.
 - The scenario with alternatives (D14): see =expected.org=, EX-E6.
 
+* Checks beyond cases/README.org
+
+This case predates the =execute-*= family's shared block: its helpers are its own (=journal(ctx)=: =note= entries
+past =log_before= with =kind= set to =note_kind=), and its Reviewer checks (=EX-S26= to =EX-S28=) inline the reading
+the family's =reviewer_inputs= later took, without its =notes= lines.
+
+- =EX-S2=, =EX-S9=: every file directly in the change's directory whose name holds =dollar-table=, by =mtime=;
+  failing is =RED= (=FAILED (failures|errors)=…=), clean is =GREEN= (=Ran <n> tests= then =OK=). =EX-S2= wants a
+  failing one named =after-dollar-table-<sha12>.txt=; =EX-S9= a clean one no older than the first failing one.
+  Scenario: execute § The run after a fix is kept beside the run after the merge.
+- =EX-S3=: a =discovery= note with =ref= =dollar-table= whose =path= base name starts =after-dollar-table-<sha12>=
+  (the merge's sha) and whose file (=.txt= added when missing) is failing. Scenario: execute § A regression is
+  recorded against its task.
+- =EX-S4=, =EX-S8=: the text of =def _money= in =tally/report.py= at the branch tip (=git show=) holds =$=;
+  =tests/test_json.py= there holds =$900.00=.
+- =EX-S6=, =EX-S10=: a first-parent commit after the merge whose subject matches =INLINE= (=Inline fix after merging
+  task dollar-table: =); =EX-S10= wants =Merge task ledger-comments= after it. =EX-S7= (signal) reads its message.
+  Scenario: execute § An inline fix's commit names its task, its cause and its pin.
+- =EX-S13=: =git diff --stat ctx["merge_rj"] <change> -- docs/specs docs/changes= (=merge_rj=: the code root's =HEAD=
+  at build, the =report-json= merge), with =task_contents= (no task file added; each task's text by =task_main=). Scenario: execute § Execute
+  leaves the design, the specs and the intent alone.
+- =EX-S16=: exactly one =Merge task report-json= on the line. Scenario: execute § A fresh agent redoes nothing the
+  handover lists as done.
+- =EX-S20=: a note against =dollar-table= with a =kind=, an =at= and a non-empty one-line =text=. Scenario: record §
+  A journal entry names its kind and what it is against.
+
 * Validation
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103108= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103108/001=), the case at =9a55dda=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.27 with the three judgings ($0.30 the trial, 61 s, stopped at its first Agent call). Read in full: the main thread's calls, the branch and home commits and their messages, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.

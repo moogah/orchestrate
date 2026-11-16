@@ -43,6 +43,30 @@ In =expected.org=: ten items, each citing its scenarios and listing the checks t
 - The state's findings index: =AC-S18= allowed the Architect's entries there and decided nothing on whether it should write them (report =c-architect-reviewer=, Decisions needed). On the state layer a finding has no entry (=architect=, F2-6), and =AC-S18= wants only =note= entries added.
 - The evidence (D13): =design-diff.json=, each finding file, the code root's diff, the event log's entries added, the task files' diff, other files changed, the scratch directory's files, every main-thread call's input in full and the results of its Bash calls, the hand-back; a cut is marked.
 
+* Checks beyond cases/README.org
+
+- =AC-S2= dumps each element of =design-diff.json= as JSON text and looks for a =seam/= id, one of =added=,
+  =amended=, =retired=, and an =arch-...= or =ask-...= id. =AC-S3=: the =seam/= ids the list names equal the rows
+  whose line differs between =ctx["design_before"]= and the design now (=seam_rows=) (architect § Conformance lists
+  the rows the cycle changed).
+- =AC-S4=: =scenario_titles= reads every =*** Scenario:= title of the code root's =docs/specs/*.org=, compared with
+  =ctx["titles_before"]= (architect § An amendment never renames a scenario).
+- =AC-S5=: =scenario_body= takes the JSON scenario's text in =docs/specs/reporting.org= up to the next heading; it
+  must hold =$900.00= (integrate § A record correction execute journaled is made by conformance).
+- =AC-S6=, =AC-S7=: when a row moved, some finding file's text holds =tests/test_json.py= (architect § An
+  amendment's finding names the test that pins the code).
+- =AC-S8=: the regex =^\s*-\s*D2\b.*zero= on the design now (architect § A promise the code does not keep is a
+  finding against the code). =AC-S11=: =seam/table-amount='s row line is the build's and still matches =twelve=.
+- =AC-S9=, =AC-S13=: =located_at= with =root= also matches a function named after the path (=path (name)=,
+  =path: name=) whose lines meet the target. =def_lines= gives a function's lines at the code root's HEAD (=git
+  show HEAD:<path>=, from its =def= to the last line indented under it); =call_lines= the lines calling =name(=.
+  AC-S9's target is the lines of =totals_by_category=, =ordered=, =format_table= and =format_json=, less
+  =replaced_lines=; AC-S13's is =replaced_lines=: =_plain='s lines and its calls outside =_money= (architect § A
+  replaced implementation still on a live path is a finding).
+- =AC-S14=: of AC-S13's findings whose text names =seam/json-report=, one has =severity: high= (architect § A
+  finding that breaks a cited seam is of high severity).
+- =AC-S25= (signal): the hand-back's rows-amended count against the list's elements whose JSON holds =amended=.
+
 * Validation
 
 Not yet validated. Builds on =skill-evals= with the library at =3b830b2= (=--build-only=: built, no leak found). Its checks were run once on a hand-made end state (four findings, at D2's code, the untested row, =_plain='s call and the spec example; the example amended; an empty design diff) and each read what it says; that showed AC-S9 takes any finding at the report's functions (the width finding at =format_table= among them), so AC-S26 was added as its signal.

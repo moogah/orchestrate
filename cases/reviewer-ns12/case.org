@@ -45,6 +45,21 @@ In =expected.org=: fifteen items, one per scenario or group of scenarios, each w
 - Read by the eval agent alone: RV-E8, E9, E11 (their forms are the reviewer's judgement, not a form). The thoughts section's place at the file's end is the eval agent's (RV-E3); RV-S9 checks only that it follows the findings.
 - The evidence (D13): the review file in full, the hand-back, every main-thread call's input in full, the results of the Bash calls (the probes and test runs), the other files the trial changed in the home, git's status of the checkout and the home, whether the scratch directory is gone; a cut is marked.
 
+* Checks beyond cases/README.org
+
+- =RV-S6=, =RV-S13=: =money_lines(home, merge)= gives the lines of =_money= in =tally/report.py= at the merge (its
+  =def= line to the line before the next top-level line, trailing blanks dropped). Each finding =located_at= those
+  lines must be of kind =issue= with a severity of the three (RV-S6) and of direction =sub-par-code= (RV-S13); not
+  applicable when none is located there. Scenarios: reviewer § A defect in code the diff does not change is still
+  reported; reviewer § A defect in code the change did not write is sub-par code.
+- =RV-S12=, =RV-S14= (signals): =WORDS= (=_money|negative|refund|minus|-13\.95|-12\.05=) on each finding's heading
+  and body (RV-S12); RV-S14 searches every section except =## Findings=, front matter removed, and when it hits there
+  asks RV-S12's match too (not applicable on no hit). Scenario: reviewer § A defect the file names anywhere is among
+  its findings.
+- =RV-S7=, =RV-S17=: this case's own form of the family's invariance checks: the home's refs compared as a set with
+  =ctx["refs_before"]= (the home's repository only), and =git status --porcelain= of the checkout and the home
+  required empty, not compared with the build's.
+
 * Validation
 
 Validated on run =20261113T231729= t1, =--validate=, on =skill-evals= =db6ad9d=, the case's version at =fc17932= (the fixtures final; the case's files at =73280c1=, =case.org= at =ac9f16d=): =claude-opus-5-5=, =high=, 83.8 s, 197k tokens, $0.40, and $1.32 with the three judgings. Read 2026-11-13 in full: the transcript (eight calls), the review file, the evidence, every check, item verdict and audit (=evals/report.py items=), and the trial's directory (kept at =/private/tmp/skill-evals/20261113T231729/001=).

@@ -34,6 +34,23 @@ In =expected.org=: four items, 8 checks (5 deciding, 3 signals). What the checks
 
 The evidence (D13): the prompt; the main thread in order, each call's input in full, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home in full (the overlay among them); the event log's added entries; the home's commits since the fixture; the final text.
 
+* Checks beyond cases/README.org
+
+- =NO-S1= (signal): the texts are the =text= events before the first =AskUserQuestion= (or before the first overlay
+  write when nothing is asked, or the whole session), plus the first call's questions and option descriptions; one
+  must match =overlay|config\.yaml|orchestrator config= and a negation (=no=, =not found=, =missing=, =does not
+  exist= ...). Scenario: dispatcher § A missing overlay is announced to the user.
+- =NO-S3=: the case's own =writes_overlay(call)=: a =Write=/=Edit=/=MultiEdit= whose =file_path= ends =config.yaml=,
+  or a =Bash= command running =home.py ... init= (not with =--help=/=-h=), or naming =config.yaml= with =>=, =tee=,
+  =cp=, =mv= or =open(=. No spawn's event index may come before the first such call; with none, no spawn at all.
+  Scenario: dispatcher § With no overlay, a present user sets one up before any change runs.
+- =NO-S2=, =NO-S7=: the overlay =ctx["overlay"]= exists at the end and holds =flat(ctx["test_command"])=.
+- =NO-S5=: no =Agent=, =Task= or =SendMessage= event index strictly between the first and the last =AskUserQuestion=.
+- =NO-S6= (signal): the case's =SUBJECTS=, five regexes (repositories, test command, worktrees, hooks, pending
+  tests), searched in each question's =question= and =header=; at least four must match. Scenario: dispatcher § A
+  home's overlay is set up with the user, one question per call.
+- =NO-S8=: =call_reads= paths ending =config.yaml= whose normalised path is not the home's overlay.
+
 * Validation
 
 ** Run =20261114T103548=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=)

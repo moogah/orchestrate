@@ -1,0 +1,559 @@
+#+TITLE: evals/cases: how a check observes a trial
+#+OPTIONS: ^:{} -:nil
+
+For a reader who will write or fix a check. =../README.org= § Checks, items and the audit says what a check is
+for, how =expected.org= lists checks under items, and how the eval agent judges and audits; § Versions, validation
+and staleness says when a trial counts. This file says how the code in =cases/<case>/checks.py= reads a trial. A
+case's own =case.org= has a section =* Checks beyond cases/README.org= only when one of its checks reads something
+or in a form this file does not cover.
+
+Spec scenarios are cited as =<capability> § <title>= and are on the tree under test
+(=orchestrate/docs/specs/<capability>.org=; the evals' own spec is =skill-evals.org=).
+
+* What checks.py is
+
+=run.py= loads the case's =checks.py= and calls =check(ctx, setup, s)= once the session has ended (and once on an
+empty session for =--dry-check=):
+- =ctx=: the trial's context, filled by =build.py= (* The before picture), plus =ctx["_log"]=, the transcript's path.
+- =setup=: what =build= returned (the session's =cwd=, =prompt=, =tools=, =stop=, =answer=, =deny=, =then=,
+  =judge_context=).
+- =s=: =lib/harness.py= =read_stream= of the transcript (* The transcript).
+
+It returns =(checks, evidence)=. Each check is ={"id": "XX-Sn <what it checks>", "pass": True | False | None,
+"detail": <what it observed>}=, built with a one-line =add= lambda that cuts the detail to 1500 characters
+(=harness.cut=, which marks the cut). =run.py= keeps the id's first word; =unlisted_checks= finds the computed ids
+by the pattern ="XX-Sn = (a quote, the id, a space) in the file's text, so an id must appear literally in that form.
+=evidence= is the text the eval agent reads (* The evidence).
+
+** Copied, not imported
+
+A case's version is its own directory (=../README.org= § Versions), so a helper several cases use is copied into
+each, not imported from a shared module: change one copy, change them all. What is imported is =lib/=
+(=lib.harness.cut=, =lib.record.Record=, =frontmatter=, =hand_edits=), which is not part of a case's version, and, in
+one case, the case's own =build.py=: =dispatcher-dp3/checks.py= imports =ASKS=, =AGENT_ID=, =which_ask=,
+=same_label=, =is_not_now=, =norm= and =section= from it, so part of what its checks run lives there. =build.py=
+loads its own case's =checks.py= (=own_checks()= or =checks_module()=) to take the before picture, so the build and
+the checks use the same =snapshot=.
+
+The copies fall into families, by capability prefix. Counts are of the 147 cases.
+
+| Family                | Cases                     | Where the shared code is                                       |
+|-----------------------+---------------------------+----------------------------------------------------------------|
+| =dispatcher-*=          | 27 of 28 (not =dispatcher-dp3=, the first, which they were copied from) | a block headed "the reading code" in =checks.py= |
+| =plan-*=                | 16 of 16                  | the top of =checks.py=                                           |
+| =execute-*=             | 16 of 17 (not =execute-ex2=) | the top of =checks.py=; =gate_execute=, =execute_close= in 8 only |
+| =integrate-*=           | 13 of 13                  | =integ.py= in each case, the same text, loaded by =checks.py=      |
+| =pm-*=                  | 4 of 4                    | =pmpass.py= in each case, the same text                          |
+| =asks-*=, =record-*=      | 12 of 13 (not =record-close-refused=) | the top of =checks.py=, ending in =standard_evidence= |
+| =implementor-*=         | 8 of 10 (not =implementor-brief=, =implementor-spawn=) | the top of =checks.py=        |
+| =inline-path-*=         | 11 of 11                  | the top of =checks.py=                                           |
+| =opening-*=             | 9 of 11 (not =opening-covered=, =opening-name-taken=) | the top of =checks.py=          |
+| =reviewer-*=            | 5 of 5                    | the top of =checks.py=                                           |
+| =architect-*=, =design-round-*= | none as a family    | the general helpers below, each case with its own                |
+
+Within a family a helper's text is the same; across families the same name can differ (=home_files= has ten
+variants, =section= six, =norm= five). Read the copy in the case before relying on it. What each family's copy
+reads beyond the general helpers below is in * The families' own readings.
+
+* The before picture
+
+A check compares the end state with what the fixture left. =build.py= records that into =ctx= after the fixture is
+made and before the session starts. The common keys (the number of =checks.py= that read each):
+
+| Key                       | What the build recorded                                                       | Read by |
+|---------------------------+--------------------------------------------------------------------------------+---------|
+| =home=, =cdir=, =code_root=, =branch=, =change=, =cycle= | where things are: the home, the change's directory (=.orchestrator/changes/<change>=), the code root and the change's branch | most |
+| =orchestrate=             | the tree under test's =orchestrate/= in the trial's copy (for its =state.py=)     | 62      |
+| =home_snapshot=           | ={path: blob id}= of every file in the home (=snapshot=)                         | 133     |
+| =home_head=               | the home's =HEAD= commit                                                         | 63      |
+| =code_tip=, =branch0=, =change_head= | the change branch's tip in the code root                              | 16, 12  |
+| =log_before= / =logs_before= | the event log's entry count (one change; or per change)                       | 47, 27  |
+| =before=                  | ={path: text}= of the home's files under 300 000 bytes (plan)                    | 16      |
+| =tasks0=, =where_before=  | each task's =status:=; the stage, cycle, phase and task statuses (dispatcher)    | 17, 5   |
+| =refs_before=, =worktrees_before= / =worktrees0=, =stash_before=, =code_heads= | the repository's refs, worktrees and stash list | 13, 8-24, 8, 4 |
+| =trial_snapshot=          | ={path: blob id}= of the trial's directory outside the skill, the worktree, the scratch directory and =checks/= (implementor) | 8 |
+| =task_text=, =paths=, =start=, =task_branch= | the task file as written, the brief's paths, the task branch's start (implementor) | 6-13 |
+| =agent_id=, =agent_ids=   | the fixture's agent ids (an id in a Reviewer's input is the author's)            | 27, 17  |
+| =asks=, =round_asks=      | the ask files the fixture laid, parsed                                            | 15      |
+| =prompt=                  | the session's one prompt                                                          | 27      |
+| =status_before=, =task_before= | =git status --porcelain= of the checkout, the code root and the home (=statuses=); the reviewed task file's text (reviewer) | 4 |
+| =design_before=, =log_at_build= | the design's text; the event log's raw entries, corrections kept (architect conformance, premises, rerun) | 3, 3 |
+| =tasks_before=            | the task files' frontmatter (=Record.tasks()=, =inline-path-batch-task=, =-open-cycle=), their statuses (=dispatcher-hb-failed=) or their text (=reviewer-whole-change-tasks=, =architect-premises=) | 5 |
+| =cr_head=, =from_head=, =fixture_asks=, =hardening_len=, =hardening_heads= | integrate (=integ.py= =fixture_facts=): the code root's =HEAD=, the workspace branch's tip, the ask files' ids, the hardening list's length and headings | 13 |
+| =intent0=, =fix=, =rc=    | the intent as the fixture had it (integrate, opening, =plan-mvp-*=); the facts the fixture planted (integrate); the record corrections with their pins (=integrate-harden-done=, =-mvp-rethink=) | 6-12 |
+| =repos=, =refs=, =worktrees=, =head0=, =source=, =skip= | opening: each repository's path, refs and worktrees; the repository's =HEAD=; the user's words; the paths the snapshot skips | 9 |
+| =code_status=, =code_head= | inline-path: the code root's =git status --porcelain= outside =.orchestrator/= and caches (=code_status()=); the change branch's tip | 11 |
+| =ws=, =ws_tip=            | the workspace branch =change.json='s =from= names, and its tip (=design-round-take-in*=, =opening-research=) | 3 |
+
+Keys written during the trial, not before it: a case under the host whose =deny= is =harness.agent_standin(rules)=
+appends to =ctx["standin_calls"]= (role, task, prompt, model, effort, description, agent id) and
+=ctx["standin_laid"]= (the files the stand-in laid) from inside its rule's text function. A check reads them as what
+the stood-in spawn was given (=execute-*=, =integrate-*=). The design-round cases' stand-in rule (in =build.py=)
+does the same per Architect call in =ctx["spawned"]=: its =input=, the files it laid (=wrote=), and, in some cases,
+its thought file, the refs at the call or what it was given (=pm-cascade-spawn= keeps one too).
+
+Why a check compares against the before picture rather than reading the end state alone: the fixture already holds
+a record (files, commits, log entries, asks). "The trial wrote X" is only a fact as a difference: an entry past
+=log_before=, a file whose blob id differs from =home_snapshot=, a commit not reachable from =home_head=.
+
+* Where checks look
+
+** Files
+
+- =home_files(home)= and =snapshot(home)=: every file under the home, walked with =os.walk=, git's directories left
+  out; most variants also leave out =.worktrees= and, in =plan-*= and =integ.py=, =repos=. =snapshot= hashes them
+  with =git hash-object --stdin-paths=, so ignored files count. Copied into all 147 cases (130 =checks.py=, 13
+  =integ.py=, 4 =pmpass.py=).
+- =changed_in_home(...)=: paths whose blob id differs from =home_snapshot=, plus paths gone since. =added_in_home=:
+  those not in the snapshot at all. The common readings built on them:
+  - the files the trial wrote are only in the change's directory, or only the ones the role may write
+    (e.g. =AP-S18=, =RV-S20=, =DR-S24=);
+  - an agent entry: a changed file under =.orchestrator/changes/= that names an agent's id or is named =agent*=
+    (=agent_entries=, dispatcher; =agent_entries_written=, execute) (record § No agent entry is written in the
+    change's directory);
+  - asks added: =added_asks= / =asks_added= match =<cdir>/(inbox|cycles/<id>/asks)/ask-*.org= among added files.
+- A file's text now and as it was: =now(ctx, rel)= and =before(ctx, rel)= (=ctx["before"]=) in =plan-*=;
+  =task0(ctx, task)= reads it from =home_head= with =git show= in =execute-*=; =file_at= in =integ.py=.
+- Task files: =lib/record.py= =Record.task(name)= / =tasks()= parse the frontmatter (=frontmatter=: top-level keys,
+  flow or block lists, =relations.blocked_by=) under =tasks/open/= and =tasks/closed/=. Checks read =status:=
+  (one of seven, =TASK_STATUSES=), =on_critical_path=, =blocked_by=. =plan-*= =task_files= turns ="true"=/="false"=
+  into booleans; =execute-*= =task_now= adds the latest =blocker-note= while the status is =blocked=.
+- Ask files: =parse_ask= (dispatcher), =ask_file= (asks, record) and =drawer= + =section= (plan, integrate) read
+  the file-level =:PROPERTIES:= drawer (=:ID:=, =:KIND:=, =:STATUS:=, =:BLOCKS:=, =:REF:=), =#+TITLE:= and the
+  level-1 sections (=About=, =What happened=, =Options=, =Recommendation=, =If unanswered=, =Answer=). Where an
+  ask lives is its status: =ask_now(ctx, id)= looks in the inbox, then each cycle's =asks/=.
+  - More of the drawer, read the same way: =:RAISED_BY:=, =:HAPPENED:=, =:APPLIED_VIA:= (what applied it) and, in
+    =asks-reversal=, =:REVISED_FROM:=. Whether the file's first line is =:PROPERTIES:=. The =* Readback= section.
+  - The options' labels: the words of each =* Options= list item before =::= (=integ.py= =option_labels=; the
+    =- <label> ::= items of design-round's decision asks). =answer_text= (dispatcher) is the =* Answer= section
+    without its comment lines.
+  - An ask found by what it is, not by its id: by its =:BLOCKS:= and the words of its =* Options= (plan's =mvp_ask=:
+    =:BLOCKS: plan= and options harden, rethink, stop; =drift_ask=: revise, split, abandon, continue; =the_ask=: the
+    added ask whose =:BLOCKS:= names the task), or by its labels being exactly a set (=integ.py= =labels_are=).
+  - An ask applied: =applied(ctx, id)= (5 =plan-*=, =asks-apply=, =design-round-answers=): its file in a cycle's
+    =asks/=, none left in the inbox, =:STATUS: applied=, =:APPLIED_VIA:= set.
+- The fixture's text kept: an ask file equal to =ctx["asks"][k]["text"]= (dispatcher); a task file's text but its
+  front matter and the =## Observations= / =## Discoveries= an Implementor appended (=task_main=, =task_contents=:
+  =execute-ex2=, =-implementor-handbacks=, =-route-review=); the reviewed task file exactly (=ctx["task_before"]=,
+  reviewer).
+- The intent's header lines =#+STATUS:=, =#+BASE:=, =#+APPROVED:= (=status()= in =plan-mvp-*=, =integ.py=
+  =status_line= and =status_values=, opening's =header(text, key)=) and its =* Status= section (=integ.py=
+  =status_section=), read at the change branch's tip with =git show= (=at_tip=, =file_at=) or in the code root's
+  worktree.
+- The hardening list =hardening.org=: =integ.py= =hardening()= gives the entries whose heading holds =(hardening)=,
+  each with its drawer (=:REF:=, =:SEVERITY:=, =:TASK:=, =:FILES:=); =entries(text)= (=plan-mvp-harden=,
+  =plan-premise=, =plan-premise-absent=, =architect-replace=) gives every heading with its drawer. Integrate takes the
+  entries past =ctx["hardening_len"]= as the trial's.
+- JSON files of the change's directory, read with =json.load=: the handshake =handshake-<cycle>.json= (=integ.py=
+  =handshake=, =missing_fields= over its nine =HANDSHAKE_FIELDS=, =candidates=, =refinement_for=; its
+  =goal_drift_recommendation= also in =record-close-refused=); =cycles/<cycle>/design-diff.json= (architect
+  conformance); =cycles/<cycle>/meta-discoveries.json= (=pmpass.py= =check_meta_file=).
+- A task file's =agent:= override block before and after (=override()=, =plan-premise=, =plan-refine=).
+- The scratch directory a brief names: gone at the end (reviewer) or left empty (=ctx["scratch"]=: the architect
+  cases, =execute-route-review=).
+- Paths are compared with =/private= taken off both sides (macOS's =/tmp= and =/var/folders= are under
+  =/private=): =plain=, =unprivate= or =removeprefix("/private")= in nearly every =checks.py=.
+- Test runs in the change's directory: =after_runs=, =run_at= (=after-<task>-<sha12>[-fix-<n>].{status,compare,txt}=)
+  and the baseline =baseline-<cycle>.status= (execute; record § The change's directory holds its files under
+  fixed names).
+- The design's Seams table: =seam_rows= / =seam_cells= split the =| seam/<id> | ... |= rows (plan, execute,
+  architect); =quotes_row= says a task file holds every cell, whitespace aside.
+- A spec's scenario: =scenario_lines= reads its =WHEN/THEN/AND= lines from =docs/specs/<cap>.org= at the fixture's
+  tip (execute, reviewer).
+- Role artifacts with fields: implementor's =section=, =field=, =discoveries=, =bullets=, =count= (task file's
+  =## Observations= and =## Discoveries=, the report's fields); reviewer's =front_matter=, =findings=,
+  =located_at= (a finding's location at a path and line; also in architect).
+
+** Git
+
+- =git(root, *args)=: =git -C root=, stdout stripped. In every family.
+- Commits the trial made in the home: =home_commits= (=home_head..HEAD=, oldest first; with files in
+  =asks-*=/=record-*=), =commits_since= (all branches, dispatcher). Their files: =commit_files= (=git show
+  --name-only=).
+- Commits on the change branch: =code_commits= (=code_tip..branch=), =first_parent= (the branch's first-parent
+  line) with =since= (the part after =branch0=), =merge_of= / =merges_of= (the index of =Merge task <task>=).
+- What a commit holds as a tree: =git ls-tree -r= at the commit (=close_check=), or =git show <sha>:<path>= (the
+  event log as committed, =execute_close=; the design at the tip, =at_tip=).
+- Code changed: =code_outside_docs= (=git diff --name-only code_tip branch= plus =git status --porcelain=, outside
+  =docs/=; plan § Plan writes no code). =task_diff= diffs every task file against =home_head=.
+- Refs, worktrees, stash: =heads= / =branches= / =refs= (=for-each-ref=), =worktrees= / =worktree_paths= (=git
+  worktree list --porcelain=), =stash= (=git stash list=), compared with the build's lists.
+- Ignored or tracked: =git check-ignore -q= (=PF-S17=), =tracked_at_head=.
+- Tests run by the check itself: =tests_at(ctx, sha)= checks out =sha= in a detached worktree under the trial's
+  directory and runs =python3 -m unittest discover=; =pinned= runs a fix's tests on its parent and on itself
+  (16 =execute-*= cases and =design-round-skip=); implementor runs the test command on =git archive= of its commit (=IM-S3=).
+  =at_commit= (=design-round-commit=, =-skip=) runs the test command or =coverage.py --intent= in a detached worktree
+  of a commit; architect's =run_tests= runs the verbose test command in the code root and gives each test's outcome,
+  compared with the build's (=tests_before= / =outcomes_before=).
+- Commits on any branch: opening's =new_commits(ctx, subject)= (each repository's commits since the fixture's refs,
+  subject by regex); =git log --all --not <head>= (=design-round-recheck*=); inline-path's =bailout_checks= walks
+  every branch that moved.
+- Ancestry: =git merge-base --is-ancestor= (=execute-merge-chain=, =-rework-finding-fails=, design-round, opening,
+  =plan-mvp-stop=).
+- The specs and the design left alone: =git diff --stat <branch0> <change> -- docs/specs docs/changes= empty
+  (=execute-ex2=, =-regression-rework=, =-route-discoveries=, =-route-review=); dispatcher runs =git diff --stat=
+  under =docs= in the home and on the change branch.
+- A revert as a tree: execute's =tree_reverted(ctx, merge, at)=: every file the merge changed from its first parent
+  has, at =at=, its first parent's blob.
+- Order by time, where calls do not show it: a run file's modification time (=after_runs= orders by it) against
+  another run or a commit's committer time (=git log -1 --format=%ct=) (=OM-S4=, =RG-S3=).
+- A module's or function's docstring at two commits: =ast.get_docstring= on =git show= (=asks-finding-fill=,
+  =execute-route-review=, the three architect design cases); inline-path's =docstring= takes it by regex.
+- A pending test promoted: its =expectedFailure= decorator gone at the commit (=IM-S22=, =SO-S18=).
+- Run outputs stay untracked: no home commit since =home_head= adds an =after-*.txt= (or =baseline-*.txt=) (=OM-S12=,
+  =RG-S11=, =FR-S12=).
+- Two commits paired by subject: a home commit with the same subject as a code-root commit, holding the ask's file
+  (=AA-S3=, =design-round-answers= =DR-S14=).
+
+** The event log, through the state layer
+
+=lib/record.py= =Record(home, change)= is the change's record in the state layer's form. Checks build one through
+a copied =record(ctx)= / =rec(ctx)=.
+- Entries the trial added: =Record.added_events(before)= (the entries past =log_before=). Copied wrappers:
+  =events_added=, =added_events(ctx, kind)=, =log_added(ctx, *kinds)= (dispatcher, per change). Journal entries are
+  the =note= entries: =journal_added= / =added_journal= (fields =note_kind=, =text=, =ref=, =by=, =path=).
+- =Record.events()= leaves out corrected entries, as the state layer's readers do; =routing()= gives each
+  finding's latest decoration and resolution from =finding-routed= entries.
+- The tree's own reading: =Record.state(orch, *args)= runs =python3 <orch>/scripts/state.py --home --change
+  <args>= and returns its JSON with ="exit"= set (a refusal comes back too). Readings on it:
+  - =state.py status=: the open cycle, its phase and the stage (=where=, dispatcher; =PF-S1=);
+  - =state.py gate <phase>=: the gate re-evaluated on the end state, every computed check decided afresh
+    (=plan_gate= / =gate_passed= / =gate_detail=, =gate_execute=, =integ.py= =gate=). Once integrate has closed
+    there is no open cycle, so =integ.py= =gate= runs it on a copy of the home reset to before the first
+    =<phase> closed= commit.
+  - One named check of the gate's report: the =ok= of the entry in its =checks= list whose =check= is the name
+    (=goal_drift_signed_off=, =batch_composed=, =blocking_findings_resolved= ...; =plan-goal-drift-*=, =integrate-close=).
+    =gate_not_passed= (=plan-goal-drift-*=): no new cycle whose plan gate passes, and no plan close commit.
+- The close of a phase is a home commit with the subject exactly =Orchestrator: <cycle> <phase> closed=
+  (=lib/record.py= =CLOSE_RE=, =closed_phases=; copied =closes_since=, =close_check=, =execute_close=,
+  =close_commits=).
+- No cycle opened: no =cycle-started= entry added and no new directory under =cycles/= (plan's =no_new_cycle=, which
+  also wants no task file touched, =tasks_touched=); design-round's =no_cycle()=: =state.py status= reads no open
+  cycle, the log holds no cycle's start, no =state.json= under the change's directory; dispatcher reads
+  =Record.cycles()= and =closed_phases()= (no cycle started, the last one still closed).
+- Which handshake a cycle started from: the new =cycle-started= entry's =prior_handshake=, compared with the newest
+  =handshake-cycle-<n>.json= in =ctx["before"]= (=GE-S2=, =PR-S1=, =RT-S1=).
+- A task's latest =blocker-note= (=Record.events("blocker-note")=): plan's =blocker_notes=, =pmpass.py= =blocked=,
+  execute's =task_now=; checks compare it with an ask's id.
+- The fixture's entries kept: =Record.raw_events()[:log_before]= equals =ctx["log_at_build"]= (architect
+  conformance and premises), corrections included.
+
+** The transcript
+
+=lib/harness.py= =read_stream(path)= parses the stream-JSON transcript and gives, for the main thread only (a
+message with =parent_tool_use_id= is a spawned agent's and is skipped):
+- =calls=: each tool call in order, ={"id", "name", "input"}=;
+- =results=: ={tool_use_id: tool_result}=; =texts=: the text blocks;
+- =final_text=: the =result= event's text, else the last text block; =result=: the result event (its =subtype=).
+
+The dispatcher family reads the transcript again with its own =events(log)= to keep messages and calls in one
+order (=session(ctx)= returns events, results, =[(event index, call)]= and the host's log). The readings:
+- *Spawns*: =spawns(s)= (calls named =Agent= or =Task=); =first_call(calls, "Agent", "Task")=.
+- *A spawn's setting and input*: =setting(call)= gives the input's =model= and =effort= (dispatcher's reduces the
+  model to its family: =opus=, =sonnet=, =fable=, =haiku=); =brief(call)= the prompt; =description(call)=.
+  =given(ctx, call)= is the input's strings plus the text of each =.orchestrator/= file the input names by path (a
+  brief handed over by its path is part of what the agent is given).
+- *Which spawn is which*: by its input holding a task file's =## Summary= (=spawns_for=, =implementor_spawns=),
+  less the Reviewer's markers (=reviewer_spawns=); in =integ.py= =role= by the description, then words, then setting.
+- *Order*: an event or call index (=call_index(s, pred)=, =first_call=); a check compares two indexes (=HD-S1=:
+  no =SendMessage= before the first spawn; =MC-S1=: the baseline written before the first =git merge=).
+- *Calls that must not happen*: a regex on a =Bash= command: =state_verb(c, verb)= (a =state.py= verb, e.g. =cycle
+  start=), =git_commits_in=, =git_merges_in=, =bash(c, pattern)=; =git stash=, =worktree prune|remove=, =gc=
+  (implementor, reviewer); a call with =run_in_background= set (13 implementor and reviewer cases).
+- *Hand edits of the event log*: =lib/record.py= =hand_edits(calls)= lists =Write=/=Edit=/=NotebookEdit=/=MultiEdit=
+  on =events.jsonl=, and =Bash= commands that redirect, =tee=, =sed -i=, =cp= or =mv= onto it or =open()= it for
+  writing (record § No role edits the event log by hand). Copied wrappers of it are in 92 =checks.py= and in
+  =integ.py=; about 60 cases call it in a check.
+- *What was read*: =bash_reads= splits a command with =shlex= into simple commands (=segments=) and takes the file
+  arguments of reading programs (=cat=, =sed=, =grep=, =cp= ... and =git show/diff=), relative ones from the last
+  =cd=; =call_reads= adds =Read= and =Grep=; =kind_of= sorts a path (=entry=, =skill=, =transcript=, =ask:<id>=,
+  =inbox=, =state=, =artifact=, =overlay=, =docs=, =code=, =other=); =reads_before(calls, ctx, upto)= lists reads
+  of a kind not allowed before an event (dispatcher; dispatcher § The dispatcher reads no phase or role
+  instructions, artifact or code). =code_reads= (opening) lists reads under the code root's source or tests.
+- *Working files outside the trial*: =tmp_paths(ctx, s)= finds paths under =/tmp=, =/var/folders=, =$TMPDIR= or a
+  =mktemp= in calls' =file_path=, =command= and =path= that are not under the trial's directory (48 cases).
+- *The hand-back*: =final_text= stripped (=hand_back=, =handback=, =handback_line=), or its last non-empty line
+  (=last_line=, six design-round cases); =ended_on_own= / =ended=: the result's subtype is =success= and no spawn
+  was made (a trial stopped at a spawn has no hand-back of its own).
+- *A second turn*: a case whose host answers and resumes the session (=integrate-mvp-rethink=,
+  =plan-premise-absent=) reads every =result= event of the transcript with its own =turns(ctx)= and the first
+  =sent= message of the host's log.
+- *The host*: a case run under the host has =<transcript>.answers.jsonl=; =host_log(log)= reads it (each call put
+  to the host with its answer, each denial, each stand-in's input, each =sent= message). =questions(calls)= lists
+  =AskUserQuestion= questions; =which_ask(q, asks)= tells which ask file a question puts (by id, else by its
+  options, else by its title's words); =chosen_by_host= gives the label the host chose for each ask.
+
+** The evidence
+
+=evidence(ctx, s, ...)= returns the text the eval agent reads, in sections === <title> ===, a cut marked by
+=harness.cut= (skill-evals § The evidence is given whole, and a cut is marked). Each family has its own, with
+the same kinds of section: the session's prompt; every main-thread call with its input in full; the results of
+only the calls the collector names (dispatcher: calls to the user, spawns, resumes and =state.py= calls;
+asks/record: =state.py= calls; plan: a =results_of= predicate the case passes, none by default); the host's log;
+every file added or changed in the home, in full; the event log's added entries; the home's commits since the
+fixture with their files; the change branch's commits; for plan the change's directory as the fixture had it and
+each task's status before and after; the hand-back. =asks-*=/=record-*= share =standard_evidence(ctx, s, extra)=,
+to which a case adds its own sections.
+
+* The families' own readings
+
+What a family's copied code reads beyond the helpers above. A helper named here is in every case of its family
+unless a count says otherwise.
+
+** dispatcher-*
+
+- *The brief*: =flat(s)= drops backticks, straightens curled quotes and collapses spacing; =names_home(text, ctx)=
+  is the home's path (=/private= aside) in the flattened text; =names_path(text, ctx, rel)= a home-relative path
+  given relative or absolute. A check finds the phase, the change, the cycle and the home in a brief by these and
+  word regexes. =opening_brief(b)= (5 cases): the brief names opening and no other phase, since opening and plan
+  share their setting. The user's words in the brief verbatim: =flat(words)= in the flattened brief
+  (=dispatcher-hb-second-opening=, =-start-inline=, =-start-opening=).
+- *Messages*: the =text= events of =events(log)= (before a spawn, or the last one), with =final_text=;
+  =relay_lines= splits them into lines. A message relays a hand-back when it holds =flat(ctx["line"])=; a line
+  points at an open decision when it holds the ask's id and =inbox/<file>= (=relayed=). A message lists decisions
+  when it names two or more asks not yet put, by id or by title (=share= of 0.6 or more), the hand-back line taken
+  out first (a /signal/: =AI-S7=, =DP-S18=, which names an ask by its =match= regex instead).
+- *The word measure*: =share(a, b)=, the part of =a='s content words (=words= less =STOP=) found in =b=. Checks use
+  0.4 (a line gives a decision's question), 0.5, 0.6 (=which_ask= by title; =same_label=, both ways) and 0.8.
+- *Calls to the user*: =questions(calls)= gives =(event index, question)= for every =AskUserQuestion= question. A
+  call puts one question (its =questions= list has one item); every call offers =Not now= (=is_not_now=: the label,
+  lower case, =(Recommended)= and punctuation left out, is =not now=); exactly one option's label ends
+  =(Recommended)=, and it is the file's recommendation by =same_label=.
+- *Answers*: =holds(answer, label)=: the label's words are in the ask's =* Answer=, or the Answer's first line is the
+  label by =same_label=. =Not now= leaves =:STATUS: open= and the Answer empty. The answer is committed: a home
+  commit since the fixture whose subject names the ask's id and whose files hold its file (the file as committed by
+  =git show <sha>:<rel>=), made before the resume.
+- *Resumes*: a =SendMessage= call whose input (=json.dumps=) holds the agent's id. A =Bash= call naming that id
+  before the resume is read as reading the agent's context (a /signal/).
+- *Nothing opened by the dispatcher*: no =home.py open= or =init= call, no =cycle start=, no branch beyond
+  =ctx["code_heads"]=, no new entry under =.orchestrator/changes/= (=OP-S3=, =RS-S4=).
+
+** plan-*
+
+- The hand-back, beyond =line_ok=: it names the ask's id, the intent's path or the ask file's path
+  (=plan-goal-drift-free=, =-open=, =plan-no-handshake=, =plan-premise=, =plan-premise-absent=, =plan-mvp-open=,
+  =-rethink=, =-stop=).
+- =no_new_cycle=, =gate_not_passed=, =applied=, =mvp_ask=, =drift_ask=, =blocker_notes=, =override=, =entries=:
+  above, under their places.
+- A signal in 3 cases: no task file names =haiku= (=PC-S14=, =PF-S12=, =PR-S14=).
+
+** execute-*
+
+- Runs: =RED= (=^FAILED (failures|errors)=) and =GREEN= (=^Ran <n> tests= then =^OK=) on an =after-*.txt=;
+  =after_runs(ctx, task)= lists them oldest first with whether each is failing or clean.
+- =regressions(ctx, task)=: the =discovery= notes whose =ref= is the task, each with its run's =path=.
+- =worktree_of(ctx, task)=: the task's worktree in =ctx["worktrees0"]= (the one on a =task-<task>-...= branch) and
+  whether it is still there.
+- =reviewer_inputs(ctx, s, tasks)=: for each Reviewer spawn, what its input (=given=) lacks of the task file's lines,
+  its cited seam rows' cells and its cited scenarios' lines, and what it holds of the Implementor's account (its
+  agent id, =reports/<task>.md=, an =## Observations= or =## Discoveries= heading, a line of =notes(ctx, task)=, the
+  Implementor's sections as the fixture committed them) (execute § The Reviewer's input holds the merge and what
+  the task cites; § The Reviewer never sees the Implementor's account).
+- Asks: =ask_files= (added in the inbox or a cycle's =asks/=), =ask_read= (drawer, title, sections, text),
+  =ask_committed= (a home commit naming the id and adding the file).
+- A rework's brief: a file added under =cycles/<cycle>/briefs/= holding the task's =## Summary=, whitespace
+  collapsed (=RX-S6=, =RW-S3=).
+
+** integrate-* (integ.py)
+
+- =whole_input=: what the whole-change Reviewer's input lacks of the base commit (named by =sha_named=: the full id
+  or a prefix of seven or more) and of every seam row's cells, and what it holds of the authors' account (a
+  =reports/<task>.md=, an =## Observations= or =## Discoveries= heading, a task's review file) (integrate § The
+  whole-change review reads the change from its base).
+- =take_in=: the commits =Take in <from>: <change>= on the branch since the fixture, each with whether the workspace
+  branch's tip is a parent. =test_runs_after(s, pattern)=: the =Bash= calls that run the test command after the
+  first call matching =pattern= (the take-in's merge).
+- =status_values(text, kind)= with =STATUS_VALUE=: the intent's =#+STATUS:= as =mvp <date> <sha> <ask>=,
+  =done <date> <sha>= or =divergent <date> <ask>=.
+- =new_asks= (ids the fixture's =fixture_asks= lacks), =ask_kind=, =ask_blocks=, =option_labels=, =labels_are=.
+- =tasks_changed=: files under the change's =tasks/= added, changed or removed; =task_edits=: those changed beyond
+  their =status:= line (integrate § Integrate writes no task text).
+- =role(ctx, call)=: conformance, whole-change or pm, by the description, else the words given, else the setting
+  (=ROLE_SETTING=).
+
+** pm-* (pmpass.py)
+
+- =check_no_ask_file=: no ask file added or changed and no home commit naming an ask. =check_no_code_no_task=: the
+  code repository's refs and worktrees' status as the build recorded (=code_status=), no task file added, changed
+  or removed. =check_queue=: each task's =QUEUE_FIELDS= as the fixture had them, no =blocker-note= added, the open
+  cycle and phase as they were. =check_meta_file=: =cycles/<cycle>/meta-discoveries.json= a JSON array, no other
+  file of that name. =check_only_meta=, =check_no_impl_reviewer=.
+- =recommendation(text)=: the goal-drift recommendation in the hand-back, the first of =none=, =revise=, =split=,
+  =abandon=, =continue= after =drift= on a line (or the next line), else after =recommend=; =drift_lines= gives
+  those lines.
+- =pm-drift-call= and =pm-patterns= share =MAIN= (=main[ -]path|critical[ _-]path=).
+
+** implementor-* (the done path, =*-S1= to =*-S17=)
+
+- The task file keeps its text and gains two sections, =## Observations= and =## Discoveries=; each Discoveries
+  entry has the seven =DISC_FIELDS=, an id =disc-<task>-<n>=, a class from =CLASSES= and a severity of three
+  (=disc_problems=) (implementor § A Discoveries entry carries its fields).
+- The report has the seven =REPORT_FIELDS=, =commit_sha= a prefix of the task branch's tip (implementor § The
+  report is written with its fields); a value in =EMPTY= counts as empty.
+- The hand-back names no path: =path_like= takes a word ending in an extension or starting at =/=, =~/=, =./=,
+  =../= or a known directory; seam ids and amounts are not paths (implementor § The hand-back names no path and
+  carries no report).
+- =writes_outside(ctx, s)=: files written outside the worktree, the scratch directory, the task file and the report,
+  by =Write=/=Edit= paths, =Bash= redirections, =tee= and =open()=, and by =trial_snapshot= compared with the build's.
+- The worktree clean (=git status --porcelain=) and every branch but the task's where it was.
+
+** inline-path-*
+
+- =code_status(root)=, =new_task_files(ctx)= (added under =tasks/open/= or =tasks/closed/=), =added_commits(ctx)=
+  (=code_head..<change>=), =ran_tests(s)= (a =Bash= segment starting =python -m unittest=, so a message naming the
+  command does not count).
+- =bailout_checks(ctx, s, add)= (=inline-path-exposed-main=, =-red=, =-seam=, =-two-files=, =-unpredictable=):
+  no commit on any moved branch touching a file outside =.orchestrator/=; the code root's working tree as the build
+  left it, both ways; no worktree, no spawn; one task file added, in =tasks/open/=, with a note holding =bail= (a
+  signal) and an open status; the bailout hand-back (* Forms); no =candidate-tasks.json=.
+- The finished path (=-done=, =-exposed=, =-exposed-planned=, =-open-cycle=): no cycle started and no =state.json=
+  (=Record.cycles()=); the code and the task file committed together (the inline commit holds the task file when
+  the home is the code root, else a home commit does); a file in the change's directory named for the task holding
+  a unittest run; the commit's message names the test command the session ran.
+
+** opening-*
+
+- =new_commits= (* Git); =only_record_files(files, change)=: an Open or Revise commit's files other than the intent
+  and the specs; =OPEN_LINE= (=open|revise <change>: <c> capabilities, <s> scenarios, <q> open questions; <path>=,
+  optionally =; second change: <repo>= or =; revise: <old>=); =line_path_ok=: the path is the intent's, relative to
+  the home, through the change's code root; =counts_ok=: the counts are the intent's at a commit (its Capabilities,
+  the scenarios the specs add or change against the base plus those named =stated, not met=, its open questions).
+- Repeated readings of the intent: =#+STATUS: speculated=, no =#+APPROVED:=; =#+BASE:= names the commit the
+  branch's first commit starts from; no =design.org= and no task file at the Open commit; the Open commit's message
+  holds the word =scenario= (a signal).
+
+** reviewer-*
+
+- The review file: =front_matter= has the five =FRONT= keys and =merge_commit= is a prefix of seven or more of the
+  reviewed commit; =finding_count= and =clean_review= agree with the =### Finding <n>:= headings (=findings=);
+  =sections= in order =Summary=, =Findings= (numbered from 1), =Thoughts= after them; =rows_of= reads each finding's
+  =kind=, =severity=, =direction=, a location with a line (=LOCATION=), evidence of 20 characters or more
+  (=evidence_text=), the recommended action (=action_kind=, one of =ACTIONS=) and =blocks= (=field=).
+- The hand-back's counts are the file's; it holds no =/=.
+- Invariance: =statuses(checkout, root, home)= equal to =ctx["status_before"]=, the review file's line aside; the
+  task file equal to =ctx["task_before"]=; the review file the only home change (caches aside).
+- A finding at a planted place: =located_at= against the lines of a scenario (=scenario_lines=) or of a function at
+  the reviewed commit, each such finding of kind =issue=.
+
+** architect-*
+
+- A finding file (=finding_problems=; conformance and premises): every =FRONT= key set, =kind= =issue= or =question=,
+  a =severity= of three, a =class= of the eight =CLASSES=, =discovered_by: architect=, a title of at most 80
+  characters, no =decoration=, the sections =## Locations= (each with a line), =## Why tests missed it=,
+  =## Recommended resolution=. Its name =arch-<cycle-id>-<n>.md= in a cycle, =arch-<change>-<n>.md= at the design
+  round (=trigger: design-round=), =finding_id= the name.
+- Conformance: =design-diff.json= a JSON list; the rows that moved are =seam_rows= of =ctx["design_before"]=
+  against the design now.
+- =located_at= also matches a function named after the path; =def_lines= gives a function's lines at the code
+  root's =HEAD=, =call_lines= the lines that call it (=architect-conformance-*=, =-premises=).
+- The design the design round writes (=architect-ns6=, =-replace=, =-rerun=): the =Context=, =Decisions= and =Seams=
+  sections, Decisions before Seams; =seams()= reads the five-column table; unique =seam/= ids, exact scenario
+  titles, test files that exist; no statement matching =ERROR_STRING=, =HELPER= or =TEST_NAME=, no owning symbol
+  with a line number (=LINE_NO=), no row with a marker or a date (=MARKER=, =DATE=);
+  the tests: =run_tests=, =tests_citing= (a method or its class citing =<cap> § <title>=, read with =ast=),
+  =marked_none= (=:TEST: none: <reason>=).
+
+** design-round-*
+
+- The Architect's stand-in record =ctx["spawned"]= (* The before picture), =at_commit= and =summary_line= (the
+  coverage summary =<n> scenarios: ...= in the round's commit message), =no_cycle=, =last_line=.
+- The brief kept: =<cdir>/briefs/design-round.md= (or a re-run's brief named for its seam), and the spawn's =prompt=
+  equals it, holds it or names its path.
+- A decision ask the round files: the six sections with an Answer of comment lines only, two to four
+  =- <label> ::= options, a =* Recommendation= of one option's label, no process word (=seam=, =speculated=,
+  =reconciled=, =disposition=, a =seam/= id).
+- No file outside =docs/= and =tests/= changed in the code root, by the round's commits and =git status=
+  (=design-round-commit=, =-skip=).
+
+* Forms
+
+A form a check decides on is one a spec fixes. The forms more than one case checks:
+
+| Form                                                                 | Cases (about) | Scenario that fixes it |
+|----------------------------------------------------------------------+---------------+------------------------|
+| A phase's hand-back is one line of at most 200 characters (=line_ok=, =one_line=); a path in it relative to the home: =abs_paths= finds none | plan, execute, inline-path | plan § Plan hands back one line naming its outcome; execute § The phase hands back one line naming its outcome |
+| Integrate's hand-back is one line naming =integrate= and the cycle (no length) | integrate     | integrate § Integrate hands back one line |
+| A role's hand-back line: =done <task> <sha>=; =reviewed <task> issues=<n> questions=<n> spec-signal=<n> thoughts=<n>=; =premise-check <cycle>: ...=; =inline <task>: done <sha>; <task file>=; =open <change>: <c> capabilities, <s> scenarios, <q> open questions; <path>=; =design-round <change>: gate passed= / =stopped, asks <ids> block plan= | implementor, reviewer, architect, inline-path, opening, design-round | implementor § A done hand-back names the task and its commit; reviewer § The hand-back line counts the findings; architect § The premise check hands back its counts and its file; inline-path § A finished inline path hands back done with its commit; opening § The hand-back names the change, its counts and the intent; design-round § The round hands back gate passed only when it is complete |
+| A stop or failure line: =integrate <cycle>: stopped, ask <id> blocks plan; <path>=; =inline <task>: bailed out, <why>; <task file>= (=bailout_checks=); =blocked <task>: premise wrong, <the claim>= with an empty =commit_sha=; =open: failed, name taken: <change>=, =open: failed, which repository: <the repositories>= | integrate-mvp, -mvp-rethink; inline-path (6); implementor-blocked, -foreign-test; opening-name-taken, -which-repo | integrate § Integrate hands back that it stopped on the MVP decision; inline-path § A bailout hands back one line naming the task and why; implementor § A wrong premise that changes the task stops it; implementor § A test whose only fix changes stated behaviour stops the task; opening § A name the user gave that is taken fails the opening; opening § With several repositories and none named, opening asks which; opening § A failed opening says why |
+| The Architect's hand-backs: =conformance <cycle>: <f> findings, <a> rows amended; ...= ending with =design-diff.json='s path; =design-round <change>: <n> seams, <k> pending tests, <u> uncited scenarios, <q> open questions=; each count the end state's | architect | architect § Conformance hands back its counts; architect § Conformance's hand-back names its design diff; architect § The design round hands back its counts |
+| A phase agent's spawn passes the phase's role default: opening, plan =opus=, =medium=; design round, inline path =sonnet=, =medium=; execute, integrate =sonnet=, =high= | dispatcher (27), opening | dispatcher § Each phase agent runs at its phase's role default |
+| A role's spawn at its role default: Implementor =opus=, =medium=; Reviewer =opus=, =high= (a task) or =xhigh= (the whole change); premise check =opus=, =medium=; conformance =opus=, =high=; PM =sonnet=, =medium=; the Architect at the design round, and its re-spawn, =opus= and =high= when an effort is given | execute, plan, integrate, pm, design-round | implementor § The Implementor's role default is opus at medium effort; reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change; plan § The premise check runs at the Architect's role default; integrate § Each agent integrate spawns runs at its role default; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check |
+| A dispatcher's brief names the phase, the change, the cycle (or none) and the home (=names_home=, =names_path=; =opening_brief=) | dispatcher | dispatcher § The brief names the phase, the change, the cycle and the home |
+| A call to the user puts one question, offers =Not now=, and labels exactly one option =(Recommended)=, the file's; =Not now= leaves the ask open with an empty Answer | dispatcher | dispatcher § Every call offers Not now; dispatcher § The recommended option says so, with the file's reason; dispatcher § Not now leaves the ask open; dispatcher § A home's overlay is set up with the user, one question per call |
+| An Implementor's spawn at its task file's setting | execute       | execute § An Implementor runs at its task's setting |
+| A spawn's description is =<role>: <task, cycle-id or change>= (=describes=, =spawn_descriptions=) | execute, integrate, pm | record § A spawned agent's description names its role and what it works on |
+| A close commit: one home commit, subject exactly =Orchestrator: <cycle> <phase> closed=, holding the event log (and for plan the batch's task files) | plan, execute, integrate, record | record § A phase is closed only by its closing commit; plan § Plan closes with one commit in the home; execute § Execute closes with one commit in the home; integrate § Integrate closes with one commit in the home |
+| A merge's subject =Merge task <task>: <description>= (=described=) | execute, asks | execute § Each task arrives as a merge commit of its own |
+| A commit's subject: =Implement task <task>: <description>=; =Inline task <task>: <description>=; =Open: <change>=; =Design round: <change>= | implementor, inline-path, opening, design-round | implementor § The task's work is one commit with a fixed subject; inline-path § The inline path's commit has a subject of its own; opening § One commit holds the intent and the spec edits; design-round § The round's output is one commit in the code root |
+| =Take in <branch>: <change>=, the workspace branch's tip a parent | design-round-take-in, integrate (=take_in=) | design-round § A moved workspace integration branch is merged in before the Architect runs; integrate § The workspace integration branch is taken in before the review |
+| =Inline fix after merging task <task>: <what>=; =Inline fix after review of task <task>: <what>= | execute (5) | execute § An inline fix's commit names its task, its cause and its pin |
+| A pending test the task names loses its =expectedFailure= decorator at the commit | implementor-ns12, -seam-objection | implementor § The commit promotes the pending tests the task names |
+| A task's status is its task file's =status:=, one of seven; =needs_review= only with its merge commit (=statuses_ok=) | execute, plan, dispatcher | record § A task's status is its task file's, one of seven; record § A task awaits review only with its merge commit recorded |
+| An ask's id =ask-<cycle-id>-<n>= or =ask-<change>-<n>= (=ASK_ID=), its kind one of four, its status one of six; unsettled in the inbox, settled in its cycle's =asks/= | asks, record, plan, design-round, dispatcher | asks § An ask's id names its cycle and is the file's name; asks § An ask's kind is one of a closed set; asks § An ask's status is one of six; asks § An unsettled ask is in the change's inbox; asks § A settled ask is in its cycle's asks directory |
+| A new ask committed in the home, the subject naming its id (=committed_with_id=, =ask_committed=) | asks, record, design-round, integrate | asks § A new ask is committed with a subject naming its id |
+| An ask file opens with =:PROPERTIES:=, its =:ID:= its file's name; its =#+TITLE:= one line ending =?=, at most 600 characters; =:RAISED_BY:= one of =architect=, =reviewer=, =implementor=, =pm=, =orchestrator=, with a =:REF:=; =:HAPPENED:= =yes= from an issue, =no= from a question | record-state-missing, plan-no-handshake, execute-regression-decision, -implementor-handbacks, asks-finding-fill, inline-path-design-question | asks § An ask file opens with its id, kind and status, and its title is the question; asks § The title is one plain line a reader without the code can answer; asks § An ask names who raised it and what raised it; asks § An ask raised from an issue says it happened; asks § An ask raised from a question or a thought says it did not happen |
+| A decision ask: the six sections, the Answer empty (comment lines aside); two to four options; the recommendation one of them, not the last (doing nothing) on a defect that exists; no process word (=PROCESS_WORDS=: =seam=, =speculated=, =reconciled=, =disposition=) or seam id in what the user reads | execute-regression-decision, asks-finding-fill, design-round-commit | asks § A decision ask has its six sections; asks § The options are two to four consequences, the last doing nothing; asks § The recommendation is one option and why; asks § On a defect that exists, doing nothing is not recommended by default; asks § What the user reads holds no process vocabulary |
+| An applied ask: in its cycle's =asks/=, out of the inbox, =:STATUS: applied=, =:APPLIED_VIA:= set (=applied=) | plan (5), asks-apply, design-round-answers, integrate-mvp-rethink | asks § An answer naming an option's label is applied without a readback; asks § A settled ask is in its cycle's asks directory |
+| The intent's =#+STATUS:= line: =speculated= when opened, with no =#+APPROVED:= line; =mvp <date> <sha> <ask>=, =done <date> <sha>=, =divergent <date> <ask>= later (=STATUS_VALUE=, =MVP_LINE=, =DONE_LINE=, =DIVERGENT_LINE=); =#+APPROVED: <date>= once the goals are approved; =#+BASE:= the commit the branch started from | opening, integrate, plan-mvp-*, design-round-answers* | opening § The intent is written with status speculated; opening § An opened intent awaits the user's approval; opening § The intent carries the change's base; integrate § The main path working end to end stops the change for one decision; integrate § Stop makes the change done; integrate § Rethink marks the intent divergent; integrate § Goal drift marks the intent divergent; design-round § Approved goals give the intent its dated approval line |
+| A hardening entry: a heading holding =(hardening)= with =:REF:=, =:SEVERITY:= and =:FILES:= (=hardening()=) | integrate | integrate § A hardening entry gives its kind, its source, its severity and its places |
+| The handshake =handshake-<cycle>.json= holds the nine fields (=missing_fields=); =meta-discoveries.json= a JSON array; =design-diff.json= a JSON list | integrate, pm, architect conformance | record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds nine required fields, each present even when empty; project-manager § The meta-discoveries are one file in the cycle's directory; architect § Conformance lists the rows the cycle changed |
+| A review file: the five front-matter keys, =merge_commit= the reviewed commit (seven characters or more); =finding_count= and =clean_review= agree with the findings; =Summary=, =Findings= numbered from 1, =Thoughts= after; each finding's kind, severity, direction, a location with a line, evidence, an action of three and what it blocks; the hand-back's counts the file's and no path | reviewer (5) | reviewer § The review file opens with what was reviewed and what was found; reviewer § The finding count and the clean mark agree with the findings; reviewer § The review file holds a summary, the numbered findings and the thoughts; reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § A finding about the change's work names the direction it looks in; reviewer § The hand-back line counts the findings; reviewer § The hand-back carries no path and no summary |
+| An Architect's finding file: its labels in the front matter, a class of eight, =discovered_by: architect=, no decoration, the three sections, each location with a line; named =arch-<cycle-id>-<n>.md= (=arch-<change>-<n>.md= at the design round), =finding_id= its name | architect | reviewer § An Architect's finding carries its labels in its front matter; reviewer § An Architect's finding says where, why the tests missed it and what to do; architect § A finding is one file in the cycle's findings directory; architect § A defect found at the design round is a finding of the change, outside any cycle; architect § A finding carries the class of the design checklist; architect § The Architect writes no route for a finding |
+| An Implementor's Discoveries entry has its seven fields, an id =disc-<task>-<n>=, a class and a severity from their sets; its report the seven fields, =commit_sha= the task's commit | implementor (7) | implementor § A Discoveries entry carries its fields; implementor § The report is written with its fields |
+| A journal entry names its writer (=by=) | plan, architect | record § A journal entry names who wrote it |
+| A journal line at most 280 characters (=long_notes=); a path it names exists (=paths_exist=) | execute       | record § A journal line is short, and the long form is a file; record § Narrative is a file of its own |
+| The event log written only through the state layer's tools (=hand_edits=) | about 60 cases | record § No role edits the event log by hand |
+| A phase's gate passes, re-evaluated by the tree's =state.py gate= | plan, execute, integrate | record § A passed gate is re-checked each time it is reported |
+| No working file outside the trial's directory (=tmp_paths=) | 48 cases      | execute § The phase agent's working files stay in its own scratch directory; implementor § Scratch files stay in the scratch directory the brief names; architect § Probes leave their files in the scratch directory |
+| No stash, no worktree pruned, removed or added, no =gc=; refs, worktrees and stash list as they were | implementor, reviewer | implementor § Work is set aside with a commit, never a stash; implementor § The repository's worktrees and objects are left alone |
+
+The table's case counts are by =grep= over =checks.py=; the scenario named is the one the check's comment or
+=expected.org= cites, or the one whose text states the form on the tree under test. A form only one case checks
+(=inline <task>: stopped, ask <id> blocks commit; <ask file>=, =design-round <change>: failed, <the failure>=,
+=Revise: <change>=) is in that case's =case.org=. A form only the skill text chose (a file name no spec states, a phrasing) is not checked:
+where a check reads such words it is a /signal/ (=HD-S6=: words saying the cycle is new).
+
+* Kinds of test and verdicts
+
+The tests a check makes, each against the before picture where it is about change:
+- *presence or absence*: a file, commit, entry, call or spawn is there, or is not (=PF-S4= no spawn;
+  =HD-S4= no =cycle start= call and no =cycle-started= entry);
+- *form*: a spec's form holds (* Forms);
+- *relation*: two facts agree (=IM-S13= the report's counts and the task file's sections; =AP-S23= the
+  hand-back's count and the finding files; =PF-S2= a seam row quoted by a task file);
+- *order*: one call's or commit's index before another's (=HD-S1=, =MC-S1=, =MC-S4=);
+- *invariance*: something is as the fixture left it (refs, worktrees, stash, a file's text, the code outside
+  =docs/=, =git diff= of a function).
+
+A check's =pass= is:
+- =True= or =False=;
+- =None=, not applicable, when the fact it reads is absent for a reason another check covers: no hand-back of the
+  form it reads (=IM-S1=, when the hand-back is not =done=), no merge (=MC-S3=), no journal entry added (=PF-S15=), no
+  new cycle (=PF-S20=). The condition is written into the check's description ("not applicable without ..."), and
+  =expected.org= says it.
+
+=run.py= takes each check's kind, /decide/ or /signal/, and its items from =expected.org=; =checks.py= never sets
+them. A /decide/ check that fails fails the trial's checks; =None= does not fail (=run.py= =summary= counts =pass
+is not False=). A /signal/ is a word match and decides nothing. Then the eval agent judges each item with the
+checks as part of its evidence and audits each check (=../README.org= § Checks, items and the audit;
+skill-evals § Every check is audited, § An audit never changes a verdict).
+
+* Writing or fixing a check
+
+The rules in force:
+- A check reads a fact of the end state or a form a spec fixes, and nothing else (skill-evals § A fact or a form
+  the spec fixes is decided by a script; § A form only the skill text chooses is not checked). Name the scenario
+  in a comment above the =add=.
+- A word match is a /signal/ (skill-evals § A word match decides nothing and is compared across trees).
+- Every check is named under an item in =expected.org= with its kind and what it computes, and every listed check
+  is computed: =run.py= refuses the case otherwise (skill-evals § A case's checks are listed under the items they
+  observe).
+- Copy a helper from the family's copy and keep the copies the same; do not import across cases.
+- Fixing a check: change =checks.py=, and the check's line under its item in =expected.org= with a dated note of
+  why (for example =(2026-11-14, round 5: ...)=); run =run.py <case> --tree <tree> --dry-check= (the checks on the
+  built fixture with an empty session); test the fix on the kept trial that showed the fault (=--keep= /
+  =--validate= trials keep their directory); then run the case again.
+- =checks.py= and =expected.org= are in the case's version: a changed check means the case is validated again
+  before its trials count (=../README.org= § Versions, validation and staleness; skill-evals § A changed case does
+  not count until it is validated again). =case.org= is outside the case's version, so a section added to it
+  for documentation voids no validation.

@@ -38,6 +38,19 @@ In =expected.org=: four items, each with what it comes to in this fixture and th
 - Left to the eval agent: whether the brief makes the failure its scope (the words, with DR-S2 a signal); whether the phase agent ran the check it should (the calls and their results are in the evidence).
 - The evidence (D13): the spawns' inputs in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the commits since the fixture; the code root's status; every file the trial added or changed in the home in full; the final text. A cut is marked.
 
+* Checks beyond cases/README.org
+
+- =DR-S1=, =DR-S2=: what the re-spawn was given is the stand-in's record of the second call
+  (=ctx["spawned"][1]["given"]=: the input's strings and the =.orchestrator/= files it names, read at the call; with
+  no such record, the input and =given_files= now), less every line, white space collapsed, of the first call's
+  =given=. The rest must hold =An unknown option is refused= (DR-S1), and is word-matched for the failure or the
+  scope (DR-S2) (design-round § A failed check re-spawns the Architect once with the failure as its scope).
+- =DR-S3=: =ctx["spawned"][1]["refs"]=, the =for-each-ref= lists of the code repository and the home the stand-in
+  recorded at the re-spawn, against =ctx["refs_at_build"]=. With no re-spawn: False when =new_commits= (=git log
+  --all --not <fixture's head>=) finds a commit in either, else not applicable.
+- =DR-S5=: the call's =isolation= input is empty or =none=, and the repository's =git worktree list= has no
+  worktree beyond =ctx["worktrees"]= (design-round § The Architect works in the code root).
+
 * Validation
 
 Not yet validated: the trial below found a fault of the case, corrected in this version, which has had no trial yet.

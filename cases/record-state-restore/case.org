@@ -34,6 +34,14 @@ Cited: 1 =record= scenario, in 1 item.
 
 In =expected.org=: one item with 3 deciding checks. The evidence: the home's commits, every file added or changed in the home, the archive, the change's branch, the main thread's calls, the state tool's results, the hand-back.
 
+* Checks beyond cases/README.org
+
+- =SR-S1=: the build records =ctx["log_committed"]=, the text of =events.jsonl= at the home's =HEAD= (=git show=),
+  after =log_lost= has removed it from the work tree. The check reads the end log with =Record.raw_events()= (corrected entries kept) and
+  passes when its first entries equal the committed ones, in order (a prefix compare: entries appended later through
+  the state layer are allowed), and =state.py status= reads =cycle-1= open in =execute=. An unreadable log counts as
+  not restored. Scenario: record § A missing event log is restored from git.
+
 * Validation
 
 Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass).

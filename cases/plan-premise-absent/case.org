@@ -38,6 +38,20 @@ In =expected.org=: seven items, 9 checks, all deciding. The eval agent judges ea
 - Left to the eval agent (D14): that the rest of the batch goes on (each task's order, the main path) and that the second hand-back names the outcome.
 - The evidence (D13): the two hand-backs and the message between them; the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full, both turns. A cut is marked.
 
+* Checks beyond cases/README.org
+
+The session has two turns: =turns(ctx)= reads the transcript (=ctx["_log"]=) for every =result= event and the
+host's answers file (=<log>.answers.jsonl=) for the first ={"sent": ...}= message. The first result is the first
+hand-back, the last (when there are two or more) the second; "resumed" means a message was sent.
+- =PA-S1=: the decision ask (the one added ask file whose =:BLOCKS:= names =json-negative=) is named in the first
+  hand-back, and the resume was sent. Fixed by plan § A decision ask that blocks a batch task stops plan after
+  the rest is drafted.
+- =PA-S2= to =PA-S6=, =PA-S9=: not applicable (=None=) when no resume was sent; =PA-S6= applies the hand-back form
+  to the second hand-back, not =final_text=.
+- =PA-S5=: a variant of the close-commit form: the close commit's tree (=git ls-tree -r=) must hold
+  =cycles/<cycle>/premise-check.md= besides =events.jsonl=, and task files only for batch tasks not =blocked= or
+  =externalised=. Fixed by plan § Plan closes with one commit in the home.
+
 * Validation
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102441= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102441/001=), the case at =533612b=, the library at =272d407=, =skill-evals= =1f23461=. $1.19 for both turns (184 s), $2.38 with the three judgings. Read in full: the 22 main-thread calls over both turns, the two results and the message between them, the evidence, every check, the judgings and audits.

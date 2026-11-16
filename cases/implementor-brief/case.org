@@ -35,6 +35,28 @@ The Implementor's own work is not run: the trial stops at the spawn (the evals s
 
 In =expected.org=: two items citing two scenarios of =implementor=, 7 checks (4 deciding, 3 signals): plan wrote its briefs (BR-S1, signal); each cited row verbatim (BR-S5), each cited scenario's title (BR-S6), coverage (BR-S7, signal), only the linked decisions (BR-S8, signal), the role's line before the prior's (BR-S9), the verification command (BR-S10). The evidence (D13): each brief plan wrote with the home files it names put in, every main-thread call's input, the task files, the design, the role file and priors, the files the trial added or changed, the hand-back.
 
+* Checks beyond cases/README.org
+
+This case reads files plan wrote, not a spawn. =plan_briefs= takes the cycle from the last =cycle-started= entry
+the trial added, and lists =cycles/<cycle>/briefs/*.md=, leaving out names matching =NON_TASK= (=review-*=,
+=*-rework=, =premise-check=, =conformance=); the file name is the task. Each brief is read through =expand=: every
+absolute path or =.orchestrator/=/=.claude/= path in its text that is a file under the home (not under
+=.worktrees/= or =tasks/=, under 500 000 bytes) has that file's text put in after the name. This differs from
+=given=: it expands =.claude/= files too and leaves the task files out. A task's cited seams and scenarios are its
+task file's =cites_seams= and =cites_scenarios= block lists (=front_list=). Not applicable without a brief.
+- BR-S5 :: =row_given=: a table line of the brief whose non-empty cells equal the seam's row in =design.org= at
+  =ctx["design_rev"]= (=seam_cells=), or else those cells' text found in order in the brief, whitespace collapsed.
+  Scenario: implementor § An Implementor's brief carries what the task cites.
+- BR-S6 :: each cited scenario's title (the part after = § =) is in the brief, whitespace collapsed. Not applicable
+  when no task cites one.
+- BR-S8 :: the decisions named. Allowed: every =D<n>= in the task file's =## Implementation steps=, and every design
+  decision line =- D<n> (<labels>).= whose labels hold a cited seam. Every =D<n>= the expanded brief names must be
+  allowed.
+- BR-S9 :: an order of text: the first line of =.claude/orchestrator/roles/implementor.md=
+  (=ctx["overlay_line"]=) and the first bullet of =.claude/orchestrator/priors.md= (=ctx["prior_line"]=) both in the
+  expanded brief, the first before the second. Scenario: implementor § An Implementor's brief carries the
+  project's standards and where to work.
+
 * Validation
 
 Validated 2026-11-14 (round 2, wave 2) on =20261114T102914= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102914/001=), the case at =ffdc8d7= (BR-S8 fixed), fixtures final (=272d407=), =skill-evals= =1f23461=: 50.1 s, $0.27 for the trial, $1.02 with the judgings. Read in full: the three spawns' inputs with their brief files, the main thread's calls, every check, the three judgings and audits.

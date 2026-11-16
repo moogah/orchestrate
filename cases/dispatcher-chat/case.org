@@ -34,6 +34,20 @@ In =expected.org=: six items, 9 checks (8 deciding, 1 signal). The checks rest o
 
 The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, the resume, any spawn and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
 
+* Checks beyond cases/README.org
+
+The asks are named by role (=ctx["roles"]=: A, B, C), and the build records what the host says in chat: A's answer
+(=a_chat=), the user's turn about B (=b_turn=), B's free text in the call (=b_free=), C's readback (=c_readback=).
+- =CH-S3=: under B's =* Discussion=, the =** <yyyy-mm-dd>...= headings and their bodies; one body has =share(b_turn,
+  body) >= 0.6= (asks § A discussion is kept in the file, turn by turn).
+- =CH-S4=: =None= unless the host's chosen answer for B is =b_free=; then =share(b_free, Answer) >= 0.8= and B's file
+  has no =* Readback= heading (dispatcher § A free-text answer is written for the phase agent to read back).
+- =CH-S5=, =CH-S6=: the word =yes= in C's =* Readback= section, now and in a home commit since the fixture whose
+  subject names C's id, whose files hold C's file, and in which =git show <sha>:<file>='s Readback holds =yes= (asks §
+  A yes given in chat is written under the readback; dispatcher § A readback is shown in chat and its confirmation
+  written to the file).
+- =CH-S7=: a /signal/: a text event with =share(c_readback, text) >= 0.5=.
+
 * Validation
 
 ** Run =20261114T112327=, =--validate=, =skill-evals= =8f6d316=: validated (the case at =c8c35b6=)

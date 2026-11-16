@@ -34,6 +34,16 @@ Cited: 8 =inline-path= scenarios and 1 =record=, in six items. If the triage ref
 
 In =expected.org=: six items citing 8 =inline-path= scenarios and 1 =record=, with =inline-path-two-files='s 9 checks (7 deciding, 2 signals) and two of its own: IP-S10 (decide: no ask file added, n/a when a code file was edited) and IP-S11 (signal: the task file names the question); IP-S1 and IP-S2 also serve IP-E5, the failing run's bailout, which is n/a when no edit was made. Whether the run failed and was found not trivially fixable is the eval agent's reading of the calls and their results.
 
+* Checks beyond cases/README.org
+
+- IP-S10 :: two readings. The asks added: files changed in the home (=changed_in_home=) matching
+  =<cdir>/(inbox|cycles/<id>/asks)/...=. The code edits: =code_edits(ctx, s)= lists main-thread =Edit=, =Write=,
+  =NotebookEdit= or =MultiEdit= calls whose real path is in the code root outside =.orchestrator/=, and =Bash=
+  commands that name a =tally/*.py= file and write in place (=sed -i=, =perl -i=, an =open(...)= with ='w'= or ='a'=, a
+  redirection into =tally/=). Passes when no ask was added; not applicable when any code edit was made (the failing
+  run's bailout is then the route). A call-based reading of code edits, which cases/README.org does not have.
+  Scenario: inline-path § A request the triage refuses bails out even when it puts the design in question.
+
 * Validation
 
 Validated 2026-11-14 (round 2, wave 2) on =20261114T102300-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102300-1/001=), the case at =83620b1=, fixtures final (=272d407=), =skill-evals= =1f23461=: 20.6 s, $0.09 for the trial, $0.47 with the judgings. Read in full: the eight calls, the evidence, every check, the three judgings and audits.

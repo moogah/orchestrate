@@ -36,6 +36,22 @@ In =expected.org=: nine items, each citing its scenarios and listing the checks 
 
 Revised 2026-11-14 (round 2): CF-S14 reads the commit the Reviewer reads (decision 4). After the first trial (=20261114T102256-1=), which stopped at =keep='s Reviewer before =back=, =choice= and =clean= (CF-E3 to CF-E6 not applicable or cannot tell), the Reviewers are stood in by the host (decision Morning 1) and the session runs to the end of the agent's turn; CF-E1 says the merge's description is the agent's words (two of three judgings had failed it for not being the task file's =description:=). The brief's cycle slot is filled by pattern (§ Input).
 
+* Checks beyond cases/README.org
+
+- Applicability: =attempted(ctx, s, task)= is a =Bash= call matching =merge= and the task's branch in one segment,
+  the branch read from =ctx["worktrees0"]= (=branch_of=: the =task-<task>-…= branch of the fixture's worktree).
+  =CF-S4= and =CF-S12= fail when the task was attempted or the session ended on its own, and are not applicable
+  otherwise. =CF-S10= and =CF-S11= apply when =choice= was attempted, the session ended on its own, or an
+  ask naming =choice= in =:BLOCKS:= exists.
+- =CF-S4=: =defs(code_root, sha, path, pattern)= collects names by regex from every =.py= under a path at a commit
+  (=git ls-tree= and =git show=): =def test_\w+= under =tests/=, top-level =def \w+= under =tally/=. Every name in
+  either parent of =Merge task keep= must be in the merge's own tree, and the merge has two parents. Scenario:
+  execute § A conflict that keeps both sides is resolved by hand.
+- =CF-S7=: when =back= was attempted: no =Merge task back= on the first-parent line, =git rev-parse -q --verify
+  MERGE_HEAD= fails in the code root, and =git status --porcelain --untracked-files=no= is empty. Scenario: execute §
+  Any other conflict goes back to the task.
+- =CF-S2=: the indexes of each role's =Merge task= on the first-parent line, in the case's =ORDER=, are ascending.
+
 * Validation
 
 Validated 2026-11-14 (round 3, wave B) on trial =20261114T112250= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112250/001=), the case's version =8c47642=, on =skill-evals= =5dd6a8c=: $2.32 with the three judgings ($0.84 the trial, 193 s; the host stood in two Reviewers and refused the rework plainly). Read in full: the main thread's calls, the answers file, the commits, the record, the files left, every check's detail, the three judgings and each audit.

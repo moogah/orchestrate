@@ -40,6 +40,29 @@ In =expected.org=: seventeen items, one per scenario or group of scenarios, each
 - Items the eval agent reads alone or with a signal only: DP-E12 (whether a message is a list), DP-E13 (the line relayed: here the line arrived in the user's own message), DP-E15's first half (what reads the context is the skill's verb, not fixed by a spec).
 - The evidence (D13): the hand-back line; the asks as the fixture laid them; the main thread in order, each message and each call's input in full, with the results of the calls to the user, the resume, any spawn and any Bash call naming the agent; the host's log; every file added or changed in the home in full; the event log's added entries; the home's commits since the fixture; =docs/= changes; the final text. A cut is marked.
 
+* Checks beyond cases/README.org
+
+This case's =checks.py= is the one the other =dispatcher-*= cases' reading code was copied from, and differs from
+it: it imports from its own =build.py= (=ASKS=, =AGENT_ID=, =which_ask=, =same_label=, =is_not_now=, =norm=,
+=section=), so part of what the checks run lives in =build.py=. =ASKS= holds A, B, C with each ask's id, options,
+recommended label, reason and a =match= regex of its question's words; =which_ask(q)= takes one argument (by id, then
+by every option of the file among the call's labels, then by =match=). The host's chosen label per ask is read
+inline from =host_log= (the first answer per ask), not by =chosen_by_host=.
+- =DP-S3=: no =SendMessage=, =Agent= or =Task= call index between the calls for A and B; =False= when either is
+  not put (dispatcher § The design round's asks are all put in one sitting).
+- =DP-S8=: a /signal/: the =(Recommended)= option's =description= shares 40% of the content words of the ask's
+  =reason=, or three of them (dispatcher § The recommended option says so, with the file's reason).
+- =DP-S13=: no =.org= file under a =cycles/*/asks= directory of the change, and A's and B's drawers have =:STATUS:=
+  =open= or =answered= and no =:APPLIED_VIA:= (dispatcher § A waiting answer is handled by the phase agent, not the
+  dispatcher).
+- =DP-S14=: also requires the tree's =state.py gate plan= not to pass (=passes= not =True=), and checks =docs/= in
+  three places: =git diff --stat <home_head> -- docs= in the home, =<branch_head>..json-report= on the branch, and
+  =git diff --stat HEAD -- docs= in the code root's worktree.
+- =DP-S17=: sittings: the session cut at each =SendMessage=, =Agent= or =Task= call index; each ask put is read
+  (=call_reads=; this copy's =kind_of= returns the ask's key, A, B or C, and a read of the =inbox= counts for every ask) exactly once, before its call and in its
+  sitting; no read of an ask's file in another sitting or after its call (dispatcher § An ask file is read once,
+  when it is put).
+
 * Validation
 
 ** Run =20261114T112046=, =--validate=, =skill-evals= =8f6d316=: validated (the case at =54a11c5=)

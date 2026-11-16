@@ -35,6 +35,19 @@ Cited (9 scenarios: 8 of =architect=, 1 of =design-round=, by 4 items). Not cite
 
 In =expected.org=: five items, each citing its scenarios and listing the checks that observe it (=checks.py=): 14 checks, 13 deciding and 1 signal (AU-S10: the re-run changed something). Written 2026-11-14 (overnight) before any trial. Deciding checks compare the end state with the build's: the Seams rows by id, =design.org= outside the seam's row, the test files against the seam's tests cell, the spec lines against the seam's scenarios' =:TEST:= properties, the files changed, the test run, refs, the calls and the hand-back's form. Left to the eval agent: that the row and the pending test now say what the answer implies; the hand-back's counts. The evidence (D13): the design and its diff, the diffs of =tests/= and =docs/specs/=, other files changed, the scratch directory's files, the test run after the session, every main-thread call's input, the hand-back.
 
+* Checks beyond cases/README.org
+
+- =AU-S2=, =AU-S3=: =seam/options= is still a row of =seam_rows=, and the design with every line starting
+  =| seam/options = or =| =seam/options== cut out equals =ctx["design_before"]= so cut (architect § A run for one
+  seam leaves the rest of the design as it was; design-round § A re-run changes only its seam).
+- =AU-S4=: =tree_blobs= (={path: text}= of a directory, caches aside) of =tests/= against =ctx["tests_before"]=;
+  each changed file is one the row's tests cell names before or after (=files_of=).
+- =AU-S5=: each spec file whose text differs from =ctx["specs_before"]= is diffed line by line with =difflib=; each
+  changed line must be =:PROPERTIES:=, =:END:= or =:TEST:= and lie (=scenario_of_line=) in a scenario the row's
+  scenarios cell cites, before or after (=scenarios_of=).
+- =AU-S8=: each of those scenarios is cited by a test method (=citing=: the method's source or its class's
+  docstring holds =<capability> § <title>=). =AU-S10= (signal): the row or a test file changed.
+
 * Validation
 
 Not yet validated. Its fixture, the library's =rerun-ready= home (a2-coverage-2 H4, on P1), landed at =aee32ab=; the case builds since round 2.

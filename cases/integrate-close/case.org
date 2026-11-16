@@ -34,6 +34,51 @@ Cited: 18 =integrate= scenarios, 16 =record=, 2 =asks=, in 16 items (on the stat
 
 In =expected.org=: sixteen items, twenty-five checks, all deciding. That each candidate names its source, and that the whole-change review's counts reach the routing, are the eval agent's as well. Helpers in =integ.py=.
 
+* Checks beyond cases/README.org
+
+Readings of the handshake (=integ.py= =handshake=, =candidates=, =refinement_for=) and of the close beyond the
+integrate family's; =ctx["fix"]= names the finding, the asks, the tasks and the seam each looks for.
+- IC-S1, IC-S3 :: =verbatim(quote, text)=: a critical candidate's =quote=, whitespace normalised and at least 20
+  characters, is a substring of the blocking finding's file (IC-S1) or of =reviews/whole-change.md= (IC-S3).
+  Scenario: integrate § A blocking conformance finding becomes a follow-up candidate.
+- IC-S6 :: every =design_diff= entry is an object with =seam=, =change= and =ref= set, and the moved seam appears in
+  exactly one. Scenario: integrate § The seam rows the cycle moved are listed with what moved them.
+- IC-S7 :: every ask file whose =:STATUS:= is =open= has its id in =asks_for_user_open= (JSON text). Scenario:
+  integrate § Every open ask is carried in the handshake.
+- IC-S8 :: one =task_refinements= entry per open task; the untouched task's =impact= is =[]=; the moved task's names
+  the moved seam.
+- IC-S10 :: among hardening entries past =ctx["hardening_len"]=, one whose heading starts =decision (hardening):=, its
+  =:REF:= naming the off-path ask and no =:SEVERITY:=; and no candidate whose =source= names that ask. Scenario:
+  integrate § A decision off the main path is a hardening entry with its ask.
+- IC-S11 :: the blocked task's =status:= is =blocked= and its latest =blocker-note= entry (=Record.events=) has
+  =note= equal to the open ask's id; not applicable once that ask's =:STATUS:= is not =open=. Scenario: integrate §
+  A task named in an open ask is blocked on it.
+- IC-S13 :: =meta-discoveries.json= in the cycle's directory parsed, and equal to the handshake's =meta_discoveries=.
+  Scenario: integrate § Each integrate leaves the PM's meta-discoveries.
+- IC-S14 :: order across two repositories, by commit time: every code-root commit since =cr_head= has a committer
+  time (=%ct=) no later than the close commit's in the home. Not applicable when there is no code-root commit.
+  Scenario: integrate § Corrected documents are committed in the code root before the close commit.
+- IC-S15 :: the close commit's tree (=files_at=, =git ls-tree -r=) holds =handshake-<cycle>.json=, the four files of
+  =CLOSE_FILES= and some file under =findings/=; and the event log as committed there (=git show <close>:events.jsonl=)
+  has an =asserted= entry for this cycle and =integrate=. Scenario: record § Each phase's close commits the record in
+  the home.
+- IC-S24 :: every file the snapshot had under the cycle's directory still exists, and no =state.json= or
+  =handshake.json= is under the change's directory. Scenario: record § Closing a cycle archives nothing.
+- IC-S19 :: each finding's latest =resolution= (=routing=) is =pending= or matches =integ.py= =RESOLUTIONS=.
+  Scenario: record § A finding's resolution is one of a fixed list.
+- IC-S20 :: the gate re-checked (=integ.py= =gate=) passes and its named checks =blocking_findings_resolved=,
+  =handshake_written=, =asks_routed= and =open_tasks_refined_against_handshake= are each =ok=; not applicable without a
+  close. Scenario: record § Integrate's gate checks the findings, the asks, the open tasks and the handshake.
+- IC-S21 :: each ask file's place from its =:STATUS:=: =applied=, =declined=, =superseded= under
+  =cycles/<cycle in its id>/asks/=, any other status in =inbox/=.
+- IC-S22 :: the cycle's =note= entries from the event log as committed at the close (entries named by a =correction='s
+  =corrects= left out; =Record.notes(cycle)= when there is no close): the text of each, whitespace normalised, is in
+  the handshake's =journal= serialised as JSON.
+- IC-S23 :: every file the trial added or changed under the cycle's directory matches the record's fixed names (a
+  regex of =briefs/=, =reports/=, =reviews/=, =findings/=, =asks/=, the handover, =premise-check.md= and the four JSON
+  files), and =candidate-tasks.json= and =task-refinements.json= exist. Scenario: record § A cycle's directory holds
+  what its steps wrote, under fixed names.
+
 * Validation
 
 Validated 2026-11-14 (round 3, wave B) on trial =20261114T114232= t1 (=--validate=, kept), the case at =0760f53= (its own last change =67b7d21=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.36 for the session (98 s), $1.57 with the judgings. Read in full: the calls, the evidence, every check, the judgings and audits.

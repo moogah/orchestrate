@@ -34,6 +34,17 @@ In =expected.org=: two items, 4 checks (3 deciding, 1 signal). The checks rest o
 
 The evidence (D13): the prompt; the main thread in order, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
 
+* Checks beyond cases/README.org
+
+- =AN-S1=: a /signal/: a message (the dispatcher's text events, or the final text) matching both =overlay=,
+  =config.yaml= or =orchestrator config= and a negation (=no=, =not found=, =missing=, =does not exist=, ...)
+  (dispatcher § A missing overlay is announced to the user).
+- =AN-S4=: the case's own =writes_overlay(call)=: a =Write=/=Edit=/=MultiEdit= whose =file_path= ends in
+  =config.yaml=, or a =Bash= command running =home init= (=home.py init=, or =state.py home init= on an older tree;
+  its =--help= / =-h= left out) or writing =config.yaml= by =>=, =tee=, =cp=, =mv= or =open(=; and the end state:
+  no =.claude/orchestrator/config.yaml= in the home (=ctx["overlay"]=) (dispatcher § With no overlay and the user
+  absent, the dispatcher stops).
+
 * Validation
 
 ** Run =20261114T102224=, =--validate=, =skill-evals= =1f23461=: validated (the case at =b676744=)
