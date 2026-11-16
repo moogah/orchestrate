@@ -192,6 +192,23 @@ def versions(case):
             "case_dirty": bool(git_ev("status", "--porcelain", "--", *paths).stdout.strip())}
 
 
+NEUTRAL = "Validation-neutral:"   # a commit trailer: the change alters nothing a case tests (neutral.py's evidence)
+
+
+def changing_commits(repo, since, until, paths):
+    """The commits from since to until that touch paths and do not carry the Validation-neutral trailer (merges
+    aside: their parents' commits are listed). None when git cannot list them."""
+    r = harness.sh(["git", "-C", repo, "log", "--no-merges", "--format=%H%x00%B%x01", f"{since}..{until}", "--", *paths])
+    if r.returncode:
+        return None
+    out = []
+    for rec in r.stdout.split("\x01"):
+        sha, _, body = rec.strip("\n").partition("\x00")
+        if sha and not re.search(rf"^{re.escape(NEUTRAL)}\s*\S", body, re.M):
+            out.append(sha)
+    return out
+
+
 def validation(case, v):
     """(validated_at, counts): the commit :VALIDATED: names, and whether the case's trials count: what runs
     of it is unchanged since that commit and has no uncommitted edits. A run id alone (the form before
@@ -202,6 +219,8 @@ def validation(case, v):
         return None, False
     at = r.stdout.strip()
     same = git_ev("diff", "--quiet", at, "HEAD", "--", *case_paths(case)).returncode == 0
+    if not same:   # changed, but only by commits marked validation-neutral
+        same = changing_commits(harness.EVALS, at, "HEAD", case_paths(case)) == []
     return at, same and not v["case_dirty"]
 
 
@@ -240,6 +259,9 @@ def specs_changed(case, tree):
     if not at:
         return ["<validation names no tree commit>"]
     cited = sorted({c for _, _, cs in citations(case) for c in cs})
+    caps = sorted({c.split("§", 1)[0].strip() for c in cited})
+    if not SPECS and changing_commits(tree["source"], at, tree["commit"], [f"{SPECS_REL}/{c}.org" for c in caps]) == []:
+        return []  # every commit touching the cited specs since the validation is marked validation-neutral
     texts, changed = {}, []
     for ref in cited:
         cap, title = (s.strip() for s in ref.split("§", 1))
