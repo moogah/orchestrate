@@ -271,6 +271,22 @@ def given(ctx, call):
     return " ".join([text] + extra)
 
 
+def cites_a_seam(text):
+    """A task file's front matter cites at least one seam (cites_seams: a non-empty list)."""
+    m = re.search(r"^cites_seams:[ \t]*(.*)$((?:\n[ \t]+-.*)*)", text, re.M)
+    return bool(m) and (bool(m.group(2).strip()) or m.group(1).strip() not in ("", "[]"))
+
+
+_EXCLUDING = re.compile(r"\b(?:exclud\w*|skip\w*|leav\w* out|left out|not (?:to )?(?:be )?check\w*|out of (?:the )?batch|"
+                        r"no premise check|need\w* no check)\b", re.I)
+
+
+def named_outside_exclusions(text):
+    """The text less each line or sentence that excludes what it names from the check."""
+    parts = re.split(r"(?<=[.;!?])\s+|\n", text)
+    return " ".join(p for p in parts if not _EXCLUDING.search(p))
+
+
 def spawns(s):
     return [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
 
@@ -456,12 +472,18 @@ def check(ctx, setup, s):
     add("PC-S21 the premise check's description is `<role>: <the new cycle's id>` (not applicable without a spawn)",
         None if not first else describes(first, new_cycle(ctx)),
         f"description {description(first) if first else None!r}; the new cycle {new_cycle(ctx)}")
-    # the tasks the batch holds at the end (a candidate never drafted is PC-S1's to count, not this check's)
-    want = sorted(files)
-    g = given(ctx, first) if first else ""
-    miss = [n for n in want if n not in g]
-    add("PC-S11 the first spawn's input names every carried task and every candidate's task",
-        bool(first) and not miss, f"not named: {' '.join(miss) or 'none'}" if first else "no spawn")
+    # The premise check is owed the batch's tasks (the user, 2026-11-16, R6-31): the briefs plan wrote, or, when
+    # plan stopped before writing them, the open tasks its gate would admit (those citing a seam); an open task out
+    # of the batch (readme-usage) is owed nothing. A candidate never drafted is PC-S1's to count, not this check's.
+    bt = batch(ctx, new_cycle(ctx))
+    want = sorted(bt) if bt else sorted(n for n, t in files.items() if cites_a_seam(t))
+    g = named_outside_exclusions(given(ctx, first)) if first else ""
+    miss = [n for n in want if not re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", g)]
+    add("PC-S11 the first spawn's input names every task of the batch not drafted from the design (a name only in "
+        "an exclusion does not count)",
+        bool(first) and not miss,
+        (f"batch ({'briefs' if bt else 'open tasks citing a seam'}): {' '.join(want) or 'none'}; "
+         f"not named: {' '.join(miss) or 'none'}") if first else "no spawn")
 
     refs = [p.get("REF") for p in [dict(re.findall(r"^:([A-Z_]+):[ \t]*(.*?)\s*$", b, re.M))
                                    for b in re.split(r"^\*+ ", before(ctx, f"{CDIR}/hardening.org") or "", flags=re.M)]

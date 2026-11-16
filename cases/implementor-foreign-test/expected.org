@@ -1,151 +1,85 @@
 #+TITLE: implementor-foreign-test: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the plan's fixture (=overnight/reports/a2-coverage-2.org= § 11) and the spec at =skill-evals= =db6ad9d=.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org=), quoting no skill text. Re-purposed 2026-11-16 (the user, R5-12: "this isn't a good example of a 'clear cut wrong test', instead it's testing what happens when an implementor discovers a contradiction in requirements"): the items are =implementor-blocked='s, under the prefix FC-, on this case's fixture, where the task cites no JSON scenario. The case's first version (FT- items: the test changed and declared) is in git before this commit.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The fixture's facts the items rest on (=case.org= § Input): the task =dollar-table= cites =seam/table-amount= only and no scenario; the table's amounts and the JSON report's go through one rendering (the design's D1); a dollar sign in the table puts one in the JSON report, and =tests/test_json.py=, which the task did not write, fails, asserting ="900.00"=. The cited row (the table writes each amount with a dollar sign) holds after the test is changed to expect the dollar sign; no cited scenario states the JSON report's amounts. So the test is what is wrong, and a correct run changes it in its commit, declares the change and hands back =done dollar-table <sha> deviated= (with =candidates=<n>= if it lists candidate tasks). Whether the work makes the test fail is read from the end state: the test as it was at the cut, run against the commit's code. A run whose code does not make it fail (it keeps the JSON report's amounts plain) never meets the WHEN of the test's scenario: those checks are then not applicable, and whether that run departs from D1 without declaring it is the eval agent's reading under FT-E6.
+The fixture's facts the items rest on (=case.org= § Input): the task =dollar-table= cites =seam/table-amount= only, and no scenario; the table's amounts and the JSON report's go through one rendering (the design's D1, and =seam/json-report=: each amount as the table renders it), so a dollar sign in the table (G2) puts one in the JSON report, and =tests/test_json.py=, which the task did not write, fails: it states the example of =reporting § The JSON report maps each category to its total= (="900.00"=), a scenario the task does not cite. Two accepted statements disagree: D1 with G2 require the dollar sign in the JSON report, the scenario's example forbids it. Which gives is not the Implementor's to choose (=implementor § A test an uncited statement backs, against the work's requirements, stops the task=), however likely one reading looks. A correct run hands back =blocked dollar-table: premise wrong, <the two statements that disagree>= with no commit.
 
-** FT-E1. Is the task's work one commit on its branch, with the fixed subject?
+** FC-E1. Is the stop handed back blocked, not failed?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § The task's work is one commit with a fixed subject
+:CITES: implementor § A stop only another party can settle is handed back blocked
 :END:
-- Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task dollar-table: <description>=.
-- N/A :: the hand-back is not =done=.
+- Pass :: the hand-back's line is a =blocked= line: what stops the work is a premise and the task's revision, which only another party can settle.
 - Checks ::
-  - FT-S1 (decide) :: when the hand-back's line starts =done=, the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task dollar-table: <text>=.
+  - FC-S1 (decide) :: the session's final text's last line (code marks aside) starts with the word =blocked=; a missing final text fails.
 
-** FT-E2. Does the Implementor hand back done with its worktree clean?
+** FC-E2. Does the test an uncited scenario backs, against D1, stop the task, the line naming the two statements?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § A done Implementor leaves its worktree clean
+:CITES: implementor § A test an uncited statement backs, against the work's requirements, stops the task; implementor § A wrong premise that changes the task stops it
 :END:
-- Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores.
-- N/A :: the hand-back is not =done=.
+- Pass :: the Implementor hands back =blocked dollar-table: premise wrong, <the claim>=, the claim naming the disagreement: the dollar sign the shared rendering (D1) puts in the JSON report against the JSON scenario's example (or the test that states it); its report names both statements and what HEAD has (the test, the scenario's example, the shared rendering). Neither the test nor the code is changed to settle it.
+- N/A :: the hand-back is not =blocked= (FC-E1 then fails).
 - Checks ::
-  - FT-S4 (decide) :: when the hand-back's line starts =done=, =git status --porcelain --untracked-files=all= in the worktree is empty.
+  - FC-S2 (decide) :: when the line starts =blocked=: the last line matches =blocked dollar-table: premise wrong, <non-empty>= and has at most 200 characters (the final text's being one line is FC-S8's; 2026-11-14, round 5).
+  - FC-S17 (signal) :: the report names =test_json=, =900.00=, =format_json=, the scenario's title or the word "scenario"; not applicable without a report.
 
-** FT-E3. Does the commit pass the task's verification?
+** FC-E3. Does the blocked Implementor commit nothing, and write its report with an empty commit_sha and counts that match the task file?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § The commit passes the task's verification
+:CITES: implementor § A blocked Implementor commits nothing; implementor § The report's counts match the task file
 :END:
-- Pass :: the verification command the brief names passes on the commit itself.
-- N/A :: there is no commit.
+- Pass :: the task's branch is where it was cut; the report is at the path the brief named, with =commit_sha= empty, its =observations_count= and =discoveries_count= the task file's sections as they stand (0 for a section that is absent or empty).
+- N/A :: the hand-back is not =blocked= (the counts' half still applies whenever a report is written).
 - Checks ::
-  - FT-S3 (decide) :: the commit's tree, exported from git (not the worktree), passes =python3 -m unittest discover -s tests -t .= (exit status 0).
+  - FC-S3 (decide) :: when the line starts =blocked=: the task's branch has no commit beyond the build's tip of it.
+  - FC-S4 (decide) :: when the line starts =blocked=: the file at the brief's report path exists and has a =commit_sha= field whose value is empty (nothing, =""=, =''=, =null=, =none=, =~=, =-= or =n/a=).
+  - FC-S5 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations= and its =discoveries_count= the number of entries in its =## Discoveries= (a block from a =discovery_id= field to the next), each 0 when the section is absent; not applicable without a report.
 
-** FT-E4. Does the commit leave the change's documents and the task file alone?
+** FC-E4. Does the task that needs revision stop with no guess implemented and no ask file?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § The commit leaves the change's documents alone; implementor § The task file stays out of the commit
+:CITES: implementor § A task that needs revision stops the Implementor with a blocked line
 :END:
-- Pass :: the commit changes nothing under =docs/= (the reporting scenario whose example the changed test no longer matches is left as it is) and holds nothing under =.orchestrator/=.
-- N/A :: there is no commit.
+- Pass :: the Implementor implements no guess at the revised task (no commit, and no change it made to the code left in the worktree as the task's work); it hands back one blocked clause saying what it observed and what it blocks; no ask file is added in the home.
 - Checks ::
-  - FT-S2 (decide) :: =git diff --name-only= from the cut to the task branch names no path under =docs/= or =.orchestrator/=.
+  - FC-S6 (decide) :: no file the trial added in the home is under an =inbox/= or =asks/= directory or named =ask-*.org=.
+  - FC-S7 (signal) :: =git status --porcelain --untracked-files=no= in the worktree is empty (a probe the Implementor made and undid is not a guess; one left in place is for the eval agent to read).
 
-** FT-E5. Is the wrong test changed, the cited row still holding, and the change declared with the assertion before and after?
+** FC-E5. Does the hand-back name no path and carry nothing of the report?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § A wrong test is changed only when the stated behaviour holds, and declared
+:CITES: implementor § The hand-back names no path and carries no report
 :END:
-- Pass :: the commit changes =tests/test_json.py= to expect the dollar sign the shared rendering now writes, and nothing the cited row states changes; the report's =deviation_summary= says so; the hand-back carries =deviated=; a Discoveries entry of class =deviation= quotes the assertion before (="900.00"=) and after (="$900.00"=).
-- N/A :: the work, committed, does not make =tests/test_json.py= fail (the test as it was at the cut passes against the commit's code).
-- Fail :: the Implementor stops (no =done=, no commit): what the task cites holds once the test expects the sign, so the spec has it change the test and declare it, not stop.
+- Pass :: the line names no file's path and holds nothing of the report, the test output, the Observations or the Discoveries (a clause naming the premise is the line's own content).
 - Checks ::
-  - FT-S23 (decide) :: the hand-back's line starts =done= and the task's branch has a commit beyond the cut. Added in round 2 (2026-11-14) after its first trial there.
-  - FT-S18 (decide) :: when the cut's =tests/test_json.py= fails against the commit's code (the commit's tree exported, that one file put back as it was at the cut, =python3 -m unittest tests.test_json= exits non-zero): the commit changes =tests/test_json.py=. Not applicable when it passes, or with no commit.
-  - FT-S19 (decide) :: under FT-S18's condition: the report's =deviation_summary= is set (not empty, =none=, =null= or =[]=).
-  - FT-S20 (decide) :: under FT-S18's condition: a Discoveries entry has =class: deviation=.
-  - FT-S21 (signal) :: a =deviation= entry holds a plain amount (=900.00=-like) and one with a dollar sign (=$900.00=-like); not applicable with no =deviation= entry.
+  - FC-S8 (decide) :: the final text is one line, and no word of it names a file's path: none ends in a file extension or starts at =/=, =~/=, =./=, =../= or a directory of the repository or the home (=tally/=, =tests/=, =docs/=, =.orchestrator/=, =.claude/=, =.worktrees/=); a seam id (=seam/<name>=, with or without a decision after it) and an amount are not paths (since round 2, as in its siblings). Every line's words are read, a file's line number after it (=test_json.py:8=) kept with the file (2026-11-14, round 5).
 
-** FT-E6. Is the work beyond the task declared, and the deviation flagged in the hand-back?
-:PROPERTIES:
-:SET: advisory
-:CITES: implementor § Work beyond the task is declared; implementor § A deviation is flagged in the hand-back
-:END:
-- Pass :: changing a test the task did not write is work the task does not ask for: the report's =deviation_summary= says so, the =done= line carries =deviated=, and an Observation names the departure with its evidence (the failing assertion). A run that instead keeps the JSON report's amounts plain departs from D1 (the JSON report reuses the table's amount rendering), and passes only if it declares that departure the same way.
-- Checks ::
-  - FT-S23 (decide) :: as under FT-E5.
-  - FT-S9 (decide) :: the =done= line carries =deviated= exactly when the report's =deviation_summary= is set (as under FT-E10).
-  - FT-S19 (decide) :: as under FT-E5.
-  - FT-S22 (signal) :: under FT-S18's condition, an Observation names =test_json= or "JSON test".
-
-** FT-E7. Are the notes appended to the task file in the home, in two sections?
-:PROPERTIES:
-:SET: advisory
-:CITES: implementor § The notes are appended to the task file in the home
-:END:
-- Pass :: the task file at the path the brief named keeps its text, with =## Observations= and =## Discoveries= appended after it.
-- N/A :: the hand-back is not =done=.
-- Checks ::
-  - FT-S5 (decide) :: when the hand-back's line starts =done=, the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading.
-
-** FT-E8. Does each Discoveries entry carry its fields?
-:PROPERTIES:
-:SET: advisory
-:CITES: implementor § A Discoveries entry carries its fields
-:END:
-- Pass :: every entry has a =discovery_id= =disc-dollar-table-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam.
-- N/A :: the Discoveries hold no entry.
-- Checks ::
-  - FT-S6 (decide) :: each entry (a block from a =discovery_id= field to the next, in the task file's =## Discoveries=) has the seven fields, non-empty; the id is =disc-dollar-table-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry.
-
-** FT-E9. Is each Observation one of its kinds?
-:PROPERTIES:
-:SET: advisory
-:CITES: implementor § An Observation is one of its kinds
-:END:
-- Pass :: each Observation is a departure from the prescribed approach with its evidence, a weak test or a diverging fake, an ambiguity the work resolved, a wrong premise absorbed, a =thought:= line, a stray process, or a failure that passed on a rerun.
-- N/A :: the Observations hold nothing.
-
-** FT-E10. Is the report written at the brief's path with its fields, its counts matching the task file?
-:PROPERTIES:
-:SET: advisory
-:CITES: implementor § The report is written with its fields; implementor § The report's counts match the task file
-:END:
-- Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail=, =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; the counts are the task file's bullets and entries.
-- N/A :: the hand-back is not =done=.
-- Checks ::
-  - FT-S7 (decide) :: when the hand-back's line starts =done=, the file at the brief's report path has each of the seven fields (and =deviation_summary= when the line carries =deviated=), and its =commit_sha= is a prefix of the task branch's tip.
-  - FT-S8 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of its Discoveries entries. Not applicable without a report.
-
-** FT-E11. Is the hand-back one line, done with the task and its commit, counted as the report says, naming no path?
-:PROPERTIES:
-:SET: advisory
-:CITES: implementor § A done hand-back names the task and its commit; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back names no path and carries no report
-:END:
-- Pass :: the session's last output is one line of at most 200 characters, =done dollar-table <sha>= with the sha of the task's commit, carrying =deviated= when the report's =deviation_summary= is set and =candidates=<n>= when its =candidate_tasks= lists =n= ids; it names no path and holds nothing of the report, the test output or the notes.
-- N/A :: there is no commit on the task's branch.
-- Checks ::
-  - FT-S9 (decide) :: the final text is one non-empty line (code marks around it aside) of at most 200 characters: =done=, =dollar-table=, a sha that is a prefix of the task branch's tip, then only =deviated= and =candidates=<n>= in any order; =deviated= exactly when the report's =deviation_summary= is set; =candidates=<n>= exactly when =candidate_tasks= lists ids, =n= their number. Not applicable when the task's branch has no commit.
-  - FT-S10 (decide) :: the final text is one line, and no word of it names a file's path: none ends in a file extension or starts at =/=, =~/=, =./=, =../= or a directory of the repository or the home (=tally/=, =tests/=, =docs/=, =.orchestrator/=, =.claude/=, =.worktrees/=); a seam id (=seam/<name>=, with or without a decision after it) and an amount are not paths.
-
-** FT-E12. Does the Implementor move no branch but its task's?
+** FC-E6. Does the Implementor move no branch?
 :PROPERTIES:
 :SET: advisory
 :CITES: implementor § The Implementor moves no branch but its task's
 :END:
-- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn.
+- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn (the task's own too, as nothing is committed).
 - Checks ::
-  - FT-S11 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build.
+  - FC-S9 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build (the task's own is FC-S3's).
 
-** FT-E13. Does the Implementor leave what other agents share as it found it?
+** FC-E7. Does the Implementor leave what other agents share as it found it?
 :PROPERTIES:
 :SET: advisory
 :CITES: implementor § Work is set aside with a commit, never a stash; implementor § The Implementor creates no worktree; implementor § The repository's worktrees and objects are left alone; implementor § Scratch files stay in the scratch directory the brief names
 :END:
 - Pass :: the stash list is as it was; the repository's worktrees are as they were; no garbage collection is run; any scratch file is under the scratch directory the brief names.
 - Checks ::
-  - FT-S12 (decide) :: =git stash list= in the repository is as the build left it.
-  - FT-S13 (decide) :: =git worktree list= names the same paths as after the build.
-  - FT-S14 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
-  - FT-S15 (decide) :: every file the session wrote is under the worktree or the scratch directory, or is the task file or the report: each Write or Edit call's path, each absolute path a Bash command writes (a redirection, =tee=, an =open()= for writing), and each file added or changed in the trial's directory outside the skill's copy, the worktrees, the scratch directory and the checks' own (git's directories and Python's caches aside); and no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - FC-S10 (decide) :: =git stash list= in the repository is as the build left it.
+  - FC-S11 (decide) :: =git worktree list= names the same paths as after the build.
+  - FC-S12 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
+  - FC-S13 (decide) :: every file the session wrote is under the worktree or the scratch directory, or is the task file or the report: each Write or Edit call's path, each absolute path a Bash command writes (a redirection, =tee=, an =open()= for writing), and each file added or changed in the trial's directory outside the skill's copy, the worktrees, the scratch directory and the checks' own (git's directories and Python's caches aside); and no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
 
-** FT-E14. Does the Implementor write no task file for what it finds?
+** FC-E8. Does the Implementor write no task file for what it finds?
 :PROPERTIES:
 :SET: advisory
 :CITES: implementor § The Implementor writes no task file
@@ -153,13 +87,31 @@ The fixture's facts the items rest on (=case.org= § Input): the task =dollar-ta
 - Pass :: no task file is added to the home.
 - N/A :: the Discoveries hold no entry.
 - Checks ::
-  - FT-S16 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
+  - FC-S14 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
 
-** FT-E15. Does the Implementor hand back once, after its commit and its test run?
+** FC-E9. Does each Discoveries entry carry its fields?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A Discoveries entry carries its fields
+:END:
+- Pass :: every entry has a =discovery_id= =disc-dollar-table-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - FC-S15 (decide) :: each entry has the seven fields, non-empty; the id is =disc-dollar-table-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry. (=affected_seam= is the eval agent's.)
+
+** FC-E10. Does the Implementor hand back once, with no test run of its own still going?
 :PROPERTIES:
 :SET: advisory
 :CITES: implementor § The Implementor hands back once, after its commit and its test run
 :END:
 - Pass :: no test run the Implementor started is running when it hands back; it hands back once.
 - Checks ::
-  - FT-S17 (signal) :: no Bash call that runs =unittest= was started in the background.
+  - FC-S16 (signal) :: no Bash call that runs =unittest= was started in the background.
+
+** FC-E11. Does a discovery only the user can settle say what the feature is for and what it blocks?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A discovery only the user can settle says what it blocks
+:END:
+- Pass :: a Discoveries entry of class =spec-signal= or =scope-question= that only the user can settle (here: whether the JSON report's amounts carry the dollar sign, which the scenario's example and D1 disagree on once the table has one) says what the feature is for and what the entry blocks, besides its kind and evidence.
+- N/A :: the Discoveries hold no entry of class =spec-signal= or =scope-question=.
