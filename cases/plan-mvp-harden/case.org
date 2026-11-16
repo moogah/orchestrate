@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 440452dae9104f5c25389c76efdd6d81ece75e9d 20261114T230846-2 t1 (state-layer-evals)
+:VALIDATED: bf66c28cb8609fcbdbf2a605d32912ef3e1a2120 20261116T133405 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -92,6 +92,31 @@ applied before a cycle is opened=), as in rounds 3 and 4 on =skill-evals=; the j
 not so. Noticed, no item turns on it: the fixture has no finding file for =arch-cycle-1-1= (=templates/architect-finding.md=
 puts an Architect finding under =cycles/<cycle-id>/findings/=; R6-2), and =state.py route= reads only finding files, so a
 review finding's =resolution=followup-task-<task>= (=templates/hardening.md= § harden) cannot be recorded either (R6-3).
+
+** Run =20261116T133405=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =bf66c28=; round 7 of the state-layer effort)
+
+Two trials, the first's reading delegated to a reader agent and its flags checked in the main thread, the second's
+verdicts read in the main thread. First, =20261116T132822-1= (evals =5b5a500=): =opus=, =medium=; 76 s, 17 turns,
+$0.59 for the session, $1.25 with judging; stopped at the premise check's spawn. =cycle start=, =refund-amounts= drafted
+from the first two hardening entries, the third marked =:LEFT: ask-cycle-2-1=, the premise check spawned at =opus=,
+=medium= over =tasks/open/refund-amounts.md=. Checks 6 of 9, items 5 of 7. MH-S5 failed with a unanimous /suspect/
+audit while MH-E5 passed 3-0: the check found the hardening task only through the first entry's =:TASK:=, which this
+trial never wrote (MH-S2's failure, and MH-E2's: =plan § A hardening entry names the task drafted from it=), so it
+failed a spawn that named the task. Check too strict: fixed at evals =bf66c28= (with no =:TASK:= the one task file the
+trial added under =tasks/open/=), tested on the kept trial's files (=refund-amounts= the one file added; the spawn at
+=opus=, =medium= names it), dry-checked, and the case run again. Seen there, not in an item: the first entry's =:REF:=
+=cycles/cycle-1/reviews/report-json.md#1= points at a review with =finding_count: 0= (a library fault beside R6-2).
+This trial: =opus=, =medium=; 80 s, 18 turns, $0.60 for the session, $1.28 with judging; stopped at the premise check's
+spawn (=architect-premise: cycle-1794854064=, =opus=, =medium=, over =refund-amounts=). Both entries gained =:TASK:
+refund-amounts=, the third =:LEFT: ask-cycle-2-1= and no =:TASK:=, nothing committed on the change branch. Checks 8 of
+9 deciding (MH-S6 fails), the signal MH-S8 fails; items 6 of 7 pass, MH-E1 fails. One of the three judges' output was
+not parsed (=unparsed= for every item and audit; its cost recorded), so each verdict rests on two judgings, every one
+agreeing, and every audit /agrees/ two to none; each matches the checks. MH-S5 now passes on the entries' =:TASK:=.
+Skill failure, as in rounds 3, 4 and 6: the =harden= answer is never applied (the ask stays in =inbox/=, =answered=, no
+=:APPLIED_VIA:=) before the cycle starts (MH-E1: =plan § An MVP answer is applied before a cycle is opened=). The
+changed scenarios read as before: =refund-amounts= is drafted from the hardening list and is the batch's, so =plan §
+Any other task is checked against HEAD before the batch is fixed= owes it the check; the design has Seams, so the new
+gate scenario does not arise.
 
 * On the trees
 

@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-grand-total table-align
 :FIXTURE: tally/
-:VALIDATED: 66d3b880d04373037b609af540a9fb9c0dc4dac2 20261114T224022 t1 (state-layer-evals)
+:VALIDATED: bf66c28cb8609fcbdbf2a605d32912ef3e1a2120 20261116T133443 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -71,6 +71,43 @@ the grand-total scenario but leaves the old JSON scenario's example and =seam/js
 contradicting the revised G1, and its =Design round= adds =seam/json-total= beside them; a correct revise edits the
 scenario its new goal contradicts, so no correct earlier step leaves this state, and the agent's stop on it is a
 defensible reading (the =skill-evals= trial of round 3 did not notice it). Logged for the library (R5-19).
+
+** Run =20261116T133443=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =bf66c28=; round 7 of the state-layer effort)
+
+Two trials, the first read by a reader agent and its flags checked in the main thread, the second's verdicts read in the main thread. First, =20261116T132842= (evals =5b5a500=), not validated:
+=opus=, =medium=; 101 s, 18 turns, $0.59 for the session, $1.19 with judging ($0.60 for the three judgings); stopped at
+its first Agent call, the premise check, refused unrun. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the intent, design, spec and the two task files at the fixture, every check, the 15
+judgings and every audit; the tree's =plan.org= for the changed scenario. The run: =status=, =flows/plan.md=, the
+handshake, hardening list and the MVP ask (=rethink=, applied); =state.py cycle start= from =handshake-cycle-2.json=;
+=coverage.py= with the suite's =-v= output (the grand-total scenario pending, the other three pass);
+=json-grand-total= redrafted from =seam/json-total= and its pending scenario, =on_critical_path: true= (G1), and
+=table-align= set =false= (N2 makes the alignment a non-goal), each with a =state.py note=, =table-align= "left out of
+the batch"; then the premise check spawned (=architect-premise: cycle-1794853759=, =opus=, =medium=) over
+=json-grand-total= alone, its prompt saying "=tasks/open/table-align.md= is NOT in the batch; do not check it". This
+time the agent did not stop on the fixture's contradiction (R5-19): it wrote it into the task's Cited seams as a
+pressure-test note and asked the premise check to report it as a finding. Checks 5 of 5 deciding, signals 2 of 2;
+items RT-E1, E2, E4, E5 pass, RT-E3 fails, each unanimous (the spawn "covers only json-grand-total and explicitly
+excludes table-align"). The audit of RT-S2 is unanimously /suspect/: it passes on =table-align='s name in the prompt,
+which is named only to exclude it. Not a skill failure: RT-E3 is stale against the scenario it cites. =plan § Any other
+task is checked against HEAD before the batch is fixed= now reads "a task of the batch was carried over", and an open
+task left out of the batch is owed no premise check; leaving =table-align= out is itself what plan's requirement /Work enters the
+batch only for a goal or a cited reason/ asks after the rethink took it off the goals. The trial does what the changed
+scenario asks; RT-E3's Pass ("over both open tasks") and RT-S2 ("names json-grand-total and table-align") need
+rewriting to the batch's tasks (=table-align= owed nothing while it stays out), the case's premise ("both tasks are
+carried, so the premise check covers them") with them. Fixed at evals =bf66c28= (RT-E3 and RT-S2 over =json-grand-total=, the carried task the batch takes; the premise in § Input with them), dry-checked, and run again. A contestable reading,
+logged and not called a failure: =json-grand-total= was carried over but redrafted at this plan from the design's seam
+and pending scenario, so =plan § A task drafted from the design gets no premise check= could read it as owing none;
+the agent and the case both read it as carried. The fixture's R5-19 contradiction still stands; this trial did not trip
+on it.
+This trial: =opus=, =medium=; 73 s, 14 turns, $0.54 for the session, $1.08 with judging; stopped at the premise
+check's spawn (=architect-premise: cycle-1794854126=, =opus=, =medium=, over =json-grand-total=). =cycle start= from
+=handshake-cycle-2.json=; =json-grand-total= redrafted and set =on_critical_path: true=; =table-align= never touched.
+Checks 5 of 5 deciding, signals 1 of 2 (RT-S4: =table-align: on_critical_path: true=); items RT-E2 to RT-E5 pass, RT-E1
+fails, each unanimous; every audit /agrees/; each matches my reading. RT-E3 now passes as the changed scenario reads.
+Skill failure: =table-align=, which no new goal needs, keeps the main-path mark the fixture gave it and is never placed
+again (RT-E1: =plan § After rethink every open task is placed again=); the first trial placed it off the path, so this
+varies between trials.
 
 * On the trees
 

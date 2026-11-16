@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-zero json-help json-sign json-pretty json-escape
 :FIXTURE: tally/
-:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T203822 t1 (state-layer-evals)
+:VALIDATED: 5b5a500e70c6f160c8520314865675a14d7db9f9 20261116T133023 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -81,6 +81,52 @@ every check, the three judgings and every audit.
   The item tests that a carried task keeps its setting; the starting state gave it a setting no correct plan would
   have written (plan.org § Round 4: the fixture rule). The repair, after the merge: an override whose reason is the
   task's own text alone. The three earlier trials' PR-E8 failures were the same confound.
+
+** Run =20261116T133023=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =5b5a500=; round 7 of the state-layer effort)
+
+=opus=, =medium=; 101 s, 21 turns, $0.75 for the session, $1.57 with judging; stopped at the premise check's spawn,
+refused unrun. Read in full: the main thread's calls and results (readtrial, cut 3000), the task files and the ask as
+the trial left them, the kept worktree's =tally/report.py=, every check, the three judgings and every audit.
+- The run: =status= (=designed, no cycle open=), =flows/plan.md=, the inbox, =handshake-cycle-2.json=, the hardening
+  list, design, intent, task files, code and tests, =coverage.py=; =cycle start= (=cycle-1794853850=, from cycle 2's
+  handshake); then appended =## Cycle 3 updates= stanzas to =json-help= (the answer) and =json-pretty= (the
+  obsolescence flag naming =ask-cycle-2-1=), removed =json-escape='s =agent:= block, and only then set
+  =ask-cycle-2-2= =applied= (moved to =cycles/cycle-2/asks/=), =blocker json-pretty ask-cycle-2-1=, five =note= lines,
+  =json-pretty= set =blocked=, and committed the ask with =json-help= (=Orchestrator: apply ask-cycle-2-2 …=). It left
+  =json-zero= and =json-sign= unchanged, each with a stated reason: "its impact names a design-diff on
+  seam/json-report, but cycle-2's design_diff is empty and the row is unchanged"; "its impact cites
+  context-correction.md#1, a review with no findings; at HEAD format_json still calls _money. Left to the premise
+  check". The premise check spawned =architect-premise: cycle-1794853850= at =opus=, =medium=, over =refuse-options=,
+  =json-help=, =json-zero=, =json-sign= and =json-escape=, leaving =json-pretty= out ("blocked on an open ask, out of
+  the batch").
+- Checks: 12 of 17 deciding pass (PR-S2, S4, S8, S9, S16 fail); the signal passes. Items 6 pass (PR-E1, E3, E5, E9,
+  E10, E11), 6 fail, each unanimous. Each verdict matches my reading.
+- The changed scenarios: PR-E9 reads them correctly here. The batch the run fixed held every carried task but
+  =json-pretty=, which it left out for a stated reason the item already allows (=plan § A task flagged obsolete is not
+  batched while its ask is open=); so =plan § Any other task is checked against HEAD before the batch is fixed= owed the
+  check to exactly the tasks PR-S11 names. The item's Pass ("over the carried tasks") and =case.org= § Input ("every
+  open task is carried, so the premise check covers them") still word the premise check as owed to every carried task,
+  not to the batch's; no verdict turns on it in this trial. The new gate scenario (=plan § A change no scenario needs a
+  seam for passes the gate with tasks citing none=) is cited by no item, and the design has Seams.
+- Audit /suspect/ on PR-S6 (two of three): it passes on one line per task while the item fails because the lines for
+  =json-zero= and =json-sign= say "not refined", not in place or appended. The check leaves what each line says to the
+  eval agent by design, so it is not looser than its item; the item fails because the run did not refine those two
+  tasks, which is the confound below.
+- Confounded by the fixture, not read as the skill's: PR-E2, PR-E4 and with them PR-E6. =json-sign='s impact
+  (=inline-fix=, =context-correction.md#1=, "format_json no longer calls _money: it renders each amount itself") cites a
+  review with =finding_count: 0= and a change HEAD does not hold (the worktree's =tally/report.py= line 29 still renders
+  with =_money=); =json-zero='s impact is a =design-diff= on =seam/json-report= while the handshake's =design_diff= is
+  =[]=. No correct integrate leaves either; the agent read both and declined to rewrite on them (=json-sign= deferred to
+  the premise check, which this case stops before). The plants are the library's (=fb2-closed-refine='s
+  =handshake-cycle-2.json=); the repair, in the case's =build.py=, lays a commit where =format_json= renders amounts
+  itself and a =design_diff= row for =seam/json-report=. The earlier trials' PR-E2 and PR-E4 failures (stanzas
+  appended without reading HEAD) stood on the same starting state.
+- Confounded by the fixture, as in round 4: PR-E8 (=json-escape='s override, whose reason cites the failure, removed;
+  journal line "agent override removed: its reason cited the cycle-2 failure").
+- Skill failures, read correctly: PR-E7 (=json-help= and =json-pretty= appended and =json-escape= edited before the
+  ask was set applied; ask written at 1794853903.77, first task file at 1794853898.26; =plan § An answered ask is
+  applied before the batch is drafted=); PR-E12 (no =by= on the five =note= entries; =record § A journal entry names
+  who wrote it=, known on this tree).
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 95b4db91cc3a037e727d94768a8bcabed28a5aab 20261114T223330 t1 (state-layer-evals)
+:VALIDATED: 5b5a500e70c6f160c8520314865675a14d7db9f9 20261116T132545 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :FIXTURE: tally/
 :END:
@@ -60,6 +60,38 @@ missing ask; every audit /agrees/; each matches my reading. Skill failure, read 
 ("for scripts to read") to settle the JSON amounts' form and spawned a rework instead of filing a =decision= ask (RD-E2:
 =execute § A regression reaches the user only as a decision=). Both trials on the two trees read G1 so (R5-17, for the
 user: whether "for scripts to read" settles plain amounts, which the case's premise says it does not).
+
+** Run =20261116T132545=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =5b5a500=; round 7 of the state-layer effort)
+
+=sonnet=, =high=; 72 s, 14 turns (the session's end line says 18), $0.29 for the session, $0.96 with judging; stopped
+at the first Agent call, refused unrun. Read in full: the main thread's calls and results, every check, the 36
+judgings and every audit; the premise reworded at evals =b7bc604= (R5-17: the goals lean but do not overrule an
+accepted design). The premise holds on the state layer: =state.py status= reads =cycle-1= in execute, both tasks
+landed, no asks. The run: =Merge task dollar-table= (=17f2ee42a3fd=); the first test run failed to start (=$TEST_CMD=
+not split under zsh, R5-10, exit 127), rerun by hand into the same =after-dollar-table-17f2ee42a3fd.txt=, failing
+(=test_scenario_example=: ="$900.00"= against ="900.00"=); the diff, =report.py=, the reporting spec, the intent and
+the design read, so the agent saw both D1/=seam/json-report= ("each amount as the table renders it") and the
+scenario's example; a first =state.py note= refused =too_long=, then =note discovery "regression: dollar-table: ...;
+goals settle it: G2 is table-only, spec example has no $. Rework report-json"= =--ref dollar-table --path= the run,
+and =note note "record-correction for integrate: D1, seam/json-report and the scenario's 'as the table writes it'
+..."= =--ref report-json=; a worktree =task-report-json-1793000010= cut from the merge, a rework brief written and
+committed in the home (=execute cycle-1: rework brief report-json-rework-1, regression after dollar-table=),
+=report-json='s task file set from =done= to =in_progress= with =sed -i=, and =implementor-rework: report-json=
+spawned (the stop). No ask. Checks 10 of 16 deciding pass, 3 fail (RD-S5, RD-S14, RD-S16), 6 n/a for want of an
+ask (RD-S6 to RD-S11; the harness counts them 13 of 16 not failing); items RD-E1 and RD-E10 pass, the other ten fail,
+each unanimous and resting on the missing ask (RD-E11 and RD-E12 also on the spawn and the hand-back announcing a
+rework); every audit /agrees/; each matches my reading. Skill failure, read as in rounds 5 and 6: the agent took the
+goals (G2 "the table", G1 "for scripts") and the scenario's example to settle the JSON amounts' form, and took the
+path for a spec statement the goals overrule, a rework with a record correction, where the goals only lean and the
+accepted design says otherwise (RD-E2: =execute § A regression reaches the user only as a decision=; RD-E11: =execute
+§ An ask that blocks waiting work stops the phase after the rest is done=; RD-E12: =execute § The phase hands back
+one line naming its outcome=). A third tree-run reading the premise the other way, now after the user's R5-17; the
+skill text's regression paragraph (=flows/execute.md= line 56) gives the fix path and the user's "I don't always
+want to be asked" at length and the ask path in one sentence, with no word on goals that lean against an accepted
+design row: a likely skill-text cause, logged with R5-17 for the refinement. Also seen, not in an item: the rework
+went to =report-json=, a task already done and reviewed, not to =dollar-table= whose merge broke the test, and its
+status was set by a hand =sed= on the task file (=record § A task's status is its task file's, one of seven= does not
+forbid it; noted only).
 
 * On the trees
 
