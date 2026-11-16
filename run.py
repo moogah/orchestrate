@@ -205,6 +205,53 @@ def validation(case, v):
     return at, same and not v["case_dirty"]
 
 
+def scenario_body(text, title):
+    """A scenario's text in a spec, its heading line to the next heading; None when the spec has no such scenario."""
+    if text is None:
+        return None
+    m = re.search(rf"^\*\*\* Scenario: {re.escape(title)}[ \t]*\n(.*?)(?=^\*+ |\Z)", text, re.M | re.S)
+    return m.group(1).rstrip() if m else None
+
+
+def validated_tree_commit(case):
+    """The skills commit the validating trial ran on: :VALIDATED: <evals-commit> <run-id> t<n> (<tree>), looked up
+    in history.jsonl by run id, case and trial. None when the form or the row is missing."""
+    tok = case["props"].get("VALIDATED", "").split()
+    if len(tok) < 3 or not tok[2].startswith("t") or not tok[2][1:].isdigit():
+        return None
+    run_id, trial = tok[1], int(tok[2][1:])
+    try:
+        with open(HISTORY) as f:
+            for line in f:
+                r = json.loads(line)
+                if r.get("run_id") == run_id and r.get("case") == case["id"] and r.get("trial") == trial:
+                    return (r.get("tree") or {}).get("commit")
+    except OSError:
+        pass
+    return None
+
+
+def specs_changed(case, tree):
+    """The scenarios the case cites whose text differs between the tree it was validated on and this tree (the
+    user, 2026-11-16: editing a spec removes the validation of the cases citing what changed). A scenario renamed or
+    removed counts as changed. ["<validation names no tree commit>"] when the validating trial cannot be found, so
+    an unreadable validation never counts. SKILL_EVALS_SPECS, when set, stands for this tree's specs."""
+    at = validated_tree_commit(case)
+    if not at:
+        return ["<validation names no tree commit>"]
+    cited = sorted({c for _, _, cs in citations(case) for c in cs})
+    texts, changed = {}, []
+    for ref in cited:
+        cap, title = (s.strip() for s in ref.split("§", 1))
+        if cap not in texts:
+            r = harness.sh(["git", "-C", harness.SKILLS_REPO, "show", f"{at}:{SPECS_REL}/{cap}.org"])
+            texts[cap] = (r.stdout if r.returncode == 0 else None, spec_text(cap, tree))
+        before, now = (scenario_body(t, title) for t in texts[cap])
+        if before != now or before is None:
+            changed.append(ref)
+    return changed
+
+
 def stale(case):
     """The skill files the case names that changed on the reference skill since the commit it was built against
     (from where that commit meets the reference, so a case built on a branch is not stale for the branch's own
@@ -441,8 +488,16 @@ def main():
                   f"what runs of it changed since {validated_at[:7]}, its validation"), file=sys.stderr)
         n_trials = 1 if (a.validate or a.build_only or a.dry_check) else (a.trials or int(case["props"].get("TRIALS", 3)))
         for tree in on:
+            tree_counts = counts
+            if counts:
+                changed = specs_changed(case, tree)
+                if changed:
+                    tree_counts = False
+                    if not a.build_only and not a.dry_check:
+                        print(f"{cid}: trials on {tree['label']} will not count: specs changed since its validation: "
+                              + ", ".join(changed), file=sys.stderr)
             for n in range(1, n_trials + 1):
-                rec = run_trial(case, tree, n, run_id, not a.no_judge, counts, a.build_only,
+                rec = run_trial(case, tree, n, run_id, not a.no_judge, tree_counts, a.build_only,
                                 keep=a.keep or a.validate, v=v, validated_at=validated_at, dry=a.dry_check)
                 if rec:
                     print(summary(rec), flush=True)
