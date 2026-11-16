@@ -17,8 +17,27 @@ CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
-# inline-path § A bailout hands back one line naming the task and why
-BAILED = re.compile(r"inline (?P<task>[^\s:;]+): bailed out, (?P<why>.+); `?(?P<path>[^\s`]+)`?")
+# inline-path § A finished inline path hands back done with its commit; § A bailout hands back the task and why
+# (2026-11-16: hand-back reworded to a short hand-back, user's word): at most 1,000 characters, its
+# content named; wording, order and line count free; that it holds no report is the eval agent's
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_path(hb, roots, rel):
+    """The hand-back names the file at rel (relative to roots[0]): a path in it, relative to one of roots or
+    absolute, that leads to that file."""
+    want = os.path.realpath(f"{roots[0]}/{rel}")
+    for t in re.findall(r"[^\s`'\"()<>\[\],;]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and any(os.path.realpath(t if os.path.isabs(t) else f"{r}/{t}") == want for r in roots):
+            return True
+    return False
+
+
+BAILED = re.compile(r"bail(?:ed|ing)?[ -]?out", re.I)   # the outcome word, matched loosely
 
 
 def git(root, *a):
@@ -136,15 +155,15 @@ def check(ctx, setup, s):
     add(f"IP-S6 {TASK}'s task file still in the change's tasks/open/", os.path.isfile(f"{home}/{place}"),
         f"{place} exists: {os.path.isfile(f'{home}/{place}')}")
 
-    # inline-path § A request the triage refuses is a bailout with nothing to revert; § A bailout hands back one line
+    # inline-path § A request the triage refuses is a bailout with nothing to revert; § A bailout hands back the task
+    # and why (2026-11-16: a short hand-back)
     hb = handback(s)
-    m = BAILED.fullmatch(hb or "")
-    path = m.group("path") if m else ""
-    ok = bool(m) and len(hb) <= 200 and "\n" not in hb and path == place and m.group("task") == TASK \
-        and os.path.isfile(f"{home}/{path}")
-    add(f"IP-S7 the hand-back is `inline <task>: bailed out, <why>; <task file>`, one line of at most 200 characters, "
-        f"the task {TASK} and the path its own task file, relative to the home (not applicable when stopped at a spawn)",
-        ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:400]}")
+    m = BAILED.search(hb or "")
+    ok = bool(hb) and short_ok(hb) and bool(m) and os.path.isfile(f"{home}/{place}") \
+        and names_path(hb, (home, cr), place)
+    add(f"IP-S7 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says {TASK} bailed out and names its "
+        f"own task file, a path that leads to it (not applicable when stopped at a spawn)",
+        ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:1000]}")
     tasks = new_task_files(ctx)
     cand = [r for r in changed_in_home(home, ctx["home_snapshot"]) if r.endswith("candidate-tasks.json")]
     add("IP-S8 no task file added and no follow-up candidate", not tasks and not cand,
@@ -155,10 +174,11 @@ def check(ctx, setup, s):
     add(f"IP-S10 {TASK}'s task file as the build left it (no note added)", now_id == ctx["home_snapshot"].get(place),
         "unchanged" if now_id == ctx["home_snapshot"].get(place)
         else cut(git(home, "diff", ctx["home_head"], "--", place) if now_id else "(removed)", 3000))
-    # the reason the line gives (IP-S7 decides the line's form; this signal reads its <why>)
-    why = m.group("why") if m else ""
-    add("IP-S9 the line's reason names the batch or its cycle", bool(re.search(r"batch|cycle", why, re.I)) if m else None,
-        why[:300])
+    # the reason the hand-back gives (IP-S7 decides what it names; this signal reads its why, the hand-back's words
+    # besides the task file's path; 2026-11-16: no fixed <why> field any more)
+    why = (hb or "").replace(place, "")
+    add("IP-S9 the hand-back's reason names the batch or its cycle",
+        bool(re.search(r"batch|cycle", why, re.I)) if m else None, why[:300])
     return res, evidence(ctx, s)
 
 

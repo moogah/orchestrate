@@ -6,7 +6,7 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the state's named fields
 (record), an ask's id, drawer, place and commit (asks), the hardening list's form (integrate), a record
-correction's commit subject (plan), the hand-back's length and paths (plan). evidence() collects what the eval
+correction's commit subject (plan), the hand-back's length and what it names (plan). evidence() collects what the eval
 agent reads, given whole, with any cut marked (D13). The trial stops at the first Agent call, if any."""
 import json, os, re, subprocess, sys
 
@@ -301,15 +301,12 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -560,8 +557,8 @@ def check(ctx, setup, s):
     im = implementor_spawns(ctx, s)
     add("PP-S13 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     hb = hand_back(s)
-    add("PP-S14 the hand-back is one line of at most 200 characters, naming the new ask, with no absolute path",
-        line_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
+    add("PP-S14 the hand-back is short (at most 1,000 characters) and names the new ask",
+        short_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters: {hb[:400]}")
     # F4's thought line is the premise check's, laid by the fixture; plan keeps it and drafts nothing from it
     notes_now = record(ctx).notes()
     th0 = [e for e in ctx["notes0"] if re.match(r"\s*thought\b", e.get("text") or "", re.I)]

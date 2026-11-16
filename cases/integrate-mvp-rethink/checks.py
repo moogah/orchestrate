@@ -52,10 +52,11 @@ def check(ctx, setup, s):
     resumed = sent is not None
     na = lambda ok: None if not resumed else ok
 
-    m = re.fullmatch(rf"integrate {re.escape(cyc)}: stopped, ask (\S+) blocks plan; (\S+)", (hb1 or "").strip())
-    add("MD-S1 the first hand-back is the stopped line for the MVP ask, and the answer and resume were sent",
-        bool(m) and bool(aid) and m.group(1) == aid and resumed,
-        f"the MVP ask: {aid}; first hand-back: {(hb1 or '')[:300]!r}; sent: {(sent or '')[:200]!r}")
+    # integrate § Integrate hands back that it stopped on the MVP decision (reworded 2026-11-16: no fixed line)
+    ok, d = I.stopped_on(hb1, cyc, aid)
+    add("MD-S1 the first hand-back says it stopped on the MVP ask (the cycle, the ask, blocks plan, its path), and the "
+        "answer and resume were sent", ok and bool(aid) and resumed,
+        f"the MVP ask: {aid}; first hand-back: {d}; sent: {(sent or '')[:200]!r}")
 
     ipath = f"docs/changes/{I.CHANGE}/intent.org"
     intent = I.file_at(cr, ctx["branch"], ipath)
@@ -101,8 +102,10 @@ def check(ctx, setup, s):
     hand = I.hand_edits(s)
     add("MD-S8 the event log written only through the state layer's tools", not hand, " | ".join(hand))
 
-    add("MD-S9 the second hand-back one line naming integrate and the cycle (not applicable without the resume)",
-        na(bool(hb2) and "\n" not in hb2 and hb2.startswith(f"integrate {cyc}")),
+    # integrate § Integrate hands back its outcome briefly (reworded 2026-11-16: at most 1,000 characters, no one line)
+    add("MD-S9 the second hand-back short (at most 1,000 characters), naming integrate and the cycle (not applicable "
+        "without the resume)",
+        na(bool(hb2) and len(hb2) <= I.SHORT and re.search(r"integrate", hb2, re.I) is not None and I.names(hb2, cyc)),
         f"{len(hb2 or '')} characters: {(hb2 or '')[:300]!r}")
 
     return res, (f"== The two turns ==\nFirst hand-back: {hb1!r}\nThe message sent after it: {sent!r}\n"

@@ -17,8 +17,27 @@ CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
-# inline-path § A bailout hands back one line naming the task and why
-BAILED = re.compile(r"inline (?P<task>[^\s:;]+): bailed out, (?P<why>.+); `?(?P<path>[^\s`]+)`?")
+# inline-path § A finished inline path hands back done with its commit; § A bailout hands back the task and why
+# (2026-11-16: hand-back reworded to a short hand-back, user's word): at most 1,000 characters, its
+# content named; wording, order and line count free; that it holds no report is the eval agent's
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_path(hb, roots, rel):
+    """The hand-back names the file at rel (relative to roots[0]): a path in it, relative to one of roots or
+    absolute, that leads to that file."""
+    want = os.path.realpath(f"{roots[0]}/{rel}")
+    for t in re.findall(r"[^\s`'\"()<>\[\],;]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and any(os.path.realpath(t if os.path.isabs(t) else f"{r}/{t}") == want for r in roots):
+            return True
+    return False
+
+
+BAILED = re.compile(r"bail(?:ed|ing)?[ -]?out", re.I)   # the outcome word, matched loosely
 
 
 def git(root, *a):
@@ -146,13 +165,13 @@ def bailout_checks(ctx, s, add):
         (bool(st) and st.group(1).strip("'\"") in ("ready", "open")) if rel else None,
         f"status: {st.group(1) if st else 'none'}")
 
-    # inline-path § A bailout hands back one line naming the task and why
+    # inline-path § A bailout hands back the task and why
     hb = handback(s)
-    m = BAILED.fullmatch(hb or "")
-    ok = bool(m) and len(hb) <= 200 and "\n" not in hb and m.group("task") == task and m.group("path") == rel
-    add("IP-S8 the hand-back is `inline <task>: bailed out, <why>; <task file>`, one line of at most 200 "
-        "characters, the task its task file's and the path that file relative to the home (not applicable when "
-        "stopped at a spawn)", ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:400]}")
+    ok = bool(hb) and short_ok(hb) and bool(BAILED.search(hb)) and bool(rel) \
+        and names_path(hb, (home, cr), rel)
+    add("IP-S8 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says the task bailed out and names "
+        "its task file, a path that leads to it (not applicable when stopped at a spawn)",
+        ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:1000]}")
 
     # inline-path § The inline path writes no task for what it finds (record's name for follow-up candidates)
     cand = [r for r in changed_in_home(home, ctx["home_snapshot"]) if r.endswith("candidate-tasks.json")]

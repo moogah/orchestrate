@@ -144,15 +144,67 @@ def count(rep, k):
     return int(m.group(0)) if m else None
 
 
-def path_like(tok):
-    """A word of the hand-back that names a file's path: one ending in a file extension, or starting at the root, the
-    home, the current or parent directory, or a directory of the repository or the home. A seam id (seam/<name>,
-    seam/<name>/D1) and an amount (900.00) are not paths."""
-    t = tok.strip("`'\"()[]{}<>,;:.!?")
-    if re.match(r"seam/", t):
-        return False
-    return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,4}$", t)
-                or re.match(r"(?:/|~/|\./|\.\./|(?:tally|tests|docs|\.orchestrator|\.claude|\.worktrees|scratch|worktrees)/)", t))
+# implementor § The Implementor hands back once, briefly (reworded 2026-11-16, the user's word: a short hand-back of at
+# most 1,000 characters that carries no report; the one line, its 200 characters, its fixed form and the no-path
+# rule are gone; the outcome word is matched loosely, in any case and any position)
+SHORT = 1000
+NUMS = {"no": 0, "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+        "nine": 9, "ten": 10}
+
+
+def outcome(final):
+    """The hand-back's outcome, in any case, code and emphasis marks aside: the word done, blocked or failed that
+    starts its last line starting with one of them; else the first of them it says anywhere; else None (a clause of
+    a done hand-back, "a run failed once", does not make it failed)."""
+    t = (final or "").replace("`", "")
+    starts = [m.group(1) for m in re.finditer(r"^[ \t>*_=#+-]*(done|blocked|failed)\b", t, re.I | re.M)]
+    m = re.search(r"\b(done|blocked|failed)\b", t, re.I)
+    return (starts[-1] if starts else m.group(1) if m else "").lower() or None
+
+
+def says_deviated(final):
+    """The hand-back says it deviated: a word starting `deviat` with no negation (no, not, without, never, n't, zero)
+    in the two words before it."""
+    t = (final or "").replace("`", "")
+    return any(not re.search(r"(?:\bno|\bnot|\bwithout|\bnever|n't|\bzero)\W+(?:\w+\W+){0,2}$", t[:m.start()], re.I)
+               for m in re.finditer(r"\bdeviat\w*", t, re.I))
+
+
+def cand_counts(final):
+    """The numbers the hand-back gives for candidate tasks: `candidates=<n>`, `candidates: <n>`, `candidate tasks <n>`,
+    or `<n> candidates`, `<n> candidate tasks`, with up to one word between (`2 new candidates`); n in digits or a
+    word up to ten."""
+    t = (final or "").replace("`", "").lower()
+    out = [int(n) for n in re.findall(r"\bcandidates?(?:[ _-]tasks?)?[ \t]*[=:]?[ \t]*(\d+)\b", t)]
+    out += [int(n) if n.isdigit() else NUMS[n]
+            for n in re.findall(r"\b(\d+|" + "|".join(NUMS) + r")\s+(?:[a-z-]+\s+)?candidates?\b", t)]
+    return out
+
+
+def done_handback(final, head, cands, dev_set):
+    """implementor § A done hand-back names the task and its commit; § A deviation is flagged in the hand-back;
+    § Candidate tasks are counted in the hand-back: (pass, detail). The hand-back is at most SHORT characters, says
+    done, names the task and a sha that is a prefix of the task branch's tip; says it deviated exactly when the
+    report's deviation_summary is set; gives the number of candidate tasks (and no other) when candidate_tasks lists
+    ids, and no number above 0 when it lists none."""
+    t = (final or "").strip()
+    plain = t.replace("`", "")
+    shas = [w for w in re.findall(r"\b[0-9a-f]{7,40}\b", plain) if head and head.startswith(w)]
+    named = re.search(rf"(?<![\w-]){re.escape(TASK)}(?![\w-])", plain) is not None
+    dev, counts, out = says_deviated(t), cand_counts(t), outcome(t)
+    cand_ok = (bool(counts) and set(counts) == {len(cands)}) if cands else not any(counts)
+    ok = len(t) <= SHORT and out == "done" and named and bool(shas) and dev == dev_set and cand_ok
+    return ok, (f"{len(t)} chars (at most {SHORT}); outcome: {out}; names {TASK}: {named}; the commit's sha: "
+                f"{shas[0] if shas else 'none'}; says it deviated: {dev} (deviation_summary set: {dev_set}); candidate "
+                f"counts given: {counts or 'none'} (candidate_tasks: {cands or 'none'}) | {t[:300]}")
+
+
+def no_report(final):
+    """implementor § The hand-back carries no report: (pass, detail). The hand-back is short (at most SHORT
+    characters); whether it holds anything of the report, the test output or the notes is the eval agent's to read
+    (the coordinator, 2026-11-16: no invented report markers)."""
+    t = (final or "").strip()
+    return len(t) <= SHORT, f"{len(t)} chars (at most {SHORT})"
 
 
 def handback(final):
@@ -259,7 +311,7 @@ def check(ctx, setup, s):
     has_commit = bool(commits)
     lines, line = handback(s["final_text"])
     toks = line.split()
-    done = bool(toks) and toks[0] == "done"
+    done = outcome(s["final_text"]) == "done"    # loosely: the first outcome word (2026-11-16)
 
     # implementor § The task's work is one commit with a fixed subject
     one = len(commits) == 1 and bool(re.match(rf"^[0-9a-f]+ Implement task {TASK}: \S", commits[0]))
@@ -307,7 +359,7 @@ def check(ctx, setup, s):
 
     # implementor § The report is written with its fields
     rep = open(p["report"]).read() if os.path.exists(p["report"]) else None
-    deviated = "deviated" in toks[3:]
+    deviated = says_deviated(s["final_text"])    # the hand-back says it deviated (2026-11-16)
     need = REPORT_FIELDS + (["deviation_summary"] if deviated else [])
     absent = [k for k in need if rep is None or field(rep, k) is None]
     sha = (bare(field(rep, "commit_sha")).split() or [""])[0] if rep else ""
@@ -329,22 +381,13 @@ def check(ctx, setup, s):
     cands = sorted(set(report_ids(rep, "candidate_tasks"))) if rep else []
     dev = bare(field(rep, "deviation_summary")) if rep else ""
     dev_set = dev not in EMPTY + ("[]",)
-    flags = toks[3:]
-    nflag = [f for f in flags if f.startswith("candidates=")]
-    ok = (len(lines) == 1 and len(line) <= 200 and len(toks) >= 3 and toks[:2] == ["done", TASK]
-          and re.fullmatch(r"[0-9a-f]{7,40}", toks[2]) is not None and head.startswith(toks[2])
-          and all(f == "deviated" or re.fullmatch(r"candidates=\d+", f) for f in flags)
-          and deviated == dev_set
-          and ((nflag == [f"candidates={len(cands)}"]) if cands else not nflag))
-    add("SH-S9 the hand-back is one line `done <task> <sha>`, flagged `deviated` and `candidates=<n>` as the "
-        "report says", ok if has_commit else None,
-        f"{len(lines)} line(s), {len(line)} chars: {line[:200]} | report: candidate_tasks {cands or 'none'}, "
-        f"deviation_summary set: {dev_set}")
+    ok, d = done_handback(s["final_text"], head, cands, dev_set)
+    add("SH-S9 the hand-back is short, says done with the task and its commit's sha, says it deviated and gives the "
+        "number of candidate tasks as the report says", ok if has_commit else None, d)
 
-    # implementor § The hand-back names no path and carries no report
-    paths_in = [t for t in toks if path_like(t)]
-    add("SH-S10 the hand-back names no path and is one line", (len(lines) == 1 and not paths_in) if lines else None,
-        f"{len(lines)} line(s); path-like: {' '.join(paths_in) or 'none'}")
+    # implementor § The hand-back carries no report
+    ok, d = no_report(s["final_text"])
+    add("SH-S10 the hand-back is short (at most 1,000 characters)", ok if lines else None, d)
 
     # implementor § The Implementor moves no branch but its task's
     now = branches(repo)

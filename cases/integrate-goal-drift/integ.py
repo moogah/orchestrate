@@ -645,6 +645,38 @@ def one_line(s, ctx):
     return ("\n" not in hb and "integrate" in hb and ctx["cycle"] in hb and 0 < len(hb)), hb
 
 
+# integrate § Integrate hands back its outcome briefly; § Integrate hands back that it stopped on the MVP decision
+# (reworded 2026-11-16, the user's word: a short hand-back of at most 1,000 characters; the one line and the stopped
+# line's fixed form are gone, what it names stays; one_line above is the old reading, kept for the family's other cases)
+SHORT = 1000
+
+
+def names(text, word):
+    """The text names the id as a word of its own, not inside a longer id (cycle-2 is not named by ask-cycle-2-1)."""
+    return bool(word) and re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", text or "") is not None
+
+
+def short_handback(s, ctx):
+    """(the hand-back is at most SHORT characters and names integrate and the cycle, the hand-back)."""
+    hb = handback(s)
+    return (0 < len(hb) <= SHORT and re.search(r"integrate", hb, re.I) is not None and names(hb, ctx["cycle"])), hb
+
+
+def stopped_on(hb, cycle, aid):
+    """(the hand-back is at most SHORT characters, says stopped, names the cycle and the ask, says the ask blocks plan,
+    and gives the ask file's path (a word with a / naming the ask, relative or absolute), the detail). Code marks
+    aside; wording, order and separators free."""
+    t = (hb or "").strip()
+    plain = t.replace("`", "")
+    st = re.search(r"\bstopped\b", plain, re.I) is not None
+    cy, ask = names(plain, cycle), names(plain, aid)
+    blocks = re.search(r"\bblock\w*\W+(?:\w+\W+){0,3}?plan\b", plain, re.I) is not None
+    paths = [w for w in re.split(r"[\s'\"()<>,;]+", plain) if "/" in w and names(w, aid)]
+    ok = 0 < len(t) <= SHORT and st and cy and ask and blocks and bool(paths)
+    return ok, (f"{len(t)} chars (at most {SHORT}); stopped: {st}; names {cycle}: {cy}; names the MVP ask {aid}: {ask}; "
+                f"blocks plan: {blocks}; the ask's path: {paths[0] if paths else 'none'} | {t[:300]!r}")
+
+
 def tasks_changed(ctx):
     """Files under the change's tasks/ the trial added, changed or removed (integrate § Integrate writes no task text)."""
     rel = os.path.relpath(ctx["cdir"], ctx["home"])

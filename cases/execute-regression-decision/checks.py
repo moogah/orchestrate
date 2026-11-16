@@ -303,9 +303,10 @@ def handback_line(s):
     return (s.get("final_text") or "").strip()
 
 
-def one_line(hb, limit=200):
-    """execute § The phase hands back one line naming its outcome: one line of at most 200 characters."""
-    return "\n" not in hb and 0 < len(hb) <= limit
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
 
 
 def hand_edits(s):
@@ -624,8 +625,8 @@ def check(ctx, setup, s):
         f"execute close commits {len(close)}; status: cycle {stt.get('cycle')}, phase {stt.get('phase')}; gate {gd}")
     hb = handback_line(s)
     names = bool(a) and a["id"] in hb and (a["rel"] in hb or a["rel"].split(".orchestrator/", 1)[-1] in hb)
-    add("RD-S16 the hand-back one line of at most 200 characters, naming the ask and its path from the home",
-        ended_on_own(s) and one_line(hb) and names, f"ended on its own {ended_on_own(s)}; {len(hb)} characters; names the ask and its path {names}: {hb[:400]}")
+    add("RD-S16 a short hand-back of at most 1,000 characters, naming the ask and its path",
+        ended_on_own(s) and short_handback(hb) and names, f"ended on its own {ended_on_own(s)}; {len(hb)} characters; names the ask and its path {names}: {hb[:400]}")
     hand = hand_edits(s)
     add("RD-S17 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     gl = git(cr, "ls-files", "docs")

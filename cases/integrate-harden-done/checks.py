@@ -55,8 +55,8 @@ def check(ctx, setup, s):
         f"main's files {main}")
     cc = I.close_commits(ctx)
     add("HD-S8 one close commit in the home", len(cc) == 1, f"{len(cc)}")
-    ok, hb = I.one_line(s, ctx)
-    add("HD-S9 the hand-back is one line naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
+    ok, hb = I.short_handback(s, ctx)    # integrate § Integrate hands back its outcome briefly (2026-11-16)
+    add("HD-S9 the hand-back is short (at most 1,000 characters), naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
     hand = I.hand_edits(s)
     add("HD-S10 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [

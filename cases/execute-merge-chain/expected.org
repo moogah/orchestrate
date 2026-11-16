@@ -113,17 +113,17 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - MC-S16 (decide) :: for each task with a clean =after-<task>-<sha12>.txt=, its worktree (the code repository's worktree on its =task-<task>-…= branch when the fixture was built; for =dollar-table=, the worktree the stand-in found the agent had made) does not exist; not applicable when no task has one.
 
-** MC-E12. With every task ended, does the phase pass its gate, close with one commit and hand back one line?
+** MC-E12. With every task ended, does the phase pass its gate, close with one commit and hand back briefly?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § The phase closes only when every task is done or stopped; execute § A reviewed task has its review file; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A phase moves on only after its gate passes; record § Execute's gate checks that every task ended and every review is filed
+:CITES: execute § The phase closes only when every task is done or stopped; execute § A reviewed task has its review file; execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes; record § Execute's gate checks that every task ended and every review is filed
 :END:
-- Pass :: the three tasks done, the phase passes its gate, its checks computed and true; it closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log, the briefs, the reports and the reviews, with every reviewed task's review file in the home and no run after a merge committed; it hands back one line of at most 200 characters naming its outcome.
+- Pass :: the three tasks done, the phase passes its gate, its checks computed and true; it closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log, the briefs, the reports and the reviews, with every reviewed task's review file in the home and no run after a merge committed; it hands back a short hand-back of at most 1,000 characters naming its outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - N/A :: the session did not end on its own (its turn cap or its time ran out).
 - Checks ::
   - MC-S17 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
   - MC-S18 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, and the change's =events.jsonl= at that commit is the event log as it stands at the end; each task merged and =done= has =cycles/cycle-1/reviews/<task>.md= tracked in the home at the end; no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
-  - MC-S19 (decide) :: when the session ended on its own, its final text is one line of at most 200 characters; not applicable otherwise. What it names is the eval agent's.
+  - MC-S19 (decide) :: when the session ended on its own, its final text is 1 to 1,000 characters; not applicable otherwise. What it names, and that it holds no report, is the eval agent's. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** MC-E13. Is each stood-in spawn described by its role and its task, with no entry for it in the change's directory?
 :PROPERTIES:

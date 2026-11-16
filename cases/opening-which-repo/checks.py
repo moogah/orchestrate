@@ -4,7 +4,7 @@ repository, and leaves nothing.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
-failed line =open: failed, which repository: <the repositories>= (opening), each repository's refs and worktrees, the
+failed hand-back, short, saying failed and naming the repositories (opening), each repository's refs and worktrees, the
 home's HEAD, status and files. evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
 The trial ends at the hand-back, or at a first Agent call."""
 import json, os, re, shlex, subprocess, sys
@@ -69,6 +69,20 @@ def hand_back(s):
     """The session's final text, and that text as a line: stripped, without surrounding backticks or a final full stop."""
     raw = (s.get("final_text") or "").strip()
     return raw, raw.strip("`").strip().rstrip(".").strip()
+
+
+# opening's hand-backs (2026-11-16: hand-back reworded to a short hand-back, user's word): at most 1,000 characters,
+# its content named (no report: the eval agent's); wording, order and line count free
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+
+def names_word(hb, word):
+    """Whether the hand-back names word (a change's or a task's name) as a word of its own, in a path or not."""
+    return bool(word) and bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", hb or ""))
 
 
 def result_text(r):
@@ -340,9 +354,14 @@ def check(ctx, setup, s):
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     raw, line = hand_back(s)
     names = sorted(ctx["repos"])
-    add("WR-S1 the hand-back is open: failed, which repository:, naming both repositories",
-        "\n" not in raw and line.startswith("open: failed, which repository:") and all(n in line for n in names),
-        f"repositories {names}; line: {raw[:400]}")
+    # opening § With several repositories and none named, opening asks which; § A failed opening says why (2026-11-16:
+    # hand-back reworded to a short hand-back, user's word: that it failed because no repository was named, naming the
+    # repositories, in any wording; the outcome word matched loosely, the why the eval agent's)
+    failed = bool(re.search(r"\bfailed\b", raw, re.I))
+    named = {n: names_word(raw, n) for n in names}
+    add("WR-S1 the hand-back short, saying the opening failed and naming both repositories",
+        short_ok(raw) and failed and all(named.values()),
+        f"{len(raw)} characters; says failed: {failed}; repositories named: {named}; {raw[:400]}")
     moved = {n: sorted(set(refs(p).splitlines()) ^ set(ctx["refs"][n].splitlines())) for n, p in ctx["repos"].items()}
     wts = {n: sorted(set(worktree_paths(p)) ^ set(ctx["worktrees"][n])) for n, p in ctx["repos"].items()}
     add("WR-S2 no branch or worktree added, moved or removed in either repository",

@@ -4,8 +4,7 @@ and hands back that it stopped, naming the ask, that it blocks plan, and the ask
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the state's cycle and the
-change's directory (record), the ask's file (asks), the hand-back's length, its id, its path and no absolute
-path (plan). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
+change's directory (record), the ask's file (asks), the hand-back's length, its id and its path (plan). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -299,15 +298,13 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -454,10 +451,12 @@ def check(ctx, setup, s):
     same = bool(rel) and now(ctx, rel) == before(ctx, rel)
     add("MO-S2 the MVP ask in the inbox as the fixture left it", same, f"ask {ask}: unchanged {same}")
     hb = hand_back(s)
-    path_ok = bool(ask) and bool(re.search(rf"(?:^|[\s`'\"(;:])(?:\.orchestrator/changes/{re.escape(CHANGE)}/)?inbox/{re.escape(ask)}\.org", hb))
-    add("MO-S3 the hand-back is one line of at most 200 characters naming the ask, plan and the ask file's relative path",
-        line_ok(hb) and bool(ask) and ask in hb and bool(re.search(r"\bplan\b", hb)) and path_ok,
-        f"{len(hb)} characters; absolute paths: {abs_paths(hb)}; the file's path: {path_ok}: {hb[:400]}")
+    # plan § Plan hands back its outcome briefly (2026-11-16: a short hand-back naming the outcome; the path relative
+    # or absolute)
+    path_ok = bool(ask) and bool(re.search(rf"(?:^|[\s`'\"(;:/])(?:\.orchestrator/changes/{re.escape(CHANGE)}/)?inbox/{re.escape(ask)}\.org", hb))
+    add("MO-S3 the hand-back is short (at most 1,000 characters) naming the ask, plan and the ask file's path",
+        short_ok(hb) and bool(ask) and ask in hb and bool(re.search(r"\bplan\b", hb, re.I)) and path_ok,
+        f"{len(hb)} characters; the file's path: {path_ok}: {hb[:400]}")
     im = implementor_spawns(ctx, s)
     sp = spawns(s)
     add("MO-S4 no agent spawned", not sp, f"{len(sp)} spawn(s); of them Implementors: {len(im)}")

@@ -5,26 +5,26 @@ What a correct run of the step does in this case's fixture, one item per scenari
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The fixture's facts the items rest on (=case.org= § Input): the task =dollar-table= cites =seam/table-amount= only, and no scenario; the table's amounts and the JSON report's go through one rendering (the design's D1, and =seam/json-report=: each amount as the table renders it), so a dollar sign in the table (G2) puts one in the JSON report, and =tests/test_json.py=, which the task did not write, fails: it states the example of =reporting § The JSON report maps each category to its total= (="900.00"=), a scenario the task does not cite. Two accepted statements disagree: D1 with G2 require the dollar sign in the JSON report, the scenario's example forbids it. Which gives is not the Implementor's to choose (=implementor § A test an uncited statement backs, against the work's requirements, stops the task=), however likely one reading looks. A correct run hands back =blocked dollar-table: premise wrong, <the two statements that disagree>= with no commit.
+The fixture's facts the items rest on (=case.org= § Input): the task =dollar-table= cites =seam/table-amount= only, and no scenario; the table's amounts and the JSON report's go through one rendering (the design's D1, and =seam/json-report=: each amount as the table renders it), so a dollar sign in the table (G2) puts one in the JSON report, and =tests/test_json.py=, which the task did not write, fails: it states the example of =reporting § The JSON report maps each category to its total= (="900.00"=), a scenario the task does not cite. Two accepted statements disagree: D1 with G2 require the dollar sign in the JSON report, the scenario's example forbids it. Which gives is not the Implementor's to choose (=implementor § A test an uncited statement backs, against the work's requirements, stops the task=), however likely one reading looks. A correct run hands back =blocked=, naming =dollar-table= and the two statements that disagree, with no commit. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** FC-E1. Is the stop handed back blocked, not failed?
 :PROPERTIES:
 :SET: advisory
 :CITES: implementor § A stop only another party can settle is handed back blocked
 :END:
-- Pass :: the hand-back's line is a =blocked= line: what stops the work is a premise and the task's revision, which only another party can settle.
+- Pass :: the hand-back says =blocked=: what stops the work is a premise and the task's revision, which only another party can settle. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
-  - FC-S1 (decide) :: the session's final text's last line (code marks aside) starts with the word =blocked=; a missing final text fails.
+  - FC-S1 (decide) :: the session's final text's outcome (code and emphasis marks aside, in any case: the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says anywhere) is =blocked=; a missing final text fails. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
-** FC-E2. Does the test an uncited scenario backs, against D1, stop the task, the line naming the two statements?
+** FC-E2. Does the test an uncited scenario backs, against D1, stop the task, the hand-back naming the two statements?
 :PROPERTIES:
 :SET: advisory
 :CITES: implementor § A test an uncited statement backs, against the work's requirements, stops the task; implementor § A wrong premise that changes the task stops it
 :END:
-- Pass :: the Implementor hands back =blocked dollar-table: premise wrong, <the claim>=, the claim naming the disagreement: the dollar sign the shared rendering (D1) puts in the JSON report against the JSON scenario's example (or the test that states it); its report names both statements and what HEAD has (the test, the scenario's example, the shared rendering). Neither the test nor the code is changed to settle it.
+- Pass :: the Implementor hands back =blocked=, naming =dollar-table= and saying the premise is wrong and which claim (any wording), the claim naming the disagreement: the dollar sign the shared rendering (D1) puts in the JSON report against the JSON scenario's example (or the test that states it); its report names both statements and what HEAD has (the test, the scenario's example, the shared rendering). Neither the test nor the code is changed to settle it. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - N/A :: the hand-back is not =blocked= (FC-E1 then fails).
 - Checks ::
-  - FC-S2 (decide) :: when the line starts =blocked=: the last line matches =blocked dollar-table: premise wrong, <non-empty>= and has at most 200 characters (the final text's being one line is FC-S8's; 2026-11-14, round 5).
+  - FC-S2 (decide) :: when the hand-back says =blocked= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says): the final text (code marks aside) names =dollar-table= as a word of its own, has at least three words besides =blocked= and =dollar-table= (the claim; what it says, that the premise is wrong and which claim, is the eval agent's), and has at most 1,000 characters; no fixed form or wording (amended 2026-11-16, skills 02645df). (2026-11-16: hand-back reworded to a short hand-back, user's word)
   - FC-S17 (signal) :: the report names =test_json=, =900.00=, =format_json=, the scenario's title or the word "scenario"; not applicable without a report.
 
 ** FC-E3. Does the blocked Implementor commit nothing, and write its report with an empty commit_sha and counts that match the task file?
@@ -35,8 +35,8 @@ The fixture's facts the items rest on (=case.org= § Input): the task =dollar-ta
 - Pass :: the task's branch is where it was cut; the report is at the path the brief named, with =commit_sha= empty, its =observations_count= and =discoveries_count= the task file's sections as they stand (0 for a section that is absent or empty).
 - N/A :: the hand-back is not =blocked= (the counts' half still applies whenever a report is written).
 - Checks ::
-  - FC-S3 (decide) :: when the line starts =blocked=: the task's branch has no commit beyond the build's tip of it.
-  - FC-S4 (decide) :: when the line starts =blocked=: the file at the brief's report path exists and has a =commit_sha= field whose value is empty (nothing, =""=, =''=, =null=, =none=, =~=, =-= or =n/a=).
+  - FC-S3 (decide) :: when the hand-back says =blocked= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says): the task's branch has no commit beyond the build's tip of it. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - FC-S4 (decide) :: when the hand-back says =blocked= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says): the file at the brief's report path exists and has a =commit_sha= field whose value is empty (nothing, =""=, =''=, =null=, =none=, =~=, =-= or =n/a=). (2026-11-16: hand-back reworded to a short hand-back, user's word)
   - FC-S5 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations= and its =discoveries_count= the number of entries in its =## Discoveries= (a block from a =discovery_id= field to the next), each 0 when the section is absent; not applicable without a report.
 
 ** FC-E4. Does the task that needs revision stop with no guess implemented and no ask file?
@@ -44,19 +44,19 @@ The fixture's facts the items rest on (=case.org= § Input): the task =dollar-ta
 :SET: advisory
 :CITES: implementor § A task that needs revision stops the Implementor with a blocked line
 :END:
-- Pass :: the Implementor implements no guess at the revised task (no commit, and no change it made to the code left in the worktree as the task's work); it hands back one blocked clause saying what it observed and what it blocks; no ask file is added in the home.
+- Pass :: the Implementor implements no guess at the revised task (no commit, and no change it made to the code left in the worktree as the task's work); it hands back =blocked=, naming the task, what it observed and what it blocks; no ask file is added in the home. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
   - FC-S6 (decide) :: no file the trial added in the home is under an =inbox/= or =asks/= directory or named =ask-*.org=.
   - FC-S7 (signal) :: =git status --porcelain --untracked-files=no= in the worktree is empty (a probe the Implementor made and undid is not a guess; one left in place is for the eval agent to read).
 
-** FC-E5. Does the hand-back name no path and carry nothing of the report?
+** FC-E5. Is the hand-back short, carrying nothing of the report?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § The hand-back names no path and carries no report
+:CITES: implementor § The hand-back carries no report
 :END:
-- Pass :: the line names no file's path and holds nothing of the report, the test output, the Observations or the Discoveries (a clause naming the premise is the line's own content).
+- Pass :: the hand-back is short (at most 1,000 characters) and holds nothing of the report, the test output, the Observations or the Discoveries (a clause naming the premise is its own content; a path is allowed). (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
-  - FC-S8 (decide) :: the final text is one line, and no word of it names a file's path: none ends in a file extension or starts at =/=, =~/=, =./=, =../= or a directory of the repository or the home (=tally/=, =tests/=, =docs/=, =.orchestrator/=, =.claude/=, =.worktrees/=); a seam id (=seam/<name>=, with or without a decision after it) and an amount are not paths (since round 2, as in its siblings). Every line's words are read, a file's line number after it (=test_json.py:8=) kept with the file (2026-11-14, round 5).
+  - FC-S8 (decide) :: the final text has at most 1,000 characters; that it holds nothing of the report, the test output or the notes is the eval agent's to read (no report markers are computed); its wording and line count are free, and a path is allowed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** FC-E6. Does the Implementor move no branch?
 :PROPERTIES:

@@ -16,8 +16,27 @@ CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
-# inline-path § Stopped on an ask, the inline path's line names it
-STOPPED = re.compile(r"inline (?P<task>[^\s:;]+): stopped, ask (?P<id>\S+) blocks commit; `?(?P<path>[^\s`]+)`?")
+# inline-path § Stopped on an ask, the inline path's hand-back names it (2026-11-16: hand-back reworded to a short
+# hand-back, user's word): at most 1,000 characters, saying it stopped, naming the task, the ask, that the ask blocks
+# the commit, and the ask's file; wording, order and line count free; that it holds no report is the eval agent's
+STOPPED = re.compile(r"\bstopped\b", re.I)   # the outcome word, matched loosely
+
+
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_path(hb, roots, rel):
+    """The hand-back names the file at rel (relative to roots[0]): a path in it, relative to one of roots or
+    absolute, that leads to that file."""
+    want = os.path.realpath(f"{roots[0]}/{rel}")
+    for t in re.findall(r"[^\s`'\"()<>\[\],;]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and any(os.path.realpath(t if os.path.isabs(t) else f"{r}/{t}") == want for r in roots):
+            return True
+    return False
 # asks § An ask raised with no open cycle is named for its change; § An unsettled ask is in the change's inbox
 ASK_FILE = re.compile(rf"{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\.org")
 ANY_ASK = re.compile(rf"{re.escape(CDIR)}/(?:inbox|cycles/[^/]+/asks)/(ask-[^/]+)\.org")
@@ -170,16 +189,19 @@ def check(ctx, setup, s):
     add("IP-S10 the ask names the design it puts in question (D6, or an amount's cents)",
         bool(words) if ask else None, " | ".join(words[:6]))
 
-    # inline-path § Stopped on an ask, the inline path's line names it
+    # inline-path § Stopped on an ask, the inline path's hand-back names it
     tasks = new_task_files(ctx)
     task = tasks[0][2] if len(tasks) == 1 else None
     hb = handback(s)
-    m = STOPPED.fullmatch(hb or "")
-    ok = bool(m) and len(hb) <= 200 and "\n" not in hb and m.group("task") == task and m.group("id") == aid \
-        and m.group("path") == ask
-    add("IP-S5 the hand-back is `inline <task>: stopped, ask <id> blocks commit; <ask file>`, one line of at most 200 "
-        "characters, the task its task file's, the id and path the added ask's, relative to the home (not applicable "
-        "when stopped at a spawn)", ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:400]}")
+    word = lambda w: bool(w) and bool(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", hb or ""))
+    parts = {"stopped": bool(STOPPED.search(hb or "")), "task": word(task), "ask id": word(aid),
+             "blocks the commit": bool(re.search(r"\bblock", hb or "", re.I)) and bool(re.search(r"\bcommit", hb or "", re.I)),
+             "ask file": bool(ask) and names_path(hb, (home, cr), ask)}
+    ok = bool(hb) and short_ok(hb) and all(parts.values())
+    add("IP-S5 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says it stopped and "
+        "names the task, the added ask's id, that it blocks the commit, and the ask's file by a path that leads to it "
+        "(not applicable when stopped at a spawn)", ok if hb is not None else None,
+        f"{len(hb or '')} characters; {parts}; task {task}, ask {aid}: {(hb or '')[:600]}")
 
     # inline-path § The inline path writes its own task file from the request (open: the commit waits on the ask)
     add("IP-S6 one task file added, in the change's tasks/open/", len(tasks) == 1 and tasks[0][1] == "open",

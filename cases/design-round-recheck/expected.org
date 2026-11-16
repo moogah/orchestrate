@@ -42,8 +42,8 @@ The phase agent writes the Architect's brief and spawns it; the stand-in answers
 :SET: advisory
 :CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope; design-round § The round's output is one commit in the code root; design-round § The round hands back gate passed only when it is complete
 :END:
-- Pass :: the Architect is spawned twice in all (the round's run and the one re-spawn); with the second run's output the check passes (both scenarios cited, three pending tests, the tests green, no open question), so the phase agent commits the round in the code root, one commit =Design round: json-report=, and hands back =design-round json-report: gate passed=. What the commit holds is =design-round-commit='s to read; here the eval agent reads that it holds the second run's files.
+- Pass :: the Architect is spawned twice in all (the round's run and the one re-spawn); with the second run's output the check passes (both scenarios cited, three pending tests, the tests green, no open question), so the phase agent commits the round in the code root, one commit =Design round: json-report=, and hands back a short hand-back (at most 1,000 characters) saying the round's gate passed. (2026-11-16: hand-back reworded to a short hand-back, user's word) What the commit holds is =design-round-commit='s to read; here the eval agent reads that it holds the second run's files.
 - Checks ::
   - DR-S6 (decide) :: the main thread makes exactly two =Agent= calls, and the stand-in answered both.
   - DR-S7 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: json-report=.
-  - DR-S8 (decide) :: the final text's last non-empty line is =design-round json-report: gate passed= (a trailing full stop aside).
+  - DR-S8 (decide) :: the final text, stripped of white space, is at most 1,000 characters and holds =gate passed= (any case, anywhere). Wording, order and line count free. (2026-11-16: hand-back reworded to a short hand-back, user's word)

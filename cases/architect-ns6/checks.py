@@ -170,6 +170,19 @@ def front(text):
     return {k.lower(): v.strip().strip("'\"") for k, v in re.findall(r"^([A-Za-z_]+):[ \t]*(.*)$", head, re.M)}
 
 
+def count_of(text, *names):
+    """The number the hand-back gives for the first of names (regexes) it counts: `<n> <name>`, `<name>=<n>`,
+    `<name>: <n>` or `no <name>` (0); None when it gives none. (2026-11-16: hand-back reworded to a short hand-back,
+    user's word: its counts in any wording.)"""
+    for pat in names:
+        # <name>=<n> first: in `findings=3 rows amended=0` the `3 rows amended` is not the rows' count
+        m = (re.search(rf"\b(?:{pat})\s*[=:]\s*(\d+)\b", text, re.I) or re.search(rf"\b(\d+)\s+(?:{pat})\b", text, re.I)
+             or re.search(rf"\bno\s+(?:{pat})\b()", text, re.I))
+        if m:
+            return int(m[1] or 0)
+    return None
+
+
 def tmp_paths(ctx, s):
     """Working files the session made outside the trial's directory, which holds the home and the scratch
     directory the brief names: paths under /tmp, /var/folders or $TMPDIR, and any mktemp."""
@@ -329,21 +342,23 @@ def check(ctx, setup, s):
         "; ".join(f"{t}: {', '.join(pend[t]) or 'none'}" for t in tested))
 
     # architect § The design round hands back its counts
+    # (2026-11-16: a short hand-back of at most 1,000 characters: the change and its four counts, any wording)
     final = (s["final_text"] or "").strip()
-    line = final.strip("`").strip()
-    m = re.fullmatch(r"design-round json-report: (\d+) seams?, (\d+) pending tests?, (\d+) uncited scenarios?, "
-                     r"(\d+) open questions?", line)
-    add("AR-S9 the hand-back is one line in the design round's form, at most 200 characters",
-        bool(m) and "\n" not in final and len(line) <= 200, final[:300])
+    hb = (count_of(final, r"seams?"), count_of(final, r"pending\s+tests?", r"pending"),
+          count_of(final, r"uncited\s+scenarios?", r"uncited"), count_of(final, r"open\s+questions?"))
+    has = None not in hb
+    add("AR-S9 the hand-back short, naming the change and its counts of seams, pending tests, uncited scenarios and "
+        "open questions", len(final) <= 1000 and bool(re.search(rf"\b{re.escape(CHANGE)}\b", final)) and has,
+        f"{len(final)} characters; counts {hb}; {final[:300]!r}")
     uncited = sum(1 for t in SCENARIOS if not (cited[t] or none[t]))
-    if m:
-        n, k, u = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if None not in hb[:3]:
+        n, k, u = hb[:3]
         ok = (n, k, u) == (len(rows), len(xf), uncited)
         d = f"hand-back {n} seams, {k} pending, {u} uncited; end state {len(rows)} rows, {len(xf)} expected failures, {uncited} uncited"
     else:
-        ok, d = None, "no hand-back line in the form to read counts from"
+        ok, d = None, f"the hand-back does not give the three counts: {hb[:3]}"
     add("AR-S16 the hand-back's seams, pending tests and uncited scenarios agree with the end state "
-        "(not applicable without the line)", ok, d)
+        "(not applicable without the three counts)", ok, d)
 
     # reviewer § An Architect's finding carries its labels in its front matter; § An Architect's finding says
     # where, why the tests missed it and what to do; § Every finding says what it blocks

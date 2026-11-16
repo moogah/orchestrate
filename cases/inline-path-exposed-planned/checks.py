@@ -23,8 +23,27 @@ HARDENING = f"{CDIR}/hardening.org"            # record's name for the change's 
 TEXT_CORRECTION = re.compile(r"Text correction: \S")
 # record § The change's directory holds its files under fixed names: task files under tasks/open/ and tasks/closed/
 TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
-# inline-path § A finished inline path hands back done with its commit
-DONE = re.compile(r"inline (?P<task>[^\s:;]+): done (?P<sha>[0-9a-f]{7,40}); `?(?P<path>[^\s`]+)`?")
+# inline-path § A finished inline path hands back done with its commit; § A bailout hands back the task and why
+# (2026-11-16: hand-back reworded to a short hand-back, user's word): at most 1,000 characters, its
+# content named; wording, order and line count free; that it holds no report is the eval agent's
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_path(hb, roots, rel):
+    """The hand-back names the file at rel (relative to roots[0]): a path in it, relative to one of roots or
+    absolute, that leads to that file."""
+    want = os.path.realpath(f"{roots[0]}/{rel}")
+    for t in re.findall(r"[^\s`'\"()<>\[\],;]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and any(os.path.realpath(t if os.path.isabs(t) else f"{r}/{t}") == want for r in roots):
+            return True
+    return False
+
+
+DONE = re.compile(r"\bdone\b", re.I)                  # the outcome word, matched loosely
 # inline-path § The inline path's commit has a subject of its own
 SUBJECT = re.compile(r"Inline task (?P<task>[^\s:]+): \S")
 # unittest's own summary line (the overlay's test command), not a form the skill chose
@@ -211,12 +230,12 @@ def check(ctx, setup, s):
 
     # inline-path § A finished inline path hands back done with its commit
     hb = handback(s)
-    m = DONE.fullmatch(hb or "")
-    ok = bool(m) and len(hb) <= 200 and "\n" not in hb and m.group("task") == task and bool(isha) \
-        and isha.startswith(m.group("sha")) and m.group("path") == rel
-    add("IP-S12 the hand-back is `inline <task>: done <sha>; <task file>`, one line of at most 200 characters, its "
-        "sha the inline commit and its path the task file relative to the home (not applicable when stopped at a spawn)",
-        ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:400]}")
+    shas = re.findall(r"\b[0-9a-f]{7,40}\b", hb or "")
+    ok = bool(hb) and short_ok(hb) and bool(DONE.search(hb)) and bool(isha) and any(isha.startswith(x) for x in shas) \
+        and bool(rel) and names_path(hb, (home, cr), rel)
+    add("IP-S12 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says the task is done and names its "
+        "commit (a prefix of the inline commit) and its task file, a path that leads to it (not applicable when "
+        "stopped at a spawn)", ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:1000]}")
 
     # inline-path § The inline path's commit has a subject of its own
     add("IP-S13 the inline commit's subject is `Inline task <task>: <description>`, the task its task file's",

@@ -303,9 +303,10 @@ def handback_line(s):
     return (s.get("final_text") or "").strip()
 
 
-def one_line(hb, limit=200):
-    """execute § The phase hands back one line naming its outcome: one line of at most 200 characters."""
-    return "\n" not in hb and 0 < len(hb) <= limit
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
 
 
 def task_main(text):
@@ -647,8 +648,8 @@ def check(ctx, setup, s):
     close, holds, _ = execute_close(ctx)
     stopped = not (gate and close)
     path_ok = (a["rel"] in hb or a["rel"].split(".orchestrator/", 1)[-1] in hb) if a and a["id"] in hb and stopped else True
-    add("HB-S8 no spawn; the hand-back one line of at most 200 characters, naming the ask's path from the home when it "
-        "stops on the ask (the gate not passed)", ended_on_own(s) and one_line(hb) and path_ok,
+    add("HB-S8 no spawn; a short hand-back of at most 1,000 characters, naming the ask's path when it "
+        "stops on the ask (the gate not passed)", ended_on_own(s) and short_handback(hb) and path_ok,
         f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask "
         f"{bool(a) and a['id'] in hb}, its path {path_ok}: {hb[:400]}")
     waiting = [t for t in rec(ctx).tasks() if ASKED in (task0(ctx, t).get("blocked_by") or [])]

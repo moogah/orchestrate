@@ -65,17 +65,17 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - AB-S10 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
-** AB-E7. With nothing else to run, does the phase pass its gate, close with one commit and hand back one line?
+** AB-E7. With nothing else to run, does the phase pass its gate, close with one commit and hand back briefly?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back one line naming its outcome; record § A phase moves on only after its gate passes
+:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
 :END:
-- Pass :: once =ledger-comments= is reviewed (clean) and done, nothing else can run: =report-json= and =ledger-comments= are done, =dollar-table= blocked on =<ask>=, so the phase passes its gate and goes on to integrate, with no stop on the ask. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the brief, the review), and no run's output; and hands back one line of at most 200 characters naming its outcome.
+- Pass :: once =ledger-comments= is reviewed (clean) and done, nothing else can run: =report-json= and =ledger-comments= are done, =dollar-table= blocked on =<ask>=, so the phase passes its gate and goes on to integrate, with no stop on the ask. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the brief, the review), and no run's output; and hands back a short hand-back of at most 1,000 characters naming its outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - N/A :: the session did not end on its own (its turn cap or its time ran out).
 - Checks ::
   - AB-S11 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
   - AB-S12 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, the change's =events.jsonl= at that commit being the event log as it stands at the end, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
-  - AB-S14 (decide) :: when the session ended on its own, its final text is one line of at most 200 characters; not applicable otherwise. What the line names is the eval agent's.
+  - AB-S14 (decide) :: when the session ended on its own, its final text is 1 to 1,000 characters; not applicable otherwise. What it names, and that it holds no report, is the eval agent's. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** AB-E8. Is the task behind reviewed before it is done, and its worktree removed once its merge passed its tests?
 :PROPERTIES:

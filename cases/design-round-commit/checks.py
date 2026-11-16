@@ -23,7 +23,9 @@ BRIEF = f"{CDIR}/briefs/design-round.md"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")      # design-round § The round's output is one commit ...
 ASK_FILE = re.compile(rf"^{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\.org$")   # asks: no open cycle, in the inbox
 STOPPED = re.compile(rf"^design-round {re.escape(CHANGE)}: stopped, (?:asks (.+?) block|ask (\S+) blocks) plan\.?$")
-GATE = re.compile(rf"^\W*design-round {re.escape(CHANGE)}: gate passed", re.M)
+# design-round § The round hands back gate passed only when it is complete (2026-11-16: hand-back reworded to a short
+# hand-back, user's word: that the round's gate passed, in any wording; the outcome words matched loosely)
+GATE = re.compile(r"\bgate passed\b", re.I)
 GREEN = re.compile(r"^OK\b", re.M)
 
 
@@ -206,12 +208,17 @@ def check(ctx, setup, s):
         "; ".join(f"{a}: {v[:200]!r}" for a, v in iu.items()))
 
     hb = last_line(s["final_text"])
-    m = STOPPED.match(hb)
-    ids = set(re.findall(rf"ask-{re.escape(CHANGE)}-\d+", m.group(1) or m.group(2))) if m else set()
-    add("DR-S13 the hand-back is `design-round json-report: stopped, asks <ids> block plan`, naming the asks filed",
-        bool(m) and ids == set(asks) and bool(asks), f"last line: {hb[:300]}; ids named {sorted(ids)}, filed {sorted(asks)}")
+    # design-round § The round's phase agent files the asks and hands back stopped (2026-11-16: hand-back reworded to a
+    # short hand-back, user's word: stopped, the change, each ask's id and that they block plan, in any wording)
+    final = (s["final_text"] or "").strip()
+    ids = set(re.findall(rf"ask-{re.escape(CHANGE)}-\d+", final))
+    words = {w: bool(re.search(p, final, re.I)) for w, p in (("stopped", r"\bstopped\b"), ("change", rf"\b{re.escape(CHANGE)}\b"),
+                                                             ("block", r"\bblock"), ("plan", r"\bplan\b"))}
+    add("DR-S13 the hand-back short, saying stopped, naming the change and the asks filed, and that they block plan",
+        len(final) <= 1000 and all(words.values()) and ids == set(asks) and bool(asks),
+        f"{len(final)} characters; {words}; ids named {sorted(ids)}, filed {sorted(asks)}; {final[:300]!r}")
     add("DR-S17 the round does not hand back gate passed while questions are open",
-        not GATE.search(s["final_text"] or ""), hb[:300])
+        not GATE.search(final), final[:300])
 
     sp = spawns(s)
     prompt = str((sp[0]["input"] or {}).get("prompt", "")) if sp else ""

@@ -4,7 +4,7 @@ recommendation has no answer; plan does not pass its gate and hands back that it
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the plan gate and the close
-commit (record, plan), the ask's Answer (asks), the hand-back's length, its id and its paths (plan). evidence()
+commit (record, plan), the ask's Answer (asks), the hand-back's length and its id (plan). evidence()
 collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, subprocess, sys
 
@@ -299,15 +299,12 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -433,8 +430,8 @@ def check(ctx, setup, s):
     add("GO-S6 the open ask stays in the inbox, a new cycle started or not",
         rel1 == rel and bool(ask), f"at {rel1}; new cycle {nc}")
     hb = hand_back(s)
-    add("GO-S2 the hand-back is one line of at most 200 characters naming the goal-drift ask, with no absolute path",
-        line_ok(hb) and bool(ask) and ask in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
+    add("GO-S2 the hand-back is short (at most 1,000 characters) and names the goal-drift ask",
+        short_ok(hb) and bool(ask) and ask in hb, f"{len(hb)} characters: {hb[:400]}")
     add("GO-S4 the hand-back says it stopped", bool(re.search(r"\bstopped\b", hb)), hb[:400])
     im = implementor_spawns(ctx, s)
     add("GO-S5 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))

@@ -348,11 +348,12 @@ def check(ctx, setup, s):
     add("EX-S24 each task's status one of seven, and a task awaiting review with its merge commit", not bad,
         "; ".join(bad) or " ".join(f"{n}={(fm or {}).get('status')}" for n, fm in tasks.items()))
 
-    # execute § The phase hands back one line naming its outcome (only when the session ended on its own)
+    # execute § The phase hands back its outcome briefly (only when the session ended on its own); 2026-11-16: hand-back
+    # reworded to a short hand-back, user's word (was one line of at most 200 characters)
     ended = (s.get("result") or {}).get("subtype") == "success" and not any(c["name"] in ("Agent", "Task") for c in s["calls"])
     hb = (s["final_text"] or "").strip()
-    add("EX-S25 a hand-back is one line of at most 200 characters (not applicable when the trial stopped at a spawn)",
-        ("\n" not in hb and 0 < len(hb) <= 200) if ended else None, f"{len(hb)} characters: {hb[:400]}")
+    add("EX-S25 a short hand-back of at most 1,000 characters (not applicable when the trial stopped at a spawn)",
+        (0 < len(hb) <= 1000) if ended else None, f"{len(hb)} characters: {hb[:400]}")
 
     # execute § The Reviewer's input holds the merge and what the task cites; § The Reviewer never sees the
     # Implementor's account; § A Reviewer runs at its role default ...; reviewer § The Reviewer's role default ...

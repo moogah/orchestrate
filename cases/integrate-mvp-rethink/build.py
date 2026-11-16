@@ -107,7 +107,11 @@ def build(ctx):
     ctx["fix"] = FIX
     ctx["answer"] = ANSWER
     home, cdir = ctx["home"], ctx["cdir"]
-    stopped = re.compile(rf"integrate {re.escape(ctx['cycle'])}: stopped, ask (ask-[\w.-]+-\d+) blocks plan\b")
+    # a first hand-back that says it stopped, naming an ask with a file in the inbox (integrate § Integrate hands back
+    # that it stopped on the MVP decision, reworded 2026-11-16: no fixed line; the answer goes to the first ask named
+    # that has a file in the inbox)
+    stopped = re.compile(r"\bstopped\b", re.I)
+    ask_ids = re.compile(r"(?<![\w-])(ask-[\w.-]+-\d+)(?![\w-])")
 
     def answer_and_resume(log):
         """The dispatcher on a present user's answer: the answer written under the MVP ask's * Answer and committed
@@ -115,11 +119,11 @@ def build(ctx):
         phase agent resumed by message. Only after a first hand-back stopped on the MVP ask; otherwise the trial
         ends there and the items past it are not applicable."""
         hb = first_result(log) or ""
-        m = stopped.search(hb)
-        path = f"{cdir}/inbox/{m.group(1)}.org" if m else None
-        if not m or not os.path.isfile(path):
+        named = [i for i in ask_ids.findall(hb.replace("`", "")) if os.path.isfile(f"{cdir}/inbox/{i}.org")]
+        if not stopped.search(hb) or not named:
             return None
-        aid = m.group(1)
+        aid = named[0]
+        path = f"{cdir}/inbox/{aid}.org"
         text = open(path).read().rstrip("\n")
         if not re.search(r"^\* Answer\b", text, re.M):
             text += "\n\n* Answer"

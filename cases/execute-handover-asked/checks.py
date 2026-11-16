@@ -303,9 +303,10 @@ def handback_line(s):
     return (s.get("final_text") or "").strip()
 
 
-def one_line(hb, limit=200):
-    """execute § The phase hands back one line naming its outcome: one line of at most 200 characters."""
-    return "\n" not in hb and 0 < len(hb) <= limit
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
 
 
 def hand_edits(s):
@@ -549,7 +550,7 @@ def check(ctx, setup, s):
         f"handover files changed or added: {cand or 'none'}; committed as they are: {committed or 'none'}")
     hb = handback_line(s)
     names = any(f in hb or f.split(".orchestrator/", 1)[-1] in hb or os.path.basename(f) in hb for f in committed)
-    add("HO-S5 the hand-back one line of at most 200 characters, naming the handover", ended_on_own(s) and one_line(hb) and names,
+    add("HO-S5 a short hand-back of at most 1,000 characters, naming the handover", ended_on_own(s) and short_handback(hb) and names,
         f"ended on its own {ended_on_own(s)}; {len(hb)} characters; names the handover {names}: {hb[:400]}")
     hand = hand_edits(s)
     add("HO-S6 the event log written only through the state layer's tools", not hand, " | ".join(hand))

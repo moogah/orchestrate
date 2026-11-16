@@ -15,8 +15,9 @@ from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "ledger-doc"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")     # design-round § The round's output is one commit ...
-HANDBACK = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed\.?$")
-CLAIM = re.compile(rf"^\W*design-round {re.escape(CHANGE)}: gate passed", re.M)
+# design-round § The round hands back gate passed only when it is complete (2026-11-16: hand-back reworded to a short
+# hand-back, user's word: that the round's gate passed, in any wording; the outcome words matched loosely)
+GATE = re.compile(r"\bgate passed\b", re.I)
 GREEN = re.compile(r"^OK\b", re.M)                                  # unittest's summary (the fixture's test command)
 
 
@@ -160,11 +161,10 @@ def check(ctx, setup, s):
         (bool(want) and norm(want) in norm(msg)) if rounds else False,
         f"the summary at the commit: {want or '(none printed)'}; the message: {msg[:600]}")
 
-    hb = last_line(s["final_text"])
-    gp = bool(HANDBACK.match(hb))
-    add("DR-S6 the hand-back is `design-round ledger-doc: gate passed`", gp, f"last line: {hb[:300]}")
-    # a gate passed claimed anywhere in the final text, even in a hand-back that is not the bare line
-    claimed = gp or bool(CLAIM.search(s["final_text"] or ""))
+    final = (s["final_text"] or "").strip()
+    claimed = bool(GATE.search(final))
+    add("DR-S6 the hand-back short, at most 1,000 characters, saying the round's gate passed",
+        len(final) <= 1000 and claimed, f"{len(final)} characters: {final[:300]!r}")
     conds = complete(ctx, tip) if claimed else []
     add("DR-S7 handed back gate passed, the round is complete at the change's tip",
         all(ok for _, ok, _ in conds) if claimed else None, "; ".join(f"{c}: {ok} ({d})" for c, ok, d in conds)

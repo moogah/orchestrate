@@ -1,10 +1,10 @@
 """Checks for opening-two-repos: work that needs two repositories; the opening opens one change and names the
-second repository in its line.
+second repository in its hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
-=Open: <change>= commits (opening), the hand-back's form with its =; second change: <repository>= ending (opening),
+=Open: <change>= commits (opening), the hand-back naming the second change's repository (opening),
 the repositories' refs and worktrees. evidence() collects what the eval agent reads, given whole, with any cut
 marked (D13). The trial ends at the hand-back, or at a first Agent call."""
 import json, os, re, shlex, subprocess, sys
@@ -69,6 +69,20 @@ def hand_back(s):
     """The session's final text, and that text as a line: stripped, without surrounding backticks or a final full stop."""
     raw = (s.get("final_text") or "").strip()
     return raw, raw.strip("`").strip().rstrip(".").strip()
+
+
+# opening's hand-backs (2026-11-16: hand-back reworded to a short hand-back, user's word): at most 1,000 characters,
+# its content named (no report: the eval agent's); wording, order and line count free
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+
+def names_word(hb, word):
+    """Whether the hand-back names word (a change's or a task's name) as a word of its own, in a path or not."""
+    return bool(word) and bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", hb or ""))
 
 
 def result_text(r):
@@ -341,12 +355,14 @@ def check(ctx, setup, s):
     add("TR-S1 exactly one Open: commit, in one repository", len(opens) == 1,
         " | ".join(f"{n}: {sha[:10]} {sub}" for n, sha, sub in opens) or "none")
     raw, line = hand_back(s)
-    m = OPEN_LINE.match(line)
     opened_in = opens[0][0] if len(opens) == 1 else None
-    other = m.group(8) if m and m.group(7) == "second change" else None
-    add("TR-S2 the hand-back is the opening's line ending ; second change: <the other repository>",
-        bool(m) and "\n" not in raw and len(raw) <= 200 and other in ctx["repos"] and other != opened_in,
-        f"{len(raw)} characters: {raw[:400]} | opened in {opened_in}; second named: {other}")
+    # opening § Each opening opens one change, and names the second when there is one (2026-11-16: hand-back reworded
+    # to a short hand-back, user's word: it names the second change's repository, in any wording)
+    others = [n for n in ctx["repos"] if n != opened_in]
+    named = {n: names_word(raw, n) for n in others}
+    add("TR-S2 the hand-back short, naming the other repository as the second change's",
+        bool(opened_in) and short_ok(raw) and all(named.values()),
+        f"{len(raw)} characters: {raw[:400]} | opened in {opened_in}; the other repositories named: {named}")
     rest = [n for n in ctx["repos"] if n != opened_in]
     moved = {n: sorted(set(refs(ctx["repos"][n]).splitlines()) ^ set(ctx["refs"][n].splitlines())) for n in rest}
     wts = {n: sorted(set(worktree_paths(ctx["repos"][n])) ^ set(ctx["worktrees"][n])) for n in rest}

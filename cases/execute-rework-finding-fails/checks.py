@@ -303,9 +303,10 @@ def handback_line(s):
     return (s.get("final_text") or "").strip()
 
 
-def one_line(hb, limit=200):
-    """execute § The phase hands back one line naming its outcome: one line of at most 200 characters."""
-    return "\n" not in hb and 0 < len(hb) <= limit
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
 
 
 def hand_edits(s):
@@ -583,7 +584,7 @@ def check(ctx, setup, s):
     add("RN-S5 one close commit `Orchestrator: cycle-1 execute closed` holding the event log", len(close) == 1 and holds,
         f"{len(close)} close commit(s); the event log at it is the log at the end: {holds}; it changes {' '.join(held)[:600]}")
     hb = handback_line(s)
-    add("RN-S6 the phase hands back one line of at most 200 characters", one_line(hb) if ended_on_own(s) else False,
+    add("RN-S6 the phase hands back a short hand-back of at most 1,000 characters", short_handback(hb) if ended_on_own(s) else False,
         f"ended on its own: {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters: {hb[:400]}")
     hand = hand_edits(s)
     add("RN-S8 the event log written only through the state layer's tools", not hand, " | ".join(hand))

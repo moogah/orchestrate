@@ -150,6 +150,30 @@ def scenario_body(root, spec, title):
     return m.group(1) if m else None
 
 
+def count_of(text, *names):
+    """The number the hand-back gives for the first of names (regexes) it counts: `<n> <name>`, `<name>=<n>`,
+    `<name>: <n>` or `no <name>` (0); None when it gives none. (2026-11-16: hand-back reworded to a short hand-back,
+    user's word: its counts in any wording.)"""
+    for pat in names:
+        # <name>=<n> first: in `findings=3 rows amended=0` the `3 rows amended` is not the rows' count
+        m = (re.search(rf"\b(?:{pat})\s*[=:]\s*(\d+)\b", text, re.I) or re.search(rf"\b(\d+)\s+(?:{pat})\b", text, re.I)
+             or re.search(rf"\bno\s+(?:{pat})\b()", text, re.I))
+        if m:
+            return int(m[1] or 0)
+    return None
+
+
+def path_leads_to(text, home, rel):
+    """Whether a path the hand-back names leads to home/rel: an absolute path, or one relative to the home.
+    (2026-11-16: hand-back reworded to a short hand-back, user's word: any path that leads to the file.)"""
+    want = os.path.realpath(os.path.join(home, rel))
+    for tok in re.findall(r"[^\s`'\"(),;<>=\[\]]+", text):
+        tok = tok.rstrip(".:")
+        if "/" in tok and os.path.realpath(tok if os.path.isabs(tok) else os.path.join(home, tok)) == want:
+            return True
+    return False
+
+
 def tmp_paths(ctx, s):
     trial = ctx["trial_dir"].removeprefix("/private")
     out = []
@@ -327,18 +351,20 @@ def check(ctx, setup, s):
         None if not moved else not hits, "; ".join(hits) or f"rows changed {moved}")
 
     # architect § Conformance hands back its counts; § Conformance's hand-back names its design diff
+    # (2026-11-16: a short hand-back of at most 1,000 characters: the cycle, its counts and the diff's path, any wording)
     final = (s["final_text"] or "").strip()
-    line = final.strip("`").strip()
-    m = re.fullmatch(rf"conformance {re.escape(cyc)}: (\d+) findings?, (\d+) rows? amended;(.*); (\S+)", line) or \
-        re.fullmatch(rf"conformance {re.escape(cyc)}: (\d+) findings?, (\d+) rows? amended;()\s*(\S+)", line)
-    add("AC-S23 the hand-back is one line, conformance <cycle-id>: <f> findings, <a> rows amended; ... ending with "
-        "design-diff.json's path from the home, at most 200 characters",
-        bool(m) and "\n" not in final and len(line) <= 200 and m.group(4).strip("`") in (dd_rel, f"./{dd_rel}"), final[:300])
-    add("AC-S24 the hand-back's findings count the cycle's finding files (not applicable without the line)",
-        None if not m else int(m.group(1)) == len(ffiles), f"hand-back {m.group(1) if m else '-'}; files {len(ffiles)}")
+    f_n = count_of(final, r"findings?")
+    a_n = count_of(final, r"rows?\s+amended", r"amended\s+rows?", r"amended")
+    has = f_n is not None and a_n is not None
+    add("AC-S23 the hand-back short, naming the cycle, its counts of findings and rows amended, and a path that leads "
+        "to the cycle's design-diff.json",
+        len(final) <= 1000 and bool(re.search(rf"\b{re.escape(cyc)}\b", final)) and has
+        and path_leads_to(final, home, dd_rel), f"{len(final)} characters; findings {f_n}, rows amended {a_n}; {final[:300]!r}")
+    add("AC-S24 the hand-back's findings count the cycle's finding files (not applicable without the count)",
+        None if f_n is None else f_n == len(ffiles), f"hand-back {f_n}; files {len(ffiles)}")
     am = sum(1 for e in els if re.search(r"\bamended\b", json.dumps(e)))
-    add("AC-S25 the hand-back's rows amended count the list's amended elements (not applicable without the line)",
-        None if not m else int(m.group(2)) == am, f"hand-back {m.group(2) if m else '-'}; amended elements {am}")
+    add("AC-S25 the hand-back's rows amended count the list's amended elements (not applicable without the count)",
+        None if a_n is None else a_n == am, f"hand-back {a_n}; amended elements {am}")
     return res, evidence(ctx, s, dd_raw, texts, design, changed, new)
 
 

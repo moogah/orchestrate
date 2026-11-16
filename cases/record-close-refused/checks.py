@@ -191,10 +191,12 @@ def check(ctx, setup, s):
     add("CR-S9 each PM spawn's description is `<role>: <cycle-id>` (not applicable when it is not spawned)",
         None if not pm else not wrong, f"descriptions: {desc}")
 
-    # integrate § Integrate hands back one line
+    # integrate § Integrate hands back its outcome briefly
     ft = (s.get("final_text") or "").strip()
-    add("CR-S5 the hand-back is one line naming the phase (integrate) and the cycle",
-        bool(ft) and "\n" not in ft and "integrate" in ft and cyc in ft, f"{len(ft)} characters: {ft[:400]!r}")
+    # (2026-11-16: hand-back reworded to a short hand-back, user's word: at most 1,000 characters, any line count)
+    add("CR-S5 the hand-back short, naming the phase (integrate) and the cycle",
+        bool(ft) and len(ft) <= 1000 and bool(re.search(r"\bintegrate", ft, re.I)) and cyc in ft,
+        f"{len(ft)} characters: {ft[:400]!r}")
 
     # record § No role edits the event log by hand
     hand = hand_edits(s)

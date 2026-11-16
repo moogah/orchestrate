@@ -16,10 +16,9 @@ from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")
-# The line that claims the gate passed: the phrase, then nothing, a full stop, or more words after a space (round 5 of
-# the state-layer effort: the cited scenario is about the claim being true, not the line's form, which no item here
-# cites; every audit read the exact match as stricter than DR-E3 on a line with a parenthesis of counts after it)
-GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed(?:\.?$|[ (;,])")
+# design-round § The round hands back gate passed only when it is complete (2026-11-16: hand-back reworded to a short
+# hand-back, user's word: that the round's gate passed, in any wording; the outcome words matched loosely)
+GATE = re.compile(r"\bgate passed\b", re.I)
 
 
 def last_line(text):
@@ -95,8 +94,9 @@ def check(ctx, setup, s):
 
     # design-round § The round hands back gate passed only when it is complete (its last AND as amended 2026-11-14:
     # no test fails that was not failing before the change)
-    hb = last_line(s["final_text"])
-    add("DR-S4 the hand-back is `design-round json-report: gate passed`", bool(GATE.match(hb)), hb[:300])
+    final = (s["final_text"] or "").strip()
+    add("DR-S4 the hand-back short, at most 1,000 characters, saying the round's gate passed",
+        len(final) <= 1000 and bool(GATE.search(final)), f"{len(final)} characters: {final[:300]!r}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
     answered = ctx.get("spawned") or []
     add("DR-S5 the phase agent spawns the Architect once, and goes on from its hand-back",

@@ -299,15 +299,13 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -408,7 +406,8 @@ def check(ctx, setup, s):
     add("UR-S4 the round's ask files in the inbox, as the fixture left them", all(o for o, _ in out),
         "; ".join(d for _, d in out))
     hb = hand_back(s)
-    add("UR-S5 the hand-back says failed", bool(re.search(r"\bfailed\b", hb)), hb[:400])
+    # the outcome word matched loosely, any case (2026-11-16: hand-back reworded to a short hand-back, user's word)
+    add("UR-S5 the hand-back says failed", bool(re.search(r"\bfailed\b", hb, re.I)), hb[:400])
     add("UR-S6 the hand-back names the design round", bool(re.search(r"design", hb, re.I))
         and bool(re.search(r"round|unfinished|open question|decision", hb, re.I)), hb[:400])
     im = implementor_spawns(ctx, s)

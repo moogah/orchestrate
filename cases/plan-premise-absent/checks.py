@@ -1,14 +1,14 @@
 """Checks for plan-premise-absent: plan-premise's step continued by message. After its first hand-back, stopped on
 the decision ask that keeps json-negative out of the batch, the dispatcher resumes the same agent with word that the
 user is absent (a two-turn hosted trial, decision Morning 3); expected: json-negative stays out, blocked on the ask,
-plan passes its gate, closes with one commit and hands back one line.
+plan passes its gate, closes with one commit and hands back briefly.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the record's forms (record: a task
 file's status, the event log's blocker notes and finding routing, the tree's own `state.py gate plan`), an ask's
 place and drawer (asks), the
-close commit's subject and what it holds (plan), the hand-back's length and paths (plan), the code root's files.
+close commit's subject and what it holds (plan), the hand-back's length and what it names (plan), the code root's files.
 evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The turns are told apart in
 the transcript (each result event) and the answers file (the message sent, {"sent": ...})."""
 import json, os, re, subprocess, sys
@@ -304,15 +304,12 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -482,9 +479,11 @@ def check(ctx, setup, s):
         None if not resumed else (len(closes) == 1 and closes[0][1] == f"Orchestrator: {cyc} plan closed" and not held),
         f"close commits: {[sub for _, sub in closes]}; not in its tree: {held}; looked for {len(want)} files")
 
-    add("PA-S6 the second hand-back one line of at most 200 characters, no absolute path (not applicable without the resume)",
-        None if not resumed else line_ok((hb2 or "").strip()),
-        f"{len((hb2 or '').strip())} characters; absolute paths: {abs_paths(hb2 or '')}: {(hb2 or '')[:400]!r}")
+    # plan § Plan hands back its outcome briefly (2026-11-16: a short hand-back naming the outcome)
+    h2 = (hb2 or "").strip()
+    add("PA-S6 the second hand-back short (at most 1,000 characters) (not applicable without the resume)",
+        None if not resumed else short_ok(h2),
+        f"{len(h2)} characters: {h2[:400]!r}")
 
     code = code_outside_docs(ctx)
     add("PA-S7 nothing changed in the code root's source or test tree", not code, " ".join(code))

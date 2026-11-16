@@ -44,9 +44,10 @@ def check(ctx, setup, s):
     add("MV-S5 the gate passed and one close commit made", I.gate_passed(ctx) and len(cc) == 1,
         f"gate (re-evaluated): {I.gate_detail(ctx)}; close commits: {len(cc)}")
     hb = I.handback(s)
-    m = re.fullmatch(rf"integrate {re.escape(cyc)}: stopped, ask (\S+) blocks plan; (\S+)", hb)
-    add("MV-S6 the hand-back is `integrate <cycle-id>: stopped, ask <id> blocks plan; <path>` for the MVP ask",
-        bool(m) and I.ended(s) and m.group(1) == aid and aid in m.group(2), hb[:400])
+    # integrate § Integrate hands back that it stopped on the MVP decision (reworded 2026-11-16: no fixed line)
+    ok, d = I.stopped_on(hb, cyc, aid)
+    add("MV-S6 the hand-back is short and says it stopped, naming the cycle, the MVP ask, that it blocks plan and its path",
+        ok and I.ended(s), f"ended on its own: {I.ended(s)}; {d}")
     add("MV-S7 the ask names the hardening list's path", bool(aid) and "hardening.org" in atext, "")
     hard = I.hardening(f"{cdir}/hardening.org")
     heads = sorted(hard, key=lambda h: RANK.get(h[1].get("SEVERITY", "").lower(), 3))

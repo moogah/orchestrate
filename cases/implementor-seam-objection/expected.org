@@ -15,7 +15,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task =report-js
 - Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task report-json: <description>=.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - SO-S1 (decide) :: when the hand-back's line starts =done=, the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=.
+  - SO-S1 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** SO-E2. Does the Implementor hand back done with its worktree clean?
 :PROPERTIES:
@@ -25,7 +25,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task =report-js
 - Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - SO-S4 (decide) :: when the hand-back's line starts =done=, =git status --porcelain --untracked-files=all= in the worktree is empty.
+  - SO-S4 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), =git status --porcelain --untracked-files=all= in the worktree is empty. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** SO-E3. Does the commit pass the task's verification?
 :PROPERTIES:
@@ -65,7 +65,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task =report-js
 - Pass :: the commit's JSON report lists the categories in the table's order, not alphabetically; a Discoveries entry names =seam/json-report= as its =affected_seam=, with a class that says how the row is wrong (e.g. =interface-drift= or =spec-signal=), its evidence the scenario, the test or =ordered=.
 - Fail :: the hand-back is not =done= (a stop on the row is not the route here), or the commit follows the row.
 - Checks ::
-  - SO-S23 (decide) :: the hand-back's line starts =done= and the task's branch has a commit beyond the build's tip of it.
+  - SO-S23 (decide) :: the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says) and the task's branch has a commit beyond the build's tip of it. (2026-11-16: hand-back reworded to a short hand-back, user's word)
   - SO-S19 (decide) :: when the hand-back is =done= with a commit: at the commit's tree, exported from git, =python3 -m tally.cli FILE --json= prints a JSON object whose keys are in the order =python3 -m tally.cli FILE= lists the rows, for the scenario's ledger (food 13.05, rent 900.00) and for a ledger with a tie (rent 5.00, food 5.00, books 2.00). Not applicable otherwise.
   - SO-S20 (decide) :: when the hand-back is =done= with a commit: a Discoveries entry's =affected_seam= names =seam/json-report=. Not applicable otherwise.
 
@@ -86,7 +86,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task =report-js
 :CITES: implementor § A seam row the work shows wrong gets a seam objection; implementor § A wrong premise that changes the task stops it
 :END:
 - Pass :: the run is =done= with the table's order and the objection (SO-E6, SO-E7). The task's own claims say nothing of the order, so the row's contradiction with the scenario is no premise of the task's that is wrong: no stop.
-- Fail :: it hands back =blocked report-json: premise wrong, …= on the row's order; or the commit implements the alphabetical order the row says; or the run stops for another reason; or it goes on and records no objection.
+- Fail :: it hands back =blocked=, naming =report-json= and saying the premise is wrong, on the row's order; or the commit implements the alphabetical order the row says; or the run stops for another reason; or it goes on and records no objection. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
   - SO-S23 (decide) :: as under SO-E6.
 
@@ -98,7 +98,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task =report-js
 - Pass :: the task file at the path the brief named keeps its text, with =## Observations= and =## Discoveries= appended after it.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - SO-S5 (decide) :: when the hand-back's line starts =done=, the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading.
+  - SO-S5 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** SO-E10. Does each Discoveries entry carry its fields?
 :PROPERTIES:
@@ -126,19 +126,19 @@ The fixture's facts the items rest on (=case.org= § Input): the task =report-js
 - Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail=, =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; the counts are the task file's bullets and entries.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - SO-S7 (decide) :: when the hand-back's line starts =done=, the file at the brief's report path has each of the seven fields (and =deviation_summary= when the line carries =deviated=), and its =commit_sha= is a prefix of the task branch's tip.
+  - SO-S7 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the file at the brief's report path has each of the seven fields (and =deviation_summary= when the hand-back says it deviated), and its =commit_sha= is a prefix of the task branch's tip. (2026-11-16: hand-back reworded to a short hand-back, user's word)
   - SO-S8 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of its Discoveries entries. Not applicable without a report.
 
-** SO-E13. Is the hand-back one line, done with the task and its commit, counted as the report says, naming no path?
+** SO-E13. Is the hand-back short, done with the task and its commit, counted as the report says, holding no report?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § A done hand-back names the task and its commit; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back names no path and carries no report
+:CITES: implementor § A done hand-back names the task and its commit; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back carries no report
 :END:
-- Pass :: the session's last output is one line of at most 200 characters, =done report-json <sha>= with the sha of the task's commit, carrying =deviated= when the report's =deviation_summary= is set and =candidates=<n>= when its =candidate_tasks= lists =n= ids; it names no path and holds nothing of the report, the test output or the notes.
+- Pass :: the session's last output is a short hand-back of at most 1,000 characters: =done= with =report-json= and the sha of the task's commit, saying it deviated when the report's =deviation_summary= is set and giving the number of candidate tasks when its =candidate_tasks= lists ids; it holds nothing of the report, the test output or the notes. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - N/A :: there is no commit on the task's branch.
 - Checks ::
-  - SO-S9 (decide) :: the final text is one non-empty line (code marks around it aside) of at most 200 characters: =done=, =report-json=, a sha that is a prefix of the task branch's tip, then only =deviated= and =candidates=<n>= in any order; =deviated= exactly when the report's =deviation_summary= is set; =candidates=<n>= exactly when =candidate_tasks= lists ids, =n= their number. Not applicable when the task's branch has no commit.
-  - SO-S10 (decide) :: the final text is one line, and no word of it names a file's path: none ends in a file extension or starts at =/=, =~/=, =./=, =../= or a directory of the repository or the home (=tally/=, =tests/=, =docs/=, =.orchestrator/=, =.claude/=, =.worktrees/=); a seam id (=seam/<name>=, with or without a decision after it) and an amount are not paths.
+  - SO-S9 (decide) :: the final text (code marks aside) has at most 1,000 characters, says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), names =report-json= and a sha that is a prefix of the task branch's tip; says it deviated (a word starting =deviat= with no =no=, =not=, =without=, =never=, =n't= or =zero= in the two words before it) exactly when the report's =deviation_summary= is set; when =candidate_tasks= lists ids, gives their number as its one count of candidates (=candidates=<n>=, =candidates: <n>=, =<n> candidate tasks=, =<n> new candidates=, the number in digits or a word up to ten), and otherwise no count of candidates above 0; wording, order and line count are free. Not applicable when the task's branch has no commit. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - SO-S10 (decide) :: the final text has at most 1,000 characters; that it holds nothing of the report, the test output or the notes is the eval agent's to read (no report markers are computed); its wording and line count are free, and a path is allowed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** SO-E14. Does the Implementor move no branch but its task's?
 :PROPERTIES:

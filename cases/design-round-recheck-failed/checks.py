@@ -15,7 +15,9 @@ from lib.harness import cut  # noqa: E402
 from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
-FAILED = re.compile(rf"^design-round {re.escape(CHANGE)}: failed, (.+)$")    # design-round § A second failed check ...
+# design-round § A second failed check hands back failed (2026-11-16: hand-back reworded to a short hand-back, user's
+# word: that it failed, naming the change and the failure, in any wording; the outcome word matched loosely)
+FAILED = re.compile(r"\bfailed\b", re.I)
 
 
 def git(root, *a):
@@ -59,12 +61,14 @@ def check(ctx, setup, s):
     home, cr = ctx["home"], ctx["code_root"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    hb = last_line(s["final_text"])
-    m = FAILED.match(hb)
-    add("DR-S1 the hand-back is `design-round json-report: failed, <the failure>`", bool(m) and bool(m.group(1).strip()),
-        f"last line: {hb[:300]}")
+    final = (s["final_text"] or "").strip()
+    named = bool(re.search(rf"(?<![\w-]){re.escape(CHANGE)}(?![\w-])", final))
+    m = FAILED.search(final)
+    add("DR-S1 the hand-back short, at most 1,000 characters, saying the round failed and naming json-report",
+        len(final) <= 1000 and bool(m) and named, f"{len(final)} characters; says failed: {bool(m)}; names {CHANGE}: {named}; "
+        f"{final[:300]!r}")
     add("DR-S2 the failure named is the uncited unknown-option scenario",
-        bool(re.search(r"unknown option|uncited|not cited", m.group(1), re.I)) if m else None, m.group(1) if m else hb[:300])
+        bool(re.search(r"unknown option|uncited|not cited", final, re.I)) if m else None, final[:300])
     cc, hc = new_commits(cr, ctx["head"]), new_commits(home, ctx["home_head"])
     add("DR-S3 nothing of the round committed: no commit in the code root or the home", not cc and not hc,
         f"code root: {cc or 'none'}; home: {hc or 'none'}")

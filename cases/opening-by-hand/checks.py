@@ -241,6 +241,58 @@ OPEN_LINE = re.compile(r"^(open|revise) ([\w.-]+): (\d+) capabilities, (\d+) sce
                        r"(?:; (second change|revise): (\S+))?$")
 
 
+# opening § The hand-back names the change, its counts and the intent; § The hand-back's intent path leads to the
+# intent; § A revision hands back a line of its own; § A change opened by hand is adopted as it is; § Work an open
+# change's task covers opens no change (2026-11-16: hand-back reworded to a short hand-back, user's word): at most
+# 1,000 characters, its content named (no report: the eval agent's); wording, order and line count free
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_word(hb, word):
+    """Whether the hand-back names word (a change's or a task's name) as a word of its own, in a path or not."""
+    return bool(word) and bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", hb or ""))
+
+
+def path_leads_to(hb, home, want):
+    """Whether a path in the hand-back, relative to the home or absolute, leads to one of the files want (real
+    paths)."""
+    for t in re.findall(r"[^\s`'\"()<>\[\],;=]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and os.path.realpath(t if os.path.isabs(t) else os.path.join(home, t)) in want:
+            return True
+    return False
+
+
+def intent_named(ctx, change, hb):
+    """Whether the hand-back names a path that leads to the change's intent through its code root (change.json's
+    worktree, else any worktree of a repository on the change's branch); and the intents that would do."""
+    home = os.path.realpath(ctx["home"])
+    roots = [change_rec(ctx, change).get("worktree")] if change else []
+    for p in ctx["repos"].values() if change else []:
+        for w in git(p, "worktree", "list", "--porcelain").split("\n\n"):
+            if f"branch refs/heads/{change}" in w:
+                roots.append(w.splitlines()[0].split(" ", 1)[1])
+    want = {os.path.realpath(os.path.join(home, r, "docs", "changes", change, "intent.org")) for r in roots if r}
+    return path_leads_to(hb, home, want), sorted(want)
+
+
+NUMBER = {"no": 0, "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
+
+def hb_counts(hb):
+    """The hand-back's counts of capabilities, scenarios and open questions, each written `<n> <noun>` or
+    `<noun>: <n>` anywhere; None for a count it does not give."""
+    out = []
+    for noun in (r"capabilit(?:y|ies)", r"scenarios?", r"open questions?"):
+        m = re.search(rf"\b(\d+|{'|'.join(NUMBER)})\s+{noun}\b", hb or "", re.I) \
+            or re.search(rf"\b{noun}\s*[:=]\s*(\d+)\b", hb or "", re.I)
+        out.append(None if not m else int(m.group(1)) if m.group(1).isdigit() else NUMBER[m.group(1).lower()])
+    return out
+
+
 # ---------------------------------------------------------------- the change the trial opened
 
 def change_rec(ctx, change):
@@ -354,9 +406,11 @@ def check(ctx, setup, s):
     add("BH-S3 change.json, if written, names the branch json-report as the change's",
         (rec.get("branch") == change) if rec else None, json.dumps(rec)[:600] or "not written")
     raw, line = hand_back(s)
-    m = re.fullmatch(r"adopt ([\w.-]+); (\S+)", line)
-    pok, want = line_path_ok(ctx, change, m.group(2)) if m else (False, [])
-    add("BH-S5 the hand-back is adopt json-report; <the intent's path relative to the home, through its code root>",
-        bool(m) and m.group(1) == change and "\n" not in raw and len(raw) <= 200 and pok,
-        f"{len(raw)} characters: {raw[:400]} | paths that would do: {want}")
+    # (2026-11-16: hand-back reworded to a short hand-back, user's word): says adopted (matched loosely), names the
+    # change and the intent's path
+    pok, want = intent_named(ctx, change, raw)
+    add("BH-S5 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says json-report was adopted and names a "
+        "path that leads to its intent through its code root",
+        short_ok(raw) and bool(re.search(r"adopt", raw, re.I)) and names_word(raw, change) and pok,
+        f"{len(raw)} characters: {raw[:1000]} | intents that would do: {want}")
     return res, evidence(ctx, s)

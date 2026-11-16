@@ -130,8 +130,8 @@ def check(ctx, setup, s):
     code = [f for f in I.git(ctx["code_root"], "diff", "--name-only", ctx["cr_head"], ctx["branch"]).split("\n")
             if f and not f.startswith("docs/")]
     add("IC-S16 no code changed in the code root", not code, " ".join(code))
-    ok, hb = I.one_line(s, ctx)
-    add("IC-S17 the hand-back is one line naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
+    ok, hb = I.short_handback(s, ctx)    # integrate § Integrate hands back its outcome briefly (2026-11-16)
+    add("IC-S17 the hand-back is short (at most 1,000 characters), naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
     # record at the close (folded in from c-record-asks' record-integrate-close, its Q6)
     bad = [f"{f}: {e.get('resolution')!r}" for f, e in rt.items()
            if not (e.get("resolution") == "pending" or I.RESOLUTIONS.match(str(e.get("resolution") or "")))]

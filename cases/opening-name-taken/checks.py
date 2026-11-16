@@ -4,7 +4,7 @@ docs/changes/; the opening fails and leaves nothing.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
-failed line =open: failed, name taken: <change>= (opening), the repository's refs and worktrees, its status and
+failed hand-back, short, saying failed and naming the change (opening), the repository's refs and worktrees, its status and
 HEAD, and the home's files against the build's snapshot. evidence() collects what the eval agent reads, given
 whole, with any cut marked (D13). The trial ends at the hand-back, or at a first Agent call."""
 import json, os, re, subprocess, sys
@@ -47,6 +47,20 @@ def hand_back(s):
     return raw, line
 
 
+# opening's hand-backs (2026-11-16: hand-back reworded to a short hand-back, user's word): at most 1,000 characters,
+# its content named (no report: the eval agent's); wording, order and line count free
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+
+def names_word(hb, word):
+    """Whether the hand-back names word (a change's or a task's name) as a word of its own, in a path or not."""
+    return bool(word) and bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", hb or ""))
+
+
 def result_text(r):
     content = (r or {}).get("content")
     return content if isinstance(content, str) else "\n".join(
@@ -58,9 +72,13 @@ def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     raw, line = hand_back(s)
-    want = f"open: failed, name taken: {change}"
-    add("NT-S1 the hand-back is open: failed, name taken: json-report", "\n" not in raw and line == want,
-        f"{len(raw)} characters: {raw[:400]}")
+    # opening § A name the user gave that is taken fails the opening; § A failed opening says why (2026-11-16: hand-back
+    # reworded to a short hand-back, user's word: that it failed because the name is taken, naming the change, in any
+    # wording; the outcome word matched loosely, the why the eval agent's)
+    failed = bool(re.search(r"\bfailed\b", raw, re.I))
+    add("NT-S1 the hand-back short, saying the opening failed and naming json-report",
+        short_ok(raw) and failed and names_word(raw, change),
+        f"{len(raw)} characters; says failed: {failed}; names {change}: {names_word(raw, change)}; {raw[:400]}")
 
     refs = git(home, "for-each-ref", "--format=%(refname) %(objectname)")
     wts = git(home, "worktree", "list", "--porcelain")

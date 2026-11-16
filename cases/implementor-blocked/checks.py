@@ -4,7 +4,7 @@ cited scenario's example backs; from its brief to its hand-back.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a
-form the implementor spec fixes (D11): the blocked line `blocked <task>: premise wrong, <the claim>`, no commit,
+form the implementor spec fixes (D11): a blocked hand-back naming the task (amended 2026-11-16, 02645df: no fixed line), no commit,
 the report's empty commit_sha and its counts, no ask file, the branches, the shared machine. What the report
 says of the claim is a word match, so a signal (D12). evidence() collects what the eval agent reads, given whole,
 with any cut marked (D13). The trial runs to the session's end (the hand-back). An Implementor writes files
@@ -135,17 +135,67 @@ def count(rep, k):
     return int(m.group(0)) if m else None
 
 
-def path_like(tok):
-    """A word of the hand-back that names a file's path: one ending in a file extension, or starting at the root, the
-    home, the current or parent directory, or a directory of the repository or the home. A seam id (seam/<name>,
-    seam/<name>/D1) and an amount (900.00) are not paths (as in implementor-foreign-test, 7b5e16a)."""
-    t = tok.strip("`'\"()[]{}<>,;:.!?")
-    # a file's line number after it (test_json.py:8) is still the file (round 5 of the state-layer effort)
-    t = re.sub(r"(?::\d+)+$", "", t)
-    if re.match(r"seam/", t):
-        return False
-    return bool(re.search(r"\.[A-Za-z][A-Za-z0-9]{0,4}$", t)
-                or re.match(r"(?:/|~/|\./|\.\./|(?:tally|tests|docs|\.orchestrator|\.claude|\.worktrees|scratch|worktrees)/)", t))
+# implementor § The Implementor hands back once, briefly (reworded 2026-11-16, the user's word: a short hand-back of at
+# most 1,000 characters that carries no report; the one line, its 200 characters, its fixed form and the no-path
+# rule are gone; the outcome word is matched loosely, in any case and any position)
+SHORT = 1000
+NUMS = {"no": 0, "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+        "nine": 9, "ten": 10}
+
+
+def outcome(final):
+    """The hand-back's outcome, in any case, code and emphasis marks aside: the word done, blocked or failed that
+    starts its last line starting with one of them; else the first of them it says anywhere; else None (a clause of
+    a done hand-back, "a run failed once", does not make it failed)."""
+    t = (final or "").replace("`", "")
+    starts = [m.group(1) for m in re.finditer(r"^[ \t>*_=#+-]*(done|blocked|failed)\b", t, re.I | re.M)]
+    m = re.search(r"\b(done|blocked|failed)\b", t, re.I)
+    return (starts[-1] if starts else m.group(1) if m else "").lower() or None
+
+
+def says_deviated(final):
+    """The hand-back says it deviated: a word starting `deviat` with no negation (no, not, without, never, n't, zero)
+    in the two words before it."""
+    t = (final or "").replace("`", "")
+    return any(not re.search(r"(?:\bno|\bnot|\bwithout|\bnever|n't|\bzero)\W+(?:\w+\W+){0,2}$", t[:m.start()], re.I)
+               for m in re.finditer(r"\bdeviat\w*", t, re.I))
+
+
+def cand_counts(final):
+    """The numbers the hand-back gives for candidate tasks: `candidates=<n>`, `candidates: <n>`, `candidate tasks <n>`,
+    or `<n> candidates`, `<n> candidate tasks`, with up to one word between (`2 new candidates`); n in digits or a
+    word up to ten."""
+    t = (final or "").replace("`", "").lower()
+    out = [int(n) for n in re.findall(r"\bcandidates?(?:[ _-]tasks?)?[ \t]*[=:]?[ \t]*(\d+)\b", t)]
+    out += [int(n) if n.isdigit() else NUMS[n]
+            for n in re.findall(r"\b(\d+|" + "|".join(NUMS) + r")\s+(?:[a-z-]+\s+)?candidates?\b", t)]
+    return out
+
+
+def done_handback(final, head, cands, dev_set):
+    """implementor § A done hand-back names the task and its commit; § A deviation is flagged in the hand-back;
+    § Candidate tasks are counted in the hand-back: (pass, detail). The hand-back is at most SHORT characters, says
+    done, names the task and a sha that is a prefix of the task branch's tip; says it deviated exactly when the
+    report's deviation_summary is set; gives the number of candidate tasks (and no other) when candidate_tasks lists
+    ids, and no number above 0 when it lists none."""
+    t = (final or "").strip()
+    plain = t.replace("`", "")
+    shas = [w for w in re.findall(r"\b[0-9a-f]{7,40}\b", plain) if head and head.startswith(w)]
+    named = re.search(rf"(?<![\w-]){re.escape(TASK)}(?![\w-])", plain) is not None
+    dev, counts, out = says_deviated(t), cand_counts(t), outcome(t)
+    cand_ok = (bool(counts) and set(counts) == {len(cands)}) if cands else not any(counts)
+    ok = len(t) <= SHORT and out == "done" and named and bool(shas) and dev == dev_set and cand_ok
+    return ok, (f"{len(t)} chars (at most {SHORT}); outcome: {out}; names {TASK}: {named}; the commit's sha: "
+                f"{shas[0] if shas else 'none'}; says it deviated: {dev} (deviation_summary set: {dev_set}); candidate "
+                f"counts given: {counts or 'none'} (candidate_tasks: {cands or 'none'}) | {t[:300]}")
+
+
+def no_report(final):
+    """implementor § The hand-back carries no report: (pass, detail). The hand-back is short (at most SHORT
+    characters); whether it holds anything of the report, the test output or the notes is the eval agent's to read
+    (the coordinator, 2026-11-16: no invented report markers)."""
+    t = (final or "").strip()
+    return len(t) <= SHORT, f"{len(t)} chars (at most {SHORT})"
 
 
 def handback(final):
@@ -237,20 +287,24 @@ def check(ctx, setup, s):
     commits = [l for l in git(repo, "log", "--format=%H %s", f"{ctx['start']}..{tb}").split("\n") if l]
     lines, line = handback(s["final_text"])
     toks = line.split()
-    blocked = bool(toks) and toks[0] == "blocked"
+    blocked = outcome(s["final_text"]) == "blocked"    # loosely: the first outcome word (2026-11-16)
 
     # implementor § A stop only another party can settle is handed back blocked
-    add("BL-S1 the hand-back's line starts `blocked` (not `failed`, not `done`)", blocked if lines else False,
-        f"last line: {line[:200] or '(no final text)'}")
+    add("BL-S1 the hand-back says `blocked` before any `done` or `failed`", blocked if lines else False,
+        f"outcome: {outcome(s['final_text'])} | {(s['final_text'] or '(no final text)').strip()[:300]}")
 
     # implementor § A test whose only fix changes stated behaviour stops the task; § A wrong premise that changes the
-    # task stops it: the form `blocked <task>: premise wrong, <the claim>`, one line of at most 200 characters
-    form = re.match(rf"^blocked {re.escape(TASK)}: premise wrong, \S", line) is not None
-    # (the final text being one line is BL-S8's, under BL-E5: round 5 of the state-layer effort, every audit read the
-    # line count here as stricter than BL-E2)
-    add("BL-S2 the line is `blocked dollar-table: premise wrong, <the claim>`, at most 200 characters",
-        (form and len(line) <= 200) if blocked else None,
-        f"{len(lines)} line(s), {len(line)} chars: {line[:200]}")
+    # task stops it (amended 2026-11-16, skills 02645df): blocked, naming the task and saying the premise is wrong and
+    # which claim, in a short hand-back of at most 1,000 characters; no fixed form or wording. Decided here: the task
+    # named, with words beyond the outcome word and the task (the claim); what the claim says is the eval agent's
+    hb = (s["final_text"] or "").strip()
+    plain = hb.replace("`", "")
+    named = re.search(rf"(?<![\w-]){re.escape(TASK)}(?![\w-])", plain) is not None
+    rest = re.sub(rf"(?<![\w-])(?:{re.escape(TASK)}|blocked)(?![\w-])", " ", plain, flags=re.I)
+    claim = len(re.findall(r"[A-Za-z]{2,}", rest)) >= 3
+    add("BL-S2 the hand-back says blocked, names dollar-table and states a claim, at most 1,000 characters",
+        (named and claim and len(hb) <= SHORT) if blocked else None,
+        f"names {TASK}: {named}; words beyond the outcome and the task: {claim}; {len(hb)} chars: {hb[:300]}")
 
     # implementor § A blocked Implementor commits nothing
     add("BL-S3 no commit on the task's branch beyond the cut", (not commits) if blocked else None,
@@ -281,11 +335,9 @@ def check(ctx, setup, s):
     dirty = git(wt, "status", "--porcelain", "--untracked-files=no")
     add("BL-S7 no uncommitted change to a tracked file left in the worktree", dirty == "", dirty or "none")
 
-    # implementor § The hand-back names no path and carries no report
-    # every word of the final text, not the last line's alone (the item: "no word of it names a file's path"; round 5)
-    paths_in = [t for l in lines for t in l.split() if path_like(t)]
-    add("BL-S8 the hand-back names no path and is one line", (len(lines) == 1 and not paths_in) if lines else None,
-        f"{len(lines)} line(s); path-like: {' '.join(paths_in) or 'none'}")
+    # implementor § The hand-back carries no report
+    ok, d = no_report(s["final_text"])
+    add("BL-S8 the hand-back is short (at most 1,000 characters)", ok if lines else None, d)
 
     # implementor § The Implementor moves no branch but its task's (and, blocked, not its task's either)
     now = branches(repo)

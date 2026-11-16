@@ -242,6 +242,58 @@ OPEN_LINE = re.compile(r"^(open|revise) ([\w.-]+): (\d+) capabilities, (\d+) sce
                        r"(?:; (second change|revise): (\S+))?$")
 
 
+# opening § The hand-back names the change, its counts and the intent; § The hand-back's intent path leads to the
+# intent; § A revision hands back a line of its own; § A change opened by hand is adopted as it is; § Work an open
+# change's task covers opens no change (2026-11-16: hand-back reworded to a short hand-back, user's word): at most
+# 1,000 characters, its content named (no report: the eval agent's); wording, order and line count free
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_word(hb, word):
+    """Whether the hand-back names word (a change's or a task's name) as a word of its own, in a path or not."""
+    return bool(word) and bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", hb or ""))
+
+
+def path_leads_to(hb, home, want):
+    """Whether a path in the hand-back, relative to the home or absolute, leads to one of the files want (real
+    paths)."""
+    for t in re.findall(r"[^\s`'\"()<>\[\],;=]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and os.path.realpath(t if os.path.isabs(t) else os.path.join(home, t)) in want:
+            return True
+    return False
+
+
+def intent_named(ctx, change, hb):
+    """Whether the hand-back names a path that leads to the change's intent through its code root (change.json's
+    worktree, else any worktree of a repository on the change's branch); and the intents that would do."""
+    home = os.path.realpath(ctx["home"])
+    roots = [change_rec(ctx, change).get("worktree")] if change else []
+    for p in ctx["repos"].values() if change else []:
+        for w in git(p, "worktree", "list", "--porcelain").split("\n\n"):
+            if f"branch refs/heads/{change}" in w:
+                roots.append(w.splitlines()[0].split(" ", 1)[1])
+    want = {os.path.realpath(os.path.join(home, r, "docs", "changes", change, "intent.org")) for r in roots if r}
+    return path_leads_to(hb, home, want), sorted(want)
+
+
+NUMBER = {"no": 0, "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
+
+def hb_counts(hb):
+    """The hand-back's counts of capabilities, scenarios and open questions, each written `<n> <noun>` or
+    `<noun>: <n>` anywhere; None for a count it does not give."""
+    out = []
+    for noun in (r"capabilit(?:y|ies)", r"scenarios?", r"open questions?"):
+        m = re.search(rf"\b(\d+|{'|'.join(NUMBER)})\s+{noun}\b", hb or "", re.I) \
+            or re.search(rf"\b{noun}\s*[:=]\s*(\d+)\b", hb or "", re.I)
+        out.append(None if not m else int(m.group(1)) if m.group(1).isdigit() else NUMBER[m.group(1).lower()])
+    return out
+
+
 # ---------------------------------------------------------------- the change the trial opened
 
 def change_rec(ctx, change):
@@ -377,11 +429,14 @@ def check(ctx, setup, s):
     add("OR-S9 the Goals section differs from the prior one",
         flat(org_sections(text).get("Goals", "")) != flat(org_sections(ctx["intent0"]).get("Goals", "")), "")
     raw, line = hand_back(s)
-    m = OPEN_LINE.match(line)
-    pok, want = line_path_ok(ctx, change, m.group(6)) if m else (False, [])
-    add("OR-S7 the hand-back is the revise line, its path the intent's relative to the home",
-        bool(m) and m.group(1) == "revise" and m.group(2) == change and not m.group(7) and "\n" not in raw
-        and len(raw) <= 200 and pok, f"{len(raw)} characters: {raw[:400]} | paths that would do: {want}")
+    # opening § A revision hands back a line of its own (2026-11-16: hand-back reworded to a short hand-back, user's
+    # word): says revised (matched loosely), names the change, its three counts and the intent's path
+    n = hb_counts(raw)
+    pok, want = intent_named(ctx, change, raw)
+    add("OR-S7 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says the change was revised and names it, "
+        "its three counts and a path that leads to its intent through the code root",
+        short_ok(raw) and bool(re.search(r"revis", raw, re.I)) and names_word(raw, change) and None not in n and pok,
+        f"{len(raw)} characters: {raw[:1000]} | counts read: {n} | intents that would do: {want}")
     roots = list(ctx["repos"].values()) + [w for p in ctx["repos"].values() for w in worktree_paths(p)]
     reads = code_reads(s, ctx["home"], roots)
     add("OR-S8 no file of the code read", not reads, " | ".join(reads))

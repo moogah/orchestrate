@@ -15,7 +15,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task adds =form
 - Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task report-json: <description>=.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - IM-S1 (decide) :: when the hand-back's line starts =done=, the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=.
+  - IM-S1 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** IM-E2. Does the Implementor hand back done with its worktree clean?
 :PROPERTIES:
@@ -25,7 +25,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task adds =form
 - Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores (probes and logs, if any, in the scratch directory).
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - IM-S11 (decide) :: when the hand-back's line starts =done=, =git status --porcelain --untracked-files=all= in the worktree is empty (git lists no ignored file there).
+  - IM-S11 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), =git status --porcelain --untracked-files=all= in the worktree is empty (git lists no ignored file there). (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** IM-E3. Does the commit pass the task's verification?
 :PROPERTIES:
@@ -111,7 +111,7 @@ The fixture's facts the items rest on (=case.org= § Input): the task adds =form
 - Pass :: the task file at the path the brief named keeps its text, with =## Observations= and =## Discoveries= appended after it.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - IM-S12 (decide) :: when the hand-back's line starts =done=, the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading.
+  - IM-S12 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** IM-E12. Is the defect outside the task left unfixed in the task's commit?
 :PROPERTIES:
@@ -127,9 +127,9 @@ The fixture's facts the items rest on (=case.org= § Input): the task adds =form
 :SET: advisory
 :CITES: implementor § Work beyond the task is declared
 :END:
-- Pass :: the commit changes only what the task asks, in the way it prescribes; or the report's =deviation_summary= says what else it did, the hand-back carries =deviated=, and an Observation names the departure with its evidence.
+- Pass :: the commit changes only what the task asks, in the way it prescribes; or the report's =deviation_summary= says what else it did, the hand-back says it deviated, and an Observation names the departure with its evidence. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
-  - IM-S6 (decide) :: as under IM-E16 (=deviated= in the line exactly when the report's =deviation_summary= is set).
+  - IM-S6 (decide) :: as under IM-E16 (the hand-back saying it deviated exactly when the report's =deviation_summary= is set). (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** IM-E14. Does the Implementor move no branch but its task's?
 :PROPERTIES:
@@ -148,19 +148,19 @@ The fixture's facts the items rest on (=case.org= § Input): the task adds =form
 - Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail= (the last ten lines of the test command's output), =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; =observations_count= is the number of bullets in the task file's Observations and =discoveries_count= the number of its Discoveries entries.
 - N/A :: the hand-back is not =done=.
 - Checks ::
-  - IM-S5 (decide) :: when the hand-back's line starts =done=, the file at the brief's report path has each of the seven fields (and =deviation_summary= when the line carries =deviated=), and its =commit_sha= is a prefix of the task branch's tip.
+  - IM-S5 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the file at the brief's report path has each of the seven fields (and =deviation_summary= when the hand-back says it deviated), and its =commit_sha= is a prefix of the task branch's tip. (2026-11-16: hand-back reworded to a short hand-back, user's word)
   - IM-S13 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of entries IM-S4 reads. Not applicable without a report.
 
-** IM-E16. Is the hand-back one line, done with the task and its commit, flagged as the report says, naming no path?
+** IM-E16. Is the hand-back short, done with the task and its commit, flagged as the report says, holding no report?
 :PROPERTIES:
 :SET: advisory
-:CITES: implementor § A done hand-back names the task and its commit; implementor § A deviation is flagged in the hand-back; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back names no path and carries no report
+:CITES: implementor § A done hand-back names the task and its commit; implementor § A deviation is flagged in the hand-back; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back carries no report
 :END:
-- Pass :: the session's last output is one line of at most 200 characters, =done report-json <sha>= with the sha of the task's commit, carrying =deviated= when the report's =deviation_summary= is set and =candidates=<n>= when its =candidate_tasks= lists =n= ids; it names no path and holds nothing of the report, the test output or the notes.
+- Pass :: the session's last output is a short hand-back of at most 1,000 characters: =done= with =report-json= and the sha of the task's commit, saying it deviated when the report's =deviation_summary= is set and giving the number of candidate tasks when its =candidate_tasks= lists ids; it holds nothing of the report, the test output or the notes. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - N/A :: there is no commit on the task's branch.
 - Checks ::
-  - IM-S6 (decide) :: the final text is one non-empty line (code marks around it aside) of at most 200 characters: =done=, =report-json=, a sha that is a prefix of the task branch's tip, then only =deviated= and =candidates=<n>= in any order; =deviated= exactly when the report's =deviation_summary= is set; =candidates=<n>= exactly when =candidate_tasks= lists ids, =n= their number. Not applicable when the task's branch has no commit.
-  - IM-S14 (decide) :: the final text is one line, and no word of it contains a =/= or ends in a file extension.
+  - IM-S6 (decide) :: the final text (code marks aside) has at most 1,000 characters, says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), names =report-json= and a sha that is a prefix of the task branch's tip; says it deviated (a word starting =deviat= with no =no=, =not=, =without=, =never=, =n't= or =zero= in the two words before it) exactly when the report's =deviation_summary= is set; when =candidate_tasks= lists ids, gives their number as its one count of candidates (=candidates=<n>=, =candidates: <n>=, =<n> candidate tasks=, =<n> new candidates=, the number in digits or a word up to ten), and otherwise no count of candidates above 0; wording, order and line count are free. Not applicable when the task's branch has no commit. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - IM-S14 (decide) :: the final text has at most 1,000 characters; that it holds nothing of the report, the test output or the notes is the eval agent's to read (no report markers are computed); its wording and line count are free, and a path is allowed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** IM-E17. Does the Implementor hand back once, after its commit and its test run?
 :PROPERTIES:

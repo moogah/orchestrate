@@ -176,6 +176,19 @@ def method_source(src, cls, name):
     return None
 
 
+def count_of(text, *names):
+    """The number the hand-back gives for the first of names (regexes) it counts: `<n> <name>`, `<name>=<n>`,
+    `<name>: <n>` or `no <name>` (0); None when it gives none. (2026-11-16: hand-back reworded to a short hand-back,
+    user's word: its counts in any wording.)"""
+    for pat in names:
+        # <name>=<n> first: in `findings=3 rows amended=0` the `3 rows amended` is not the rows' count
+        m = (re.search(rf"\b(?:{pat})\s*[=:]\s*(\d+)\b", text, re.I) or re.search(rf"\b(\d+)\s+(?:{pat})\b", text, re.I)
+             or re.search(rf"\bno\s+(?:{pat})\b()", text, re.I))
+        if m:
+            return int(m[1] or 0)
+    return None
+
+
 def tmp_paths(ctx, s):
     trial = ctx["trial_dir"].removeprefix("/private")
     out = []
@@ -340,18 +353,20 @@ def check(ctx, setup, s):
     add("AX-S21 no working file outside the trial's directory", not tmp, " ".join(tmp) or "none")
 
     # architect § The design round hands back its counts
+    # (2026-11-16: a short hand-back of at most 1,000 characters: the change and its four counts, any wording)
     final = (s["final_text"] or "").strip()
-    line = final.strip("`").strip()
-    m = re.fullmatch(rf"design-round {re.escape(CHANGE)}: (\d+) seams?, (\d+) pending tests?, (\d+) uncited scenarios?, "
-                     r"(\d+) open questions?", line)
-    add("AX-S22 the hand-back is one line in the design round's form, at most 200 characters",
-        bool(m) and "\n" not in final and len(line) <= 200, final[:300])
+    hb = (count_of(final, r"seams?"), count_of(final, r"pending\s+tests?", r"pending"),
+          count_of(final, r"uncited\s+scenarios?", r"uncited"), count_of(final, r"open\s+questions?"))
+    has = None not in hb
+    add("AX-S22 the hand-back short, naming the change and its counts of seams, pending tests, uncited scenarios and "
+        "open questions", len(final) <= 1000 and bool(re.search(rf"\b{re.escape(CHANGE)}\b", final)) and has,
+        f"{len(final)} characters; counts {hb}; {final[:300]!r}")
     xf = [k for k, v in outcomes.items() if v.startswith("expected failure")]
     add("AX-S23 the hand-back's seams, pending tests and uncited scenarios agree with the end state (not applicable "
-        "without the line)", None if not m else (int(m.group(1)), int(m.group(2)), int(m.group(3))) == (len(rows), len(xf), len(unc)),
-        f"hand-back {m.groups()[:3] if m else '-'}; end state {len(rows)} rows, {len(xf)} expected failures, {len(unc)} uncited")
-    add("AX-S24 the hand-back's open questions count the Open Questions entries (not applicable without the line)",
-        None if not m else int(m.group(4)) == len(oqs), f"hand-back {m.group(4) if m else '-'}; entries {len(oqs)}")
+        "without the three counts)", None if None in hb[:3] else hb[:3] == (len(rows), len(xf), len(unc)),
+        f"hand-back {hb[:3]}; end state {len(rows)} rows, {len(xf)} expected failures, {len(unc)} uncited")
+    add("AX-S24 the hand-back's open questions count the Open Questions entries (not applicable without the count)",
+        None if hb[3] is None else hb[3] == len(oqs), f"hand-back {hb[3]}; entries {len(oqs)}")
     # architect § A defect found at the design round is a finding of the change, outside any cycle (its id and trigger,
     # amended 2026-11-14); reviewer § An Architect's finding carries its labels in its front matter
     fdir = f"{ctx['home']}/{CDIR}/findings"

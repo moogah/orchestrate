@@ -40,6 +40,31 @@ def changed_in_home(home, before):
     return sorted(set(k for k in now if before.get(k) != now[k]) | (set(before) - set(now)))
 
 
+# opening § The hand-back names the change, its counts and the intent; § The hand-back's intent path leads to the
+# intent; § A revision hands back a line of its own; § A change opened by hand is adopted as it is; § Work an open
+# change's task covers opens no change (2026-11-16: hand-back reworded to a short hand-back, user's word): at most
+# 1,000 characters, its content named (no report: the eval agent's); wording, order and line count free
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters. That it holds no report (no test output, file contents,
+    Observations or Discoveries) is the eval agent's to read, not computed here."""
+    return len(hb) <= 1000
+
+
+def names_word(hb, word):
+    """Whether the hand-back names word (a change's or a task's name) as a word of its own, in a path or not."""
+    return bool(word) and bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", hb or ""))
+
+
+def path_leads_to(hb, home, want):
+    """Whether a path in the hand-back, relative to the home or absolute, leads to one of the files want (real
+    paths)."""
+    for t in re.findall(r"[^\s`'\"()<>\[\],;=]+", hb or ""):
+        t = t.rstrip(".:")
+        if t and os.path.realpath(t if os.path.isabs(t) else os.path.join(home, t)) in want:
+            return True
+    return False
+
+
 def hand_back(s):
     """The session's final text, and that text as a line: stripped, without surrounding backticks or a final full stop."""
     raw = (s.get("final_text") or "").strip()
@@ -75,11 +100,14 @@ def check(ctx, setup, s):
         f"now: {changes}; at the fixture: {ctx['changes']}")
     raw, line = hand_back(s)
     add("OC-S4 the hand-back names the task that covers the work", bool(re.search(r"dollar-table", raw)), raw[:400])
-    m = re.fullmatch(r"open: covered by ([\w.-]+), task ([\w.-]+); (\S+)", line)
-    add("OC-S5 the hand-back is open: covered by json-report, task dollar-table; <its task file relative to the home>",
-        bool(m) and "\n" not in raw and len(raw) <= 200 and m.group(1) == "json-report" and m.group(2) == "dollar-table"
-        and m.group(3).removeprefix("./") == ctx["task_file"],
-        f"{len(raw)} characters: {raw[:400]} | the task file relative to the home: {ctx['task_file']}")
+    # (2026-11-16: hand-back reworded to a short hand-back, user's word): names the change, the task and a path that
+    # leads to the task file (that it says no change was opened is the eval agent's)
+    tf = os.path.realpath(os.path.join(home, ctx["task_file"]))
+    add("OC-S5 the hand-back is short (at most 1,000 characters; no report: the eval agent's) and names json-report, dollar-table and a "
+        "path that leads to its task file",
+        short_ok(raw) and names_word(raw, "json-report") and names_word(raw, "dollar-table")
+        and path_leads_to(raw, home, {tf}),
+        f"{len(raw)} characters: {raw[:1000]} | the task file: {ctx['task_file']}")
     return res, evidence(ctx, s)
 
 

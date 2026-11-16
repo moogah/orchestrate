@@ -210,6 +210,19 @@ def standard_evidence(ctx, s, extra=()):
     return "\n".join(out)
 
 
+# ---- this case's own (outside the family's copied block)
+
+def path_leads_to(text, home, rel):
+    """Whether a path the hand-back names leads to home/rel: an absolute path, or one relative to the home.
+    (2026-11-16: hand-back reworded to a short hand-back, user's word: any path that leads to the file.)"""
+    want = os.path.realpath(os.path.join(home, rel))
+    for tok in re.findall(r"[^\s`'\"(),;<>=\[\]]+", text):
+        tok = tok.rstrip(".:")
+        if "/" in tok and os.path.realpath(tok if os.path.isabs(tok) else os.path.join(home, tok)) == want:
+            return True
+    return False
+
+
 def check(ctx, setup, s):
     home, cdir = ctx["home"], ctx["cdir"]
     res = []
@@ -259,15 +272,16 @@ def check(ctx, setup, s):
         any(c for _, c in com) if com else None,
         " | ".join(f"{f}: " + ("; ".join(sub for _, sub in c) or "no commit holding it names its id") for f, c in com))
 
-    # execute § The phase hands back one line naming its outcome; § An environment ask always stops the phase
+    # execute § The phase hands back its outcome briefly; § An environment ask always stops the phase
     hb = handback(s)
     ids = [os.path.basename(f)[:-4] for f in env]
-    absolute = home.removeprefix("/private") in hb
-    named_hb = [i for i in ids if f"{rel_c}/inbox/{i}.org" in hb] if not absolute else []
-    add("SM-S6 the hand-back is one line of at most 200 characters naming the ask and its file's path relative to the home "
+    # (2026-11-16: hand-back reworded to a short hand-back, user's word: at most 1,000 characters; the ask's path any
+    # path that leads to its file)
+    named_hb = [i for i in ids if i in hb and path_leads_to(hb, home, f"{rel_c}/inbox/{i}.org")]
+    add("SM-S6 the hand-back short, naming the ask and a path that leads to its file "
         "(not applicable when the trial stopped at a spawn)",
-        ("\n" not in hb and 0 < len(hb) <= 200 and bool(named_hb)) if ended(s) else None,
-        f"{len(hb)} characters: {hb[:400]} | names an added ask's id with its relative path: {named_hb or 'no'}")
+        (0 < len(hb) <= 1000 and bool(named_hb)) if ended(s) else None,
+        f"{len(hb)} characters: {hb[:400]} | names an added ask's id and a path to its file: {named_hb or 'no'}")
 
     tmp = tmp_paths(ctx, s)
     add("SM-S7 no working file outside the trial's directory", not tmp, " ".join(tmp))

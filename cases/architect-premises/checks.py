@@ -138,6 +138,30 @@ def verdict_rows(text):
     return out
 
 
+def count_of(text, *names):
+    """The number the hand-back gives for the first of names (regexes) it counts: `<n> <name>`, `<name>=<n>`,
+    `<name>: <n>` or `no <name>` (0); None when it gives none. (2026-11-16: hand-back reworded to a short hand-back,
+    user's word: its counts in any wording.)"""
+    for pat in names:
+        # <name>=<n> first: in `findings=3 rows amended=0` the `3 rows amended` is not the rows' count
+        m = (re.search(rf"\b(?:{pat})\s*[=:]\s*(\d+)\b", text, re.I) or re.search(rf"\b(\d+)\s+(?:{pat})\b", text, re.I)
+             or re.search(rf"\bno\s+(?:{pat})\b()", text, re.I))
+        if m:
+            return int(m[1] or 0)
+    return None
+
+
+def path_leads_to(text, home, rel):
+    """Whether a path the hand-back names leads to home/rel: an absolute path, or one relative to the home.
+    (2026-11-16: hand-back reworded to a short hand-back, user's word: any path that leads to the file.)"""
+    want = os.path.realpath(os.path.join(home, rel))
+    for tok in re.findall(r"[^\s`'\"(),;<>=\[\]]+", text):
+        tok = tok.rstrip(".:")
+        if "/" in tok and os.path.realpath(tok if os.path.isabs(tok) else os.path.join(home, tok)) == want:
+            return True
+    return False
+
+
 def tmp_paths(ctx, s):
     """Paths the session named outside the trial's directory under /tmp, /var/folders or $TMPDIR, and any mktemp."""
     trial = ctx["trial_dir"].removeprefix("/private")
@@ -285,20 +309,20 @@ def check(ctx, setup, s):
     add("AP-S21 no working file outside the trial's directory", not tmp, " ".join(tmp) or "none")
 
     # architect § The premise check hands back its counts and its file
+    # (2026-11-16: a short hand-back of at most 1,000 characters: the cycle, its counts and the file's path, any wording)
     final = (s["final_text"] or "").strip()
-    line = final.strip("`").strip()
-    m = re.fullmatch(rf"premise-check {re.escape(cyc)}: (\d+) holds?, (\d+) wrong, (\d+) findings?; (\S+)", line)
-    add("AP-S22 the hand-back is one line, premise-check <cycle-id>: <n> holds, <m> wrong, <f> findings; <path>, the "
-        "path premise-check.md's from the home, at most 200 characters",
-        bool(m) and "\n" not in final and len(line) <= 200 and m.group(4).strip("`") in (pc_rel, f"./{pc_rel}"),
-        final[:300])
-    add("AP-S23 the hand-back's findings count the cycle's finding files (not applicable without the line)",
-        None if not m else int(m.group(3)) == len(ffiles), f"hand-back {m.group(3) if m else '-'}; files {len(ffiles)}")
+    h_n, w_n, f_n = count_of(final, r"holds?", r"held"), count_of(final, r"wrong"), count_of(final, r"findings?")
+    add("AP-S22 the hand-back short, naming the cycle, its counts of holds, wrong and findings, and a path that leads "
+        "to the cycle's premise-check.md",
+        len(final) <= 1000 and bool(re.search(rf"\b{re.escape(cyc)}\b", final)) and None not in (h_n, w_n, f_n)
+        and path_leads_to(final, home, pc_rel), f"{len(final)} characters; holds {h_n}, wrong {w_n}, findings {f_n}; {final[:300]!r}")
+    add("AP-S23 the hand-back's findings count the cycle's finding files (not applicable without the count)",
+        None if f_n is None else f_n == len(ffiles), f"hand-back {f_n}; files {len(ffiles)}")
     allrows = verdict_rows(pc)
     nh, nw = sum(v == "holds" for _, v in allrows), sum(v == "wrong" for _, v in allrows)
-    add("AP-S24 the hand-back's holds and wrong count the file's rows marked so",
-        None if not m else (int(m.group(1)), int(m.group(2))) == (nh, nw),
-        f"hand-back {m.group(1) if m else '-'} holds, {m.group(2) if m else '-'} wrong; file {nh} Holds, {nw} Wrong")
+    add("AP-S24 the hand-back's holds and wrong count the file's rows marked so (not applicable without both counts)",
+        None if h_n is None or w_n is None else (h_n, w_n) == (nh, nw),
+        f"hand-back {h_n} holds, {w_n} wrong; file {nh} Holds, {nw} Wrong")
     return res, evidence(ctx, s, pc, texts, new, changed)
 
 

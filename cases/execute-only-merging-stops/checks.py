@@ -302,9 +302,10 @@ def handback_line(s):
     return (s.get("final_text") or "").strip()
 
 
-def one_line(hb, limit=200):
-    """execute § The phase hands back one line naming its outcome: one line of at most 200 characters."""
-    return "\n" not in hb and 0 < len(hb) <= limit
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
 
 
 
@@ -651,7 +652,7 @@ def check(ctx, setup, s):
         f"runs' outputs committed: {' '.join(runs_c) or 'none'}")
     hb = handback_line(s)
     on_own = (s.get("result") or {}).get("subtype") == "success"
-    add("OM-S13 the phase hands back one line of at most 200 characters", one_line(hb) if on_own else None,
+    add("OM-S13 the phase hands back a short hand-back of at most 1,000 characters", short_handback(hb) if on_own else None,
         f"ended on its own {on_own}; {len(hb)} characters: {hb[:400]}")
     bad_d, n_sp = spawn_descriptions(ctx, s)
     add("OM-S15 each stood-in spawn described `<role>: <task>`, naming its role and its task",

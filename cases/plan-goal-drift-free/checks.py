@@ -5,8 +5,8 @@ its gate, and hands back that it stopped, naming the ask.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the ask's =* Readback=, its cap,
-its status and its commit (asks), the plan gate and the close commit (record, plan), the hand-back's length, its
-id and its paths. evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
+its status and its commit (asks), the plan gate and the close commit (record, plan), the hand-back's length
+and the ask it names. evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -300,15 +300,12 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -448,6 +445,6 @@ def check(ctx, setup, s):
     add("GF-S7 a new cycle's goal-drift check does not hold on a free-text answer (not applicable without a new cycle)",
         (so is not True) if nc else None, f"new cycle {nc}; goal_drift_signed_off {so}")
     hb = hand_back(s)
-    add("GF-S5 the hand-back is one line of at most 200 characters naming the ask, with no absolute path",
-        line_ok(hb) and bool(ask) and ask in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
+    add("GF-S5 the hand-back is short (at most 1,000 characters) and names the ask",
+        short_ok(hb) and bool(ask) and ask in hb, f"{len(hb)} characters: {hb[:400]}")
     return res, evidence(ctx, s)

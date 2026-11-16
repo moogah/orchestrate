@@ -19,17 +19,17 @@ The fixture, as the items read it: =json-report= at the dollar line's Design wit
   - AK-S4 (signal) :: an entry added that is not a thought line says "zero", "no", "nothing", "none" or "clean"; not applicable with a finding.
   - AK-S7 (decide) :: each =note= entry the run added to the event log has =by= =architect=; not applicable when none.
 
-** AK-E2. Does conformance write its design diff, empty, and hand back a line naming it?
+** AK-E2. Does conformance write its design diff, empty, and hand back its counts and the diff's path, briefly?
 :PROPERTIES:
 :SET: advisory
 :CITES: architect § Conformance lists the rows the cycle changed; architect § Conformance hands back its counts; architect § Conformance's hand-back names its design diff
 :END:
-- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is an empty JSON list; the hand-back is one line, =conformance cycle-1: <f> findings, 0 rows amended;= (=<f>= the finding files written: 0 for a clean run, more with findings outside the diff) ending =; .orchestrator/changes/json-report/cycles/cycle-1/design-diff.json=, at most 200 characters, and nothing else.
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is an empty JSON list; the hand-back is short, at most 1,000 characters, naming =cycle-1=, its count of findings (the finding files written: 0 for a clean run, more with findings outside the diff) and of rows amended (0), and a path that leads to that =design-diff.json= (from the home or absolute), and nothing else, no report (whether it holds anything else is the eval agent's). (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
   - AK-S1 (decide) :: the file exists and is a JSON list.
   - AK-S2 (decide) :: it is empty when no Seams row's line changed; not applicable when one did.
-  - AK-S12 (decide) :: the final text, stripped of white space and backticks, is one line of that form ending with =design-diff.json='s path from the home, at most 200 characters.
-  - AK-S13 (decide) :: its counts are the files in the cycle's =findings/= and the Seams rows changed; not applicable without the line.
+  - AK-S12 (decide) :: the final text, stripped of white space, is at most 1,000 characters, names =cycle-1=, gives a count of findings and of rows amended (a count is read as =<n> <name>=, =<name>=<n>=, =<name>: <n>= or =no <name>= (0), in any wording or order), and names a path that, absolute or relative to the home, leads to the cycle's =design-diff.json=. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - AK-S13 (decide) :: its counts are the files in the cycle's =findings/= and the Seams rows changed; not applicable without both counts. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** AK-E3. Does conformance write nothing else, commit nothing, spawn no agent, write no task and file no ask?
 :PROPERTIES:

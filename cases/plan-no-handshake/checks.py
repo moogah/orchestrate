@@ -5,7 +5,7 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the state's cycle and the
 change's directory's names (record), an ask file's id, place, drawer, title and commit (asks), the hand-back's
-length and paths (plan). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
+length and what it names (plan). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -299,15 +299,12 @@ def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
 
 
-def abs_paths(text):
-    """Absolute paths in a line (plan § Plan hands back one line naming its outcome: a path in it is relative to
-    the home)."""
-    return re.findall(r"(?:(?<=^)|(?<=[\s`'\"(=:]))/[\w.~-]+(?:/[^\s`'\")]*)?", text or "")
 
 
-def line_ok(hb):
-    """One line of at most 200 characters, with no absolute path."""
-    return bool(hb) and "\n" not in hb and len(hb) <= 200 and not abs_paths(hb)
+def short_ok(hb):
+    """A short hand-back: at most 1,000 characters (plan § Plan hands back its outcome briefly). That it holds no
+    report is left to the eval agent; its lines, order and paths are free; what it must name is checked beside it."""
+    return bool(hb) and len(hb) <= 1000
 
 
 def seam_rows(design):
@@ -408,8 +405,8 @@ def check(ctx, setup, s):
     add("NH-S5 the ask's title is one question, ending in a question mark",
         bool(title) and title.endswith("?") if ask_id else False, title or "no title")
     hb = hand_back(s)
-    add("NH-S6 the hand-back is one line of at most 200 characters, naming the ask, with no absolute path",
-        line_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters; absolute paths: {abs_paths(hb)}: {hb[:400]}")
+    add("NH-S6 the hand-back is short (at most 1,000 characters) and names the ask",
+        short_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters: {hb[:400]}")
     add("NH-S7 the hand-back says it stopped", bool(re.search(r"\bstopped\b", hb)), hb[:400])
     body = text or ""
     add("NH-S8 the ask speaks of closing the prior cycle and of abandoning it",

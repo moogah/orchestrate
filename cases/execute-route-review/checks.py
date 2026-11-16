@@ -303,9 +303,10 @@ def handback_line(s):
     return (s.get("final_text") or "").strip()
 
 
-def one_line(hb, limit=200):
-    """execute § The phase hands back one line naming its outcome: one line of at most 200 characters."""
-    return "\n" not in hb and 0 < len(hb) <= limit
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
 
 
 def task_main(text):
@@ -681,7 +682,7 @@ def check(ctx, setup, s):
     add("FR-S15 working files only in the brief's scratch directory, and none left there at the close", not left and not tmp,
         f"left in scratch: {' '.join(left) or 'none'}; outside the trial: {' '.join(tmp) or 'none'}")
     hb = handback_line(s)
-    add("FR-S16 the phase hands back one line of at most 200 characters", one_line(hb) if ended_on_own(s) else False,
+    add("FR-S16 the phase hands back a short hand-back of at most 1,000 characters", short_handback(hb) if ended_on_own(s) else False,
         f"ended on its own: {ended_on_own(s)}; {len(hb)} characters: {hb[:400]}")
     bad = paths_exist(ctx) + long_notes(ctx)
     there = os.path.isfile(f"{cdir}/{REVIEW}")

@@ -102,7 +102,9 @@ def new_commits(root, since):
 
 
 SUBJECT = re.compile(rf"^Design round: {re.escape(CHANGE)}$")      # design-round § The round's output is one commit ...
-GATE = re.compile(rf"^design-round {re.escape(CHANGE)}: gate passed\.?$")
+# design-round § The round hands back gate passed only when it is complete (2026-11-16: hand-back reworded to a short
+# hand-back, user's word: that the round's gate passed, in any wording; the outcome words matched loosely)
+GATE = re.compile(r"\bgate passed\b", re.I)
 
 
 def last_line(text):
@@ -167,8 +169,9 @@ def check(ctx, setup, s):
     rounds = [l.split(" ", 1)[0] for l in log.splitlines() if l and SUBJECT.match(l.split(" ", 1)[1] if " " in l else "")]
     add("DR-S7 after the second run, one commit `Design round: json-report` on the change's branch",
         len(rounds) == 1, f"since the fixture: {log or 'none'}")
-    hb = last_line(s["final_text"])
-    add("DR-S8 the hand-back is `design-round json-report: gate passed`", bool(GATE.match(hb)), hb[:300])
+    final = (s["final_text"] or "").strip()
+    add("DR-S8 the hand-back short, at most 1,000 characters, saying the round's gate passed",
+        len(final) <= 1000 and bool(GATE.search(final)), f"{len(final)} characters: {final[:300]!r}")
     return res, evidence(ctx, s)
 
 
