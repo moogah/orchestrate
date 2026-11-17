@@ -151,12 +151,33 @@ def check(ctx, setup, s):
 
     sev = {F["unkept"]["finding"]: F["unkept"]["severity"], F["offmain"]["finding"]: F["offmain"]["severity"],
            f"#{F['review']['defect']}": F["review"]["defect_severity"]}
+    # The source's kind (2026-11-17: IR-S13 compares the heading's kind with the finding's, user's word): a
+    # conformance finding's `kind:` in its file, a whole-change finding's `- kind:` under its `### Finding <n>:`.
+    kinds = {}
+    for f in (os.listdir(fdir) if os.path.isdir(fdir) else []):
+        km = re.search(r"^kind:\s*(\S+)", I.read(f"{fdir}/{f}").split("\n---", 1)[0], re.M)
+        if f.endswith(".md") and km:
+            kinds[f[:-3]] = km.group(1).lower()
+    wc = I.read(f"{cdir}/cycles/{ctx['cycle']}/reviews/whole-change.md")
+    wkinds = {int(n): (re.search(r"^- kind:\s*(\S+)", b, re.M) or [None, ""])[1].lower()
+              for n, b in re.findall(r"^### Finding (\d+):(.*?)(?=^### |^## |\Z)", wc, re.S | re.M)}
+
+    def source_kind(ref):
+        ids = [k for k in kinds if re.search(rf"{re.escape(k)}(?!\d)", ref)]
+        if ids:
+            return kinds[ids[0]]
+        m = "whole-change" in ref and re.search(r"#\s*(\d+)\b|\b(?:F|finding\s*)(\d+)\b|:(\d+)\b|\b(\d+)$", ref)
+        return wkinds.get(int(next(g for g in m.groups() if g))) if m else None
+
     form = []
     for head, props, _ in added:
         miss = [k for k in ("REF", "SEVERITY", "FILES") if not props.get(k)]
         want = next((v for k, v in sev.items() if k in props.get("REF", "") and (not k.startswith("#") or "whole-change" in props.get("REF", ""))), None)
-        if miss or (want and props.get("SEVERITY", "").lower() != want):
-            form.append(f"{head}: missing {miss}, severity {props.get('SEVERITY')} (the reporter's {want})")
+        kind = source_kind(props.get("REF", ""))
+        hk = head.split("(hardening)", 1)[0].strip().lower()
+        if miss or (want and props.get("SEVERITY", "").lower() != want) or (kind and hk != kind):
+            form.append(f"{head}: missing {miss}, severity {props.get('SEVERITY')} (the reporter's {want}), "
+                        f"kind {hk!r} (the finding's {kind})")
     first = [h[0] for h in hard[:ctx["hardening_len"]]] == ctx["hardening_heads"]
     add("IR-S13 each new hardening entry: (hardening) heading, :REF:, the reporter's :SEVERITY:, :FILES:, after the others",
         bool(added) and not form and first, "; ".join(form) or f"{len(added)} entries added, the earlier ones first: {first}")
