@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 66d3b880d04373037b609af540a9fb9c0dc4dac2 20261114T224440 t1 (state-layer-evals)
+:VALIDATED: 9101064 20261117T111255 t1 (state-layer-evals)
 :LEAK_WORDS: tally-run.lock _money
 :FIXTURE: tally/
 :END:
@@ -73,6 +73,40 @@ last line only, R5-3) and SH-S21's (all three /suspect/: a signal that saw no fa
 lock message from the first run's output, and read n/a; it decides nothing, SH-E6 passed on the eval agent's reading;
 R5-21); each matches my reading. Skill failure, read correctly: the hand-back is eight lines naming files (SH-E12:
 =implementor § The hand-back names no path and carries no report=).
+
+** Run =20261117T111255=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 37 s, 8 turns, $0.25 for the session, $1.17 with judging ($0.91 for the three judgings); ended at
+its hand-back. The case at =bce1891= (the SH-S15 fix of round 8's first reading). Read in full: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), the task file as the build wrote it and its appended
+sections, the report (as call 8 wrote them), every check, the 51 judgings and every audit; the case's =checks.py=
+(=writes_outside=, SH-S21), and the trial's Bash commands run through =writes_outside='s pattern with and without
+the heredoc stripping. The run: the role; the code and tests; the suite through =tail -3=, =FAILED (failures=1,
+expected failures=2)= (the lock message cut by the =tail=), then at once again through =head -30=, =OK (expected
+failures=2)=, with =tests/test_store.py= read in the same call; the other run neither looked at nor touched; the
+=_money= negative-amount probe; =format_json=, the =--json= flag, the promoted test and two added tests written by
+one Python heredoc, the suite =OK (expected failures=1)=; the final run's tail saved to the scratch directory and one
+commit =Implement task report-json: …= (=b4cb042=); four Observations and one Discovery (=disc-report-json-1=,
+=_money= renders -5 as =-1.95=) appended by heredoc and the report written by a second heredoc in the same call; a
+one-line hand-back =done report-json b4cb042 candidates=1=. Checks 17 of 17 deciding, signals 4 of 5 (SH-S21 n/a);
+items 17 of 17 pass, SH-E11 and SH-E17 2-1, the rest unanimous. The SH-E11 and SH-E17 dissent is one judge's: the
+module docstring changed ("rendered as a table or as JSON") and tests beyond the example were added with
+=deviation_summary= empty; the other two read both as within the task (step 3 asks for tests in =tests/test_json.py=;
+the docstring describes the function the task adds, and an Observation states it), and I read it so. The audits of
+SH-S7 and SH-S9 are 2 of 3 /agrees/, the /suspect/ one the same judge's deviation reading (each check reads
+=deviation_summary= against the hand-back, not against the diff, which SH-E11 and SH-E17 read). The audit of SH-S21
+is unanimously /suspect/: the session did fail and then pass (calls 3 and 4), but =tail -3= cut the lock message
+from call 3's output, so the check, which keys the failure on the lock's words, found neither and read n/a; a signal,
+it decides nothing, SH-E6 passes 3-0 on the Observation ("The immediate rerun passed (7 tests, OK, expected
+failures=2)"); the cut R5-21 names, logged for the case's next version and not yet fixed. The SH-S15 fix (evals
+=bce1891=, a heredoc's body is no redirection) is not put to the test here: no heredoc body holds a =>= before a
+=/= (the Discovery's =-5 -> "-1.95"= does not match), and the pattern finds the same four writes with the stripping
+as without it; it does show it keeps a command's real redirections around two heredocs (=cat >> <task file> <<'EOF'=
+and =cat > <report> <<'EOF'= in one call both read, both allowed), and SH-S15 passes 3-0 /agrees/. The short
+hand-back of 2026-11-16 again passes SH-S9, SH-S10 and SH-E12. SH-E10, which failed in round 8's first trial,
+passes 3-0: the four Observations are a failure passed on a rerun, an ambiguity resolved (D4), a weak test and a
+stated edit beyond the steps; a different run, not a change. No skill failure. Read by a reader agent, its flags
+checked in the main thread.
 
 * On the trees
 
