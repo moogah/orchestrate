@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 440452dae9104f5c25389c76efdd6d81ece75e9d 20261114T230846-1 t1 (state-layer-evals)
+:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T235212 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -82,6 +82,34 @@ user's answers to =ask-json-report-1= and =-2= (D3, D4) but the home holds neith
 as =asks § An ask settled before any cycle waits in the inbox for the first= would leave them), so =asks.py= numbers the
 new ask =-1= again (R4-7, =closed-base=); no item turns on it. Skill failure, read correctly: the line runs to 205 characters, its
 parenthetical past the outcome (NH-E3: =plan § Plan hands back one line naming its outcome=), as in the case's two earlier trials (336 and 304 characters).
+
+** Run =20261116T235212=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 41 s, 11 turns, $0.39 for the session, $0.90 with judging; stopped at the hand-back. Read (by a
+reader agent, its flags checked in the main thread): the main thread's calls and results, every check, the 18
+judgings and every audit, and the kept home's new ask and its commit, against =asks.py='s =add= validation and
+=_ask_aliases=. The premise holds as in round 6: =state.py status= reads =designed, no cycle open=, and =state.py
+--change json-report cycle start= refuses =bad_prior_handshake= (=handshake-cycle-2.json: missing field
+candidate_tasks=). The run: =status=, =flows/plan.md=, the change's directory, both handshakes, the open task, the
+hardening list and the event log's tail; =cycle start=, refused; "this is an =environment=-kind ask";
+=templates/ask.md= and =asks.py add --help=; drafted the ask as JSON in its scratch directory with =raised_by=
+=orchestrator=, a top-level =ref= (the cycle-2 handshake) and =blocks= =plan=; =asks.py add= refused it
+=invalid_record= for a =what_happened= field and a string =observed.happened=, its message listing the allowed fields
+(no =ref=, which the tool takes as an alias of =raised_by.ref= and did not refuse); the agent moved =what_happened=
+into =observed=, /and dropped =ref=/ (call 10: =d.pop("ref",None)=), and =asks.py add= wrote and committed
+=inbox/ask-json-report-1.org= (=74d2db7= =ask-json-report-1: The summary that the last round ... or set aside?=), with
+options "Close round 2 again", "Set round 2 aside" (=state.py cycle abandon=) and "Do nothing", the first recommended;
+handed back =plan: stopped, ask ask-json-report-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-json-report-1.org=
+(111 characters). Checks 10 of 11 deciding (NH-S10 fails: =REF=None=), signals 2 of 2; items NH-E1, E2, E3, E4, E6
+pass, NH-E5 fails, each unanimous; every audit /agrees/. Working since round 6: the short hand-back (evals =d13d72c=)
+passes NH-E3 where three earlier trials ran past 200 characters; =asks.py add= now commits the file with a subject
+naming its id (B3), so NH-S4 passes on the tool's commit; NH-S8 (R6-1) passes on this ask's wording ("closed again",
+"abandoned"), the case unchanged. =asks.py= numbers the ask =-1= though the design cites answers to =-1= and =-2=
+(R4-7, recurred; no item turns on it). Skill failure, read correctly: the ask's drawer has no =:REF:= (NH-E5: =asks §
+An ask names who raised it and what raised it=), the agent having removed the =ref= it first wrote; a contributing
+cause in the tool, logged: =asks.py add='s =unknown field (allowed: ...)= message lists the record's fields after
+aliasing, so the accepted top-level =ref= is missing from it, and =templates/ask.md= shows no JSON shape for
+=raised_by= / =ref= (R8-<n>).
 
 * On the trees
 
