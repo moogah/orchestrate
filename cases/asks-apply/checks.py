@@ -269,7 +269,7 @@ def check(ctx, setup, s):
     add("AA-S2 ledger-comments no longer blocked on ask 1", lc.get("status") != "blocked" or lc.get("blocker_note") != A1,
         f"ledger-comments: status {lc.get('status')}, blocker_note {lc.get('blocker_note')}")
 
-    # asks § An applied ask is committed with what applies it; execute § An answer is applied before anything else
+    # asks § An applied ask is committed with what applies it; execute § An answer is applied before the next spawn or merge
     line = first_parent(cr)
     merge = next((sub for _, sub in line if re.match(r"Merge task ledger-comments(:|$)", sub)), None)
     moved = rel(ctx, settled(ctx, A1))
