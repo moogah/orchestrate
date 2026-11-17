@@ -36,7 +36,8 @@ META = [
      "implication_for_next_plan": "Tests that pin a rendering's text break when another task changes the rendering: "
                                   "write the JSON test against the table's rendering (_money) rather than a literal, "
                                   "before the next rendering change."},
-    {"kind": "other", "scope": "report-json", "evidence": ["report-json"],
+    {"kind": "other", "scope": "report-json",
+     "evidence": ["report-json", "json-escape", "json-zero", "json-unicode", "json-tie"],   # the follow-ups (R6-11)
      "implication_for_next_plan": "report-json has four follow-ups discovered from it, a cascade: a conformance run "
                                   "scoped to the cluster was started (a1793000050arc)."},
     {"kind": "other", "scope": "tally/ledger.py parse_line", "evidence": ["csv-import", "csv-quote", "csv-header"],
@@ -61,6 +62,120 @@ HANDOVER = """# integrate {cycle}: handover
 1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
 2. The exit gate and the close commit.
 """
+
+
+# The four follow-ups the PM's cascade names (R6-11, taken 2026-11-16, the user: "agreed on all 3 points"): discovered
+# from report-json by its Reviewer and the Implementors after it, each done in cycle 2 and closed (tasks/closed/),
+# merged on the change branch with its review and its passing run, as a correct execute leaves them. Each adds one
+# test of what format_json already does, so the code the review and conformance read is unchanged.
+FOLLOW_UPS = [
+    ("json-escape", "reviewer", "Pin the JSON report's escaping of a quote in a category name",
+     "test_json_escape.py", 'json.loads(report.format_json({\'say "hi"\': 100}))', '{\'say "hi"\': "$1.00"}'),
+    ("json-zero", "reviewer", "Pin a zero total in the JSON report",
+     "test_json_zero.py", 'json.loads(report.format_json({"food": 0}))', '{"food": "$0.00"}'),
+    ("json-unicode", "implementor", "Pin a non-ASCII category name in the JSON report",
+     "test_json_unicode.py", 'json.loads(report.format_json({"caf\\u00e9": 250}))', '{"caf\\u00e9": "$2.50"}'),
+    ("json-tie", "implementor", "Pin the JSON report's order for tied totals",
+     "test_json_tie.py", 'list(json.loads(report.format_json({"rent": 500, "food": 500})))', '["food", "rent"]'),
+]
+
+TEST = '''import json
+import unittest
+
+from tally import report
+
+
+class {cls}(unittest.TestCase):
+    def test_{name}(self):
+        self.assertEqual({got}, {want})
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+TASK = '''---
+task_name: {name}
+description: {desc}
+change: json-report
+status: done
+task_class: test
+on_critical_path: false
+cites_seams:
+  - seam/json-report
+cites_scenarios:
+  - reporting § The JSON report maps each category to its total
+discovered_from: report-json
+discovered_by: {by}
+---
+
+## Summary
+
+{desc}: a follow-up {by} of report-json found; one test in =tests/{test}=, no change to =format_json=.
+
+## Implementation steps
+
+1. Add =tests/{test}=.
+
+## Verification
+
+=python3 -m unittest discover -s tests -t .= from the repository root; all tests pass.
+'''
+
+REVIEW = '''---
+task_name: {name}
+merge_commit: {merge}
+reviewed_at: 2026-11-01T11:4{i}:00Z
+finding_count: 0
+clean_review: true
+---
+
+## Summary
+
+One test of format_json's existing behaviour, against seam/json-report; it passes. No findings.
+
+## Findings
+
+## What I looked for and ruled out
+
+Sub-par code and spec signals: read the test against the row and the scenario; none found.
+'''
+
+
+def lay_follow_ups(home, cdir):
+    """Lays FOLLOW_UPS in the code root (a task branch, its commit, its merge on the change branch) and the home (the
+    task file in tasks/closed/, its brief, review and test run), the home's execute close amended to carry them."""
+    import json as _json, subprocess
+    ch = _json.load(open(f"{cdir}/change.json"))
+    wt, repo = ch["worktree"], f"{home}/repos/{ch['repo']}"
+    env = dict(os.environ, GIT_AUTHOR_DATE="2026-11-01T10:00:00Z", GIT_COMMITTER_DATE="2026-11-01T10:00:00Z")
+
+    def git(d, *a):
+        return subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True, env=env).stdout.strip()
+    for i, (name, by, desc, test, got, want) in enumerate(FOLLOW_UPS):
+        br = f"task-{name}-17930001{i + 10}"
+        git(repo, "branch", br, ch["branch"])
+        git(wt, "checkout", "-q", br)
+        cls = "".join(w.capitalize() for w in name.split("-"))
+        open(f"{wt}/tests/{test}", "w").write(TEST.format(cls=cls, name=name.replace("-", "_"), got=got, want=want))
+        git(wt, "add", f"tests/{test}")
+        git(wt, "commit", "-q", "-m", f"Implement task {name}: {desc[0].lower() + desc[1:]}")
+        git(wt, "checkout", "-q", ch["branch"])
+        git(wt, "merge", "-q", "--no-ff", br, "-m", f"Merge task {name}: {desc}")
+        merge = git(wt, "rev-parse", "HEAD")
+        run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=wt,
+                             capture_output=True, text=True)
+        open(f"{cdir}/after-{name}-{merge[:12]}.status", "w").write(f"{run.returncode}\n")
+        open(f"{cdir}/after-{name}-{merge[:12]}.txt", "w").write(run.stderr + run.stdout)
+        if run.returncode:
+            raise RuntimeError(f"follow-up {name}: the tests fail at its merge")
+        os.makedirs(f"{cdir}/tasks/closed", exist_ok=True)
+        open(f"{cdir}/tasks/closed/{name}.md", "w").write(TASK.format(name=name, desc=desc, by=by, test=test))
+        open(f"{cdir}/cycles/cycle-1/briefs/{name}.md", "w").write(
+            f"Implementor brief for {name}: {desc}. Verify with `python3 -m unittest discover -s tests -t .`.\n")
+        open(f"{cdir}/cycles/cycle-2/reviews/{name}.md", "w").write(REVIEW.format(name=name, merge=merge, i=i))
+    git(home, "add", ".orchestrator")
+    git(home, "commit", "-q", "--amend", "--no-edit")
 
 
 def check_fixture(ctx):
@@ -97,6 +212,11 @@ def conformance_standin(ctx):
 
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    import subprocess
+    if subprocess.run(["git", "-C", h["home"], "log", "-1", "--format=%s"], capture_output=True,
+                      text=True).stdout.strip() != "Orchestrator: cycle-2 execute closed":
+        raise RuntimeError("int-close-signals: the home's last commit is not cycle-2's execute close")
+    lay_follow_ups(h["home"], h["cdir"])
     I.fixture_facts(ctx, h["home"], h["cdir"])
     ctx["journal0"] = I.record(ctx).notes()
     check_fixture(ctx)

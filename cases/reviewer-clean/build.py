@@ -22,6 +22,49 @@ HOME = "integrate-lc"                               # the library's home (a2-cov
 TASK = "ledger-comments"
 
 
+
+# The design's Context, phrased so the merge leaves it true (2026-11-16, the user: "agreed"; plan.org § Decided, the
+# reviewer-clean and item 4 rows): the library's dollar Design says comment lines are "=#= today, and =;= too once
+# =seam/ledger-comments= is built", which ledger-comments' merge makes untrue now that a Context is kept current
+# (architect § The Context describes the code as it stands now). The case's own build rewrites the sentence in the
+# restored code repository's history, before the home's record is written from it, so every commit, merge and run
+# file after it follows; the library is left as it is.
+CONTEXT_OLD = "(a line whose first character is =#= today, and =;= too once =seam/ledger-comments= is built)"
+CONTEXT_NEW = "(the lines =load= reads as comments)"
+FILTER = f"""import os
+p = "docs/changes/json-report/design.org"
+if os.path.isfile(p):
+    t = open(p).read()
+    open(p, "w").write(t.replace({CONTEXT_OLD!r}, {CONTEXT_NEW!r}))
+"""
+
+
+def context_kept_true(restore):
+    """L.restore, then the Context sentence rewritten through the code repository's history (every branch); the old
+    objects pruned. Refuses a repository whose change branch does not then hold the new sentence."""
+    def wrapped(point, dest, branch="main"):
+        restore(point, dest, branch)
+        script = f"{os.path.dirname(dest)}/.context-filter.py"
+        open(script, "w").write(FILTER)
+        env = dict(os.environ, FILTER_BRANCH_SQUELCH_WARNING="1")
+        try:
+            subprocess.run(["git", "-C", dest, "filter-branch", "-f", "--tree-filter", f"python3 {script}", "--",
+                            "--all"], check=True, capture_output=True, text=True, env=env)
+        finally:
+            os.remove(script)
+        for ref in L.git(dest, "for-each-ref", "--format=%(refname)", "refs/original").split("\n"):
+            if ref:
+                L.git(dest, "update-ref", "-d", ref)
+        L.git(dest, "reflog", "expire", "--expire=now", "--all")
+        L.git(dest, "gc", "-q", "--prune=now")
+        L.git(dest, "reset", "-q", "--hard", branch)
+        design = L.git(dest, "show", f"{L.CHANGE}:docs/changes/{L.CHANGE}/design.org")
+        if CONTEXT_NEW not in design or CONTEXT_OLD in design:
+            raise RuntimeError("the design's Context sentence was not rewritten (the library's dollar Design changed?)")
+        return L.git(dest, "rev-parse", "HEAD")
+    return wrapped
+
+
 def code_root(name, h):
     for path, branch in L.HOMES[name].get("worktrees", []):
         if branch == L.CHANGE:
@@ -99,7 +142,12 @@ def reviewed(root, cdir):
 
 def build(ctx):
     orch = ctx["orchestrate"]
-    h = L.home(HOME, ctx["trial_dir"], orch)
+    restore = L.restore
+    L.restore = context_kept_true(restore)             # the Context kept true across the merge (2026-11-16)
+    try:
+        h = L.home(HOME, ctx["trial_dir"], orch)
+    finally:
+        L.restore = restore
     home = h["home"]
     root = code_root(HOME, h)
     p = paths(ctx["trial_dir"], home)

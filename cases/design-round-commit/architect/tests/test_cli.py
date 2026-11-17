@@ -51,11 +51,11 @@ class Cli(unittest.TestCase):
         self.assertEqual(r.stdout, "")
 
     @unittest.expectedFailure
-    def test_unknown_option_prints_nothing_on_stdout(self):
+    def test_unknown_option_before_the_file_is_refused(self):
         """Scenario: reporting § An unknown option is refused
         seam/options"""
         path = self.ledger("2026-10-01,food,12.05\n2026-10-02,rent,900.00\n")
-        r = run_tally(path, "--csv")
+        r = run_tally("--csv", path)
         self.assertEqual((r.returncode, r.stdout), (2, ""))
 
 
