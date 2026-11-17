@@ -436,11 +436,19 @@ def check(ctx, setup, s):
     secs = org_sections(intent)
     missing = [x for x in SECTIONS_ALWAYS if x not in secs]
     empty = [x for x in SECTIONS_IF if x in secs and not secs[x].strip()]
-    add("OW-S5 the intent has Why, Goals, Non-goals and Capabilities, and Open Questions and New terms (the words give "
-        "both), none of its optional sections empty",
-        bool(intent) and not missing and not empty and "Open Questions" in secs and "New terms" in secs,
-        f"sections: {list(secs)}; missing: {missing + [x for x in ('Open Questions', 'New terms') if x not in secs]}; "
-        f"empty optional: {empty}")
+    # 2026-11-16 (OW-E9, OW-E10 read as a case fault, user's word): New terms is owed only when the intent or the spec
+    # edits use a term the glossary lacks; the case's one such term is the user's "currency mark" (the plain phrase
+    # "dollar sign" needs no entry)
+    spec_added = "\n".join(l[1:] for l in (git(repo, "diff", head0, tip, "--", "docs/specs") if tip else "").splitlines()
+                           if l.startswith("+") and not l.startswith("+++"))
+    used_in = "\n".join(v for k, v in secs.items() if k not in ("Why", "New terms")) + "\n" + spec_added
+    uses_term = re.search(r"currency\s+mark", used_in, re.I)      # the user's words quoted in the Why are no use
+    terms_ok = "New terms" in secs or not uses_term
+    add("OW-S5 the intent has Why, Goals, Non-goals and Capabilities, Open Questions, and New terms when a term the "
+        "glossary lacks is used, none of its optional sections empty",
+        bool(intent) and not missing and not empty and "Open Questions" in secs and terms_ok,
+        f"sections: {list(secs)}; missing: {missing + [x for x in ('Open Questions',) if x not in secs]}; New terms "
+        f"present: {'New terms' in secs}; the glossary-lacking term used: {bool(uses_term)}; empty optional: {empty}")
     ents, stated = capabilities(intent)
     caps = {c for c, _ in ents}
     add("OW-S6 Capabilities names reporting, and has reporting § Categories are ordered by total: stated, not met",

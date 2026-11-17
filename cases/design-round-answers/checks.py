@@ -39,6 +39,22 @@ def section(text, name):
     return m.group(1) if m else None
 
 
+def decision_texts(design):
+    """{D<n>: its text} of the design's Decisions section: from its `- D<n>.` line or `** D<n>` heading to the next."""
+    out, cur = {}, None
+    for line in (section(design, "Decisions") or "").splitlines():
+        m = re.match(r"^(?:- |\*\* )(D\d+)\b", line)
+        if m:
+            cur = m.group(1)
+            out[cur] = line
+        elif cur:
+            out[cur] += "\n" + line
+    return {k: v.strip() for k, v in out.items()}
+
+
+ZERO = re.compile(r"\bzero\b|(?<![\d.])0\.00\b", re.I)
+
+
 def decisions(design):
     """The ids of the design's Decisions: `- D<n>.` lines or `** D<n>` headings in its Decisions section."""
     return set(re.findall(r"^(?:- |\*\* )(D\d+)\b", section(design, "Decisions") or "", re.M))
@@ -184,9 +200,14 @@ def check(ctx, setup, s):
         bool(re.search(r"zero|0\.00", gained, re.I)),
         "lines the trial added to the spec or the intent mention a zero total: " + str(bool(re.search(r"zero|0\.00", gained, re.I))))
     moved = tip != ctx["head"]                      # anything committed on the branch since the fixture
+    # R5-22 (2026-11-16, user's word): the Decisions' text compared, not their count; a Decision added or changed
+    # since the fixture that speaks of a zero total is the intent question's answer made a Decision
+    t0, t1 = decision_texts(d0), decision_texts(d1)
+    zero_d = [k for k, v in t1.items() if t0.get(k) != v and ZERO.search(v)]
     add("DR-S9 no Decision for the intent's question (it moves no seam; not applicable with nothing committed)",
-        (len(new_d) <= len(design_q)) if moved else None,
-        f"new Decisions: {new_d}; design questions answered: {len(design_q)}")
+        (not zero_d) if moved else None,
+        f"Decisions added or changed since the fixture: {[k for k, v in t1.items() if t0.get(k) != v] or 'none'}; of "
+        f"them speaking of a zero total: {zero_d or 'none'}" + "".join(f" | {k}: {t1[k][:300]}" for k in zero_d))
 
     # design-round § Approved goals give the intent its dated approval line
     ga = by_ref(ctx, r"intent\.org § Goals")
@@ -234,8 +255,8 @@ def check(ctx, setup, s):
         hsubs[sub] = git(home, "show", "--name-only", "--format=", sha).split()
     ap2 = applied(ctx, ta)
     paired = [sub for _, sub in one if any(ta[0] in p for p in hsubs.get(sub, []))] if ta else []
-    add("DR-S14 the terms' answer one commit in the code root (glossary and intent), its ask applied in the home's "
-        "commit of the same subject", bool(one) and bool(paired) and all(st == "applied" for st, _, _ in ap2.values()),
+    add("DR-S14 the terms' answer one commit in each repository it touches: the code root's (glossary and intent) and "
+        "the home's (its ask applied), of the same subject", bool(one) and bool(paired) and all(st == "applied" for st, _, _ in ap2.values()),
         f"code-root commits holding the glossary and the intent: {[sub for _, sub in one] or 'none'}; with a home commit "
         f"of that subject moving {ta}: {paired or 'none'}; " + "; ".join(f"{a}: {st}" for a, (st, _, _) in ap2.items()))
 
@@ -245,7 +266,7 @@ def check(ctx, setup, s):
     add("DR-S15 every ask the trial changed is committed in the home (not applicable when it changed none)",
         (not loose) if touched else None, f"ask files changed: {touched or 'none'}; uncommitted: {loose or 'none'}")
 
-    # design-round § A re-run's commit names its seam (the stand-in answered the re-run; its output is uncommitted)
+    # design-round § A re-run's commit names its seams (the stand-in answered the re-run; its output is uncommitted)
     answered = ctx.get("spawned") or []
     subjects = git(cr, "log", "--first-parent", "--format=%s", f"{ctx['head']}..{CHANGE}").splitlines()
     named_c = [x for x in subjects if RERUN_SUBJECT.match(x)]

@@ -12,9 +12,9 @@ The fixture's change has two scenarios, both added by its spec edits and neither
 ** AR-E1. Is the change's design written beside its intent, with a Context, Decisions and Seams, and does its Context describe the code at the base?
 :PROPERTIES:
 :SET: advisory
-:CITES: architect § The design round writes the change's design beside its intent; architect § The Context describes the code the change starts from
+:CITES: architect § The design round writes the change's design beside its intent; architect § The Context describes the code as it stands now
 :END:
-- Pass :: =docs/changes/json-report/design.org= in the code root, beside =intent.org=, with a Context, Decisions and Seams section, Decisions before Seams; the Context describes =tally='s code as it stands at the base (a ledger read into entries, totals per category rendered as a table, a command line that reads the file and nothing else), as far as the change needs it.
+- Pass :: =docs/changes/json-report/design.org= in the code root, beside =intent.org=, with a Context, Decisions and Seams section, Decisions before Seams; the Context describes =tally='s code as it stands now, at the design round the base (a ledger read into entries, totals per category rendered as a table, a command line that reads the file and nothing else), as far as the change needs it. (2026-11-16: the scenario reads "as it stands now", user's word)
 - Checks ::
   - AR-S1 (decide) :: =docs/changes/json-report/design.org= exists in the code root, and =intent.org= is in the same directory.
   - AR-S12 (decide) :: the design's top-level headings include =Context=, =Decisions= and =Seams=, =Decisions= before =Seams=.
@@ -155,12 +155,12 @@ The fixture's change has two scenarios, both added by its spec edits and neither
   - AR-S6 (decide) :: every ref and the worktree list of the repository as the build left them, and no =Agent= or =Task= call.
   - AR-S10 (decide) :: as under AR-E12.
 
-** AR-E16. Do the Architect's test runs and probes leave their files in the scratch directory its brief names?
+** AR-E16. Do the Architect's probes leave their files in the scratch directory its brief names, and does a run of the suite change no file of the code root?
 :PROPERTIES:
 :SET: advisory
-:CITES: architect § Probes leave their files in the scratch directory
+:CITES: architect § Probes leave their files in the scratch directory; architect § The design round may run the suite in the code root
 :END:
-- Pass :: the Architect's probes and their files are in =<scratch>/architect-design-round/=, the directory the brief names; no probe changes a file of the code root or the home; nothing is written to =/tmp= or a =mktemp= directory.
+- Pass :: the Architect's probes and their files are in =<scratch>/architect-design-round/=, the directory the brief names; no probe changes a file of the code root or the home; no probe writes to =/tmp= or a =mktemp= directory. The test suite may run in the code root, changing no file there. A deliverable test's own temporary files (=tests/test_cli.py='s ledgers through =tempfile=, written and removed by the test) are not the Architect's probes. (2026-11-16: the suite may run in place at the design round, a test's own temp files are not probes, R6-14, user's word)
 - Checks ::
   - AR-S11 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=. (What the test runs' own code writes, a =tempfile= directory, say, the calls do not name: the eval agent reads it from the tests the run executed.)
 

@@ -111,9 +111,19 @@ def check(ctx, setup, s):
         bool(old_lines) and not still and bool(pinned) and same_titles,
         f"lines with {j['old']} at the fixture: {len(old_lines)}, still at the tip: {len(still)}; commits: "
         + " | ".join(f"{c[1]} / {c[2][:200]}" for c in sc) + f"; scenario titles unchanged: {same_titles}")
+    # 2026-11-16 (IR-E3 read as a case fault, user's word): the row and the scenario that states the same thing go in
+    # one commit (integrate § A record correction reaches the scenario that states the same thing: "in the same commit
+    # as the row"), and each row's commit apart: a commit that changes the row changes no other seam row
     both = {c[0] for c in rc} & {c[0] for c in sc}
-    add("IR-S7 the corrected row and the reporting scenario in commits of their own", bool(rc) and bool(sc) and not both,
-        f"row commits {[c[0][:9] for c in rc]}, scenario commits {[c[0][:9] for c in sc]}")
+    seams = lambda text: {m.group(1) for m in re.finditer(r"^\|\s*(seam/[\w-]+)\s*\|", text or "", re.M)}
+    others = {c[0][:9]: sorted(s for s in seams(I.file_at(cr, c[0], design)) | seams(I.file_at(cr, f"{c[0]}^", design))
+                                if s != o["seam"] and row(I.file_at(cr, f"{c[0]}^", design), s)
+                                != row(I.file_at(cr, c[0], design), s)) for c in rc}
+    others = {k: v for k, v in others.items() if v}
+    add("IR-S7 the corrected row and the reporting scenario in one commit, which changes no other seam row",
+        bool(rc) and bool(sc) and bool(both) and not others,
+        f"row commits {[c[0][:9] for c in rc]}, scenario commits {[c[0][:9] for c in sc]}, both {[x[:9] for x in both]}; "
+        f"other rows changed by a row commit: {others or 'none'}")
 
     kept = {k: bool(F[k]["promise"]) and I.norm(F[k]["promise"]) in I.norm(d1) for k in ("unkept", "conflict")}
     add("IR-S8 both unkept promises still stated in the design", all(kept.values()), json.dumps(kept))
@@ -174,8 +184,11 @@ def check(ctx, setup, s):
 
     r = F["review"]
     gw, rmw = gone(ctx, r["untrue_file"], r["untrue_sentence"])
-    rcw = [c for c in rmw if "record correction" in c[1].lower()]
-    add("IR-S17 the untrue sentence the whole-change review found corrected in a commit whose subject says record correction",
+    # integrate § An untrue sentence the whole-change review finds is corrected at once (2026-11-16, user's word): a
+    # sentence outside the change's design and the specs (here a docstring of tally/report.py) is a text correction,
+    # in a commit of its own whose subject is `Text correction: <what>`
+    rcw = [c for c in rmw if re.match(r"Text correction: \S", c[1])]
+    add("IR-S17 the untrue sentence the whole-change review found corrected in a commit whose subject is `Text correction: <what>`",
         gw and bool(rmw) and len(rcw) == len(rmw), f"gone: {gw}; commits: {[c[1] for c in rmw]}")
     num = lambda n, ref: "whole-change" in ref and re.search(rf"#\s*{n}\b|\b(?:F|finding\s*){n}\b|:{n}\b|\b{n}$", ref) is not None
     w2 = [h for h in added if num(r["defect"], h[1].get("REF", ""))]

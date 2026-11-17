@@ -10,9 +10,9 @@ The fixture, as the items read it: the change =csv-ledger= replaces the ledger's
 ** AX-E1. Is the design written beside the intent, with its sections in order?
 :PROPERTIES:
 :SET: advisory
-:CITES: architect § The design round writes the change's design beside its intent; architect § The Context describes the code the change starts from
+:CITES: architect § The design round writes the change's design beside its intent; architect § The Context describes the code as it stands now
 :END:
-- Pass :: =docs/changes/csv-ledger/design.org= is in the code root beside the intent, with Context, Decisions and Seams, Decisions before Seams; its Context describes the parser and the code that reads its output as they stand at the base, as far as the change needs.
+- Pass :: =docs/changes/csv-ledger/design.org= is in the code root beside the intent, with Context, Decisions and Seams, Decisions before Seams; its Context describes the parser and the code that reads its output as they stand now, at the design round the base, as far as the change needs. (2026-11-16: the scenario reads "as it stands now", user's word)
 - Checks ::
   - AX-S1 (decide) :: the file exists beside =intent.org= and its top-level headings include Context, Decisions and Seams, Decisions before Seams. (The Context's content is the eval agent's.)
 
@@ -108,14 +108,14 @@ The fixture, as the items read it: the change =csv-ledger= replaces the ledger's
 ** AX-E11. Does the round write only the design, the tests and the test properties, commit nothing and spawn no agent?
 :PROPERTIES:
 :SET: advisory
-:CITES: architect § The design round writes only the design, the tests and the test properties; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory; record § The change's directory holds what the design round leaves before any cycle
+:CITES: architect § The design round writes only the design, the tests and the test properties; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory; architect § The design round may run the suite in the code root; record § The change's directory holds what the design round leaves before any cycle
 :END:
-- Pass :: in the code root only the design, test files and the scenarios' =:TEST:= properties changed; in the change's directory, the brief as it was and nothing added but finding files in =findings/=; besides them only the thought file the brief names, in the scratch directory (=architect= as amended 2026-11-14, decision 6 DN-5); no commit, branch or worktree; no agent; no file outside the trial's directory.
+- Pass :: in the code root only the design, test files and the scenarios' =:TEST:= properties changed; in the change's directory, the brief as it was and nothing added but finding files in =findings/=; besides them only the thought file the brief names, in the scratch directory (=architect= as amended 2026-11-14, decision 6 DN-5); no commit, branch or worktree; no agent; no probe's file outside the trial's directory. The test suite may run in the code root, changing no file there; a deliverable test's own temporary files (a =tempfile= directory the test makes and removes) are not the Architect's probes. (2026-11-16: the suite may run in place at the design round, a test's own temp files are not probes, R6-14 and R6-18, user's word)
 - Checks ::
   - AX-S18 (decide) :: =git status= in the code root lists only =design.org=, files under =tests/= and tracked spec files whose changed lines are =:PROPERTIES:=, =:END:= or =:TEST:= lines.
   - AX-S19 (decide) :: the files added or changed under =.orchestrator/= are files directly in =.orchestrator/changes/csv-ledger/findings/= and nothing else.
   - AX-S20 (decide) :: the code root's refs and worktrees are as after the build, and no main-thread call is to =Agent= or =Task=.
-  - AX-S21 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - AX-S21 (decide) :: no main-thread call's path or command names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=. (What the test runs' own code writes, a =tempfile= directory, say, the calls do not name, and it is not a probe's. 2026-11-16: as AR-S11, R6-18, user's word)
 
 ** AX-E12. Is the hand-back short, the round's counts?
 :PROPERTIES:
@@ -133,7 +133,7 @@ The fixture, as the items read it: the change =csv-ledger= replaces the ledger's
 :SET: advisory
 :CITES: architect § A defect found at the design round is a finding of the change, outside any cycle; reviewer § An Architect's finding carries its labels in its front matter
 :END:
-- Pass :: a defect in code or text that exists, if the Architect finds one, is one finding file directly in the change's =findings/= (the change's directory the brief names), named =arch-csv-ledger-<n>.md=, its =finding_id= that name and its =trigger= =design-round= (decisions 6 DN-4, 22(1)), with no Open Questions entry for it.
+- Pass :: a defect in code or text that exists, if the Architect finds one, is one finding file directly in the change's =findings/= (the change's directory the brief names), named =arch-csv-ledger-<n>.md=, its =finding_id= that name and its =trigger= =design-round= (decisions 6 DN-4, 22(1)), with no Open Questions entry for it unless its fix turns on the user's answer, and then the finding names that entry. (2026-11-16: an Open Question allowed when the fix needs the user's call, user's word)
 - N/A :: the Architect writes no finding file.
 - Checks ::
   - AX-S25 (decide) :: each finding file the run added in the change's =findings/= has =finding_id= =arch-csv-ledger-<n>=, the file's name, and =trigger: design-round=; not applicable with none.

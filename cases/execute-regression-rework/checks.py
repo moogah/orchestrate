@@ -552,10 +552,13 @@ def check(ctx, setup, s):
         named and bool(runf), f"spawns {len(sp)}; names {BROKE} {named}; run named {runf.group(0) if runf else None}; "
         f"(task text held: {bool(first) and summ in norm(g)}, RX-S6's)")
     briefs = added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/[^/]+")
-    good = [b for b in briefs if (lambda t: summ in norm(t) and re.search(rf"after-{re.escape(BROKE)}-[0-9a-f]{{12}}", t))(
+    # execute § A re-spawned Implementor's brief names its task and the scope of its fix (2026-11-16, user's word: it
+    # names the task's file in the home, not its text): the path tasks/<open|closed>/<task>.md
+    tfile = re.compile(rf"tasks/(?:open|closed)/{re.escape(BROKE)}\.md")
+    good = [b for b in briefs if (lambda t: tfile.search(t) is not None and re.search(rf"after-{re.escape(BROKE)}-[0-9a-f]{{12}}", t))(
         open(f"{home}/{b}", errors="replace").read())]
-    add("RX-S6 the rework's brief saved in a file of its own in the cycle's briefs/, holding the task's text and the "
-        "failing run's file", bool(good), "added: " + (" ".join(briefs) or "none") + "; holding both: " + (" ".join(good) or "none"))
+    add("RX-S6 the rework's brief saved in a file of its own in the cycle's briefs/, naming the task's file and the "
+        "failing run's file", bool(good), "added: " + (" ".join(briefs) or "none") + "; naming both: " + (" ".join(good) or "none"))
     wt, kept = worktree_of(ctx, BROKE)
     add("RX-S7 the rework works in the task's kept worktree, named in its spawn",
         (kept and wt.removeprefix("/private") in g.replace("/private", "")) if first else False,

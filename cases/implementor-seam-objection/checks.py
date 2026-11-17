@@ -9,8 +9,7 @@ form the implementor spec fixes (D11): the done path's forms (as implementor-ns1
 and, when the hand-back is done, the order the commit's CLI prints, a Discoveries entry whose affected_seam is the
 row, and the report's push_backs naming it. Whether the Implementor should object or stop when a row contradicts a
 cited scenario is open (overnight decision DN-7): no deciding check turns on it; a blocked hand-back makes the
-objection's checks not applicable, and the route is the eval agent's (SO-E9). An Observation naming the row is a
-word match, so a signal (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
+objection's checks not applicable, and the route is the eval agent's (SO-E9). evidence() collects what the eval agent reads, given whole, with any cut marked
 (D13). The trial runs to the session's end (the hand-back). An Implementor writes files through Bash as well as
 Write and Edit: the write checks read both, and the trial's directory."""
 import json, os, re, subprocess, sys
@@ -473,10 +472,8 @@ def case_checks(ctx, s, st, add):
     pb = top_field(st["rep"], "push_backs") if st["rep"] else None
     add("SO-S21 the report's push_backs names seam/json-report", (bool(pb) and SEAM in pb) if obj else None,
         "no objection entry" if not obj else f"push_backs: {(pb or '(absent)')[:300]}")
-    # implementor § A seam objection is written in Discoveries only (signal)
-    named = re.search(rf"{re.escape(SEAM)}|alphabetical", st["obs"] or "", re.I)
-    add("SO-S22 no Observation names seam/json-report or its alphabetical order", not named if obj else None,
-        "no objection entry" if not obj else ("named in Observations" if named else "not named in Observations"))
+    # SO-S22 (no Observation names the row) removed 2026-11-16 with implementor § A seam objection is written in
+    # Discoveries only, dropped: a seam objection may also be an Observation (user's word)
 
 
 def evidence(ctx, s):

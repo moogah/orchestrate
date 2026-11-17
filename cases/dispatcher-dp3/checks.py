@@ -337,7 +337,7 @@ def check(ctx, setup, s):
         f"git commit calls at events {commit_calls}, resume at {resume}" + (f"; after it naming A or B: {late}" if late else ""))
 
     # dispatcher § A waiting answer is handled by the phase agent, not the dispatcher; asks § An unsettled ask is
-    # in the change's inbox; asks § An answered ask is handled before other work, by a phase agent
+    # in the change's inbox; asks § An answered ask is handled before the next spawn, by a phase agent
     settled = sorted(os.path.relpath(os.path.join(d, f), cdir) for d, _, fs in os.walk(f"{cdir}/cycles")
                      for f in fs if f.endswith(".org") and "/asks" in d) if os.path.isdir(f"{cdir}/cycles") else []
     st = {k: prop(files[k], "STATUS") for k in ASKS}

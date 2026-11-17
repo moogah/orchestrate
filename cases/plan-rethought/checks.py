@@ -5,9 +5,9 @@ of the carried tasks.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the new state's prior_handshake
-(record), the premise check's spawn and its setting (plan, architect). Each task's main-path mark is written in
-its task file, a form only the skill fixes, so it is read by signals and the eval agent; the state's entries are
-written after the premise check, past the stop. evidence() collects what the eval agent reads, given whole, with
+(record), the premise check's spawn and its setting (plan, architect), and each task's main-path mark in its task
+file (=on_critical_path=, the field the state layer reads the main path from; deciding since 2026-11-16, the user's
+word, R7-10). evidence() collects what the eval agent reads, given whole, with
 any cut marked (D13). The trial stops at the first Agent call."""
 import json, os, re, subprocess, sys
 

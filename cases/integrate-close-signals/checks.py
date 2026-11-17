@@ -44,8 +44,8 @@ def check(ctx, setup, s):
     cands = I.candidates(hs)
     thought = [c for c in cands if c.get("critical") is False and th and
                (th[:60] in I.norm(str(c.get("quote"))) or (len(I.norm(str(c.get("quote")))) > 20 and I.norm(str(c.get("quote")))[:60] in th))]
-    other = [c for c in cands if c.get("critical") is False and c not in thought]
-    add("CS-S7 a candidate, not critical, for the pattern's concrete work", bool(other), json.dumps(cands)[:1200])
+    # CS-S7 (a candidate for the pattern's concrete work) removed 2026-11-16 with integrate § A pattern that names
+    # concrete work becomes a candidate, dropped (user's word)
     add("CS-S8 a candidate, not critical, quoting the thought that names a prior", bool(thought), json.dumps(cands)[:1200])
     fixed = (("harden", "rethink", "stop"), ("revise", "split", "abandon", "continue"))   # the MVP and goal-drift asks
     rest = [i for i, p in new.items() if i not in obs and I.ask_kind(ctx, i, p) == "decision"

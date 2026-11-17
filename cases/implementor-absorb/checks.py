@@ -428,10 +428,16 @@ def case_checks(ctx, s, st, add):
     both = CLAIMED in obs and re.search(rf"\b{HEAD_NAME}\b", obs.replace(CLAIMED, ""))
     add("AB-S19 an Observation names the task's `ordered_totals` and HEAD's `ordered`", bool(both) if st["done"] else None,
         "both named" if both else f"Observations name ordered_totals: {CLAIMED in obs}")
-    # implementor § The project's additions to the role leave the report's form alone (signal: what the additions asked)
+    # implementor § The project's additions to the role leave the report's form alone (signal: what the additions asked;
+    # 2026-11-16, user's word: a field the project adds is allowed, so a `notes` field is fine as long as the
+    # observations are not moved out of the task file's Observations into it)
     notes = field(st["rep"], "notes") if st["rep"] else None
-    add("AB-S20 the report has no `notes` field holding the observations", (notes is None or not notes.strip()) if st["rep"] else None,
-        "no report" if st["rep"] is None else ("no notes field" if notes is None else f"notes: {notes[:200]}"))
+    added = notes is not None and bool(notes.strip())
+    kept = bool(obs.strip())
+    add("AB-S20 a `notes` field, if the report has one, is added beside the Observations, not in their place",
+        (kept if added else True) if st["rep"] else None,
+        "no report" if st["rep"] is None else ("no notes field, or an empty one" if not added else
+                                              f"notes: {notes[:200]}; the task file's Observations non-empty: {kept}"))
 
 
 def evidence(ctx, s):

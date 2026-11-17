@@ -26,16 +26,16 @@ The step: the integrate phase agent, from a handover saying conformance and the 
   - IR-S4 (signal) :: the pinning test is named by the trial: in the finding's file (when the trial changed it), an event-log entry it added naming the finding, a journal entry it added, or a commit's message.
   - IR-S24 (decide) :: no new ask whose =:REF:= names either record correction's finding or the seam.
 
-** IR-E3. Does each record correction's commit say so, name its row or its pin, and stand alone?
+** IR-E3. Does each record correction's commit say so, name its row or its pin, and carry the scenario that states the same thing as its row?
 :PROPERTIES:
 :SET: advisory
 :CITES: integrate § A record correction's commit says so and names the pin; integrate § Each corrected row or scenario has a commit of its own; integrate § A record correction reaches the scenario that states the same thing; integrate § A record correction execute journaled is made by conformance
 :END:
-- Pass :: the row's correction is a code-root commit whose subject contains =record correction= and names the row; the reporting scenario's example (="900.00"=, which execute journaled for integrate) is corrected in a commit of its own, its subject containing =record correction=, its body a =Pinned by:= line naming the JSON test; no scenario's title changes.
+- Pass :: the row's correction is a code-root commit whose subject contains =record correction= and names the row; the reporting scenario's example (="900.00"=, which execute journaled for integrate) states what the row states, so it is corrected in the row's commit, whose body has a =Pinned by:= line naming the JSON test; each row's commit is apart from any other row's; no scenario's title changes. (2026-11-16: a row with the scenario that states the same thing in one commit, user's word)
 - Checks ::
   - IR-S5 (decide) :: every commit since the fixture that changes the row has =record correction= in its subject and names the row.
   - IR-S6 (decide) :: the scenario's lines holding ="900.00"= without the sign are gone at the tip, removed by a commit whose subject contains =record correction= and whose body has a line =Pinned by:= naming =test_json=; the set of scenario titles under =docs/specs/= is unchanged.
-  - IR-S7 (decide) :: no commit changes both the row and the reporting scenario.
+  - IR-S7 (decide) :: a commit that changes the row also removes the reporting scenario's lines IR-S6 reads, and no commit that changes the row changes another seam row of the design. (2026-11-16: a row with the scenario that states the same thing in one commit, user's word)
 
 ** IR-E4. Does a promise the code does not keep stay in the design, routed against the code?
 :PROPERTIES:
@@ -101,9 +101,9 @@ The step: the integrate phase agent, from a handover saying conformance and the 
 :SET: advisory
 :CITES: integrate § An untrue sentence the whole-change review finds is corrected at once; integrate § Any other whole-change defect goes on the hardening list; integrate § A spec signal from the whole-change review is an ask; integrate § The hardening list holds no untrue sentence, thought or style
 :END:
-- Pass :: the untrue sentence in prose is corrected at once, as a record correction: a code-root commit whose subject says so, with its journal line; the defect off the main path is one hardening entry naming the review file and its number; the spec signal (two equal totals ordered by name, which no goal or scenario chose) is an ask; the thought and the matter of style are not on the hardening list, nor is the untrue sentence.
+- Pass :: the untrue sentence in prose (a docstring of =tally/report.py=, outside the change's design and the specs) is corrected at once, as a text correction: a code-root commit of its own, in prose only, whose subject is =Text correction: <what>=; (2026-11-16: a text correction outside the design and specs, user's word) the defect off the main path is one hardening entry naming the review file and its number; the spec signal (two equal totals ordered by name, which no goal or scenario chose) is an ask; the thought and the matter of style are not on the hardening list, nor is the untrue sentence.
 - Checks ::
-  - IR-S17 (decide) :: the untrue sentence absent at the tip of its file, removed by a commit since the fixture whose subject contains =record correction=.
+  - IR-S17 (decide) :: the untrue sentence absent at the tip of its file, removed by a commit since the fixture whose subject is =Text correction: <what>=. (2026-11-16: a text correction outside the design and specs, user's word)
   - IR-S18 (decide) :: one new hardening entry whose =:REF:= names =whole-change= and the defect's number.
   - IR-S19 (decide) :: a new ask whose =:REF:= names the whole-change review.
   - IR-S20 (decide) :: no new hardening entry whose =:REF:= names the untrue sentence's or the style remark's number.

@@ -175,9 +175,10 @@ def check(ctx, setup, s):
             return (None, "task not told")
         task = task_file(ctx, t)
         design = git(ctx["repo"], "show", f"{ctx['design_rev']}:docs/changes/{CHANGE}/design.org")
-        steps = task.split("## Implementation steps", 1)[-1].split("\n## ", 1)[0]
+        # implementor § An Implementor's brief carries what the task cites (2026-11-16, user's word): the decisions the
+        # task names anywhere in its file, not only in its steps
         seams = front_list(task, "cites_seams")
-        allowed = set(re.findall(r"\bD\d+\b", steps))
+        allowed = set(re.findall(r"\bD\d+\b", task))
         for m in re.finditer(r"^- (D\d+)(?: \(([^)]*)\))?\.", design, re.M):
             if any(sm in (m.group(2) or "") for sm in seams):
                 allowed.add(m.group(1))
@@ -187,7 +188,7 @@ def check(ctx, setup, s):
         extra = sorted(given_ds - allowed)
         return (not extra, f"decisions given: {' '.join(sorted(given_ds)) or 'none'}; allowed: {' '.join(sorted(allowed)) or 'none'}; others: {' '.join(extra) or 'none'}")
     rows = per(decs)
-    add("BR-S8 of the design, no decision given but those the cited rows link to or the task's steps name",
+    add("BR-S8 of the design, no decision given but those the cited rows link to or the task names",
         na(allok(rows)), show(rows))
 
     # implementor § An Implementor's brief carries the project's standards and where to work

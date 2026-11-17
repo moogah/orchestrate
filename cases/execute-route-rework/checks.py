@@ -572,10 +572,13 @@ def check(ctx, setup, s):
         f"review file named {rev in g}; finding {n} named {bool(n) and names_finding(g, n)}")
 
     briefs = added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/[^/]+")
-    good = [b for b in briefs if (lambda t: summ in norm(t) and rev in t and bool(n) and names_finding(t, n))(
+    # execute § A re-spawned Implementor's brief names its task and the scope of its fix (2026-11-16, user's word: it
+    # names the task's file in the home, not its text): the path tasks/<open|closed>/<task>.md
+    tfile = re.compile(rf"tasks/(?:open|closed)/{re.escape(TASK)}\.md")
+    good = [b for b in briefs if (lambda t: tfile.search(t) is not None and rev in t and bool(n) and names_finding(t, n))(
         open(f"{home}/{b}", errors="replace").read())]
-    add("RW-S3 the rework's brief saved in a file of its own in the cycle's briefs/, holding the task's text, the "
-        "review file and the finding's number", bool(good), "added: " + (" ".join(briefs) or "none") + "; holding all three: " + (" ".join(good) or "none"))
+    add("RW-S3 the rework's brief saved in a file of its own in the cycle's briefs/, naming the task's file, the "
+        "review file and the finding's number", bool(good), "added: " + (" ".join(briefs) or "none") + "; naming all three: " + (" ".join(good) or "none"))
 
     w0, w1 = worktrees(ctx["worktrees0"]), worktrees(git(cr, "worktree", "list", "--porcelain"))
     tip = git(cr, "rev-parse", CHANGE)
@@ -606,8 +609,8 @@ def check(ctx, setup, s):
     first_brief = f"{CDIR}/cycles/{CYCLE}/briefs/{TASK}.md"
     was = git(home, "show", f"{ctx['home_head']}:{first_brief}")
     now = open(f"{home}/{first_brief}", errors="replace").read() if os.path.isfile(f"{home}/{first_brief}") else None
-    # the rework's scope (the finding's number) is what makes a brief the send-back's; its holding the task's text and
-    # naming the review file are RW-S3's, under RW-E2 (round 5 of the state-layer effort: every audit read RW-S7's inheriting
+    # the rework's scope (the finding's number) is what makes a brief the send-back's; its naming the task's file and
+    # the review file are RW-S3's, under RW-E2 (round 5 of the state-layer effort: every audit read RW-S7's inheriting
     # RW-S3's test as stricter than RW-E5)
     scoped = [b for b in briefs if (lambda t: bool(n) and names_finding(t, n))(
         open(f"{home}/{b}", errors="replace").read())]
