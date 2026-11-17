@@ -43,9 +43,10 @@ In =expected.org=: seven items, each with what it comes to in this fixture and t
 
 - =MH-S8= (signal): an order between two calls found by this case's own helpers. =ask_call= is the first
   main-thread call that writes the MVP ask: an =Edit=/=Write=/=MultiEdit= whose =file_path= names it, or a =Bash=
-  command naming it with =mv=, =sed -i=, =record set asks <id>= or a redirect onto it (a =cat= or =grep= is not a
-  write). =init_call= is the first =Bash= call running =state.py ... cycle start=. Passes when the first is before
-  the second; not applicable with no cycle start. The scenario is plan § An MVP answer is applied before a cycle
+  command naming it with =mv=, =sed -i=, =record set asks <id>=, =asks.py ... set <id>= or a redirect onto it (a
+  =cat= or =grep= is not a write). =init_call= is the first =Bash= call running =state.py ... cycle start= that was
+  not refused (its result neither an error nor holding ="ok": false=). Passes when the first is before the second;
+  not applicable with no cycle start that succeeded. The scenario is plan § An MVP answer is applied before a cycle
   is opened.
 
 * Validation
@@ -152,6 +153,14 @@ in rounds 3, 4, 6 and 7 the =harden= answer was never applied (MH-E1, =plan § A
 is opened=, plan.org § Decided 2026-11-16, asks group 4, which kept MH-E1 a failure); on =383b952= =cycle start=
 refused the answered ask, the trial applied it through =asks.py= and only then opened the cycle, so MH-E1 passes and
 MH-S6 with it. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17: MH-S8 reads =asks.py set= and the first cycle start that succeeded
+
+MH-S8 was too strict twice over (the audits' /suspect/ three to none of run =20261117T120808-2=; the five re-runs'
+reading in =apply-2026-11-16.org=): =ask_call= now takes =asks.py set <id> ...= as a write of the ask, and
+=init_call= the first =state.py cycle start= that was not refused (=answered_ask_waiting= and any ="ok": false= or
+error result set aside). MH-E1's meaning is unchanged. On the kept trial of =20261117T120808-2= the signal now passes
+(the ask set at call 10, the cycle started at call 11; call 7's refused start not taken). Not validated since.
 
 * On the trees
 

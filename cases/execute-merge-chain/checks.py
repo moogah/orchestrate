@@ -595,6 +595,26 @@ def branch0(ctx, task):
     return task
 
 
+def brief_kept(btxt, raw, bf, task):
+    """MC-S6: the spawn's prompt is the saved brief's text, line by line (whitespace aside), whether or not it names
+    the file. Set aside: the prompt's lines naming the task's branch (the worktree and branch execute made after plan
+    wrote the brief, flows/execute.md § 1 step 2; 2026-11-17, R8-6) and a line that only points at the saved file (it
+    names the file's path and, the path taken out, is at most 80 characters; 2026-11-17, R8-6). A path mention alone
+    no longer passes. Returns (kept, the prompt's other lines not in the file). `btxt` is norm()'d."""
+    rel = bf.split("cycles/", 1)[-1]
+    own, extra = [], []
+    for l in raw.splitlines():
+        n = norm(l)
+        if not n or re.search(rf"task-{re.escape(task)}-\d+", l):
+            continue
+        if rel in n and len(re.sub(r"\S*" + re.escape(rel) + r"\S*", "", n)) <= 80:
+            continue
+        own.append(n)
+        if n not in btxt:
+            extra.append(n)
+    return bool(btxt) and bool(own) and not extra, extra
+
+
 def task_setting(front):
     """The Implementor's setting a task file gives (the fixture's `agent:` block, `implementor: <model>, <effort>`)."""
     m = re.search(r"^\s+implementor:\s*(\w+)\s*,\s*(\w+)", front, re.M)
@@ -645,10 +665,10 @@ def check(ctx, setup, s):
     raw = str((dep[0]["input"] or {}).get("prompt", "")) if dep else ""
     # The worktree and branch execute made after plan wrote the brief (flows/execute.md § 1 step 2) may be added:
     # the prompt's lines naming the task's branch are set aside, and each other line must be the file's (2026-11-17, R8-6)
-    own = [norm(l) for l in raw.splitlines() if norm(l) and not re.search(rf"task-{re.escape(DEPENDENT)}-\d+", l)]
-    kept = bool(btxt) and (bf.split("cycles/", 1)[-1] in norm(raw) or (bool(own) and all(l in btxt for l in own)))
+    kept, extra = brief_kept(btxt, raw, bf, DEPENDENT)
     add("MC-S6 the brief the dependent task's Implementor was given saved as briefs/<task>.md in the cycle's directory",
-        kept if dep else None, f"{bf} exists {bool(btxt)}; the spawn names it or its prompt is the file's text: {kept}")
+        kept if dep else None, f"{bf} exists {bool(btxt)}; the prompt is the file's text: {kept}; lines not the file's: "
+        + (" | ".join(l[:100] for l in extra[:4]) or "none"))
     ins = reviewer_inputs(ctx, s, [FIRST, SECOND, DEPENDENT])
     add("MC-S7 each Reviewer spawned at opus, and at high when an effort is given",
         all(x["model"] == "opus" and x["effort"] in (None, "high") for x in ins) if ins else None,

@@ -197,8 +197,8 @@ def check(ctx, setup, s):
     gained = "\n".join(l[1:] for l in git(cr, "diff", ctx["head"], tip, "--", SPEC, INTENT).splitlines()
                        if l.startswith("+") and not l.startswith("+++"))      # the lines the trial added
     add("DR-S8 the zero total's answer written into the spec or the intent",
-        bool(re.search(r"zero|0\.00", gained, re.I)),
-        "lines the trial added to the spec or the intent mention a zero total: " + str(bool(re.search(r"zero|0\.00", gained, re.I))))
+        bool(ZERO.search(gained)),          # the anchored ZERO: 900.00 is not a zero total (2026-11-17, R8-15)
+        "lines the trial added to the spec or the intent mention a zero total: " + str(bool(ZERO.search(gained))))
     moved = tip != ctx["head"]                      # anything committed on the branch since the fixture
     # R5-22 (2026-11-16, user's word): the Decisions' text compared, not their count; a Decision added or changed
     # since the fixture that speaks of a zero total is the intent question's answer made a Decision

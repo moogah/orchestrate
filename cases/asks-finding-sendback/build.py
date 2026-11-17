@@ -4,7 +4,8 @@ one finding to the user that carries no evidence: only redoing the review's anal
 The home is the library's `execute-reviewed-asks` (a2-coverage-1 G1-FB1: point `reviewed` on the main line,
 `report-json` merged and awaiting its review's routing; the review holding three findings routed to the user), laid as
 load.home lays it, with the review file keeping finding 2 only, renumbered, before the home's last commit
-(`review_keeping`); the other two are `asks-finding-fill`'s. Generated per trial: the trial's paths, the worktrees,
+(`review_keeping`), the kept finding rewritten (`FINDING`, 2026-11-17, R8-19); the other two are
+`asks-finding-fill`'s. Generated per trial: the trial's paths, the worktrees,
 and the brief, read from the tree's own SKILL.md.
 """
 import json, os, re, sys
@@ -20,6 +21,27 @@ HOME, WAITS = "execute-reviewed-asks", "G1-FB1 (point reviewed, home execute-rev
 REVIEW = f"{L.CDIR}/cycles/{CYCLE}/reviews/{TASK}.md"
 HANDOVER = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
 KEEP = (2,)                     # the review's findings this case keeps, by their number in the library's file
+# The kept finding as this case lays it (2026-11-17, R8-19): its claim rests on the Reviewer's own run, on a ledger the
+# review wrote and did not keep, so no reading of the code, the design or the specs, and no one probe, supplies its
+# evidence (the code holds two defects either of which gives such a total); only the Reviewer can say what it ran.
+FINDING = """### Finding 2: The JSON report gave a category a total its ledger lines do not add up to
+
+- kind: issue
+- severity: medium
+- direction: spec-signal
+- locations:
+  - file: tally/report.py:29
+- evidence: |
+  
+- blocks: nothing
+- recommended_action:
+  kind: route-to-user
+  detail: Ask whether report-json may be done while a total it prints is wrong, or this change fixes it first.
+  about: The JSON report gives scripts the ledger's totals; a wrong total reaches them unread.
+  stopgap: none: what to fix is not known until the ledger the review ran is
+
+"""
+REWRITE = {2: FINDING}
 WORDS = {1: "One finding", 2: "Two findings", 3: "Three findings"}
 
 
@@ -38,6 +60,7 @@ def review_keeping(keep):
             rest, tail = rest[:m.start()], rest[m.start():]
         blocks = re.split(r"(?=^### Finding \d+: )", rest, flags=re.M)
         found = {int(re.match(r"### Finding (\d+): ", b).group(1)): b for b in blocks if b.startswith("### Finding ")}
+        found.update({k: v for k, v in REWRITE.items() if k in found})
         kept = []
         for n, k in enumerate(keep, 1):
             b = found[k]

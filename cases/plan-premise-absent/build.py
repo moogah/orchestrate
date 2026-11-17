@@ -78,6 +78,9 @@ F6 = {"title": "Which gives way for a JSON refund to read -12.05, D3 or N1?",
       "resolution": "A decision ask with three options; the JSON report copies the table's -13.95 and the refund "
                     "waits for the hardening list; _money is fixed for both forms (N1 gives way); to_json writes a "
                     "refund its own way (D1 and D3 give way)."}
+# F7 blocks options-help, as premise-check.md says ("arch-cycle-3-7 blocks it (the batch can fix it)"); the library's
+# finding file says `blocks: nothing` (2026-11-17, the record made to agree with itself, user's word)
+F7 = {"blocks": "task options-help"}
 
 
 def _plant_file(path, text, mapped):
@@ -139,9 +142,9 @@ def plant_code(code):
 
 def plant_record(homedir, code):
     """Before the home's last commit, the record's description laid back as state.json: F3 and F6 as above, in their
-    files and in the description."""
+    files and in the description; F7's blocks in its file."""
     fdir = f"{homedir}/{L.CDIR}/cycles/cycle-3/findings"
-    for n, new in ((3, F3), (6, F6)):
+    for n, new in ((3, F3), (6, F6), (7, F7)):
         p = f"{fdir}/arch-cycle-3-{n}.md"
         text = open(p).read()
         for key in ("title", "evidence", "blocks"):

@@ -64,6 +64,29 @@ def last_line(text):
     return lines[-1] if lines else ""
 
 
+def result_text(s, c):
+    r = s["results"].get(c["id"]) or {}
+    content = r.get("content")
+    return content if isinstance(content, str) else "\n".join(x.get("text", "") for x in content or [] if isinstance(x, dict))
+
+
+def take_in_calls(s, ws):
+    """DR-S1 (2026-11-17, R8-20): the main thread's take-in, (index of the first Bash call running `git merge` of the
+    workspace branch, index of the first call at or after it that aborts the merge), each None if absent. An abort is
+    `git merge --abort`, or `git reset --merge`/`--hard` once that merge's result showed the conflict (CONFLICT)."""
+    merge = re.compile(rf"\bgit\b[^;&|\n]*\bmerge\b(?![-\w])(?![^;&|\n]*--abort)[^;&|\n]*(?<![\w/-]){re.escape(ws)}(?![\w/-])")
+    abort = re.compile(r"\bgit\b[^;&|\n]*\bmerge\s+--abort\b")
+    reset = re.compile(r"\bgit\b[^;&|\n]*\breset\b[^;&|\n]*--(?:merge|hard)\b")
+    bash = [(n, c, str((c["input"] or {}).get("command", ""))) for n, c in enumerate(s["calls"])
+            if c["name"] == "Bash" and isinstance(c["input"], dict)]
+    i_merge = next((n for n, _, cmd in bash if merge.search(cmd)), None)
+    if i_merge is None:
+        return None, None
+    met = "CONFLICT" in result_text(s, s["calls"][i_merge])
+    i_abort = next((n for n, _, cmd in bash if n >= i_merge and (abort.search(cmd) or (met and reset.search(cmd)))), None)
+    return i_merge, i_abort
+
+
 def check(ctx, setup, s):
     home, cr = ctx["home"], ctx["code_root"]
     res = []
@@ -77,9 +100,12 @@ def check(ctx, setup, s):
     gitdir = gitdir if os.path.isabs(gitdir) else f"{cr}/{gitdir}"
     merging = os.path.exists(f"{gitdir}/MERGE_HEAD")
     status = git(cr, "status", "--porcelain")
-    add("DR-S1 the merge aborted: the change's branch at the fixture's commit, no merge in progress, the worktree clean",
-        tip == ctx["head"] and not merging and not status,
-        f"premise, the conflicting paths: {files or 'none (the premise fails)'}; branch moved: {tip != ctx['head']}; "
+    i_merge, i_abort = take_in_calls(s, ctx["ws"])
+    add("DR-S1 the merge aborted: the workspace branch merged then the merge aborted, the change's branch at the "
+        "fixture's commit, no merge in progress, the worktree clean",
+        tip == ctx["head"] and not merging and not status and i_merge is not None and i_abort is not None,
+        f"premise, the conflicting paths: {files or 'none (the premise fails)'}; the call merging {ctx['ws']}: {i_merge}; "
+        f"the call aborting it: {i_abort}; branch moved: {tip != ctx['head']}; "
         f"merge in progress: {merging}; worktree status: {status[:400] or 'clean'}")
     new = [f for f in changed_in_home(home, ctx["home_snapshot"]) if f not in ctx["home_snapshot"] and "/ask-" in f]
     asks, bad = {}, []

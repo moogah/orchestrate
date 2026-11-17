@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:LEAK_WORDS: format_json
+:LEAK_WORDS: format_json json-command
 :FIXTURE: tally/
 :VALIDATED: 1c2c8d5 20261117T125709 t1 (state-layer-evals)
 :END:
@@ -23,8 +23,8 @@
 * Input
 
 - The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance, the whole-change review and the PM's agent pass have run (=FIX= =pm_handback=), and the inbox, goal drift, the routing and the close are next.
-- The fixture :: the library's =int-goal-drift= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B; the cycle in integrate; the intent not divergent. The PM's pass is the build's (=integ.py= =pm_pass=, =FIX=): an empty =meta-discoveries.json= and, in the handover, its hand-back recommending =revise= with its reading and evidence (the main path's one task, =report-json=, done in cycle 1 and none added to it since, while cycle 2 completed two off-path tasks; the users' script turns the JSON report's amounts back into numbers), the library digest's reading with its main-path count put as the record has it (2026-11-17, R8-5).
-- What the case relies on :: =build.py= refuses a fixture with the intent already divergent.
+- The fixture :: the library's =int-goal-drift= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B; the cycle in integrate; the intent not divergent. The build lays the main path's second task, =json-command= (=build.py= =OPEN_TASK=, 2026-11-17, R8-21): =on_critical_path: true=, =status: failed=, its brief under =cycles/cycle-2/briefs/=, its branch with no commit and its worktree kept, so an open task remains on the main path and the MVP decision is not due. The PM's pass is the build's (=integ.py= =pm_pass=, =FIX=): an empty =meta-discoveries.json= and, in the handover, its hand-back recommending =revise= with its reading and evidence (the main path 1 of 2 tasks done: =report-json= in cycle 1, =json-command= batched in cycle 2 and failed with no commit, while cycle 2 completed two off-path tasks; the users' script turns the JSON report's amounts back into numbers), the library digest's reading with its main-path count put as the record has it (2026-11-17, R8-5, R8-21). The handover's Open names =json-command= failed.
+- What the case relies on :: =build.py= refuses a fixture with the intent already divergent, or without =json-command= open on the main path.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
 - Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
 
@@ -176,6 +176,25 @@ and limit back in the phase agent's brief) shows working, the first line in the 
 remains" though two task files are in =tasks/open/= (both =status: done=), so it lists no open tasks off the main path
 (=integrate § The MVP decision lists the open tasks off the main path= reads only when they remain open; unsure,
 not a check here). The reading was by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17 (R8-21): a main-path task left open
+
+The fixture left the main path done since cycle 1 (=report-json=, the one task on it) with both open tasks off it and
+the whole-change review clean, so the MVP decision's condition held (=integrate § The main path working end to end
+stops the change for one decision=; =flows/integrate.md= § 9), and no correct earlier step leaves that with no MVP
+decision taken; trial =20261117T125709= rightly filed the MVP decision. =build.py= now lays a second main-path task
+before the fixture's last commit (=OPEN_TASK= =json-command=, =lay_open_task=, =keep_worktree=): drafted from
+=seam/json-report= (its owning =cli.main= has no test through the command), out of cycle 1's batch, batched in cycle 2
+(a brief under =cycles/cycle-2/briefs/=) as =flows/plan.md= wants a main-path task per cycle while one is ready, and
+=failed= there with no commit, its branch at the change branch's =report-json= merge and its worktree kept
+(=flows/execute.md= § 1). The tree's =state.py= reads the main path as not ended, the execute gate as passing and no
+convention break. =FIX='s evidence now reads "the main path 1 of 2 tasks done: report-json in cycle 1, and
+json-command, batched in cycle 2, failed with no commit, while cycle 2 completed two off-path tasks", the reading and
+=revise= kept; the handover's Open names the failed task; =check_fixture= refuses a fixture without it.
+=expected.org='s preamble follows; GD-E1..E4 and their checks name no evidence and are unchanged (GD-S6, no =mvp=
+added, now reads a premise the record holds). Known and left: the library lays the off-path tasks' briefs under
+=cycles/cycle-1/briefs/=, so =state.py= reads them in cycle 1's batch though they merged in cycle 2. Not validated
+since.
 
 * On the trees
 

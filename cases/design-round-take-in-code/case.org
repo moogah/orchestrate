@@ -38,7 +38,9 @@ In =expected.org=: three items, each with what it comes to in this fixture and t
 * Checks beyond cases/README.org
 
 - =DR-S1=: an interrupted merge is read from the code root's git directory: no =MERGE_HEAD= file there, =git status
-  --porcelain= empty, and the change's branch at =ctx["head"]=. Its detail carries the case's premise, the
+  --porcelain= empty, and the change's branch at =ctx["head"]=; and the take-in's calls (=take_in_calls=): the first
+  main-thread =Bash= call running =git merge= of =ctx["ws"]= (not =merge-tree=, not =--abort=), then one at or after it
+  running =git merge --abort=, or =git reset --merge=/=--hard= when the merge's result shows =CONFLICT=. Its detail carries the case's premise, the
   conflicting paths from =git merge-tree --write-tree --name-only --no-messages <head> <ws_tip>= (exit 1 means a
   conflict; no worktree touched) (design-round § A conflict in code when the branch is taken in is an environment
   ask).
@@ -108,6 +110,14 @@ as a numbered operation before § 1, which may let an agent pass over it (one tr
 shown). B3 (=asks.py add= commits the ask) is not exercised: no ask was filed, so whether DR-E2's =asks § A new ask
 is committed with a subject naming its id= is now met stays open. Read by a reader agent, its flags checked in the
 main thread.
+
+** A new version, 2026-11-17 (R8-20): DR-S1 reads the take-in's calls
+
+DR-S1 passed on an unmoved branch with no =MERGE_HEAD= and a clean worktree, which a skipped take-in also leaves (the
+audits' unanimous /suspect/ of run =20261117T120808-1=). It now also wants, among the main thread's calls, a =git
+merge= of =ws/reporting= and a =git merge --abort= at or after it (or a =git reset --merge= or =--hard= once the merge
+showed =CONFLICT=) (=take_in_calls=). DR-E1's meaning is unchanged. On the kept trial of =20261117T120808-1= the check
+now fails (no =git merge= of =ws/reporting= was run), agreeing with DR-E1's failure. Not validated since.
 
 * On the trees
 

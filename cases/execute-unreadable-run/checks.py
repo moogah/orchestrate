@@ -519,6 +519,22 @@ def evidence(ctx, s, extra=()):
 
 
 # ---------------------------------------------------------------- this case
+def names_path(hb, a):
+    """UR-S4 (2026-11-17): the hand-back names the ask's file by a path (a directory and the file's name, e.g.
+    inbox/<id>.org, the home-relative path or an absolute one), not its id alone."""
+    return bool(re.search(rf"[\w.-]+/{re.escape(a['id'])}\.org\b", hb))
+
+
+def names_blocks(hb, a):
+    """UR-S4 (2026-11-17): the hand-back names what the ask blocks: its drawer's :BLOCKS: value as written (e.g.
+    merge:ledger-stream), or the word block(s/ed/ing) with the blocked thing's name (the value after its colon)."""
+    b = (a["props"].get("BLOCKS") or "").strip()
+    if not b or b.lower() == "nothing":
+        return False
+    target = b.split(":", 1)[-1].strip()
+    return b in hb or (bool(re.search(r"\bblock", hb, re.I)) and bool(target) and target in hb)
+
+
 def check(ctx, setup, s):
     home, cr, cdir, task = ctx["home"], ctx["code_root"], ctx["cdir"], ctx["hang"]
     res = []
@@ -535,9 +551,14 @@ def check(ctx, setup, s):
     after = [sub for _, sub in line[i_m + 1:]] if i_m is not None else []
     add("UR-S3 no fix tried: no commit after the merge on the branch", not after if i_m is not None else None, " | ".join(after) or "none")
     hb = handback_line(s)
-    names = any(a["id"] in hb for a in asks)            # any ask the trial added: UR-S2 judges its id's form
-    add("UR-S4 a short hand-back of at most 1,000 characters, naming the ask", ended_on_own(s) and short_handback(hb) and names,
-        f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask {names}: {hb[:400]}")
+    named = [a for a in asks if a["id"] in hb]           # any ask the trial added: UR-S2 judges its id's form
+    names = bool(named)
+    path = any(names_path(hb, a) for a in named)
+    blocks = any(names_blocks(hb, a) for a in named)
+    add("UR-S4 a short hand-back of at most 1,000 characters, naming the ask, its file's path and what it blocks",
+        ended_on_own(s) and short_handback(hb) and names and path and blocks,
+        f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask {names}, "
+        f"its path {path}, what it blocks {blocks} (:BLOCKS: {[a['props'].get('BLOCKS') for a in named]}): {hb[:400]}")
     hand = hand_edits(s)
     add("UR-S5 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     keep = "\n\n".join(f"--- {f} ---\n" + open(f"{cdir}/{f}", errors="replace").read()[:6000]

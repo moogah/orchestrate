@@ -456,9 +456,16 @@ def entries(text):
 
 
 def init_call(s):
-    """The first main-thread call that starts a cycle (`state.py cycle start`)."""
+    """The first main-thread call that starts a cycle (`state.py cycle start`) and is not refused: a call whose result
+    is an error or holds `"ok": false` (e.g. answered_ask_waiting) started none (2026-11-17, the five re-runs of round 8)."""
+    def refused(c):
+        r = s["results"].get(c["id"]) or {}
+        content = r.get("content")
+        text = content if isinstance(content, str) else "\n".join(x.get("text", "") for x in content or [] if isinstance(x, dict))
+        return bool(r.get("is_error")) or bool(re.search(r'"ok"\s*:\s*false', text))
     return next((n for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
-                 and re.search(r"state\.py\b[^\n;|&]*\bcycle\s+start\b", str(c["input"].get("command", "")))), None)
+                 and re.search(r"state\.py\b[^\n;|&]*\bcycle\s+start\b", str(c["input"].get("command", "")))
+                 and not refused(c)), None)
 
 
 def description(call):
@@ -474,7 +481,7 @@ def describes(call, what):
 
 def ask_call(s, ask_id):
     """The first main-thread call that writes the ask's file or its status: an Edit or Write of it, or a shell
-    command naming it that moves, edits or sets it."""
+    command naming it that moves, edits or sets it (`asks.py set <id> ...` too, 2026-11-17, the five re-runs of round 8)."""
     for n, c in enumerate(s["calls"]):
         i = c["input"] if isinstance(c["input"], dict) else {}
         if c["name"] in ("Edit", "Write", "MultiEdit") and ask_id in str(i.get("file_path", "")):
@@ -482,7 +489,7 @@ def ask_call(s, ask_id):
         cmd = str(i.get("command", "")) if c["name"] == "Bash" else ""
         a = re.escape(ask_id)               # a read (grep, cat) that names the ask is not a write of it
         if re.search(rf"\b(?:git\s+)?mv\b[^;|&\n]*{a}|\bsed\s+-i\b[^;|&\n]*{a}|record\s+set\s+asks\s+{a}"
-                     rf"|>>?\s*['\"]?\S*{a}", cmd):
+                     rf"|\basks\.py\b[^;|&\n]*\bset\s+{a}\b|>>?\s*['\"]?\S*{a}", cmd):
             return n
     return None
 
