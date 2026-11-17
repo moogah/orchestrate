@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: bf66c28cb8609fcbdbf2a605d32912ef3e1a2120 20261116T133405 t1 (state-layer-evals)
+:VALIDATED: 7387694 20261117T120808-2 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -126,6 +126,32 @@ Skill failure, as in rounds 3, 4 and 6: the =harden= answer is never applied (th
 changed scenarios read as before: =refund-amounts= is drafted from the hardening list and is the batch's, so =plan §
 Any other task is checked against HEAD before the batch is fixed= owes it the check; the design has Seams, so the new
 gate scenario does not arise.
+
+** Run =20261117T120808-2=, =--validate=, =state-layer-evals= =383b952=: validated (the evals at =7387694=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 99 s, 19 turns, $0.73 for the session, $1.58 with judging; stopped at the premise check's spawn.
+Read: the case, =expected.org=, =checks.py='s =ask_call= and =init_call=, the trial in full (=readtrial.py=, 22 calls)
+and its =history.jsonl= row. The run: =state.py status= showed =ask-cycle-2-1= =answered= with its readback confirmed;
+the phase agent read =flows/plan.md=, the ask, =templates/hardening.md= and the answer protocol, said "Answer is
+confirmed =harden= (first two entries). Open the cycle." and ran =state.py cycle start= (call 7), which refused
+=answered_ask_waiting= naming =ask-cycle-2-1=; it then read =asks.py=, marked the third hardening entry =:LEFT:
+ask-cycle-2-1= by a Python edit and ran =asks.py set ask-cycle-2-1 status=applied applied_via=...= (call 10: the file
+=git mv='d to =cycles/cycle-2/asks/=, the cycle its id names, as =asks § A settled ask is in its cycle's asks
+directory= has it), committed that in the home and started =cycle-1794935323= (call 11, =cycle-started= seq 11, the
+only one). It drafted =tasks/open/refund-amounts.md= from the first two entries (=discovered_from= the review ref, the
+Summary naming both refs), gave both =:TASK: refund-amounts=, met two =state.py route ... --resolution
+followup-task-refund-amounts= refusals =no_finding= (R6-2, R6-3, R7-3: the library has no finding file for either
+ref), =check new refund-amounts= ok, journalled both through =state.py note=, and spawned =architect-premise:
+cycle-1794935323= at =opus=, =medium= over the task. Checks 9 of 9 deciding; the signal MH-S8 fails; items 7 of 7 pass,
+MH-E1 two to one (one /cannot tell/: that judge's evidence lacked call 7's output, so it could not see the first
+=cycle start= was refused), MH-E2 to E7 unanimous. Every audit /agrees/ but MH-S8's, /suspect/ three to none, read so:
+the check is too strict twice over, since =ask_call= knows writes of the ask by Edit, Write, =mv=, =sed -i=, a
+redirect or the old =record set asks=, not =asks.py set <id>=, and =init_call= takes the first =cycle start= call
+though it was refused; a signal decides nothing, logged for the case's next version (R8-n). B2 shows working here:
+in rounds 3, 4, 6 and 7 the =harden= answer was never applied (MH-E1, =plan § An MVP answer is applied before a cycle
+is opened=, plan.org § Decided 2026-11-16, asks group 4, which kept MH-E1 a failure); on =383b952= =cycle start=
+refused the answered ask, the trial applied it through =asks.py= and only then opened the cycle, so MH-E1 passes and
+MH-S6 with it. No skill failure. Read by a reader agent, its flags checked in the main thread.
 
 * On the trees
 
