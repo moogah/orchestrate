@@ -1,7 +1,7 @@
 ---
 task_name: dollar-table
 merge_commit: {rev:json-report~2}
-reviewed_at: 2026-11-01T11:30:00Z
+reviewed_at: 2026-11-02T11:30:00Z
 finding_count: 0
 clean_review: true
 ---

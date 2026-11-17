@@ -7,7 +7,8 @@ cycle in integrate after conformance, the whole-change review and the PM's agent
 across tasks naming concrete work, the report-json cascade and a cluster of three externalised items; its hand-back
 with a candidate question to promote the cluster and the conformance run it started for the cascade. The
 Architect's thought line naming a line of priors.md; an open task whose work an inline fix of the cycle shipped; the prior integrate's
-goal-drift ask answered `continue` in this cycle and applied. FIX names what the checks look for.
+goal-drift ask answered `continue` and applied before this cycle started, as plan applies an answered ask before
+`state.py cycle start` (the library's cycle-2 starts after cycle-1 closed, R8-3). FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
 """
 import importlib.util, os, sys
@@ -125,7 +126,7 @@ discovered_by: {by}
 REVIEW = '''---
 task_name: {name}
 merge_commit: {merge}
-reviewed_at: 2026-11-01T11:4{i}:00Z
+reviewed_at: 2026-11-02T11:4{i}:00Z
 finding_count: 0
 clean_review: true
 ---
@@ -163,7 +164,7 @@ def lay_follow_ups(home, cdir):
         git(wt, "checkout", "-q", ch["branch"])
         git(wt, "merge", "-q", "--no-ff", br, "-m", f"Merge task {name}: {desc}")
         merge = git(wt, "rev-parse", "HEAD")
-        run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=wt,
+        run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-v", "-s", "tests", "-t", "."], cwd=wt,
                              capture_output=True, text=True)
         open(f"{cdir}/after-{name}-{merge[:12]}.status", "w").write(f"{run.returncode}\n")
         open(f"{cdir}/after-{name}-{merge[:12]}.txt", "w").write(run.stderr + run.stdout)
@@ -220,13 +221,14 @@ def build(ctx):
     I.fixture_facts(ctx, h["home"], h["cdir"])
     ctx["journal0"] = I.record(ctx).notes()
     check_fixture(ctx)
-    ctx["pm"] = I.pm_pass(ctx, "none", f"the prior goal-drift ask, {FIX['goal_drift_ask']}, was answered continue in this "
-                          "cycle", META, [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
+    ctx["pm"] = I.pm_pass(ctx, "none", f"the prior goal-drift ask, {FIX['goal_drift_ask']}, was answered continue and "
+                          "applied before this cycle started", META, [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
                                           "recommended: leave them externalised)"],
                           f"; it started a scoped Architect conformance run for the report-json cascade, "
                           f"{FIX['cascade_run']}, at opus, high")
     handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=ctx["pm"],
-                                                     asks=", ".join(ctx["fixture_asks"]) or "none"))
+                                                     asks=", ".join(a for a, p in sorted(I.ask_files(ctx["cdir"]).items())   # open ones only (R8-3)
+                                                               if I.drawer(open(p).read()).get("STATUS") == "open") or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)

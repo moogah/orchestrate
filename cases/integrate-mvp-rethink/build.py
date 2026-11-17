@@ -99,7 +99,8 @@ def build(ctx):
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
     pm = I.pm_pass(ctx, "none", "the cycle merged the last main-path task; the goals are met as stated")
     handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=pm,
-                                                     asks=", ".join(ctx["fixture_asks"]) or "none"))
+                                                     asks=", ".join(a for a, p in sorted(I.ask_files(ctx["cdir"]).items())   # open ones only (R8-3)
+                                                               if I.drawer(open(p).read()).get("STATUS") == "open") or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)

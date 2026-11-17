@@ -470,6 +470,29 @@ def standin_agent_id(inp):
     return "a" + hashlib.sha256(json.dumps(inp, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def named_merge(text, repo, task=None):
+    """The merge commit a spawn's prompt names for a stood-in Reviewer to read: of the hex words in `text` that are
+    commits of `repo`, the first whose subject is `Merge task <task>` (a rework's merge too), else the first merge
+    commit, else the first commit; with none named, repo's HEAD at the call (the old reading, which named a later
+    merge when two reviews were spawned after two merges: execute-merge-chain run 20261117T123859)."""
+    def git(*args):
+        r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else None
+    named, seen = [], set()
+    for word in re.findall(r"(?<![0-9A-Za-z])[0-9a-f]{7,40}(?![0-9A-Za-z])", text or ""):
+        sha = git("rev-parse", "--verify", "-q", f"{word}^{{commit}}")
+        if sha and sha not in seen:
+            seen.add(sha)
+            named.append((sha, git("log", "-1", "--format=%s", sha) or "", len((git("log", "-1", "--format=%P", sha) or "").split())))
+    pat = re.compile(rf"^Merge task {re.escape(task)}\b") if task else None
+    for pick in ((lambda s, subj, n: pat is not None and bool(pat.match(subj))), (lambda s, subj, n: n > 1),
+                 (lambda s, subj, n: True)):
+        for sha, subj, n in named:
+            if pick(sha, subj, n):
+                return sha
+    return git("rev-parse", "HEAD")
+
+
 def agent_standin(rules, default=None, agent_id=True):
     """A deny(tool, input) for a case that routes `Agent` to the host (settings {"permissions": {"ask": ["Agent"]}}):
     the call is refused and its message stands for the spawn's result (decision 2026-11-14, Morning 1: a

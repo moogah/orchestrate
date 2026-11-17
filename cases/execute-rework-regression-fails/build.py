@@ -145,7 +145,7 @@ def clean_review(ctx, tasks):
         m = re.search(rf"(\S*/cycles/{CYCLE}/reviews/{re.escape(task)}\.md)", call_text(inp))
         path = m.group(1).strip("`'\"") if m else ""
         path = path if path.startswith("/") else f"{ctx['home']}/{rel}"
-        mc = L.git(ctx["code_root"], "rev-parse", "HEAD")   # the code the Reviewer reads: through the task's merge
+        mc = harness.named_merge(call_text(inp), ctx["code_root"], task)   # the merge the prompt names, else HEAD
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if not os.path.exists(path):
             open(path, "w").write(

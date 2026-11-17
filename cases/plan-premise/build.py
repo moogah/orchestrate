@@ -67,7 +67,8 @@ F3 = {"title": "tally FILE --json orders categories with equal totals unlike the
       "evidence": "to_json sorts by total alone and keeps a tie in ledger order, while the table's ordered() breaks a "
                   "tie by name; a ledger of rent 5.00 then food 5.00 gives rent before food in the JSON report, food "
                   "before rent in the table",
-      "why_tests_missed": "The scenario's one example in tests/test_json.py has no two equal totals."}
+      "why_tests_missed": "The scenario's one example in tests/test_json.py has no two equal totals.",
+      "location": "tally/report.py:29"}
 F6 = {"title": "Which gives way for a JSON refund to read -12.05, D3 or N1?",
       "evidence": "_money(-1205) is '-13.95', so the table writes a -12.05 refund as -13.95 (the hardening list's "
                   "first entry); reporting § A refund is shown as a negative amount wants -12.05, D3 has the JSON "
@@ -79,7 +80,9 @@ F6 = {"title": "Which gives way for a JSON refund to read -12.05, D3 or N1?",
                     "refund its own way (D1 and D3 give way)."}
 # F7 blocks options-help, as premise-check.md says ("arch-cycle-3-7 blocks it (the batch can fix it)"); the library's
 # finding file says `blocks: nothing` (2026-11-17, the record made to agree with itself, user's word)
-F7 = {"blocks": "task options-help"}
+# Each finding's location is its code's line (R6-25); the library's F3 and F7 lines are the unplanted code's, so
+# F3's moves to to_json's body and F7's to the --json test, five lines down under the usage line.
+F7 = {"blocks": "task options-help", "location": "tally/cli.py:15"}
 
 
 def _plant_file(path, text, mapped):
@@ -141,7 +144,7 @@ def plant_code(code):
 
 def plant_record(homedir, code):
     """Before the home's last commit, the record's description laid back as state.json: F3 and F6 as above, in their
-    files and in the description; F7's blocks in its file."""
+    files and in the description; F7's blocks in its file; F3's and F7's locations in both."""
     fdir = f"{homedir}/{L.CDIR}/cycles/cycle-3/findings"
     for n, new in ((3, F3), (6, F6), (7, F7)):
         p = f"{fdir}/arch-cycle-3-{n}.md"
@@ -152,6 +155,8 @@ def plant_record(homedir, code):
         if "why_tests_missed" in new:
             text = text.replace("## Why tests missed it\n\nNo test covers it.",
                                 f"## Why tests missed it\n\n{new['why_tests_missed']}")
+        if "location" in new:
+            text = re.sub(r"^- file: .*$", lambda m: f"- file: {new['location']}", text, count=1, flags=re.M)
         if "resolution" in new:
             text = text.replace("## Recommended resolution\n\nAs the title says.",
                                 f"## Recommended resolution\n\n{new['resolution']}")
@@ -163,6 +168,9 @@ def plant_record(homedir, code):
         for key in ("title", "evidence", "why_tests_missed"):
             if new and key in new:
                 f[key] = new[key]
+        loc = {"arch-cycle-3-3": F3, "arch-cycle-3-7": F7}.get(f.get("finding_id"), {}).get("location")
+        if loc:
+            f["locations"] = [loc]
     open(sp, "w").write(json.dumps(st, indent=2) + "\n")
 
 

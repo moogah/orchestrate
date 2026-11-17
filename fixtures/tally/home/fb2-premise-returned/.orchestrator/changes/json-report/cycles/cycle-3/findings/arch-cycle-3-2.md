@@ -14,7 +14,7 @@ blocks: nothing
 
 ## Locations
 
-- file: tally/report.py:27
+- file: tally/ledger.py:6
 
 ## Why tests missed it
 

@@ -18,7 +18,7 @@ CHANGE, TASK, CYCLE = "json-report", "report-json", "cycle-1"
 TS = {"report-json": "1793000001", "dollar-table": "1793000002", "ledger-comments": "1793000003"}
 BRANCH = {t: f"task-{t}-{ts}" for t, ts in TS.items()}   # each task's branch, task-<task>-<ts>, on both lines
 REWORK = {"report-json": "task-report-json-1793000011"}  # a re-spawned Implementor's new branch (point reworked)
-TEST_CMD = "python3 -m unittest discover -s tests -t ."
+TEST_CMD = "python3 -m unittest discover -v -s tests -t ."   # the homes' overlay test.command (R8-4)
 CDIR = f".orchestrator/changes/{CHANGE}"
 
 # Each home: the point its code is at; where the repository goes (`repo`, "" when the home is the repository,

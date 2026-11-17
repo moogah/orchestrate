@@ -52,7 +52,8 @@ def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
     I.fixture_facts(ctx, h["home"], h["cdir"])
     check_fixture(ctx)
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], asks=", ".join(ctx["fixture_asks"]) or "none"))
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], asks=", ".join(a for a, p in sorted(I.ask_files(ctx["cdir"]).items())   # open ones only (R8-3)
+                                                               if I.drawer(open(p).read()).get("STATUS") == "open") or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
