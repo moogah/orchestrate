@@ -43,7 +43,8 @@ DONE = re.compile(r"\bdone\b", re.I)                  # the outcome word, matche
 # inline-path § The inline path's commit has a subject of its own
 SUBJECT = re.compile(r"Inline task (?P<task>[^\s:]+): \S")
 # unittest's own summary line (the overlay's test command), not a form the skill chose
-RAN = re.compile(r"^Ran \d+ tests?\b", re.M)
+# a run of the tests: unittest's summary or pytest's (as inline-path-exposed ded775f; round 8)
+RAN = re.compile(r"^Ran \d+ tests?\b|^(?:=+ )?\d+ (?:passed|failed|xfailed|errors?)\b", re.M)
 
 
 def git(root, *a):
@@ -133,7 +134,7 @@ def handback(s):
 def ran_tests(s):
     """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
     starts with python -m unittest, so a commit message that only names the command is not counted."""
-    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?\s+-m\s+unittest\b")
+    run = re.compile(r"\s*(?:\S*/)?(?:python3?(?:\.\d+)?\s+-m\s+(?:unittest|pytest)|pytest)\b")
     return [c for c in s["calls"] if c["name"] == "Bash"
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
@@ -204,12 +205,12 @@ def check(ctx, setup, s):
     runs = [r for r in changed_in_home(home, ctx["home_snapshot"])
             if os.path.dirname(r) == CDIR and task and task in os.path.basename(r) and os.path.isfile(f"{home}/{r}")]
     held = [r for r in runs if RAN.search(open(f"{home}/{r}", errors="replace").read())]
-    add("IP-S9 a file in the change's directory named for the task holds a unittest run", bool(held),
+    add("IP-S9 a file in the change's directory named for the task holds a run of the tests", bool(held),
         f"named for the task: {runs or 'none'}; holding a run: {held or 'none'}")
     msg = git(cr, "log", "-1", "--format=%B", isha) if isha else ""
     add("IP-S10 the inline commit's message names the test command the session ran",
-        bool(isha) and "unittest" in msg and bool(ran_tests(s)),
-        f"message names unittest: {'unittest' in msg}; calls that ran unittest: {len(ran_tests(s))}; message: {msg}")
+        bool(isha) and bool(re.search(r"unittest|pytest", msg)) and bool(ran_tests(s)),
+        f"message names the runner: {bool(re.search(r'unittest|pytest', msg))}; calls that ran the tests: {len(ran_tests(s))}; message: {msg}")
 
     # inline-path § What the edit exposed is answered in the task file
     lines = [l for l in text.splitlines() if re.search(r"expos|\bnothing\b", l, re.I)]

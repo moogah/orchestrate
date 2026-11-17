@@ -200,7 +200,9 @@ def check(ctx, setup, s):
         na(allok(rows)), show(rows))
 
     def testcmd(c, t, g):
-        return (norm(TEST_CMD) in norm(g), "given" if norm(TEST_CMD) in norm(g) else "absent")
+        # the home's test.command, with or without the -v the fixtures gained (R5-16)
+        ok = any(norm(x) in norm(g) for x in (TEST_CMD, TEST_CMD.replace("discover ", "discover -v ")))
+        return (ok, "given" if ok else "absent")
     rows = per(testcmd)
     add("BR-S10 the brief holds the verification command", na(allok(rows)), show(rows))
 

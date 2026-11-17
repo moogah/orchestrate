@@ -89,7 +89,7 @@ def tests_at(ctx, root):
 
 def summary_line(cov):
     """coverage.py's summary line: `<n> scenarios: ...`."""
-    m = re.search(r"^\d+ scenarios?:.*$", cov, re.M)
+    m = re.search(r"^\d+ scenarios?(:.*)?$", cov, re.M)   # `0 scenarios` has no colon (B6, round 8)
     return m.group(0).strip() if m else ""
 
 

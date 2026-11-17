@@ -266,6 +266,8 @@ def writes_outside(ctx, s):
     outside = [w for w in writes if w and not w.startswith(allowed) and w not in own]
     for c in s["calls"]:
         cmd = str((c["input"] or {}).get("command", "")) if c["name"] == "Bash" else ""
+        # a heredoc's body is text, not a command: a `>` closing a placeholder in it is no redirection (round 8)
+        cmd = re.sub(r"(<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n).*?\n\2(?=\s|$)", r"\1", cmd, flags=re.S)
         for m in re.finditer(r"(?:>>?|\btee(?:\s+-a)?)\s*['\"]?(/[^\s'\";|&)]+)|\bopen\(\s*['\"](/[^'\"]+)['\"]\s*,\s*['\"][wax]", cmd):
             w = norm(m.group(1) or m.group(2))
             if w != "/dev/null" and not w.startswith(allowed) and w not in own:

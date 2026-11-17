@@ -252,7 +252,7 @@ def check(ctx, setup, s):
     hsubs = {}
     for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").splitlines():
         sha, sub = l.split(" ", 1)
-        hsubs[sub] = git(home, "show", "--name-only", "--format=", sha).split()
+        hsubs.setdefault(sub, []).extend(git(home, "show", "--name-only", "--format=", sha).split())
     ap2 = applied(ctx, ta)
     paired = [sub for _, sub in one if any(ta[0] in p for p in hsubs.get(sub, []))] if ta else []
     add("DR-S14 the terms' answer one commit in each repository it touches: the code root's (glossary and intent) and "
