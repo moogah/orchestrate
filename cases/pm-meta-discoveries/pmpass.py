@@ -397,7 +397,7 @@ def evidence(ctx, s, extra=()):
     for n, c in enumerate(s["calls"]):
         lines.append(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}")
         if c["name"] == "Bash" and re.search(r"state\.py|asks\.py", str(inp(c).get("command", ""))):
-            lines.append(f"   [result] {cut(result_text(s['results'].get(c['id'])), 4000)}")
+            lines.append(f"   [result] {cut(result_text(s['results'].get(c['id'])), 12000)}")   # a compound read reaches past 4,000 (round 8, ME-E7 cannot tell)
     sec("Tool calls of the main thread, in order, each input in full (results of the state and asks tools' calls only)",
         "\n".join(lines))
     sec("The event log's entries the trial added", "\n".join(json.dumps(e) for e in events_added(ctx)))

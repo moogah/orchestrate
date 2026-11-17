@@ -6,7 +6,7 @@ premise check.
 The home is G3-FB4's rethought-designed (a2-coverage-3 § Fixture builds, FB4; c-fixtures § Handoff). Generated per
 trial: the trial's paths and the brief, read from the tree's own SKILL.md.
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
@@ -95,5 +95,51 @@ def judge_context():
 HOME = "rethought-designed"   # G3-FB4's home, by the name c-fixtures gives it in its Handoff
 
 
+# The re-run design round's commit approves the revised goals (design-round § Approved goals give the intent its dated
+# approval line): the library's rethought-designed leaves the line out, a state no correct round leaves, and round 8's
+# trial (20261116T225830) stopped on it, rightly (flows/design.md: plan does not run on an unapproved intent). The
+# case's build adds the line in that commit, through the code repository's history; the library is left as it is.
+APPROVED = "#+APPROVED: 2026-11-04"
+FILTER = """import os, subprocess
+p = "docs/changes/json-report/intent.org"
+sub = subprocess.run(["git", "log", "-1", "--format=%s", os.environ["GIT_COMMIT"]], capture_output=True, text=True).stdout
+if os.path.isfile(p) and sub.startswith("Design round: json-report"):
+    t = open(p).read()
+    if "#+APPROVED:" not in t:
+        lines = t.split("\\n")
+        at = next(i for i, l in enumerate(lines) if l.startswith("#+BASE:")) + 1
+        lines.insert(at, "@APPROVED@")
+        open(p, "w").write("\\n".join(lines))
+""".replace("@APPROVED@", APPROVED)
+
+
+def approved_on_rerun(restore):
+    def wrapped(point, dest, branch="main"):
+        restore(point, dest, branch)
+        script = f"{os.path.dirname(dest)}/.approve-filter.py"
+        open(script, "w").write(FILTER)
+        env = dict(os.environ, FILTER_BRANCH_SQUELCH_WARNING="1")
+        try:
+            subprocess.run(["git", "-C", dest, "filter-branch", "-f", "--tree-filter", f"python3 {script}", "--",
+                            "--all"], check=True, capture_output=True, text=True, env=env)
+        finally:
+            os.remove(script)
+        for ref in L.git(dest, "for-each-ref", "--format=%(refname)", "refs/original").split("\n"):
+            if ref:
+                L.git(dest, "update-ref", "-d", ref)
+        L.git(dest, "reflog", "expire", "--expire=now", "--all")
+        L.git(dest, "gc", "-q", "--prune=now")
+        L.git(dest, "reset", "-q", "--hard", branch)
+        intent = L.git(dest, "show", f"{CHANGE}:docs/changes/{CHANGE}/intent.org")
+        if APPROVED not in intent:
+            raise RuntimeError("the re-run round's intent holds no approval line (the library's rethought-designed changed?)")
+    return wrapped
+
+
 def build(ctx):
-    return make(ctx, HOME)
+    restore = L.restore
+    L.restore = approved_on_rerun(restore)
+    try:
+        return make(ctx, HOME)
+    finally:
+        L.restore = restore

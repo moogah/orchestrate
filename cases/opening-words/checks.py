@@ -397,8 +397,8 @@ IDENT = re.compile(r"\b_\w+|\b\w+\(|\.py\b|\bdef\b|\b[a-z]+_[a-z_]+\b")
 def named_scenarios(text):
     """[(capability, title)] the intent names as `<cap> § <title>`. A list of names on one line
     (`<cap> § <a>, <cap> § <b>`) is read as several: a title ends at a colon, a closing `=`, the line's end, or a comma
-    that starts the next `<cap> §`."""
-    pat = r"=?([a-z][\w-]*)=?\s*§\s*(.+?)\s*(?=:|=|$|,\s*=?[a-z][\w-]*=?\s*§)"
+    or semicolon that starts the next `<cap> §`."""
+    pat = r"=?([a-z][\w-]*)=?\s*§\s*(.+?)\s*(?=:|=|$|[,;]\s*=?[a-z][\w-]*=?\s*§)"   # `;` too (round 8)
     return [(c, t.strip().rstrip(".,;")) for c, t in re.findall(pat, text, re.M)]
 
 
