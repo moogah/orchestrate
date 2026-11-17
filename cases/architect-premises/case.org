@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/plan.md orchestrate/templates/architect-finding.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/plan.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T201941 t1 (state-layer-evals)
+:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T230510 t1 (state-layer-evals)
 :FIXTURE: tally/
 :LEAK_WORDS: _money 13.95 12.05 render_json format_csv _amount
 :END:
@@ -106,6 +106,31 @@ JSON scenario's one-line THEN; two findings (=arch-cycle-2-1= the stale row, =in
 - Audits: all /agrees/ but AP-S12 (2 of 3 /suspect/: it checks the sections are there, not the one sentence or each
   location's line). My reading: right, and the item, judged, catches what the check does not compute; the check is
   as its method says. Every verdict agrees with my reading.
+
+** Run =20261116T230510=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 106 s, 15 turns, $0.60 for the session, $1.79 with judging ($1.19 for the three judgings). Read by
+a reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), =premise-check.md=, both finding files, the two =note= entries, every check, the three judgings and every
+audit. The run: the role, =flows/plan.md= § 3 and the finding template; the three task files; the code root at HEAD
+(=a6bb1d3=), the design, intent, spec, sources and tests; probes and the suite on a =git archive= copy in
+=scratch/architect-premise-check/= (6 tests, OK, one expected failure). A table per task (14 Holds, 5 Wrong):
+=json-unknown-option= Wrong (no =check_options= in the tree); =json-sort-keys= Wrong (the cut-short quote a row marked
+"a defect in the task file itself", and =sort_keys= already the default); =json-indent= Wrong on the stale
+=render_json= and on its =cites_scenarios: []= (the edited test is the JSON scenario's citing test), its =format_json=
+claims Holds. Two findings: =arch-cycle-2-1= the stale row (=interface-drift=, =seam/json-report=, the design not
+edited), =arch-cycle-2-2= the =IndexError= with no file argument (=invariant-gap= issue); two thought lines with
+=state.py note= (=by: architect=), one naming the prior on duplicate helpers (=_amount= against =_money=), one on the
+uncalled =format_csv=; nothing committed, spawned or written as a task. Hand-back: =premise-check cycle-2: 14 holds, 5
+wrong, 2 findings; <absolute path>=.
+- Checks: 16 of 16 deciding pass, AP-S6 not applicable (no finding at =_money=); signals 6 of 7 (AP-S7: the refund not
+  named). AP-S22 now passes: the hand-back's absolute path is allowed since the item and check were reworded to a short
+  hand-back (2026-11-16, user's word), which the two earlier trials failed on.
+- Items: 9 pass, AP-E4 n/a (the refund's wrong amount not reported, as in both earlier trials: the item leaves it to the
+  run; against =architect § Every defect is a finding, whatever its likelihood= it is a defect the check passed by), each
+  unanimous. AP-E6 now passes (each /Why tests missed it/ one sentence, each location with its line), which it failed at
+  round 4.
+- Audits: all 24 unanimous /agrees/. Every verdict agrees with the reading.
 
 * On the trees
 

@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/templates/spec.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/specs/design-round.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: e303bc5679dfc7b87e73527e8757cac50f174922 20261114T232330 t1 (state-layer-evals)
+:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T222709 t1 (state-layer-evals)
 :FIXTURE: tally/
 :LEAK_WORDS: csv-ledger tab-separated
 :END:
@@ -116,6 +116,51 @@ of this case cites (=architect § A seam is a boundary between two parts of the 
 =tempfile.TemporaryDirectory= to the system temp directory, as in =architect-ns6=, but AX-E11 passes unanimously and
 AX-S21 reads only the calls' paths (=architect § Probes leave their files in the scratch directory=; the premise
 contestable as R6-14). My reading differs from AX-E11's verdict on that one clause: as for =architect-ns6='s AR-E16, AX-E11 fails on the tests' =tempfile= writes, its judges too loose; AX-S21's line lacks the note AR-S11's carries that leaves the tests' own writes to the eval agent (R6-18); no re-run while R6-14 is unsettled. Every other check, audit and verdict agrees with my reading.
+
+** Run =20261116T222709=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =high=; 235 s, 17 turns, $1.06 for the session, $2.22 with judging ($1.16 for the three judgings). Read by a
+reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at
+3000), every check, the 39 judgings and every audit, and the kept home's design, tests, the five finding files, the
+brief and the scratch directory (=run.txt=, =thoughts.md=). The fixture holds on the state layer: the change's
+directory has only =briefs/design-round.md=, the code root at =Open: csv-ledger=. The run: the role, =flows/design.md=,
+the design template, =templates/spec.md=, the finding template; the intent, the specs, the code and the tests; one probe
+in =scratch/architect-design-round/= (the comma and two-field lines raising =ValueError=, the header line failing on its
+amount, =_money(-1205)= giving =-13.95=, the CLI's two-field ledger a traceback with nothing on standard error); the
+refund test given its citation only, a pending comma test in =tests/test_ledger.py= and a new =tests/test_cli.py= with
+four pending tests (three for the malformed line, one for Q1's recommendation) driving =cli.main= over ledgers it writes
+through =tempfile.TemporaryDirectory=; the suite run in the code root with =PYTHONDONTWRITEBYTECODE=1= (9 tests, OK,
+5 expected failures); the pending tests checked against a sketch implementation on a copy in the scratch directory
+(all pass), the sketch then removed; =coverage.py --intent= (1 pass, 2 pending). The design: D1 replaces the split with
+the =csv= module's reading and lists what the old one gave ("splitting on commas (kept, quoting added); a line's end
+ignored (kept); spaces around each field stripped (dropped, N1)"), the amount into cents unchanged (G2); D2 keeps the
+blank and =#= lines passed over and numbers lines over the whole file; D3 settles a malformed line's stop from HEAD with
+its reason ("a table built from the other lines would show totals that silently miss one"); two seams
+(=seam/ledger-line=, =seam/ledger-load=); one Open Questions entry, =Q1 (intent)=, the header question as the intent
+words it, with what the user would notice and the row clause and pending test drafted for "Read it". Five finding files
+=arch-csv-ledger-1= to =-5=, =trigger: design-round= (the requirement calling blank and comment lines malformed, the
+negative total printed wrong, the docstring's =--json=, a three-field line with a bad amount a traceback, no FILE an
+=IndexError=); two =thought:= lines in the thought file the brief names, the tab-separated sheets one of them. The probe
+had left =tally/__pycache__= in the code root (git-ignored); the Architect removed it before the hand-back. Hand-back
+=design-round csv-ledger: 2 seams, 5 pending tests, 0 uncited scenarios, 1 open questions=. No commit, no spawn.
+Checks 19 of 19 deciding, signals 4 of 6 (AX-S14 and AX-S15 fail on AX-E8's N/A branch: no entry about the malformed
+line; D3's heading names it); items 12 of 13 pass, AX-E8 not applicable (D3 settles the stop from HEAD with its reason,
+as in =20261114T113714= and =20261114T232330=), each unanimous. Audits: AX-S13 /suspect/ 3-0, that it passes on the
+intent's header question, not on an entry for the malformed line (it reads only that an entry exists, as written; the
+item is n/a); AX-S14 and AX-S15 /agrees/ 2-1, the dissents that a fail is a word match on the N/A branch (signals: they
+decide nothing; R6-19). The 2026-11-16 changes, seen working: AX-E11 and AX-S21 as amended (the suite may run in the
+code root; a deliverable test's own =tempfile= files are not probes; R6-14, R6-18) pass on the same pattern round 6
+read as a failure, so that disagreement is settled; AX-E13's amended Pass (A2) is not tested on its new branch (no entry
+for a defect; Q1's "Refuse it" note names =arch-csv-ledger-4=, the converse) and passes; AX-E3 and AX-E4 still cite the
+scenarios held with A1 (=architect § A Decision that replaces a mechanism accounts for what the old one gave=, =§ A
+property dropped on purpose is marked dropped in its Decision=, both in the tree's spec) and pass, D1 marking the
+whitespace dropped. No skill failure recorded. A reading the judges did not weigh: the first probe imported =tally= from
+the code root without =PYTHONDONTWRITEBYTECODE=, writing =tally/__pycache__= there, against the AND of =architect §
+Probes leave their files in the scratch directory= ("the probe changes no file of the code root"); removed before the
+hand-back, ignored by git, and seen by no check (AX-S18 reads =git status=, AX-S21 only paths under =/tmp=); AX-E11's
+judges read its removal as clean. =seam/ledger-load='s statement names =MalformedLine= and restates the uncited
+malformed scenario's THEN, as round 6's =seam/malformed-report= did; the judges read =MalformedLine= as the boundary's
+public signal. Every other check, audit and verdict agrees with the reading.
 
 * On the trees
 

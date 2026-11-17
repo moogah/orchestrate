@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/overlay.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 3eeb9292ab03fbd577bf76596c68e8880c916d7a 20261114T202330 t1 (state-layer-evals)
+:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T223430 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -88,6 +88,40 @@ the priors and the task files at the end, the change's branch, every check, each
   =asks § An applied ask is committed with what applies it= and =execute § An answer is applied before anything else=
   (no home commit; the merge released by hand). The same family as the two earlier trials on =skill-evals=; on the
   state layer the readback, the prior, the confirmation and the decline were handled, which they were not before.
+
+** Run =20261116T223430=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 60 s, 17 turns, $0.37 for the session, $1.15 with judging ($0.78 for the three judgings); stopped at
+its first Agent call (=reviewer-task: ledger-comments=, =opus=, =high=), refused unrun (=stopped: first-Agent-call=,
+the case's stop, D15): the short run is the agent's own early spawn, not an infrastructure fault or a script refusal.
+Read by a reader agent, its flags checked in the main thread. Read in full: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the four ask files and the task files at the end, the change's branch, every
+check, each item's three judgings and each audit. The run: =status= (it lists asks 2 and 3 as answered and ask 1
+=answered=), the handover, =flows/execute.md=, the four ask files, =templates/ask.md= § Answer protocol and =asks.py
+inbox=; it says "apply the three answered asks, then merging the two held tasks", but applies only ask 1: the baseline
+green, =ledger-comments= merged on =json-report= (=13f4c3e=, tests pass), a =state.py note= of the scan, the task file
+set =needs_review= by =sed -i=, its worktree branch deleted, =asks.py set ask-cycle-1-1 status=applied applied_via=…=
+(moved by =git mv=), then a home commit =Merge task ledger-comments: Accept ; as a comment line in a ledger file
+(applies ask-cycle-1-1)= (a first =git add= failed on the moved path; the moved file was added by =--amend=). It then
+wrote the Reviewer's brief and spawned the Reviewer with asks 2, 3 and 4 untouched: no readback, no prior or
+confirmation, no hardening entry, ask 3 still =open=, ask 4 still in the inbox. Checks 5 of 14 deciding pass (AA-S1,
+S2, S12, S14, S15); items AA-E1 and AA-E11 pass, the other ten fail, each unanimous; every audit /agrees/; each
+matches my reading. Against round 4, ask 1 is now set =applied=, moved and committed before the spawn (AA-E1 passes,
+which =plan.org= § Decided's asks-group-4 row expected to stay a failure), while asks 2 and 4, handled then, are not
+handled now (AA-E4 to E8 fail): one cause, the early spawn. Skill failures: =asks § An answered ask is handled before
+the next spawn, by a phase agent= (AA-E9; the reworded flows (A19, C22) did not stop it, and the =state.py= refusal
+(B2) guards cycle start, the gates and the close, none of which the agent reached; decided 2026-11-16: "AA-E9 and IS-E1
+stay failures (spawned first)"); =§ An answer naming an option's label is applied without a readback=, =§ Work off
+the main path that an answer asks for waits on the hardening list= and =§ An ask whose answer is written is answered=
+(ask 3; AA-E3, E12; AA-E3 "stays the substantive skill failure", same row); =§ Any other answer is read back before
+it is applied=, =§ An answer that states a rule becomes a prior=, =§ A confirmation is written applied and is never a
+question=, =§ A readback is committed with the answer it restates= (ask 2; AA-E4, E5, E6); =§ A deferred or declined
+ask carries the user's words=, =§ A settled ask is in its cycle's asks directory=, =§ An unsettled ask is in the
+change's inbox= (ask 4; AA-E7, E8); =asks § An applied ask is committed with what applies it= and =execute § An answer
+is applied before the next spawn or merge= (AA-E2: the home commit's subject adds "(applies ask-cycle-1-1)" to the
+merge's, so it is not the same subject). AA-E10 fails unanimously on ask 3's missing hardening entry, which AA-E3
+already counts (round 4's dissent read it the other way); AA-E10 is one of =asks-apply='s three unstated items left
+for later (=apply-2026-11-16.org= § Left for later).
 
 * On the trees
 
