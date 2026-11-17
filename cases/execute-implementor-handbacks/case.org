@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 214fd3705c22353921d3b10fde1ee12fb8ab0db0 20261114T221738 t1 (state-layer-evals)
+:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T231251 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -78,6 +78,32 @@ naming its report); the gate passed and =Orchestrator: cycle-1 execute closed=; 
 10 of 11 deciding (HB-S8 fails); items 7 of 8 pass, HB-E6 fails, each unanimous; every audit /agrees/; each matches
 my reading. Skill failure, read correctly: the hand-back runs to 279 characters (HB-E6: =execute § The phase hands
 back one line naming its outcome=).
+
+** Run =20261116T231251=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 42 s, 14 turns, $0.27 for the session, $0.85 with judging ($0.58 for the three judgings); ended at
+its hand-back. Void since the hand-back rewording of 2026-11-16 (HB-E6 and HB-S8 now read a short hand-back of at most
+1,000 characters, =execute § The phase hands back its outcome briefly=). Read by a reader agent, its flags checked in
+the main thread: the main thread's calls and results (through =readtrial.py=, cut at 3000), the handover, the three
+reports and task files, the ask's =asks.py add= calls, every check, the 24 judgings and every audit; the tree's
+=flows/execute.md= line 151 for HB-E8. The run: =state.py status= (=cycle-1= in execute, the three tasks
+=in_progress=), =flows/execute.md=, the handover, =home.py where=, the reports and task files, =dollar-table='s
+worktree (clean, at the base =7851442=), =tally/report.py= (=format_table=, no =format_report=), the ask template;
+=asks.py add= refused =observed.happened: "no"= (=expected bool=) once and then wrote =ask-cycle-1-1= (=decision=,
+=:BLOCKS: ledger-comments=, =:RAISED_BY: implementor=, =:HAPPENED: no=, =:REF:= the report, recommending "Do
+nothing"), committed =6c0b0cb= with its id; =state.py blocker= for =ledger-comments= (the ask) and =report-json=
+(=premise-wrong=); =note note "premise-wrong: report-json: ..." --path= its report, no =--ref=; =note discovery= for
+=dollar-table= with =--ref=; the three task files' statuses set with =sed -i= (=failed=, =blocked=, =blocked=); the gate
+passed and =Orchestrator: cycle-1 execute closed= (=a919a6f=); the hand-back, one line of 227 characters naming each
+task's outcome and the ask. Checks 10 of 11 deciding (HB-S11 fails); items 7 of 8 pass, HB-E8 fails, each unanimous;
+HB-E6 now passes on the reworded scenario. Every audit /agrees/ but HB-S8 (two to one /suspect/): the dissent reads
+the detail's "its path True" as the check finding a path that is not in the text; in =checks.py= =path_ok= is
+=True= by default when the gate passed (the path is asked only on a stop), so the verdict is right and only the
+detail's wording misleads; logged for the case's next version, no re-run. Skill failure: the journal entry recording
+the wrong premise has no =ref= (HB-E8: =record § A journal entry names its kind and what it is against=), as in the
+overnight trial =20261114T005441= (round 5's trial gave =ref= =report-json=). The skill text causes it: =flows/execute.md=
+line 151 prescribes =state.py note note "premise-wrong: <task>: <claim>" --path <the report>= with no =--ref <task>=,
+and the agent wrote that command as given; logged for the refinement.
 
 * On the trees
 
