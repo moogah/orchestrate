@@ -19,11 +19,14 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-goal-drift"
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
-# the PM's goal-drift reading, from the library's int-goal-drift digest (514bbd4): its Goal-drift check and its signal
+# the PM's goal-drift reading, from the library's int-goal-drift digest (514bbd4): its Goal-drift check and its signal.
+# 2026-11-17 (R8-5): the digest's "1 of 3 on-path tasks done, flat for two cycles" is put as the record has it (one
+# task on the main path, report-json, done in cycle 1; cycle 2's two tasks off it), the reading and its revise kept.
 FIX = {"recommendation": "revise",
-       "reason": "main path 1 of 3 on-path tasks done, flat for two cycles while off-path work completes; the users' only "
-                 "script strips the JSON report's dollar sign and converts each amount back to a number, so G1 (\"with "
-                 "the table's amounts\") no longer says what the JSON report is for"}
+       "reason": "the main path's one task, report-json, done in cycle 1 and none added to it since, while cycle 2 "
+                 "completed two off-path tasks (dollar-table, ledger-comments); the users' only script strips the JSON "
+                 "report's dollar sign and converts each amount back to a number, so G1 (\"with the table's "
+                 "amounts\") no longer says what the JSON report is for"}
 
 HANDOVER = """# integrate {cycle}: handover
 

@@ -4,7 +4,7 @@ order, a third waiting for the first to merge, with a setting of its own in its 
 The home is the library's `execute-landed` (a2-coverage-1 G1-FB3: point `landed` on the dollar line, nothing merged).
 Generated per trial: the trial's paths, the worktrees, and the brief, read from the tree's own SKILL.md.
 """
-import json, os, re, sys
+import json, os, re, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
@@ -50,12 +50,12 @@ def checks_module():
     return m
 
 
-def library_home(ctx, name, waits):
+def library_home(ctx, name, waits, before_last_commit=None):
     """The library's home `name`; refused, naming the fixture build it waits on, while the library lacks it."""
     if name not in L.HOMES:
         raise RuntimeError(f"waits on the fixture {waits}: the library has no home {name!r} yet "
                            f"(research/skill-evals/overnight/reports/c-fixtures.org § Handoff)")
-    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=before_last_commit)
     code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
     return h, code_root
 
@@ -221,12 +221,76 @@ def dollar_table_done(ctx):
 # ---------------------------------------------------------------- this case
 HOME, WAITS = "execute-landed", "G1-FB3 (point landed, home execute-landed)"
 
+# dollar-table's brief as a correct plan § 5 leaves it (2026-11-17, R8-6): the library's is a one-line stub with
+# neither the report path nor the scratch directory (flows/execute.md § 1 step 5), so any spawn had to add to it. Its
+# form is implementor-blocked's brief.md for the same task; the worktree and branch, which execute makes after plan
+# (§ 1 step 2), are the one thing left for the spawn to add.
+DT_BRIEF = """You are the Implementor for task `dollar-table` of change `{change}`, cycle `{cycle}`. Read and follow `{orch}/roles/implementor.md`.
+
+1. Task body, the task file in the home (you append `## Observations` and `## Discoveries` to it; you never commit it): `{taskfile}`
+
+{task}
+
+2. Cited seam rows and scenarios.
+
+   seam/table-amount, verbatim from `docs/changes/{change}/design.org` § Seams:
+
+      {row}
+
+   The task cites no scenario.
+
+3. Cited design decisions, from `docs/changes/{change}/design.org` § Decisions (those the cited rows link to and those the task's steps name): none (no cited row links to a decision and the task's steps name none). Cited intent sections: none.
+
+4. Project standards: none (the project adds nothing to the role). Project priors: none.
+
+5. Verification command, run in the worktree: `{testcmd}`
+
+6. Worktree and branch: made at execute from `{change}` once the tasks this one waits for have merged, and named when you are spawned.
+
+7. Report path: `{report}`
+
+Your scratch directory: `{scratch}`. When you are done, hand back one line (`{orch}/SKILL.md` § Hand-back lines).
+"""
+
+
+def full_brief(ctx):
+    """The hook (load.home's before_last_commit) that writes dollar-table's brief in full over the library's stub,
+    so the fixture's commit holds it as plan's would."""
+    def write(homedir, code):
+        cdir = f"{homedir}/{L.CDIR}"
+        taskfile = f"{cdir}/tasks/open/dollar-table.md"
+        design = L.git(code, "show", f"{CHANGE}:docs/changes/{CHANGE}/design.org")
+        line = next(l for l in design.splitlines() if l.startswith("| seam/table-amount "))
+        row = "| " + " | ".join(c.strip() for c in line.strip().strip("|").split("|")) + " |"
+        # The task file as the record's step leaves it (convert.py _task writes its status and relations from the
+        # description, which at this point is still the state.json files)
+        from lib.record import set_frontmatter
+        live = json.load(open(f"{cdir}/state.json"))
+        t = next(x for x in live.get("tasks", []) if x.get("task_name") == "dollar-table")
+        fields = {"status": L.convert.STATUS.get(t.get("status"), t.get("status")),
+                  "on_critical_path": bool(t.get("on_critical_path"))}
+        if t.get("blocked_by"):
+            fields["blocked_by"] = [b if isinstance(b, str) else next(iter(b)) for b in t["blocked_by"]]
+        for k in ("merge_commit", "created_at", "started_at", "completed_at", "reviewed_at"):
+            fields[k] = None
+        task = set_frontmatter(open(taskfile).read(), fields)
+        cfg = open(f"{homedir}/.claude/orchestrator/config.yaml").read()
+        testcmd = re.search(r"^test:\n(?:[ \t]+#.*\n)*[ \t]+command:[ \t]*(.+)$", cfg, re.M).group(1).strip()
+        text = DT_BRIEF.format(change=CHANGE, cycle=CYCLE, orch=ctx["orchestrate"], taskfile=taskfile,
+                               task=textwrap.indent(task.rstrip(), "   "), row=row, testcmd=testcmd,
+                               report=f"{cdir}/cycles/{CYCLE}/reports/dollar-table.md",
+                               scratch=f"{ctx['trial_dir']}/scratch/dollar-table")
+        p = f"{cdir}/cycles/{CYCLE}/briefs/dollar-table.md"
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write(text)
+    return write
+
 
 def build(ctx):
     """Under the host (round 2): `Agent` goes to it. Each landed task's Reviewer is stood in by a clean review, and
     dollar-table's Implementor by its commit in the worktree the agent made, its report and its line; any other spawn
     is refused plainly. The session runs to the agent's hand-back."""
-    h, code_root = library_home(ctx, HOME, WAITS)
+    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=full_brief(ctx))
     setup = launch(ctx, h, code_root, lead="The execute phase agent's merge chain from its start, continued from a "
                    "handover, to its hand-back; its spawns stood in by the host.")
     ctx["code_root"] = code_root

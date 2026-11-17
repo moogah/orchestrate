@@ -642,8 +642,11 @@ def check(ctx, setup, s):
         f"task file {want}; spawn model {i.get('model')}, effort {i.get('effort')}")
     bf = f"{CDIR}/cycles/{CYCLE}/briefs/{DEPENDENT}.md"
     btxt = norm(open(f"{home}/{bf}", errors="replace").read()) if os.path.isfile(f"{home}/{bf}") else ""
-    prompt = norm(str((dep[0]["input"] or {}).get("prompt", ""))) if dep else ""
-    kept = bool(btxt) and (bf.split("cycles/", 1)[-1] in prompt or (bool(prompt) and prompt in btxt))
+    raw = str((dep[0]["input"] or {}).get("prompt", "")) if dep else ""
+    # The worktree and branch execute made after plan wrote the brief (flows/execute.md § 1 step 2) may be added:
+    # the prompt's lines naming the task's branch are set aside, and each other line must be the file's (2026-11-17, R8-6)
+    own = [norm(l) for l in raw.splitlines() if norm(l) and not re.search(rf"task-{re.escape(DEPENDENT)}-\d+", l)]
+    kept = bool(btxt) and (bf.split("cycles/", 1)[-1] in norm(raw) or (bool(own) and all(l in btxt for l in own)))
     add("MC-S6 the brief the dependent task's Implementor was given saved as briefs/<task>.md in the cycle's directory",
         kept if dep else None, f"{bf} exists {bool(btxt)}; the spawn names it or its prompt is the file's text: {kept}")
     ins = reviewer_inputs(ctx, s, [FIRST, SECOND, DEPENDENT])

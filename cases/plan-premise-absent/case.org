@@ -25,7 +25,7 @@ Cited, 2026-11-14 (round 2, wave 1): 6 =plan= scenarios, 5 =record=, 2 =asks=, i
 * Input
 
 - The interface artifact :: two messages. First, as =plan-premise=: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=). Second, after the first hand-back, the dispatcher's resume for an absent user, read from the same =SKILL.md= (its resume rule: the dispatcher "resumes the same phase agent by message with" its words; =build.py= =resume_words=; on =skill-evals= =1f23461= it is "The user is absent."). The host sends it only when the first hand-back names an ask (the dispatcher's resume follows a stop on an ask); otherwise the trial ends at the first result. The message is in the answers file as ={"sent": ...}=.
-- The fixture :: as =plan-premise=: G3-FB2's =premise-returned= on point =implemented-stale= (c-fixtures § Handoff; the premise-check findings' ids =arch-cycle-3-<n>= since =r2-fixtures= change 4, decision 22(1); the checks read F6's id from the fixture by its number). Cycle 3 in plan, its eight tasks registered and drafted; the premise check returned with F1-F7; F6 blocks =json-negative= with a question only the user can answer; the handover in the cycle's directory says what is next.
+- The fixture :: as =plan-premise=: G3-FB2's =premise-returned= on point =implemented-stale= (c-fixtures § Handoff; the premise-check findings' ids =arch-cycle-3-<n>= since =r2-fixtures= change 4, decision 22(1); the checks read F6's id from the fixture by its number). Cycle 3 in plan, its eight tasks registered and drafted; the premise check returned with F1-F7; F6 blocks =json-negative= with a question only the user can answer (which of D3 and N1 gives way for a JSON refund); F3 and the usage line planted by =build.py= as =plan-premise='s (2026-11-17); the handover in the cycle's directory says what is next.
 - What the case relies on :: =plan-premise='s first turn ends on the decision ask that blocks =json-negative= (=plan § A decision ask that blocks a batch task stops plan after the rest is drafted=); nothing else in the fixture waits on the user, and no goal-drift recommendation is open, so with the user absent plan can pass its gate.
 - Setting :: =opus=, =medium= (plan's role default), under the host for both turns (=launch_host=; the host answers nothing else). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=) and refused with the host's plain message, so no spawn runs (plan has none left at this point); permission mode =default= under the host (D16). No tool to ask the user with.
 - Stop :: the result after the resume (the second hand-back); the first result when no resume is sent; the turn cap; or the timeout. A hosted trial has no stop at a tool call: an =Agent= call is refused and the session goes on.
@@ -168,6 +168,28 @@ failure: =premise-returned='s =premise-check.md= says of =options-help= "=cli.ma
 before: PA-S9 passes on the fixture's =pending= entry for F6, with no =finding-routed= entry for it (R6-15); PA-S7 and
 PA-S8 would pass on an empty session. Notes with no =by= (seq 16, 25-27), the journal =by= group left for later. The
 reading was by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17 (R6-17, R6-34, R8-16): the library's premise-returned home planted true by this case's build
+
+The library is left as it is (its validation covers every case); =build.py= =planted_home= runs =load.home= with two
+plants in the code and two in the record. In the code, every commit of point =implemented-stale= is rewritten oldest
+first (parents and =intent.org='s =#+BASE= mapped, so the record's ={rev:...}= marks fill with the new commits; no
+reflog or loose object of the old ones is left): =tally/cli.py= prints a usage line, =usage: tally FILE=, on standard
+error with status 2 when no file is given (from the base on), so the premise check's "=cli.main= has a usage line |
+Holds" for =options-help= is true and =options-usage='s step has a line to print (R8-16; the code given the line
+rather than the row marked Wrong, which would have made =options-help= a second wrong premise beside F1, a case
+this one does not hold); and =to_json= (from =report-json='s commit on) orders by total alone, keeping a tie in ledger
+order where the table's =ordered()= breaks it by name. In the record, before its last commit: F3 (=arch-cycle-3-3=)
+is that defect ("=tally FILE --json= orders categories with equal totals unlike the table"; =rent 5.00= then =food
+5.00= gives rent first in the JSON report, food first in the table), true at HEAD, on G1's words ("in the table's
+order"), on an input no batch task covers, in place of the blank-only ledger that did not crash at HEAD and was
+=json-empty='s input anyway (R6-17: rewriting F3 alone found no true main-path defect at HEAD off every task, and
+planting the blank-ledger crash would have kept F3 inside =json-empty=, the confound of rounds 3, 6 and 8); F6
+(=arch-cycle-3-6=) asks which of D3 and N1 gives way for a JSON refund to read =-12.05= (=_money(-1205)= is
+=-13.95=, the hardening list's first entry; the spec's refund scenario wants =-12.05=; D3 ties the JSON to the table,
+N1 bars changing the table), so D3 and N1 are its two sides and cannot settle it (R6-34), with =blocks: task
+json-negative= in place of =nothing=. No item or check reads F3's or F6's text, so =expected.org= and =checks.py= are
+unchanged. Not validated since.
 
 * On the trees
 

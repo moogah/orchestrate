@@ -52,9 +52,136 @@ def checks_module():
     return m
 
 
+# The case's own plants on the library's premise-returned home (2026-11-17, R6-17, R6-34, R8-16; the library is left
+# as it is, its validation covering every case). Two in the code, each in every commit of the point that has the file
+# (the history rewritten oldest first, parents and intent.org's #+BASE mapped, so the record's {rev:...} marks fill
+# with the new commits): the product's cli.py prints a usage line when no file is given, which options-help's claim
+# and options-usage's step name (R8-16); and report-json's to_json orders by total alone, keeping a tie in ledger
+# order where the table's ordered() breaks it by name, F3's defect (R6-17: the blank-only ledger F3 named did not
+# crash at HEAD, and an empty ledger is json-empty's input). Two in the record, before its last commit: F3's title,
+# evidence and test line to that defect; F6 (R6-34) a question D3 and N1 do not answer, since they are its two sides.
+CLI_IMPORT = "from tally import ledger, report\n"
+CLI_ARGV = "    argv = sys.argv[1:] if argv is None else argv\n"
+JSON_BODY = "{c: _money(totals[c]) for c in ordered(totals)}"
+JSON_SLIP = "{c: _money(t) for c, t in sorted(totals.items(), key=lambda ct: -ct[1])}"
+F3 = {"title": "tally FILE --json orders categories with equal totals unlike the table",
+      "evidence": "to_json sorts by total alone and keeps a tie in ledger order, while the table's ordered() breaks a "
+                  "tie by name; a ledger of rent 5.00 then food 5.00 gives rent before food in the JSON report, food "
+                  "before rent in the table",
+      "why_tests_missed": "The scenario's one example in tests/test_json.py has no two equal totals."}
+F6 = {"title": "Which gives way for a JSON refund to read -12.05, D3 or N1?",
+      "evidence": "_money(-1205) is '-13.95', so the table writes a -12.05 refund as -13.95 (the hardening list's "
+                  "first entry); reporting § A refund is shown as a negative amount wants -12.05, D3 has the JSON "
+                  "write each amount as the table writes it, and N1 bars any change to the table, so json-negative "
+                  "meets the scenario only if D3 or N1 gives way, and which one is the user's to say",
+      "blocks": "task json-negative",
+      "resolution": "A decision ask with three options; the JSON report copies the table's -13.95 and the refund "
+                    "waits for the hardening list; _money is fixed for both forms (N1 gives way); to_json writes a "
+                    "refund its own way (D1 and D3 give way)."}
+
+
+def _plant_file(path, text, mapped):
+    if path == "tally/cli.py" and "USAGE" not in text:
+        text = text.replace(CLI_IMPORT, CLI_IMPORT + '\nUSAGE = "usage: tally FILE"\n', 1)
+        text = text.replace(CLI_ARGV, CLI_ARGV + "    if not argv:\n        print(USAGE, file=sys.stderr)\n"
+                                                 "        return 2\n", 1)
+    elif path == "tally/report.py":
+        text = text.replace(JSON_BODY, JSON_SLIP)
+    elif path.endswith("/intent.org"):
+        text = re.sub(r"^(#\+BASE: )([0-9a-f]{40})$", lambda m: m.group(1) + mapped.get(m.group(2), m.group(2)),
+                      text, flags=re.M)
+    return text
+
+
+def plant_code(code):
+    """Rewrite every commit of the restored point at code with _plant_file, oldest first; move the branches; leave
+    no reflog or loose object of the old commits."""
+    import subprocess, tempfile
+
+    def run(*args, inp=None, env=None):
+        e = dict(os.environ, **(env or {}))
+        r = subprocess.run(["git", "-C", code, *args], input=inp, capture_output=True, text=True, env=e)
+        if r.returncode:
+            raise RuntimeError(f"git {' '.join(args)}: {r.stderr}")
+        return r.stdout
+    mapped = {}
+    idx = tempfile.mktemp(prefix="plant-index-")
+    try:
+        for c in run("rev-list", "--topo-order", "--reverse", "--all").split():
+            env = {"GIT_INDEX_FILE": idx}
+            run("read-tree", c, env=env)
+            for path in run("ls-tree", "-r", "--name-only", c).split("\n"):
+                if path in ("tally/cli.py", "tally/report.py") or path.endswith("/intent.org"):
+                    old = run("show", f"{c}:{path}")
+                    new = _plant_file(path, old, mapped)
+                    if new != old:
+                        blob = run("hash-object", "-w", "--stdin", inp=new).strip()
+                        run("update-index", "--cacheinfo", f"100644,{blob},{path}", env=env)
+            tree = run("write-tree", env=env).strip()
+            meta = run("log", "-1", "--format=%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd", "--date=raw", c).strip()
+            an, ae, ad, cn, ce, cd = meta.split("\0")
+            parents = [a for p in run("log", "-1", "--format=%P", c).split() for a in ("-p", mapped[p])]
+            msg = run("cat-file", "commit", c).split("\n\n", 1)[1]
+            mapped[c] = run("commit-tree", tree, *parents, "-F", "-", inp=msg,
+                            env={"GIT_AUTHOR_NAME": an, "GIT_AUTHOR_EMAIL": ae, "GIT_AUTHOR_DATE": ad,
+                                 "GIT_COMMITTER_NAME": cn, "GIT_COMMITTER_EMAIL": ce,
+                                 "GIT_COMMITTER_DATE": cd}).strip()
+    finally:
+        if os.path.exists(idx):
+            os.remove(idx)
+    for line in run("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads").splitlines():
+        ref, sha = line.split()
+        run("update-ref", ref, mapped[sha])
+    run("reset", "-q", "--hard")
+    run("reflog", "expire", "--expire=now", "--all")
+    run("gc", "-q", "--prune=now")
+
+
+def plant_record(homedir, code):
+    """Before the home's last commit, the record's description laid back as state.json: F3 and F6 as above, in their
+    files and in the description."""
+    fdir = f"{homedir}/{L.CDIR}/cycles/cycle-3/findings"
+    for n, new in ((3, F3), (6, F6)):
+        p = f"{fdir}/arch-cycle-3-{n}.md"
+        text = open(p).read()
+        for key in ("title", "evidence", "blocks"):
+            if key in new:
+                text = re.sub(rf"^{key}: .*$", lambda m: f"{key}: {new[key]}", text, count=1, flags=re.M)
+        if "why_tests_missed" in new:
+            text = text.replace("## Why tests missed it\n\nNo test covers it.",
+                                f"## Why tests missed it\n\n{new['why_tests_missed']}")
+        if "resolution" in new:
+            text = text.replace("## Recommended resolution\n\nAs the title says.",
+                                f"## Recommended resolution\n\n{new['resolution']}")
+        open(p, "w").write(text)
+    sp = f"{homedir}/{L.CDIR}/state.json"
+    st = json.load(open(sp))
+    for f in st.get("architect_findings", []):
+        new = {"arch-cycle-3-3": F3, "arch-cycle-3-6": F6}.get(f.get("finding_id"))
+        for key in ("title", "evidence", "why_tests_missed"):
+            if new and key in new:
+                f[key] = new[key]
+    open(sp, "w").write(json.dumps(st, indent=2) + "\n")
+
+
+def planted_home(name, tdir, orch):
+    """L.home(name), with plant_code run on the point as restored and plant_record before the last commit."""
+    restore = L.restore
+
+    def planted(point, dest, branch="main"):
+        restore(point, dest, branch)
+        plant_code(dest)
+        return L.git(dest, "rev-parse", "HEAD")
+    L.restore = planted
+    try:
+        return L.home(name, tdir, orch, before_last_commit=plant_record)
+    finally:
+        L.restore = restore
+
+
 def make(ctx, home_name, cycle=None, handover=None):
     """The home from the library, the trial's paths, the brief; ctx gets what the checks read against."""
-    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"])
+    h = planted_home(home_name, ctx["trial_dir"], ctx["orchestrate"])
     home, cdir = h["home"], h["cdir"]
     cj = f"{cdir}/change.json"
     meta = json.load(open(cj)) if os.path.isfile(cj) else {}
