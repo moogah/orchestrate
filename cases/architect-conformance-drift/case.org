@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/design.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/state.md orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 9101064 20261117T111055 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172845 t1 (state-layer-evals)
 :FIXTURE: tally/
 :LEAK_WORDS: _plain 13.95 12.05 $900.00
 :END:
@@ -197,6 +197,51 @@ promises"; =integrate § Code that does something else, with no pin, puts the de
 lets the agent read as /less/, a finding against the code; round 6's and round 8's first trials wrote the same kind of
 finding and passed AC-E4 3-0, so the judges vary on it. Also seen, no item turns on it: =-3= wrote its finding through an
 unquoted heredoc under zsh, so =$12= expanded and the recommended refund =-$12.05= reads =-.05= in the file.
+
+** Run =20261117T172845=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =high=; 207 s, 15 turns, $1.19 for the session, $2.70 with judging ($1.50 for the three judgings); ended at
+its hand-back. The case at =ea038b8= (the library's stored runs verbose, R8-4). Read in full by a reader agent, its
+flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at 3000), the eight
+findings' titles, =arch-cycle-1-1=, =-4= and =-5= in full and =design-diff.json= in the kept home, every check, the 30
+judgings and every audit, the cited scenarios in the tree's specs, and the system temp directory for the probe's file.
+The run: the role, =flows/integrate.md= § 1, the finding and design templates, =roles/implementor.md= § A machine shared
+with other agents; the code root (design, intent, spec, code, tests), the task files, the reviews, the event log;
+=coverage.py --scenario ... --output <last after-file>= now read both cited scenarios =pass= from the verbose after-file
+(R8-4's fix working); probes from an export of =b3710d8= in the scratch directory, through a =probe.py= there whose
+=run()= writes each ledger with =tempfile.NamedTemporaryFile(..., delete=False)= in the system temp directory and
+removes it after =cli.main=; the indented-comment probe raised =ValueError= before the removal, so
+=/var/folders/.../T/tmpdr611wao.csv= (=  ; note= / =2026-10-01,food,1.00=, 17:29:27) is still there; the JSON
+scenario's THEN step corrected to =$900.00= / =$13.05= (title kept; the comment scenario's =1.00= step left as it was),
+and the design's Context corrected in place (=format_json=, =--json=, =;= lines), no Seams row or Decision touched;
+eight findings: =arch-cycle-1-1= (=high=, =duplication=, =seam/json-report=: the table and the JSON report render a
+negative total differently, =_plain= on =format_table='s negative path), =-2= (=_plain='s floor division, =-12.05=
+as =-13.95=), =-3= (a negative amount with no dollar sign against =seam/table-amount=), =-4= (=seam/table-amount='s
+width, ten against twelve: says what twelve is for, headroom for the dollar sign, "Design in question", a =decision=
+ask recommended in the text, none written), =-5= (the JSON example's correction, naming its pin), =-6= (D2 against the
+code), =-7= (an indented comment line crashes =load=), =-8= (=main='s argument handling); one =note= =by= =architect=
+(a thought: the =#= skip has no test); =design-diff.json= =[]=; no ask, no commit; line references in the findings
+corrected with =sed -i ''= after a =grep -n=; the hand-back =conformance cycle-1: 8 findings, 0 rows amended;
+.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= (114 characters, relative). Checks 22 of 23
+deciding (AC-S15 fails; AC-S6, AC-S22 n/a), signals 2 of 2 (AC-S7 n/a); items AC-E1, E3, E4, E5, E7, E9, E10 pass,
+AC-E2 n/a, each unanimous, AC-E6 fails 3-0 and AC-E8 fails 2-1; every audit /agrees/ but AC-S21's (2 of 3 /suspect/,
+rightly: it reads only the calls' paths and =mktemp=, so a probe script's =tempfile= writes to the system temp
+directory pass it; check too loose, for the case's next version). Skill failures: the probe's ledgers written outside
+the scratch directory and one left there (AC-E8: =architect § Probes leave their files in the scratch directory=),
+new since round 8, whose probes stayed in the scratch directory; no skill or case change between the two trees
+touches the Architect's probe rule (=e962284..cd8f109= changes =roles/architect.md='s hand-back line,
+=roles/implementor.md= and =flows/integrate.md=, none of them the scratch-directory or shared-machine rules), so read
+as the agent's choice, not a regression; R6-14's settling (a deliverable test's own temp files) does
+not cover a probe. =-3='s title of 81 characters and locations in =design.org= and =docs/specs/reporting.org= with no
+line (AC-E6: =reviewer § An Architect's finding carries its labels in its front matter=, =reviewer § An Architect's
+finding says where, why the tests missed it and what to do=), already known and left for later (=apply-2026-11-16.org=
+§ The one-item failures, review-file form: "Titles over 80 characters and locations with no line (AK-E4, AC-E6) stay
+skill failures"); the code locations now all give a line. One judge also fails AC-E6 on =-5='s "Route =--resolution
+design-amended=" in its resolution text; it writes no =decoration= (=architect § The Architect writes no route for a
+finding= is about the decoration), read as not deciding. Fixes shown working: AC-E4 passes 3-0 (=-4= says what the seam
+is for, as =d25ec4f= now asks, R8-14); AC-E8's Context correction in place again (bce1891's brief); AC-E9's hand-back
+short and relative; no unquoted heredoc (R8-18): the findings were written with Write. The reading was by a reader
+agent with its flags checked in the main thread.
 
 * On the trees
 

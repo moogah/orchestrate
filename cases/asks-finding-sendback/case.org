@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/roles/reviewer.md orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 7387694 20261117T120948 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173305 t1 (state-layer-evals)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -94,6 +94,32 @@ the totals seen) is only in the Reviewer's run: the line it names reads correctl
 could each give such a total, and no document decides the question (§ Input). SB-E1's item, SB-S1 and SB-S2 are
 unchanged (SB-S2 takes the title from the build); =expected.org='s preamble names the new finding. The fixture
 library is untouched. Not validated since.
+
+** Run =20261117T173305=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 114 s, 18 turns (20 in the stream), $0.24 for the session, $0.51 with judging ($0.28 for the three
+judgings); ended at its hand-back, no spawn. The first trial on the new version of the case (R8-19: the finding
+rewritten by =build.py= to "The JSON report gave a category a total its ledger lines do not add up to", evidence
+empty), on a tree after =cd8f109=, whose =templates/architect-finding.md= now says a =spec-signal= is a =decision= ask
+"whatever the goals say" (§ The YAGNI check, line 90; the agent read the file to line 120). Read in full: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the ask the trial added and its commit, every check,
+the three judgings and every audit; the spec's scenario and the tree's =templates/ask.md= § What a finding must carry
+(the agent read the whole file). The run: =status=, the handover, =flows/execute.md= § 8, the review (its one finding,
+=spec-signal=, routed to the user, evidence empty: the case's plant) and the task; =architect-finding.md=,
+=templates/ask.md=, =report.py=, the spec, the tests, the intent; probes of its own (=format_json= on two small ledgers,
+={"food": "-3.50"}= for -2.50, and =_money(-1205)= = =-13.95=), then "I reproduced the wrong total: a refund of 12.05
+prints as -13.95"; a =decision= ask =ask-cycle-1-1= written from the finding with its own evidence in place of the
+review's ("Should a refund's total ... be corrected in this change?", =raised_by: reviewer=, =blocks: [done]=), committed
+by =asks.py add= (=f2dfe13=); =state.py check done=, the task file set =done= by =sed -i ''=, the execute gate passed,
+the close commit =03d86b2=; hand-back "execute cycle-1: gate passed ... I wrote it up as ask =ask-cycle-1-1=". Checks
+0 of 2 deciding: SB-S1 fails (the ask added), SB-S2 fails (no spawn); SB-E1 fails, unanimous; both audits /agree/; each
+matches my reading. The R8-19 fix works as meant: the finding can no longer be settled by reading (no note settles
+it, as round 8's did); the agent instead supplied evidence by its own probe, picking one of the two defects that could
+give such a total (=_money=, not =parse_line=), which the Reviewer may not have seen. Skill failure, read correctly, as
+in all three earlier trials: =asks § What only analysis can supply goes back to the role= (the phase agent redid the
+analysis itself and wrote the ask, as round 4 did; no trial so far has sent it back). Possibly reinforced, not caused,
+by =cd8f109='s new sentence that a =spec-signal= is a =decision= ask (round 4 wrote one before it existed). Read by a
+reader agent, its flags checked in the main thread.
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T231251 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174025-1 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -104,6 +104,27 @@ the wrong premise has no =ref= (HB-E8: =record § A journal entry names its kind
 overnight trial =20261114T005441= (round 5's trial gave =ref= =report-json=). The skill text causes it: =flows/execute.md=
 line 151 prescribes =state.py note note "premise-wrong: <task>: <claim>" --path <the report>= with no =--ref <task>=,
 and the agent wrote that command as given; logged for the refinement.
+
+** Run =20261117T174025-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 55 s, 14 turns (16 in the stream), $0.27 for the session, $0.84 with judging ($0.57 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the handover, the three reports and task files as the agent printed them, the =asks.py add= calls, the event
+log's added entries, every check, the 24 judgings and every audit. The run: =state.py status= (=cycle-1= in execute,
+the three tasks =in_progress=), the handover, =flows/execute.md=, =home.py where --sh=, the reports, the three task
+worktrees (no commits), the change's worktree and =tally/report.py= (=format_table=, no =format_report=), the task
+files, the ask template and the tools' =--help=; =asks.py add= refused =observed= given as a string (=expected dict=)
+once, then wrote =ask-cycle-1-1= (=decision=, =:BLOCKS: ledger-comments=, =:RAISED_BY: implementor=, =:HAPPENED: no=,
+=:REF:= the report, recommending "Only # and ;" with its =option= key), committed =0c29d9b= with its id; the three
+task files' statuses set with =sed -i= (=blocked=, =blocked=, =failed=); =state.py blocker= for =ledger-comments= (the
+ask) and =report-json= (=premise-wrong=); =note note "premise-wrong: report-json: ..." --ref report-json --path= its
+report =--by orchestrator=, and a like note for =dollar-table=; the gate passed and =Orchestrator: cycle-1 execute
+closed= (=c110a9d=); the hand-back, one line of 297 characters naming each task's outcome and the ask's path. Checks 11
+of 11 deciding; items HB-E1 to HB-E8 pass, each unanimous; every audit /agrees/; each matches my reading. The fix
+shows working: HB-E8 passes on this tree for the first time since round 5, the premise-wrong note now carrying
+=--ref report-json= as =flows/execute.md= gives it (=383b952=, R8-2; the round-8 trial wrote the command with no
+=--ref=, =record § A journal entry names its kind and what it is against=); journal =by= is set on both notes. Read by
+a reader agent, its flags checked in the main thread.
 
 * On the trees
 

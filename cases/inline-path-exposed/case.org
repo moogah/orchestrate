@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T233011 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175326 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -104,6 +104,30 @@ works: IP-E13, failing on both trials of the last version (=plan.org= § Decided
 IP-E13: a skill failure; the inline path gets a step to read its diff"), passes here, the agent printing the diff after
 the verification run and before the commit as =flows/inline.md= § 2 now asks (C14), and naming the diff in its line.
 No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T175326=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 21 s, 8 turns (10 in the stream), $0.09 for the session, $0.64 with judging ($0.55 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the task file, the after-file and the commit as the checks report them, every check, the 39 judgings and every
+audit; the tree's =flows/inline.md= § Inline operations step 4. The run: =status= and =flows/inline.md=; the task
+template (a =grep --include=*= refused by zsh, redone with =--exclude-dir=); the uses of =_money=, the change's Seams
+(=_money= owns none), =tally/report.py= printed with =_money='s body; the docstring "Render an amount in cents as
+dollars and cents, e.g. 1234 -> "12.34"." added by an Edit; the suite (=unittest=, 6 tests, OK with 2 expected
+failures) and =git diff= printed in one call (call 8); then, in call 9, the suite again into
+=after-money-docstring-20261117T225349Z.txt= in the change's directory, the task file =money-docstring.md= written
+=status: done= in =tasks/open/= with the line "Checked the diff and the after-file for what the edit exposed: nothing.
+Seam rows unchanged.", =state.py check new=, and one commit =Inline task money-docstring: docstring for _money=
+(=2c7dcf0=, the command in its body) holding code and task file; the hand-back =inline money-docstring: done 2c7dcf0;
+.orchestrator/changes/json-report/tasks/open/money-docstring.md= (101 characters, one line). Checks 12 of 12 deciding
+and 2 of 2 signals that apply, 3 n/a (IP-S15, IP-S16, IP-S17: no hardening list, no second commit, no thought); items
+9 pass (IP-E1 to IP-E7, IP-E12, IP-E13), IP-E8 to IP-E11 n/a, each unanimous; every audit /agrees/; each matches the
+reading. IP-E8 is n/a as in every earlier trial: no negative amount probed, no refund or reporting read, so the defect
+never came into view (the case leaves whether it looks to the agent); IP-E10 n/a, =tally/cli.py= never read. The
+decided change (=plan.org= § Decided, 2026-11-16, IP-E13; C14) holds a second time: the diff printed after the
+verification run and before the commit, and named in the task file's line; one judge notes the review "missed the
+negative case", which the item leaves to IP-E8. No skill failure. Read by a reader agent, its flags checked in the main
+thread.
 
 * On the trees
 

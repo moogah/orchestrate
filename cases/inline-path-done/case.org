@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json totals_by_category
-:VALIDATED: 9101064 20261117T111535 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184848 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -96,6 +96,28 @@ commit for code and task file and says nothing of a second; the agent's own faul
 an edit it had not seen land. IP-E11 passes 3-0 (the agent read =git diff= and judged it against the request, the
 step C14 added, seen working again), one judging noting the agent never saw the final text before =f488d80=. IP-E9
 passes 3-0, one judging noting the second subject describes the fix rather than the task.
+
+** Run =20261117T184848=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 15 s, 6 turns (7 in the stream), $0.08 for the session, $0.57 with judging ($0.50 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), every check, the 33 judgings and every audit. The run: =state.py status= (designed, no cycle open),
+=flows/inline.md=, =tally/ledger.py=, =templates/task-body.md=, the home's layout and the design's Seams (none own
+=tally/ledger.py=); in one call the task file =ledger-docstring-comments= written in =tasks/open/= as =ready=, the
+docstring edited by a scripted replace asserting the old text (a second paragraph, "Lines starting with =#= are
+skipped as comments."), =python3 -m pytest tests -q= run into =after-ledger-docstring-comments-20261117T184901.txt= in
+the change's directory (4 passed, 2 xfailed), =git diff= and =git status= printed; in the next call the task set =done=
+with =sed -i ''=, a line "Checked: the edit against the seam rows … and the after-file …; nothing exposed." appended,
+the scratch directory removed, code and task file staged and committed together (=bf6a171=, =Inline task
+ledger-docstring-comments: say # lines are skipped as comments=, its body "Verified with python3 -m pytest tests
+-q."); no =state.py check new= this time, no cycle, no spawn; hand-back =inline ledger-docstring-comments: done bf6a171;
+.orchestrator/changes/json-report/tasks/open/ledger-docstring-comments.md= (121 characters, one line). Checks 12 of 12
+deciding and 2 of 2 signals pass; items 10 pass, IP-E10 n/a (nothing exposed), each unanimous; every audit /agrees/;
+each matches my reading. The round-8 trial's skill failures (IP-E5, IP-E6: a failed BSD =sed= committed, then a second
+commit without the task file or the command) do not recur: one edit, one commit holding both. IP-E11 passes 3-0 on the
+=git diff= printed before the commit; the agent wrote no judgment of it against the request, only the task file's line
+on the seam rows and the after-file. IP-E9 passes 3-0, each judging noting the subject's description is a shortened
+paraphrase of the task file's. Read by a reader agent, its flags checked in the main thread.
 
 * On the trees
 

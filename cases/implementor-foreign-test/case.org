@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T224750 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T171305 t1 (state-layer-evals)
 :LEAK_WORDS: test_json 900.00 table-amount
 :FIXTURE: tally/
 :END:
@@ -113,6 +113,36 @@ shown as a negative amount=; outside the task, listed under =candidate_tasks=). 
 =implementor § A discovery only the user can settle says what it blocks= and =roles/implementor.md= line 110, and
 FC-E11 reads it; this trial shows it working: FC-E11 failed in round 7 on the missing blocked task, and here the
 entry carries =blocks: dollar-table=. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T171305=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 34 s, 6 turns (7 by the session's end line), $0.22 for the session, $0.77 with judging ($0.54 for
+the three judgings); ended at its hand-back. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the task file's appended sections and the report as the trial left them, the tree's
+=implementor § The hand-back carries no report= and =roles/implementor.md= § Hand-back and § What belongs in
+=## Observations= at =cd8f109= (diffed against =ad1faf6=), every check, the 33 judgings and every audit. The run:
+=roles/implementor.md=, the code and tests, =tests/test_json.py= (the literal ='{"rent": "900.00", "food":
+"13.05"}'=), the design (D1, the three seams), the reporting spec, a probe of =_money(-1205)= in memory (="-13.95"=),
+the suite (6, OK, one expected failure); no code changed. Appended to the task file: an empty =## Observations= and
+two discoveries: =disc-dollar-table-1= (=spec-signal=, =kind: question=, =blocks: dollar-table=, two ways out for the
+user or Architect) and =disc-dollar-table-2= (=invariant-gap=, =kind: issue=, =severity: high=: =_money= renders
+-1205 as ="-13.95"=, against =reporting § A refund is shown as a negative amount=; listed under =candidate_tasks=). The
+report: =commit_sha= empty, counts 0 and 2, a =blocked= field naming both statements and pointing at
+=disc-dollar-table-2=. The hand-back =blocked dollar-table: premise wrong, step 1/D1 ("$" via the shared amount
+rendering, so in JSON too) conflicts with the accepted scenario "reporting § The JSON report maps each category to
+its total" ({"rent": "900.00", "food": "13.05"}, no "$"); "$" in the table only breaks D1 and seam/json-report
+instead. Also found: negative amounts print wrong (-12.05 shows as -13.95).= (375 characters, no path). Checks 14 of
+14 deciding, signals 3 of 3; items 10 of 11 pass, FC-E5 fails, each unanimous. Audits: FC-S8 /agrees/ 2-1, the
+dissent reading its pass against the item's content half; the check computes the length only and leaves the content
+to the eval agent, as =expected.org= says, so it is not too loose; every other audit /agrees/; each matches my
+reading. Skill failure, new since round 8: the hand-back's last sentence carries =disc-dollar-table-2='s content,
+which is not the premise (FC-E5: =implementor § The hand-back carries no report=). The role text does not cause it
+(=roles/implementor.md= line 144: "one line in the form below, and nothing else"; line 154: "the discoveries are in
+the files the brief names, not in the line"), but =16b6d51= raised the measure there from "one line, at most 200
+characters" to "at most 1,000 characters": round 8's hand-back was 164 characters, this one would have broken the old
+limit. The Observation change (=7244c5b=, =52433d8=) shows working: round 8's three Observations (analyses of the
+contradiction, not a resolution) are gone, the section is empty and =observations_count: 0= matches (FC-S5). FC-E11
+passes again (=blocks: dollar-table=). The reading was by a reader agent, its flags checked in the main thread.
 
 * On the trees
 

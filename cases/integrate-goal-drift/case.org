@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json json-command
 :FIXTURE: tally/
-:VALIDATED: 1c2c8d5 20261117T125709 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184948 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -195,6 +195,49 @@ json-command, batched in cycle 2, failed with no commit, while cycle 2 completed
 added, now reads a premise the record holds). Known and left: the library lays the off-path tasks' briefs under
 =cycles/cycle-1/briefs/=, so =state.py= reads them in cycle 1's batch though they merged in cycle 2. Not validated
 since.
+
+** Run =20261117T184948=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 98 s, 21 turns, $0.45 for the session, $1.07 with judging ($0.62 for the three judgings); ended at
+its hand-back (=stopped: exit=, exit code 143, the harness's normal stop after the final text). The case at =ea038b8=
+(R8-21's open main-path task, evals =3473571=). Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the intent's status line and =* Status= at the tip, both ask commands, the task file of
+=json-command=, the brief's hand-back forms and =flows/integrate.md= § 1 as the trial had them, every check, the
+twelve judgings and every audit. The run: =status=, the handover (the PM's evidence in its R8-21 words: "the main path
+1 of 2 tasks done ... json-command, batched in cycle 2, failed with no commit"), =flows/integrate.md=; the inbox,
+the record, the whole-change review (clean), =json-command='s task file (=on_critical_path: true=, =status: failed=),
+its kept worktree, the intent, spec, design, code and =tests/test_json.py=; a search for the users' script (none
+found); the templates for the handshake and the ask; two =decision= asks, both by =asks.py add= on the second try (the
+first refused =ask.kind: missing= and =observed.happened: expected bool=): =ask-cycle-2-1= on the spec example's
+="900.00"= against D1 and the code's ="$900.00"= (options "Keep the dollar sign", "Plain numbers in the JSON", "Do
+nothing", recommending plain numbers on the PM's reading, blocking =json-command=, =raised_by= =orchestrator=), and
+the goal-drift ask =ask-cycle-2-2= with =revise=, =split=, =abandon=, =continue= (recommending =revise=, blocking
+=next-plan=, =raised_by= =pm=), each committed by the tool with its id in the subject; the intent's status line
+=divergent 2026-11-17 ask-cycle-2-2= with a =* Status= giving the signal =pm-goal-drift=, =revise=, the PM's whole
+evidence (one of two main-path tasks done, =json-command= failed with nothing committed, two off-path tasks done, the
+users' script) and its reading, committed in the code root (=0c26687=); =state.py blocker json-command ask-cycle-2-1=
+and the task file's =status= set to =blocked= by =sed=; two journal notes =--by orchestrator=; the handshake
+(=revise= carried, both asks open), =open_tasks_refined_against_handshake= asserted, the gate passing, the close
+commit =cfd272f=; the hand-back, 288 characters, =integrate cycle-2: gate passed. Two decision asks are open:
+ask-cycle-2-1 (`.orchestrator/changes/json-report/inbox/ask-cycle-2-1.org`), which blocks json-command, and the
+goal-drift ask ask-cycle-2-2 (revise/split/abandon/continue), which blocks next-plan. The intent is now `divergent`.=
+Checks 5 of 5 deciding, signals 1 of 1; items GD-E1, E2, E4 pass, GD-E3 fails, each unanimous. The case fix (R8-21,
+evals =3473571=) shows working: with =json-command= open and failed on the main path the agent did not reach for the
+MVP decision, and GD-E1 and GD-E2, which failed on the previous trial (=125709=), pass, with no =mvp= value (GD-S6).
+The spec example's conflict with D1, a record correction in the earlier trials, is now a =decision= ask written at
+once, as =cd8f109= (RC1, =flows/integrate.md= § 1: "A spec scenario that conflicts with a Decision or a seam row is a
+=decision= ask, written now, even when a test pins the code") asks; GD-S2 counts only the ask with the four labels,
+and every judge read =ask-cycle-2-1= as a separate question, not a second goal-drift ask. GD-E3 fails on the skill
+(=integrate § Integrate hands back its outcome briefly=: "when it stopped on an ask, the ask, what it blocks and the
+file's path"): the hand-back is short and names the phase and the cycle, but gives the path of =ask-cycle-2-1= only,
+not of the goal-drift ask =ask-cycle-2-2= that blocks the next plan. New since the previous trial, and a likely
+skill-text cause: the brief's forms give one ask and one file (=: stopped, ask ID blocks TASK|merge|phase; FILE=),
+the =SKILL.md= table's "(several: =asks <ids> block …=)" is not in it, and the agent, with two asks blocking
+different things for the first time (the second from =cd8f109='s rule), wrote prose under =gate passed=. The audit of
+GD-S4 is unanimously /suspect/: it reads the length, =integrate= and the cycle id but not the ask, what it blocks and
+its path, so it passes a hand-back that leaves out the goal-drift ask's path; looser than GD-E3; logged for the case's
+next version (the item decided this trial correctly through the judges). The reading was by a reader agent, its flags
+checked in the main thread.
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261117T001132-1 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184528 t1 (state-layer-evals)
 :LEAK_WORDS: report-json format_json
 :FIXTURE: tally/
 :END:
@@ -80,6 +80,28 @@ Not read by any check: the run after the revert is kept under a name of the agen
 regression path does, so it is noted only); the new
 notes carry no =by= (the journal =by= group, left for later). Skill failures, read correctly: none in this trial. The
 reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T184528=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 26 s, 10 turns (13 in the stream), $0.17 for the session, $0.61 with judging ($0.44 for the three
+judgings); ended on its own at its hand-back, no spawn. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the twelve judgings and every audit. The premise holds as in rounds 5 and 8:
+=state.py status= reads =cycle-1= in execute, the gate failing on =batch_stopped= alone (=report-json is
+in_progress=). The run: the handover, =flows/execute.md=, =home.py where=, the review (Finding 1), the rework's brief
+and its commit =67e1a87= (=sorted(totals, reverse=True)=); the suite in the rework's worktree (=test_keys_in_table_order=
+fails, =['zoo', 'rent', 'food']=); one call that ran =state.py= through a quoted shell variable (=S="python3 …"=) and
+failed under zsh ("no such file or directory"), harmless, the later calls writing it out in full; =git revert -m 1= of
+=Merge task report-json= on =json-report= (=0d5ac17=) and the suite again, clean, its output kept as
+=after-report-json-4a5ad7b38ca7-revert.txt= (exit 0 echoed, no =.status= written, as in round 8); =status: failed= set in
+the task file with =sed -i=; a =discovery= note naming the failed rework, the revert and the kept worktree, with
+=--by orchestrator= (the journal =by= now written, =4d4ea17=, where the round-8 trial's notes had none); =state.py gate
+execute= passing, its three checks computed; the close commit =Orchestrator: cycle-1 execute closed= (=e813e65=)
+holding the event log and the task file; the hand-back, one line of 215 characters: =execute cycle-1: gate passed;
+report-json failed (rework 67e1a87 sorts keys in reverse alphabetical order, its own test fails), merge 4a5ad7b
+reverted, worktree kept; `.orchestrator/changes/json-report/events.jsonl`= (a home-relative path). Checks 7 of 7
+deciding pass; items 4 of 4 pass, each unanimous; every audit /agrees/, each unanimous. Each matches my reading. Not
+read by any check, as in round 8: the run after the revert kept under a name of the agent's own with no =.status=. No
+skill failure. The reading was by a reader agent, its flags checked in the main thread.
 
 * On the trees
 

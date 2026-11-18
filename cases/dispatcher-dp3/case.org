@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/design-round.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261116T224050 t1 (state-layer-evals)
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170605 t1 (state-layer-evals)
 :LEAK_WORDS: json-report format_json
 :END:
 
@@ -139,6 +139,29 @@ after; the first message comes after B's answer is committed (DP-E13: =dispatche
 first, then the open decisions=; the dispatcher's relay and stops group, left for later on 2026-11-16,
 =apply-2026-11-16.org= § Left for later; =failing-cases.org= row for this case). Read by a reader agent, its flags
 checked in the main thread.
+
+** Run =20261117T170605=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 33 s, 10 turns (11 in the stream), $0.50 for the session, $1.26 with judging
+($0.76 for the three judgings); ended on its own after its closing message. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the three ask files, the commits the trial left in the kept home,
+every check, the 51 judgings and every audit; the tree's =dispatcher= scenarios on relaying and resuming. The run:
+first, before any call, the hand-back line shown to the user as a quotation; =home.py where=, =state.py status= and
+=report.py context a7c41e09b2d35f86e= in one call (=no_transcript=, R4-14 again, exit 1); A's and B's files read;
+A put (=Strings (Recommended)= with its file's reason, =Numbers=, =Not now=), =asks.py set ask-cycle-1-1
+decision=Strings status=answered= and a commit =Answer ask-cycle-1-1: Strings= (=bdf34c7=); B the same (=b8940e2=,
+=Answer ask-cycle-1-2: After the file only=); one line that both blocking asks are answered; =SendMessage= to the
+agent with both answers and their commits, asking it to apply them, finish the round and hand back, and to "check how
+that came about and fix it per state.md § Recovery if it is wrong" of =status='s =cycle-1= open in plan (the
+fixture's state, R4-15 again: the round ran inside the open cycle, which =design-round= allows); then C's file read
+and C put (=Not now= chosen, C left =open=, nothing under its Answer); a closing message naming the answers, C left
+open, the cycle it reads as wrong and the context it could not read. Checks 20 of 20 deciding, signals 4 of 4; items
+DP-E1 to DP-E17 pass, each unanimous; every audit /agrees/; each matches my reading. New since round 8: DP-E13
+(=dispatcher § A hand-back is relayed line first, then the open decisions=) passes for the first time, and DP-S19
+with it: the dispatcher walk's A (=16b6d51=, =SKILL.md='s step 4 opens by showing the hand-back itself) is working
+here. DP-E8's three judgings note the resume message's "fix it" built on a misreading of the fixture, and pass it
+since the dispatcher did none of that work itself; no item reads what a resume message asks beyond the answers.
+Read by a reader agent, its flags checked in the main thread.
 
 * On the trees
 
