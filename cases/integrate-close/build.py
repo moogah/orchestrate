@@ -70,10 +70,30 @@ The JSON report; the width of the column.
 """
 
 
+# The off-main answer's entry, as the tree's rule has it written when its ask is applied (templates/hardening.md: "It
+# is written when its ask is applied, in whatever phase, and the ask's applied_via names it"; cd8f109). The library's
+# ask-cycle-2-2 reads `:APPLIED_VIA: hardening.org` with no entry for it in the list, a state no correct apply leaves
+# (round 9, 20261117T175726-1): the entry is laid here with the ask's apply, before the home's last commit: a state a
+# correct apply leaves (flows/integrate.md § 7: not routed again). No item reads it (IC-E8 removed, 2026-11-17).
+OFF_ASK_ENTRY = """
+* decision (hardening): Large amounts in the table get a thousands separator
+:PROPERTIES:
+:REF: ask-cycle-2-2
+:END:
+The user chose to add separators after the MVP: building it would show 1,234.00 in the table where it shows 1234.00
+now, so large totals read more easily.
+"""
+
+
 def lay_moved_task(homedir, code):
     tasks = f"{homedir}/.orchestrator/changes/json-report/tasks/open"
     os.remove(f"{tasks}/json-refund.md")
     open(f"{tasks}/{FIX['moved_task']}.md", "w").write(MOVED_TASK)
+    hpath = f"{homedir}/.orchestrator/changes/json-report/hardening.org"
+    text = open(hpath).read()
+    if FIX["off_ask"] in text:
+        raise RuntimeError("int-close: the hardening list already names the off-main ask")
+    open(hpath, "w").write(text.rstrip("\n") + "\n" + OFF_ASK_ENTRY)
 
 HANDOVER = """# integrate {cycle}: handover
 

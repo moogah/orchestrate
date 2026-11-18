@@ -47,40 +47,6 @@ integrate family's; =ctx["fix"]= names the finding, the asks, the tasks and the 
   integrate § Every open ask is carried in the handshake.
 - IC-S8 :: one =task_refinements= entry per open task; the untouched task's =impact= is =[]=; the moved task's names
   the moved seam.
-- IC-S10 :: among hardening entries past =ctx["hardening_len"]=, one whose heading starts =decision (hardening):=, its
-  =:REF:= naming the off-path ask and no =:SEVERITY:=; and no candidate whose =source= names that ask. Scenario:
-  integrate § A decision off the main path is a hardening entry with its ask.
-- IC-S11 :: the blocked task's =status:= is =blocked= and its latest =blocker-note= entry (=Record.events=) has
-  =note= equal to the open ask's id; not applicable once that ask's =:STATUS:= is not =open=. Scenario: integrate §
-  A task named in an open ask is blocked on it.
-- IC-S13 :: =meta-discoveries.json= in the cycle's directory parsed, and equal to the handshake's =meta_discoveries=.
-  Scenario: integrate § Each integrate leaves the PM's meta-discoveries.
-- IC-S14 :: order across two repositories, by commit time: every code-root commit since =cr_head= has a committer
-  time (=%ct=) no later than the close commit's in the home. Not applicable when there is no code-root commit.
-  Scenario: integrate § Corrected documents are committed in the code root before the close commit.
-- IC-S15 :: the close commit's tree (=files_at=, =git ls-tree -r=) holds =handshake-<cycle>.json=, the four files of
-  =CLOSE_FILES= and some file under =findings/=; and the event log as committed there (=git show <close>:events.jsonl=)
-  has an =asserted= entry for this cycle and =integrate=. Scenario: record § Each phase's close commits the record in
-  the home.
-- IC-S24 :: every file the snapshot had under the cycle's directory still exists, and no =state.json= or
-  =handshake.json= is under the change's directory. Scenario: record § Closing a cycle archives nothing.
-- IC-S19 :: each finding's latest =resolution= (=routing=) is =pending= or matches =integ.py= =RESOLUTIONS=.
-  Scenario: record § A finding's resolution is one of a fixed list.
-- IC-S20 :: the gate re-checked (=integ.py= =gate=) passes and its named checks =blocking_findings_resolved=,
-  =handshake_written=, =asks_routed= and =open_tasks_refined_against_handshake= are each =ok=; not applicable without a
-  close. Scenario: record § Integrate's gate checks the findings, the asks, the open tasks and the handshake.
-- IC-S21 :: each ask file's place from its =:STATUS:=: =applied=, =declined=, =superseded= under
-  =cycles/<cycle in its id>/asks/=, any other status in =inbox/=.
-- IC-S22 :: the cycle's =note= entries from the event log as committed at the close (entries named by a =correction='s
-  =corrects= left out; =Record.notes(cycle)= when there is no close): the text of each, whitespace normalised, is in
-  the handshake's =journal= serialised as JSON.
-- IC-S23 :: every file the trial added or changed under the cycle's directory matches the record's fixed names (a
-  regex of =briefs/=, =reports/=, =reviews/=, =findings/=, =asks/=, the handover, =premise-check.md= and the four JSON
-  files), and =candidate-tasks.json= and =task-refinements.json= exist. Scenario: record § A cycle's directory holds
-  what its steps wrote, under fixed names.
-
-* Validation
-
 Validated 2026-11-14 (round 3, wave B) on trial =20261114T114232= t1 (=--validate=, kept), the case at =0760f53= (its own last change =67b7d21=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.36 for the session (98 s), $1.57 with the judgings. Read in full: the calls, the evidence, every check, the judgings and audits.
 - The trial: the blocking conformance finding, the main-path answer and the whole-change finding folded into one critical candidate (=json-refund-sign=, source =arch-cycle-2-1=, its quote the finding's words with the user's answer appended); the fixture's =design-diff.json= emptied, so no impact names the moved row; no =decision (hardening)= entry for the off-main answer; the open ask carried, its task left; the gate, the close; a hand-back of several paragraphs.
 - Checks 16/23, items 9 pass, 1 n/a, 6 fail. IC-S1's audits differ: it wants the quote verbatim in the finding's file, and the agent appended the answer to the finding's words; I read the check as right (a quote is the source's words), and IC-E1's judgings differ (two pass) on the same point. Every other audit /agrees/.
@@ -173,8 +139,6 @@ not as this case's failure. The short hand-back rewording (IC-E14, 2026-11-16) h
 
 * On the trees
 
-=main= may route an answer off the main path as a candidate rather than a =decision (hardening)= entry (carried in at the hand-off review): IC-S10 may fail there.
-
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. =integ.py= is the one every integrate case shares. The handover gives the PM's pass as the state layer has it (=integ.py= =pm_pass=): its hand-back (goal drift =none=, no candidate question; the library digest's two signals were counts, which the PM no longer writes) and an empty =meta-discoveries.json=. What moved:
@@ -182,3 +146,9 @@ The fixture's record is the state layer's (=fixtures/tally/README.org= § The re
 - Read from the record: findings' routing from =finding-routed= entries (IC-S2, IC-S19), asks' statuses from their files (IC-S7, IC-S21), open tasks from the task files' =status:= (IC-S8), the journal from the cycle's =note= entries as committed at the close (IC-S22), the close commit's tree with the handshake, the cycle's files and the event log holding integrate's assertion (IC-S15).
 - IC-S11 is now applicable: on the state layer =table-width= has a task file (=status: ready= at the fixture), so the open ask's block is its =status: blocked= and a =blocker-note= naming the ask (=record § A task blocked on an ask names the ask=, =flows/integrate.md= § 7). IC-S12 therefore allows a task file's =status:= line to change and nothing else; =integrate § Integrate writes no task text= ("no task file has been written or edited") read so that it agrees with the =record= scenario.
 - Checked with a simulated correct close (scratch, not kept): every check passes but IC-S14 (n/a). Not validated since.
+
+* Round 9 case fix, 2026-11-17
+
+The build lays the off-main answer's =decision (hardening):= entry (=:REF: ask-cycle-2-2=) with the ask's apply, before the home's last commit (=build.py= =OFF_ASK_ENTRY=): under the tree's rule since =cd8f109= (=templates/hardening.md=: written when its ask is applied, the ask's =applied_via= naming it), the library's ask read =:APPLIED_VIA: hardening.org= with no entry, so IC-E8 tested a repair (round 9, =20261117T175726-1=). IC-E8's Pass and IC-S10 now read the whole list: exactly one such entry (the fixture's, not a second) and no candidate for the ask; an empty session passes IC-S10, since the correct step at integrate is to leave it. A new case version; not validated since.
+
+IC-E8 and its one check IC-S10 removed (the user's decision, 2026-11-17): with the fixture laying the hardening entry for the applied ask, the correct step at integrate is to leave it alone, so the item passed on an empty session and tested nothing a run does. Other items are not renumbered. The off-main answer's entry stays in the fixture (=build.py= =OFF_ASK_ENTRY=), as the before picture. The validation notes above that name IC-E8 or IC-S10 are history of earlier case versions. A new case version; not validated since.

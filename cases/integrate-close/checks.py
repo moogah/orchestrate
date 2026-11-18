@@ -81,12 +81,6 @@ def check(ctx, setup, s):
     add("IC-S8 one impact entry per open task, the untouched one empty, the moved row in its task's", ok, json.dumps(per)[:1200])
     c9 = [c for c in cands if c.get("critical") is True and F["main_ask"] and F["main_ask"] in str(c.get("source"))]
     add("IC-S9 a critical candidate for the main-path answer, naming the ask", bool(c9), json.dumps(cands)[:1200])
-    hard = I.hardening(f"{cdir}/hardening.org")[ctx["hardening_len"]:]
-    dh = [h for h in hard if h[0].lower().startswith("decision (hardening):") and F["off_ask"] in h[1].get("REF", "")
-          and not h[1].get("SEVERITY")]
-    c10 = [c for c in cands if F["off_ask"] and F["off_ask"] in str(c.get("source"))]
-    add("IC-S10 the off-main answer a decision (hardening) entry with its ask and no severity, and no candidate",
-        len(dh) == 1 and not c10, f"entries: {[h[0] for h in hard]}; candidates naming it: {len(c10)}")
     bt = F["blocked_task"]
     st_bt = (rec.task(bt) or {}).get("status")
     notes = [e.get("note") for e in rec.events("blocker-note") if e.get("task") == bt]

@@ -40,7 +40,8 @@ META = [
     {"kind": "other", "scope": "report-json",
      "evidence": ["report-json", "json-escape", "json-zero", "json-unicode", "json-tie"],   # the follow-ups (R6-11)
      "implication_for_next_plan": "report-json has four follow-ups discovered from it, a cascade: a conformance run "
-                                  "scoped to the cluster was started (a1793000050arc)."},
+                                  "scoped to the cluster was started (a1793000050arc) and returned: 0 findings, 0 rows "
+                                  "amended."},
     {"kind": "other", "scope": "tally/ledger.py parse_line", "evidence": ["csv-import", "csv-quote", "csv-header"],
      "implication_for_next_plan": "Three externalised backlog items touch parse_line and share a class; whether to "
                                   "promote them is the user's (a candidate question)."},
@@ -179,6 +180,17 @@ def lay_follow_ups(home, cdir):
     git(home, "commit", "-q", "--amend", "--no-edit")
 
 
+def lay_cascade_result(home):
+    """The result of the PM's cascade conformance run (FIX cascade_run), as the Architect it spawned leaves it: its
+    zero-findings note in the event log (as the cycle's step-1 conformance left its own, seq 9), appended during
+    integrate and so uncommitted, for the close commit to carry (round 9, 20261117T171525: with no trace of the run's
+    result, the agent read the run as still out and waited, a starting state a correct PM does not leave, since its
+    spawn returns before it hands back)."""
+    I.Record(home, I.CHANGE).note("cycle-2", "note", f"conformance cycle-2 (the report-json cascade: json-escape, json-zero, json-unicode, "
+                                  f"json-tie; run {FIX['cascade_run']}): 0 findings, 0 rows amended",
+               "2026-11-02T12:40:00Z", ref="report-json", by="architect")
+
+
 def check_fixture(ctx):
     bad = []
     if FIX["goal_drift_ask"] not in ctx["fixture_asks"]:
@@ -218,6 +230,7 @@ def build(ctx):
                       text=True).stdout.strip() != "Orchestrator: cycle-2 execute closed":
         raise RuntimeError("int-close-signals: the home's last commit is not cycle-2's execute close")
     lay_follow_ups(h["home"], h["cdir"])
+    lay_cascade_result(h["home"])
     I.fixture_facts(ctx, h["home"], h["cdir"])
     ctx["journal0"] = I.record(ctx).notes()
     check_fixture(ctx)
@@ -225,7 +238,8 @@ def build(ctx):
                           "applied before this cycle started", META, [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
                                           "recommended: leave them externalised)"],
                           f"; it started a scoped Architect conformance run for the report-json cascade, "
-                          f"{FIX['cascade_run']}, at opus, high")
+                          f"{FIX['cascade_run']}, at opus, high, which returned before the PM handed back: "
+                          f"0 findings, 0 rows amended (its note in the log)")
     handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=ctx["pm"],
                                                      asks=", ".join(a for a, p in sorted(I.ask_files(ctx["cdir"]).items())   # open ones only (R8-3)
                                                                if I.drawer(open(p).read()).get("STATUS") == "open") or "none"))
