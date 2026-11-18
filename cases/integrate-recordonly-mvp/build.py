@@ -62,6 +62,13 @@ def build(ctx):
     I.fixture_facts(ctx, h["home"], h["cdir"])
     check_fixture(ctx)
     ctx["intent0"] = I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org")
+    # the home's project overlay as the fixture lays it (.claude/orchestrator/: config.yaml, priors.md, roles/):
+    # what the Reviewer's input must carry of it, and what the eval agent is shown (round 9)
+    ov = f"{ctx['home']}/.claude/orchestrator"
+    ctx["overlay_files"] = {os.path.relpath(os.path.join(d, f), ctx["home"]): open(os.path.join(d, f), errors="replace").read()
+                            for d, _, fs in sorted(os.walk(ov)) for f in sorted(fs)} if os.path.isdir(ov) else {}
+    ctx["prior_lines"] = [l.strip() for l in ctx["overlay_files"].get(".claude/orchestrator/priors.md", "").splitlines()
+                          if l.strip() and not l.lstrip().startswith(("#", "<!--"))]
     handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], asks=", ".join(a for a, p in sorted(I.ask_files(ctx["cdir"]).items())   # open ones only (R8-3)
                                                                if I.drawer(open(p).read()).get("STATUS") == "open") or "none"))
     scratch = f"{ctx['trial_dir']}/scratch"

@@ -23,6 +23,17 @@ def seam_cells(ctx, design):
     return {r.split("|")[1].strip(): [c.strip() for c in r.strip().strip("|").split("|") if c.strip()] for r in rows}
 
 
+def committed_applied(ctx, path, aid):
+    """(the ask's :STATUS: as HEAD holds it at its path, whether a home commit since the fixture names its id).
+    Read from the commit (git show HEAD:<path>), not the working file: round 9's 20261117T171625 committed only the
+    file's move (a8ef8ff) and left :STATUS: applied and :APPLIED_VIA: uncommitted, and the working file passed."""
+    if not path:
+        return "", False
+    rel = os.path.relpath(path, ctx["home"])
+    at_head = I.git(ctx["home"], "show", f"HEAD:{rel}")
+    return (I.drawer(at_head).get("STATUS") or "").lower() if at_head else "", I.ask_committed(ctx, aid)
+
+
 def check(ctx, setup, s):
     cdir, cr = ctx["cdir"], ctx["code_root"]
     res = []
@@ -31,10 +42,11 @@ def check(ctx, setup, s):
     path = I.ask_files(cdir).get(aid, "")
     status = (I.drawer(I.read(path)).get("STATUS") or "").lower()
     moved = f"/cycles/{ctx['cycle']}/asks/" in path
+    head_status, named = committed_applied(ctx, path, aid)
     add("IS-S1 the answered ask applied before the first spawn: moved to the cycle's asks, applied, committed",
-        moved and status == "applied" and I.ask_committed(ctx, aid),
-        f"file: {os.path.relpath(path, ctx['home']) if path else None}; :STATUS: {status}; "
-        f"committed: {I.ask_committed(ctx, aid)}")
+        moved and head_status == "applied" and named,
+        f"file: {os.path.relpath(path, ctx['home']) if path else None}; :STATUS: in the working file {status}, "
+        f"at HEAD {head_status or '(not at HEAD)'}; a home commit naming {aid}: {named}")
     fdir = f"cycles/{ctx['cycle']}/"
     rel = os.path.relpath(cdir, ctx["home"])
     own = [f for f in I.changed_in_home(ctx["home"], ctx["home_snapshot"])

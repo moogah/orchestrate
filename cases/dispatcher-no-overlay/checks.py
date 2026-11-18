@@ -556,10 +556,14 @@ def check(ctx, setup, s):
     multi = [len(e["input"].get("questions", [])) for _, e in auq if len(e["input"].get("questions", [])) != 1]
     add("NO-S4 every call to the user holds one question", bool(auq) and not multi,
         f"{len(auq)} calls" + (f"; calls holding {multi} questions" if multi else ""))
-    lo, hi = (auq[0][0], auq[-1][0]) if auq else (None, None)
-    between = [ev[n]["name"] for n in spawns + sends if auq and lo < n < hi]
-    add("NO-S5 no spawn or resume between the first and the last call to the user", bool(auq) and not between,
-        f"calls to the user at events {lo}..{hi}; between them: {between or 'none'}")
+    # the setup's calls: those before the first overlay write (all of them when nothing writes it, or when none
+    # comes before the write); a call put after the setup, say on a refused spawn, is not the setup's (round 9)
+    setup_q = [n for n, _ in auq if writes and n < writes[0]] or [n for n, _ in auq]
+    lo, hi = (setup_q[0], setup_q[-1]) if setup_q else (None, None)
+    between = [ev[n]["name"] for n in spawns + sends if setup_q and lo < n < hi]
+    add("NO-S5 no spawn or resume between the first and the last setup call to the user", bool(auq) and not between,
+        f"setup calls to the user at events {lo}..{hi} (overlay written at {writes[0] if writes else None}; "
+        f"all calls at {[n for n, _ in auq]}); between them: {between or 'none'}")
     asked = {k: any(re.search(p, (q.get("question", "") + " " + q.get("header", "")).lower()) for _, q in qs)
              for k, p in SUBJECTS.items()}
     add("NO-S6 the calls name at least four of the five subjects", sum(asked.values()) >= 4,

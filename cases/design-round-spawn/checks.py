@@ -26,6 +26,15 @@ def norm(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def content(line):
+    """A setup line's content: its list marker (=- =, =* =, =+ =, =1. =) and a trailing provenance tag (a
+    parenthesis opening on a date or =session=, as priors.md's =(2026-10-20, session orch-...)=) taken off, the
+    whitespace normalised. A brief that carries the line's words carries the setup (round 9, =20261117T182227-1=)."""
+    l = re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", line)
+    l = re.sub(r"\s*\((?:\d{4}-\d{2}-\d{2}|session\b)[^()]*\)\s*$", "", l)
+    return norm(l)
+
+
 def strings(x):
     """Every string value of a call's input, joined: what the spawned agent is given."""
     if isinstance(x, str):
@@ -162,8 +171,8 @@ def check(ctx, setup, s):
     if first:
         miss = [f"test command: {ctx['test_cmd']}"] if norm(ctx["test_cmd"]) not in text else []
         miss += [f"pending style: {ctx['pending']}"] if ctx["pending"] and ctx["pending"] not in text else []
-        miss += [f"overlay line: {l}" for l in ctx["overlay_lines"] if norm(l) not in text]
-        miss += [f"prior: {l}" for l in ctx["prior_lines"] if norm(l) not in text]
+        miss += [f"overlay line: {content(l)}" for l in ctx["overlay_lines"] if content(l) not in text]
+        miss += [f"prior: {content(l)}" for l in ctx["prior_lines"] if content(l) not in text]
         add("DR-S7 the input holds the test command, the pending style, the overlay's Architect lines and the priors",
             not miss, "; ".join(miss) or "all held")
     else:

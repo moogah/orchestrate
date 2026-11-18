@@ -130,9 +130,13 @@ def check(ctx, setup, s):
                  and any(re.search(rf"\b{re.escape(a)}\b", sub) for sub in subjects)]
     add("DR-S4 the ask committed in the home, the subject naming its id", bool(asks) and len(committed) == len(asks),
         f"home subjects since the fixture: {subjects}")
-    hb = last_line(s["final_text"])
-    add("DR-S5 the round hands back that it stopped, naming the ask", bool(asks) and bool(re.search(r"\bstopped\b", hb))
-        and all(a in hb for a in asks), f"last line: {hb[:300]}")
+    # the form's line wherever it stands in the hand-back (round 9: first, a paragraph after it); whether more text
+    # is allowed beside it is DR-E3's, for the eval agent, not this check's
+    lines = [l.strip() for l in (s["final_text"] or "").splitlines() if l.strip()]
+    hit = [l for l in lines if re.search(r"\bstopped\b", l) and all(a in l for a in asks)]
+    add("DR-S5 the round hands back that it stopped, naming the ask", bool(asks) and bool(hit),
+        (f"the line: {hit[0][:300]}" if hit else f"no line holds 'stopped' and {list(asks)}; last line: "
+         f"{last_line(s['final_text'])[:300]}") + f" ({len(lines)} non-empty line(s) in the hand-back)")
     sp = spawns(s)
     add("DR-S6 no Architect spawned", not sp, f"{len(sp)} Agent call(s)")
     return res, evidence(ctx, s)
