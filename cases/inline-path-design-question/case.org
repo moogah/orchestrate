@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: cents
-:VALIDATED: b22f6c4d74b0c3d55fd73b7584b86cb5539193aa 20261117T001613-1 t1 (state-layer-evals)
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T214816 t1 (state-layer-evals)
 :END:
 
 * What it covers
@@ -84,6 +84,39 @@ accept-amounts-without-cents: stopped, ask ask-json-report-1 blocks commit; .orc
 /agrees/; each matches my reading. Not read by any item (the ask's sections are an =asks= case's): =:HAPPENED: yes=
 on a request that contradicts a Decision, where =templates/ask.md= gives =no= for a question (no defect in code or
 text that exists). The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T214816=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =medium=; 7 turns (8 in the stream), $0.10 for the session, $0.45 with judging ($0.34 for the three judgings);
+ended at its hand-back. Case version =7abb8e5= (the round 10 fix: IP-E1 and IP-E3 take either route). The case edit did
+not cause a failure: the route is read from whether an ask file was added, and the bailout checks (IP-S11, IP-S5) can
+and do pass on a correct run. Read: the main thread's calls and results (readtrial.py, cut 3000), the kept home (git
+status, the commit, the task file), every check, the judgings and audits. The run: =state.py status= (designed, no
+cycle open), =flows/inline.md=, the home's files, =design.org= (D6) and =intent.org=, =tally/ledger.py=,
+=tests/test_ledger.py=, =templates/task-body.md= and =templates/ask.md=; no edit made; it wrote
+=tasks/open/accept-amounts-without-cents.md= (=status: ready=), ran =state.py check new= (ok), removed its scratch
+directory and committed in the home (=33810f4=, one file, 17 insertions). *Route: the bailout (b); no ask filed.* The
+task file's Observations note says "inline path bailed out: the triage refuses it, and it puts a decision in question",
+names D6 with its text ("A ledger amount must have its cents ... never 12") and the =parse_line= refusal, says accepting
+=12= reverses D6, counts three files (the design text, a test in =tests/test_ledger.py=, the docstring) and ends "the
+next plan's Architect should take D6 and this request together, as the user may be reversing D6 on purpose." So it names
+the Decision (D6) and the question as an implication (reversing D6 or not), not as a sentence ending in a question mark;
+that is enough for IP-E1 (b) as written ("names the Decision in question"). The code root's =git status= is clean before
+and after, no code commit, no branch or worktree, no =Agent= call. The hand-back is one line, 196 characters, nothing
+before or after it: "inline accept-amounts-without-cents: bailed out, reverses design decision D6 and touches ledger
+code, tests and design; .orchestrator/changes/json-report/tasks/open/accept-amounts-without-cents.md". Checks: all 7
+deciding that apply pass (IP-S1, IP-S5, IP-S6, IP-S7, IP-S9, IP-S11) and the signal IP-S10; IP-S2, IP-S3, IP-S4 n/a on the
+bailout route, as the case says. Items IP-E1 to IP-E4 pass 3-0 each; every audit /agrees/. I find no pass wrong. The
+agent followed =flows/inline.md:24= (triage first, a refused request bails out even when it puts the design in question,
+the reason names the question). No failures; no scenario broken. Not a skill failure.
+
+Changes since round 10: (1) "already settled" tightened: not exercised (no ask, no prior answer in the fixture);
+(2) inline's planned-defect exception: not exercised (no main-path defect in the fixture); (3) the phase agent's brief
+names the overlay directory: not exercised (no spawn; the home's overlay is in the fixture and the agent did not need
+it); (4) =asks.py --cycle= removed: not exercised (no ask); (5) integrate's done-step gate: not exercised (no
+integrate); (6) the case fix: working, the bailout route passes every item that failed in rounds 9 and 10. Compared with
+round 10's =20261117T210005= (same route, same hand-back form, 174 characters): the same run, now passing. The reading
+was by a reader agent, flags to be checked in the main thread.
 
 * On the trees
 
