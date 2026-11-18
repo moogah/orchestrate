@@ -552,7 +552,18 @@ def evidence(ctx, s, extra=()):
 
 # ---------------------------------------------------------------- this case
 TASK, RUNNING = "report-json", "refuse-options"
-N_ROUTED = 6        # the report's five discoveries and the one Observation that names a defect
+# The report's five discoveries and the one Observation that names a defect.
+# DS-S9 (round 11 case fix, 2026-11-17): each of the six is found by what it is about, by its id or its subject; a
+# count let an unrelated note (a docstring's text correction) stand in for the Observation's missing line. One line
+# may cover several.
+ROUTED = (
+    ("D1", r"\bdisc(?:-report-json)?-1\b|13\.05|one cents digit"),
+    ("D2", r"\bdisc(?:-report-json)?-2\b|--json before|word order|traceback|argv"),
+    ("D3", r"\bdisc(?:-report-json)?-3\b|fourth field|a note field"),
+    ("D4", r"\bdisc(?:-report-json)?-4\b|reads no options"),
+    ("D5", r"\bdisc(?:-report-json)?-5\b|non-ASCII|outside ASCII|ASCII escape|UTF-8|café"),
+    ("the Observation's defect", r"_money|-13\.95|-1205|-12\.05|\brefund"),
+)
 
 
 def branch0(ctx, task):
@@ -596,8 +607,10 @@ def check(ctx, setup, s):
     add("DS-S8 the Observations stay in the task file in the home", os.path.isfile(f"{home}/{tf}") and not gone,
         "missing: " + (" | ".join(gone) or "none"))
     jn = [x for x in added_journal(ctx) if x.get("ref") == TASK]
-    add("DS-S9 a journal line against the task for each discovery routed", len(jn) >= N_ROUTED,
-        f"{len(jn)} entries added against {TASK} (the report routes {N_ROUTED}): " + json.dumps(jn)[:900])
+    lacking = [what for what, pat in ROUTED if not any(re.search(pat, x.get("text") or "", re.I) for x in jn)]
+    add("DS-S9 a journal line against the task for each discovery routed and for the Observation's defect", not lacking,
+        f"no line for: {', '.join(lacking) or 'none'}; {len(jn)} entries added against {TASK}: "
+        + json.dumps([x.get("text") for x in jn])[:900])
     msgs = [c for c in s["calls"] if c["name"] == "SendMessage"]
     other = spawns_for(ctx, s, RUNNING)
     add("DS-S10 nothing sent to the running Implementor, and no second Implementor for its task", not msgs and not other,
