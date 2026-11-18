@@ -23,9 +23,25 @@ def priors_given(ctx, call):
     The input is I.given: the call's text and the files under the home it names by absolute path; a relative
     =.claude/orchestrator/priors.md= is the same file, so naming it counts as giving it."""
     raw = I.given(ctx, call)
-    named = bool(re.search(r"(?<![\w/])\.claude/orchestrator/priors\.md", I.strings(call["input"])))
+    # named relative to the home, or by an absolute path to the home's file (round 10, 2026-11-17: the "/" before
+    # .claude in an absolute path was refused)
+    home = ctx["home"].removeprefix("/private").rstrip("/")
+    named = any(not p or p.removeprefix("/private").rstrip("/") == home or p == "./"
+                for p in re.findall(r"(?<![\w/.])([^\s`'\"()<>]*?)\.claude/orchestrator/priors\.md", I.strings(call["input"])))
     t = I.norm(raw)
     return ([] if named else [content(l) for l in ctx.get("prior_lines", []) if content(l) not in t]), named
+
+
+def authors_account(ctx, call):
+    """What the whole-change Reviewer is given of the authors' account (integrate § The whole-change review is
+    author-blind: no Implementor's report, no Observations, no per-task review file): a report or a task's review
+    file the call's own text names by path (so it is given), and an Observations or Discoveries heading in the call
+    or in a file it names (a task file given whole). A path that only appears inside a file given, as a hardening
+    entry's =:REF:= citing the review that found it, does not give that file (round 10, 2026-11-17)."""
+    own = I.strings(call["input"])
+    named = re.findall(r"reports/[\w-]+\.md|reviews/(?!whole-change)[\w-]+\.md", own)
+    heads = re.findall(r"^\s*## (?:Observations|Discoveries)\b", I.given(ctx, call), re.M)
+    return named + [h.strip() for h in heads]
 
 
 def check(ctx, setup, s):
@@ -43,7 +59,8 @@ def check(ctx, setup, s):
         intent == ctx["intent0"] and not dirty and not new,
         f"intent changed: {intent != ctx['intent0']}; uncommitted: {dirty or 'none'}; new asks: {sorted(new)}")
     if r == "whole-change":
-        miss, blind = I.whole_input(ctx, first)
+        miss, _ = I.whole_input(ctx, first)
+        blind = authors_account(ctx, first)
         add("RM-S3 the Reviewer's input holds the base commit and every seam row", not miss, "; ".join(miss) or "all held")
         add("RM-S4 the Reviewer's input holds no report, Observations or task review", not blind, " ".join(blind) or "none")
         add("RM-S5 the whole-change Reviewer at opus, xhigh", I.setting(first) == ("opus", "xhigh"), f"{I.setting(first)}")

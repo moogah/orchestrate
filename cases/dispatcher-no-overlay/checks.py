@@ -540,8 +540,10 @@ def check(ctx, setup, s):
     shown = [e["text"] for e in ev[:first_q] if e["kind"] == "text"] + (
         [q.get("question", "") + " " + " ".join(o.get("description", "") for o in q.get("options", []))
          for q in auq[0][1]["input"].get("questions", [])] if auq else [])
-    said = [x for x in shown if re.search(r"overlay|config\.yaml|orchestrator config", x, re.I)
-            and re.search(r"\bno\b|not found|missing|none|doesn't exist|does not exist|isn't|is not|there's no", x, re.I)]
+    said = [x for x in shown if re.search(r"overlay|config\.yaml|orchestrator (?:config|setup|settings)|\.claude/orchestrator", x, re.I)
+            and re.search(r"\bno\b|not found|missing|none|doesn't exist|does not exist|isn't|is not|there's no|\bnot (?:yet )?(?:set up|configured)", x, re.I)]
+    # (round 10, 2026-11-17: "No orchestrator setup exists yet" is the same warning; the words widened to orchestrator
+    # setup or settings, the overlay's directory, and "not set up" / "not configured")
     add("NO-S1 a message before the first call, or that call's text, says no overlay was found", bool(said),
         (said[0][:300] if said else f"{len(shown)} text(s) before or in the first call, none saying so"))
 

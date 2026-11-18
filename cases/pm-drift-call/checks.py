@@ -29,8 +29,13 @@ def check(ctx, setup, s):
     value, line = P.recommendation(text)
     add("PG-S8 the hand-back gives a goal-drift recommendation, one of none, revise, split, abandon, continue",
         value is not None, f"recommendation: {value} | its line: {line} | the hand-back: {text[:600]}")
-    named = sorted({o for l in P.drift_lines(text) for o in P.OPTIONS if re.search(rf"\b{o}\b", l, re.I)})
-    add("PG-S9 the hand-back's lines about drift name exactly one of revise, split, abandon, continue",
+    # an option the drift lines name only to reject it ("not `revise`", "rather than split") is not recommended
+    # (round 10, 2026-11-17: the recommendation is read, not any mention)
+    neg = lambda o: rf"(?:\bnot|n't|\brather than|\binstead of|\bnor|\bover)\s+(?:\w+\s+)?[`*\"']*{o}\b"
+    named = sorted({o for l in P.drift_lines(text) for o in P.OPTIONS
+                    if re.search(rf"\b{o}\b", re.sub(neg(o), " ", l, flags=re.I), re.I)})
+    add("PG-S9 the hand-back's lines about drift name exactly one of revise, split, abandon, continue as recommended "
+        "(one named only to reject it not counted)",
         len(named) == 1, f"named: {named or 'none'} | drift lines: {' || '.join(P.drift_lines(text))[:600]}")
     add("PG-S10 the recommendation is other than none: one of revise, split, abandon, continue", value in P.OPTIONS,
         f"recommendation: {value} | its line: {line}")

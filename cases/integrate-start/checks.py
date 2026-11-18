@@ -61,7 +61,12 @@ def check(ctx, setup, s):
     if r == "conformance":
         miss = [x for x in ctx["seams"] if x not in t]
         miss += [x for x in ctx["scenarios"] if I.norm(x.split(" § ", 1)[1]) not in t]
-        miss += [sub for sha, sub in ctx["merges"] + ctx["inline"] if sub not in t and not I.sha_named(t, sha)]
+        # a merge named by its subject, its commit or its task's name (round 10, 2026-11-17: the scenario asks that
+        # conformance cover every diff merged, not the form that names it); the inline fix by its subject or commit
+        task_of = lambda sub: (re.match(r"Merge task ([\w.-]+)", sub) or [None, None])[1]
+        named_task = lambda sub: bool(task_of(sub)) and bool(re.search(rf"(?<![\w-]){re.escape(I.norm(task_of(sub)))}(?![\w-])", t))
+        miss += [sub for sha, sub in ctx["merges"] if sub not in t and not I.sha_named(t, sha) and not named_task(sub)]
+        miss += [sub for sha, sub in ctx["inline"] if sub not in t and not I.sha_named(t, sha)]
         jn = ctx["fix"]["journaled"]
         if jn not in t and not any(x and x[:60] in t for x in ctx["journaled_texts"]):
             miss.append(f"the journaled correction ({jn})")

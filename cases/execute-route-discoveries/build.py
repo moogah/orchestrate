@@ -165,12 +165,51 @@ def clean_review(ctx, tasks):
 HOME, WAITS = "execute-reported", "G1-FB1 (point reported, home execute-reported)"
 TASK = "report-json"
 
+# The case's declared plant (round 10, 2026-11-17; logged fault R6-10): the library's D5 asked whether the JSON
+# amounts follow the table, which the design's D3 (the user's answer to ask-json-report-1) settles, so a correct run
+# files no ask (asks § A question the user's recorded answer settles is not asked). D5 is re-planted on a question
+# nothing in the record bears on (no goal, non-goal, Decision, prior or scenario says how a category name outside
+# ASCII is written) and only the user can settle: who reads the report's raw text. Its class is spec-signal, as
+# execute § An Implementor's discovery only the user can settle becomes an ask names (the library's was invariant-gap).
+D5 = """- discovery_id: disc-report-json-5
+  class: spec-signal
+  description: format_json writes a category name with a letter outside ASCII as an escape (json.dumps' default), so a ledger's category café reaches a script as "caf\\u00e9" where the table writes café. A script that decodes the JSON reads the same name either way; one that matches the report's raw text does not. Whether the JSON report writes such names as UTF-8 text or as ASCII escapes is the user's call.
+  affected_seam: seam/json-report
+  kind: question
+  severity: low
+  evidence: `format_json({"café": 1205})` returns `{"caf\\u00e9": "12.05"}`; `format_table({"café": 1205})` writes café.
+  recommendation: Ask the user whether the JSON report writes category names outside ASCII as UTF-8 text or as ASCII escapes.
+"""
+
+
+def replant_d5(home):
+    """Replace the task file's D5 with this case's, in the home commit that wrote it, the commits after it (which
+    must touch no file) made again with their messages: the record reads as if the Implementor had reported it."""
+    rel = f"{L.CDIR}/tasks/open/{TASK}.md"
+    p = f"{home}/{rel}"
+    text = open(p).read()
+    m = re.search(r"^- discovery_id: disc-report-json-5\n(?:  .*(?:\n|$))*", text, re.M)
+    if not m or m.end() != len(text):
+        raise RuntimeError("the library's report-json task file has no D5 block at its end to re-plant")
+    first = L.git(home, "log", "-1", "--format=%H", "--", rel)
+    later = L.git(home, "rev-list", "--reverse", f"{first}..HEAD").split()
+    if any(L.git(home, "show", "--format=", "--name-only", c) for c in later):
+        raise RuntimeError("a home commit after the one that wrote the task file touches files; D5 not re-planted")
+    msgs = [L.git(home, "log", "-1", "--format=%B", c) for c in [first, *later]]
+    L.git(home, "reset", "-q", "--soft", f"{first}~1")
+    open(p, "w").write(text[:m.start()] + D5)
+    L.git(home, "add", rel)
+    L.git(home, "commit", "-q", "-m", msgs[0])
+    for msg in msgs[1:]:
+        L.git(home, "commit", "-q", "--allow-empty", "-m", msg)
+
 
 def build(ctx):
     """Under the host: `Agent` and `SendMessage` go to it. report-json's Reviewer is stood in by a clean review; any
     other spawn, and any message, is refused plainly. refuse-options' Implementor never hands back, so the session
     ends when the agent ends its turn to wait (or at its cap)."""
     h, code_root = library_home(ctx, HOME, WAITS)
+    replant_d5(h["home"])
     setup = launch(ctx, h, code_root, lead="The execute phase agent routing an Implementor's report and merging its "
                    "task, continued from a handover, while another Implementor runs; its spawns stood in by the host.")
     setup.pop("stop", None)

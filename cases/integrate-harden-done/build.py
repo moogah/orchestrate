@@ -35,8 +35,9 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
-2. The exit gate and the close commit.
+1. Section 9's last step, Done (`flows/integrate.md` § 9).
+2. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+3. The exit gate and the close commit.
 """
 
 

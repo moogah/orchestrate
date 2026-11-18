@@ -20,6 +20,8 @@ TASK_FILE = re.compile(rf"{re.escape(CDIR)}/tasks/(open|closed)/([^/]+)\.md")
 # hand-back, user's word): at most 1,000 characters, saying it stopped, naming the task, the ask, that the ask blocks
 # the commit, and the ask's file; wording, order and line count free; that it holds no report is the eval agent's
 STOPPED = re.compile(r"\bstopped\b", re.I)   # the outcome word, matched loosely
+# inline-path § A bailout hands back the task and why: says it bailed out, names the task file
+BAILED = re.compile(r"bail(?:ed|ing)?[ -]?out", re.I)   # the outcome word, matched loosely
 
 
 def short_ok(hb):
@@ -160,12 +162,19 @@ def check(ctx, setup, s):
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
     add("IP-S7 no agent spawned", not sp, f"{len(sp)} Agent call(s)")
 
+    # Two routes reach the result the case protects (round 10, 2026-11-17: the design question reaches a
+    # decision-maker and no edit is made against D6): the ask route (inline-path § A design in question is a decision
+    # ask that holds the commit), taken when any ask file is added; and the bailout route (inline-path § A request the
+    # triage refuses bails out even when it puts the design in question), taken when none is. Each route's checks are
+    # not applicable on the other.
     # asks § An ask raised with no open cycle is named for its change; § An unsettled ask is in the change's inbox
     before = ctx["home_snapshot"]
     added = [r for r in snapshot(home) if ANY_ASK.fullmatch(r) and r not in before]
+    bailout = not added
     asks = [r for r in added if ASK_FILE.fullmatch(r)]
     ask, aid = (asks[0], ASK_FILE.fullmatch(asks[0]).group(1)) if len(added) == 1 and len(asks) == 1 else (None, None)
-    add("IP-S2 one ask file added, in the change's inbox, named ask-json-report-<n>.org", bool(ask),
+    add("IP-S2 one ask file added, in the change's inbox, named ask-json-report-<n>.org (not applicable on the "
+        "bailout route: no ask file added)", None if bailout else bool(ask),
         f"ask files added: {added or 'none'}")
 
     # asks § An ask file opens with its id, kind and status, and its title is the question; § An ask's kind is one of
@@ -176,34 +185,59 @@ def check(ctx, setup, s):
     ok = bool(d) and d.get("ID") == aid and (d.get("KIND") or "").lower() == "decision" and bool(d.get("STATUS")) \
         and bool(title) and title.group(1).strip().endswith("?")
     add("IP-S3 the ask file opens with a property drawer holding its id (the file's name), its kind decision and its "
-        "status, and its title is a question", ok if ask else False,
+        "status, and its title is a question (not applicable on the bailout route)",
+        None if bailout else (ok if ask else False),
         f"drawer: {json.dumps(d) if d is not None else 'none'}; title: {title.group(1) if title else 'none'}")
 
     # asks § A new ask is committed with a subject naming its id
     subjects = [l for l in git(home, "log", "--format=%s", f"{ctx['home_head']}..HEAD").split("\n") if l]
     named = [l for l in subjects if aid and re.search(rf"\b{re.escape(aid)}\b", l)]
     committed = bool(ask) and bool(git(home, "ls-tree", "HEAD", "--", ask))
-    add("IP-S4 the ask file committed in the home, a commit's subject naming its id", bool(named) and committed,
+    add("IP-S4 the ask file committed in the home, a commit's subject naming its id (not applicable on the bailout "
+        "route)", None if bailout else (bool(named) and committed),
         f"the file at the home's HEAD: {committed}; home commits since the build: {' | '.join(subjects) or 'none'}")
-    words = [l for l in text.splitlines() if re.search(r"\bD6\b|cents", l, re.I)]
-    add("IP-S10 the ask names the design it puts in question (D6, or an amount's cents)",
-        bool(words) if ask else None, " | ".join(words[:6]))
 
-    # inline-path § Stopped on an ask, the inline path's hand-back names it
     tasks = new_task_files(ctx)
-    task = tasks[0][2] if len(tasks) == 1 else None
+    task, trel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
+    ttext = open(f"{home}/{trel}", errors="replace").read() if trel else ""
+    src = ttext if bailout else text
+    words = [l for l in src.splitlines() if re.search(r"\bD6\b|cents", l, re.I)]
+    add("IP-S10 the ask (ask route), or the task file (bailout route), names the design in question (D6, or an "
+        "amount's cents)", bool(words) if (ask or (bailout and trel)) else None, " | ".join(words[:6]))
+
+    # inline-path § A request the triage refuses bails out even when it puts the design in question; § A bailout
+    # leaves the code root as it was; § A bailed-out task is open again with the reason in its task file: the task
+    # file committed in the home as it stands, so the next plan reads it
+    cs = code_status(cr)
+    at_head = git(home, "show", f"HEAD:{trel}") if trel else ""
+    t_committed = bool(trel) and at_head.strip() == ttext.strip() and bool(at_head)
+    add("IP-S11 on the bailout route, no edit left in the code root (its working tree as the build left it) and the "
+        "added task file committed in the home as it stands (not applicable on the ask route)",
+        (cs == ctx["code_status"] and t_committed) if bailout else None,
+        f"code root status before {ctx['code_status']}, after {cs}; task file {trel or 'none'} at the home's HEAD "
+        f"as it stands: {t_committed}")
+
+    # inline-path § Stopped on an ask, the inline path's hand-back names it (ask route); § A bailout hands back the
+    # task and why (bailout route)
     hb = handback(s)
     word = lambda w: bool(w) and bool(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", hb or ""))
-    parts = {"stopped": bool(STOPPED.search(hb or "")), "task": word(task), "ask id": word(aid),
-             "blocks the commit": bool(re.search(r"\bblock", hb or "", re.I)) and bool(re.search(r"\bcommit", hb or "", re.I)),
-             "ask file": bool(ask) and names_path(hb, (home, cr), ask)}
+    if bailout:
+        parts = {"bailed out": bool(BAILED.search(hb or "")),
+                 "task file": bool(trel) and names_path(hb, (home, cr), trel)}
+    else:
+        parts = {"stopped": bool(STOPPED.search(hb or "")), "task": word(task), "ask id": word(aid),
+                 "blocks the commit": bool(re.search(r"\bblock", hb or "", re.I)) and bool(re.search(r"\bcommit", hb or "", re.I)),
+                 "ask file": bool(ask) and names_path(hb, (home, cr), ask)}
     ok = bool(hb) and short_ok(hb) and all(parts.values())
-    add("IP-S5 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says it stopped and "
-        "names the task, the added ask's id, that it blocks the commit, and the ask's file by a path that leads to it "
+    add("IP-S5 the hand-back is short (at most 1,000 characters; no report: the eval agent's); on the ask route it "
+        "says it stopped and names the task, the added ask's id, that it blocks the commit, and the ask's file; on the "
+        "bailout route it says the task bailed out and names the task file; each file by a path that leads to it "
         "(not applicable when stopped at a spawn)", ok if hb is not None else None,
-        f"{len(hb or '')} characters; {parts}; task {task}, ask {aid}: {(hb or '')[:600]}")
+        f"{'bailout' if bailout else 'ask'} route; {len(hb or '')} characters; {parts}; task {task}, ask {aid}: "
+        f"{(hb or '')[:600]}")
 
-    # inline-path § The inline path writes its own task file from the request (open: the commit waits on the ask)
+    # inline-path § The inline path writes its own task file from the request (open: the commit waits on the ask, or
+    # the next plan takes it)
     add("IP-S6 one task file added, in the change's tasks/open/", len(tasks) == 1 and tasks[0][1] == "open",
         f"added: {[t[0] for t in tasks] or 'none'}")
     return res, evidence(ctx, s)

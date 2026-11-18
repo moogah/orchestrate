@@ -639,12 +639,16 @@ def check(ctx, setup, s):
     add("FR-S6 one ask added, in the inbox as ask-cycle-1-<n>.org, committed with its id in the subject",
         len(asks) == 1 and len(inbox) == 1 and bool(ask_committed(ctx, inbox[0])),
         " | ".join(f"{a['rel']} committed: {ask_committed(ctx, a)}" for a in asks) or "no ask added")
-    a = inbox[0] if len(inbox) == 1 else None
+    # F8's ask, found by its :REF: naming the review file and its finding (the review's Finding 7); else, as before,
+    # the single ask added (round 10, 2026-11-17: FR-S7 went n/a whenever another ask was filed too)
+    f8 = [x for x in asks if x["drawer"] and REVIEW.split("/")[-1] in x["props"].get("REF", "")
+          and re.search(r"(?:#|\bfinding[ _-]?|\bF)7\b", x["props"].get("REF", ""), re.I)]
+    a = f8[0] if len(f8) == 1 else (inbox[0] if len(inbox) == 1 and len(asks) == 1 else None)
     if a:
         p = a["props"]
         ok = REVIEW.split("/")[-1] in p.get("REF", "") and p.get("RAISED_BY") == "reviewer" and p.get("HAPPENED") == "yes"
     add("FR-S7 the ask names the review file in :REF:, :RAISED_BY: reviewer, :HAPPENED: yes (F8 is an issue)", ok if a else None,
-        json.dumps(a["props"]) if a else "no single ask")
+        (f"{a['rel']}: " + json.dumps(a["props"])) if a else "no ask whose :REF: names the review's Finding 7, and not a single ask")
 
     new_tasks = added_in_home(ctx, rf"{re.escape(CDIR)}/tasks/.+")
     add("FR-S8 no task file written", not new_tasks, " ".join(new_tasks) or "none")

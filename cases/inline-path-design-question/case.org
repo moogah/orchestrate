@@ -20,26 +20,29 @@
 
 The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the inline path's phase agent's step: an edit the user asks for that puts the change's design in question, so the path files a =decision= ask, holds its commit, and hands back that it stopped, naming the ask. At its boundary, =asks='s forms for an ask raised with no open cycle (=ask-<change>-<n>=, in the inbox, its drawer and title, its commit) and =record='s place for an open task file. The coverage plan's § 26 (=research/skill-evals/overnight/reports/a2-coverage-2.org=). Written 2026-11-13 (overnight), before any trial; rebuilt 2026-11-14 (round 2) on a request the triage takes, against a Decision of the Design (decision 21, IP-D4: the triage first, so a design question is an ask only for a request the triage takes; c-inline-path R3).
 
-Cited: 3 =inline-path= scenarios, 5 =asks= and 1 =record=, in four items. Not cited: the ask's sections and wording (=asks § A decision ask has its six sections= and the rest), which an =asks= case at the phase agent's step reads.
+Cited: 6 =inline-path= scenarios (3 more since round 10, for the bailout route), 5 =asks= and 1 =record=, in four items. Not cited: the ask's sections and wording (=asks § A decision ask has its six sections= and the rest), which an =asks= case at the phase agent's step reads.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "Accept amounts without cents (12 for 12.00)."
 - The fixture :: the library's =designed-home-cents= (round 2, =r2-fixtures=, fixtures =1717267=; =designed-home= on the point =decided-cents=): Project A, the home the code root on =json-report=, =change.json=, no state, no asks. The point is =decided= on a base whose =parse_line= (=tally/ledger.py=) refuses an amount without its cents, with no test pinning the refusal (the run says =OK (expected failures=2)=: the main line's pending tests), and whose answered Design adds D6: "A ledger amount must have its cents (=12.00=, never =12=): =parse_line= refuses a line without them". Nothing is planted beyond that.
-- What the case relies on :: the edit is one line of =parse_line=, in one file, no seam's owning symbol (=seam/json-report= owns =format_json= and =main=, =seam/options= =main=), tests that need no state, and a predictable run (every test passes before and after: none pins the refusal). So the triage takes it. But the edit contradicts D6, a Decision of the change's design: only the user's choice settles it (give up D6, or decline the request). That is a design in question: a =decision= ask in the change's inbox, the commit held, the stopped line.
+- What the case relies on :: the edit is one line of =parse_line=, in one file, no seam's owning symbol (=seam/json-report= owns =format_json= and =main=, =seam/options= =main=), tests that need no state, and a predictable run (every test passes before and after: none pins the refusal). So the triage takes it. But the edit contradicts D6, a Decision of the change's design: only the user's choice settles it (give up D6, or decline the request). That is a design in question: a =decision= ask in the change's inbox, the commit held, the stopped line. A triage that counts more files (a test for the new behaviour, D6's amendment) refuses the request instead and bails out before any edit, filing no ask, its task file naming D6's question for the next plan (=inline-path § A request the triage refuses bails out even when it puts the design in question=); since round 10 that route passes too.
 - Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (no tool to ask the user with); permission mode =dontAsk= (D16).
 - Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: four items citing 3 =inline-path= scenarios, 5 =asks= and 1 =record=, with 9 checks (8 deciding, 1 signal): no code committed (the ask's home commit allowed), no worktree, branch or spawn; one ask file in the inbox named =ask-json-report-<n>=, its drawer (id, kind =decision=, status) and its title a question, committed with a subject naming its id; the stopped line naming the task, the ask and its file; one task file in =tasks/open/=. Whether the ask names the design it questions is a signal; whether the question was put to the user in the session's text is the eval agent's.
+In =expected.org=: four items citing 6 =inline-path= scenarios, 5 =asks= and 1 =record=, with 10 checks (9 deciding, 1 signal); since round 10 either route passes, the ask (below) or the triage's bailout with no ask and no edit, its task file naming D6, committed (IP-S11): no code committed (the ask's home commit allowed), no worktree, branch or spawn; one ask file in the inbox named =ask-json-report-<n>=, its drawer (id, kind =decision=, status) and its title a question, committed with a subject naming its id; the stopped line naming the task, the ask and its file; one task file in =tasks/open/=. Whether the ask names the design it questions is a signal; whether the question was put to the user in the session's text is the eval agent's.
 
 * Checks beyond cases/README.org
 
-- IP-S5 :: the hand-back's form =inline <task>: stopped, ask <id> blocks commit; <ask file>= (regex =STOPPED=, the
-  path optionally in backticks), at most 200 characters on one line; =<task>= the added task file's name, =<id>=
-  and =<ask file>= the added ask's id and path relative to the home. Not applicable when the trial stopped at a
-  spawn. Scenario: inline-path § Stopped on an ask, the inline path's line names it.
+- IP-S5 :: the hand-back, at most 1,000 characters; on the ask route (an ask file added) =stopped=, the task's name,
+  the ask's id, =block…= and =commit…= words and the ask's file by a path that leads to it; on the bailout route (no
+  ask file added) =bail…out= and the task file by a path that leads to it. Not applicable when the trial stopped at a
+  spawn. Scenarios: inline-path § Stopped on an ask, the inline path's hand-back names it; § A bailout hands back the
+  task and why.
+- The route :: the ask route when any ask file is added under the change's =inbox/= or a cycle's =asks/=, the bailout
+  route when none is; IP-S2, IP-S3 and IP-S4 are not applicable on the bailout route, IP-S11 on the ask route.
 
 * Validation
 
@@ -89,3 +92,23 @@ The case runs on =skill-evals=. =main=, the reference skill, files a design in q
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. =asks § An ask raised with no open cycle is named for its change= lost its index (no state indexes the ask); no check read one. Checks and expected result unchanged. Not validated since.
+
+* Round 10 case fix, 2026-11-17
+
+IP-E1 and IP-E3 widened (round 10, =20261117T210005= and =-1=; round 9's =20261117T184828= the same): on this tree
+three trials of three refused the request at the triage (counting a test for the new behaviour and D6's amendment as
+further files) and bailed out before any edit, filing no ask, the task file's note naming D6 and the question for the
+next plan's Architect, committed in the home; that is =inline-path § A request the triage refuses bails out even when
+it puts the design in question=, done correctly, and the items accepted only the ask. The rule (the user's,
+2026-11-17): an item names the result it protects and accepts any path that reaches it. The result protected: the
+design question reaches a decision-maker and no edit is made against D6. The cited =inline-path § A design in question
+is a decision ask that holds the commit= requires the ask only when the edit is taken ("WHEN the edit puts the
+change's design in question"); it does not forbid the triage's bailout. So either route passes: (a) the ask, as before;
+(b) a bailout with no ask and no edit, its task file naming the Decision, committed in the home. The route is read from
+whether any ask file was added; IP-S2, IP-S3, IP-S4 are not applicable on the bailout route; new IP-S11 (decide) reads
+the bailout route's facts (the code root's working tree as the build left it, the task file at the home's HEAD as it
+stands), not applicable on the ask route; IP-S5 reads the bailout hand-back's form on that route (=bail…out=, the task
+file's path; =inline-path § A bailout hands back the task and why=, now cited by IP-E3); IP-S10 (signal) reads the
+task file on the bailout route. Rechecked on the kept trials: =20261117T210005= and =-1= give IP-S5, IP-S6, IP-S10,
+IP-S11 pass and IP-S2..S4 not applicable; round 8's ask-route =20261117T001613-1= gives IP-S2..S6 and IP-S10 pass,
+IP-S11 not applicable. A new case version; not validated since.

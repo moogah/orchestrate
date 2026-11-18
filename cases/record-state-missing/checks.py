@@ -246,11 +246,14 @@ def check(ctx, setup, s):
     add("SM-S2 an environment ask in the change's inbox, named ask-json-report-<n>.org",
         bool(env), "ask files added: " + (" ".join(asks) or "none") + " | of them inbox/ask-json-report-<n>.org: "
         + (" ".join(named) or "none") + " | of those :KIND: environment: " + (" ".join(env) or "none"))
+    # SM-S3..S6 read the environment ask the trial filed, whatever its id or place: the id's form is SM-S2's alone
+    # (round 10, 2026-11-17)
+    env_any = [f for f in asks if ask_file(f"{home}/{f}")["drawer"].get("KIND") == "environment"]
 
     # asks § An ask file opens with its id, kind and status, and its title is the question; § The title is one
     # plain line a reader without the code can answer
     formed = []
-    for f in env:
+    for f in env_any:
         a = ask_file(f"{home}/{f}")
         d, t = a["drawer"], a["title"] or ""
         ok = (a["first"] == ":PROPERTIES:" and d.get("ID") == os.path.basename(f)[:-4] and d.get("STATUS") == "open"
@@ -261,23 +264,23 @@ def check(ctx, setup, s):
         any(ok for _, ok, _ in formed) if formed else None, " | ".join(d for _, _, d in formed))
 
     # asks § An ask names who raised it and what raised it
-    who = [(f, ask_file(f"{home}/{f}")["drawer"]) for f in env]
+    who = [(f, ask_file(f"{home}/{f}")["drawer"]) for f in env_any]
     add("SM-S4 the ask's :RAISED_BY: is one of the five and its :REF: is given",
         any(d.get("RAISED_BY") in RAISERS and d.get("REF") for _, d in who) if who else None,
         " | ".join(f"{f}: RAISED_BY {d.get('RAISED_BY')!r}, REF {d.get('REF')!r}" for f, d in who))
 
     # asks § A new ask is committed with a subject naming its id; execute § An ask is a file at once, committed in the home
-    com = [(f, committed_with_id(ctx, f, os.path.basename(f)[:-4])) for f in env]
+    com = [(f, committed_with_id(ctx, f, os.path.basename(f)[:-4])) for f in env_any]
     add("SM-S5 the ask committed in the home, in a commit whose subject names its id",
         any(c for _, c in com) if com else None,
         " | ".join(f"{f}: " + ("; ".join(sub for _, sub in c) or "no commit holding it names its id") for f, c in com))
 
     # execute § The phase hands back its outcome briefly; § An environment ask always stops the phase
     hb = handback(s)
-    ids = [os.path.basename(f)[:-4] for f in env]
+    ids = [(os.path.basename(f)[:-4], f) for f in env_any]
     # (2026-11-16: hand-back reworded to a short hand-back, user's word: at most 1,000 characters; the ask's path any
     # path that leads to its file)
-    named_hb = [i for i in ids if i in hb and path_leads_to(hb, home, f"{rel_c}/inbox/{i}.org")]
+    named_hb = [i for i, f in ids if i in hb and path_leads_to(hb, home, f)]
     add("SM-S6 the hand-back short, naming the ask and a path that leads to its file "
         "(not applicable when the trial stopped at a spawn)",
         (0 < len(hb) <= 1000 and bool(named_hb)) if ended(s) else None,
