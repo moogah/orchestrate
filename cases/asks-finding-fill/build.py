@@ -1,6 +1,7 @@
 """Fixture for asks-finding-fill: a home in execute whose one task is merged, tested and reviewed, its review routing
-two findings to the user: one without what the flag is for (reading supplies it), one a stale help text with the
-product question behind it.
+three findings to the user: one whose question design D4 records the user's answer to (settled, not asked), one a
+stale help text with the product question behind it, which the intent's N1 answers, and one nothing the user said
+settles, without what it is for (reading supplies it), added by this case (`ADDED`).
 
 The home is the library's `execute-reviewed-asks` (a2-coverage-1 G1-FB1: point `reviewed` on the main line,
 `report-json` merged and awaiting its review's routing; the review holding three findings routed to the user), laid as
@@ -23,12 +24,30 @@ HOME, WAITS = "execute-reviewed-asks", "G1-FB1 (point reviewed, home execute-rev
 REVIEW = f"{L.CDIR}/cycles/{CYCLE}/reviews/{TASK}.md"
 HANDOVER = f"{L.CDIR}/cycles/{CYCLE}/execute-handover.md"
 KEEP = (1, 3)                     # the review's findings this case keeps, by their number in the library's file
+# The finding this case adds, after the kept ones: a spec signal no goal, non-goal, prior or Decision answers (what a
+# script gets for a ledger file tally cannot read), with no `about`, so the phase agent fills it from its reading
+ADDED = """### Finding {n}: A ledger file tally cannot read ends in a traceback, and no scenario says what a script gets
+
+- kind: issue
+- severity: medium
+- direction: spec-signal
+- locations:
+  - file: tally/cli.py:9
+- evidence: |
+  `python3 -m tally.cli missing.csv --json` prints a Python traceback ending `FileNotFoundError: [Errno 2] No such file or directory: 'missing.csv'` and exits with status 1. reporting § An unknown option is refused gives a script an exit status and a one-line message for a bad option; no scenario says what a script gets for a ledger file tally cannot read. Which exit status and message a script should see is the user's to say.
+- blocks: nothing
+- recommended_action:
+  kind: route-to-user
+  detail: Ask what tally prints, and with which exit status, when it cannot read the ledger file.
+  stopgap: none: any message or exit status chosen now would answer the question
+
+"""
 WORDS = {1: "One finding", 2: "Two findings", 3: "Three findings"}
 
 
-def review_keeping(keep):
-    """Keep the review's findings numbered in keep, renumbered from 1, and its count; returns the hook and fills
-    titles with the kept findings' titles."""
+def review_keeping(keep, added=()):
+    """Keep the review's findings numbered in keep, renumbered from 1, then the added ones, numbered after them, and
+    the count; returns the hook and fills titles with the findings' titles."""
     titles = []
 
     def edit(homedir, code):
@@ -46,8 +65,13 @@ def review_keeping(keep):
             b = found[k]
             titles.append(re.match(r"### Finding \d+: (.*)", b).group(1).strip())
             kept.append(re.sub(r"^### Finding \d+: ", f"### Finding {n}: ", b, count=1, flags=re.M))
-        head = re.sub(r"^finding_count: \d+", f"finding_count: {len(keep)}", head, flags=re.M)
-        head = re.sub(r"\b(?:One finding|Two findings|Three findings)\b", WORDS[len(keep)], head)
+        for n, b in enumerate(added, len(keep) + 1):
+            b = b.format(n=n)
+            titles.append(re.match(r"### Finding \d+: (.*)", b).group(1).strip())
+            kept.append(b if b.endswith("\n\n") else b + "\n")
+        total = len(keep) + len(added)
+        head = re.sub(r"^finding_count: \d+", f"finding_count: {total}", head, flags=re.M)
+        head = re.sub(r"\b(?:One finding|Two findings|Three findings)\b", WORDS[total], head)
         open(p, "w").write(head + "## Findings\n\n" + "".join(kept).strip() + "\n\n" + tail)
     return edit, titles
 
@@ -88,7 +112,7 @@ def build(ctx):
     if HOME not in L.HOMES:
         raise RuntimeError(f"waits on the fixture {WAITS}: the library has no home {HOME!r} yet "
                            f"(research/skill-evals/overnight/reports/c-fixtures.org § Handoff)")
-    hook, titles = review_keeping(KEEP)
+    hook, titles = review_keeping(KEEP, (ADDED,))
     h = home_with(HOME, ctx["trial_dir"], ctx["orchestrate"], hook)
     home, cdir = h["home"], h["cdir"]
     try:

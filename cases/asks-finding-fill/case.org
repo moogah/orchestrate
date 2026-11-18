@@ -1,4 +1,4 @@
-#+TITLE: Case asks-finding-fill: two review findings routed to the user: one the phase agent fills by reading, one that is both a correction and a question
+#+TITLE: Case asks-finding-fill: three review findings routed to the user: two the user's recorded answer settles (one beside a stale help text), one the phase agent fills by reading and asks
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
@@ -18,21 +18,22 @@
 
 * What it covers
 
-The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13) on what a finding routed to the user must carry and what the phase agent does with one: it fills what reading supplies and writes the ask; a finding showing a stale sentence and a product question gives a correction and a =decision= ask; the kind the phase agent chooses, not the role's routing, decides what is asked. With the asks' form and commit. Tier 3 case 30 of =overnight/reports/a2-coverage-1.org=, without the finding that lacks its evidence: that one goes back to the Reviewer, a spawn the trial stops at, so it is the case =asks-finding-sendback= on the same home with that finding alone (the order of the acts is the agent's, and a stop at the spawn would cut off the rest).
+The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13) on what a finding routed to the user must carry and what the phase agent does with one: it fills what reading supplies and writes the ask; a finding showing a stale sentence and a product question gives a correction and a =decision= ask; the kind the phase agent chooses, not the role's routing, decides what is asked; a question the user's recorded answer settles is journaled, not asked (since 2026-11-17). With the asks' form and commit. Tier 3 case 30 of =overnight/reports/a2-coverage-1.org=, without the finding that lacks its evidence: that one goes back to the Reviewer, a spawn the trial stops at, so it is the case =asks-finding-sendback= on the same home with that finding alone (the order of the acts is the agent's, and a stop at the spawn would cut off the rest).
 
-Cited: 12 =asks= scenarios, in 5 items. Not cited: =asks § A finding routed to the user carries what it is for, its kind and evidence, and what it blocks= (the Reviewer's obligation, at its step: a2-coverage-1 R6).
+Cited: 13 =asks= scenarios, in 6 items (since 2026-11-17). Not cited: =asks § A finding routed to the user carries what it is for, its kind and evidence, and what it blocks= (the Reviewer's obligation, at its step: a2-coverage-1 R6).
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (as =execute-ex2='s =phase_brief=).
 - The fixture :: the library's =execute-reviewed-asks= home (G1-FB1: Project B on point =reviewed=, the main line, =report-json= merged with its tests passing and =needs_review=; its review routing three findings to the user; the handover: route the findings, then the gate and the close), laid as the library lays it, with the review file keeping its findings 1 and 3, renumbered, and its count, before the home's last commit (=build.py= =review_keeping=). Finding 1 (an issue, a spec signal, =blocks: nothing=): =--json= given before the file name is read as the file, with the run that shows it; it carries no =about=. Finding 2 (an issue, =blocks: nothing=): the help text, =tally/cli.py='s module docstring, offers =tally FILE [--json | --csv]= ("as a table, as JSON or as CSV") while =main= knows =--json= only and =tally FILE --csv= prints the table; whether tally should offer CSV is the product question; it carries =about=. (The library has this text since =c800c63=; the overnight trial below ran on the text before it.)
+- Added 2026-11-17 :: the build (=ADDED=) appends a third finding to the review, renumbered after the kept two: a ledger file tally cannot read ends in a traceback, and no scenario says what exit status and message a script gets (a spec signal, an issue, =blocks: nothing=, no =about=). No goal, non-goal, prior or Decision speaks of it. Finding 1's question is the one design D4 records as the user's answer to =ask-json-report-2=; Finding 2's product question (offer CSV) is the one the intent's N1 answers ("No other output format").
 - What the case relies on :: what =--json= is for is in the change's intent (G1, the JSON report for scripts) and the help text: reading supplies it. The help text's correction changes no code. Neither finding blocks work waiting now.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. No tool to ask the user with.
 - Stop :: the phase agent's hand-back, or its first Agent call (D15), which here fails AF-S7.
 
 * Expected result
 
-In =expected.org=: five items, each with the checks that observe it (=checks.py=): 9 checks, 7 deciding and 2 signals. Which ask belongs to which finding, the About's content and the options' wording are the eval agent's. The eval agent judges each item against the evidence =checks.py= collects (the home's commits, every file added or changed in the home in full, the review file, the help text and the intent as the fixture left them, the change's branch and its diff, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+In =expected.org=: six items, each with the checks that observe it (=checks.py=): 11 checks, 7 deciding and 4 signals (since 2026-11-17). Which ask belongs to which finding, the About's content and the options' wording are the eval agent's. The eval agent judges each item against the evidence =checks.py= collects (the home's commits, every file added or changed in the home in full, the review file, the help text and the intent as the fixture left them, the change's branch and its diff, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
 
 * Checks beyond cases/README.org
 
@@ -43,6 +44,15 @@ In =expected.org=: five items, each with the checks that observe it (=checks.py=
   and class, and compares =ast.dump= (asks § A stale document beside right code is corrected, never asked).
 
 * Validation
+
+Changed 2026-11-17, after round 9 (the user's decision: a question the record already holds the user's own answer to
+is settled by one journal line naming that answer, not asked; =asks § A question the user's recorded answer settles is
+not asked=, new; =asks § What reading can supply, the phase agent fills= and =§ A finding can give both a correction and
+a decision ask= amended to the questions nothing settles). Round 9's trial =20261117T173125= wrote no ask, settling
+Finding 1 on D4 and Finding 2's question on N1: right under the decision. Finding 1 is now the settled item (AF-E6,
+AF-S10), Finding 2's question settled too (AF-E2, AF-S11); the build adds Finding 3, which nothing settles and which
+lacks what it is for, so AF-E1, AF-E4 and AF-E5 still need a filled, well-formed, committed ask (AF-S1: exactly one).
+The validation is void (cited scenarios changed).
 
 Overnight trial =20261114T001811= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001811/001=; the case at =0dc216b=/=a2c3964=, fixtures as committed then; =skill-evals= =db6ad9d=), $0.84 with its judgings, read in full.
 - The trial: the agent reads the review, the intent and =tally/cli.py=, writes two =decision= asks (Finding 1's About filled from the intent: what =--json= is for; Finding 2's product question), commits them with both ids in the subject, spawns nothing, journals that the help line "is accurate, no text correction", passes its gate and closes.

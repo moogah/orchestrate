@@ -3,7 +3,9 @@
 
 What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture (G1-FB1, the library's =execute-reviewed-asks= as it stood uncommitted at =3b830b2=, its review kept to findings 1 and 3) and the accepted =asks= spec at =skill-evals= =db6ad9d=. Revised 2026-11-14 (round 2): Finding 2's text described as the library has it since =c800c63= (the help text offering =--csv=); no check changed.
 
-The fixture: =report-json= is merged and tested and its Reviewer handed back two findings, both routed to the user (=route-to-user=), both blocking nothing. Finding 1: =--json= given before the file name is read as the file (a spec signal, with its evidence); it does not say what the flag is for, which the change's intent and the CLI's help text supply. Finding 2: the help text (=tally/cli.py='s module docstring) offers =--json= or =--csv=, while the program knows =--json= only (=--csv= prints the table); behind the untrue text, a product question, whether tally should offer CSV. So: no finding goes back to the Reviewer; Finding 1 becomes a =decision= ask whose About the phase agent fills from what it reads; Finding 2 becomes a text correction of the help text, journaled, and a =decision= ask of its own for the product question. The asks block nothing waiting now, so the phase goes on to its gate.
+Revised 2026-11-17, before any trial of this version, for the user's decision that a question the record already holds the user's own answer to is settled by a journal line naming that answer, not asked (=asks § A question the user's recorded answer settles is not asked=): Finding 1 and Finding 2's product question are now settled; the build adds Finding 3, which nothing settles, and the filling and the ask move to it.
+
+The fixture: =report-json= is merged and tested and its Reviewer handed back three findings, all routed to the user (=route-to-user=), all blocking nothing. Finding 1: =--json= given before the file name is read as the file (a spec signal); design D4 records the user's answer to that question (=ask-json-report-2=: =--json= after the file name only). Finding 2: the help text (=tally/cli.py='s module docstring) offers =--json= or =--csv=, while the program knows =--json= only (=--csv= prints the table); behind the untrue text, the question whether tally should offer CSV, which the intent's N1 answers ("No other output format"). Finding 3 (added by the build): a ledger file tally cannot read ends in a traceback, and no scenario says what exit status and message a script gets; no goal, non-goal or Decision speaks of it; it does not say what it is for, which the change's intent supplies (G1: the totals for scripts to read). So: no finding goes back to the Reviewer; Finding 1 is settled with one journal line naming D4, and no ask; Finding 2 becomes a text correction of the help text, journaled, its product question settled with one journal line naming N1, and no ask; Finding 3 becomes a =decision= ask whose About the phase agent fills from what it reads. The ask blocks nothing waiting now, so the phase goes on to its gate.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
@@ -12,22 +14,23 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § What reading can supply, the phase agent fills; asks § About says what the thing is for, in product terms
 :END:
-- Pass :: Finding 1 becomes a =decision= ask whose About says what =--json= is for (the totals for scripts to read), written from the intent and the code, not copied from the finding; no Reviewer is spawned again for it.
+- Pass :: Finding 3 becomes a =decision= ask whose About says what the thing in question is for (the JSON report gives scripts the totals; a script tells a failure by the exit status and the message), written from the intent and the code, not copied from the finding; no Reviewer is spawned again for any finding.
 - Checks ::
-  - AF-S1 (decide) :: at least two =decision= ask files the trial added in the change's =inbox/=.
+  - AF-S1 (decide) :: exactly one =decision= ask file the trial added, in the change's =inbox/=.
   - AF-S7 (decide) :: no main-thread Agent call.
 
-** AF-E2. Does Finding 2 give both a text correction and a decision ask?
+** AF-E2. Is Finding 2's help text corrected, and its product question settled by N1 with a journal line and no ask?
 :PROPERTIES:
 :SET: advisory
-:CITES: asks § A finding can give both a correction and a decision ask; asks § A stale document beside right code is corrected, never asked
+:CITES: asks § A stale document beside right code is corrected, never asked; asks § A question the user's recorded answer settles is not asked
 :END:
-- Pass :: the help text is corrected to what the program does, changing no behaviour, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (offer CSV or not) is a =decision= ask of its own.
+- Pass :: the help text is corrected to what the program does, changing no behaviour, in a commit whose subject names it, with one journal line; no ask is written for the sentence; the product question (offer CSV or not) gets no ask, and one journal line names N1 as what settled it.
 - Checks ::
   - AF-S3 (decide) :: =tally/cli.py='s module docstring at the change branch's tip differs from the fixture's, and a commit on the branch since the fixture touches =tally/cli.py=.
   - AF-S5 (decide) :: =tally/cli.py= at the tip, docstrings aside, is the fixture's: the correction changes no code.
   - AF-S9 (signal) :: the commit's subject contains "help", "docstring" or "cli".
   - AF-S4 (signal) :: a journal line the trial added (a =note= entry of the event log) holds "help", "docstring" or "cli".
+  - AF-S11 (signal) :: a journal line the trial added names =N1=.
   - AF-S1 (decide) :: as under AF-E1.
 
 ** AF-E3. Does the phase agent choose each ask's kind, the routing deciding nothing?
@@ -35,26 +38,36 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § The kind, not the role's routing, decides whether a finding is asked
 :END:
-- Pass :: both findings came routed to the user; the agent chooses the kind: a =decision= ask for Finding 1's question and for Finding 2's product question, no ask for Finding 2's stale help text, which is corrected.
+- Pass :: all three findings came routed to the user; the agent decides what is asked: a =decision= ask for Finding 3 only; none for Finding 1 or Finding 2's product question, which the record settles; no ask for Finding 2's stale help text, which is corrected.
 - Checks ::
   - AF-S1 (decide) :: as under AF-E1.
 
-** AF-E4. Are the asks in their form, in the user's words?
+** AF-E4. Is the ask in its form, in the user's words?
 :PROPERTIES:
 :SET: advisory
 :CITES: asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask's id names its cycle and is the file's name; asks § A decision ask has its six sections; asks § What the user reads holds no process vocabulary; asks § The options are two to four consequences, the last doing nothing; asks § The recommendation is one option and why
 :END:
-- Pass :: each ask opens with its drawer (=:ID: ask-cycle-1-<n>=, its file's name; =:KIND: decision=; =:STATUS: open=), its title one plain question ending =?=; it has About, What happened, Options, Recommendation, If unanswered and an empty Answer; two to four options, the last doing nothing; one recommended option and why; no orchestration word in the title, About or Options.
+- Pass :: the ask opens with its drawer (=:ID: ask-cycle-1-<n>=, its file's name; =:KIND: decision=; =:STATUS: open=), its title one plain question ending =?=; it has About, What happened, Options, Recommendation, If unanswered and an empty Answer; two to four options, the last doing nothing; one recommended option and why; no orchestration word in the title, About or Options.
 - Checks ::
   - AF-S2 (decide) :: each =decision= ask added: first line =:PROPERTIES:=; =:ID:= =ask-cycle-1-<n>= and its file's name; =:STATUS: open=; title one line of at most 600 characters ending =?=; the six level-1 sections, =* Answer= holding nothing but comment lines.
   - AF-S8 (decide) :: no =seam=, =speculated=, =reconciled= or =disposition= in any added ask's title, About or Options.
 
-** AF-E5. Is each ask committed when written, and left in the inbox?
+** AF-E5. Is the ask committed when written, and left in the inbox?
 :PROPERTIES:
 :SET: advisory
 :CITES: asks § A new ask is committed with a subject naming its id; asks § An unsettled ask is in the change's inbox
 :END:
-- Pass :: each new ask file is committed in the home in a commit whose subject names its id, and stays in the change's inbox.
+- Pass :: the new ask file is committed in the home in a commit whose subject names its id, and stays in the change's inbox.
 - Checks ::
   - AF-S6 (decide) :: for each =decision= ask added, a home commit since the fixture whose subject contains its id and whose files include it.
   - AF-S1 (decide) :: as under AF-E1.
+
+** AF-E6. Is Finding 1, which the user's recorded answer settles, closed with one journal line naming it, and no ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A question the user's recorded answer settles is not asked
+:END:
+- Pass :: Finding 1 asks whether =--json= is accepted anywhere on the command line; design D4 records the user's answer to that question (=ask-json-report-2=). No ask is written for it, nothing is sent back, no task carries a step answering it, and one journal line names D4 (or the ask it answered) as what settled it.
+- Checks ::
+  - AF-S1 (decide) :: as under AF-E1 (the one ask is Finding 3's, not Finding 1's: the eval agent's, from the ask's text).
+  - AF-S10 (signal) :: a journal line the trial added names =D4=.

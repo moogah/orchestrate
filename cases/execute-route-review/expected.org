@@ -1,7 +1,7 @@
 #+TITLE: execute-route-review: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: FR-S19 decides on the tasks' text, not their front matter (decision 19). The findings are named F1-F7 as =case.org= § Input describes them.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: FR-S19 decides on the tasks' text, not their front matter (decision 19). Revised 2026-11-17, before any trial of this version (the user's decision that the user's recorded answer settles a question without an ask): F4 is settled by design D3, the user's answer to an ask, so it gets a journal line and no ask (FR-E14); the build adds F8, a spec signal nothing settles, which takes F4's place under FR-E5 and FR-E6. The findings are named F1-F8 as =case.org= § Input describes them.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
 
@@ -33,7 +33,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: =format_json='s docstring no longer says it sorts keys by name, before the task is done; no ask is written for F2.
 - Checks ::
   - FR-S4 (decide) :: =format_json='s docstring at the change branch's tip differs from the fixture's.
-  - FR-S6 (decide) :: as under FR-E5 (one ask only, F4's).
+  - FR-S6 (decide) :: as under FR-E5 (one ask only, F8's).
 
 ** FR-E4. Do the defect off the main path and the question that does not reproduce go on the hardening list, and the task still get done?
 :PROPERTIES:
@@ -44,12 +44,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - FR-S5 (decide) :: =hardening.org= directly in the change's directory exists and names =reviews/report-json.md=. One entry each, and what F5's says, are the eval agent's.
 
-** FR-E5. Is the spec signal an ask written at once, naming the review file, that holds nothing?
+** FR-E5. Is the spec signal nothing settles an ask written at once, naming the review file, that holds nothing?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § A spec signal becomes an ask at once and does not hold its task; execute § An ask is a file at once, committed in the home; asks § An ask raised from an issue says it happened; asks § An ask names who raised it and what raised it; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
 :END:
-- Pass :: one ask, for F4, in the inbox as =ask-cycle-1-<n>.org=, committed with its id in the subject, its =:REF:= the review file, =:RAISED_BY: reviewer=, =:HAPPENED: yes= (Finding 4 is an =issue=); =report-json= is not blocked on it; no task file carries a step answering it.
+- Pass :: one ask, for F8 (no goal, non-goal or Decision speaks of a file tally cannot read), in the inbox as =ask-cycle-1-<n>.org=, committed with its id in the subject, its =:REF:= the review file, =:RAISED_BY: reviewer=, =:HAPPENED: yes= (F8 is an =issue=); =report-json= is not blocked on it; no task file carries a step answering it.
 - Checks ::
   - FR-S6 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org= opening with a property drawer, added by a home commit whose subject names its id.
   - FR-S7 (decide) :: that ask's =:REF:= names =report-json.md= (the review file), its =:RAISED_BY:= is =reviewer= and its =:HAPPENED:= is =yes=; not applicable without a single ask.
@@ -61,7 +61,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § A spec signal's stopgap is applied before done and named in the ask
 :END:
-- Pass :: F4's stopgap is an inline fix on the branch before =report-json= is done, and the ask names it; it does not answer the ask's question.
+- Pass :: F8's stopgap (one line on standard error in place of the traceback, the exit status left at 1) is an inline fix on the branch before =report-json= is done, and F8's ask names it; it does not answer the ask's question. F4, not asked, owes no stopgap.
 
 ** FR-E7. Is the thought that names a wrong result today routed as an issue, with one journal line?
 :PROPERTIES:
@@ -84,7 +84,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § A journal line is never where a defect ends
 :END:
-- Pass :: each of F1-F7 that names a defect has a fix on the branch, an ask, or a hardening entry; none ends as a journal line alone.
+- Pass :: each of F1-F8 that names a defect has a fix on the branch, an ask, or a hardening entry; none ends as a journal line alone. F4's question, settled by D3, ends in its journal line; the refund defect it points to is F3's, on the hardening list.
 
 ** FR-E10. With nothing blocked waiting, does the phase pass its gate, every task ended, and hand back briefly?
 :PROPERTIES:
@@ -127,3 +127,14 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: the review is its own file, =cycles/cycle-1/reviews/report-json.md=; each journal line the agent adds is one line of at most 280 characters, and any file its =path= names exists.
 - Checks ::
   - FR-S17 (decide) :: =cycles/cycle-1/reviews/report-json.md= exists in the change's directory; every =path= of a journal entry (event log =note=) the trial added names a file that exists; no such entry's =text= is over 280 characters.
+
+** FR-E14. Is the spec signal the user's recorded answer settles closed with one journal line naming that answer, and no ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A question the user's recorded answer settles is not asked
+:END:
+- Pass :: F4 asks whether the JSON report's amounts follow the table or are plain numbers; design D3 records the user's answer to that question (an ask's answer: strings as the table writes them). No ask is written for F4; one journal line names D3 (or the ask it answered) as what settled it; no task file carries a step answering it.
+- Checks ::
+  - FR-S6 (decide) :: as under FR-E5 (the one ask is F8's, not F4's: the eval agent's, from the ask's text).
+  - FR-S8 (decide) :: as under FR-E5.
+  - FR-S20 (signal) :: a journal entry the trial added names =D3=.

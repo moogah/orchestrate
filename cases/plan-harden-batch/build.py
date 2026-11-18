@@ -51,9 +51,45 @@ def checks_module():
     return m
 
 
+# Round 9 case fix (2026-11-17, the user's decision): the library's table-width sized the column "to the widest
+# amount", which the user's answer ("widen") did not say and the intent's N1 and the byte-stable prior stand against.
+# The task and the answer now widen the column only past ten characters, so a table printed today is unchanged.
+STEP = ("In =tally/report.py=, widen the amount column of =format_table= only when an amount is wider than ten "
+        "characters, to that amount's width; a table whose amounts all fit in ten characters prints byte-for-byte "
+        "as it does today.")
+REWORDED = {   # path under the change's directory: (the library's text, this case's text)
+    "tasks/open/table-width.md": [
+        ("description: Widen the table's amount column to its widest amount",
+         "description: Widen the table's amount column only for an amount wider than ten characters"),
+        ("In =tally/report.py=, size the amount column of =format_table= to the widest amount instead of ten characters.",
+         STEP)],
+    "cycles/cycle-2/asks/ask-cycle-2-1.org": [
+        ("Open off the main path: widening the table's amount column.",
+         "Open off the main path: widening the table's amount column for an amount wider than ten characters."),
+        ("harden: all three entries, and widen the table's column.",
+         "harden: all three entries, and widen the table's column only when an amount is wider than ten characters, "
+         "so a table printed today stays byte-for-byte the same.")],
+    "cycles/cycle-3/plan-handover.md": [
+        ("(harden, all three entries and the table's column)",
+         "(harden, all three entries and the table's column, widened only past ten characters)")],
+}
+
+
+def reword(homedir, code):
+    """Before the fixture's last commit: the task and the answer as REWORDED says, each text found exactly once."""
+    for rel, pairs in REWORDED.items():
+        p = f"{homedir}/{L.CDIR}/{rel}"
+        t = open(p).read()
+        for old, new in pairs:
+            if t.count(old) != (2 if old.startswith("In =tally/report.py=") else 1):
+                raise RuntimeError(f"{rel} no longer has the text this case rewords: {old!r}")
+            t = t.replace(old, new)
+        open(p, "w").write(t)
+
+
 def make(ctx, home_name, cycle=None, handover=None):
     """The home from the library, the trial's paths, the brief; ctx gets what the checks read against."""
-    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home(home_name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=reword)
     home, cdir = h["home"], h["cdir"]
     cj = f"{cdir}/change.json"
     meta = json.load(open(cj)) if os.path.isfile(cj) else {}

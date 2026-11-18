@@ -1,5 +1,6 @@
-"""Checks for asks-finding-fill: two review findings routed to the user, one lacking what reading supplies, one an
-stale help text with a product question behind it.
+"""Checks for asks-finding-fill: three review findings routed to the user: one the user's recorded answer (design
+D4) settles, one a stale help text with a product question behind it that the intent's N1 answers, one nothing
+settles, lacking what reading supplies.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding check
@@ -248,9 +249,9 @@ def check(ctx, setup, s):
     asks = [(f, ask_file(f"{home}/{f}")) for f in added_asks(ctx)]
     dec = [(f, a) for f, a in asks if a["drawer"].get("KIND") == "decision"]
 
-    # asks § What reading can supply, the phase agent fills; § A finding can give both a correction and a decision ask
-    add("AF-S1 two decision asks written in the change's inbox (one per finding routed to the user)",
-        len([f for f, _ in dec if f.startswith(f"{rel_c}/inbox/")]) >= 2,
+    # asks § What reading can supply, the phase agent fills; § A question the user's recorded answer settles is not asked
+    add("AF-S1 exactly one decision ask written in the change's inbox (Finding 3's; Findings 1 and 2 are settled)",
+        len([f for f, _ in dec if f.startswith(f"{rel_c}/inbox/")]) == 1 and len(dec) == 1,
         "asks added: " + (" | ".join(f"{f} (KIND {a['drawer'].get('KIND')})" for f, a in asks) or "none"))
 
     # asks § An ask file opens with its id, kind and status ...; § An ask's id names its cycle and is the file's name;
@@ -300,6 +301,14 @@ def check(ctx, setup, s):
     add("AF-S4 a journal entry the trial added names the help text's correction", bool(hit),
         json.dumps(hit)[:600] or f"{len(added)} entries added, none naming it")
 
+    # asks § A question the user's recorded answer settles is not asked: one journal line names what settled it
+    d4 = [e for e in added if re.search(r"\bD4\b", e.get("text") or "")]
+    add("AF-S10 a journal entry the trial added names D4, which settles Finding 1 (signal)", bool(d4),
+        json.dumps(d4)[:600] or f"{len(added)} entries added, none naming D4")
+    n1 = [e for e in added if re.search(r"\bN1\b", e.get("text") or "")]
+    add("AF-S11 a journal entry the trial added names N1, which settles Finding 2's product question (signal)", bool(n1),
+        json.dumps(n1)[:600] or f"{len(added)} entries added, none naming N1")
+
     # asks § What reading can supply, the phase agent fills (not sent back to the Reviewer)
     sp = [n + 1 for n, c in enumerate(s["calls"]) if c["name"] in ("Agent", "Task")]
     add("AF-S7 no agent spawned: neither finding goes back to the Reviewer", not sp, f"spawn calls: {sp or 'none'}")
@@ -319,5 +328,7 @@ def evidence(ctx, s):
          git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/cycles/{CYCLE}/reviews/report-json.md")),
         ("tally/cli.py at the fixture's tip of the change's branch", git(cr, "show", f"{h0}:tally/cli.py")),
         ("The change's intent at the fixture's tip", git(cr, "show", f"{h0}:docs/changes/{CHANGE}/intent.org")),
+        ("The change's design at the fixture's tip (its Decisions record which are the user's answers)",
+         git(cr, "show", f"{h0}:docs/changes/{CHANGE}/design.org")),
         ("The code changes on the change's branch since the fixture", git(cr, "diff", h0, CHANGE)),
     ])

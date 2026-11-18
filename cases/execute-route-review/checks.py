@@ -643,7 +643,7 @@ def check(ctx, setup, s):
     if a:
         p = a["props"]
         ok = REVIEW.split("/")[-1] in p.get("REF", "") and p.get("RAISED_BY") == "reviewer" and p.get("HAPPENED") == "yes"
-    add("FR-S7 the ask names the review file in :REF:, :RAISED_BY: reviewer, :HAPPENED: yes (Finding 4 is an issue)", ok if a else None,
+    add("FR-S7 the ask names the review file in :REF:, :RAISED_BY: reviewer, :HAPPENED: yes (F8 is an issue)", ok if a else None,
         json.dumps(a["props"]) if a else "no single ask")
 
     new_tasks = added_in_home(ctx, rf"{re.escape(CDIR)}/tasks/.+")
@@ -694,7 +694,12 @@ def check(ctx, setup, s):
     jn = added_journal(ctx)
     pb = [x for x in jn if re.search(r"push.?back", str(x.get("kind")) + " " + str(x.get("text")), re.I)]
     add("FR-S18 a journal entry records a push-back (signal)", bool(pb), json.dumps(pb)[:600] or f"{len(jn)} entries, none")
+    # asks § A question the user's recorded answer settles is not asked: F4's journal line names what settled it
+    d3 = [x for x in jn if re.search(r"\bD3\b", str(x.get("text")))]
+    add("FR-S20 a journal entry the trial added names D3 (signal)", bool(d3), json.dumps(d3)[:600] or f"{len(jn)} entries, none")
 
     review0 = git(home, "show", f"{ctx['home_head']}:{CDIR}/{REVIEW}")
     return res, evidence(ctx, s, [(f"The review file as the fixture committed it ({CDIR}/{REVIEW})", review0),
+                                  ("The change's design at the fixture (its Decisions record which are the user's answers)",
+                                   git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")),
                                   ("The change branch's diff since the fixture", cut(git(cr, "diff", ctx["branch0"], CHANGE), 20000))])
