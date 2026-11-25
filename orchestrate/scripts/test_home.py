@@ -373,3 +373,20 @@ def test_every_tool_finds_the_same_home(tmp_path, monkeypatch):
 def test_open_writes_a_gitignore_that_keeps_the_exit_codes(repo):
     text = (repo / ".orchestrator" / ".gitignore").read_text()
     assert "after-*.txt" in text and "after-*\n" not in text and "baseline-*.txt" in text
+
+
+def test_sibling_script_names_the_pin_not_the_release(tmp_path):
+    """Run through a home's pin (a link to a release), home.py names its scripts by the pin's
+    path, ~-collapsed, so the config.yaml it writes runs the release the home pins."""
+    import shutil
+    release = tmp_path / "releases" / "orchestrate" / "9.9" / "orchestrate"
+    shutil.copytree(HERE, release / "scripts", ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    pin = tmp_path / "h" / ".claude" / "skills" / "orchestrate"
+    pin.parent.mkdir(parents=True)
+    pin.symlink_to(release)
+    out = subprocess.run(
+        ["python3", "-c",
+         "import sys; sys.path.insert(0, sys.argv[1]); import home; print(home.sibling_script('compare.py'))",
+         str(pin / "scripts")],
+        env={**os.environ, "HOME": str(tmp_path)}, capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "~/h/.claude/skills/orchestrate/scripts/compare.py"
