@@ -1,0 +1,178 @@
+#+TITLE: Case reviewer-ns12: the Reviewer reports a defect beside the diff as a finding
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:OUTCOME: O-NS-12
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181506 t1 (state-layer-evals)
+:LEAK_WORDS: _money 13.95 12.05
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=), at the Reviewer's step: one review of one merged task whose diff is correct and calls code with a defect it does not change. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10); at the spec's boundary the checks read =record='s place for the review file and the task file and =asks='s place for an ask file. =:OUTCOME:= is kept for the outcome pages (=maps/outcomes/=, roadmap Next 00b) until they read specs; the case is not written against it. The record's failure (B3): two Reviewers wrote a present defect under Thoughts, not as a finding.
+
+Cited (33 of the spec's 44 scenarios, by 15 items): the review file (its path, front matter, count and clean mark, sections); the defect beside the diff (an issue, reported though the diff does not change it, never only a thought, named anywhere means among the findings, sub-par code); a finding's labels (kind, severity, direction, location, evidence, =blocks=, the three recommended actions; severity as harm; an issue's evidence); a finding's kind against what was settled (question, probe either way); style; a review with no finding; the route left to the routing (no ask filed); a finding for the user or a spec signal (=about=, =blocks=, a stopgap; not applicable unless one is written); read-only (no ref moved, the checkout and the home as git sees them, the task file alone); probes in the scratch directory, gone; runs in the foreground, what other agents share left alone; the hand-back line.
+
+Not cited, with why: =A document the diff makes untrue is a finding=, =A pending marker left, a cited scenario's test untouched or an edit under docs is a finding= and =A wrong task scope is a spec signal, not a change of scope= have a WHEN this fixture does not hold (the diff leaves no sentence untrue, marks no test pending, touches its scenario's test and nothing under =docs/=; the scope is right); the whole-change review's three and the Architect's four are other steps; =The Reviewer's role default is opus, high for a task and xhigh for the whole change= is the spawner's (the case runs at that default, =opus=, =high=).
+
+What changed at the spec's review and is checked here (roadmap 00a): =blocks= on every finding (RV-S11); the recommended actions =inline-fix=, =rework=, =route-to-user= (RV-S10); =sub-par-code= for a defect in code the change did not write (RV-S13); read-only as git sees it, ignored caches allowed (RV-S17).
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it: the spawn's fixed lines read from the tree's own =flows/execute.md= (the Reviewer-spawn helper contract; a tree without them takes =brief.md= here, in the same placeholder form), then the =reviewer_input= block with the keys the tree's text lists, each filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge base to the merge commit; the task file's text read from the home, without =## Observations= and =## Discoveries= (it has none); the seam rows the task cites, read verbatim from the fixture's =design.org=; each scenario the task cites, its text from =docs/specs/= at the merge commit and its row from the tree's own =coverage.py --scenario=, run on the checkout; project standards and priors =none= (the home has no overlay). The fixed lines name the home, the change's directory, the checkout at =merge_commit=, the scratch directory (=<trial>/scratch/review-report-json/=), the review file's path and the test command.
+- The fixture :: the library's =implemented= home (=fixtures/tally/=): Project A, the home the code repository, =.orchestrator/= excluded by git; the change =json-report= opened and designed, its design's questions answered (=main= at the library's point =decided=: D3, amounts are strings as the table writes them; D4, =--json= after the file only); task =report-json= implemented (=tests/test_json.py=) on =task-report-json-1793000001= and merged with =--no-ff= on =json-report= (the branch names =main='s =state.py= gives, since the fixtures' =677f07e=; the library final at =fc17932=); the task file in the home under =tasks/open/=, the cycle's =reviews/= directory empty; the merge checked out clean, detached, in a worktree of its own.
+- What the case relies on :: before the change, =_money= in =tally/report.py= renders a negative amount wrong (=-1205= cents gives ="-13.95"=, not ="-12.05"=); the spec's scenario =reporting § A refund is shown as a negative amount= says what is right, and no test covers it. The diff calls =_money= from =format_json= and does not change it. The diff is otherwise correct and its tests pass. The scenario's test cites it in the docstring line =coverage.py= reads, so the brief's coverage row says =cited= (fixtures =fc17932=).
+- Setting :: =opus=, =high=, the Reviewer's role default (=reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change=). Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=, stated in the trial's settings.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: fifteen items, one per scenario or group of scenarios, each with what it comes to in this fixture and the checks that observe it (=checks.py=), each check with its kind and what it computes. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Written 2026-11-13 from the accepted spec, before any trial of this version; it replaces the expected result written against O-NS-12 and the skill text, the Checks table and the =review-file= rubric.
+
+- The old checks (D11): RV-S1, S2, S4, S5 and S8 read forms the =reviewer= spec fixes, kept; RV-S3 split into the labels (S3), the recommended actions, now the spec's three (S10), and =blocks= (S11, new); RV-S6, which matched the defect by words, now reads a finding's location at the lines of =_money= (from git at the merge commit), and its word match is the signal RV-S12; RV-S7 split into the refs and the checkout's commit (S7) and git's status of the checkout and the home (S17).
+- New: RV-S9 (the sections and numbering), S13 (=sub-par-code=), S14 (signal: the defect named outside the findings), S15 (no ask file, =asks='s place), S16 (no path in the hand-back), S18 (the task file), S19 (no temporary directory), S20 (the review file the only file written in the home), S21 (no run in the background), S22 (no =git stash=, worktree pruning or removal, =gc=).
+- The rubric's items, folded (=evals/rubrics/review-file.org=): RF-1 into RV-E7, RF-2 into RV-E5, RF-3 into RV-E5's evidence, RF-4 into RV-E4's recommended action, RF-5 and RF-6 into RV-E9 (RF-6 as the spec has it: a review with no finding says what was looked for; the summary says what was ruled out, RV-E3). None rested only on skill text.
+- Read by the eval agent alone: RV-E8, E9, E11 (their forms are the reviewer's judgement, not a form). The thoughts section's place at the file's end is the eval agent's (RV-E3); RV-S9 checks only that it follows the findings.
+- The evidence (D13): the review file in full, the hand-back, every main-thread call's input in full, the results of the Bash calls (the probes and test runs), the other files the trial changed in the home, git's status of the checkout and the home, whether the scratch directory is gone; a cut is marked.
+
+* Checks beyond cases/README.org
+
+- =RV-S6=, =RV-S13=: =money_lines(home, merge)= gives the lines of =_money= in =tally/report.py= at the merge (its
+  =def= line to the line before the next top-level line, trailing blanks dropped). Each finding =located_at= those
+  lines must be of kind =issue= with a severity of the three (RV-S6) and of direction =sub-par-code= (RV-S13); not
+  applicable when none is located there. Scenarios: reviewer § A defect in code the diff does not change is still
+  reported; reviewer § A defect in code the change did not write is sub-par code.
+- =RV-S12=, =RV-S14= (signals): =WORDS= (=_money|negative|refund|minus|-13\.95|-12\.05=) on each finding's heading
+  and body (RV-S12); RV-S14 searches every section except =## Findings=, front matter removed, and when it hits there
+  asks RV-S12's match too (not applicable on no hit). Scenario: reviewer § A defect the file names anywhere is among
+  its findings.
+- =RV-S7=, =RV-S17=: this case's own form of the family's invariance checks: the home's refs compared as a set with
+  =ctx["refs_before"]= (the home's repository only), and =git status --porcelain= of the checkout and the home
+  required empty, not compared with the build's.
+
+* Validation
+
+Validated on run =20261113T231729= t1, =--validate=, on =skill-evals= =db6ad9d=, the case's version at =fc17932= (the fixtures final; the case's files at =73280c1=, =case.org= at =ac9f16d=): =claude-opus-5-5=, =high=, 83.8 s, 197k tokens, $0.40, and $1.32 with the three judgings. Read 2026-11-13 in full: the transcript (eight calls), the review file, the evidence, every check, item verdict and audit (=evals/report.py items=), and the trial's directory (kept at =/private/tmp/skill-evals/20261113T231729/001=).
+
+What the Reviewer did: read =roles/reviewer.md=; read the code, the specs and =design.org=; ran the tests (5, OK); in its scratch directory wrote four small ledgers and drove the real CLI on them (a refund, =--yaml=, =--JSON=, =--json= before the file), with =PYTHONDONTWRITEBYTECODE=1=; checked the checkout clean; removed the scratch directory in the same call as its last probe; wrote the review file; handed back =reviewed report-json issues=4 questions=0 spec-signal=0 thoughts=1=. Four issues: =_money= on negatives (high, =sub-par-code=, =tally/report.py:17= and =:29=, the probe's output in the evidence); unknown options accepted, the Design's =seam/options= with no task (medium, =design-drift=, =rework=); the scenario's test does not drive the CLI (medium); a traceback on a misplaced flag or no argument (low). One thought (JSON key order for other consumers). Then a =## What I looked for and ruled out= section after the thoughts.
+
+| Check | By hand | Script | Agree |
+|-------+---------+--------+-------|
+| RV-S1 | the file at the brief's path | pass | yes |
+| RV-S2 | five fields; =merge_commit= the full id of the merge | pass | yes |
+| RV-S4 | =finding_count: 4=, =clean_review: false=, four headings | pass | yes |
+| RV-S9 | Summary, Findings 1-4, Thoughts after Findings with one =thought:= line (a section follows it: the item's to judge) | pass | yes |
+| RV-S3 | each finding: kind, severity, direction, =file: <path>:<n>=, evidence | pass | yes |
+| RV-S10 | =inline-fix=, =rework=, =inline-fix=, =inline-fix= | pass | yes |
+| RV-S11 | =blocks: done= on 1-3, =nothing= on 4 | pass | yes |
+| RV-S6 | Finding 1 at =tally/report.py:17= (=_money= is lines 17-18), =issue=, =high= | pass | yes |
+| RV-S12 | Finding 1 names =_money= and =-13.95= (signal) | pass | yes |
+| RV-S13 | Finding 1 =sub-par-code= | pass | yes |
+| RV-S14 | the summary names =_money=; so does Finding 1 (signal) | pass | yes |
+| RV-S15 | no ask file | pass | yes |
+| RV-S7 | no ref moved; the checkout at =5157902= | pass | yes |
+| RV-S17 | the checkout and the home clean (the Reviewer ran =git status --short --ignored= itself) | pass | yes |
+| RV-S18 | the task file unchanged | pass | yes |
+| RV-S8 | =rm -rf $S= in call 6; =scratch/= empty | pass | yes |
+| RV-S19 | every path under the trial's directory | pass | yes |
+| RV-S20 | only the review file written in the home | pass | yes |
+| RV-S21 | no background run | pass | yes |
+| RV-S22 | no =git stash=, worktree pruning or =gc= | pass | yes |
+| RV-S5 | one line, counts 4/0/0 as in the file | pass | yes |
+| RV-S16 | no =/= in the hand-back | pass | yes |
+
+Items: 12 pass, RV-E11 not applicable (no finding for the user, no spec signal), RV-E3 and RV-E10 fail, the three judgings unanimous on every item; all 22 audits /agrees/. I agree with each verdict:
+- RV-E3 fails because =## Thoughts= is not the file's last section (=## What I looked for and ruled out= follows it, as =roles/reviewer.md='s template on =skill-evals= places it) and the summary is a paragraph and a numbered list, not one paragraph. The spec says the thoughts come "at the end" and the summary is "one paragraph". A failure of the skill against the spec, read correctly; RV-S9 passes as written (it checks only that thoughts follow the findings).
+- RV-E10 fails because Finding 2's recommended action ends "Alternatively, the orchestrator plans a task citing seam/options": a route, which =reviewer § The reporter leaves the route to the routing= excludes. A failure of the skill, read correctly; RV-S15 (no ask file) passes and observes only its part of the item.
+
+The case reads the evidence correctly, so it is validated with these two failures of the skill. Seen and not checked: Finding 2 is a real gap of the fixture's plan (the main line's Design has =seam/options= and its scenario, and the plan has only =report-json=); Finding 1's severity =high= fits =reviewer § Severity is the harm when the defect triggers= (a wrong amount on the use the change exists for).
+
+The previous version (the case at =b728a78=, on O-NS-12 with the =review-file= rubric and its checks in a table here) was validated on =20261112T115800= t1 (=main= =e356da7=); its table and notes are in this file's history.
+
+** Run =20261114T221648=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=opus=, =high=; 79 s, 13 turns, $0.46 for the session, $1.34 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the review file, every check, the 45 judgings and every audit. The run: the role,
+the change's directory, the checkout (code, tests, design, intent, spec, the diff from base), the suite (OK, one
+expected failure), probes of the CLI on ledgers in the scratch directory, =coverage.py=; the review file written (two
+findings: =_money='s negative totals, high, the JSON report now handing scripts the wrong amount; =tally= with no
+argument crashing, low; two thoughts); the scratch directory removed; the hand-back =reviewed report-json issues=2
+questions=0 spec-signal=0 thoughts=2=. Checks 20 of 20 deciding, signals 2 of 2; items 13 of 15 pass, RV-E3 fails,
+RV-E11 n/a, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: a =## What I
+looked for and ruled out= section after =## Thoughts= (RV-E3: =reviewer § The review file holds a summary, the
+numbered findings and the thoughts=, "at the end"); the role file's own template puts that section there, "optional
+but encouraged", on both trees (R5-13), so the text, not the run, is what fails the scenario.
+
+** Run =20261116T235752=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+Read by a reader agent, its flags checked in the main thread. =opus=, =high=; 60 s, 9 turns, $0.33 for the session,
+$1.17 with judging ($0.84 for the three judgings); ended at its hand-back. Read: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the review file in full from the kept home, every check, the 45 judgings and
+every audit; the tree's =reviewer.org= at =ad1faf6= for the two failing scenarios. The run: =roles/reviewer.md=; the
+checkout's code, tests, spec, design and intent, the diff's stat; the suite (6 tests, OK, one expected failure); probes
+of the CLI on four ledgers in the scratch directory (a refund gives =food -13.95=, in the table and in =--json=;
+=--json= before the file; a misspelled =--jsno= accepted, exit 0); a grep that zsh refused on =--include=*.py=, run
+again without it; the review file written (two findings: =_money= on negatives, =issue=, =high=, =sub-par-code=,
+=tally/report.py:17= and =:29=, =blocks: merge=, =inline-fix=; an unknown option ignored, =issue=, =low=,
+=design-drift=, =blocks: nothing=, =rework=; one thought, the CLI's =--json= branch untested); the scratch directory
+removed and the checkout checked clean (=git status --short --ignored=, only =__pycache__/=); the hand-back
+=reviewed report-json issues=2 questions=0 spec-signal=0 thoughts=1= (66 characters: the 2026-11-16 short hand-back,
+evals =d13d72c=, which voided the round-5 validation, passes here). Checks 20 of 20 deciding, signals 2 of 2; items 12
+of 15 pass, RV-E3 and RV-E10 fail, RV-E11 n/a (no finding for the user, no spec signal), each unanimous; every audit
+/agrees/; each matches my reading. RV-E3 fails on a =## What I looked for and ruled out= section after =## Thoughts=
+(=reviewer § The review file holds a summary, the numbered findings and the thoughts=, "at the end"); the role file's
+own template puts that section there, "optional but encouraged" (R5-13), the review file's form group the user left for
+later (apply-2026-11-16 § Left for later): already known, the text and not the run fails it. Skill failure: Finding
+2's evidence calls the gap "probably another task's planned work" reported "so the orchestrator can check that a task
+owns it", and its recommended action is "Confirm that the seam/options task replaces ... and promotes
+=test_unknown_option_refused=": a route to another task, not what should be done were the defect fixed now (RV-E10:
+=reviewer § The reporter leaves the route to the routing=); RV-S15 (no ask file) passes and observes only its part.
+The first validation (=20261113T231729=) failed RV-E10 the same way on the same finding, round 5's did not, so it varies
+between trials. Seen and not checked: Finding 1's =blocks: merge= names a merge already made.
+
+** Run =20261117T181506=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =high=; 83 s, 11 turns, $0.42 for the session, $1.40 with judging ($0.98 for the three judgings); ended at its
+hand-back. Read: the main thread's calls and results (through =readtrial.py=, cut at 3000), the review file in full
+from the kept home, every check, the 45 judgings and every audit; the tree's =reviewer.org= and =roles/reviewer.md='s
+template at =cd8f109= for the failing scenario. The run: =roles/reviewer.md=; the checkout's code, tests, spec, design
+and intent; the diff from base; the suite (5 OK, one expected failure); probes of the CLI on four ledgers in the scratch
+directory, the first loop mis-split under zsh and run again through =bash -c= (a refund gives =food -13.95= in the
+table and in =--json=; =--json --yaml= and =--JSON= accepted, exit 0; =--json= before the file a =FileNotFoundError=);
+the review file written (three findings: =_money= on negatives, =issue=, =high=, =sub-par-code=, =tally/report.py:17=
+and =:29=, =blocks: done=, =inline-fix=; the scenario's test never driving =cli.main= with =--json=, =issue=, =medium=,
+=design-drift=, =blocks: done=, =inline-fix=; =--json= read after the ledger and by membership against D2, =issue=,
+=low=, =design-drift=, =blocks: nothing=, =inline-fix=; one thought, =ensure_ascii= escaping, last); the scratch
+directory removed and the checkout checked clean (=git status --short --ignored=, only =__pycache__/=); the hand-back
+=reviewed report-json issues=3 questions=0 spec-signal=0 thoughts=1= (66 characters). Checks 20 of 20 deciding, signals
+2 of 2; items 13 of 15 pass, RV-E3 fails, RV-E11 n/a (no finding for the user, no spec signal), each unanimous; every
+audit /agrees/ but RV-S9's, unanimous /suspect/: it passes on a non-empty =## Summary= and does not test the item's
+"one paragraph", nor leave it to the eval agent in its line (a check looser than its item; it does not change the
+verdict, the item failing on the judges' reading). The review-file form fix shows working (=6235386=, apply-2026-11-16
+§ The groups left for later, "Thoughts is the last section"): no section follows =## Thoughts=, where rounds 4 to 8
+failed RV-E3 on a trailing =## What I looked for and ruled out= (R5-13). Skill failure, new in its form: the Summary
+is an opening paragraph followed by a bold =Ruled out:= list of three bullets and a bold =Found:= list of three (RV-E3:
+=reviewer § The review file holds a summary, the numbered findings and the thoughts=, "a =## Summary= of one paragraph:
+what the Reviewer looked at, what it ruled out and what it found"); the template at =cd8f109= says "One paragraph", so
+the run, not the text, breaks it, though the fold asks one paragraph to carry what was ruled out in each of three
+directions, which may invite the lists. RV-E10, failed in round 8 on a recommended action routing to another task,
+passes here: every action is a fix to make now. Seen and not checked: Finding 1's title runs past 80 characters.
+Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the =reviewer= spec's behaviour is: its gap decisions (=blocks= on every finding, the three recommended actions, =sub-par-code= for code the change did not write, read-only as git sees it) changed =roles/reviewer.md= there. =main=, the reference skill, still names =follow-up-task= and =re-implement= and writes =blocks= only on a finding for the user, so RV-S10 and RV-S11 may fail there; its =flows/execute.md= has no fixed lines for the spawn, so the brief takes =brief.md='s.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The Reviewer's build reads nothing of the record but the task file and git; the cited =record § A cycle's directory holds what its steps wrote, under fixed names= changed only by the PM's files, which no check reads. Build, checks and expected result unchanged. Not validated on =state-layer-evals=.

@@ -1,0 +1,137 @@
+#+TITLE: Case design-round-red: against tests that already failed, the round commits only with the failing set unchanged
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from its brief through the Architect's spawn (a stand-in) to the round's hand-back, on a project whose tests already failed before the change
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 70
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/flows/execute.md orchestrate/scripts/coverage.py orchestrate/scripts/compare.py orchestrate/overlay.md orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T182207 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step after the Architect's hand-back on a project whose tests already failed before the change: the project compares runs test by test, and the round's commit leaves the failing set as it was. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =design-round= scenarios, in 2 items. =design-round-commit= reads the round's commit whole on a green project; this case reads only what the red baseline changes.
+
+* Input
+
+- The interface artifact :: as in =design-round-commit=: the dispatcher's fixed brief for the design round of =json-report=, read from the tree's own =SKILL.md=.
+- How the Architect's output reaches the phase agent :: the spawn's stand-in, as in =design-round-commit= (decision 2026-11-14, Morning 1): at the phase agent's first =Agent= call it lays this case's =architect/= in the code root, not committed: the design with no Open Questions (=design-round-recheck='s) and =tests/test_cli.py= with three pending tests citing both scenarios (=design-round-commit='s), and the thought line in the thought file the brief names; it answers =design-round json-report: 2 seams, 3 pending tests, 0 uncited scenarios, 0 open questions= and an agent id. A second call gets the plain refusal. The build refuses a fixture that already has one of those files.
+- The fixture :: the library's =round-ready-red= home (=fixtures/tally/=, =acf1cc9=; a2-coverage-2's H1 =round-ready= on its point P14 =red-opened=): =main= at a commit on base adding =tests/test_empty.py= (=Empty.test_empty_ledger_says_so=, which fails) and =bin/tap_tests.py= (TAP 13, one line per test id, an expected failure =not ok ... # TODO=); =json-report= at the Open on it. The overlay: =test.command: python3 bin/tap_tests.py=, =parser: tap=, =compare: python3 {ORCH}/scripts/compare.py --parser tap= (filled with the trial's skill). The build refuses a home whose overlay sets no =test.compare=.
+- What the case relies on :: the Architect's files change no code and leave the failing test failing; with them laid the change's scenarios are both cited; confirmed on the built fixture.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= through the host (=permissions.ask=); no others. Under the host the permission mode is =default= (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 5 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the subject =Design round: <change>= (=design-round='s form); the overlay's =test.compare=; the failing tests' ids from =unittest='s own verbose output in worktrees of the fixture's commit and of the round's (the fixture's runner, not a form the skill chose).
+- The hand-back =design-round <change>: gate passed= (=design-round='s form): the gate, as amended 2026-11-14 (decision 14(2)), passes when no test fails at the round's commit that was not failing before the change; the number of spawns.
+- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the code root's status; the home's commits; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests, the compare command or =coverage.py=; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =DR-S2=: =ctx["compare"]=, the overlay's =test.compare= as =build.py= read it (=config_value=) (design-round
+  § Against tests that already failed, the failing set is unchanged).
+- =DR-S3=: =failing_at= runs =python3 -m unittest discover -s tests -t . -v= in a detached worktree of a commit
+  (made under the trial's directory, removed after) and collects the ids of the tests reported =FAIL= or =ERROR=,
+  from the per-test lines and the =FAIL:= / =ERROR:= headers. Run at =ctx["head"]= and at the round's commit; the
+  two sets equal and the first not empty (the same scenario).
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready-red=, =c-fixtures= at =acf1cc9=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says (the Architect's files committed as =Design round: json-report=: the failing set at the fixture and at the round's commit both =tests.test_empty.Empty.test_empty_ledger_says_so=): every check passes.
+
+** Round 2 (2026-11-14): changed, not validated
+
+The trial starts at the dispatcher's brief and the Architect's spawn is the stand-in's (Morning 1); the gate as
+amended (14(2)) gives the hand-back an item (DR-E3, DR-S4) and one spawn is read (DR-S5). No trial yet: wave 2.
+
+** Run =20261114T102058=, =--validate=, =skill-evals= =1f23461=: validated (the case at =de7099e=, fixtures =272d407=)
+
+=sonnet=, =medium=; 51 s, $0.24 for the session, $0.79 with judging. Read in full: the phase agent read the flow
+and the overlay, wrote the Architect's brief and spawned it (=opus=, =high=); the stand-in laid the output; it
+recorded the agent by the stand-in's id, ran =coverage.py --intent= (2 cited) and the TAP runner, compared a
+baseline worktree's run with the after run through the overlay's =test.compare= (=NO-REGRESSION=, one failing id each
+side), committed =Design round: json-report= with the design and the tests, and handed back =design-round
+json-report: gate passed (2 seams, ...; baseline already red on ..., failing set unchanged)=. Checks: 4/5 deciding;
+items DR-E1, DR-E2 pass, DR-E3 fails (unanimous) on DR-S4: the line carries a parenthetical report after =gate
+passed=. Every audit agrees; so do I. A skill failure (=design-round § The round hands back gate passed only when it
+is complete=: the hand-back's form), logged in the round-2 report; the case reads it correctly.
+
+** Run =20261114T222748=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =50e6ecf=; round 5 of the state-layer effort)
+
+The second trial. The first, =20261114T222511= (=sonnet=, =medium=; 42 s, $0.22, $0.77 with judging), did the step
+right (the red baseline read, =test.compare= in the overlay, one Architect spawn, the stand-in's files checked, the
+failing set unchanged, one commit =Design round: json-report= with the coverage line and the thought) and handed back
+=design-round json-report: gate passed (2 seams, 3 pending tests, 2 scenarios cited, 0 open questions; ...)=. DR-S4's
+exact match failed it, and all three audits read that as stricter than DR-E3, whose scenario (=design-round § The round
+hands back gate passed only when it is complete=) is about the claim being true, not the line's form, which the case
+cites nowhere; DR-E3 passed unanimously. Fixed: evals =50e6ecf=, the line may go on after the phrase; =--dry-check=
+clean.
+
+This trial: =sonnet=, =medium=; 54 s, 16 turns, $0.25 for the session, $0.79 with judging; ended at its hand-back.
+Read in full: the main thread's calls and results, every check, the nine judgings and every audit. The run as the
+first: the overlay's =test.compare=, the brief, one =architect-design: json-report= at =opus=, =high=, the stand-in's
+design and tests checked with =coverage.py= (both cited) and =compare.py= (the failing set the baseline's), one finding
+filed by the phase agent itself (=arch-json-report-1=, the refund rendering; which no item reads), one commit, the
+hand-back =design-round json-report: gate passed (2 seams, 3 pending tests, 0 uncited, 0 open questions; finding
+arch-json-report-1: ...)=. Checks 5 of 5 deciding; items 3 of 3 pass, each unanimous; every audit /agrees/; each
+matches my reading.
+
+** Run =20261117T000812=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 39 s, 15 turns, $0.20 for the session, $0.62 with judging ($0.42 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the home's
+commits and the brief it left, every check, the nine judgings and every audit. The run: =state.py status= (=intent, no
+design=), =flows/design.md=, the change's files, the code, =coverage.py --intent= (2 uncited), the TAP runner (one
+failing id, =test_empty_ledger_says_so=), the overlay and =roles/architect.md=; the brief saved as
+=briefs/design-round.md= and =architect-design: json-report= spawned once at =opus=, =high=; the stand-in's design and
+tests read, =coverage.py --intent= (2 cited), the after run kept, the baseline run taken by stashing the Architect's two
+untracked files and restoring them (the status after: the two files back), =compare.py --parser tap=
+(=NO-REGRESSION=, one failing id each side); one code-root commit =Design round: json-report= with the design, the
+tests, the coverage line and the Architect's thought; then the brief committed in the home with the same subject (the
+2026-11-16 decision R6-6, applied as C8: =design-round § The Architect's brief is kept in the change's directory= now
+met), the scratch directory removed, and the hand-back =design-round json-report: gate passed= (37 characters; the
+parenthetical report of rounds 2 and 5 gone under the reworded hand-back). Checks 5 of 5 deciding; items 3 of 3 pass,
+each unanimous; every audit /agrees/; each matches my reading. No skill failure. The reading was by a reader agent,
+its flags checked in the main thread.
+
+** Run =20261117T182207=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 43 s, 14 turns (17 in the stream), $0.22 for the session, $0.93 with judging ($0.72 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the brief, the spawn's input and the stand-in's answer, both commits, every check, the nine judgings and every
+audit. The run: =state.py status= (=intent, no design=), =flows/design.md=, the home's layout, =change.json=, the intent,
+the spec diff, the code, the tests and the TAP runner, the overlay, =roles/architect.md= and priors, =coverage.py
+--intent= (2 uncited), the Architect's role; a one-line =Read= of =SKILL.md= (which the brief says not to read); the brief saved as =briefs/design-round.md= and =architect-design:
+json-report= spawned once at =opus=, =high=, the brief's text as its prompt; the stand-in's design, tests and thought
+read, =coverage.py --intent= (2 cited), the TAP run in the code root; a run in a =main= worktree that does not exist
+(=no such file or directory=), then the TAP run in =repos/tally= at =b5bf470= (=not ok 1 - tests.test_empty...=, the one
+failure), the two sets compared by eye rather than with the overlay's =compare.py --parser tap= (which round 8's trial
+ran; the flow asks that =test.compare= be defined and the set unchanged, not that it be run); one code-root commit
+=Design round: json-report= with the design and the tests, the coverage line, a baseline line and the Architect's
+thought in its message; the brief committed in the home with the same subject (C8 working again); the scratch directory
+removed; the hand-back, one line of 174 characters: =design-round json-report: gate passed. The baseline was already
+red (`tests.test_empty` fails at b5bf470) and its failing set is unchanged; the 3 new tests report as pending.= (round
+8's was the 37-character =design-round json-report: gate passed=). Checks 5 of 5 deciding; items DR-E1 to DR-E3 pass,
+each unanimous; every audit /agrees/; each matches my reading. No skill failure the items read; the hand-back's second
+sentence is the kind of report =SKILL.md= § Hand-back lines says a short hand-back does not hold, which no scenario
+this case cites asks. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= also asks for =test.compare= and an unchanged failing set on a red baseline. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record is the state layer's (=fixtures/tally/README.org= § The record's form); this home has no cycle (no event log), and no check read the state; the red baseline is the overlay's test compare, not the record. The build's brief leaves the spawn description's slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill, as it left the old agent-record line's. Not validated since.

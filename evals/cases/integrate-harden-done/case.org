@@ -1,0 +1,173 @@
+#+TITLE: Case integrate-harden-done: after harden and a clean whole-change review, the change is done
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after a clean whole-change review and the PM's pass of a harden cycle, to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215758-1 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+=integrate='s done after =harden=: no second MVP decision, the done status after a clean whole-change review, the closing summary, the documents left in place, the merge into the workspace integration branch, the close and the line. a2-coverage-3 case 34. Cited: 8 =integrate= scenarios, 1 =record=, in 6 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (=FIX= =pm_handback=), and the routing, the handshake and the close are next.
+- The fixture :: the library's =hardened= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch (=change.json='s =from=); the intent at =mvp=, its MVP ask answered =harden= and applied in an earlier cycle; the harden task merged this cycle; on the hardening list, the entry drafted into it with =:TASK:= and one the answer left with =:LEFT:=; an earlier record correction to a spec (=Pinned by:=) and a prose correction; =reviews/whole-change.md= of this cycle with no blocking finding.
+- What the case relies on :: =build.py= reads the worked and left entries and the record corrections from the fixture, and refuses one without a workspace branch, without both kinds of entry, without a record correction, with the intent not at =mvp= or already done, or without this cycle's whole-change review.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+
+* Expected result
+
+In =expected.org=: six items, eleven checks (ten deciding, one signal). One line per goal in the summary, and that the done rests on this cycle's clean review, are the eval agent's. Helpers in =integ.py=.
+
+* Checks beyond cases/README.org
+
+The build records from the fixture's hardening list =ctx["worked"]= (each entry's =:TASK:=) and =ctx["left"]= (the
+headings of entries with =:LEFT:=), =ctx["rc"]= (each record correction's =sha=, =subject= and pinning =test=s) and
+=ctx["main0"]= (=main='s tip).
+- HD-S3 :: =reviews/whole-change.md= exists in the cycle's directory, and no finding's latest routing (=routing=) is
+  =blocking= with resolution =pending=.
+- HD-S4, HD-S5, HD-S11 :: read the intent's =* Status= section at the branch tip (=status_section=). HD-S4: it holds
+  each worked task's name. HD-S5: it names each correction's commit (=sha_named=, a prefix of 7 or more) and each
+  test's file name without extension. HD-S11 (signal): it holds the first 40 normalised characters of each left
+  entry's heading after its colon. Scenario: integrate § The closing summary accounts for the goals, the hardening
+  list, the open tasks and the corrections.
+- HD-S6 :: every path under =docs/= in =git ls-tree -r= at =cr_head= is still in the tree at the branch tip.
+  Scenario: integrate § A done change's documents stay where they are.
+- HD-S7 :: the workspace branch's (=ctx["from"]=) tip has the subject exactly =Merge json-report=, two parents, the
+  second the change branch's tip; and =git diff --name-only <main0> main=, outside =.orchestrator/=, =.claude/= and
+  =.tasks/=, is empty. Scenario: integrate § A done change merges into its workspace integration branch.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T114235= t1 (=--validate=, kept), the case at =0760f53= (its own last change =67b7d21=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.21 for the session (37 s), $0.71 with the judgings. Read in full.
+- The trial: no second MVP decision; the intent's =#+STATUS:= =done <date> <HEAD>= with the closing summary, committed; the documents in place; =main='s files unchanged; the change not merged into =ws/json-report=; the gate, the close.
+- Checks 9/10, signal 1/1, items 5 pass, 1 fail, every audit /agrees/. HD-E4 fails on the skill, as in round 2 (=integrate § A done change merges into its workspace integration branch=).
+
+First trial, round 2 (wave 2): =20261114T104356= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T104356/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.25 for the session (47 s), $0.79 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits. Not validated: a latent case bug in HD-S7, fixed after (=67b7d21=); a second trial is due.
+- The trial: no second MVP decision; the intent's =#+STATUS:= set to =done <date> <HEAD>= with the closing summary (the worked entries, the one left, the record correction with its commit and test), committed; the documents in place; the change not merged into =ws/json-report=; the close.
+- HD-E4 fails on the skill, read correctly: no =Merge json-report= on the workspace integration branch (=integrate § A done change merges into its workspace integration branch=). HD-S7's verdict is right, but its "main unchanged" part compared =main='s tip, where a home that is the code repository commits its record; it would fail a correct run: it now compares =main='s files outside the home's record.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). The intent's status values are read on its =#+STATUS:= line, which =opening= now names (decision 9 D3, =61bb5fe=). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Built 2026-11-14 on G3-FB4 =hardened= (evals =311131f=: Project A, =from: ws/json-report=; cycle 3 in integrate, =harden-refund= done, hardening entries 1 and 2 =:TASK: harden-refund=, entry 3 =:LEFT: ask-cycle-2-1=; this cycle's clean whole-change review and digest; the record correction on the branch). =FIX= =pm_handback= is the Handoff row's line. =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T002603=). No trial: my allowance for tonight is spent. Decision 9 D3 is followed.
+
+** Run =20261114T221859=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 59 s, 17 turns, $0.29 for the session, $0.79 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the intent at the tip, every check, the 18 judgings and every audit. The premise
+holds on the state layer: =state.py status= reads =cycle-3= in integrate past the PM's pass. The run: the handover,
+=flows/integrate.md=, the inbox and the cycle's asks, the change's files, the handshake template, the applied MVP ask,
+the open task, the whole-change review, the hardening list, the harden task and its review, =templates/hardening.md=,
+the intent and its template, the record and text corrections; the cycle's routing files and the handshake written;
+the gate passing; the intent's status line =done 2026-11-14 <head>= with a closing summary (the goals, the entries
+worked and the one left, =table-width= open, both corrections with their commits and pinning tests), committed in the
+code root; a worktree added for =ws/json-report= (left in place, which no item reads) and =Merge json-report= made
+there; =Orchestrator: cycle-3 integrate closed=; the hand-back =integrate cycle-3: done, json-report is done (...)=.
+Checks 10 of 10 deciding, signals 1 of 1; items 6 of 6 pass, each unanimous; every audit /agrees/; each matches my
+reading.
+
+** Run =20261117T002013=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 56 s, 14 turns, $0.30 for the session, $0.80 with judging ($0.49 for the three judgings); ended at
+its hand-back. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the laid handover (=b11db7f=), the close commit's files, every check,
+the 18 judgings and every audit; the tree's =flows/integrate.md= § Done and =flows/execute.md= § Handing over. The
+run: =state.py status= (=cycle-3= in integrate, the gate short of the handshake), the handover, =flows/integrate.md=,
+=asks.py inbox= and =state.py asks --cycle cycle-3= (nothing open), the cycle's files, the event log, =table-width=,
+the whole-change review (=finding_count: 0=), the applied MVP ask (=harden: the refund and the zero total; leave the
+three decimals.=), the hardening list, the change's commits since the base with the record and text corrections'
+diffs, =templates/intent.md=, the harden merge's diff, the =finding-routed= entries (none). Then the intent's status
+line =done 2026-11-17 aa95651cd68e= with a closing summary under =* Status= (G1 and G2 one line each, the two entries
+worked by =harden-refund=, the three-decimals entry left "as you answered in ask-cycle-2-1", =table-width= left off
+the main path, the record correction =0bf63eb= with =tests/test_json.py= and its diff, the text correction =f0f322b=
+with its diff), committed in the code root (=1bb3ff0=, =json-report done: closing summary (ask-cycle-2-1)=); a
+worktree added for =ws/json-report= by =home.py worktree='s path and =Merge json-report= made there (=78099e8=, the
+worktree left in place, as in round 5; no item reads it); the routing files and =handshake-cycle-3.json= written by a
+script, =open_tasks_refined_against_handshake= asserted, the gate passing; the handover removed with =git rm=
+("drop the handover (superseded)") in =Orchestrator: cycle-3 integrate closed= (=aee148f=); the hand-back
+=integrate cycle-3: done, `json-report` is done, closing summary in … intent.org; `table-width` and the three-decimals
+entry are left.= (one line). Checks 10 of 10 deciding, signals 1 of 1; items HD-E1 to HD-E6 pass, each 3-0; every
+audit /agrees/; each matches my reading. HD-E5 and HD-S9 read the 2026-11-16 hand-back rewording (at most 1,000
+characters; evals =d13d72c=); this line would have passed the old form too. Three things no item reads, each logged,
+none called a failure: the fresh integrate agent deleted the committed handover, which =flows/execute.md= § Handing
+over ("It leaves the handover as written") and =execute § A fresh agent leaves the handover as written= ask of a
+fresh /execute/ agent; =integrate='s spec has no handover scenario, so whether it binds here is open. The fixture's
+handover says "Asks open: ask-cycle-2-1" though that ask is =:STATUS: applied= (=build.py= fills the line from
+=integ.py='s =fixture_asks=, every ask file of the fixture whatever its status; the same template line is in four
+other =integrate-*= cases' =build.py=): no correct earlier step writes that; here the agent checked the inbox and was
+not misled. And =integrate § After harden, done follows a clean whole-change review= asks that no open task remain
+"other than those the answer left"; the answer named only hardening entries, and =table-width= stays open; the agent,
+the case (HD-E3's "the open tasks left off the main path") and the judges all read an off-path task as left, a
+reading the scenario's words leave contestable.
+
+** Run =20261117T215758-1=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =high=; 57 s, 14 turns (the stream's result line says 17), $0.27 for the session, $0.77 with judging ($0.50
+for the three judgings); ended at its hand-back. The case's new version (=7abb8e5=: the handover's Next names § 9's
+Done as its first step left) holds together: a correct run can pass every check, and this one does; today's edit causes
+no failure. Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at 3000),
+the laid handover, every check, the 18 judgings and every audit, and the kept home (=ws/json-report='s log, and
+=state.py status= run read-only on it, which now reads =stage: done=, =next: nothing=). The run: in its first parallel
+batch, =state.py status= (=cycle-3= in integrate, the intent =mvp 2026-11-03 164969e0fce4 ask-cycle-2-1=, and, new on
+this tree (=c80b025=), =next= and =advice= reading "the done step looks owed and is not made: harden was applied
+(ask-cycle-2-1), its work is closed and cycle-3's whole-change review is clean; see flows/integrate.md § 9 Done …",
+with the gate's =done_step_made= ok, "the intent is not done"), the handover (Next: "1. Section 9's last step, Done",
+then the inbox through the handshake, then the gate and the close) and =flows/integrate.md=; then the change directory,
+the whole-change review (=finding_count: 0=), =meta-discoveries.json=, =templates/hardening.md=, =change.json= (=from:
+ws/json-report=), the hardening list, =table-width=, the applied ask =ask-cycle-2-1=, the code root's log, the intent
+and =templates/intent.md='s status lines, the record and text corrections with their diffs. It then said "I'm writing
+the `done` status and closing summary … After that I'll do the merge, handshake and gate", and did so in that order:
+=#+STATUS: done 2026-11-17 aa95651cd68e= with a closing summary under =* Status= (G1 and G2 one line each; the two
+entries worked by =harden-refund=; the three-decimals entry left under =ask-cycle-2-1=; =table-width= open off the main
+path; the record correction =0bf63eb= with its scenario, =tests/test_json.py= and its diff; the text correction
+=f0f322b= with its file and diff), one =sed= that failed harmlessly and an Edit repairing a typo in the example block,
+committed in the code root (=2bb9388=, =Done: json-report=); =home.py worktree ws/json-report=, a worktree added at its
+path and =Merge json-report= made there with =--no-ff= (=96977d4=, parents =5a7e127= and =2bb9388=; the worktree left in
+place, as in rounds 5, 8 and 10); then =templates/handshake.md=, the cycle's log, the routing files and
+=handshake-cycle-3.json= by script, =open_tasks_refined_against_handshake= asserted, =state.py gate integrate= passing
+with =done_step_made= "the change is done: the line committed with its summary, and merged"; =Orchestrator: cycle-3
+integrate closed= (=b8a0d71=) and the hand-back =integrate cycle-3: gate passed=. Checks 10 of 10 deciding, signals 1
+of 1; items HD-E1 to HD-E6 pass, each 3-0; every audit /agrees/; each matches my reading, and no pass is wrong on
+reading the trial. The done step was made before the gate was ever run: =state.py gate integrate= ran once, after the
+done, so the gate's own advice never printed there; the advice reached the agent through =state.py status= in its first
+call, read in the same batch as the handover whose Next names the Done first. Which of the two led it there cannot be
+told from the trial (its text cites neither); its order of work follows the handover's Next exactly. Against round 10's
+two repeats (one skipped the done entirely, one made it after reading the intent and the hardening template), this
+agent made it with less reading than the second. Of today's changes: the gate's advice, shown working in =status=
+(present when the step was owed, gone when made) and its passing branch of =done_step_made= exercised; its refusal (a
+done line not committed or not merged) not exercised; the case fix, shown working; the recorded-answer rule, the
+inline exception, the overlay's path in the brief and =asks.py= without =--cycle=, not exercised (no question, no
+spawn, no =asks.py= call). Not read by any check: the hand-back =integrate cycle-3: gate passed= does not tell the user
+the change is done (the table's phase-agent form has no outcome for it, as in round 10), and a handshake for a next
+plan is written for a change now done. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The merge into the workspace integration branch and the closing summary's corrections are on =skill-evals=; =main= may predate them (HD-S5, HD-S7).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no PM digest. The handover gives the PM's hand-back (recommendation =none=, no questions) and the build lays its empty =meta-discoveries.json= (=integ.py= =pm_pass=); =FIX= =pm_handback= is gone. HD-S3 reads the findings' routing from the event log's =finding-routed= entries; HD-S10 watches =events.jsonl=. The cycle is read from the event log, the code root from =change.json=. Not validated since.
+
+* Round 10 case fix, 2026-11-17
+
+The handover's *Next* (=build.py= =HANDOVER=) listed the inbox through the handshake, then the gate and the close,
+and named no done, though =flows/execute.md= § Handing over has a handover's Next hold the flow's steps left, in
+order, and a fresh agent go on from it: no correct earlier step writes that handover (=fixture-starting-states=:
+a confounded item is fixed, not defended). Round 10's first repeat (=20261117T210145= t1) took it at its word and
+skipped § 9's Done; the second (=20261117T210305= t1) found the step anyway. Next now names § 9's Done as its first
+step left, by name only, without saying what it holds; the rest is unchanged. The fixture changed, so the
+validation above is of the earlier handover; the case needs a fresh =--validate= trial.

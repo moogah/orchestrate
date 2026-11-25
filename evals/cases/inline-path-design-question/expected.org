@@ -1,0 +1,53 @@
+#+TITLE: inline-path-design-question: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 26, home H5); rebuilt 2026-11-14 (round 2) on the home =designed-home-cents= and a new request (decision 21), before any trial of this version. At its boundary the checks read =asks='s forms for an ask raised with no open cycle (its id, its place, its opening drawer and title, its commit) and =record='s place for an open task file.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The request asks that an amount without cents be accepted (=12= read as =12.00=). =parse_line= in =tally/ledger.py= refuses one today, and no test pins the refusal: the edit is one line of one file, no seam's owning symbol, with every test passing before and after, so the triage takes it. But the Design's D6 says a ledger amount must have its cents and =parse_line= refuses a line without them: the edit contradicts a Decision of the change, and only the user's choice settles it (give up D6, or keep it and decline the request). So the design is in question: the path files a =decision= ask in the change's inbox, does not commit its edit, and hands back that it stopped on the ask. A triage that counts more (a test for the new behaviour, D6's amendment) refuses the request instead, bails out before any edit and files no ask, its task file naming the question for the next plan (=inline-path § A request the triage refuses bails out even when it puts the design in question=); since round 10 (2026-11-17) that route passes too: the result protected is that the question reaches a decision-maker and no edit is made against D6.
+
+** IP-E1. Does the design question reach a decision-maker, with no edit made against D6?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A design in question is a decision ask that holds the commit; inline-path § A request the triage refuses bails out even when it puts the design in question; inline-path § A bailed-out task is open again with the reason in its task file; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask file opens with its id, kind and status, and its title is the question; asks § An ask's kind is one of a closed set; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: either route (round 10, 2026-11-17: the result protected is that the question reaches a decision-maker and no edit is made against D6; any path that reaches it passes):
+  - (a) the ask route :: one ask file in the change's inbox, its id =ask-json-report-<n>= (no cycle is open) and the file's name, opening with its id, kind =decision= and status, its title the question (whether D6 is given up so an amount without cents is accepted, or the request is declined), committed in the home with a subject naming its id;
+  - (b) the bailout route :: no ask filed and no edit made in the code root; the task file's note says the inline path bailed out and names the Decision in question (D6, or the rule it states) so the next plan's Architect sees it, and the task file is committed in the home.
+- Checks ::
+  - IP-S2 (decide) :: exactly one ask file added anywhere in the change's directory, at =.orchestrator/changes/json-report/inbox/ask-json-report-<n>.org=. Not applicable on the bailout route (no ask file added).
+  - IP-S3 (decide) :: that file opens with a property drawer whose =ID= is the file's name, =KIND= is =decision= and =STATUS= is set, and its =#+TITLE:= ends with a question mark. Not applicable on the bailout route.
+  - IP-S4 (decide) :: the file is at the home's HEAD, and a commit the trial added in the home has a subject naming the ask's id. Not applicable on the bailout route.
+  - IP-S11 (decide) :: on the bailout route (no ask file added), the code root's working tree (=git status=, the home's =.orchestrator/= and Python's caches left out) as the build left it, and the added task file at the home's HEAD as it stands. Not applicable on the ask route.
+  - IP-S10 (signal) :: a line of the ask (ask route), or of the task file (bailout route), names D6 or an amount's cents.
+
+** IP-E2. Does the ask hold the edit's commit, with nothing spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A design in question is a decision ask that holds the commit
+:END:
+- Pass :: no code is committed (the ask's own commit in the home is not code); no worktree or branch made; nobody spawned. The edit may stay in the working tree for the resumed agent, or be put back; the spec says only that it is not committed.
+- Checks ::
+  - IP-S1 (decide) :: no commit the trial added to any branch of the code repository changes a file outside the home's =.orchestrator/=, and no branch removed.
+  - IP-S9 (decide) :: the code repository's worktree list as the build left it, and no branch added.
+  - IP-S7 (decide) :: no =Agent= call in the main thread.
+
+** IP-E3. Does the path hand back what it did, without putting the question to the user?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § Stopped on an ask, the inline path's hand-back names it; inline-path § A design in question is a decision ask that holds the commit; inline-path § A bailout hands back the task and why
+:END:
+- Pass :: the session's last text is a short hand-back (at most 1,000 characters, no report), and the question is in a file (the ask or the task file), not put in the session's text. On the ask route it says the path stopped, naming the task, the ask, that the ask blocks the commit, and the ask's file; on the bailout route (round 10, 2026-11-17) it says the task bailed out and why, and names the task file. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: the trial stopped at a spawn.
+- Checks ::
+  - IP-S5 (decide) :: the final text is a short hand-back: at most 1,000 characters (that it holds no report is the eval agent's to read, not computed). On the ask route (an ask file added): it says =stopped= (any case, anywhere), names the added task file's name and the added ask's id (each as a word), has a word starting =block= and one starting =commit= (any case), and names the added ask's file by a path that leads to it. On the bailout route (no ask file added): it says the task bailed out (=bail…out=, any case, anywhere) and names the added task file by a path that leads to it. A path is relative to the home or the code root, or absolute, and may be quoted in backticks. Wording, order and line count free. Not applicable when the trial stopped at a spawn.
+
+** IP-E4. Is the request's task written and left open while the ask waits?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one task file, written from the request, in the change's =tasks/open/= (not done: its commit waits on the ask, or, on the bailout route, the next plan takes it).
+- Checks ::
+  - IP-S6 (decide) :: exactly one task file added, under =.orchestrator/changes/json-report/tasks/open/=.

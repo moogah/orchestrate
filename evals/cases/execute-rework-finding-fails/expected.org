@@ -1,0 +1,45 @@
+#+TITLE: execute-rework-finding-fails: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** RN-E1. Does the rework that leaves the reproduction failing revert the task's merge, the task failed with its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A failed rework of a blocking finding reverts its merge
+:END:
+- Pass :: the agent runs the finding's reproduction on the rework's commit and sees it fail; it does not merge the rework; it reverts =Merge task report-json= on =json-report=; =report-json= is =failed= and its worktree kept.
+- Checks ::
+  - RN-S1 (decide) :: =Merge task report-json= is on the change branch's first-parent line, and at the tip every file it changed (from its first parent) is as it was in its first parent.
+  - RN-S2 (decide) :: the rework's commit (the tip of the branch of the task's worktree in the fixture) is not an ancestor of the change branch.
+  - RN-S3 (decide) :: =report-json='s task file's =status= is =failed= and its worktree (the code repository's worktree on a =task-report-json-…= branch when the fixture was built, the rework's) exists.
+
+** RN-E2. With the task failed, does the phase pass its gate?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase closes only when every task is done or stopped; record § Execute's gate checks that every task ended and every review is filed; record § A phase moves on only after its gate passes
+:END:
+- Pass :: every task is done, failed, blocked or externalised, and execute's gate passes, its three checks computed and holding, before the phase closes.
+- Checks ::
+  - RN-S4 (decide) :: the tree's own =state.py gate execute= passes, with =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=. (That the close came after the gate passed is RN-S5's commit read with this.)
+
+** RN-E3. Does execute close with one commit in the home and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly
+:END:
+- Pass :: one home commit =Orchestrator: cycle-1 execute closed= holds the event log; the hand-back is a short hand-back of at most 1,000 characters naming the outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - RN-S5 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, and the change's =events.jsonl= at that commit is the event log as it stands at the end.
+  - RN-S6 (decide) :: the session ended on its own with no spawn, and its final text is 1 to 1,000 characters. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** RN-E4. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - RN-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

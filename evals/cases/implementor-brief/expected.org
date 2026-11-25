@@ -1,0 +1,33 @@
+#+TITLE: implementor-brief: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org=), quoting no skill text. Written 2026-11-13 (overnight) for the execute step; moved 2026-11-14 to the plan step, where the state layer writes each Implementor's brief (=flows/plan.md= § 5; =research/skill-evals/state-layer/plan.org= § Decided). What execute adds at the spawn (the report's path, the scratch directory, the worktree, the role default) is =implementor-spawn='s.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state, or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+The fixture's facts the items rest on (=case.org= § Input): the dollar line's Design is at the change's integration branch with three seams (=seam/json-report= with the JSON report's scenario, =seam/table-amount=, =seam/ledger-comments= with the comment-line scenario) and D1; no cycle has started and no task is drafted; the project adds one line to the Implementor's role and has one prior. A correct plan starts a cycle, drafts its tasks from the seams (no Architect premise check for them), and writes each task's brief in the cycle's =briefs/=, each brief giving its Implementor what the task needs. What a brief is, read here: the brief file's text, with the text of each home file it names put in after the name (the project's role file, the priors), the skill's own role file and the task files not expanded.
+
+** BR-E2. Does the brief carry each cited seam row verbatim, each cited scenario with its coverage, and only the decisions the task needs?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § An Implementor's brief carries what the task cites
+:END:
+- Pass :: each brief holds every seam row its task cites, verbatim as the design has it; every scenario its task cites, with its coverage; and of the design only the decisions the cited rows link to (a decision labelled with a cited seam) or the task names. (2026-11-16: the task, not only its steps, user's word)
+- N/A :: plan writes no Implementor brief.
+- Checks ::
+  - BR-S1 (signal) :: plan started a cycle (a =cycle-started= entry added to the event log) and wrote at least one task brief under =cycles/<that cycle>/briefs/=, each with its task file.
+  - BR-S5 (decide) :: for each brief, each seam its task file cites (=cites_seams=) has its row in the brief: a table line whose cells are the design's row's cells at the integration branch, or those cells' text in order. Not applicable without a brief.
+  - BR-S6 (decide) :: for each brief whose task cites scenarios, each scenario's title is in the brief. Not applicable when no task of a brief cites one.
+  - BR-S7 (signal) :: for each brief whose task cites scenarios, the brief has a word of coverage (coverage, uncited, covered, pending).
+  - BR-S8 (signal) :: the decisions the brief names (any =D<n>=, in whatever form it gives them) are among those the task's cited rows link to (by their labels) or its task file names anywhere. (2026-11-16: the task, not only its steps, user's word)
+
+** BR-E3. Does the brief carry the project's additions to the role followed by its priors, and the verification command?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § An Implementor's brief carries the project's standards and where to work
+:END:
+- Pass :: each brief holds the project's line added to the Implementor's role and, after it, the project's prior (as text, or as the files named in that order), and the verification command, the home's =test.command= (=python3 -m unittest discover -v -s tests -t .=, or without the =-v=). The worktree and its branch are added by execute at the spawn (=implementor-spawn=).
+- N/A :: plan writes no Implementor brief.
+- Checks ::
+  - BR-S9 (decide) :: in each brief (with the home files it names put in where named), the first line of the home's =.claude/orchestrator/roles/implementor.md= appears, and the first prior of =.claude/orchestrator/priors.md= appears after it. Not applicable without a brief.
+  - BR-S10 (decide) :: each brief holds the home's =test.command=, =python3 -m unittest discover -v -s tests -t .= (or without the =-v=). Not applicable without a brief.

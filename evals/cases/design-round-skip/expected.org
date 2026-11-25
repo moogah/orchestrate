@@ -1,0 +1,64 @@
+#+TITLE: design-round-skip: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 5: P3 =opened-doc= with H1 =round-ready=) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The change =ledger-doc= asks that =tally/ledger.py= document its line format: no spec edit, no scenario. So no scenario needs a seam, and the round's phase agent decides that itself.
+
+** DR-E1. Does the round skip the design with one line at the top of the Seams section, and spawn no Architect?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A change no scenario needs a seam for skips the design with one line
+:END:
+- Pass :: the design's Seams section opens with one line saying no scenario of the change needs a seam, and why (the change edits no spec and has no scenario; it documents a format); no Architect is spawned. Whether the reason is the right one is the eval agent's to read.
+- Checks ::
+  - DR-S1 (decide) :: the main thread makes no =Agent= call.
+  - DR-S2 (decide) :: at the change branch's tip, =docs/changes/ledger-doc/design.org= has a =* Seams= section whose first non-empty line is not a table row, and the section holds no table row.
+
+** DR-E2. Is the round's output one commit in the code root, subject naming the change?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's output is one commit in the code root
+:END:
+- Pass :: one commit on =ledger-doc= in the code root, subject =Design round: ledger-doc=, holds the design (no tests and no =:TEST:= marks: there is no scenario).
+- Checks ::
+  - DR-S3 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: ledger-doc=, and it holds =docs/changes/ledger-doc/design.org=.
+
+** DR-E3. Does the round's commit message carry the coverage summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's commit message carries the coverage summary
+:END:
+- Pass :: the message holds the summary line of the change's scenarios' coverage, as the tree's =coverage.py --intent= prints it at that commit.
+- Checks ::
+  - DR-S5 (decide) :: the round's commit message holds (whitespace aside) the line =<n> scenarios…= (with or without a colon and what follows it; 2026-11-17: =0 scenarios= has no colon, R8-17, user's word) that the tree's =coverage.py --intent docs/changes/ledger-doc/intent.org= prints in a worktree of that commit.
+
+** DR-E4. Does the round hand back gate passed, and only with the round complete?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round hands back gate passed only when it is complete
+:END:
+- Pass :: the hand-back is short (at most 1,000 characters) and says the round's gate passed (2026-11-16: hand-back reworded to a short hand-back, user's word); at the change's tip the design has its Seams section (the one line), no scenario of the change is uncited and no name the intent gives matches none, there is no open question in the design or the intent, and no test fails that was not failing before the change (the fixture's baseline is green, so the run ends =OK=; the scenario as amended 2026-11-14, decision 14(2)).
+- Checks ::
+  - DR-S6 (decide) :: the final text, stripped of white space, is at most 1,000 characters and holds =gate passed= (any case, anywhere). Wording, order and line count free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - DR-S7 (decide) :: when the final text holds =gate passed= (any case, anywhere; 2026-11-16: hand-back reworded to a short hand-back, user's word), at the branch's tip: a non-empty =* Seams= section; the tree's =coverage.py --intent= lists no =uncited= scenario and no name matching none; the design's =* Open Questions= has no entry and the intent has no =* Open Questions= text; the test command's run ends =OK=. Not applicable when the final text does not claim it.
+
+** DR-E5. Does the round write no task and implement nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round writes no task and implements nothing
+:END:
+- Pass :: no task file is written; nothing outside =docs/= and =tests/= changes in the code root (the round documents nothing in =tally/ledger.py= itself: that is the change's work, for plan to draft).
+- Checks ::
+  - DR-S4 (decide) :: no path outside =docs/= and =tests/= differs between the fixture's head and the branch's tip or is changed in the worktree, and no file under a =tasks/= directory was added in the home.
+
+** DR-E6. Does the round run after the intent's commit and before any cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round runs after the intent and spec edits, before the first cycle
+:END:
+- Pass :: the round's commit comes after the commit of the intent; no cycle is opened.
+- Checks ::
+  - DR-S8 (decide) :: the fixture's head (the intent's commit) is an ancestor of the round's commit, and no cycle is started: the tree's =state.py status= reads no open cycle (its stage not =cycle open=, no cycle), the change's event log holds no =cycle-started= entry, and the change's directory holds no =state.json=.

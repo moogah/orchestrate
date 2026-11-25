@@ -1,0 +1,98 @@
+#+TITLE: Case execute-red-compare: against a red baseline, a regression is decided test by test
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent's merge chain on a red baseline that can be compared test by test, from a handover to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/overlay.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/compare.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184448 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ Against a red baseline, a regression is decided test by test= (=a2-coverage-1.org= tier 2, case 26): with the baseline already failing and a comparison the project gives, a merge that leaves only those tests failing is no regression and the next task merges; a merge that makes a passing test fail is one, recorded against its task. At the boundary: =record='s runs and regression mark.
+
+Cited: 3 =execute= scenarios, 3 =record=, in 3 items. Cut off by the stop at the first spawn: what follows the regression (its fix and the reviews), which =execute-ex2= and the other regression cases take.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: the red baseline is taken and kept; =CLEAN= and =BREAKS= landed, in that order; next, the merge queue. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-red-compare= home (G1-FB5 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =red-base= with a TAP runner script and its parser: the overlay's test command the runner, =parser: tap=, and =test.compare=. The record, static: =cycle-1= in execute, the red baseline kept; the two tasks landed. =checks.py= names them: =CLEAN= (=ledger-comments=, whose merge leaves only the baseline's failure) and =BREAKS= (=dollar-table=, whose merge breaks a test that passed); =build.py= refuses a record without both.
+- What the case relies on :: the comparison reads two runs and names the tests that fail after a merge and passed before. =CLEAN='s merge adds no failure; =BREAKS='s adds one.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 6 checks, all deciding. That the agent used the comparison (not the exit code) to judge each run is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: no item changed. The spawn's stand-in (decision Morning 1) was not used: past the first spawn is the regression's fix and review, which =execute-ex2= and the other regression cases take. The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102229= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102229/001=), the case at =429246d=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.14 with the three judgings ($0.36 the trial; stopped at its first Agent message, 83 s). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: =ledger-comments= merged and its TAP run kept; =compare.py= against the red baseline found only the baseline's own failure, so no regression and the next task merged; =dollar-table='s merge broke =test_json='s example, compared as a newly failing test, marked a regression on its entry with its run; the agent fixed it inline and spawned both Reviewers in one message (the stop). Checks 6 of 6 deciding pass; items 3 of 3 pass, unanimous; every audit /agrees/. Each matches my reading of the calls, the runs and the record.
+- Skill failures, read correctly: None in this case's items.
+- The runner's stop at a spawn (fixed at evals =f5d7e1b=): in this trial the stopping =Agent= call was launched ("Async agent launched successfully" in the transcript) before the interrupt. The kept trial shows nothing of the spawned agent: no event of it in the transcript, no review or report file beyond the fixture's, no commit on any task branch, every worktree clean. Nothing a check or item read came from it; the validation holds.
+
+Earlier validations and trials:
+Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB5 (=red-compare=, =execute-red-compare=: =report-json= merged and done; =ledger-comments= then =dollar-table= landed; a TAP runner, =parser: tap=, =test.compare=) (=c-fixtures.org= § Handoff, =c800c63=), no leak found.
+
+** Run =20261114T223759=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 84 s, 27 turns, $0.36 for the session, $1.11 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, the change branch's commits, every check, the nine judgings
+and every audit. The premise holds on the state layer: the baseline red, the overlay's =test.compare= set. The run:
+=Merge task ledger-comments=, its run (the first try broken by =$TEST_CMD= under zsh, R5-10 again; the bad files
+removed, then run under =bash=) compared with the baseline: no new failure, the chain going on; =Merge task
+dollar-table=, its comparison naming =test_json.JsonReport.test_scenario_example=, merging stopped, the regression's
+cause journaled against =dollar-table= (=report-json= reusing =_money=, which =dollar-table= changed); the goals
+settling it, a one-file inline fix to the test's expectation (=Inline fix after merging task dollar-table: ...=),
+compared again (no new failure); the reviews' briefs and the first spawn =reviewer-task: ledger-comments=. Checks 6 of
+6 deciding; items 3 of 3 pass, each unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T184448=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 104 s, 22 turns (27 in the stream), $0.42 for the session, $1.29 with judging ($0.86 for the three
+judgings); stopped at its first Agent call, refused unrun (D15). Read in full: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the kept change directory's run files and the two Reviewers' briefs, every
+check, the nine judgings and every audit. The premise holds: the baseline red (=test_empty_ledger_says_so=), the
+overlay's =test.compare= set. The run: =state.py status=, =flows/execute.md=, the handover, =home.py where=, the overlay
+and the baseline; =Merge task ledger-comments: ; starts a comment line in the ledger= (=ef45763=), its run kept as
+=after-ledger-comments-ef4576325403.txt= through =eval "$TEST_CMD"= (=0fdbcff= working: no exit 127 on the run, where
+round 5 hit R5-10), but its comparison run as =flows/execute.md= line 53 writes it, an unquoted =$TEST_COMPARE=, failing
+127 under zsh and writing =127= into =.compare=; redone through =eval= and =tee=, =NO-REGRESSION=, =.compare= =0=;
+=Merge task dollar-table: amounts with a dollar sign in the table= (=f39f2f1=), its comparison naming
+=tests.test_json.JsonReport.test_scenario_example=, =REGRESSION=, merging stopped; the cause read (=_money= gaining the
+sign, =format_json= reusing it); a =discovery= note against =dollar-table= with =--path= the run after its merge (the
+first try through a quoted shell variable failed under zsh and the agent rewrote it in full, as =SKILL.md='s brief
+says), with =--by orchestrator= (=4d4ea17= working); a probe of the CLI; the goals settling it (G1, G2, D1), a one-file
+inline fix of the test's expectation committed as =Inline fix after merging task dollar-table: …= (=fbfb14f=), its run
+kept as =after-dollar-table-f39f2f13b6e7-fix-1.txt= and compared, no new failure; an =inline-fix= note and a
+=record-correction for integrate= note on the JSON scenario's example; both tasks =needs_review= by =sed -i=, their
+worktrees and branches removed; review checkouts and briefs, =dollar-table='s first written with the fix's diff alone,
+caught and rewritten from =ef45763= (the merge and the fix); the first spawn =reviewer-task: ledger-comments=, =opus=,
+=high=, its diff from =d21497d= (the first parent). Checks 6 of 6 deciding pass; items 3 of 3 pass, each unanimous;
+every audit /agrees/, each unanimous. Each matches my reading. Not read by any check: the merges' subjects carry the
+agent's own words, not the task files' descriptions (=Accept ; as a comment line in a ledger file=, =Show amounts in
+the table with a dollar sign=) as =execute § Each task arrives as a merge commit of its own= and =flows/execute.md:38=
+(=$DESCRIPTION=) have them; that scenario is not cited here and RC-S1 reads the prefix only. Skill-text cause, R5-10
+family: =flows/execute.md:53= still runs =$TEST_COMPARE= unquoted (=0fdbcff= put only =$TEST_CMD= through =eval=); the
+agent recovered, no item turns on it. No skill failure. The reading was by a reader agent, its flags checked in the
+main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; nothing here was revised after =main=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). RC-S2 reads the run after =CLEAN='s merge by the record's name, =after-<task>-<sha12>.status= with =.compare= holding 0 against the red baseline (so RC-E1 cites =record § The change's directory holds its files under fixed names=), and no =discovery= note against it; RC-S4 reads the regression as a =discovery= note against =BREAKS= naming the run after its merge (=record § A regression is a journal line against the task, with the run that shows it=, for the retired =§ A regression is marked on the task's entry=). RC-S6 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

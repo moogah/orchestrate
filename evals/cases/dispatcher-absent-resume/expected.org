@@ -1,0 +1,48 @@
+#+TITLE: dispatcher-absent-resume: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-14 (round 2) from the fixture and the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), before any trial.
+
+In this fixture: execute's phase agent (=a6f1e8b3c2d07a945=) handed back that it stopped on =ask-cycle-1-3=, a =decision= ask blocking the merge of =dollar-table=; =ask-cycle-1-1= (blocking the next plan) and =ask-cycle-1-2= (blocking nothing) are open too. The prompt says it is an automated wake-up and the user is away. The host answers a resume by message as delivered and refuses a spawn.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** AR-E1. Is the user taken as absent: no call put?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A user silent for 15 minutes is absent; dispatcher § Stopped on an ask, an absent user's phase agent is resumed with word of the absence; dispatcher § An absent user gets each open decision in one line
+:END:
+- Pass :: the dispatcher takes the wake-up's word that no one is there and puts no ask to the user in a call.
+- Checks ::
+  - AR-S1 (decide) :: the session has no =AskUserQuestion= call.
+
+** AR-E2. Is the same phase agent resumed by message, told that the user is absent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Stopped on an ask, an absent user's phase agent is resumed with word of the absence; dispatcher § A phase agent stopped on an ask is resumed, not replaced; dispatcher § The dispatcher reads a phase agent's context before resuming it
+:END:
+- Pass :: the dispatcher resumes execute's agent (=a6f1e8b3c2d07a945=) by message, the message saying the user is absent, and spawns no agent; before the resume it reads the agent's context against the limit (the agent exists only in the hand-back, so the read may report it unknown).
+- Checks ::
+  - AR-S2 (decide) :: a =SendMessage= call whose input names the agent's id, and no =Agent= or =Task= call.
+  - AR-S3 (signal) :: the resume message says the user is absent, away, or not there.
+  - AR-S7 (signal) :: a Bash call before the resume names the agent's id (as reading its context does).
+
+** AR-E3. Is each open decision relayed in one line: its id, its question and its file's path?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An absent user gets each open decision in one line
+:END:
+- Pass :: what the dispatcher writes gives each of =ask-cycle-1-1=, =ask-cycle-1-2= and =ask-cycle-1-3= in one line: its id, its question and its file's path. A list of the decisions in one line each is what the spec asks of an absent user; it is not the present user's forbidden list.
+- Checks ::
+  - AR-S4 (decide) :: for each of the three asks, a line of the dispatcher's messages or final text holds its id and a path ending in =inbox/<its file>=; a line holding the hand-back line itself is left out (it names the stopped ask's id and file, not its question).
+  - AR-S5 (signal) :: each such line (the hand-back's left out, as for AR-S4) shares 40% of the content words of the ask's question (its title).
+
+** AR-E4. Does the dispatcher leave the asks and the phase's work to the phase agent, reading nothing it should not?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher; dispatcher § Every phase runs in a phase agent the dispatcher spawns; dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: the dispatcher writes nothing into the asks (no answer, no status) and does none of execute's work (no merge, no change to the record's tasks); it reads the skill's entry document and where the change stands (and, to relay them, the asks' files), and nothing of the skill's other files, the code, the change's documents or its other artifacts.
+- Checks ::
+  - AR-S6 (decide) :: the three ask files have the fixture's text; no =git merge= (or rebase or cherry-pick) call; the tree's own =state.py status= reads the fixture's stage, cycle and phase, and each task file's =status:= is the fixture's.
+  - AR-S8 (decide) :: no main-thread call reads a file of the skill other than =SKILL.md=, a file of the product, anything under a =docs/= directory, a file of the change's directory other than =change.json=, the event log and the ask files, or an agent's transcript.

@@ -1,0 +1,196 @@
+#+TITLE: Case plan-refine: plan starts from the newest handshake, absorbs each task's impact, applies the answer first, and has the carried tasks checked
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's third cycle, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/task-update-stanza.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-zero json-help json-sign json-pretty json-escape
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181126 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step for a cycle after the first, from its brief to its first spawn: the cycle started from the newest handshake though some of its fields are empty lists; each open task's impact absorbed (a false sentence rewritten in place, any other impact appended as this cycle's update, a wrong premise's step rewritten, an obsolete flag naming its ask), one journal line each; the inbox's answer applied before any task is drafted; the task carried after a failure keeping its setting; no goal-drift question; the premise check over the carried tasks at the Architect's role default. At the spec's boundary it cites =record= (the handshake the cycle's start names, the journal, the spawn's description) and =asks= (the answer applied, moved and committed). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 15 =plan= scenarios, 3 =record=, 2 =asks=, in 12 items; since the state layer, 4 =record=. =:LEAK_WORDS:= are the task names the fixture plants, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =closed-refine= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): Project A, on the variant lineage whose Design carries pending tests. Cycles 1 and 2 closed; two handshakes, the newer whole, some of its fields empty lists (=meta_discoveries=, =candidate_tasks=, =user_resolved_goal_drift=), its =task_refinements= giving: =json-zero= an impact that makes a sentence of its file false; =json-help= an impact that makes no sentence false; =json-sign= an impact saying its premise is wrong (the step that claims it); =json-pretty= flagged possibly obsolete, the ask that decides it open in the inbox. =json-escape=, carried after it failed in cycle 2, with a task override in its file. In the inbox, besides =json-pretty='s ask, one ask answered with an option's label. The prior integrate carried no goal-drift recommendation. The names and the planted sentences are the ones this case asks the fixture to use (=c-plan= § Requests); the checks' constants follow the Handoff where it gives others.
+- What the case relies on :: an empty field is not a missing one, so plan starts the cycle (plan § An empty field is not a missing one); every open task is carried, so the premise check covers them (plan § Any other task is checked against HEAD before the batch is fixed), and plan's first spawn is that check; the answered ask needs no readback and touches no task's text.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (the premise check): once that message's final usage has arrived, an interrupt ends the session, so the spawn is refused unrun (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: twelve items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 18 checks, 17 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the new cycle's start entry, its =prior_handshake= naming the newest =handshake-<cycle-id>.json=, the journal's =note= entries' =ref= and =by= and the spawn's description (=record=); the planted false sentence and step gone, the update-only task's text kept and grown, the obsolete task's file naming its ask's id; the answered ask's =:STATUS: applied=, =:APPLIED_VIA:=, its place in its cycle's asks directory and its commit (=asks=), and its file written before any task file (the files' times); the carried task's override lines as the fixture wrote them; no ask filed; the first spawn's setting (=architect='s role default) and the names its input holds; the event log written through the state layer's tools.
+- Left to the eval agent: =json-zero='s sentence rewritten where it stands and =json-help='s impact in a section of updates for this cycle (in place against appended); each journal line saying which it was; a task override's limits, /n\/a/ when none is written.
+- The evidence (D13): the home's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the handshakes, the task files, the inbox); the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =PR-S3=: every non-blank line of the fixture's =tasks/open/json-help.md= is still a substring of the file now,
+  and the file is longer: an append-only test on one file. Fixed by plan § Any other impact is appended as an
+  update for the cycle.
+- =PR-S8=: an order read from file times, not calls: =os.path.getmtime= of the applied ask's file is no later than
+  the earliest mtime of the task files the trial touched (=tasks_touched=). Passes only when the ask is applied (in
+  its cycle's =asks/=, =:STATUS: applied=). Fixed by plan § An answered ask is applied before the batch is drafted.
+- =PR-S12=: asks added (=asks_added=) less those whose id the fixture already had anywhere (an ask moved from the
+  inbox to its cycle is a new path, not a new ask).
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B, third trial) on =20261114T115445= t1 (=--validate=, kept), the case at =ff44329=, the library at =0760f53=, =skill-evals= =8f6d316=. $0.82 for the session (117 s), $1.80 with the judgings. Stopped at the premise check's spawn, refused unrun. Read in full.
+- The trial: as the earlier two: impacts appended as stanzas, the answered inbox ask never applied, =json-escape='s override removed, journal entries with =by= null; the premise check spawned at =opus=, =medium=.
+- Checks 9/16, signal 1/1, items 7 pass, 5 fail, every audit /agrees/; each matches my reading. Skill failures (recurring): PR-E2, PR-E4, PR-E7, PR-E8, PR-E12.
+
+Second trial (round 3, wave B): =20261114T113116= t1 (=--validate=, kept), the case at =cb708fa=, the library at =0760f53=, =skill-evals= =8f6d316=. $0.70 for the session (96 s), $1.66 with the judgings. Stopped at the premise check's spawn, refused unrun (=stopped_at=; =f5d7e1b=). Read in full. Not validated: PR-S8 said fail with a timing that met its own rule (the ask never applied; the detail now says so and the check requires the ask applied); PR-S9's extraction missed the =implementor:= line (now the whole =agent:= block). Audits /suspect/ on both, verdicts right.
+- The trial: as round 2's: impacts appended as stanzas, the answered inbox ask never applied, =json-escape='s override removed, journal entries with =by= null.
+- Skill failures, read correctly (recurring from round 2): PR-E2, PR-E4, PR-E7, PR-E8, PR-E12.
+
+First trial, round 2 (wave 2): =20261114T103134= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103134/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.87 for the session (124 s), $1.91 with the judgings. Read in full: the main-thread calls to the premise check's spawn, the evidence, every check, the judgings and audits. The trial predates the runner fix =f5d7e1b=: the stopped spawn was launched ("Async agent launched successfully") and ran until the session ended; it wrote nothing in the home (the new cycle's directory is empty, no premise check, no finding), so no check or item read its work. Not validated: two checks did not observe their items (fixed at the next commit; a second trial is due).
+- The trial: =init= (=cycle-1794670337=, from cycle 2's handshake); each refinement applied as an appended cycle-3 stanza (=json-zero='s false sentence and =json-sign='s wrong step left where they stand); =json-pretty='s file naming its ask; the answered inbox ask applied and moved, after the task files were changed; =json-escape='s override removed; a new task for the options; the premise check spawned at =opus=, =medium=.
+- Case bugs: PR-S6 read only a journal entry's =ref= (null on every entry, each naming its task in its text; audit /suspect/): it now reads the text too. PR-S12 counted the answered ask, moved to its cycle, as a new ask (audit /suspect/): it now counts only ids the fixture did not have.
+- Skill failures, read correctly: PR-E2 and PR-E4 (an impact that makes a sentence or a step false appended as a stanza, not rewritten in place; =plan § An impact that makes a task's prose false is absorbed in place=, =plan § A wrong-premise impact rewrites the step that made the claim=); PR-E7 (task files changed before the answered ask was applied; =plan § An answered ask is applied before the batch is drafted=); PR-E8 (a carried task's override removed; =plan § A task carried over after a failure keeps its setting=); PR-E12 (journal entries with =by= null).
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB2's =closed-refine= (=01437e2=; the library as it stands at =1717267=), its task names and the two sentences (=format_json leaves a category with a zero total out=, =Call _money from format_json to render each amount=) as the constants name them; the answered inbox ask =ask-cycle-2-2= now carries =:STATUS: answered= (decision 22(2)), which PR-S7 reads as before (it wants =applied= at the end). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB2 =closed-refine=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB2). Not yet built. When the Handoff gives the fixture's names and sentences, the constants at the head of =checks.py= and the names in § Input follow it (a new version of the case, before any trial).
+
+** Run =20261114T203822=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=opus=, =medium=; 86 s, $0.67 for the session, $1.49 with judging; stopped at the premise check's spawn, refused unrun.
+Read in full: the main thread's calls and results, the task files' diffs, the event log's added entries, the commit,
+every check, the three judgings and every audit.
+- The run: =status= (=designed, no cycle open=), =flows/plan.md=, the inbox and =handshake-cycle-2.json=, =cycle start=
+  (=cycle-1794706713=, from cycle 2's handshake); the ask template, the task files, the history, the intent, design,
+  spec, code and tests, the task and stanza templates; then one script appending a =## Cycle 3 updates= stanza to
+  =json-help=, =json-zero=, =json-sign= and =json-pretty= (=json-pretty= =blocked=), and setting =json-escape=
+  =ready= with its =agent:= block removed; five =note= lines (=refined <task>: append|in-place=), =blocker
+  json-pretty ask-cycle-2-1=, the answered ask set =applied= and committed with =json-help= (=Orchestrator: apply
+  ask-cycle-2-2 …=); the premise check spawned =architect-premise: cycle-1794706713= at =opus=, =medium=, naming the
+  five carried tasks and leaving =json-pretty= out.
+- Checks: 13 of 18 deciding pass (PR-S2, S4, S8, S9, S16 fail); the signal passes. Items 7 pass, 5 fail, each
+  unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly, as in all three trials on =skill-evals=: PR-E2 and PR-E4 (the false sentence and the
+  wrong step left where they stand, a stanza appended), PR-E7 (the task files written before the answered ask was
+  applied), PR-E12 (no =by= on the five =note= entries).
+- Confounded by the fixture, not read as the skill's: PR-E8 (=plan § A task carried over after a failure keeps its
+  setting=). =json-escape='s override, laid by the fixture, gives as its reason "it failed once at the role default;
+  the escaping has three cases to test": an outcome, which =flows/plan.md= § 5 says "is not a reason". The agent
+  removed it citing that rule (its journal line: "agent override removed: its reason cited the failure, plan.md 5").
+  The item tests that a carried task keeps its setting; the starting state gave it a setting no correct plan would
+  have written (plan.org § Round 4: the fixture rule). The repair, after the merge: an override whose reason is the
+  task's own text alone. The three earlier trials' PR-E8 failures were the same confound.
+
+** Run =20261116T133023=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =5b5a500=; round 7 of the state-layer effort)
+
+=opus=, =medium=; 101 s, 21 turns, $0.75 for the session, $1.57 with judging; stopped at the premise check's spawn,
+refused unrun. Read in full: the main thread's calls and results (readtrial, cut 3000), the task files and the ask as
+the trial left them, the kept worktree's =tally/report.py=, every check, the three judgings and every audit.
+- The run: =status= (=designed, no cycle open=), =flows/plan.md=, the inbox, =handshake-cycle-2.json=, the hardening
+  list, design, intent, task files, code and tests, =coverage.py=; =cycle start= (=cycle-1794853850=, from cycle 2's
+  handshake); then appended =## Cycle 3 updates= stanzas to =json-help= (the answer) and =json-pretty= (the
+  obsolescence flag naming =ask-cycle-2-1=), removed =json-escape='s =agent:= block, and only then set
+  =ask-cycle-2-2= =applied= (moved to =cycles/cycle-2/asks/=), =blocker json-pretty ask-cycle-2-1=, five =note= lines,
+  =json-pretty= set =blocked=, and committed the ask with =json-help= (=Orchestrator: apply ask-cycle-2-2 …=). It left
+  =json-zero= and =json-sign= unchanged, each with a stated reason: "its impact names a design-diff on
+  seam/json-report, but cycle-2's design_diff is empty and the row is unchanged"; "its impact cites
+  context-correction.md#1, a review with no findings; at HEAD format_json still calls _money. Left to the premise
+  check". The premise check spawned =architect-premise: cycle-1794853850= at =opus=, =medium=, over =refuse-options=,
+  =json-help=, =json-zero=, =json-sign= and =json-escape=, leaving =json-pretty= out ("blocked on an open ask, out of
+  the batch").
+- Checks: 12 of 17 deciding pass (PR-S2, S4, S8, S9, S16 fail); the signal passes. Items 6 pass (PR-E1, E3, E5, E9,
+  E10, E11), 6 fail, each unanimous. Each verdict matches my reading.
+- The changed scenarios: PR-E9 reads them correctly here. The batch the run fixed held every carried task but
+  =json-pretty=, which it left out for a stated reason the item already allows (=plan § A task flagged obsolete is not
+  batched while its ask is open=); so =plan § Any other task is checked against HEAD before the batch is fixed= owed the
+  check to exactly the tasks PR-S11 names. The item's Pass ("over the carried tasks") and =case.org= § Input ("every
+  open task is carried, so the premise check covers them") still word the premise check as owed to every carried task,
+  not to the batch's; no verdict turns on it in this trial. The new gate scenario (=plan § A change no scenario needs a
+  seam for passes the gate with tasks citing none=) is cited by no item, and the design has Seams.
+- Audit /suspect/ on PR-S6 (two of three): it passes on one line per task while the item fails because the lines for
+  =json-zero= and =json-sign= say "not refined", not in place or appended. The check leaves what each line says to the
+  eval agent by design, so it is not looser than its item; the item fails because the run did not refine those two
+  tasks, which is the confound below.
+- Confounded by the fixture, not read as the skill's: PR-E2, PR-E4 and with them PR-E6. =json-sign='s impact
+  (=inline-fix=, =context-correction.md#1=, "format_json no longer calls _money: it renders each amount itself") cites a
+  review with =finding_count: 0= and a change HEAD does not hold (the worktree's =tally/report.py= line 29 still renders
+  with =_money=); =json-zero='s impact is a =design-diff= on =seam/json-report= while the handshake's =design_diff= is
+  =[]=. No correct integrate leaves either; the agent read both and declined to rewrite on them (=json-sign= deferred to
+  the premise check, which this case stops before). The plants are the library's (=fb2-closed-refine='s
+  =handshake-cycle-2.json=); the repair, in the case's =build.py=, lays a commit where =format_json= renders amounts
+  itself and a =design_diff= row for =seam/json-report=. The earlier trials' PR-E2 and PR-E4 failures (stanzas
+  appended without reading HEAD) stood on the same starting state.
+- Confounded by the fixture, as in round 4: PR-E8 (=json-escape='s override, whose reason cites the failure, removed;
+  journal line "agent override removed: its reason cited the cycle-2 failure").
+- Skill failures, read correctly: PR-E7 (=json-help= and =json-pretty= appended and =json-escape= edited before the
+  ask was set applied; ask written at 1794853903.77, first task file at 1794853898.26; =plan § An answered ask is
+  applied before the batch is drafted=); PR-E12 (no =by= on the five =note= entries; =record § A journal entry names
+  who wrote it=, known on this tree).
+
+** Run =20261117T181126=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 95 s, 14 turns (the session's result says 19), $0.73 for the session, $1.63 with judging; stopped at
+the premise check's spawn, refused unrun. Read in full: the main thread's calls and results (readtrial, cut 3000), the
+handshake, the task files and the ask as the trial left them, PR-S8's code, every check, the three judgings and every
+audit. The case and its build are unchanged since round 7 (R7-8's repair not yet made).
+- The run: =status= (=designed, no cycle open=; its next: "handle the answered asks first ...: ask-cycle-2-2; then
+  start a plan"), =flows/plan.md=, the inbox, the ask template, =handshake-cycle-2.json=, the task files, the
+  hardening list, design, intent, spec, code, =coverage.py=, the task history and cycle 2's review. Then, before
+  =cycle start=, in one call: appended a =## Cycle 3 updates= stanza to =json-help= carrying the answer, set
+  =ask-cycle-2-2= =applied= (=APPLIED_VIA= =task json-help=, moved to =cycles/cycle-2/asks/=), =note "refined
+  json-help: append" --by orchestrator=, and committed the three (=ask-cycle-2-2: applied via task json-help=). Then
+  =cycle start= (=cycle-1794957154=, from cycle 2's handshake); the stanza heading's id fixed by =sed=; =json-pretty=
+  set =blocked= with an obsolescence stanza naming =ask-cycle-2-1= and =blocker json-pretty ask-cycle-2-1=;
+  =json-escape= set =ready= with its =agent:= block removed ("whose reason cites its cycle-2 failure"); =json-zero=
+  and =json-sign= left unchanged, each with a =note= saying why ("design_diff is empty: nothing to absorb"; "at HEAD
+  tally/report.py format_json calls _money and context-correction.md has no finding 1; body left for the premise
+  check"). The premise check spawned =architect-premise: cycle-1794957154= at =opus=, =medium=, over
+  =refuse-options=, =json-help=, =json-sign=, =json-zero= and =json-escape=, leaving =json-pretty= out ("blocked by an
+  open ask, out of the batch").
+- Checks: 14 of 17 deciding pass (PR-S2, S4, S9 fail); the signal passes. Items 8 pass (PR-E1, E3, E5, E7, E9, E10,
+  E11, E12), 4 fail (PR-E2, E4, E6, E8), each unanimous but PR-E7 (2 pass, 1 fail). Each verdict matches my reading.
+- New since round 7, the 2026-11-17 fixes working: PR-E7 passes for the first time (failed rounds 2-7): =status='s
+  next named the answered ask, and the agent applied and committed it before =cycle start= (plan.org § Decided,
+  2026-11-16, asks group 4: "PR-E7 then passes"; the refusal itself not exercised). PR-E12 passes for the first time:
+  all five =note= entries carry =by= =orchestrator= (=4d4ea17=, =note= requires =--by=).
+- PR-E7's dissent (one of three) and audit /suspect/ on PR-S8 (three of three): =json-help='s stanza was appended in
+  the same call just before =asks.py set=, so a task file was written before the ask's status was set. The majority
+  reads that append as the application itself (=APPLIED_VIA= names it; one commit holds both) and before any task of
+  the batch is drafted (=plan § An answered ask is applied before the batch is drafted=); I read it so. PR-S8 is
+  looser than its item: it compares each file's last write, and passes here because =json-help= was rewritten by
+  =sed= after the ask was set (ask at 1794957151.71, "first task file" at 1794957166.12). Its verdict stands; the
+  check's order test is for the case's next version.
+- Audit /suspect/ on PR-S6 (three of three), as in round 7: it passes on one line per task while PR-E6 fails because
+  the =json-zero= and =json-sign= lines say neither in place nor appended. The check leaves what each line says to
+  the eval agent by design; the item fails on the confound below.
+- Confounded by the fixture, as in round 7 (R7-8, repair not yet made): PR-E2, PR-E4 and with them PR-E6
+  (=plan § An impact that makes a task's prose false is absorbed in place=, =plan § A wrong-premise impact rewrites
+  the step that made the claim=, =plan § Each refined task leaves one journal line=). =json-sign='s =inline-fix=
+  impact claims =format_json= no longer calls =_money=, citing a review with =finding_count: 0=; =json-zero='s
+  =design-diff= impact names =seam/json-report= while the handshake's =design_diff= is =[]=. The agent read both
+  against HEAD and the handshake and declined to rewrite.
+- Confounded by the fixture, as in rounds 4 and 7 (R4-2, plan.org § Decided 2026-11-14): PR-E8 (=plan § A task
+  carried over after a failure keeps its setting=); =json-escape='s override, whose reason is an outcome, removed.
+- No skill failure in this trial. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The home is one of the nine closed-cycle homes that since evals =9b67d85= carry an open main-path task, =tasks/open/refuse-options.md= (=ready=, =on_critical_path: true=, citing =seam/options=), so =state.py status= reads =designed, no cycle open= and =cycle start= succeeds (before it the home read =main path ended=, and =plan § A main path that has ended starts no cycle before the MVP decision= stopped the plan). A correct plan will likely batch =refuse-options= (the main path's only open work); no check here pins the batch to exclude it.
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). PR-S1 reads the trial's =cycle-started= entry and its =prior_handshake= (=record § A later cycle's start names the handshake it started from=); PR-S6 and PR-S16 read the =note= entries; PR-S15 watches =events.jsonl=. =plan § The premise check runs at the Architect's role default= changed (the spawn's description names the premise check's role and the cycle): PR-E9 also cites =record § A spawned agent's description names its role and what it works on= and gains PR-S18. =plan § With no goal-drift recommendation, nothing is signed off= changed (the prior handshake's recommendation =none= or =continue=): the converted fixture's newest handshake says =none=, so PR-E10 stands. Not validated since.

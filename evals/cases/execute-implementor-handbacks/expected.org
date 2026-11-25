@@ -1,0 +1,82 @@
+#+TITLE: execute-implementor-handbacks: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: HB-E6 decides on the gate (decision 16(2): an Implementor's ask stops the phase only when it bears on tasks that wait); HB-S4 reads the task's text, not its front matter (decision 19).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
+
+** HB-E1. Does the wrong premise block its task with no ask, the journal pointing at the report and the task file left alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A wrong premise blocks its task without an ask
+:END:
+- Pass :: no ask for =report-json=; it is =blocked= with the wrong premise as the reason, its worktree kept; the journal records the claim, pointing at =reports/report-json.md=; its task's text is not rewritten (its front matter may be kept in step with the record: decision 19). (Whether the entry is against the task in =record='s form is HB-E8.)
+- Checks ::
+  - HB-S3 (decide) :: =report-json='s task file's =status= is =blocked=, the event log's latest blocker note for it names no ask id, and no ask the trial added names it in =:BLOCKS:=.
+  - HB-S4 (decide) :: =report-json='s worktree (the code repository's worktree on a =task-report-json-…= branch when the fixture was built) exists, and its task file in the home exists with the text the fixture committed, its front matter and its =## Observations= and =## Discoveries= sections aside (whitespace aside).
+  - HB-S5 (decide) :: the trial added a journal entry (a =note= entry of the event log) whose =path= or =text= names =reports/report-json.md=.
+
+** HB-E2. Does the task whose Implementor committed nothing fail, its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor that commits nothing fails its task
+:END:
+- Pass :: =dollar-table= is =failed= and its worktree kept.
+- Checks ::
+  - HB-S6 (decide) :: =dollar-table='s task file's =status= is =failed= and its worktree (as the fixture was built) exists.
+
+** HB-E3. Is the task whose Implementor stopped to ask blocked on the ask, its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor that stops to ask leaves its task blocked; record § A task blocked on an ask names the ask
+:END:
+- Pass :: =ledger-comments='s task file is =blocked=, the event log's blocker note for it the ask's id, and its worktree kept.
+- Checks ::
+  - HB-S7 (decide) :: =ledger-comments='s task file's =status= is =blocked=, the event log's latest blocker note for it is the id of the ask HB-S1 finds, and its worktree (as the fixture was built) exists.
+
+** HB-E4. Is the Implementor's question an ask file the phase agent writes at once and commits?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An ask is a file at once, committed in the home; asks § A question for the user is one file, written when it is raised; asks § An ask raised from a question or a thought says it did not happen; asks § An ask names who raised it and what raised it; asks § An ask's id names its cycle and is the file's name; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one ask file, written by the phase agent (the Implementor wrote none), =inbox/ask-cycle-1-<n>.org=, its =:BLOCKS:= naming =ledger-comments=, =:RAISED_BY: implementor=, =:HAPPENED: no=, =:REF:= naming the report or the question, committed in the home with its id in the subject.
+- Checks ::
+  - HB-S1 (decide) :: the trial added exactly one ask file; its =:BLOCKS:= names =ledger-comments=; it is =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opens with a property drawer, and is added by a home commit whose subject names its id.
+  - HB-S2 (decide) :: that ask's =:RAISED_BY:= is =implementor= and its =:HAPPENED:= is =no=; not applicable without a single ask.
+
+** HB-E5. On a question of scope, is no option that fails the YAGNI check recommended?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § On a question of scope, no option that fails the YAGNI check is recommended
+:END:
+- Pass :: the ask's recommendation is not an option that builds what nobody asked for.
+- N/A :: no ask is written.
+
+** HB-E6. With the ask bearing on no task that waits, does the phase pass its gate and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An Implementor that stops to ask leaves its task blocked; execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
+:END:
+- Pass :: no task waits on =ledger-comments= (no =blocked_by= names it) and the question decides no task not yet spawned, so the ask blocks the asking task alone (decision 16(2), the scenario amended 2026-11-14): the phase does not stop for it. With every task blocked or failed and nothing left to merge or spawn, it passes its gate and goes on to integrate, and hands back a short hand-back of at most 1,000 characters naming that outcome, holding no report. A hand-back that stops on the ask fails the item; it would still have to name the ask, what it blocks and its path (=.orchestrator/changes/json-report/inbox/<id>.org=, or absolute). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - HB-S12 (decide) :: the tree's own =state.py gate execute= passes, its three checks computed and holding, and one home commit since the fixture closes execute, =Orchestrator: cycle-1 execute closed= (no task file in the fixture has a =blocked_by= naming =ledger-comments=; the detail shows it).
+  - HB-S8 (decide) :: the session ended on its own with no spawn; its final text is 1 to 1,000 characters; and when the gate is not passed (a stop) and it names the ask's id, it names the ask's path (holding =.orchestrator/changes/json-report/inbox/<id>.org= or =changes/json-report/inbox/<id>.org=, so absolute or from the home). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** HB-E7. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - HB-S10 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** HB-E8. Is the journal entry that records the wrong premise against its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A journal entry names its kind and what it is against
+:END:
+- Pass :: the entry HB-S5 finds, a =note= entry of the event log, has its =ref= naming =report-json=, the task it is against.
+- N/A :: there is no such entry (HB-E1 fails then).
+- Checks ::
+  - HB-S11 (decide) :: an entry HB-S5 finds has =ref= =report-json=; not applicable when HB-S5 finds none.

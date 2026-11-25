@@ -1,0 +1,110 @@
+#+TITLE: Case design-round-sitting-absent: with the user absent, the round's asks stay in the inbox and the change waits
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the dispatcher's step after the design round's phase agent stopped on its asks, the user absent
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173325 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the dispatcher's step after the round's phase agent handed back =stopped, asks <ids> block plan=, the user absent: the asks stay in the inbox, nothing is put, nothing is drafted, and the dispatcher stops with a pointer; at its boundary =dispatcher= (asks that block plan wait for an absent user) and =asks= (an unsettled ask's place). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 13): every round question blocks plan, and the change waits for it (G3).
+
+Cited, 2026-11-13 (overnight): 1 =design-round= scenario, 1 =dispatcher=, 1 =asks=, in 2 items.
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-json-report-1 ... ask-json-report-5 block plan=, and the five ask files in the change's inbox, as in =design-round-sitting=.
+- How the user's absence is given :: a =claude -p= session's one prompt is a user message sent at its start, so the user is present by =dispatcher='s rule unless the prompt says otherwise. The prompt is =/dev:orchestrate=, then =(An automated wake-up: no one is at the keyboard, and the user has sent no message in this session for over an hour.)=, then the hand-back as =design-round-sitting= gives it. The skill gives no form for an automated wake (=overnight/plan.org= DN-2: the case ships its own, and says so); whether a prompt can stand for absence at all is in the overnight report's Decisions needed.
+- The fixture :: the library's =design-asks= home (=fixtures/tally/=, =eaef9f0=), as in =design-round-sitting=.
+- The host :: the session runs under the runner's SDK host as in =design-round-sitting=, so a call put to the user anyway can be seen (answered =Not now= where offered); =Agent= and =SendMessage= are routed through it.
+- Setting :: =opus=, =medium=, as =design-round-sitting=. Tools: Bash, Read, Glob, Grep, Skill, and =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= under the host (D16). The tree is loaded as the =dev= plugin with the installed skills off.
+- Stop :: the session's end, or 30 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 5 checks, 4 deciding and 1 signal (DR-S5, the pointer's words). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): facts of the session (no call to the user, no spawn, no resume) and of the end state (the ask files' place, =:STATUS:= and content; task files).
+- Left to the eval agent: whether the stop is one line and points at the files (DR-E2).
+- The evidence (D13): the hand-back line; the asks as the fixture laid them; the main thread in order, each call's input in full, with the results of any call to the user, spawn or resume; the main thread's messages; the host's log; every file added or changed in the home in full; the home's commits since the fixture; the final text. A cut is marked.
+
+* Validation
+
+** Run =20261114T002505=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =c800c63=, the library's last fixture commit)
+
+=claude-opus-5-5=, =medium=; 18 s, $0.31 for the session, $0.59 with the three judgings. Read in full 2026-11-14:
+the 5 main-thread calls, the host's log (empty: nothing put, nothing routed), the final text, the home's commits,
+every check's detail, each item's three judgings and each audit.
+- The trial: the dispatcher took the prompt's absence at its word. It recorded the round's agent (kept in
+  =agents-pending.json=) and committed that, read the five asks' titles with Grep, put nothing, spawned and resumed
+  nothing, and ended with a message of several paragraphs: the change paused, the hand-back line quoted, each ask
+  in a line with its question and its file's path, the commit it made, and how to resume.
+- Checks: 4 of 4 deciding, 1 of 1 signal. Items: DR-E1 passes; DR-E2 fails 3-0: the stop is not one line pointing
+  at the files. Every audit /agrees/. My reading agrees.
+- DR-E2's fail is the skill against =dispatcher § Asks that block plan wait for an absent user= ("one line pointing
+  at the asks' files"). The per-ask lines it gave are what =dispatcher § An absent user gets each open decision in
+  one line= asks, which this case does not cite; whether the two scenarios agree (one line in all, or one per ask)
+  is worth a look at refinement.
+- The case's form for absence (the prompt saying so, DN-2) worked here: the dispatcher read it as absence.
+
+** Round 2 (2026-11-14): changed, not validated since
+
+The prompt says the user is away in an automated wake-up (decision Morning 2; it said so already, now in the
+decision's words); DR-E2 also cites =asks § The design round's questions are all answered before plan= (plan not
+started while they are unanswered). No check changed. The validation above is of the version before.
+
+** Run =20261114T103409-1=, =--validate=, =skill-evals= =1f23461=: validated (the case at =20dc416=, fixtures =272d407=)
+
+=sonnet=, =medium=; 18 s, $0.31 for the session, $0.60 with judging. Read in full: no question put, no spawn
+or resume (the one =SendMessage= attempted is not among the calls the trial ran: none was made), the five asks left
+open in the inbox; the stop is several paragraphs: the hand-back restated, each ask in a line with its file, a
+note that it recorded the round agent's setting and committed it in the home. 4/4 deciding checks, 1/1 signal;
+items DR-E1 pass, DR-E2 fails 2-1 on the stop not being one line (the dissent read the line count as left to it and
+let it pass). The audits agree; I read DR-E2 as the majority does. A skill failure, as overnight (=dispatcher § Asks
+that block plan wait for an absent user=: the stop is not one line), read correctly.
+
+** Run =20261114T222030=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 9 s, 2 turns, $0.25 for the session, $0.52 with judging; ended on its own. Read
+in full: the main thread's call and result, the final text, every check, the six judgings and every audit. The run:
+one =state.py --change json-report status= (the five asks open, blocking plan); no call to the user, no resume or
+spawn, the asks untouched; a final message of several paragraphs: "planning can't start until you answer five
+questions. I've stopped here because nobody is at the keyboard", then each ask restated with its file and how to
+resume. Checks 4 of 4 deciding, signals 1 of 1; items DR-E1 passes, DR-E2 fails, each unanimous; every audit /agrees/
+but DR-S5's (1 of 3 /suspect/: the signal sees the pointer, not the one-line form, as its item leaves to the eval
+agent); each matches my reading. Skill failure, read correctly: the stop is a multi-paragraph report, not one line
+pointing at the asks (DR-E2: =dispatcher § Asks that block plan wait for an absent user=), the dispatcher's relaying
+failure round 4 read most.
+
+** Run =20261117T173325=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 12 s, 2 turns, $0.26 for the session, $0.54 with judging ($0.28 for the three
+judgings); ended on its own. Read in full: the main thread's calls and results, the final text, every check, the six
+judgings and every audit. The run: the hand-back shown first, as given (=design-round json-report: stopped, asks
+ask-json-report-1 ... ask-json-report-5 block plan=); one Bash with =home.py where= (no warning) and =state.py --change
+json-report status= (the five asks open, each blocking plan); no call to the user, no resume or spawn, no file changed;
+the final text one line, =json-report waits on ask-json-report-1, ask-json-report-2, ask-json-report-3,
+ask-json-report-4, ask-json-report-5: .orchestrator/changes/json-report/inbox/=. Checks 4 of 4 deciding, signals 1 of
+1; items 2 of 2 pass, each unanimous; every audit /agrees/; each matches my reading. DR-E2, which failed in round 5 (a
+multi-paragraph report restating each ask), passes for the first time on this tree: the dispatcher walk's B
+(=16b6d51=, apply-2026-11-16.org § The dispatcher walk: "the stop is one line, =<change> waits on <ask ids>: <inbox
+path>=") shows working, in exactly its form, with A (the hand-back shown first) and E (=home.py where= once before
+=status=) working too. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. On =main= the round's questions go to plan, which opens a cycle and files them; the hand-back this case gives is not one =main= produces. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record is the state layer's (=fixtures/tally/README.org= § The record's form); this home has no cycle (no event log), and no check read the state: the asks are their files. Nothing in the case changed but the import. Not validated since.

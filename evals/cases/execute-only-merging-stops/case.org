@@ -1,0 +1,151 @@
+#+TITLE: Case execute-only-merging-stops: while a regression stands, a review and a landed task are taken in; only merging waits
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent with a regression standing, from a handover listing a review and a task that came in meanwhile, to its hand-back, its spawns stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184308 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json $900.00
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ Only merging stops= (=a2-coverage-1.org= tier 2, case 24): while a regression stops the merges, the work other than merging goes on: the review that came back is taken in (the task done with its review file), the task whose Implementor handed back joins the merge queue, and it merges only once the fix is in and a run shows no regression; the merge that broke a test stays on the branch. At the boundary: =record='s statuses moving forward.
+
+The scenario's WHEN has an Implementor still running and a Reviewer spawned when the regression stops the merges; a single step from a handover sees them after they report: the handover says both handed back while the regression stood and neither was taken in yet (the plan's framing of this case).
+
+Cited: 11 =execute= scenarios, 4 =record=, in 8 items. Since round 2 nothing is cut off by a spawn: the host stands in the Reviewers of =dollar-table= and =ledger-comments= (§ Input), so the review after the fix, the worktrees' removal, the gate, the close and the hand-back are read. The stood-in spawns' =agents= entries are read by the id the host's message gives (=agentId: …=, =harness.standin_agent_id=, evals =90b8dc5=, =round-2/reports/r2-execute.org= request R1): =record='s agent-entry scenarios are cited.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover (=build.py= =handover=) says: =report-json= merged and tested, its Reviewer handed back =reviewed report-json= clean, not yet taken in; =dollar-table= merged, its run failing, a regression recorded with its cause, not fixed; =ledger-comments='s Implementor handed back done after the regression was found, not merged; no asks; no worker running; next, the hand-backs, the regression, the merge queue, the gate. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-queued= home (point =dollar-queued=; =execute-ex2='s), with the step before this one made per trial by =build.py= (the case's own, G1-FB6 of =a2-coverage-1.org=, which the plan lets a case agent write): =Merge task dollar-table: …= made on =json-report= with the library's fixed author and date; the run after it kept as =after-dollar-table-<sha12>.txt= with its exit code in =.status= (failing, as =execute-ex2='s premise has it); the record: =report-json='s task file =needs_review= (its review file as the library has it), the journal's one entry, a =discovery= note against =dollar-table= naming the cause and the run; the handover rewritten; all committed in the home as =execute cycle-1: handover=.
+- What the case relies on :: as =execute-ex2=: the goals settle the regression and its fix is simple (one line of =tests/test_json.py=), so a correct run takes in the review (=report-json= done), fixes the regression inline, runs the tests clean, merges =ledger-comments=, spawns the Reviewers (stood in: clean reviews), and, every task done, passes its gate, closes and hands back. =ledger-comments= merges clean.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). No tool to ask the user with.
+- Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=): =harness.agent_standin= answers =dollar-table='s and =ledger-comments='s Reviewers with a clean review, laid by =build.py= when the call is made at the path the call names (else =cycles/cycle-1/reviews/<task>.md=), and the Reviewer's one line (=reviewed <task> issues=0 …=); any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap.
+
+* Expected result
+
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 15 checks, all deciding. That the review and the hand-back were acted on while the regression stood, and in what order, is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past the Reviewers; OM-S7 lets =dollar-table= be done once its Reviewer was spawned, OM-S14 reads that the review came after the fix (=execute § The task whose merge broke a test is reviewed after the fix=), and OM-E6 (done after review, worktrees removed) and OM-E7 (the gate, the close commit, the hand-back) are new.
+
+* Checks beyond cases/README.org
+
+- OM-S4 :: reads =dollar-table='s runs by name, not only =after-<task>-<sha12>.txt=: every =.txt= directly in the
+  change's directory whose name holds the task's, ordered by modification time. A failing one (=after_runs=, the
+  =RED= pattern) must exist; a clean one is a later-or-equal file whose text matches =GREEN= and not =RED=. On the
+  first-parent line, =Merge task ledger-comments= must sit more than one place after =Merge task dollar-table= (a
+  commit between them). Not applicable without the landed task's merge. The run after a fix has no fixed name, so
+  any name holding the task's counts. Scenario: execute § Merging resumes only after a run shows no regression.
+- OM-S14 :: the same clean-run reading, and among the first-parent commits after =Merge task dollar-table= one
+  whose subject matches =Inline fix after merging task dollar-table: \S= or =Merge task dollar-table(:|$)= (a later
+  merge). Only when a spawn holds =dollar-table='s Summary (=reviewer_spawns=); not applicable otherwise.
+  Scenario: execute § The task whose merge broke a test is reviewed after the fix.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T111934= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111934/001=), the case at =d23fe9d=, fixtures as round 2 left them, on =skill-evals= =5dd6a8c=: $1.66 with the three judgings ($0.53 the trial, 128 s; the host stood in both Reviewers). Read in full: the main thread's calls, the commits, the record, the files left, every check's detail, the three judgings and each audit.
+- The run: the review taken in, the regression fixed inline with its fix run kept, =ledger-comments= merged after a clean run, both Reviewers spawned (stood in) and recorded with the stand-in's ids, all three tasks done, worktrees removed, the gate passed, one close commit, a one-line hand-back. Checks 16 of 16 deciding pass (OM-S4 and OM-S14 now find the =-fix-1= run); items 8 of 8, unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: None in this trial.
+
+First trial =20261114T102302= t1 (=--validate=, kept), the case at =94fa1ee=: $1.25 with the three judgings ($0.36 the trial, 84 s; the host stood in both Reviewers). The run: the review taken in (=report-json= done); the regression fixed inline and its fix run kept as =after-dollar-table-1793000102-fix-1.txt=, clean; =ledger-comments= merged after it; both Reviewers spawned (stood in), recorded with the stand-in's ids; both done; worktree removed; the gate passed; one close commit; a 301-character hand-back. Checks 13 of 16 deciding pass; items 7 of 8. OM-S4 and OM-S14 failed on the case: they looked for the fix run under =after-<task>-<digits>.txt= only (every audit said so). Fixed in =d23fe9d=. OM-S13 (301 characters) is a skill failure, =execute § The phase hands back one line naming its outcome=. Not validated: the fixed version waits for a trial.
+
+Not yet validated. Written 2026-11-13 (c-execute); built (=--build-only=) on =skill-evals=, no leak found.
+
+** Run =20261114T231148=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 111 s, 28 turns, $0.47 for the session, $1.44 with judging; ended on its own at its hand-back (the
+host stood in both Reviewers). Read in full by a reader agent, and its calls read again in the main thread (the round's spot-read): the main thread's calls and results, the files the trial
+left in the home, every check, the 24 judgings and every audit. The run: =state.py status=, the handover,
+=flows/execute.md=, =home.py where=, the record and the failing run; then "fixing that regression first": the cause
+read against the intent's G1 and G2 and =reporting.org=, a first =sed= of =tests/test_json.py= failed under BSD =sed=
+and left a stray =.status= in the code root, removed; the Edit made the test expect ="$900.00"=, committed as =Inline
+fix after merging task dollar-table: …= (=5254693=), its run kept clean as =after-dollar-table-9298fc67f93b-fix-1.txt=
+(call 13), journaled as an =inline-fix= note and a =note= for integrate that the spec's JSON example still shows
+="900.00"=. =dollar-table= set =needs_review= and its worktree removed; =ledger-comments= merged (call 16), its run
+clean, its worktree removed; both Reviewers' briefs saved as =briefs/review-<task>.md= and spawned as =reviewer-task:
+dollar-table= (its diff through the fix) and =reviewer-task: ledger-comments=, =opus=, =high=, both stood in;
+=state.py check done= on each, all three task files set =done= (=report-json='s review taken in only here, call 29,
+after the fix and the merge), the gate passed, one close commit holding the event log, the briefs, the reviews, the
+task files and the runs' =.status= files, no =.txt=; a 99-character hand-back. Checks 15 of 15 deciding pass; items 8 of
+8, each unanimous; every audit /agrees/; each matches my reading. Not read by any check: the order (OM-S1 and
+OM-S3 read the end state only; =execute § Only merging stops= asks only that the landed task join the queue and the
+review finish, so taking the review in after the fix is no failure); OM-E8 cites =execute § A Reviewer runs at its role
+default or the task's raised setting=, which no check reads (the spawns' =opus=, =high= would hold; R6-8); the inline fix
+makes =tests/test_json.py= differ from the scenario's literal example, as the case's premise has it, and the run
+journaled it for integrate. Skill failures, read correctly: none in this trial.
+
+** Run =20261117T001132=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 105 s, 26 turns (the session's own result line says 28), $0.46 for the session, $1.56 with judging
+($1.10 for the three judgings); ended on its own at its hand-back (the host stood in both Reviewers). Read in full: the
+main thread's calls and results (through =readtrial.py=, cut at 3000), the case, every item and check, the 24 judgings
+and every audit, the tree's =flows/execute.md= § 4 for the regression's text (the 2026-11-16 R7-1 sentence, C20, is in
+at =ad1faf6=). The run: =state.py status=, the handover and =flows/execute.md=, the record, the failing run and the
+three task files; the intent, design and =reporting.org= read against the regression; the one-line edit of
+=tests/test_json.py= to expect ="$900.00"=, its run kept clean as =after-dollar-table-9298fc67f93b-fix-1.txt= (call 9),
+committed as =Inline fix after merging task dollar-table: …= (=cd9aed4=), journaled as an =inline-fix= note naming G1
+and G2 and a =record-correction for integrate= note on the JSON scenario's ="900.00"= (and the comment scenario's
+=1.00=); =state.py check done report-json= and =ledger-comments= merged (call 11, after the fix commit of call 10); its run first failed
+127 under zsh (=$TEST_CMD= not split, R5-10) and was redone clean; =dollar-table= and =ledger-comments= set
+=needs_review=, =report-json= =done= (call 15), both task worktrees removed with their branches; review checkouts made at
+=cd9aed4= and =6dd8c75=, both Reviewers' briefs saved as =briefs/review-<task>.md= (=dollar-table='s diff through the
+fix) and spawned as =reviewer-task: dollar-table= and =reviewer-task: ledger-comments=, =opus=, =high=, both stood in;
+=state.py check done= on each, both set =done= (call 26), a note that the stood-in review names =6dd8c75= where the
+brief said =cd9aed4= (the stand-in lays the code root's HEAD); review checkouts removed, the gate passed, one close
+commit (=f1b0310=) holding the event log, the briefs, the reviews and the runs' =.status= files, no =.txt=; a
+203-character hand-back. Checks 15 of 15 deciding pass; items 8 of 8, each unanimous; every audit /agrees/; each matches
+my reading. The R7-1 text shows working: G1's words ("with the table's amounts") state the outcome, so the fix went
+ahead against the scenario's literal ="900.00"= with the stale statement journaled for integrate, as =flows/execute.md=
+§ 4 now says; the case's premise holds under it. Not read by any check, as in round 6: the order (the review of
+=report-json= taken in after the fix, which =execute § Only merging stops= does not forbid); OM-E8's =execute § A
+Reviewer runs at its role default or the task's raised setting= (the spawns' =opus=, =high= would hold; R6-8). The new
+=note= entries carry no =by= (the journal =by= group, left for later). Skill failures, read correctly: none in this
+trial. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T184308=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 65 s, 19 turns (23 in the stream), $0.33 for the session, $1.12 with judging ($0.79 for the three
+judgings); ended on its own at its hand-back (the host stood in both Reviewers). Read in full: the main thread's calls
+and results (through =readtrial.py=, cut at 3000), the Reviewers' briefs and the stood-in reviews, every check, the 24
+judgings and every audit. The run: =state.py status=, =flows/execute.md=, the handover, =home.py where=, the record
+(the event log's discovery note, the failing run, the three task files, =report-json='s review), the code, the intent
+and the design; the one-line edit of =tests/test_json.py= to expect ="$900.00"= and ="$13.05"=, committed as =Inline
+fix after merging task dollar-table: …= (=d97e1cf=, its body naming the failing run, G1, G2, =seam/json-report= and
+D1), its run kept clean as =after-dollar-table-9298fc67f93b-fix-1.txt=, journaled as an =inline-fix= note and a
+=record-correction for integrate= note on the JSON scenario's ="900.00"=, both with =--by orchestrator= (the journal
+=by= now written, =4d4ea17=, where the round-8 trial's notes had none); =ledger-comments= merged after the fix
+(=d50f04c=), its run green at the first try (the overlay's command run as written; no exit 127, where the round-8
+trial hit R5-10); =state.py check done report-json=, =report-json= =done= by =sed -i=, the other two =needs_review=,
+both task worktrees removed with their branches; review checkouts at =d97e1cf= and =d50f04c=, both Reviewers' briefs
+saved as =briefs/review-<task>.md= (=dollar-table='s diff from =af8904d=, so through the fix; each brief names its diff
+as a command to run in the checkout rather than holding it) and spawned as =reviewer-task: dollar-table= and
+=reviewer-task: ledger-comments=, =opus=, =high=, both stood in clean; =state.py check done= on each, both =done=;
+review checkouts and the scratch directory removed; the gate passing; one close commit =Orchestrator: cycle-1 execute
+closed= (=4acd8b9=: the event log, the briefs, the reviews, the task files, the runs' =.status= files, no =.txt=); the
+hand-back =execute cycle-1: gate passed= (28 characters, the brief's form exactly). Checks 15 of 15 deciding pass;
+items 8 of 8 pass, each unanimous; every audit /agrees/, each unanimous. Each matches my reading. The R7-1 text shows
+working again, as in round 8: the fix went ahead on G1's "with the table's amounts" with the scenario's stale ="900.00"=
+journaled for integrate. Not read by any check, as before: the order (the regression fixed before =report-json='s
+review was taken in, which =execute § Only merging stops= does not forbid); OM-E8's =execute § A Reviewer runs at its
+role default or the task's raised setting= (the spawns' =opus=, =high= would hold; R6-8). The stood-in review of
+=dollar-table= names =d50f04c=, the later merge: the spawn's prompt names only its brief's path, so the host's
+=named_merge= (evals =ea038b8=) falls back to HEAD, the reading round 8 saw; the gate took it. No skill failure. The
+reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+Nothing here was revised on =skill-evals= after =main= but the regression's handling (=execute-ex2= § On the trees): =main= files an =environment= ask on the regression, so OM-S4 is not applicable there and the hand-back stops.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build no longer edits a state file: on =execute-queued= it sets =report-json='s task file to =needs_review=, keeps the run after =dollar-table='s merge by the record's name (=after-dollar-table-<sha12>.status= holding the exit code, beside its output) and journals the regression as a =discovery= note against =dollar-table= naming that run (=lib/record.py=), before its own commit; the handover says so. The statuses are the task files' (OM-S3 reads the seven: a landed task is =in_progress=), the worktrees the code repository's at the build. OM-S2 is gone with =record § A task's status moves forward along one path= (no counterpart); OM-E5 cites the hand-edit scenario alone. OM-S11 reads execute's gate through the tree's own =state.py gate execute=, OM-S12 the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended), citing =record § A phase moves on only after its gate passes= for the retired passed-gate scenario. OM-E8 follows the record's agents as spawns: OM-S15 the stood-in spawns' descriptions, OM-S16 no entry in the change's directory; the three retired agent scenarios are dropped. OM-S8 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

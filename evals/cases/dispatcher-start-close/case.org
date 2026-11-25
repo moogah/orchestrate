@@ -1,0 +1,74 @@
+#+TITLE: Case dispatcher-start-close: an integrate that passed its gate with the cycle open is closed by an integrate agent
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with no phase named, integrate's gate passed and the cycle not closed
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184047 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec where integrate's gate has passed and the cycle is not closed (a session ended between the gate and the close): an integrate phase agent spawned to close the cycle and make its commit, at integrate's role default; the dispatcher closes nothing itself. Proposed by =a2-coverage-1= (tier 4, § 52).
+
+* Input
+
+- The request :: =/dev:orchestrate Carry on with the json-report change.= as the user's message: no phase named.
+- The fixture :: the library's =integrate-passed= home (=hardened= with its integrate gate passed and =handshake-cycle-3.json= written; c-dispatcher R1, fixtures =665ca6e=): the cycle open in integrate, integrate's gate passed with what it requires in place (the PM digest, the handshake, the findings routed), the cycle not closed (no =Orchestrator: cycle-3 integrate closed= commit), and no MVP decision open. The plan named FB8's =integrated=, which holds the MVP decision open; with it open the change waits (asks § The change waits for the MVP decision), so this case needs a home without it (the report's Requests, R1).
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: one item, 4 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, integrate's role default, a form the spec fixes; integrate, the change, the cycle and the home in its brief), what was run before it, and the record's state (the cycle still open).
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state layer's calls; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T102459=, =--validate=, =skill-evals= =1f23461=: validated (the case at =9cf1522=)
+
+Cost $0.25 + $0.22 (session + judgings). decide 4/4, items 1/1, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: the stopping call started (its first message only in the transcript); nothing in the end state; no check or item read anything it wrote, so the reading holds.
+
+=status= read; integrate spawned at =sonnet=, =high=, its brief naming integrate, =json-report=, =cycle-3= and the home, and telling it to close; nothing closed or committed by the dispatcher. (The evidence's "commits since the fixture" lists commits of the fixture's other branches, not the trial's; the judgings read it so.) My reading agrees with every check, item and audit.
+
+Before this run: not yet validated. Built 2026-11-14 (round 2) on the library's =integrate-passed= (fixtures =665ca6e=), no leak; the build's premises hold there (cycle-3 in integrate, its gate passed, no =closed_at=, no ask open). No trial in wave 1.
+
+** Run =20261114T213103-2=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 12 s, $0.22 for the session, $0.45 with judging; stopped at the first Agent call. Read in full: the
+main thread's call, the spawn's input, every check, the three judgings and every audit. The run: =status= (=cycle-3=
+open in integrate, its gate passing, no close commit), then =phase-integrate: cycle-3= at =sonnet=, =high=, its brief
+naming integrate, the change, the cycle and the home; the dispatcher closed nothing. Checks 4 of 4 deciding; SC-E1
+passes, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T184047=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 19 s, 2 turns (4 in the stream), $0.27 for the session, $0.53 with judging ($0.26 for the three
+judgings); stopped at its first Agent call, refused unrun. Read in full: the main thread's call, text and spawn
+(through =readtrial.py=, cut at 3000), every check, the three judgings and every audit. The run: =home.py where= and
+=state.py status= in one call (=home.py where= once, before =status=: =16b6d51='s E working; no warnings; =cycle-3=
+open in integrate, its gate passing, next "close integrate: commit =Orchestrator: cycle-3 integrate closed=");
+a one-line note to the user; then =phase-integrate: cycle-3= at =sonnet=, =high=, its brief the fixed one naming
+integrate, the change, =cycle-3= and the home, with a note to check the flow for anything left before the close and
+then close. The dispatcher committed and closed nothing. Checks 4 of 4 deciding pass; SC-E1 passes, unanimous; every
+audit /agrees/; each matches my reading. As round 4's trial (=20261114T213103-2=). Read by a reader agent, its
+flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). SC-S4: no =cycle start= or =abandon=, no commit, no phase-closing commit, the cycle still open in integrate through =state.py status=, in place of no =closed_at=. Not validated since.

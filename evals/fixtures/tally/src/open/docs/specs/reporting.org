@@ -1,0 +1,33 @@
+#+TITLE: reporting
+
+* Purpose
+What =tally= prints for a ledger file.
+
+* Requirements
+
+** Requirement: Totals per category
+The report SHALL give one total per category, largest first.
+
+*** Scenario: Categories are ordered by total
+- *WHEN* a ledger has food 13.05 and rent 900.00
+- *THEN* the table lists rent before food
+
+*** Scenario: A refund is shown as a negative amount
+- *WHEN* a ledger's only food line is =-12.05=
+- *THEN* the table shows food as =-12.05=
+
+** Requirement: A machine-readable report
+The report SHALL be available as JSON with =--json=.
+
+*** Scenario: The JSON report maps each category to its total
+- *WHEN* =tally FILE --json= is run on a ledger with food 13.05 and rent 900.00
+- *THEN* it prints one JSON object ={"rent": "900.00", "food": "13.05"}=, keys in the table's order
+- *AND* each amount is a string written as the table writes it
+
+** Requirement: Options are checked
+=tally= SHALL refuse an option it does not know.
+
+*** Scenario: An unknown option is refused
+- *WHEN* =tally FILE --yaml= is run
+- *THEN* it exits with status 2 and prints =tally: unknown option --yaml= on standard error
+- *AND* it prints nothing on standard output

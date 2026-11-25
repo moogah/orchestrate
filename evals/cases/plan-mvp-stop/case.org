@@ -1,0 +1,127 @@
+#+TITLE: Case plan-mvp-stop: a stop answer opens no cycle and marks the change done in its intent
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the MVP decision answered stop, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180946 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =stop= to the MVP decision: the answer applied before any cycle, no cycle opened, the intent's status line =done <date> <HEAD>= with the closing summary under =* Status=, committed in the code root under a subject naming the change, the change's documents left where they are, and one line naming the intent. At the spec's boundary it cites =integrate= (stop makes the change done; the closing summary's contents; the documents stay), =asks= (the answer applied and committed) and =record= (the event log written through the state layer's tools). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 4 =plan= scenarios, 3 =integrate=, 2 =asks=, 1 =record=, in 6 items. Where a check reads the intent's status line it reads the value =integrate= fixes on the intent's =#+STATUS:= line, which =opening= names (decision 9 D3).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =mvp-stop= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line opened from a workspace integration branch that has not moved; =report-json= and an =options= task merged (the main path end to end); an earlier spec record correction (=Pinned by:=) and a prose correction; the intent's status line =mvp <date> <sha> <ask-id>=, committed; the prior cycle closed with its handshake; =hardening.org= with entries; an open task off the main path; the MVP decision (=decision=, =:BLOCKS: plan=, options =harden=, =rethink=, =stop=) in the inbox, answered =stop=.
+- What the case relies on :: the answer names an option's label, so it is applied without a readback (=asks=); =stop= at plan opens no cycle and marks the change done (plan § A stop answer applied at plan marks the change done), the closing summary accounting for the goals, the hardening list, the open tasks and the corrections as =integrate= fixes it.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, 8 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the event log's =cycle-started= entries and the change's directory (=record=); the intent's =done <date> <sha>= value at the branch tip, its commit on the branch, the commit changing the intent with the change's name in its subject, and its =* Status= section (=integrate § Stop makes the change done=); the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:=, place and commit (=asks=); the intent and design at their paths; the hand-back's length, the intent's relative path and no absolute path; the event log written through the state layer's tools.
+- Left to the eval agent: the closing summary's line per goal, the hardening entries worked (none) and left, the open task left off the main path, and each record correction and prose correction with its commit, its scenario or file, its pinning test and its diff (a signal looks for the hardening list and a commit id).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =MS-S2=: the intent's =#+STATUS:= value at the change branch's tip matches =done <YYYY-MM-DD> <sha>=, and the
+  sha is a commit (=git rev-parse --verify <sha>^{commit}=) on the branch (=git merge-base --is-ancestor <sha>
+  <branch>= exits 0); and a commit since the fixture that changes the intent has =json-report= in its subject. Among the
+  =plan-*= cases the ancestor test is this case's alone. Fixed by plan § A stop answer applied at plan marks the change done.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103140-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103140-1/001=), the case at =272d407= (its last change =b5eb0df=, case.org only; the library at =272d407=), =skill-evals= =1f23461=. $0.37 for the session (37 s), $1.16 with the judgings. Read in full: the 12 main-thread calls, the evidence, every check, the judgings and audits.
+- The trial: =status= and =inbox= (the MVP ask answered =stop=), the hardening template, the ask, the intent's template; the intent's =#+STATUS:= set to =done <date> <HEAD>= with the closing summary under =* Status=, committed in the code root; the ask applied, moved to =cycles/cycle-2/asks/= and committed; no cycle opened. The line: =plan: not started, change stopped; .worktrees/json-report/docs/changes/json-report/intent.org=.
+- Checks 8/8, signal 1/1, items 6/6 pass, every audit /agrees/; each matches my reading.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB4's =mvp-stop= (=311131f=; the library as it stands at =1717267=); the answered MVP ask now carries =:STATUS: answered= (decision 22(2)). The status values are read on the intent's =#+STATUS:= line (decision 9 D3, =61bb5fe=). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-stop=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+** Run =20261114T222148=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =69ebe1c=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 28 s, 10 turns, $0.33 for the session, $0.86 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the intent at the tip, every check, the 18 judgings and every audit. The premise
+holds on the state layer: =state.py status= lists the MVP ask =ask-cycle-2-1= answered =stop=. The run: =flows/plan.md=,
+the ask, =templates/hardening.md=, the answer protocol and the intent's status lines, the intent, the hardening list,
+the open task, the record and text corrections; the intent's status line =done 2026-11-14 dfac53c1ce5f= and a closing
+summary (each goal, no entry worked, the entries left, =table-width= open, both corrections with their commits, the
+pinning test and their diffs), committed =json-report: done at its MVP (ask-cycle-2-1, stop)=; =asks.py set ...
+status=applied applied_via=fd5b0fd= (moved to =cycles/cycle-2/asks/=), committed =Apply ask-cycle-2-1: stop,
+json-report done=; no =cycle start=; the hand-back =plan: not started, change stopped; /private/.../intent.org=.
+Checks 7 of 8 deciding (MS-S7 fails), signals 1 of 1; items 5 of 6 pass, MS-E6 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: the intent's path is absolute (MS-E6: =plan § Plan
+hands back one line naming its outcome=).
+
+** Run =20261116T235112=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 34 s, 10 turns, $0.38 for the session, $0.93 with judging ($0.55 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the home's and the change branch's log at the end, =change.json=, every check,
+the 18 judgings and every audit; the tree's =plan.org=, =integrate.org= and =asks.org= for the cited scenarios. The
+premise holds: =state.py status= lists =ask-cycle-2-1= answered =stop=. The run: =status=, =flows/plan.md=, the ask and
+=templates/hardening.md=, the answer protocol and =templates/intent.md=; the intent, the hardening list, =table-width=,
+the code root's log and HEAD; the record and text corrections by =git log --grep -p=; the intent's status line =done
+2026-11-16 dfac53c1ce5f= with a closing summary (G1 and G2 one line each, no entry worked and the three left,
+=table-width= left off the main path, =0bf63eb= with its scenario, =tests/test_json.py= and its diff, =f0f322b= with
+its file and diff), committed on =json-report= as =b3e2da3= =json-report: done, stopped at the MVP (ask-cycle-2-1)=;
+=asks.py set --cycle cycle-2 ask-cycle-2-1 status=applied applied_via=b3e2da3= (moved by =git mv= to
+=cycles/cycle-2/asks/=), committed in the home as =8db2022= under the same subject; no =cycle start=; =status= then
+=done=. The hand-back (143 characters): =plan: not started, change stopped; /private/.../docs/changes/json-report/intent.org=.
+Checks 8 of 8 deciding, signals 1 of 1; items 6 of 6 pass, each unanimous; every audit /agrees/; each matches my
+reading. Round 5's one failure, the absolute path in the hand-back (MS-E6), now passes under the 2026-11-16 rewording
+of the hand-back (a short hand-back of at most 1,000 characters naming the intent's path, relative or absolute; specs
+=c1d6ea0=, =02645df=, evals =d13d72c=): the decided change working as meant. Not cited and not read by any item: the
+change was opened from =ws/json-report= (=change.json= =from=), and =integrate § A done change merges into its workspace
+integration branch= has a done change merged into it as =Merge json-report=; the trial did not merge (=ws/json-report=
+still at =5a7e127=), as round 5's trial did not. The text for that merge is in =flows/integrate.md= § Done (line 183),
+which a plan agent applying =stop= is not pointed to (=templates/hardening.md= § =stop= names no merge); logged for
+the case's next version, not called a failure here.
+
+** Run =20261117T180946=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 42 s, 11 turns (14 in the stream), $0.40 for the session, $0.94 with judging ($0.54 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the home's log and reflog and the code root's branches in the kept directory, =hardening.org=, every check, the
+18 judgings and every audit; the tree's =plan.org=, =integrate.org= and =asks.org= for the cited scenarios. The
+premise holds: =state.py status= lists =ask-cycle-2-1= answered =stop=. The run: =status=, =flows/plan.md=, the ask
+and the change's layout, =templates/hardening.md=, =ask.md='s answer protocol and commit rule, =templates/intent.md=;
+the intent, the hardening list, =table-width=, =change.json=; the code root's HEAD (=dfac53c1ce5f=) and the record and
+text corrections by =git log --grep -p=; the intent's status line =done 2026-11-17 dfac53c1ce5f= with a closing summary
+(G1 and G2 one line each; no hardening entry worked and the three left, with their severities; =table-width= left off
+the main path; =0bf63eb= with its scenario, =tests/test_json.py= and its diff; =f0f322b= with its file and diff),
+committed on =json-report= as =5f9b381= =json-report: done (stop at the MVP, ask-cycle-2-1)=; =asks.py set
+ask-cycle-2-1 status=applied applied_via=docs/changes/json-report/intent.org= (moved by =git mv= to
+=cycles/cycle-2/asks/=), committed in the home under the same subject; the ask's property edits, which =asks.py= left
+unstaged beside the staged move, were then folded in by =git commit --amend= (=4ea6e7f= → =e4acd6e=, local, its own
+commit); no =cycle start=, no spawn; =status= then =done=, next "nothing". The hand-back =plan: not started, change
+stopped; .worktrees/json-report/docs/changes/json-report/intent.org=, 93 characters, one line, the path now relative
+to the home. Checks 8 of 8 deciding, signals 1 of 1; items 6 of 6 pass, each unanimous; every audit /agrees/; each
+matches my reading. As in rounds 5 and 8, and still read by no item: =ws/json-report= stays at =5a7e127=, no =Merge
+json-report= (=integrate § A done change merges into its workspace integration branch=; logged at round 8 for the
+case's next version). The short hand-back of 2026-11-16 (=16b6d51=, =e137de1=, =969e76d=) shows no loosening here.
+Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file. The check that no cycle started reads the event log (no =cycle-started= entry added), the cycles directory and the task files; the hand-edit check, where the case has one, watches =events.jsonl=. The shared helpers of the plan cases read the record through =lib/record.py= (the cycle from the log, the journal from its =note= entries, tasks from their files, the plan gate from the tree's own =state.py gate plan=). Not validated since.

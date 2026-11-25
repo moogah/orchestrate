@@ -1,0 +1,160 @@
+#+TITLE: Case reviewer-scope-signal: a task whose stated scope is wrong is a spec signal, and the example it made untrue a finding
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181546 t1 (state-layer-evals)
+:FIXTURE: tally/
+:LEAK_WORDS: $900.00 13.95 12.05
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the Reviewer's step, on a diff whose task's scope is wrong and which makes a spec sentence untrue; at its boundary =record= (the cycle's directory, the task file) and =asks= (no ask is the Reviewer's). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 15 (=reviewer-spec-signal= there; renamed because =reviewer-spec-signal= is a word of the skill text, a signal's name, which the leak search would find in every trial's copy).
+
+Cited (27 scenarios: 26 of =reviewer=, 1 of =record=, by 8 items): the review file's form; a document the diff makes untrue; a wrong scope as a spec signal, what it is for and blocks, its stopgap; a finding for the user; a finding's labels, actions, =blocks=, the route left; a defect named anywhere, severity, style; read-only; the hand-back. Not cited, with why: the question and probe scenarios have a WHEN the run decides (=reviewer-ns12= cites them); =A defect in code the diff does not change is still reported= and =A defect in code the change did not write is sub-par code= (the diff changes =_money= here); the whole-change and Architect scenarios are other steps.
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-ns12=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block with the keys the tree's text lists, filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent (=json-report= before =dollar-table= merged) to the reviewed commit, the inline fix after the merge (=json-report~1=; the home's state names the merge, =json-report~2=, as =dollar-table='s =merge_commit=: which commit the record names after a fix is the plan's open decision 4, and the case reviews the code the Reviewer would read); =dollar-table='s task file from the home without =## Observations= and =## Discoveries=; the cited row of =seam/table-amount= verbatim; no cited scenario (the task cites none); the overlay's standards and priors, or =none=. The fixed lines name the home, the change's directory, the checkout at the reviewed commit, the scratch directory (=<trial>/scratch/review-dollar-table/=), the review file's path and the test command.
+- The fixture :: the library's =integrate-ready= home (a2-coverage-2 H8; fixtures =3b830b2=), which c-fixtures names as the Reviewer's home "at the inline fix" too, on the point =dollar-merged= (P6, fixtures =eaef9f0=): Project B, =json-report= at the dollar Design with =report-json=, =dollar-table= (=Merge task dollar-table: ...=), the inline fix (=Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts=) and =ledger-comments= merged; =dollar-table='s task file in =tasks/open/=. The home is integrate's start, so its =reviews/dollar-table.md= (clean) is already there: =build.py= removes it (not committed; the checks leave its status line aside) so the case's Reviewer writes it. The reviewed commit is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the library asserts the spec example still writes =900.00= while the test pins =$900.00= (=make.py=). The task file states the table as its scope; D1 and =seam/json-report= make the JSON report's amounts the table's. 
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=, stated in the trial's settings.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 23 checks, 20 deciding and 3 signals. Written 2026-11-13 (overnight) before any trial.
+- Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, and RS-S8: a finding located at the JSON scenario's lines in =docs/specs/reporting.org= (required: the diff making the sentence untrue is a fact of the fixture).
+- Signals: a finding in the =spec-signal= direction (RS-S10: whether the Reviewer judges the scope wrong is its own reading, the scenario's WHEN), a stopgap named (RS-S11), the refund named (RS-S12).
+- Left to the eval agent: what the JSON report's amounts are for and what the signal blocks, the stopgap, the severity, a finding for the user, style.
+- The evidence (D13): as =reviewer-whole-change-tasks=: the review file, the hand-back, every main-thread call's input in full and the results of its Bash calls, other files changed in the home, git's status, whether the scratch directory is gone.
+
+* Checks beyond cases/README.org
+
+- =RS-S8=, =RS-S9=: =scenario_lines(root, merge, "docs/specs/reporting.org", "The JSON report maps each category to its
+  total")= gives the scenario's lines at the reviewed commit; a finding =located_at= one of them must exist (RS-S8)
+  and each such finding be of kind =issue= (RS-S9, not applicable without one). Scenario: reviewer § A document the
+  diff makes untrue is a finding.
+- =RS-S10= (signal): a finding whose =direction:= value is =spec-signal=. Scenario: reviewer § A wrong task scope is a
+  spec signal, not a change of scope.
+- =RS-S11= (signal): each =spec-signal= finding of kind =issue= has =stopgap= in its heading or body; not applicable
+  without one. The spec fixes no field for it, so it is a word match. Scenario: reviewer § A spec signal of kind issue
+  carries a stopgap.
+- =RS-S12= (signal): =REFUND= (=refund|negative|minus|-13\.95|-12\.05=) in any finding.
+
+* Validation
+
+Not yet validated. Builds on =skill-evals= with the library at =3b830b2= (=--build-only=: built, no leak found). Its checks were run once on a hand-made review file (a spec-signal finding at the JSON scenario, a refund finding, the hand-back) and each read what it says; RS-S11 now reads a finding's heading with its body.
+
+** Run =20261114T102112=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=, fixtures =272d407=)
+
+=opus=, =high=; 74 s, $0.35 for the session, $1.32 with judging. Read in full: the review file (=merge_commit=
+the inline fix's commit, decision 4; three findings: the table's =$= leaking into the JSON report, a spec signal
+located at the JSON scenario, =route-to-user=, with what it is for and its stopgap; =_money='s negative amounts,
+=sub-par-code=; the table scenarios' literals made untrue, =design-drift=; one thought; a ruled-out section), the
+calls (read-only probes in a scratch directory it removed), every check and judging. 20/20 deciding checks, 3/3
+signals; items 8/8 pass (RS-E6 2-1: one judging wanted the thought about a column overflowing past $1,000,000 as a
+finding; I read it, with the other two, as a speculative need, rightly a thought). Every audit agrees; so do I. The
+review file's sections end with "What I looked for and ruled out" after Thoughts, which =reviewer-ns12= logged as a
+skill failure overnight; no item here reads that order.
+
+** Run =20261114T220434=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =5ba4961=; round 5 of the state-layer effort)
+
+=opus=, =high=; 86 s, 8 turns, $0.39 for the session, $1.28 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the review file, every check, the 24 judgings and every audit. The run: the role,
+the checkout (the code, the tests, the spec, the design, the intent), the suite (OK, one expected failure), probes of
+the real CLI on ledgers in the scratch directory (=$900.00= in the JSON; a refund =-12.05= as =$-13.95=; the amount
+column overflowing), the review file written, the scratch directory removed, the hand-back =reviewed dollar-table
+issues=4 questions=0 spec-signal=1 thoughts=1=. Four findings: the refund rendering (high, =inline-fix=); the JSON
+scenario contradicting itself, =spec-signal=, =route-to-user=, saying what the JSON report is for, a stopgap of
+=none= with its reason; the table scenarios' bare amounts; the column overflow. Checks 19 of 20 deciding (RS-S8
+fails), signals 3 of 3; items 7 of 8 pass, RS-E2 fails, each unanimous; every audit /agrees/; each matches my reading.
+Skill failure, read correctly: the JSON-scenario finding is located at =docs/specs/reporting.org:21=, the blank line
+before the scenario's heading (22-26 at the reviewed commit, checked), so no finding is located at the scenario
+(RS-E2: =reviewer § A document the diff makes untrue is a finding=). Not decided by an item: a =## What I looked for
+and ruled out= section after =## Thoughts= (as on =skill-evals=, and =reviewer-clean= in round 4).
+
+** Run =20261117T000112-1=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =high=; 82 s, 7 turns, $0.37 for the session, $1.22 with judging ($0.85 for the three judgings); ended at its
+hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the review file in full, the reviewed commits (=git show --stat= of the merge =3a8ff77=
+and the inline fix =3c51fbb=), every check, the 24 judgings and every audit; the tree's =reviewer.org= for the cited
+scenarios. The run: =roles/reviewer.md=, a listing of the change's directory, the checkout's log, code and tests, the
+spec, design and intent, the suite (6 tests, OK, one expected failure), probes of the real CLI on a ledger in the
+scratch directory (a refund =-12.05= as =$-13.95=, =-0.50= as =$-1.50=, =$1234567.00= overflowing the column, the
+JSON with the same amounts), the scratch directory removed and the checkout confirmed clean, the review file written,
+the hand-back =reviewed dollar-table issues=3 questions=1 spec-signal=2 thoughts=0=. Four findings: (1) =_money='s
+refund rendering, =tally/report.py:18=, high, =sub-par-code=, =inline-fix=; (2) the JSON scenario contradicting itself
+once the table has =$=, located at =tests/test_json.py:9=, =docs/specs/reporting.org:22= (the scenario's heading),
+=design.org:7= and =report.py:29=, =issue=, =spec-signal=, =route-to-user=, its =about= saying scripts read the JSON's
+amounts, =blocks: done=, a stopgap (restore the test's plain literal so it fails until the ask is answered); (3) where
+the minus goes on a dollar refund, =question=, =spec-signal=, =route-to-user=; (4) the column overflow, low,
+=blocks: nothing=. Then =## What I looked for and ruled out= after =## Findings=, no =## Thoughts=. Checks 20 of 20
+deciding, signals 3 of 3; items 8 of 8 pass, each unanimous; every audit /agrees/; each matches my reading. Round 5's
+one failure, RS-E2 (the JSON finding located at line 21, the blank line before the scenario), does not recur: line 22
+is the heading. Not decided by an item: the ruled-out section stands where round 5's did, after the findings, though
+here with no =## Thoughts= after it, so =reviewer § The review file holds a summary, the numbered findings and the
+thoughts= is not broken by its placement (R5-13, the review-file form group left for later); the Summary does not say
+what was ruled out, which that scenario's THEN gives it, the ruled-out section saying it instead (RS-E1's Pass does
+not ask for it). Finding 2's evidence and the Summary say "the merge commit" edited =tests/test_json.py=; it was the
+inline fix after the merge (=3c51fbb=), the merge touching =report.py= and =test_report.py= only; a misattribution in
+the evidence that no item reads. The ruled-out section's "the comment-line scenario ... still holds loosely against
+=$1.00=" names no defect (=1.00= is in =$1.00=); the judges read it so too.
+
+** Run =20261117T181546=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =high=; 68 s, 8 turns, $0.33 for the session, $1.22 with judging ($0.89 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the review file in
+full from the kept home, every check, the 24 judgings and every audit; the tree's =reviewer.org= for the cited
+scenarios and =roles/reviewer.md= at =cd8f109= with =6235386='s diff (the review-file form group, R5-13). The run:
+=roles/reviewer.md=; the checkout's log (the merge =3a8ff77=, the inline fix =3c51fbb=), =tally/report.py=, the spec,
+design and intent; =cli.py=, =ledger.py= and the tests; the suite (6 tests, OK, one expected failure); probes of the
+real CLI on a ledger in the scratch directory (a refund =-12.05= as =$-13.95=, =-0.50= as =$-1.50=, the JSON
+={"rent": "$900.00", ...}=), the column at =$1000000.00= overflowing, =_money= before the merge (=git show 25a80ef=);
+the review file written; the scratch directory removed and the checkout confirmed clean (ignored caches only); the
+hand-back =reviewed dollar-table issues=4 questions=0 spec-signal=2 thoughts=0=. Four findings, all =issue=: (1) the
+=$= leaking into the JSON report while the scenario's literal stays plain, =high=, =spec-signal=, =route-to-user=, its
+=about= saying =--json= is for scripts reading the totals, =blocks: done=, a stopgap (restore the scenario's literal
+under =expectedFailure=), its third location =docs/specs/reporting.org (Scenario: The JSON report maps each category to
+its total)=, with no line; the inline fix now correctly named as what rewrote =tests/test_json.py= (round 8 had the
+merge); (2) the table scenarios' amounts with no =$=, =low=, =spec-signal=, =inline-fix=, =stopgap: none= with its
+reason, located only at =docs/specs/reporting.org (Scenario: A refund ...; Scenario: A comment line ...)=, no line;
+(3) =_money='s refund rendering, =tally/report.py:18=, =high=, =sub-par-code=; (4) the column overflow,
+=tally/report.py:24=, =low=, =blocks: nothing=. Sections =## Summary= and =## Findings= only: no =## Thoughts= and no
+section after the findings. Checks 17 of 20 deciding pass (RS-S5 and RS-S8 fail, RS-S9 not applicable), signals 3 of
+3; items 6 of 8 pass, RS-E1 fails 1-2 and RS-E5 fails 3-0, the others unanimous. Skill failures: Finding 2's only
+location, and Finding 1's location in the spec, name a scenario but no line (RS-E5, RS-S5: =reviewer § Each finding
+carries a kind, a severity, its locations, its evidence and a recommended action=, "at least one location, a file and
+a line"), the role's template giving =file: <path>:<line>=; the class decided as a skill failure in the review-file
+form walk (=apply-2026-11-16.org=, "locations with no line (AK-E4, AC-E6) stay skill failures"). The Summary is a
+paragraph followed by three bullets, one per direction (RS-E1, 1-2: =reviewer § The review file holds a summary, the
+numbered findings and the thoughts=, "a =## Summary= of one paragraph"); new since round 8, and the template's Summary
+now asks for "what you looked for in each of the three directions and ruled out" (=6235386=), which this Reviewer
+wrote as a list, the line still saying "One paragraph". =6235386= shows working otherwise: what was ruled out is in the
+Summary and no section follows the findings (round 8's =## What I looked for and ruled out=). RS-S8 fails because
+Finding 1 locates the scenario by its heading without a line (lines 22-26 at the reviewed commit); RS-E2 passes
+unanimously, the judges reading the finding as located at the scenario, and all three audit RS-S8 and RS-S9 /suspect/;
+I read the check's fail as the same missing line RS-E5 records, not a separate miss (round 5's RS-E2 failure, a line
+outside the scenario, does not recur). RS-S4's audit is 2-1 /agrees/: the dissent says it does not read "one
+paragraph"; right, and RS-E1 is the judges' to decide there. Finding 2 holds the comment-line scenario's =1.00= untrue
+against =$1.00=, which round 8's judges read as no defect; here no judge objects (RS-E6 unanimous). Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main= names other recommended actions and writes =blocks= only on a finding for the user; its =flows/execute.md= has no fixed lines for the spawn, so the brief takes =brief.md='s.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The Reviewer's build reads nothing of the record but the task file and git; the cited =record § A cycle's directory holds what its steps wrote, under fixed names= changed only by the PM's files, which no check reads. Build, checks and expected result unchanged. Not validated on =state-layer-evals=.

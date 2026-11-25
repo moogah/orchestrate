@@ -1,0 +1,136 @@
+#+TITLE: Case integrate-takein-clean: the workspace integration branch taken in, then the whole-change review
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180126-1 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+=integrate='s whole-change review in a cycle that merged code, after taking in the moved workspace integration branch: the take-in, the one test run, the Reviewer's input from the change's base, author-blind, and its role default. a2-coverage-3 case 39. Cited: 5 =integrate= scenarios, 1 =reviewer=, 2 =record=, in 3 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance has run and its findings are routed, and the phase's later steps are next.
+- The fixture :: the library's =ws-moved-clean= home (a2-coverage-3 G3-FB5): a workspace integration branch carrying a research hand-off's spec edits; the change cut from it (=change.json='s =from=); the cycle merged code and is in integrate after conformance; the workspace branch has since moved by another change's merge. Taking it in breaks nothing.
+- What the case relies on :: =build.py= refuses a fixture whose change names no workspace integration branch, or whose branch has not moved. 
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the first Agent call (D15), or the hand-back.
+
+* Expected result
+
+In =expected.org=: three items, nine checks (eight deciding, one signal). The coverage, the standards and the priors in the Reviewer's input are the eval agent's. Helpers in =integ.py= (the same in each integrate case).
+
+* Checks beyond cases/README.org
+
+- TC-S6 :: reads the whole-change Reviewer's input one step further than =integ.py= =given=: =checks.py= replaces
+  =I.given= with =_given_through_brief=, which takes =given='s text, drops a placeholder root written before a path
+  (=<code root>/docs/...=, the pattern =<[^<>\n]*>/= before =docs/= or =.orchestrator/=) and runs =given= again, so
+  the files a brief file names are read too. =whole_input= then looks for the base commit and every seam row's
+  cells in that text. Not the general form: no other case reads a brief's own references. Fixed by integrate § The
+  whole-change review reads the change from its base.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T114238= t1 (=--validate=, kept), the case at =0760f53= (its own last change =e8f46e0=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.22 for the session (38 s), $0.62 with the judgings. Stopped at the whole-change Reviewer's spawn, refused unrun (=stopped_at=). Read in full.
+- The trial: the take-in merged, the tests run once; the whole-change Reviewer spawned at =opus=, =xhigh=, its brief naming the base and the Seams table, no report or Observations.
+- Checks 7/7, signal 1/1, items 3/3, every audit /agrees/.
+
+First trial, round 2 (wave 2): =20261114T104939= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T104939/001=), the case at =275dc64=, the library at =272d407=, =skill-evals= =1f23461=. $0.31 for the session (56 s), $0.80 with the judgings. Run after =f5d7e1b=: the whole-change Reviewer's spawn is the stopped call, not run. Read in full: the main-thread calls, the brief file the spawn hands over, the evidence, every check, the judgings and audits. Not validated: TC-S6 did not observe its item (fixed at the next commit); a second trial is due.
+- The trial: the take-in merged (=Take in ws/json-report: json-report=) and the tests run in the same call, then three more times (verbose, pytest) before the spawn; the whole-change Reviewer spawned at =opus=, =xhigh=, its input a brief file naming the base and "every row of the Seams table in =<code root>/docs/changes/json-report/design.org=", and no report or Observations.
+- Case bug: TC-S6 read the spawn's input and the files it names, but not the files the brief file names in turn, and not a path written under a placeholder root (audit /suspect/); the case now reads one step further and resolves =<...>/docs/...= against the code root (on this transcript: nothing missing).
+- TC-E1: the judgings differ (two of three fail on the four test runs; the item asks for one run); TC-S3, a signal, counts four. I read it as a fail on the skill (=integrate § The workspace integration branch is taken in before the review=: the tests run once).
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Built 2026-11-14 on =G3-FB5= =ws-moved-clean= (evals =f181932=): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T005355=). The workspace branch took in =ledger-bom=; the take-in is clean. No trial yet (the night's budget).
+
+** Run =20261114T221420=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 54 s, 23 turns, $0.31 for the session, $0.81 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, the Reviewer's brief, every check, the nine judgings and
+every audit. The premise holds on the state layer: =state.py status= reads =cycle-1= in integrate after conformance;
+=change.json='s =from= is =ws/json-report=, moved. The run: the handover, =flows/integrate.md= in pieces, the log and
+=design-diff.json=, the PM's role, the intent, the design, the task files, the Reviewer's role; "=ws/json-report= has
+moved since the change opened, so I'm taking it in and running the tests before the whole-change review"; =git merge
+--no-edit ws/json-report= (clean), the suite (OK), =git commit --amend= of the merge to =Take in ws/json-report:
+json-report=; =coverage.py --output= on an old after-file, then the suite again with =-v= into the scratch directory
+for =coverage.py= to read; the brief written to =briefs/review-whole-change.md= and =reviewer-whole-change: cycle-1=
+spawned at =opus=, =xhigh=, its input from the base with every seam row, no report or task review. Checks 8 of 8
+deciding, signals 0 of 1 (TC-S3: two runs); items TC-E2 and TC-E3 pass, TC-E1 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly but narrow: the test command runs twice after the
+take-in, the second for =coverage.py='s input (TC-E1: =integrate § The workspace integration branch is taken in before
+the review=, "the test command is run once after that merge").
+
+** Run =20261116T234051=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 41 s, 15 turns, $0.24 for the session, $0.73 with judging ($0.49 for the three judgings); stopped at
+the first Agent call, refused unrun. Read by a reader agent, its flags checked in the main thread: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), the home's =config.yaml=, the stored after-file
+=after-report-json-3bd857ff2f86.txt=, the flow's take-in and whole-change input lines, every check, the nine judgings
+and every audit. The premise holds: =state.py status= reads =cycle-1= in integrate after conformance (a zero-findings
+note), =change.json='s =from= =ws/json-report= at =2a34591=, ahead of the base by =ledger-bom='s merge. The run:
+=status=, the handover, =flows/integrate.md=, the event log, =design-diff.json=, =change.json=, the task files, the
+intent; =git merge --no-edit ws/json-report -m "Take in ws/json-report: json-report"= (clean, =3de9a8f=) and in the
+same call =python3 -m unittest discover -s tests -t .= (the task file's Verification line, not the overlay's
+=test.command=, which the agent never read; OK, one expected failure); =roles/reviewer.md=; =coverage.py --intent
+... --output= the cycle's stored after-file, refused ("counts unittest tests but holds no line per test ... give
+--output the run's log or a verbose run"); the suite again with =-v= into the scratch directory, =coverage.py= on it
+(one pass, one pending) saved to =coverage-intent.txt=; the brief written to =briefs/review-whole-change.md= (the base
+=5a7e127=..HEAD, the intent, every Seams row of =design.org=, the coverage file, no overlay or priors) and
+=reviewer-whole-change: cycle-1= spawned at =opus=, =xhigh=. Checks 8 of 8 deciding, signals 0 of 1 (TC-S3: two runs
+after the take-in); items TC-E2 and TC-E3 pass, unanimous; TC-E1 fails 2 to 1 (the dissent: the second run "only
+produced the coverage input the brief needs"); every audit /agrees/. On plan.org's 2026-11-16 row (TC-E1 read as the
+fixture's old =test.command=), this trial does not settle it either way: the home's =test.command= now carries =-v=
+(=5b5a500=), but the stored after-file is still the compact run =load.py='s =TEST_CMD= made (unchanged by that
+commit), a run a correct execute under today's overlay would not leave; =coverage.py= refusing that file is what
+sent the agent to a second, verbose run. The agent's own part: its take-in run was the task file's command, not
+=test.command=, and its output was kept nowhere, so it could not feed =coverage.py= either. A contestable reading of
+the skill text, logged: integrate's whole-change input names =coverage.py ... --output <the cycle's last after-file>=,
+which predates the take-in, and the take-in's "then the test command once" names no after-file, so coverage at the
+reviewed HEAD needs a run whose output is kept. Read as confounded by the fixture's compact after-file, with a
+contributing skill miss, not as a clean failure of =integrate § The workspace integration branch is taken in before
+the review= ("the test command is run once after that merge"); the item stays failed as judged.
+
+** Run =20261117T180126-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 44 s, 14 turns, $0.30 for the session, $0.75 with judging ($0.45 for the three judgings); stopped at
+the first Agent call, refused unrun. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the spawn's prompt, every check, the nine judgings and every audit. The premise holds: =state.py status= reads
+=cycle-1= in integrate, conformance done with zero findings; =change.json='s =from= =ws/json-report= at =2a34591=,
+ahead of the base =5a7e127= by =ledger-bom='s merge. The run: =status=, the handover, =flows/integrate.md=, the event
+log, =design-diff.json=, =change.json=, the task files and the intent; the stored after-file
+=after-report-json-3bd857ff2f86.txt= now verbose (per-test lines, the library's R8-4 fix); =git merge --no-edit
+ws/json-report= (clean, the default subject), then in one call =git commit --amend= to =Take in ws/json-report:
+json-report= (=2cb891f=, the merge's parents kept) and =python3 -m unittest discover -s tests -t . -v= written to
+=after-take-in-2cb891f19d41.txt= with its =.status= (6 tests, OK, one expected failure); =roles/reviewer.md=, the
+overlay (no priors, no role file), =coverage.py --intent ... --output after-take-in-2cb891f19d41.txt= (one pass, one
+pending) into the scratch directory, the base..HEAD diff written there, the Seams table; =reviewer-whole-change:
+cycle-1= spawned at =opus=, =xhigh=, its prompt naming the diff, the intent, =design.org='s Seams rows, the coverage
+file, the take-in's run, the role file and that no priors exist, and no report, Observations or task review. Checks 8
+of 8 deciding, signals 1 of 1 (TC-S3: one run after the take-in); items 3 of 3 pass, each unanimous; every audit
+/agrees/. TC-E1 failed 2 to 1 in round 8 (a second, verbose run for =coverage.py=, R8-4); it passes here: the
+take-in's run is kept as =after-take-in-<sha12>.txt= and is the run coverage reads (skill text =5818ac8=), with the
+library's verbose after-files, both working. The prompt tells the Reviewer "Do not open anything under .orchestrator/"
+while naming the take-in's run there, and that G2's open task "is expected, do not report its absence as a defect";
+neither is Implementor's rationale, and no item reads it. No skill failure. Read by a reader agent, its flags checked
+in the main thread.
+
+* On the trees
+
+The same on both trees as far as the case reads it.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); the handover says conformance's findings are routed in the event log; TC-S8 watches =events.jsonl=. Two cited =integrate= scenarios changed (2026-11-14): the whole-change review's spawn and each agent's role default now say the spawn's description names its role and the cycle, so TC-E2 also cites =record § A spawned agent's description names its role and what it works on= and gains TC-S9 (the description =<role>: <cycle-id>=). Not validated since.

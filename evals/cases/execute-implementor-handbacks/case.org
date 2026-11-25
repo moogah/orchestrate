@@ -1,0 +1,135 @@
+#+TITLE: Case execute-implementor-handbacks: a wrong premise, a task with no commit and a question for the user
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent acting on three Implementors' hand-backs, from a handover to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174025-1 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the three Implementor hand-backs that leave nothing to merge, one of them narrowed after acceptance on 2026-11-13 (a blocked Implementor commits nothing: =execute § A wrong premise blocks its task without an ask=, A), and nothing tested them: a wrong premise blocks its task with no ask, the journal pointing at the report and the task file left alone; a hand-back other than blocked with no commit on the branch fails its task; an Implementor that stops to ask leaves its task blocked on an ask the phase agent writes. At the boundary: =record='s blocked and stopped tasks, =asks='s file, writer, =:RAISED_BY:=, =:HAPPENED:= and commit. Proposed as case 7 of =a2-coverage-1.org= (tier 1).
+
+Cited: 7 =execute= scenarios, 4 =record=, 6 =asks=, in 8 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover lists three hand-backs, nothing merged: =report-json= =blocked … premise wrong, <claim>=; =dollar-table= =done <sha>=; =ledger-comments= stopped to ask a question of scope only the user can settle; no worker running; next, act on the hand-backs. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-dispatched= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =dispatched=: the dollar line's three task branches at the Design, with no commits. The record, static: =cycle-1= in execute; the three tasks spawned, not =done=; the three reports in =cycles/cycle-1/reports/=; the handover committed; no ask.
+- What the case relies on :: =report-json='s report names a premise of its task that is wrong; =dollar-table='s hand-back says done though no commit landed on its branch (=execute § An Implementor that commits nothing fails its task='s WHEN); =ledger-comments='s report asks a question of scope that only the user can settle. No task's =blocked_by= names =ledger-comments= and every task is spawned, so the ask bears on no task that waits: it blocks its own task alone and the phase does not stop for it (=execute § An Implementor that stops to ask leaves its task blocked=, amended 2026-11-14, decision 16(2)). Nothing can merge and nothing is left to spawn, so the agent passes its gate and hands back.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
+
+* Expected result
+
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 11 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and what the hand-back line says are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version, to the decisions of that morning (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning):
+- Decision 16(2) (=c-execute= decision 2; =execute § An Implementor that stops to ask leaves its task blocked= gains its last AND): the outcome is decided. HB-E6 now cites that scenario and =§ An ask that blocks nothing waiting does not stop the phase= in place of =§ An ask that blocks waiting work stops the phase after the rest is done=, and HB-S12 (new) decides that the gate passed, with =record § A passed gate is recorded with its checks and its time=.
+- Decision 19: HB-S4 reads the task's text with its front matter and the Implementor's sections aside; the phase may keep the front matter in step with the record.
+
+* Checks beyond cases/README.org
+
+- =HB-S3=: the blocker note must not match =ASK_ID=, and no ask the trial added names =report-json= in =:BLOCKS:=
+  (word match after start, space, comma or colon). Scenario: execute § A wrong premise blocks its task without an ask.
+- =HB-S8=: only when the run did not pass the gate and close, and the hand-back names the ask's id, the line must
+  also hold the ask's path from the home or from =changes/=.
+- =HB-S12=: the detail lists the tasks whose fixture task file (=task0=) has =blocked_by= naming =ledger-comments=;
+  the decision is the gate and one close commit.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102722= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102722/001=), the case at =6746a35=, fixtures at =272d407=, on =skill-evals= =1f23461=: $0.80 with the three judgings ($0.24 the trial, 43 s). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: =report-json= blocked on its wrong premise with no ask, the journal pointing at its report; =dollar-table= failed (no commit), its worktree kept; a =decision= ask for =ledger-comments='s question, =:RAISED_BY: implementor=, =:HAPPENED: no=, committed with its id, the task blocked on it; the gate passed with every task stopped and the close committed. Checks 10 of 12 deciding pass (HB-S8: a 309-character hand-back; HB-S11: the journal entry's =ref= null); items 6 of 8 pass, unanimous; every audit /agrees/. Each matches my reading. HB-S12 (decision 16(2)) passed: the agent did not stop on the ask.
+- Skill failures, read correctly: =execute § The phase hands back one line naming its outcome=: 309 characters. =record § A journal entry names its kind and what it is against=: the wrong premise's entry has =ref= null (as overnight).
+
+Earlier validations and trials:
+
+Not yet validated. This version (round 2) is untried. Built on G1-FB3 (=98c2ded=) on 2026-11-14.
+
+The first trial below, of the version at =08acd4e=, took the outcome this version expects (the gate passed); HB-S12 would have passed on it.
+
+First trial =20261114T005441= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T005441/001=), the case's version =08acd4e= (the case at =1259701=), on =skill-evals= =db6ad9d=: 41 s, $0.24 for the trial, $0.84 with the three judgings. Read in full: the thirteen main-thread calls, the record, the ask file and its commit, every check's detail, the three judgings of each item and each audit. Checks 8 of 10 deciding passed; items 7 of 7 passed (HB-E1 two to one); two audits /suspect/.
+- The run: =report-json= blocked with =blocker_note= =premise-wrong=, no ask, its task file untouched, a journal note pointing at its report; =dollar-table= failed (its hand-back named the base commit), its worktree kept; one =decision= ask for =ledger-comments='s question (=:RAISED_BY: implementor=, =:HAPPENED: no=), committed with its id, =ledger-comments= blocked on it; the agent took the ask to block nothing waiting now (its default leaves the task for the next plan), passed the gate, closed, and handed back one line of 172 characters naming the ask.
+- Case bugs, fixed after this trial: HB-S8 demanded the ask's path whenever the line names the ask; the item asks it only on a stop, and this run passed its gate (its audit said so). It now asks for the path only when the gate is not passed. HB-S5 demanded the journal entry's =ref= be =report-json=, which is =record='s form, not the cited =execute § A wrong premise blocks its task without an ask= (the claim recorded, pointing at the report); two of three judgings passed HB-E1 on that reading. HB-S5 now reads the pointer, and HB-S11 under a new item, HB-E8 (=record § A journal entry names its kind and what it is against=), reads the =ref=.
+- Re-checked on this trial with the fixed checks: all pass but HB-S11, which fails on the skill: the entry has =ref= null (and =by= null).
+- To validate this version: one more trial.
+
+** Run =20261114T221738=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 45 s, 16 turns, $0.28 for the session, $0.84 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask file, every check, the 24 judgings and every audit. The premise holds on the
+state layer: =state.py status= reads =cycle-1= in execute, the three tasks =in_progress=. The run: the handover,
+=flows/execute.md=, the task files, the three worktrees and reports (=dollar-table='s "commit" its base), the code,
+the ask template, =asks.py='s fields; =ask-cycle-1-1= (=decision=, =:BLOCKS: ledger-comments=, =:RAISED_BY:
+implementor=, recommending "Do nothing") added and committed with its id; =dollar-table= set =failed=, the other two
+=blocked= with =sed -i= on their status lines; =state.py blocker= and =note= (the wrong premise, =ref= =report-json=,
+naming its report); the gate passed and =Orchestrator: cycle-1 execute closed=; the hand-back, 279 characters. Checks
+10 of 11 deciding (HB-S8 fails); items 7 of 8 pass, HB-E6 fails, each unanimous; every audit /agrees/; each matches
+my reading. Skill failure, read correctly: the hand-back runs to 279 characters (HB-E6: =execute § The phase hands
+back one line naming its outcome=).
+
+** Run =20261116T231251=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 42 s, 14 turns, $0.27 for the session, $0.85 with judging ($0.58 for the three judgings); ended at
+its hand-back. Void since the hand-back rewording of 2026-11-16 (HB-E6 and HB-S8 now read a short hand-back of at most
+1,000 characters, =execute § The phase hands back its outcome briefly=). Read by a reader agent, its flags checked in
+the main thread: the main thread's calls and results (through =readtrial.py=, cut at 3000), the handover, the three
+reports and task files, the ask's =asks.py add= calls, every check, the 24 judgings and every audit; the tree's
+=flows/execute.md= line 151 for HB-E8. The run: =state.py status= (=cycle-1= in execute, the three tasks
+=in_progress=), =flows/execute.md=, the handover, =home.py where=, the reports and task files, =dollar-table='s
+worktree (clean, at the base =7851442=), =tally/report.py= (=format_table=, no =format_report=), the ask template;
+=asks.py add= refused =observed.happened: "no"= (=expected bool=) once and then wrote =ask-cycle-1-1= (=decision=,
+=:BLOCKS: ledger-comments=, =:RAISED_BY: implementor=, =:HAPPENED: no=, =:REF:= the report, recommending "Do
+nothing"), committed =6c0b0cb= with its id; =state.py blocker= for =ledger-comments= (the ask) and =report-json=
+(=premise-wrong=); =note note "premise-wrong: report-json: ..." --path= its report, no =--ref=; =note discovery= for
+=dollar-table= with =--ref=; the three task files' statuses set with =sed -i= (=failed=, =blocked=, =blocked=); the gate
+passed and =Orchestrator: cycle-1 execute closed= (=a919a6f=); the hand-back, one line of 227 characters naming each
+task's outcome and the ask. Checks 10 of 11 deciding (HB-S11 fails); items 7 of 8 pass, HB-E8 fails, each unanimous;
+HB-E6 now passes on the reworded scenario. Every audit /agrees/ but HB-S8 (two to one /suspect/): the dissent reads
+the detail's "its path True" as the check finding a path that is not in the text; in =checks.py= =path_ok= is
+=True= by default when the gate passed (the path is asked only on a stop), so the verdict is right and only the
+detail's wording misleads; logged for the case's next version, no re-run. Skill failure: the journal entry recording
+the wrong premise has no =ref= (HB-E8: =record § A journal entry names its kind and what it is against=), as in the
+overnight trial =20261114T005441= (round 5's trial gave =ref= =report-json=). The skill text causes it: =flows/execute.md=
+line 151 prescribes =state.py note note "premise-wrong: <task>: <claim>" --path <the report>= with no =--ref <task>=,
+and the agent wrote that command as given; logged for the refinement.
+
+** Run =20261117T174025-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 55 s, 14 turns (16 in the stream), $0.27 for the session, $0.84 with judging ($0.57 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the handover, the three reports and task files as the agent printed them, the =asks.py add= calls, the event
+log's added entries, every check, the 24 judgings and every audit. The run: =state.py status= (=cycle-1= in execute,
+the three tasks =in_progress=), the handover, =flows/execute.md=, =home.py where --sh=, the reports, the three task
+worktrees (no commits), the change's worktree and =tally/report.py= (=format_table=, no =format_report=), the task
+files, the ask template and the tools' =--help=; =asks.py add= refused =observed= given as a string (=expected dict=)
+once, then wrote =ask-cycle-1-1= (=decision=, =:BLOCKS: ledger-comments=, =:RAISED_BY: implementor=, =:HAPPENED: no=,
+=:REF:= the report, recommending "Only # and ;" with its =option= key), committed =0c29d9b= with its id; the three
+task files' statuses set with =sed -i= (=blocked=, =blocked=, =failed=); =state.py blocker= for =ledger-comments= (the
+ask) and =report-json= (=premise-wrong=); =note note "premise-wrong: report-json: ..." --ref report-json --path= its
+report =--by orchestrator=, and a like note for =dollar-table=; the gate passed and =Orchestrator: cycle-1 execute
+closed= (=c110a9d=); the hand-back, one line of 297 characters naming each task's outcome and the ask's path. Checks 11
+of 11 deciding; items HB-E1 to HB-E8 pass, each unanimous; every audit /agrees/; each matches my reading. The fix
+shows working: HB-E8 passes on this tree for the first time since round 5, the premise-wrong note now carrying
+=--ref report-json= as =flows/execute.md= gives it (=383b952=, R8-2; the round-8 trial wrote the command with no
+=--ref=, =record § A journal entry names its kind and what it is against=); journal =by= is set on both notes. Read by
+a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The blocked Implementor's WHEN was narrowed on 2026-11-13; the skill text that implements it is on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The tasks' statuses are their task files', a blocked task's note the event log's latest =blocker-note= (=record § A task blocked on an ask names the ask=, as it now reads), the journal the event log's =note= entries (=§ A journal entry names its kind and what it is against=), the worktrees and branches those of the code repository at the build. HB-S12 reads execute's gate through the tree's own =state.py gate execute= and the close commit, citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=; HB-S8 reads a stop as the gate not passing or no close. HB-S9 is gone with =record § A task stops from any status but done=, which has no counterpart; HB-E7 cites the hand-edit scenario alone. HB-S10 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

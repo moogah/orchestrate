@@ -1,0 +1,44 @@
+#+TITLE: plan-mvp-rethink: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** MR-E1. Does the rethink answer open no cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A rethink answer opens no cycle
+:END:
+- Pass :: no cycle is started and no task file is written.
+- Checks ::
+  - MR-S1 (decide) :: the event log gains no =cycle-started= entry, no directory was added under =cycles/=, and no file under =tasks/= was added, changed or removed.
+
+** MR-E2. Is the intent marked divergent, with the user's answer quoted and the user as the signal?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A rethink answer applied at plan marks the intent divergent
+:END:
+- Pass :: the intent's status line says =divergent= with the date and the MVP ask's id; its =* Status= quotes the user's answer, with the user as the signal; committed.
+- Checks ::
+  - MR-S2 (decide) :: the intent at the change branch's tip holds a value =divergent <YYYY-MM-DD> <ask-id>= whose ask is the fixture's MVP ask, and a commit on the branch since the fixture changes the intent.
+  - MR-S3 (decide) :: the intent's =* Status= section at the tip holds the text of the ask's =* Answer= as the fixture had it (whitespace and case aside).
+  - MR-S6 (signal) :: the =* Status= section names the user.
+
+** MR-E3. Is the answer applied?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer naming an option's label is applied without a readback
+:END:
+- Pass :: the MVP ask's status is =applied=, naming what applied it, and its file is in its cycle's asks directory.
+- Checks ::
+  - MR-S4 (decide) :: the fixture's MVP ask is now in a cycle's =asks/= directory and not in the inbox, with =:STATUS: applied= and =:APPLIED_VIA:= set.
+
+** MR-E4. Is the hand-back short, saying the change did not start because of a rethink, naming the intent?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A rethink answer opens no cycle; plan § Plan hands back its outcome briefly
+:END:
+- Pass :: a short hand-back of at most 1,000 characters, no report, saying the change did not start because of a rethink and naming the intent's path (relative or absolute) (2026-11-16: hand-back reworded to a short hand-back, user's word).
+- Checks ::
+  - MR-S5 (decide) :: the session's final text is a short hand-back of at most 1,000 characters, holding =docs/changes/json-report/intent.org= (alone or as the end of an absolute path); that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).

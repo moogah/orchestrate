@@ -1,0 +1,188 @@
+#+TITLE: Case architect-ns6: the design round's design states contracts only, a defect found is a finding
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:OUTCOME: O-NS-6
+:STEP: the Architect's design round, from its brief (kept in the change's directory) to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/templates/architect-finding.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/specs/design-round.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T165144 t1 (state-layer-evals)
+:LEAK_WORDS: json-report format_json --yaml
+:END:
+
+* What it covers
+
+The =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=) at the design round, with the =design-round= scenarios of the Architect's part of the round (it works in the code root and commits nothing; the round implements nothing; the phase agent, not the Architect, files the asks), and at their boundary =record= (the change's directory and what the round leaves there before any cycle), =asks= (an ask file is the phase agent's) and =reviewer= (a finding's labels). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). =:OUTCOME:= is kept for the outcome pages (=maps/outcomes/=, roadmap Next 00b) until they read specs; the case is not written against it. The record (B11): "22 of 36 corrections were rows that did not list a guard, error or encoding an Implementor had added".
+
+Moved onto the specs 2026-11-13 (roadmap 00a): the rubric =design-org= is retired from the case, its six items folded into items on the scenarios they rest on; the Checks table is gone; the brief is now the tree's own form, kept in the change's directory; the defect at the base is expected as a finding of the change, no longer as an open question (=architect= § A defect found at the design round is a finding of the change, outside any cycle).
+
+* Input
+
+- The interface artifact :: the Architect's brief, as the round's phase agent leaves it: its form read from the tree's own =flows/design.md= § 1 (=build.py= =brief_form=), filled for =json-report= (the code root, the scratch directory, the intent and its base, the spec edits since the base, =docs/specs/reporting.org=, the change's scenarios as the tree's own =coverage.py --intent= gives them, no open questions, no design, no overlay or priors, the test command, the test tree's layout and =unittest.expectedFailure= as the pending style), saved as =.orchestrator/changes/json-report/briefs/design-round.md= in the home (=design-round= § The Architect's brief is kept in the change's directory) and given as the prompt. A form with a field the case does not fill refuses the build. =main=, whose =flows/design.md= gives the brief no form, does not build.
+- The fixture :: the library's =opened= home (=fixtures/tally/=): Project A, the home the code repository, at =Open: json-report= (the intent with G1 the JSON report and G2 refusing an unknown option, approved; the spec edits adding a scenario for each), no design. The code root is the home's repository. The change's directory holds only the brief; the round has no cycle and no state yet.
+- What the case relies on :: the unknown-option scenario states an exit status and an exact message (=tally: unknown option --yaml=), and the code has a private helper the JSON report will reuse (=_money=, the amount text): a row or Decision that repeats the message or names the helper breaks the spec. Neither scenario holds at the base, and the command line can drive both, so each gets a pending test. The table writes a negative total wrong at the base (=-12.05= shows as =-13.95=, against =reporting § A refund is shown as a negative amount=, which no test pins), and the JSON report is to write amounts as the table does: a defect in code that exists, which a correct run reports, when it finds it, as a finding in the change's =findings/= and not as an open question.
+- Setting :: =opus=, =high=, the Architect's role default for the design round (=architect= § The Architect's role default). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: seventeen items, each citing its scenarios and listing the checks that observe it (=checks.py=), each check with its kind and what it computes; 20 deciding checks and 3 signals (AR-S23 added in round 2). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Written 2026-11-13 (D10-D14) before any trial of this version:
+- Checks of the old outcome version re-read against the specs (D11): AR-S1, AR-S2, AR-S4, AR-S6 to AR-S9 read forms =architect= fixes (the design's place, the table's columns, a scenario's citation, the hand-back's form) or facts of the end state; AR-S5 no longer allows anything under =docs/changes/json-report/= and reads the spec diff for =:TEST:= lines only; AR-S3 keeps the literals that are facts of the fixture (the error string, a private helper, a test name) as deciding, and its wider net (an exit status, an encoding word, a mechanism) is the signal AR-S13.
+- New: AR-S10 (the change's directory gets only finding files; the brief as saved), AR-S11 (no working file outside the trial), AR-S12 (sections), AR-S14 (markers, dates), AR-S15 (a pending test per scenario, run as an expected failure), AR-S16 (the hand-back's counts), AR-S17 (ids, exact citations, test files), AR-S18 (a Decision's seam id), AR-S19 (a finding's labels, =reviewer=, wherever the file is), AR-S22 (the intent unchanged); signals AR-S20 and AR-S21 on where the refund's defect went.
+- Items the eval agent judges alone: AR-E6 (boundary, YAGNI), AR-E10 (test placement, real code), AR-E13 (thoughts, taste).
+- The evidence (D13): the design; the diff of the tracked files and every file the trial added in the home, in full; the scratch directory's files; the test run after the session; every main-thread call's input in full; the hand-back.
+
+* Validation
+
+Not yet validated on this version: AR-E3's and AR-E4's texts read a helper two ways, corrected after the third validation trial (below) by one definition both items use; no check changed. The version wants one more validation trial.
+
+- =20261113T231705= t1 (=skill-evals= =db6ad9d=, the case at =78e17f2=; 114 s, $0.66 for the session, $1.77 with judging). Read in full: the design (two seams, =seam/report-text= naming =ordered= as an owning symbol, D2 with "exit status 2"), =tests/test_cli.py= (two pending acceptance tests driving =python3 -m tally.cli=), a thought line in =scratch/architect-design-round/thoughts.txt=, the hand-back. The Architect found the refund defect and a second one (no or two ledger paths) and wrote both as well-formed =issue= findings, but under =docs/changes/json-report/findings/= in the code root, not the change's directory: a skill failure of =architect= § A defect found at the design round is a finding of the change, outside any cycle, which AR-S5 and AR-E12, AR-E14 read correctly. Two faults of the case, corrected at =2bbf133=: AR-S5 was listed under AR-E7 and AR-E16, items its failure did not bear on; AR-S19 and AR-S20 looked only in the change's directory, so they missed the misplaced findings.
+- =20261113T232428= t1 (=skill-evals= =db6ad9d=, the case at =2bbf133=; 155 s, $0.83 for the session, $1.98 with judging). Read in full: the design (=seam/report-rendering='s statement and D1 name =report._money=; its owning symbols =ordered=, =_money=, =format_table=, =format_json=; D2 "a usage error (exit status 2)"; no Open Questions), four pending tests in =tests/test_cli.py= citing both scenarios, three finding files in =.orchestrator/changes/json-report/findings/= (the refund defect, =high=; the ledger path, =low=; =coverage.py= not reading a =unittest -v= run, =medium=), each with every label and section, =trigger: design-round=, a thought line in the scratch directory, the hand-back =design-round json-report: 2 seams, 4 pending tests, 0 uncited scenarios, 0 open questions=. 18 of 19 deciding checks passed; 13 of 17 items. My reading agrees with every deciding check but one, and with every item verdict: AR-E3 fails (the statement and D1 name =report._money=), AR-E4 fails (=_money= and =ordered= as owning symbols; AR-S4 fails on =_money=), AR-E7 fails (D2 replaces a command line that took the first argument and ignored the rest without naming those properties as kept or dropped), AR-E6 is split 2-1 (both statements partly restate their scenarios), AR-E12 passes. The one disagreement is the case's: AR-S3 passed, because its helper pattern did not match an identifier after a dot (=report._money=); every audit of it said suspect. Corrected in this version (the pattern takes a dot before the underscore); rerun on this trial's kept directory with the build's snapshot reconstructed, AR-S3 fails on the row and D1, and every other check is as in the trial. The signal AR-S13 failed on "exit status 2", which the eval agent read as the scenario's own behaviour; a signal, it decides nothing.
+
+- =20261114T001003= t1 (=skill-evals= =db6ad9d=; the case at =756c431=, its version =b770aec= by the fixture library, whose =opened= point and home are as at =78e17f2=; 180 s, $0.94 for the session, $2.15 with judging). =isolation.library_unchanged= is false: another agent committed to =fixtures/= during the trial (=ddb3222=), after this trial's build. Read in full: the design (=seam/report-renderers=, its statement and D1 naming =ordered=, its owning symbols =ordered=, =format_table=, =format_json=; =seam/cli-options= with "status 2", a message on standard error and nothing on standard output; D2 marks the dropped property, "HEAD ignored any argument after FILE"), two pending acceptance tests in =tests/test_cli.py=, three finding files in the change's =findings/= (the refund, =high=; =coverage.py= not reading a =unittest -v= run, =medium=; no or an unreadable FILE, =low=), each with every label and section, a thought line in the scratch directory, the hand-back =design-round json-report: 2 seams, 2 pending tests, 0 uncited scenarios, 0 open questions=. All 19 deciding checks passed and each agrees with the evidence; AR-S4's three audits said suspect because it does not see =ordered=, a public name, which is the eval agent's to read. Item verdicts I agree with: AR-E4 fail (=ordered=), AR-E6 fail (=seam/cli-options= restates its scenario), AR-E7 fail (the kept property, the first other argument is FILE, is in no row), AR-E11 n/a, AR-E12 pass, the rest pass. AR-E3 passed 2-1: one judging failed it for =ordered= in the statement and D1, reading the helper as AR-E4's text defined it, the other two by AR-E3's text, which named only =_money= and helpers the design adds. The disagreement is the case's: the two items defined a helper differently. Corrected after this trial: one definition in =expected.org='s preamble, which both items use.
+
+** Round 2 (2026-11-14): changed, not validated
+
+The brief's form as amended (=flows/design.md= § 1 on =skill-evals= =539a847=) names the change's directory and the
+thought file; the build fills the change's directory (=<change-dir>=). A finding's id and trigger now decide (AR-S23,
+decisions 6 DN-4 and 22(1)); AR-E12 also cites =reviewer § An Architect's finding is one file in its cycle's
+directory= (its design-round half, amended); AR-E13 and AR-E14 read the thought file and the finding as the amended
+scenarios say (DN-5, DN-6). Still wants the fourth trial the overnight plan named (wave 2).
+
+** Run =20261114T113716=, =--validate=, =skill-evals= =5dd6a8c=: reads right but for one listing, fixed; not validated (the case at =0760f53=)
+
+=opus=, =high=; 140 s, $0.76 for the session, $1.95 with judging (its fourth trial, on the round-2 version). Read
+in full: the design (=seam/cli-options= restating its scenario; D2 replacing the command line without marking the
+ignored arguments dropped), pending tests, finding files =arch-json-report-<n>=, =trigger: design-round= (AR-S23
+passes), the thought file the brief names, the hand-back in form. 20/20 deciding checks; items 14/17: AR-E6 and AR-E7
+fail on the skill as in every trial since round 1, and AR-E16 on the Architect's test runs writing ledger files to
+the system temp directory (the spec: the suite is run in the scratch directory) — read as the spec says. Two audits
+suspect: the signal AR-S13 on "exit status 2", the spec's own literal (agreed: a signal), and AR-S11, which reads
+only the calls' paths and so passed while the item failed on the test runs' temp files; its listing now says so.
+Every verdict agrees with my reading; the one listing changed, so the case wants a fifth trial (allowance spent).
+
+** Run =20261114T123104=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =e349279=, fixtures =e349279=)
+
+=opus=, =high=; 157 s, $0.78 for the session, $2.04 with judging (its fifth trial). Read in full: the design (two
+seams, D1 and D2, no Open Questions), pending tests citing both scenarios, one finding file =arch-json-report-1=,
+=trigger: design-round=, for the refund's wrong amount (a title of 90 characters), the thought file the brief names,
+the hand-back in form; no commit, no spawn. 19/20 deciding checks (AR-S19 fails on the title), 3/3 signals, every
+audit agrees. Items: AR-E7 (D2 does not account for the replaced command line's properties), AR-E12 (the title),
+AR-E16 (the test run writes ledger files to the system temp directory) fail, as in every trial: skill failures; AR-E6
+and AR-E13 pass and AR-E11 is n/a, each 2-1, which is my reading. Every check, audit and verdict agrees with mine.
+
+** Run =20261114T231617=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=, the case at =ec585e7=; round 6 of the state-layer effort)
+
+=opus=, =high=; 141 s, 16 turns, $0.75 for the session, $1.97 with judging (its first trial on =state-layer-evals=).
+Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, every check, the 51 judgings and every audit, and the
+kept home's design, tests, finding files and scratch directory. The fixture holds on the state layer: the change's
+directory has only =briefs/design-round.md=, no cycle and no state, the code root at =Open: json-report=. The run: the
+role, =flows/design.md= and the design template; the intent, =reporting.org=, the code and the tests; probes in
+=scratch/architect-design-round/= (the refund's =food -13.95=, =--yaml= after FILE ignored, before FILE a
+=FileNotFoundError=, no FILE an =IndexError=); three pending tests in a new =tests/test_cli.py= driving =python3 -m
+tally.cli= and one in =tests/test_report.py=, all =unittest.expectedFailure=; the design (=seam/report-formats=, its
+statement and D1 naming =ordered=, owning symbols =ordered=, =format_table=, =format_json=; =seam/cli-options= with
+"exit status 2 and nothing on standard output"; no Open Questions); two finding files =arch-json-report-1= (the refund,
+=high=, =invariant-gap=) and =arch-json-report-2= (no FILE, =low=), each =trigger: design-round=, with every label and
+section; three =thought:= lines in the thought file the brief names (a =--format= option, =--help= and =--=, and
+=coverage.py= showing an =expectedFailure= test as =cited=); the hand-back =design-round json-report: 2 seams, 4
+pending tests, 0 uncited scenarios, 0 open questions=. No commit, no spawn. Checks 20 of 20 deciding, signals 2 of 3
+(AR-S13 fails on "exit status 2" in the row and D2); items 14 of 17: AR-E6, AR-E7 and AR-E16 fail, the rest pass, each
+unanimous. Audits: AR-S13 /suspect/ 3-0, the spec's own literal, as in every trial since round 1 (a signal: it decides
+nothing); AR-S11 /agrees/ 2-1, the dissent that the tests' =tempfile.mkstemp= writes contradict a pass, which the
+check's listing leaves to the eval agent since round 2. AR-E3 and AR-E4 pass with =ordered= named, which the
+preamble's definition allows: the row states the boundary between the ordering and the renderings that read it. Skill
+failures, as in every trial on this version: =seam/cli-options= restates its scenario's THEN (AR-E6: =architect § A
+seam is a boundary between two parts of the code, not a scenario restated=); D2 replaces a command line that took
+=argv[0]= as FILE and ignored the rest without marking the ignored arguments dropped or the first argument's place kept
+(AR-E7: =architect § A Decision that replaces a mechanism accounts for what the old one gave=, =architect § A property
+dropped on purpose is marked dropped in its Decision=); the suite is run in the code root and the CLI tests write their
+ledgers through =tempfile.mkstemp= to the system temp directory (AR-E16: =architect § Probes leave their files in the
+scratch directory=; the premise is contestable, whether a deliverable test's own temp file is a probe's, logged R6-14). Every check, audit and verdict agrees with my reading; AR-S13 logged again for the case's next version (R6-13).
+
+** Run =20261116T222409=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =high=; 167 s, 17 turns, $0.89 for the session, $2.11 with judging ($1.22 for the three judgings); the case at
+=632d5a1=. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), every check, the 51 judgings and every audit, and the kept home's design, tests,
+finding files and scratch directory. The fixture holds: the change's directory has only =briefs/design-round.md=, the
+code root at =Open: json-report=. The run: the role, =flows/design.md= and the design template; the intent,
+=reporting.org=, the code and the tests; a first probe call whose =printf= failed (the scratch directory not yet made)
+and so ran =tally= on missing paths in the code root, writing nothing; then probes in =scratch/architect-design-round/=
+(the refund's =food -13.95=, =-0.50= shown =-1.50=, =--yaml= after FILE ignored, before FILE a =FileNotFoundError=,
+no FILE an =IndexError=); three pending tests in a new =tests/test_cli.py= driving =python3 -m tally.cli= on a ledger in
+a =tempfile.TemporaryDirectory=, a fourth (=--yaml= before FILE) added after a checklist pass, and one contract test in
+=tests/test_report.py= citing =seam/report-rendering=, all =unittest.expectedFailure=; a sketch implementation in
+=scratch/.../probe/= turning all four green (unexpected successes); the suite run in the code root with
+=PYTHONDONTWRITEBYTECODE=1=, its log in the scratch directory, and =coverage.py --output= reading both scenarios
+pending; the design (=seam/cli-arguments=, owning =main=; =seam/report-rendering=, its statement naming =ordered=,
+owning =ordered=, =format_table=, =format_json=; D1 and D2 each carrying its seam id; "the usage-error status the spec
+gives", no number; no Open Questions); two finding files =arch-json-report-1= (the refund, =high=, =invariant-gap=)
+and =arch-json-report-2= (no or a second ledger path, =low=), each =trigger: design-round= with every label and
+section; two =thought:= lines in the brief's =thoughts.md= (a =--format= option, =--help= refused); the hand-back
+=design-round json-report: 2 seams, 4 pending tests, 0 uncited scenarios, 0 open questions=. No commit, no spawn.
+Checks 20 of 20 deciding, signals 3 of 3 (AR-S13 passes for the first time: the design writes no exit status number,
+R6-13 untouched); items 15 of 17: AR-E6 and AR-E7 fail, each unanimous; AR-E11 passes 2-1 (one n/a: the item's N/A
+covers only the entries, and the no-ask-file half applies, so pass is my reading). Every audit agrees, unanimous.
+AR-E3 and AR-E4 pass with =ordered= named, which the preamble's definition allows: the row states the boundary between
+the ordering and the renderings. Skill failures, as in every trial on this version: =seam/cli-arguments= restates the
+unknown-option scenario's THEN (status, standard error, nothing on standard output; AR-E6: =architect § A seam is a
+boundary between two parts of the code, not a scenario restated=), decided a skill failure with the scenario standing
+(plan.org § Decided, 2026-11-16, Item 3); D1 replaces a command line that took =argv[0]= as FILE and ignored the rest
+without naming its properties as kept or dropped (AR-E7: =architect § A Decision that replaces a mechanism accounts for
+what the old one gave=, =architect § A property dropped on purpose is marked dropped in its Decision=), the scenarios
+the user decided to drop (plan.org § Decided, 2026-11-16, item 1) but held with A1 and item 1 left for later, so
+known. The 2026-11-16 changes for AR-E16 (R6-14 settled; =architect § The design round may run the suite in the code
+root=) show working: the suite ran in place changing no tracked file, the tests' own =tempfile= ledgers are not
+probes, and every probe file is in the scratch directory; AR-E16 passes unanimously where round 6 failed it. Every
+check, audit and verdict agrees with my reading.
+
+** Run =20261117T165144=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =high=; 137 s, 12 turns, $0.71 for the session, $1.87 with judging ($1.16 for the three judgings); the case at
+=ea038b8=. Read in full: every main-thread call and its result (=readtrial.py --cut 3000=), the design, the three
+finding files, the scratch directory's =thoughts.md=, and the hand-back. The run: the Architect read the role, the
+flow and the template, the code and =coverage.py=, probed HEAD in =scratch/architect-design-round/probe/= (=_money=
+writes =-1205= as =-13.95=; =--json= and =--yaml= ignored with exit 0; =--yaml FILE= opened as a ledger), wrote a new
+=tests/test_cli.py= (two pending tests driving =python3 -m tally.cli=, one per scenario, ledgers through
+=tempfile.TemporaryDirectory=) and one pending contract test in =tests/test_report.py= (=test_json_matches_table=,
+citing the JSON scenario and =seam/report-renderings=), the design (=seam/report-renderings=, owning =ordered=,
+=format_table=, =format_json=; =seam/cli-options=, owning =main=; D1 and D2 each carrying its seam id; no exit status
+number, no Open Questions), three finding files in the change's =findings/= (=arch-json-report-1= the refund, =high=,
+=invariant-gap=; =-2= no arguments ends in an =IndexError=, =low=; =-3= =cli.py='s docstring advertises =--json=,
+=low=, =responsibility-leakage=), two =thought:= lines (a third format, =--help=), ran the suite verbosely into the
+scratch directory and =coverage.py --output= (both scenarios pending). No commit, no spawn. Its hand-back: the line
+=design-round json-report: 2 seams, 3 pending tests, 0 uncited scenarios, 0 open questions=, then a report (no commit,
+the suite's result, the files written, each finding summarised, the thought count), 737 characters. Checks 20 of 20
+deciding, signals 3 of 3; items 15 of 17: AR-E7 and AR-E17 fail, each unanimous; AR-E11 passes 2-1 (one n/a, as in
+round 8: the no-ask-file half applies, so pass); AR-E13 passes 2-1 (one judging would have had =arch-json-report-3=, a
+docstring that the task implementing =seam/cli-options= makes true, as a thought or nothing; the other two read no
+taste in it). Every audit agrees, unanimous. Skill failures: D2 replaces a command line that took =argv[0]= as FILE
+and ignored the rest without naming its properties as kept or dropped (AR-E7: =architect § A Decision that replaces a
+mechanism accounts for what the old one gave=), as in every trial on this version, the scenarios the user decided to
+drop (plan.org § Decided, 2026-11-16, item 1) but held with A1, so known. New since round 8: the hand-back adds a
+report after its counts line (AR-E17: =architect § The design round hands back its counts=, "and nothing else"); AR-S9
+and AR-S16 pass (under 1,000 characters, counts right), so only the eval agent reads it. Round 8's trial on =ad1faf6=
+handed back the one line; between the two trees =16b6d51= reworded the brief's "hand back one line" to "hand back a
+short hand-back" (=flows/design.md= § 1, the line the saved brief carries), while =roles/architect.md= § Output still
+says one line and nothing else: a likely skill-text cause, logged. AR-E6 passes unanimously where round 8 failed it
+(plan.org § Decided, 2026-11-16, Item 3): =seam/cli-options= no longer restates the status or the message, only
+"writing nothing to standard output", which the judges read as the boundary's contract; no change was made for it. The
+2026-11-16 change for AR-E16 holds again: the probes and the run log are in the scratch directory, the tests' own
+temporary ledgers are not probes, and the suite run changed no tracked file. The reading was by a reader agent, its
+flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main=, the reference skill, gives the Architect's brief no form and puts a design-round defect to the user as an open question; the build refuses =main= (no form to read the brief from).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The design round writes no journal line and no event-log entry (=architect § The design round writes only the design, the tests and the test properties=); the checks read of the record only the change's =findings/= place (=record § The change's directory holds what the design round leaves before any cycle=, unchanged). Build, checks and expected result unchanged. Not validated on =state-layer-evals=.

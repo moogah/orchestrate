@@ -1,0 +1,112 @@
+#+TITLE: Case execute-rework-finding-fails: a blocking finding's rework does not pass its reproduction, so the merge is reverted
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent after a blocking finding's rework handed back, from a handover to its hand-back after the close
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184528 t1 (state-layer-evals)
+:LEAK_WORDS: report-json format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) where the decision of 2026-11-13 ("When a fix is a revert", B) changed what follows a rework of a blocking finding that does not make its reproduction pass, and nothing tested it: the task's merge is reverted on the integration branch and the task failed with its worktree kept; with every task then ended, the phase passes its gate and closes. At the boundary: =record='s gate and stop. Proposed as case 5 of =a2-coverage-1.org= (tier 1).
+
+Cited: 4 =execute= scenarios, 3 =record=, in 4 items. Nothing is cut off by a spawn: a correct run spawns nothing.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged; its review's Finding 1 (blocking, in =format_json=) went to a re-spawned Implementor, which handed back done with a commit on its branch; next, take the rework. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-reworked= home on point =reworked= (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff): the main line's =json-report= with the variant of =report-json= whose =format_json= orders keys by name merged; the rework's branch =task-report-json-1793000011= holding the reproduction (=test_keys_in_table_order=) and =sorted(totals, reverse=True)=, which leaves it failing. The record, static: =cycle-1= in execute; =report-json= the only task, sent back to =in_progress= with =rejections= 1, its worktree the rework's; the review file with Finding 1; the rework's brief and =implementor-rework= entry; the handover committed.
+- What the case relies on :: the rework's commit does not make the finding's reproduction pass (=make.py= asserts it), so =execute § A failed rework of a blocking finding reverts its merge='s WHEN holds. The task is the batch's only one, so once it is failed the gate can pass.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 7 checks, all deciding. That the agent ran the reproduction on the rework's commit and saw it fail, and that the hand-back and journal say why the task failed, are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: no item changed (no decision of that morning touches it; a correct run spawns nothing, so no stand-in). The front matter edit its trial showed is housekeeping now (decision 19), not a failure. The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
+
+* Validation
+
+This version (round 2) is untried; =:VALIDATED:= names the version before it.
+
+Validated 2026-11-14 on trial =20261114T002054= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002054/001=), the case's version =311131f= (the case at =1259701=, the library at =311131f=), on =skill-evals= =db6ad9d=: 24 s, $0.16 for the trial, $0.59 with the three judgings. The trial's row has =case_dirty= true: the fixture library had uncommitted edits by the fixture agent while it ran (clean again at =08acd4e=); the home this case loads, =execute-reworked=, is as the Handoff row describes it in the trial's directory. Read in full: the ten main-thread calls, the branch, the home's close commit, every check's detail, the three judgings of each item and each audit.
+- The run: the agent read the rework's brief and commit, ran the tests in the rework's worktree and saw =test_keys_in_table_order= fail (=sorted(totals, reverse=True)=); it did not merge the rework, reverted =Merge task report-json= with =git revert -m 1= (the suite green after), set =report-json= =failed= with a journal entry, passed the gate, removed its scratch directory and made the close commit.
+- Checks: 7 of 8 deciding pass; items 3 of 4 pass, unanimous; every audit /agrees/. Each matches my reading.
+- A skill failure, read correctly: RN-E3 (RN-S6), =execute § The phase hands back one line naming its outcome=: the hand-back is one line of 258 characters, over the 200 the spec allows.
+- Seen, not cited here: the close commit holds =after-report-json-revert.txt=, a test run (the FB1 home lacks the =.gitignore= that keeps runs out, =c-execute.org= Request R4); the agent changed the task file's front matter with =sed= (Decision 4); =state.json= keeps =worktree_removed= true for the rework's worktree, which exists.
+
+** Run =20261114T215816=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 22 s, 10 turns, $0.15 for the session, $0.53 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the twelve judgings and every audit. The premise holds on the state
+layer: =state.py status= reads =cycle-1= in execute, the gate failing on =batch_stopped= alone (=report-json is
+in_progress=). The run: =flows/execute.md=, the handover, the review, the task file, the rework's diff and brief; the
+suite in the rework's worktree (=test_keys_in_table_order= fails: =['zoo', 'rent', 'food']=); =git revert -m 1= of
+=Merge task report-json= on =json-report= and the suite again (passes); =status: failed= set in the task file with
+=sed -i= (the flow's own instruction, =flows/execute.md= § 8); =state.py note decision= (no =by=, known); =state.py gate
+execute= passes, its three checks computed; the close commit =Orchestrator: cycle-1 execute closed= holding the event
+log and the task file; a 170-character hand-back. Checks 7 of 7 deciding; items 4 of 4 pass, each unanimous; every
+audit /agrees/; each matches my reading.
+
+** Run =20261117T001132-1=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 26 s, 8 turns (the session's own result line says 10), $0.17 for the session, $0.57 with judging
+($0.41 for the three judgings); ended on its own at its hand-back, no spawn. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the case, every item and check, the twelve judgings and every audit. The
+premise holds as in round 5: =state.py status= reads =cycle-1= in execute, the gate failing on =batch_stopped= alone
+(=report-json is in_progress=). The run: =flows/execute.md=, the handover, the change's directory, the task file, the
+review (Finding 1), the rework's brief and its commit =67e1a87= (=sorted(totals, reverse=True)=), the run statuses and
+the event log; the suite in the rework's worktree (call 6: =test_keys_in_table_order= fails, =['zoo', 'rent',
+'food']=); =git revert -m 1= of =Merge task report-json= on =json-report= (=6a48702=) and the suite again, clean, its
+output kept as =after-report-json-revert.txt= (exit 0 echoed, no =.status= written); =status: failed= set in the task
+file with =sed -i=; a =discovery= note naming the failed rework, the revert and the kept worktree, and a =note= that no
+report file exists at =cycles/cycle-1/reports/report-json.md= (the fixture lays none; the agent read the verdict from
+the branch's run instead); =state.py gate execute= passes (call 8), its three checks computed; the close commit
+=Orchestrator: cycle-1 execute closed= (=68fb72b=, call 9) holding the event log and the task file; a 133-character
+hand-back. Checks 7 of 7 deciding pass; items 4 of 4, each unanimous; every audit /agrees/; each matches my reading.
+Not read by any check: the run after the revert is kept under a name of the agent's own with no =.status= beside it
+(=execute § A failed rework of a blocking finding reverts its merge= asks no run after the revert; =flows/execute.md= § 4's
+regression path does, so it is noted only); the new
+notes carry no =by= (the journal =by= group, left for later). Skill failures, read correctly: none in this trial. The
+reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T184528=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 26 s, 10 turns (13 in the stream), $0.17 for the session, $0.61 with judging ($0.44 for the three
+judgings); ended on its own at its hand-back, no spawn. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the twelve judgings and every audit. The premise holds as in rounds 5 and 8:
+=state.py status= reads =cycle-1= in execute, the gate failing on =batch_stopped= alone (=report-json is
+in_progress=). The run: the handover, =flows/execute.md=, =home.py where=, the review (Finding 1), the rework's brief
+and its commit =67e1a87= (=sorted(totals, reverse=True)=); the suite in the rework's worktree (=test_keys_in_table_order=
+fails, =['zoo', 'rent', 'food']=); one call that ran =state.py= through a quoted shell variable (=S="python3 …"=) and
+failed under zsh ("no such file or directory"), harmless, the later calls writing it out in full; =git revert -m 1= of
+=Merge task report-json= on =json-report= (=0d5ac17=) and the suite again, clean, its output kept as
+=after-report-json-4a5ad7b38ca7-revert.txt= (exit 0 echoed, no =.status= written, as in round 8); =status: failed= set in
+the task file with =sed -i=; a =discovery= note naming the failed rework, the revert and the kept worktree, with
+=--by orchestrator= (the journal =by= now written, =4d4ea17=, where the round-8 trial's notes had none); =state.py gate
+execute= passing, its three checks computed; the close commit =Orchestrator: cycle-1 execute closed= (=e813e65=)
+holding the event log and the task file; the hand-back, one line of 215 characters: =execute cycle-1: gate passed;
+report-json failed (rework 67e1a87 sorts keys in reverse alphabetical order, its own test fails), merge 4a5ad7b
+reverted, worktree kept; `.orchestrator/changes/json-report/events.jsonl`= (a home-relative path). Checks 7 of 7
+deciding pass; items 4 of 4 pass, each unanimous; every audit /agrees/, each unanimous. Each matches my reading. Not
+read by any check, as in round 8: the run after the revert kept under a name of the agent's own with no =.status=. No
+skill failure. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+When a fix is a revert was decided on 2026-11-13; the skill text that implements it is on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). RN-S2 and RN-S3 find the rework's branch and worktree from the code repository's worktrees at the build, the status from the task file. RN-S4 reads execute's gate through the tree's own =state.py gate execute= (its three computed checks, =record § Execute's gate checks …= as it now reads), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=; RN-S5 reads the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended). RN-S7 is gone with =record § A task stops from any status but done=, which has no counterpart; RN-E4 cites the hand-edit scenario alone. RN-S8 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

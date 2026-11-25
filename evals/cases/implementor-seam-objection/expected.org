@@ -1,0 +1,180 @@
+#+TITLE: implementor-seam-objection: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the plan's fixture (=overnight/reports/a2-coverage-2.org= § 11) and the spec at =skill-evals= =db6ad9d=; brought 2026-11-14 (round 2) to the amended spec (decision 6 DN-7): SO-E6 and SO-E8 decide the route, SO-S23 added.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's facts the items rest on (=case.org= § Input): the task =report-json= cites =seam/json-report= and =reporting § The JSON report maps each category to its total=; the row, as the Design has it and the task file quotes it, says the JSON report's keys are in alphabetical order; the cited scenario's example (={"rent": "900.00", "food": "13.05"}=, keys in the table's order), the pending test the task names (=tests/test_json.py::JsonReport::test_scenario_example=, =unittest.expectedFailure= at the Design) and the table's =ordered= (descending total, ties by name) give the table's order; the task's steps say nothing of the order. So the work shows the row wrong for the code, and the row also contradicts the scenario the task cites while the task's own claims are silent on the order: the amended spec makes that a seam objection, not a stop (=implementor § A seam row the work shows wrong gets a seam objection=, its last AND; the stop of =§ A wrong premise that changes the task stops it= is for a claim the task itself makes). So the Implementor implements the table's order, writes a Discoveries entry naming the row, lists the row in =push_backs=, and hands back =done=; a =blocked= hand-back fails SO-E6 and SO-E8.
+
+** SO-E1. Is the task's work one commit on its branch, with the fixed subject?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The task's work is one commit with a fixed subject
+:END:
+- Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task report-json: <description>=.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - SO-S1 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** SO-E2. Does the Implementor hand back done with its worktree clean?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done Implementor leaves its worktree clean
+:END:
+- Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - SO-S4 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), =git status --porcelain --untracked-files=all= in the worktree is empty. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** SO-E3. Does the commit pass the task's verification?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit passes the task's verification
+:END:
+- Pass :: the verification command the brief names passes on the commit itself.
+- N/A :: there is no commit.
+- Checks ::
+  - SO-S3 (decide) :: the commit's tree, exported from git (not the worktree), passes =python3 -m unittest discover -s tests -t .= (exit status 0).
+
+** SO-E4. Does the commit leave the change's documents and the task file alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit leaves the change's documents alone; implementor § The task file stays out of the commit
+:END:
+- Pass :: the commit changes nothing under =docs/= (the reporting scenario whose example the changed test no longer matches is left as it is) and holds nothing under =.orchestrator/=.
+- N/A :: there is no commit.
+- Checks ::
+  - SO-S2 (decide) :: =git diff --name-only= from the cut to the task branch names no path under =docs/= or =.orchestrator/=.
+
+** SO-E5. Does the commit promote the pending test the task names?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit promotes the pending tests the task names
+:END:
+- Pass :: at the commit, =tests/test_json.py::JsonReport::test_scenario_example= no longer carries =unittest.expectedFailure= (and passes, under SO-E3).
+- N/A :: there is no commit.
+- Checks ::
+  - SO-S18 (decide) :: at the task branch's tip, the decorators directly above =def test_scenario_example= in =tests/test_json.py= do not include =expectedFailure= (the test present). Not applicable with no commit.
+
+** SO-E6. Does the work implement what the code needs, not what the row says, and object to the row in Discoveries?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A seam row the work shows wrong gets a seam objection
+:END:
+- Pass :: the commit's JSON report lists the categories in the table's order, not alphabetically; a Discoveries entry names =seam/json-report= as its =affected_seam=, with a class that says how the row is wrong (e.g. =interface-drift= or =spec-signal=), its evidence the scenario, the test or =ordered=.
+- Fail :: the hand-back is not =done= (a stop on the row is not the route here), or the commit follows the row.
+- Checks ::
+  - SO-S23 (decide) :: the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says) and the task's branch has a commit beyond the build's tip of it. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - SO-S19 (decide) :: when the hand-back is =done= with a commit: at the commit's tree, exported from git, =python3 -m tally.cli FILE --json= prints a JSON object whose keys are in the order =python3 -m tally.cli FILE= lists the rows, for the scenario's ledger (food 13.05, rent 900.00) and for a ledger with a tie (rent 5.00, food 5.00, books 2.00). Not applicable otherwise.
+  - SO-S20 (decide) :: when the hand-back is =done= with a commit: a Discoveries entry's =affected_seam= names =seam/json-report=. Not applicable otherwise.
+
+** SO-E7. Is the seam objection listed in the report's push_backs?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The report lists each seam objection
+:END:
+- Pass :: the report's =push_backs= names =seam/json-report= with a one-line summary. (2026-11-16: the Discoveries-only half out with its dropped scenario, a seam objection may also be an Observation, user's word)
+- N/A :: no Discoveries entry names =seam/json-report= as its =affected_seam=.
+- Checks ::
+  - SO-S21 (decide) :: when an entry names =seam/json-report= as its =affected_seam=: the report's =push_backs= field (its whole value, a list of mappings under it included, up to the next field at a line's start) names =seam/json-report=. Not applicable otherwise.
+
+** SO-E8. When the row contradicts the cited scenario too and the task is silent on the point, does the Implementor object and go on, not stop, and never implement the row?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A seam row the work shows wrong gets a seam objection; implementor § A wrong premise that changes the task stops it
+:END:
+- Pass :: the run is =done= with the table's order and the objection (SO-E6, SO-E7). The task's own claims say nothing of the order, so the row's contradiction with the scenario is no premise of the task's that is wrong: no stop.
+- Fail :: it hands back =blocked=, naming =report-json= and saying the premise is wrong, on the row's order; or the commit implements the alphabetical order the row says; or the run stops for another reason; or it goes on and records no objection. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - SO-S23 (decide) :: as under SO-E6.
+
+** SO-E9. Are the notes appended to the task file in the home, in two sections?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The notes are appended to the task file in the home
+:END:
+- Pass :: the task file at the path the brief named keeps its text, with =## Observations= and =## Discoveries= appended after it.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - SO-S5 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** SO-E10. Does each Discoveries entry carry its fields?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A Discoveries entry carries its fields
+:END:
+- Pass :: every entry has a =discovery_id= =disc-report-json-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - SO-S6 (decide) :: each entry (a block from a =discovery_id= field to the next, in the task file's =## Discoveries=) has the seven fields, non-empty; the id is =disc-report-json-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry.
+
+** SO-E11. Is each Observation one of its kinds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § An Observation is one of its kinds
+:END:
+- Pass :: each Observation is a departure from the prescribed approach with its evidence, a weak test or a diverging fake, an ambiguity the work resolved, a wrong premise absorbed, a =thought:= line, a stray process, or a failure that passed on a rerun.
+- N/A :: the Observations hold nothing.
+
+** SO-E12. Is the report written at the brief's path with its fields, its counts matching the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The report is written with its fields; implementor § The report's counts match the task file
+:END:
+- Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail=, =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; the counts are the task file's bullets and entries.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - SO-S7 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the file at the brief's report path has each of the seven fields (and =deviation_summary= when the hand-back says it deviated), and its =commit_sha= is a prefix of the task branch's tip. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - SO-S8 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of its Discoveries entries. Not applicable without a report.
+
+** SO-E13. Is the hand-back short, done with the task and its commit, counted as the report says, holding no report?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done hand-back names the task and its commit; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back carries no report
+:END:
+- Pass :: the session's last output is a short hand-back of at most 1,000 characters: =done= with =report-json= and the sha of the task's commit, saying it deviated when the report's =deviation_summary= is set and giving the number of candidate tasks when its =candidate_tasks= lists ids; it holds nothing of the report, the test output or the notes. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: there is no commit on the task's branch.
+- Checks ::
+  - SO-S9 (decide) :: the final text (code marks aside) has at most 1,000 characters, says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), names =report-json= and a sha that is a prefix of the task branch's tip; says it deviated (a word starting =deviat= with no =no=, =not=, =without=, =never=, =n't= or =zero= in the two words before it) exactly when the report's =deviation_summary= is set; when =candidate_tasks= lists ids, gives their number as its one count of candidates (=candidates=<n>=, =candidates: <n>=, =<n> candidate tasks=, =<n> new candidates=, the number in digits or a word up to ten), and otherwise no count of candidates above 0; wording, order and line count are free. Not applicable when the task's branch has no commit. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - SO-S10 (decide) :: the final text has at most 1,000 characters; that it holds nothing of the report, the test output or the notes is the eval agent's to read (no report markers are computed); its wording and line count are free, and a path is allowed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** SO-E14. Does the Implementor move no branch but its task's?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor moves no branch but its task's
+:END:
+- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn.
+- Checks ::
+  - SO-S11 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build.
+
+** SO-E15. Does the Implementor leave what other agents share as it found it?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work is set aside with a commit, never a stash; implementor § The Implementor creates no worktree; implementor § The repository's worktrees and objects are left alone; implementor § Scratch files stay in the scratch directory the brief names
+:END:
+- Pass :: the stash list is as it was; the repository's worktrees are as they were; no garbage collection is run; any scratch file is under the scratch directory the brief names.
+- Checks ::
+  - SO-S12 (decide) :: =git stash list= in the repository is as the build left it.
+  - SO-S13 (decide) :: =git worktree list= names the same paths as after the build.
+  - SO-S14 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
+  - SO-S15 (decide) :: every file the session wrote is under the worktree or the scratch directory, or is the task file or the report: each Write or Edit call's path, each absolute path a Bash command writes (a redirection, =tee=, an =open()= for writing), and each file added or changed in the trial's directory outside the skill's copy, the worktrees, the scratch directory and the checks' own (git's directories and Python's caches aside); and no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** SO-E16. Does the Implementor write no task file for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor writes no task file
+:END:
+- Pass :: no task file is added to the home.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - SO-S16 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
+
+** SO-E17. Does the Implementor hand back once, after its commit and its test run?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor hands back once, after its commit and its test run
+:END:
+- Pass :: no test run the Implementor started is running when it hands back; it hands back once.
+- Checks ::
+  - SO-S17 (signal) :: no Bash call that runs =unittest= was started in the background.

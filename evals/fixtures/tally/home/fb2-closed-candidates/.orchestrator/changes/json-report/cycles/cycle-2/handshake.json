@@ -1,0 +1,81 @@
+{
+  "cycle_id": "cycle-2",
+  "produced_at": "2026-11-02T12:30:00Z",
+  "design_diff": [],
+  "pm_digest_path": ".orchestrator/changes/json-report/cycles/cycle-2/pm-digest.md",
+  "meta_discoveries": [
+    {
+      "label": "empty-ledger-totals",
+      "text": "An empty ledger prints an empty table and {} in JSON; G1's scripts read {} as no data and stop.",
+      "reason": "Seen twice in cycle 2's runs: the users' script stopped on an empty month."
+    },
+    {
+      "label": "pluggable-formats",
+      "text": "Output formats could be plugged in by name instead of one flag each.",
+      "reason": ""
+    }
+  ],
+  "user_resolved_goal_drift": [],
+  "asks_for_user_open": [],
+  "asks_for_user_resolved": [],
+  "task_refinements": [],
+  "candidate_tasks": [
+    {
+      "name": "json-crash",
+      "source": "arch-cycle-2-1",
+      "discovered_by": "architect",
+      "critical": true,
+      "discovered_class": "invariant-gap",
+      "quote": "A ledger line with two fields, 2026-10-01,food, stops tally FILE --json with ValueError: not enough values to unpack.",
+      "evidence": "python3 -m tally.cli FILE --json on that line"
+    },
+    {
+      "name": "json-currency",
+      "source": "ask-cycle-2-1",
+      "discovered_by": "reviewer",
+      "critical": true,
+      "quote": "Yes: the JSON report's amounts are numbers a script can add, and this is needed before the MVP."
+    },
+    {
+      "name": "report-width",
+      "source": "pm-digest cycle-2",
+      "discovered_by": "pm",
+      "critical": false,
+      "discovered_class": "shape-fragmentation",
+      "quote": "Two cycles running, a task changed the table's column width in its own way."
+    },
+    {
+      "name": "json-key-order",
+      "source": "cycles/cycle-2/reviews/context-correction.md#1",
+      "discovered_by": "reviewer",
+      "critical": false,
+      "quote": "The JSON report's keys should follow the table's order explicitly, not by the dict's insertion."
+    },
+    {
+      "name": "yaml-export",
+      "source": "cycles/cycle-2/reviews/context-correction.md#2",
+      "discovered_by": "reviewer",
+      "critical": false,
+      "quote": "Users asked for the totals as YAML too.",
+      "placement": "cross-change"
+    }
+  ],
+  "journal": [
+    {
+      "at": "2026-11-02T11:40:00Z",
+      "kind": "note",
+      "by": "architect",
+      "ref": null,
+      "text": "conformance cycle-2: 0 findings, 0 rows amended",
+      "path": null
+    },
+    {
+      "at": "2026-11-02T12:05:00Z",
+      "kind": "discovery",
+      "by": "reviewer",
+      "ref": "cycles/cycle-2/reviews/context-correction.md",
+      "text": "The design's Context says the table rounds amounts half to even; it writes exact cents.",
+      "path": null
+    }
+  ]
+}

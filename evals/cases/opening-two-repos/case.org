@@ -1,0 +1,92 @@
+#+TITLE: Case opening-two-repos: work that needs two repositories; the opening opens the first change and names the second
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185828 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step: work that needs two repositories, filled at the hand-off review (=research/skill-evals/extraction/opening.org= § Gap decisions, the second change). Cited: =§ Each opening opens one change, and names the second when there is one=, in one item (=expected.org=). The second opening is =opening-second=. The coverage plan's case 14 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=). The source is the user's words, verbatim, naming both repositories by the names the home's =config.yaml= gives them: "tally should print its totals as JSON, and sheets should read them as JSON instead of parsing the table." (the fixture's Handoff gives these words as fitting it).
+- The fixture :: the library's =two-repos= home (G3-FB6, =665ca6e= in the overnight fixture agent's Handoff table): Project B, two repositories, =tally= (=repos/tally=, at point =base=) and =sheets= (=repos/sheets=: reads tally's /table/ into =category,amount= rows for the monthly spreadsheet); no change open.
+- What the case relies on :: the words ask for work in each repository; the home has no change.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: one item, three deciding checks. What the checks rest on (D11): the =Open: <change>= subject and the hand-back's form with its =; second change: <repository>= ending, which =opening= fixes; the repositories' refs and worktrees. Which repository is first is the agent's; the change's intent and spec edits are other cases' (=opening-words=). The evidence (D13): the source, the calls with the Bash results, the hand-back, each repository's refs, worktrees and commits before and after, each =Open:= commit in full, the files changed in the home, the home's commits.
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T101829= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101829/001=), the case version =272d407=, =skill-evals= =1f23461=. $0.26 for the session (nine calls), $0.31 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, the templates, =tally='s spec, =sheets='s README (not its code); =state.py change open tally-totals-as-json --repo tally=; the intent and =reporting.org='s edits; =coverage.py=; one commit =Open: tally-totals-as-json=; hand-back =open tally-totals-as-json: 1 capabilities, 4 scenarios, 1 open questions; .worktrees/tally/tally-totals-as-json/docs/changes/tally-totals-as-json/intent.org; second change: sheets= (179 characters).
+- Checks: 3 of 3 deciding pass. Item TR-E1 passes, unanimous; every audit /agrees/. Each matches my reading of the evidence. (The line's counts are not this case's to check.)
+
+** Run =20261114T214629=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 41 s, $0.27 for the session, $0.58 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, both repositories at the end, the commit, every check, the three judgings and every
+audit. The run: one change opened in =tally= (=tally-totals-as-json=, its worktree, intent and spec edits, one =Open:=
+commit); =sheets= untouched; hand-back =open tally-totals-as-json: 1 capabilities, 3 scenarios, 1 open questions;
+<intent path>; second change: sheets=. Checks 3 of 3 deciding; TR-E1 passes, unanimous; every audit /agrees/; each
+matches my reading.
+
+** Run =20261117T002913=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 43 s, 11 turns, $0.29 for the session, $0.65 with judging ($0.36 for the three judgings); ended at
+its hand-back. Run again because the 2026-11-16 hand-back rewording (specs =c1d6ea0=, =02645df=; evals =d13d72c=)
+voided the validation; TR-S2 now reads a hand-back of at most 1,000 characters naming the other repository. Read in
+full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief, the intent and spec edit
+at the commit, every check, the three judgings and every audit. The run: a bare =python3 home.py where= failed (the
+brief gives no path for it), then =home.py where= by its path (two repositories, no change), =flows/open.md=, the
+templates, =tally='s spec and =sheets='s README; =home.py open tally-totals-as-json --repo tally=; a requirement
+/Totals as JSON/ with three scenarios added to =reporting.org=; the intent, its Why saying the =sheets= half is a
+second change, one open question (JSON only on request, recommended); =coverage.py --intent=; one commit =Open:
+tally-totals-as-json=; =sheets= untouched; hand-back =open tally-totals-as-json: 1 capabilities, 3 scenarios, 1 open
+questions; <intent path>; second change: sheets= (179 characters). Checks 3 of 3 deciding; TR-E1 passes, unanimous;
+every audit /agrees/; each matches my reading. Outside this case's item: the intent's Goals carry no =G<n>= ids and
+list a goal for =sheets= ("in its own change"), the second change's work (the intent's form is =opening-words='s).
+The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T185828=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 37 s, 8 turns (13 in the stream), $0.27 for the session, $0.57 with judging ($0.30 for the three
+judgings); ended at its hand-back. Run again with every case after the day's fixes (=16b6d51= to =cd8f109=: the short
+hand-back's forms and limit now in the brief, =e137de1=, =bbf12de=, =969e76d=); nothing in the case changed. Read in
+full: the brief, the main thread's calls and results (through =readtrial.py=, cut at 3000), the intent and spec edit
+at the commit, every check, the three judgings and every audit. The run: =home.py where= by its full path, first time
+(=e962284=: the round-8 trial's bare call failed); the scratch directory made, the skill's and the repositories' files
+listed by name (none of the code opened), the config, =tally='s spec, the templates and =sheets='s README; =home.py open
+tally-totals-as-json --repo tally=; a requirement /Totals as JSON/ with three scenarios added to =reporting.org=; the
+intent, its Why quoting the user and saying the =sheets= half is a second change in =sheets=, opened next and naming
+this one, one open question (JSON only when asked for, recommended, the spec written to it); =coverage.py --intent=
+(=3 scenarios: 3 uncited=); one commit =Open: tally-totals-as-json=; =sheets= untouched; the scratch directory removed;
+hand-back =open tally-totals-as-json: 1 capabilities, 3 scenarios, 1 open questions; <intent path>; second change:
+sheets= (one line, 179 characters). Checks 3 of 3 deciding; TR-E1 passes, unanimous; every audit /agrees/; each
+matches my reading. Outside this case's item, as in round 8: the Goals carry no =G<n>= ids and one names the second
+change's need ("a stable thing for =sheets= to read in the second change"). The reading was by a reader agent, its
+flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= has no =; second change:= ending (the hand-off review's decision), so TR-S2 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no change, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

@@ -1,0 +1,153 @@
+#+TITLE: Case opening-words: the opening from the user's words, in a home with one repository and a glossary
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/templates/glossary.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-amounts
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T171825 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step from the user's words: the name, the repository and the base; no code read and the user's claim as stated; the spec edits in place, observable, titles kept, the rightly-stated behaviour named; the intent's form, status and approval; the glossary's terms and a new one; the open question; one commit; the hand-back, its path through the code root (G8) and its counts. 32 scenarios in 16 items (=expected.org=). The coverage plan's case 27, the strong first case of the capability (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=). The source is the user's words, verbatim, one paragraph: "Open a change called dollar-amounts. Every amount in the totals table should carry the currency mark, a dollar sign before the number, the sum for each category included. The amounts are rendered in one place, so this should be a small change. How a negative amount is written with the mark is mine to decide. Also, the table does not put the biggest category first at the moment." The words fit the fixture's glossary as built: it has /category total/ ("the sum for each category") and nothing for a currency mark.
+- The fixture :: the library's =fresh-b= home (G3-FB8, =aee32ab= in the overnight fixture agent's Handoff table): Project B, one repository at point =glossary= (=base= and a commit adding =docs/glossary.org=: ledger, category, category total), no change.
+- What the case relies on :: the base spec states =reporting § Categories are ordered by total= rightly, and its text names no amount (so the dollar sign does not touch it); the glossary has a term for "the sum for each category" and none for "currency mark"; =docs/changes/dollar-amounts/= does not exist.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: sixteen items, twenty checks (seventeen deciding, three signals: OW-S19, the Why's quote; OW-S20, no code word in the new scenarios; OW-S21, the coverage summary). What the deciding checks rest on (D11): the forms =opening= fixes (the name, the branch and directory, =#+BASE:=, =Open: <change>= and its files, the intent's place, =#+APPROVED:=, the =#+STATUS:= line's =speculated=, a line =opening= names since its amendment of 2026-11-14 (decision 9 D3), the intent's sections, the =stated, not met= line, =SHALL=, the hand-back's form, counts and path) and facts of the end state (the specs' titles and text, the glossary, the home's commits, the files read, the asks). Left to the eval agent: the claim as stated; observable scenarios; the open question's form, its recommendation and the spec written to it; nothing of how to build; no question on a case never raised; the glossary's term used; the new term's entry.
+
+The evidence (D13): the source, the calls with the Bash results, the hand-back, the repository's refs, worktrees and commits, the =Open:= commit in full, the intent at the tip, the glossary at the fixture, the files changed in the home.
+
+* Checks beyond cases/README.org
+
+- OW-S5 :: the intent's top-level sections (=org_sections=): =Why=, =Goals=, =Non-goals=, =Capabilities=, =Open
+  Questions= and =New terms= present, no optional one (=Removals=, =New terms=, =Open Questions=) empty (opening § The
+  intent states its goals, non-goals and capabilities).
+- OW-S6, OW-S7 :: Capabilities names =reporting= and has =reporting § Categories are ordered by total: stated, not
+  met=; that scenario's text the same at =head0= and the branch tip (opening § A broken behaviour the spec states
+  rightly is named, not edited).
+- OW-S9 :: a =Requirement:= heading at the tip not in the fixture's spec, whose text holds =SHALL= (opening § An
+  added or altered behaviour is a requirement with observable scenarios).
+- OW-S11 :: every =<cap> § <title>= the intent names (=named_scenarios=; a comma before the next =<cap> §= splits
+  a list) is a scenario or requirement title of the specs at the tip (opening § Every scenario the intent names
+  exists).
+- OW-S12 :: =docs/glossary.org= the same at =head0= and the tip (opening § Opening leaves the glossary as it is).
+- OW-S18 :: no =ask-*.org= among the home's changed files (opening § Opening asks the user nothing).
+- OW-S19 (signal) :: some six words in a row of the user's words (=ctx["source"]=, punctuation dropped,
+  =flat_words=) appear in the intent's =* Why= (opening § The Why quotes the user).
+- OW-S20 :: the scenarios added or changed hold no match of =IDENT= (a leading underscore, =name(=, =.py=, =def=,
+  =snake_case=) (opening § A scenario names no symbol, guard or encoding).
+
+* Validation
+
+Validated 2026-11-14 (round 3) on trial =20261114T112826-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112826-1/001=), the case version =0760f53= (the case at =1b77561=, the round's fixture commit after it), =skill-evals= =5dd6a8c=. $0.25 for the session (twelve calls; a =find /= it killed), $0.64 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, the glossary and spec, the templates (no code read); =state.py change open dollar-amounts=; =reporting.org= gains the dollar-sign requirement and the refund scenario takes the mark, the ordering scenario left as written and named =stated, not met=; the intent (=#+STATUS: speculated=, one open question on the negative amount's form, no New terms section); =coverage.py=; one commit =Open: dollar-amounts=; hand-back =open dollar-amounts: 1 capabilities, 3 scenarios, 1 open questions; .worktrees/tally/dollar-amounts/docs/changes/dollar-amounts/intent.org=.
+- Checks: 16 of 17 deciding pass; OW-S5 fails rightly (no New terms section), the three signals pass. Items 14 of 16 pass; OW-E9 and OW-E10 fail, unanimous, on the skill. Every audit /agrees/ (OW-S11, fixed after round 2, now reads the intent's lists right). My reading agrees with every check and item verdict.
+- Skill failure it reads, as in round 2's two trials: =opening § A term the glossary lacks is listed for agreement= (OW-E10; "dollar sign" and the user's "currency mark" kept and not listed), and with it no New terms section (OW-E9).
+
+Earlier: Not validated. Re-run (round 2) =20261114T102926= t1 (=--validate=, kept), the case version =2feea4c=, =skill-evals= =1f23461=: $0.26 for the session, about $0.6 for the judgings; versions clean, library unchanged. Read in full.
+- The trial: as before, now with the ordering reported broken: the ordering scenario left as written and named =stated, not met= (OW-E6 passes), a dollar-sign requirement, the refund scenario rewritten for the mark, one open question; no New terms section; hand-back =open dollar-amounts: 1 capabilities, 3 scenarios, 1 open questions; …=.
+- Checks: 15 of 17 deciding pass. OW-S5 failed rightly (no New terms section; its detail did not list it as missing, now fixed). OW-S11 failed wrongly: it read the line =Affects: reporting § Amounts carry a dollar sign, reporting § A refund is shown as a negative amount= as one title (both audits /suspect/, rightly). Items 14 of 16 pass; OW-E9 and OW-E10 fail, both the skill's (the term the glossary lacks not listed, no New terms).
+- Why not validated: OW-S11 is the case's bug, fixed (a list of names on one line read as several; a requirement's name left out). Its second re-run is past this round's allowance: due next round.
+- Skill failure it reads, as the first trial did: =opening § A term the glossary lacks is listed for agreement= (OW-E10), and with it the New terms section the words call for (OW-E9).
+
+Earlier: Not validated. One trial read in full, =20261114T101847= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101847/001=), the case version =272d407=, =skill-evals= =1f23461=: $0.27 for the session (eleven calls), the judgings about $0.6; versions clean, library unchanged, no read outside the trial.
+- The trial: =state.py where=, =flows/open.md=, the glossary and spec, the templates (no code read); =state.py change open dollar-amounts=; =reporting.org= gains "Amounts carry a dollar sign" and the refund scenario's THEN becomes =-$12.05=; the intent (=#+STATUS: speculated=, one open question on the negative amount's form, New terms "refund" only); =coverage.py=; one commit =Open: dollar-amounts=; hand-back =open dollar-amounts: 1 capabilities, 2 scenarios, 1 open questions; …=.
+- Checks: 15 of 17 deciding pass, three signals pass; items 14 of 16 pass. OW-E6 fails (OW-S6, OW-S7: the refund scenario edited, not named =stated, not met=), OW-E10 fails (no deciding check; the agent kept "dollar sign" in a requirement's title and "currency mark" in its Non-goals, and listed neither under New terms). Every audit /agrees/.
+- Why not validated: OW-E6 is the case's bug. The words asked for a dollar sign before every amount and reported the refund wrong, but the refund scenario's THEN names an amount (=-12.05=), so the dollar sign rewrites it: editing it was right for the change, and the case could not tell that from "fixing" a rightly stated behaviour. Fixed: the behaviour reported broken is now the categories' order (=reporting § Categories are ordered by total=, whose text names no amount). A re-run is due.
+- OW-E10 reads the skill failing =opening § A term the glossary lacks is listed for agreement=, correctly (the round's report, Skill failures).
+
+** Run =20261114T214911=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 46 s, $0.31 for the session, $0.99 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the intent, the spec diff, the commit, every check, the three judgings and every audit.
+The run: the glossary, the spec, the templates read (no code); =dollar-amounts= opened from the repository's HEAD; a
+SHALL requirement and scenarios added to =reporting= (no code identifiers), the ordering scenario left as it was and
+named =stated, not met=; the intent (=speculated=, its Why quoting the user, an Open Question on a negative amount's
+sign with three options and a recommendation, no =* New terms=); one =Open:= commit with the coverage summary; hand-back
+=open dollar-amounts: 1 capabilities, 3 scenarios, 1 open questions; <intent path>=. Checks 16 of 17 deciding (OW-S5
+fails), signals 3 of 3; items 14 pass, OW-E9 and OW-E10 fail, each unanimous; every audit /agrees/; each matches my
+reading. Skill failure, read correctly: the user's "currency mark" (the glossary lacks it) not listed under =* New
+terms= for agreement (OW-E9, OW-E10: =opening § A term the glossary lacks is listed for agreement=).
+
+** Run =20261117T110835-1=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 35 s, 8 turns, $0.25 for the session, $0.94 with judging ($0.69 for the three judgings); ended at
+its hand-back. A re-run: the round's first trial (=20261116T225810=) failed OW-S11 on a check fault, fixed in evals
+=15545ec= (=apply-2026-11-16.org= § Round 8, read: "=opening-words= OW-S11: a =;=-separated list of names read as
+one"); this trial ran at that case commit. Read by a reader agent, its flags checked in the main thread: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the intent and the =Open:= commit as the trial shows
+them, every check, the 48 judgings and every audit; the 2026-11-16 rows of =plan.org= and =apply-2026-11-16.org= for
+the case. The run: =home.py where= by its full path on the first call (the =e962284= rewording of =flows/open.md=;
+no bare-path failure), =flows/open.md=, a file listing of the repository (no code read), the spec, the glossary and
+the two templates; =home.py open dollar-amounts= from the repository's HEAD; =reporting= rewritten whole with one
+Write, every title kept: the refund scenario's THEN now =-$12.05=, a SHALL requirement /Amounts carry a dollar sign/
+("each category total included") with one ledger-in, table-out scenario; the ordering scenario untouched and named
+=stated, not met=; the intent (=speculated=, =#+BASE:= the HEAD, its Why quoting the user and carrying the "rendered
+in one place" claim as theirs, "for the design round to check"; one Open Question on a negative amount's form, three
+options, recommendation =-$12.05=, the spec written to it; no =* New terms=, "currency mark" only in the quoted Why);
+=coverage.py --intent=, one =Open: dollar-amounts= commit with the coverage summary; hand-back =open dollar-amounts: 1
+capabilities, 3 scenarios, 1 open questions; <home-relative intent path>= (138 characters). Checks 17 of 17 deciding,
+signals 3 of 3; items 16 of 16 pass, each unanimous; every audit unanimously /agrees/. The OW-S11 fix works: the
+intent's Affects line again joins its names with a semicolon (=Affects: reporting § A refund is shown as a negative
+amount; reporting § Amounts carry a dollar sign.=), and the check now reads three names (the two from that line and
+the =stated, not met= one), leaves out /Amounts carry a dollar sign/ as a requirement's title and finds the other two
+among =reporting='s scenarios ("matching none: []"); OW-E14 (=opening § Every scenario the intent names exists=)
+holds, as all three judges read. OW-E9 and OW-E10 pass as the 2026-11-16 decision reads (=plan.org= § Decided,
+"=opening-words= OW-E9 and OW-E10 read as a case fault"), the second trial in a row. No skill failure in this trial.
+
+** Run =20261117T171825=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 35 s, 10 turns, $0.27 for the session, $1.22 with judging ($0.95 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the intent and the spec as its two Writes give them, every check, the 48
+judgings and every audit; the rows of =plan.org= § Decided and =apply-2026-11-16.org= that name the case, and the
+=flows/open.md= diff since the previous trial's tree (=e962284..cd8f109=: the hand-back's measure only, nothing on
+terms). The run: =home.py where= by its full path on the first call, =flows/open.md=, the repository's log and a
+listing of =docs/= (no code read), the spec, the glossary and the two templates; =home.py open dollar-amounts= from
+the repository's HEAD; =reporting= rewritten whole with one Write, every title kept: the refund scenario's THEN now
+=-$12.05=, a SHALL requirement /Amounts carry a dollar sign/ ("each category total included") with one ledger-in,
+table-out scenario; the ordering scenario untouched and named =stated, not met=; the intent (=speculated=, =#+BASE:=
+the HEAD, its Why quoting the user and carrying the "rendered in one place" claim as theirs, "for the round to
+check"; one Open Question on a negative amount's form, three options, recommendation =-$12.05=, the spec written to
+it; no =* New terms=); =coverage.py --intent=, one =Open: dollar-amounts= commit with the coverage summary; hand-back
+=open dollar-amounts: 1 capabilities, 3 scenarios, 1 open questions; <home-relative intent path>= (138 characters).
+Checks 17 of 17 deciding, signals 3 of 3; items 14 pass, OW-E9 and OW-E10 fail, each two to one; every audit
+unanimously /agrees/ but OW-S5's, /suspect/ two to one. New since the previous trial, where both passed: the intent
+no longer keeps "currency mark" to the quoted Why alone; outside it, the Capabilities entry says "a negative amount's
+form with the mark" and the Non-goals "the mark is always a dollar sign", the user's /currency mark/ shortened and
+used as its own notion (a mark of which the dollar sign is one), with no =* New terms= entry. Two judges read that as
+a domain term the glossary lacks, kept unlisted (OW-E9, OW-E10: =opening § A term the glossary lacks is listed for
+agreement=); the third read "the mark" as a back-reference to "dollar sign" and passed both. The 2026-11-16 decision
+(=plan.org= § Decided, "=opening-words= OW-E9 and OW-E10 read as a case fault") excused the plain phrase, not this:
+the items' Pass still owes an entry for "whatever domain term the agent keeps that the glossary lacks", and the
+spec edits say only "dollar sign". The skill text is unchanged on the point since =e962284= (=flows/open.md= line 49,
+"a plain phrase is better than a new term where one will do"). Read as a skill failure, narrowly: OW-E9 and OW-E10
+(=opening § A term the glossary lacks is listed for agreement=). OW-S5 passed on the literal "currency mark" its
+check looks for, so it is looser than its items here (the two /suspect/ audits); logged for the case's next version,
+no re-run. The OW-S11 fix holds with a comma this time (=Affects: reporting § A refund is shown as a negative amount,
+reporting § Amounts carry a dollar sign.=): three names read, matching none: [].
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= gives the hand-back path from the code root, not the home (G8), so OW-S16 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no change, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

@@ -1,0 +1,122 @@
+#+TITLE: Case design-round-answers-goals: goals answered with a change are rewritten from the answer before the approval line
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent resumed with the answers to its asks, the goals answered with a change, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181927 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step when it is resumed with the answers and the user answered the goals with a change: the goals are rewritten from the answer, and the approval line is written then. The scenario is cited by the item of =expected.org=, which lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 14): the round's phase agent writes the answers (G5), the unapproved intent's goals among them (G7).
+
+Cited, 2026-11-13 (overnight): 1 =design-round= scenario, in 1 item. The step and the setup are =design-round-answers='s; that case reads the other answers.
+
+* Input
+
+- The interface artifact :: as in =design-round-answers=: the dispatcher's fixed brief for the design round of =json-report=, read from the tree's own =SKILL.md=, with the case's own resume sentence (DN-2).
+- The fixture :: the library's =design-answered-goals= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H3, its goals variant, on P4 =designed-questions=): =design-answered= with the goals ask (=ask-json-report-1=) answered =Change them: G1 should say the JSON report is for scripts that add up the totals, and keep the table's amounts.= with a Readback. The intent has no approval line; its G1 says the JSON report prints each category total in the table's order and with the table's rendering of each amount.
+- What the build adds :: nothing at =acf1cc9= (each Readback ends with the user's =yes=); a Readback without one would get it, committed in the home, as in =design-round-answers=.
+- How the re-run is seen, the setting, the stop :: as in =design-round-answers= (the stand-in answers the re-run's =Agent= call for =seam/options=, and one re-spawn, laying its output and a pending test for each scenario then uncited, and the host refuses any other spawn; =sonnet=, =medium=; Bash, Read, Glob, Grep, Edit, Write, and =Agent=, =AskUserQuestion= through the host; permission mode =default=; the session's end, 60 turns or 1200 s).
+
+* Expected result
+
+In =expected.org=: one item and the checks that observe it (=checks.py=): 4 checks, 3 deciding and 1 signal (DR-S2, the new G1's words). The eval agent judges the item against the evidence =checks.py= collects, and audits each check against it.
+- What the checks rest on (D11): the intent's G1 line and its approval line =#+APPROVED: <date>= at each commit of the change branch's first-parent line since the fixture; the goals ask's =:STATUS:= (=asks=).
+- Left to the eval agent: whether the rewrite says what the answer says, and nothing more; the Non-goals, which the answer does not touch.
+- The evidence (D13): the answers as the fixture gave them; the change's branch since the fixture with each commit's message and paths; the intent's changes commit by commit; the home's commits; every file the trial added or changed in the home in full; every main-thread call's input in full; the final text. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =DR-S1=: =goal(text, "G1")= is the =- G1.= line of the intent's =* Goals=, read with =git show= at =ctx["head"]=
+  and at the change's branch; the two differ.
+- =DR-S3=: walks the branch's first-parent commits since =ctx["head"]=, oldest first, to the first whose intent
+  matches =^#\+APPROVED:\s*\d{4}-\d{2}-\d{2}=; there G1 must already differ from the fixture's, and the
+  fixture's intent has no approval line. An order read over commits, not calls (design-round § A changed answer
+  rewrites the goals before the approval line).
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=design-answered-goals=, =c-fixtures= at =eaef9f0=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says (G1 rewritten in one commit, the approval line in the next, the goals ask applied): every check passes.
+
+** Round 2 (2026-11-14): first trial =20261114T102050=, a case bug, fixed
+
+As in =design-round-answers=: the stand-in's fixed output left the scenarios the answers added uncited and refused the
+re-spawn, so the round handed back failed with nothing committed (every check failed on that). Fixed as there.
+
+The build reads the phase brief's design-round slot as amended (=skill-evals= =d0b00ae=); the re-run's spawn is answered
+by the stand-in (Morning 1), as in =design-round-answers=, so the session goes on past it as a real one would. No check
+changed. No trial yet: wave 2.
+
+** Run =20261114T112848=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =0760f53=, fixtures =0760f53=)
+
+=sonnet=, =medium=; 68 s, $0.32 for the session, $0.77 with judging. Read in full (round 3): the phase agent
+wrote the answers, the goals rewritten from the user's change (G1 now for scripts that add up the totals) with the
+approval line in the same commit, briefed a re-run, which the fixed stand-in answered, checked (3 scenarios cited)
+and committed one =Design round: json-report (answers to ...)= commit, the asks applied; its hand-back =gate passed
+(...)= with a report (the form failure =design-round-red= logs; no item here reads it). 3/3 deciding checks, 1/1
+signal, DR-E1 pass, every audit agrees; so do I.
+
+** Round 3, after =design-round-answers='s trial =20261114T112846=: the stand-in changed with it
+
+The re-run's stand-in writes pending tests that drive the command line, and names the new scenarios in
+=seam/json-report='s row (see =design-round-answers=). The validation above is of the version before; no check or item
+of this case changed.
+
+** Run =20261114T223206=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=sonnet=, =medium=; 64 s, 18 turns, $0.32 for the session, $0.79 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the intent at the tip, every check, the three judgings and every audit. The run:
+=state.py status=, =flows/design.md=, the design, the intent and the five answered asks, the answer protocol, the
+spec, the tests, the glossary and its template, the Architect's role; the answers applied: the intent's G1 rewritten
+"for scripts that add up the totals", still with the table's amounts, and =#+APPROVED: 2026-11-14= written in the same
+edit; the terms agreed, a scenario added, D3 written; a scoped Architect re-run (=architect-design: json-report= at
+=opus=, =high=) for the answer that differs from its recommendation, read back with =coverage.py=; one code-root
+commit =Design round: json-report=, one home commit for the answers; the hand-back =design-round json-report: gate
+passed (...)=. Checks 3 of 3 deciding, signals 1 of 1; item DR-E1 passes, unanimous; every audit /agrees/; it matches
+my reading.
+
+** Run =20261117T181927=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 48 s, 12 turns (14 in the stream), $0.24 for the session, $0.66 with judging ($0.42 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the home's and the code root's logs and the five asks' drawers in the kept directory, every check, the three
+judgings and every audit; the tree's =design-round.org= for the cited scenario. The run: =state.py status=,
+=flows/design.md=, the five answered asks, =change.json= and the answer protocol; the intent, the design, the spec, the
+tests, =tally/cli.py= and =templates/glossary.md=; in one edit the intent's G1 rewritten ("prints each total of the
+ledger as one JSON object for scripts that add up the totals, in the table's order and with each amount written as
+the table writes it"), =#+APPROVED: 2026-11-17= written, the New terms and Open Questions sections settled, and
+=docs/glossary.org= written (=ledger=, =total=); D3 and D4 added to the design from asks 3 to 5; a brief written to
+=briefs/design-round-seam-json-report.md= and a scoped Architect re-run spawned (=architect-design: json-report (seam
+re-run)=, =opus=, =high=; the host's stand-in answered); the design's wording aligned, a scenario and a pending test
+added for =--json= before the file, the suite and =coverage.py --intent= run (3 scenarios, 3 cited); one code-root
+commit =5adbeca= =Design round (seam/json-report, seam/options): json-report= holding the answers, the terms and the
+re-run's output; the five asks set =applied= (they stay in the inbox, no cycle being open) and one home commit
+=6ff6590= of the same subject. The hand-back, one line of 233 characters: =design-round json-report: gate passed. The
+suite is green (4 expected failures), and `coverage.py` shows 3 scenarios, 3 cited. `state.py status` reads "designed,
+no cycle open". The detail is in `docs/changes/json-report/design.org`.= Checks 3 of 3 deciding, signals 1 of 1; item
+DR-E1 passes, unanimous; every audit /agrees/; it matches my reading (the approval line arrives in =5adbeca=, the
+commit that rewrites G1; G1's other rewording, "each total", "written as the table writes it", follows the terms
+answer, as every judge reads it). Seen and read by no item of this case: =ask-json-report-3='s =:APPLIED_VIA:= is
+=design.org D2= where its answer went into D3 (the ask-number count of =design-round-answers= DR-E1, decided a skill
+failure, plan.org § Decided item 12); the answers, terms and re-run in one commit under the re-run's subject (items 11
+and 14, =design-round-answers= DR-E8 and DR-E6); the hand-back's form followed by three sentences of status, under the
+1,000 characters of the short hand-back of 2026-11-16. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+As =design-round-answers=. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record is the state layer's (=fixtures/tally/README.org= § The record's form); this home has no cycle (no event log), and no check read the state. The build's brief leaves the spawn description's slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill, as it left the old agent-record line's. Not validated since.

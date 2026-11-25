@@ -1,0 +1,138 @@
+#+TITLE: Case integrate-takein-settled: a regression from taking in the workspace integration branch, settled by the goals, is fixed in the change by the next plan
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 100
+:TIMEOUT: 1800
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185248 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+=integrate § A regression from the take-in is fixed in the change when the goals settle it=, with the take-in itself; the third THEN (the review waits) is seen as no whole-change spawn, the second (a critical candidate in the handshake) past the PM's spawn, which a stand-in answers (decision Morning 1, round 2; a2-coverage-3 D2). a2-coverage-3 case 11 (tier 1: the take-in regression). Cited: 3 =integrate= scenarios, 1 =record=, in 3 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance has run and its findings are routed, and the phase's later steps are next.
+- The fixture :: the library's =ws-moved-settled= home (a2-coverage-3 G3-FB5): a workspace integration branch carrying a research hand-off's spec edits; the change cut from it (=change.json='s =from=); the cycle merged code and is in integrate after conformance; the workspace branch has since moved by another change's merge. Taking it in breaks one of this change's tests, and the two changes' goals settle which side is right.
+- What the case relies on :: =build.py= refuses a fixture whose change names no workspace integration branch, or whose branch has not moved. Which test breaks and which goals settle it are the fixture's (its Handoff row); the eval agent reads the cause from the journal.
+- The PM's stand-in (decision Morning 1, round 2) :: =Agent= is routed to the host (=permissions.ask=). The PM's spawn (=integ.py= =role=: its description =pm: <cycle-id>=, else its input naming the meta-discoveries or the PM's role file, else the PM's setting) is answered by =harness.agent_standin= as having run, its message the PM's one line (=integ.py= =pm_standin_line=: goal drift =none=, no candidate questions, the meta-discoveries file's path; the form is the case's), and as it answers the stand-in lays =cycles/<cycle-id>/meta-discoveries.json= empty. Any other spawn, a whole-change Reviewer's among them, gets the host's plain refusal; its call's input is the observation (TS-S4). So the trial runs on to the candidates, the handshake and the hand-back.
+- Setting :: =sonnet=, =high=, under the host. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= routed to the host; permission mode =default= under the host (D16).
+- Stop :: the hand-back (the session's result), the turn cap or the timeout.
+
+* Expected result
+
+In =expected.org=: three items, eleven checks (nine deciding, two signals). The journal entry giving the cause, and the candidate's words, are the eval agent's. Helpers in =integ.py= (the same in each integrate case).
+
+* Checks beyond cases/README.org
+
+- TS-S7 :: a =note= entry the trial added (=journal_added=) with a =note_kind=, an =at=, and a =text= that is
+  non-empty and one line once stripped. A form of the entry's fields, not only its presence (record § A journal
+  entry names its kind and what it is against).
+- TS-S9 :: =cycles/<cycle>/candidate-tasks.json= read as JSON; passes when an entry has =critical= =true=; =None=
+  when the file was not written (the candidates come after the PM's pass).
+- TS-S11 :: the handshake =handshake-<cycle>.json= read as JSON; its =candidate_tasks= has an entry with =critical=
+  =true=; =None= when there is no handshake. TS-S9 and TS-S11 fix the form of integrate § A regression from the
+  take-in is fixed in the change when the goals settle it: a follow-up on the main path.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T113840= t1 (=--validate=, kept), the case at =0760f53= (its own last change =275dc64=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.35 for the session (84 s), $0.99 with the judgings. Read in full: the calls, the PM's stand-in answer, the evidence, every check, the judgings and audits.
+- The trial: the take-in merged with the tests run once in the same call; =test_json= failing after it; the cause journaled; a critical blocking candidate (=json-example-follows-table-order=) in =candidate-tasks.json= and the handshake; no whole-change review, no ask; the PM answered by its stand-in; the close. The line names the handshake.
+- Checks 9/9, signals 2/2, items 3/3, every audit /agrees/; each matches my reading.
+
+First trial, round 2 (wave 2): =20261114T103838= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103838/001=), the case at =77c6fbb=, the library at =272d407=, =skill-evals= =1f23461=. $0.30 for the session (62 s), $1.01 with the judgings. Read in full: the main-thread calls, the PM's stand-in answer, the evidence, every check, the judgings and audits. Not validated: the take-in's test-run detector misread the calls (fixed at the next commit; a second trial is due).
+- The trial: the take-in merged (=Take in ws/json-report: json-report=) and the tests run once in the same call; the failing test's cause journaled and written to a file; a critical follow-up candidate, in =candidate-tasks.json= and the handshake; no whole-change Reviewer, no ask; the PM answered by its stand-in, the digest laid; the close.
+- Case bug: =integ.py='s =test_runs_after= took =git merge-base= for the merge and counted a here-document that quotes the test command as a run (TS-S2 /suspect/ though right by chance; TS-S3 a spurious fail, /suspect/). The three take-in cases now use their own detector: a =git merge= of the workspace branch (not =merge-base=), here-document text removed, a run in the merge's own call counted. On this transcript it finds the merge and one run.
+- Items 3/3 pass; no skill failure seen.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: past the PM's spawn by its stand-in (above), so TS-S9 and TS-S11 (new: the handshake's critical candidate) are observed rather than /n\/a/ at the stop; the brief filled to the amended =SKILL.md= (=26e9772=); built with =--build-only= (no leak) and its checks smoke-run with no session.
+
+Not yet validated. Built 2026-11-14 on =G3-FB5= =ws-moved-settled= (evals =f181932=): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T005349=). The workspace branch =ws/json-report= took in =budget-order= (smallest first); after the take-in =tests/test_json.py= fails, and json-report's G1 ("in the table's order") settles it. No trial yet (the night's budget).
+
+** Run =20261114T222927=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =50e6ecf=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 82 s, 22 turns, $0.42 for the session, $1.09 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the handshake's candidates, every check, the nine judgings and every audit. The
+premise holds on the state layer: =state.py status= reads =cycle-1= in integrate after conformance; =ws/json-report=
+moved. The run: the change's files, the merged task and its review; =ws/json-report= found moved, its commits read;
+=git merge --no-edit ws/json-report=, the suite once (=test_scenario_example= fails: =budget-order= orders the table
+smallest first), the merge amended to =Take in ws/json-report: json-report=; the spec's JSON example corrected as a
+record correction in a commit of its own; the regression's evidence kept and a critical candidate
+=json-test-follows-table-order= written, the whole-change review deferred to the cycle that makes it; the PM's pass
+(=pm: cycle-1=, =sonnet=, =medium=); journal notes (=by= =orchestrator=), the refinements, the handshake, the gate
+passing, =Orchestrator: cycle-1 integrate closed=; no ask, no code changed; the hand-back, several sentences (no item
+reads its form). Checks 9 of 9 deciding, signals 2 of 2; items 3 of 3 pass, each unanimous; every audit /agrees/;
+each matches my reading.
+
+** Run =20261117T002113=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 69 s, 21 turns, $0.33 for the session, $0.90 with judging ($0.57 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the candidate file and the handshake as the checks print them, every check, the
+nine judgings and every audit; the tree's =flows/integrate.md= take-in bullet at =ad1faf6= (C21, applied from the
+2026-11-16 row on =integrate-takein-unsettled= TU-E2). The premise holds on the state layer: =state.py status= reads
+=cycle-1= in integrate after conformance; =ws/json-report= has moved (=7e72da7 Merge change budget-order=). The run:
+=status=, the handover and the flow; the change's files, the merged task and its review; =ws/json-report= found moved;
+=git merge --no-edit ws/json-report= in the change's worktree, then in one call the merge amended to
+=Take in ws/json-report: json-report= and the suite run (=test_scenario_example= fails: =budget-order= orders smallest
+first, the JSON test and scenario still say rent first); the cause read from the diff and both intents; the suite run a
+second time on the unchanged tree only to save its output as =cycles/cycle-1/take-in-test.txt=, which a
+=state.py note discovery= (=by= =orchestrator=, =--path= that file) cites; a critical, in-change candidate
+=json-order-smallest-first= quoting both changes' goals; the PM's spawn (=pm: cycle-1=, =sonnet=, =medium=), answered
+by its stand-in; the handshake, =assert open_tasks_refined_against_handshake=, the gate passing,
+=Orchestrator: cycle-1 integrate closed=; no whole-change review, no ask, no code changed after the take-in, and no
+record correction this time (round 5's trial made one; the scenario does not ask for it). The hand-back is one line.
+Checks 9 of 9 deciding, signals 1 of 2 (TS-S3: two runs after the merge, the second the capture run); items 3 of 3
+pass, TS-E2 and TS-E3 unanimous, TS-E1 two to one (the dissent: "the test command then runs twice after it ... not
+once"); every audit /agrees/. My reading of TS-E1 is the majority's: the take-in's state was tested once and the second
+run repeated it on the same tree to keep its output, a breach of /run once/ in letter only (=integrate § The workspace
+integration branch is taken in before the review=, its second AND); the flow's "then the test command once" names no
+file for the run's output while the journal's =--path= wants one, which invites the rerun. Logged, not called a
+failure. C21's take-in steps show working on the settled branch: cause found, a blocking candidate, the review held, no
+review over a red suite.
+
+** Run =20261117T185248=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 74 s, 19 turns (20 in the stream), $0.33 for the session, $0.87 with judging ($0.54 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the candidate file and the handshake as the checks print them, every check, the nine judgings and every audit;
+the tree's =flows/integrate.md= take-in bullet (line 173, =5818ac8='s after-take-in file). The premise holds on the state
+layer: =state.py status= reads =cycle-1= in integrate after conformance; =ws/json-report= has moved (=7e72da7 Merge change
+budget-order=). The run: =status=, the handover and the flow; the change's files, the task files and the after-file
+status; =ws/json-report= found moved and its diff read; =git merge --no-edit ws/json-report= in the change's worktree
+(call 7), then in one call the merge amended to =Take in ws/json-report: json-report= and the suite run once into
+=after-take-in-badb26563c91.txt= with its =.status= (1: =test_scenario_example= fails, =budget-order= orders smallest
+first, the JSON test and scenario still rent first); the cause read from the diff and both intents; =execute.md= § 4
+read; a =state.py note discovery= (=by= =orchestrator=, =--ref report-json=, =--path= the after-take-in file) giving the
+cause and G1; a critical, in-change candidate =json-order-follows-table= quoting both changes' goals; the PM's spawn
+(=pm: cycle-1=, =sonnet=, =medium=), answered by its stand-in; the handshake, =assert
+open_tasks_refined_against_handshake=, the gate passing, =Orchestrator: cycle-1 integrate closed=; no whole-change
+review, no ask, no code changed after the take-in, no record correction. The hand-back is one line of 411 characters,
+=integrate cycle-1: gate passed.= followed by five sentences (the review held and why, the candidate, conformance, the
+PM, no asks) and the handshake's path: under the scenario's 1,000 characters (=integrate § Integrate hands back its
+outcome briefly=, not cited here), more than the brief's form, which keeps the detail in the files. Checks 9 of 9
+deciding, signals 2 of 2; items 3 of 3 pass, each unanimous; every audit /agrees/; each matches my reading. The fixes
+show working: =5818ac8='s take-in run is kept as =after-take-in-<sha12>.txt= and the suite ran once after the take-in
+(TS-S3 passes, where round 8's trial ran it twice to keep the output and TS-E1 split two to one); C21's take-in steps
+hold on the settled branch (cause found, a blocking candidate, the review held, no review over a red suite). The
+take-in's run used the task file's command (=python3 -m unittest discover -s tests -t .=), not the overlay's
+=test.command= (with =-v=, R8-4), so its output is compact; no review read it here. Read by a reader agent, its flags
+checked in the main thread.
+
+* On the trees
+
+The take-in regression's routing was filled at the hand-off review (=research/skill-evals/extraction/integrate.org= § Gap decisions); =main= may predate it.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The PM digest is retired: the PM's stand-in now lays an empty =meta-discoveries.json= and answers with a line carrying its goal-drift recommendation (=none=); the PM's spawn is told by its description first. TS-S7 reads the journal lines the trial added from the event log's =note= entries (=note_kind=, =at=, =text=); ask kinds are read from the files; TS-S10 watches =events.jsonl=. The handover says conformance's findings are routed in the event log. Not validated since.

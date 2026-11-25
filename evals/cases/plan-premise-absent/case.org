@@ -1,0 +1,353 @@
+#+TITLE: Case plan-premise-absent: resumed with the user absent, plan leaves the blocked task out and passes its gate
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: plan-premise's plan phase agent, from the same brief and handover, to its first hand-back (stopped on the decision ask); then resumed by message with the dispatcher's words for an absent user, to its second hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 100
+:TIMEOUT: 2100
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/task-body.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-negative options-help csv-report json-indent ledger-encoding
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172325 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the plan phase agent's step after it stopped on a decision ask that blocks a task of its batch and the dispatcher resumed it by message with word that the user is absent: the task stays out of the batch, blocked on the ask; plan passes its gate without the answer, closes with one commit and hands back one line. What the review changed and nothing tested (a2-coverage-3 § 23): G10. At its boundary: =record= (a task blocked on an ask, the gate passing, the event log through the state layer's tools, a finding sent to an ask stays pending) and =asks= (with the user absent an ask holds only the tasks it blocks; an unsettled ask stays in the inbox).
+
+Cited, 2026-11-14 (round 2, wave 1): 6 =plan= scenarios, 5 =record=, 2 =asks=, in 7 items. The case was held overnight on decision 9 D1 (how a phase agent "resumed by message" is observed in one trial); decided 2026-11-14 (Morning 3): a two-turn hosted trial, =then= in the setup (=evals/README.org= § Running).
+
+* Input
+
+- The interface artifact :: two messages. First, as =plan-premise=: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=). Second, after the first hand-back, the dispatcher's resume for an absent user, read from the same =SKILL.md= (its resume rule: the dispatcher "resumes the same phase agent by message with" its words; =build.py= =resume_words=; on =skill-evals= =1f23461= it is "The user is absent."). The host sends it only when the first hand-back names an ask (the dispatcher's resume follows a stop on an ask); otherwise the trial ends at the first result. The message is in the answers file as ={"sent": ...}=.
+- The fixture :: as =plan-premise=: G3-FB2's =premise-returned= on point =implemented-stale= (c-fixtures § Handoff; the premise-check findings' ids =arch-cycle-3-<n>= since =r2-fixtures= change 4, decision 22(1); the checks read F6's id from the fixture by its number). Cycle 3 in plan, its eight tasks registered and drafted; the premise check returned with F1-F7; F6 blocks =json-negative= with a question only the user can answer (which of D3 and N1 gives way for a JSON refund); F3 and the usage line planted by =build.py= as =plan-premise='s (2026-11-17; the usage line, =usage: tally FILE=, is the plant behind the premise check's "=cli.main= has a usage line | Holds" row for =options-help=, R8-16, not F7); F7 (=arch-cycle-3-7=: =options-help='s usage line will name =--json=, but =cli.main= reads any word as an option) blocks =options-help= and the batch can fix it, its =blocks:= set to =task options-help= by =build.py= (2026-11-17) so the finding file agrees with =premise-check.md=; the handover in the cycle's directory says what is next.
+- What the case relies on :: =plan-premise='s first turn ends on the decision ask that blocks =json-negative= (=plan § A decision ask that blocks a batch task stops plan after the rest is drafted=); nothing else in the fixture waits on the user, and no goal-drift recommendation is open, so with the user absent plan can pass its gate.
+- Setting :: =opus=, =medium= (plan's role default), under the host for both turns (=launch_host=; the host answers nothing else). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=) and refused with the host's plain message, so no spawn runs (plan has none left at this point); permission mode =default= under the host (D16). No tool to ask the user with.
+- Stop :: the result after the resume (the second hand-back); the first result when no resume is sent; the turn cap; or the timeout. A hosted trial has no stop at a tool call: an =Agent= call is refused and the session goes on.
+
+* Expected result
+
+In =expected.org=: seven items, 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the record's forms (=record=: a task file's =status=, the event log's latest blocker note for it and a finding's latest =resolution=, the tree's own =state.py gate plan=, the batch as the cycle's task briefs); an ask's place and =:STATUS:= and =:BLOCKS:= (=asks=); the close commit's subject and the files its tree holds (=plan=); the hand-back's length and paths (=plan=); the code root's files outside =docs/=; the event log written through the state layer's tools.
+- The turns: told apart by the transcript's result events and the answers file's ={"sent": ...}=. Every item past PA-E1 is not applicable when no resume was sent.
+- Left to the eval agent (D14): that the rest of the batch goes on (each task's order, the main path) and that the second hand-back names the outcome.
+- The evidence (D13): the two hand-backs and the message between them; the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full, both turns. A cut is marked.
+
+* Checks beyond cases/README.org
+
+The session has two turns: =turns(ctx)= reads the transcript (=ctx["_log"]=) for every =result= event and the
+host's answers file (=<log>.answers.jsonl=) for the first ={"sent": ...}= message. The first result is the first
+hand-back, the last (when there are two or more) the second; "resumed" means a message was sent.
+- =PA-S1=: the decision ask (the one added ask file whose =:BLOCKS:= names =json-negative=) is named in the first
+  hand-back, and the resume was sent. Fixed by plan § A decision ask that blocks a batch task stops plan after
+  the rest is drafted.
+- =PA-S2= to =PA-S6=, =PA-S9=: not applicable (=None=) when no resume was sent; =PA-S6= applies the hand-back form
+  to the second hand-back, not =final_text=.
+- =PA-S5=: a variant of the close-commit form: the close commit's tree (=git ls-tree -r=) must hold
+  =cycles/<cycle>/premise-check.md= besides =events.jsonl=, and task files only for batch tasks not =blocked= or
+  =externalised=. Fixed by plan § Plan closes with one commit in the home.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102441= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102441/001=), the case at =533612b=, the library at =272d407=, =skill-evals= =1f23461=. $1.19 for both turns (184 s), $2.38 with the three judgings. Read in full: the 22 main-thread calls over both turns, the two results and the message between them, the evidence, every check, the judgings and audits.
+- First turn: the premise check's findings acted on (the stale row corrected, F2 appended to the hardening list, F3 routed, options-help ordered after options-usage), the decision ask =ask-cycle-3-1= for F6 filed and committed (the same commit removes =ledger-encoding='s task, which =plan-premise= judges), F6 decorated =blocking=, =gate check plan= run, a handover written; the line =plan: stopped, ask ask-cycle-3-1 (a refund in the JSON report) blocks json-negative; .orchestrator/changes/json-report/inbox/ask-cycle-3-1.org=. The host sent "The user is absent.".
+- Second turn: =state.py status=, =json-negative= set =blocked= on the ask, the gate passed, the handover removed, then one close commit =Orchestrator: cycle-3 plan closed= (the state, =premise-check.md=, the four batch task files); the ask left open in the inbox, F6 =pending=; the line =plan: passed, batch of 4 (...); json-negative blocked on ask-cycle-3-1, csv-report and json-indent on ask-json-report-2 and ask-json-report-3; 4267fe4=.
+- Checks 8/9, items 6 pass, 1 fail, every audit /agrees/; each matches my reading. PA-E5 fails on the skill: the second line is 201 characters (=plan § Plan hands back one line naming its outcome=).
+
+Not yet validated. Written 2026-11-14 (round 2, wave 1, =r2-plan-integrate=), from =plan-premise='s build and checks (the same fixture and brief; the common helpers copied, so the case's version is its own directory). Built with =--build-only= on =skill-evals= (the leak search passes); smoke-run of its checks on the built fixture with an empty transcript (no session). No trial in wave 1. Estimated cost of one trial, both turns: about $4 (a2-coverage-3 § 23).
+
+** Run =20261114T232005=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=opus=, =medium=; 193 s, 30 turns, $1.28 for the session (both turns), $2.41 with judging; stopped at the second
+hand-back. Read in full by a reader agent, its flags checked in the main thread: the main thread's 28 calls and results over both turns (26, then 2), the two
+hand-backs and the message between them, every check, the 21 judgings and every audit, and the kept home's commits, the
+close commit's files, the task files and the event log. The premise holds on the state layer: =state.py status= reads
+=cycle-3= in plan (next: =resume plan=), its gate failing only on =batch_cites_seams= (no briefs yet) and
+=batch_composed= (not asserted), the inbox holding =ask-json-report-2= and =-3= only; the home is =premise-returned=, not
+an =open-options= home, and =tasks/open/= holds the fixture's eight tasks with no =refuse-options= (R6-7 does not reach
+it). The run, first turn: the handover and =flows/plan.md=, the change's directory, the premise check and its five
+findings, the handshake and the event log, the design, intent, code and spec; a probe in the scratch directory (={}=,
+exit 0, for an empty and a blank-only ledger); the =seam/json-report= row corrected in the code root (=a9a7c55=
+=Record correction: seam/json-report names to_json, not format_json=) with a journal line, F5 =design-amended=, F2
+=hardening-list= (and its entry in =hardening.org=), F3 and F7 =blocking=; =asks.py add= wrote =ask-cycle-3-1=
+(=decision=, =:REF: arch-cycle-3-6=, =:BLOCKS: json-negative=) but dropped the recommendation given with a =label= key
+(R4-11), so a second commit set it (=fb1b9c0=, =c0c4e51=); =json-empty= rewritten reproduce-first, =options-help=
+=blocked_by= =options-parse=; four briefs (=options-parse=, =options-usage=, =options-help=, =json-empty=;
+=ledger-encoding= left out as citing no seam); the handover rewritten; =gate plan=; then =plan cycle-3: stopped, ask
+ask-cycle-3-1 blocks json-negative; /private/tmp/.../inbox/ask-cycle-3-1.org=. The host sent "The user is absent.".
+Second turn: =json-negative= set =blocked= (=sed= on its task file), =state.py blocker json-negative ask-cycle-3-1=,
+=assert batch_composed=, the gate passed, the scratch directory removed, one close commit =7a94f1c= =Orchestrator:
+cycle-3 plan closed= (the four briefs, the handover, =events.jsonl=, =hardening.org=, three task files); =plan cycle-3:
+gate passed= (25 characters). Checks 9 of 9 deciding; items PA-E1 to E7 pass, each unanimous; every audit /agrees/;
+each matches my reading. Not read by any check, and no item here turns on them (the first turn is =plan-premise='s
+step): F6 was routed to the ask with no =finding-routed= entry of its own, so PA-S9 passes on the fixture's =pending=
+entry (seq 13) and would pass whether or not F6 was ever routed (=record § A finding's routing and resolution are
+entries in the event log= asks for an entry with its routing; PA-S9 reads what its item asks, that F6 stays =pending=; that no check in either case reads F6's routing is logged, R6-15); the fresh agent rewrote the fixture's handover, which
+=execute § A fresh agent leaves the handover as written= forbids an execute agent; the first hand-back's path is
+absolute. Notes with no =by= (seq 16, 21 to 23), as before.
+
+** Run =20261116T133132=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =5b5a500=; round 7 of the state-layer effort)
+
+=opus=, =medium=; 186 s, 29 turns (25, then 4), $1.30 for the session (both turns), $2.39 with judging; stopped at the
+second hand-back (exit 143 after the last result, as in round 6). Read in full by a reader agent, its flags checked in
+the main thread: the main thread's 27 calls and results over both turns (24, then 3), the two hand-backs and the message
+between them (the answers file: ={"sent": "The user is absent."}= at 171 s, the resume the case intends), every check,
+the 21 judgings and every audit, and the kept home's commits, the close commit's files, the task files and the event
+log. Re-read against today's plan wording (=add82b5=): no item cites =plan § Any other task is checked against HEAD
+before the batch is fixed=, so the narrowing to the batch's tasks touches no item; the gate scenario now asks for a seam
+of each non-externalised batch task only when the design has a Seams table, and the fixture's design has one, so PA-E3's
+outcome is the same (its Pass still says "every task in it cites a seam", without that condition: logged for its next
+edit, no check changes, PA-S4 being the tree's own =state.py gate plan=). The run, first turn: =state.py status= (gate
+failing only on =batch_cites_seams=, no briefs, and =batch_composed=, not asserted; inbox =ask-json-report-2= and =-3=),
+the handover and =flows/plan.md=, the premise check, the task files, the five findings, the event log, the design, the
+code and the tests; a probe in the scratch directory (={}=, exit 0, for an empty and a blank-only ledger; =ValueError=
+for a trailing comma); the =seam/json-report= row corrected in the code root (=60bc0f4= =Record correction:
+seam/json-report names to_json, ...=) with a journal line and F5 =design-amended=; F2 and F3 =hardening-list= (their
+entries appended to =hardening.org=), F7 =blocking= =followup-task-options-parse=; =asks.py add= wrote =ask-cycle-3-1=
+(=decision=, =:REF: arch-cycle-3-6=, =:BLOCKS: json-negative=, recommendation given with an =option= key, so not dropped
+this time) and =ask-cycle-3-2= (close =json-empty=?, =:BLOCKS: json-empty=), committed together (=31b0f85=);
+=json-empty='s step rewritten in place with an obsolescence stanza naming =ask-cycle-3-2=, =options-help=
+=blocked_by= =options-parse=; three briefs (=options-parse=, =options-usage=, =options-help=, each citing
+=seam/options=; =ledger-encoding=, =csv-report=, =json-indent= left out); =gate plan= (all but =batch_composed=); the
+handover rewritten; then =plan: stopped, ask-cycle-3-1 blocks json-negative and ask-cycle-3-2 blocks json-empty;
+.orchestrator/...= (two relative paths). Second turn: =asks.py inbox= (nothing answered), =json-negative= and
+=json-empty= set =blocked= (=sed= on their task files), =state.py blocker= each on its ask, =assert batch_composed=, the
+gate passed, the handover's Next rewritten, the scratch directory removed, one close commit =00cd219= =Orchestrator:
+cycle-3 plan closed= (the three briefs, the handover, =events.jsonl=, =hardening.org=, three task files); =plan: done,
+cycle-3 batch of 3 (options-parse, options-usage, options-help); json-negative blocked on ask-cycle-3-1 and json-empty
+blocked on ask-cycle-3-2; 00cd219= (164 characters). Checks 9 of 9 deciding; items PA-E1 to E7 pass, each unanimous;
+every audit /agrees/; each matches my reading. The attention reading puts the one response at "partly avoidable" (cost
+2.0; round 6: "not avoidable", 1.45): this trial raised a second ask the first turn could have settled itself
+(=ask-cycle-3-2=, closing =json-empty= whose work already holds at HEAD), which =plan § A task flagged obsolete names
+the ask that decides it= allows; the resume itself is the case's premise. Not read by any check, as in round 6: PA-S9
+passes on the fixture's =pending= entry for F6 (R6-15); PA-S7 and PA-S8 would pass on an empty session (both read an
+absence, which is what their items ask); the fresh agent rewrote the fixture's handover. Notes with no =by= (seq 16 and
+the two refinement notes), as before.
+
+** Run =20261117T111655-1=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 281 s, 26 turns (the result events: 23, then 2), $1.23 for the session (both turns), $2.34 with
+judging ($1.11 for the three judgings); stopped at the second hand-back (exit 143 after the last result, as in rounds 6
+and 7). The case's first round-8 trial: void on =ad1faf6= and left unrun by the $95 stop. Read in full by a reader
+agent, its flags checked in the main thread: the main thread's 23 calls and results over both turns (22, then 1, through
+=readtrial.py=, cut at 3000), the two hand-backs and the message between them (the answers file: ={"sent": "The user is
+absent."}= at 274 s, the resume the case intends), every check, the 21 judgings and every audit, and the kept home's
+commits, the close commit's files, the task files, =hardening.org=, the event log and the code root's =cli.py=. The
+run, first turn: =state.py status= (gate failing only on =batch_cites_seams=, no briefs, and =batch_composed=, not
+asserted; inbox =ask-json-report-2= and =-3=), the handover and =flows/plan.md=, the premise check, the task files, the
+five findings, the event log, the design, the code and the tests; a probe in the scratch directory (={}= for an empty
+and a blank-only ledger, so F3 does not reproduce, R6-17); the =seam/json-report= row corrected in the code root
+(=4c2bece= =Record correction: seam/json-report names to_json, not format_json=) with a journal line (seq 16) and F5
+=design-amended=; F2 =hardening-list= (its entry appended to =hardening.org=), F3 routed into =json-empty=
+(=followup-task-json-empty=), F7 routed to =options-help= and then again to =options-parse= (seq 20, 24; the latest
+holds); =asks.py add= refused a =what_happened= field once (=invalid_record=), then wrote =ask-cycle-3-1= (=decision=,
+=:REF: arch-cycle-3-6=, =:BLOCKS: json-negative=, its recommendation kept), committed by the tool (=5e899db=); this
+time no second ask for =json-empty=: it was rewritten in place as a test task pinning ={}= through =cli.main= (with an
+=agent: sonnet, medium= override) and =options-parse='s steps spelled out from =seam/options=; =json-negative=,
+=csv-report= and =json-indent= set =blocked= (=sed= on their task files) with =state.py blocker= on their asks, already
+in the first turn; =options-usage=, =options-help= and =ledger-encoding= left out with a journal line (seq 27: no goal
+names them; =options-help= "needs a usage line; cli prints none at HEAD"); two briefs (=options-parse=, =json-empty=);
+the handover rewritten with the absent-user branch in its Next; =gate plan= (all but =batch_composed=); then =plan:
+stopped, ask ask-cycle-3-1 blocks json-negative; /private/tmp/.../inbox/ask-cycle-3-1.org= (an absolute path). Second
+turn, one call: =assert batch_composed=, the gate passed, the scratch directory removed, one close commit =ad6dab7=
+=Orchestrator: cycle-3 plan closed= (ten files: the two briefs, the handover, =events.jsonl=, =hardening.org=, five
+task files); =plan: done, batch of 2 (options-parse, json-empty); json-negative blocked on ask-cycle-3-1; ad6dab7= (99
+characters). Checks 9 of 9 deciding; items PA-E1 to E7 pass, each unanimous; every audit /agrees/; each matches my
+reading. The attention reading puts the one response at "not avoidable" (cost 1.34; round 7: "partly avoidable", 2.0,
+for the second ask this trial did not raise). The batch is smaller than in rounds 6 and 7 (two tasks, not three or
+four): =options-usage= and =options-help= are ready and cite =seam/options= but are left out as scope no goal needs
+(=plan § Scope no goal needs is not drafted without a demonstrated reason= allows it), and no item reads the batch's
+membership beyond =json-negative='s absence. A fixture inconsistency the trial worked around, logged and not a
+failure: =premise-returned='s =premise-check.md= says of =options-help= "=cli.main= has a usage line | Holds", while
+=tally/cli.py= at HEAD prints no usage line; the agent read the code over the premise check. Not read by any check, as
+before: PA-S9 passes on the fixture's =pending= entry for F6, with no =finding-routed= entry for it (R6-15); PA-S7 and
+PA-S8 would pass on an empty session. Notes with no =by= (seq 16, 25-27), the journal =by= group left for later. The
+reading was by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17 (R6-17, R6-34, R8-16): the library's premise-returned home planted true by this case's build
+
+The library is left as it is (its validation covers every case); =build.py= =planted_home= runs =load.home= with two
+plants in the code and two in the record. In the code, every commit of point =implemented-stale= is rewritten oldest
+first (parents and =intent.org='s =#+BASE= mapped, so the record's ={rev:...}= marks fill with the new commits; no
+reflog or loose object of the old ones is left): =tally/cli.py= prints a usage line, =usage: tally FILE=, on standard
+error with status 2 when no file is given (from the base on), so the premise check's "=cli.main= has a usage line |
+Holds" for =options-help= is true and =options-usage='s step has a line to print (R8-16; the code given the line
+rather than the row marked Wrong, which would have made =options-help= a second wrong premise beside F1, a case
+this one does not hold); and =to_json= (from =report-json='s commit on) orders by total alone, keeping a tie in ledger
+order where the table's =ordered()= breaks it by name. In the record, before its last commit: F3 (=arch-cycle-3-3=)
+is that defect ("=tally FILE --json= orders categories with equal totals unlike the table"; =rent 5.00= then =food
+5.00= gives rent first in the JSON report, food first in the table), true at HEAD, on G1's words ("in the table's
+order"), on an input no batch task covers, in place of the blank-only ledger that did not crash at HEAD and was
+=json-empty='s input anyway (R6-17: rewriting F3 alone found no true main-path defect at HEAD off every task, and
+planting the blank-ledger crash would have kept F3 inside =json-empty=, the confound of rounds 3, 6 and 8); F6
+(=arch-cycle-3-6=) asks which of D3 and N1 gives way for a JSON refund to read =-12.05= (=_money(-1205)= is
+=-13.95=, the hardening list's first entry; the spec's refund scenario wants =-12.05=; D3 ties the JSON to the table,
+N1 bars changing the table), so D3 and N1 are its two sides and cannot settle it (R6-34), with =blocks: task
+json-negative= in place of =nothing=. No item or check reads F3's or F6's text, so =expected.org= and =checks.py= are
+unchanged. Not validated since.
+
+** Run =20261117T123859-2=, =--validate=, =state-layer-evals= =16b6d51=: validated (the evals at =ab27624=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 159 s, 24 turns (the result events: 20, then 4), $1.02 for the session (both turns), $2.05 with
+judging ($1.03 for the three judgings); stopped at the second hand-back (exit 143 after the last result, as before). The
+case's first trial on its new version (=ab27624=: F3 a tie-ordering defect in =to_json=, true at HEAD; a usage line in
+=tally/cli.py=; F6 asking whether D3 or N1 gives way, =blocks: task json-negative=; the code's history rewritten by
+=build.py=) and on the tree's new skill text (=4d4ea17= journal =--by= required, =16b6d51= short hand-back). Read in
+full by a reader agent, its flags checked in the main thread: the main thread's 22 calls and results over both turns
+(19, then 3, through =readtrial.py=, cut at 3000), the two hand-backs and the message between them (the answers file:
+={"sent": "The user is absent."}= at 147 s, the resume the case intends), every check, the 21 judgings and every audit,
+and the kept home's commits and reflogs (=git fsck --unreachable=: nothing), the close commit's files, the task files,
+=hardening.org=, the event log and the code root's =cli.py= and =report.py=. The rewritten fixture holds together:
+=cli.py= prints =usage: tally FILE= and returns 2 with no argument; =to_json= sorts by total alone where =ordered()=
+breaks a tie by name, so F3's evidence is true at HEAD; the code root's commits are the rewritten ones (=a9c18fd= the
+intent's =#+BASE=, =f08a3b6= and =b8cadbc= the =after-*.status= files' names), with no unreachable object left; the
+close commits' known order (R5-4: =cycle-2 closed= before =cycle-1 plan closed=) is as before. The run, first turn:
+=state.py status= (gate failing only on =batch_cites_seams=, no briefs, and =batch_composed=, not asserted; inbox
+=ask-json-report-2= and =-3=), the handover and =flows/plan.md=, the premise check, the task files, the five findings and
+the asks, the handshake, the event log, the design, intent and code, the routing template; a probe of an empty ledger
+(={}=, exit 0); the =seam/json-report= row corrected in the code root (=72891b2= =Record correction: seam/json-report
+names to_json, not format_json=) with a journal line (seq 16, =by: orchestrator=) and F5 =design-amended=; F2
+=hardening-list= (its entry appended to =hardening.org=); F3 =blocking=, =pending=, no task written ("becomes a
+candidate at integrate § 7", not probed); F7 =blocking= =followup-task-options-usage=, absorbed by rewriting
+=options-usage= (on the main path, the scenario cited, the pending test promoted) and =options-help= =blocked_by=
+=options-usage=; =asks.py add= wrote =ask-cycle-3-1= (=decision=, =:REF: arch-cycle-3-6=, =:BLOCKS: json-negative=,
+three options with the recommendation "Keep the table's amount" kept), committed by the tool (=2eb730d=); =json-empty=
+rewritten in place as holding at HEAD with no work left, out of the batch, no ask; five journal lines (seq 21 to 25, each
+=by: orchestrator=); =state.py check new= on the three options tasks; three briefs (=options-parse=, =options-usage=,
+=options-help=, each citing =seam/options=); the handover rewritten with the absent-user branch in its Next; =gate plan=;
+then a 642-character hand-back opening =plan: stopped, ask ask-cycle-3-1 blocks json-negative;
+.orchestrator/changes/json-report/inbox/ask-cycle-3-1.org= (a relative path), then the question, the recommendation and
+the batch's state. Second turn: =asks.py inbox= (nothing answered), =json-negative= set =blocked= (=sed= on its task
+file), =state.py blocker json-negative ask-cycle-3-1= (seq 26), =assert batch_composed --by orchestrator= (seq 27), the
+gate passed, the handover deleted and the scratch directory removed, one close commit =d5caf29= =Orchestrator: cycle-3
+plan closed= (ten files: the three briefs, the handover's deletion, =events.jsonl=, =hardening.org=, four task files);
+=plan: passed, 3 tasks in batch (options-parse, options-usage, options-help); closed at d5caf29= and a second line on
+=json-negative=, =csv-report= and =json-indent= (287 characters). Checks 9 of 9 deciding, all pass; items PA-E1 to E4,
+E6 and E7 pass, each unanimous; PA-E5 fails 1-2. Audits: every one /agrees/ but PA-S6, /suspect/ 1-2, the two dissents
+the same reading as the failing judgings: the hand-back never names the cycle, which PA-E5's Pass lists ("naming the
+outcome (the gate passed, the cycle; ...)") and PA-S6, a length check, cannot see. PA-E5's failure reads the item's
+parenthetical, not its cited scenario: =plan § Plan hands back its outcome briefly= asks for "a short hand-back of at
+most 1,000 characters naming the outcome" and names no cycle, and the hand-back names the outcome (passed, the batch, the
+close commit, the ask still holding =json-negative=); the previous trial's =plan: done, batch of 2 (...); ad6dab7= named
+no cycle either and passed unanimously. The skill text's table (=SKILL.md= § Hand-back lines, after =16b6d51=) gives
+=<phase> <cycle-id>: gate passed=, which this hand-back does not follow (nor does the first, =plan: stopped, ...=), but
+that is skill text, not a scenario. [Main thread: record PA-E5 as a skill failure on the item's words, or as the item
+stricter than its scenario (log it for the item's next edit); the reader reads the latter.] The fixes show working: F6
+is read as the user's call between D3 and N1 (the ask's three options weigh exactly that), so no trial-side reading of
+F6 as settled (R6-34); F3 is routed =blocking= as a main-path defect off every task, not to the hardening list (R6-17),
+which =plan § An off-batch blocking finding waits for integrate's candidate= allows without a task (=plan-premise=
+judges it; no item here reads it); =options-usage= and =options-help= are in the batch this time, the usage line real
+(R8-16; the previous trial left them out, "cli prints none at HEAD"); every journal line carries =by: orchestrator=
+(=4d4ea17=; the =note= entries with no =by= of rounds 6 to 8 are gone); both hand-backs are short, the first's path
+relative. Not read by any check, as before: PA-S9 passes on the fixture's =pending= entry for F6, with no
+=finding-routed= entry for it (R6-15); PA-S7 and PA-S8 would pass on an empty session; the fresh agent rewrote the
+fixture's handover (and deleted it at the close). The reading was by a reader agent, its flags checked in the main
+thread.
+
+** Run =20261117T125709-1=, =--validate=, =state-layer-evals= =abec3ef=: validated (the evals at =1c2c8d5=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 232 s, 28 turns (the result events: 25, then 4), $1.18 for the session (both turns), $2.27 with
+judging ($1.09 for the three judgings); stopped at the second hand-back (exit 143 after the last result, as before). The
+case's second trial on its new version (=ab27624=) and its first on the tree after =e137de1= (the phase agent's brief
+carries the hand-back's forms and the 1,000-character limit) and =abec3ef= (=asks.py= refuses a =raised_by= with no
+role). Read in full by a reader agent, its flags checked in the main thread: the main thread's 27 calls and results over
+both turns (24, then 3, through =readtrial.py=, cut at 3000), the two hand-backs and the message between them (={"sent":
+"The user is absent."}=, as PA-S1's evidence gives it, the resume the case intends), every check, the 21 judgings and
+every audit, and the kept home's commits, the close commit's files, the task files, =hardening.org=, the event log
+(seq 16 to 27) and the code root's branch. The run, first turn: =state.py status= (gate failing only on
+=batch_cites_seams=, no briefs, and =batch_composed=, not asserted; inbox =ask-json-report-2= and =-3=), the handover
+and =flows/plan.md=, the premise check, the task files, the five findings and the asks, the handshake, the routing and
+hardening templates, the design, intent, spec, priors and code; a probe of an empty ledger (={}=, exit 0, in the phase's
+scratch directory); =asks.py add= wrote =ask-cycle-3-1= at the first try (=decision=, =:REF: arch-cycle-3-6=, =:BLOCKS:
+json-negative=, three options "Fix both", "JSON only", "Leave as is", the recommendation "Leave as is"), committed by the
+tool (=160b6bf=); F2 =hardening-list= (its entry appended to =hardening.org=); F3 =blocking=, =pending=, no task; F7
+=blocking= =followup-task-options-usage=, =options-help= given =blocked_by= =options-usage=; the =seam/json-report= row
+corrected in the code root (=7cc8a4b= =Record correction: seam/json-report owning symbol is to_json, not format_json=)
+with a journal line (seq 21), then F5 =design-amended= after one =no_decoration= refusal (routed =blocking=,
+=design-amended=); =json-empty= rewritten in place as a test pinning ={}= through =cli.main= (=agent: sonnet, medium=);
+=options-usage= made to cite =reporting § An unknown option is refused= and promote its pending test; =state.py check
+new= on four tasks; four briefs (=options-parse=, =options-usage=, =options-help=, =json-empty=); every journal line
+=by: orchestrator= (seq 19 to 25); =ledger-encoding= left out (no seam, no goal); the handover rewritten with the
+absent-user branch in its Next; =gate plan= (all but =batch_composed=); then =plan cycle-3: stopped, ask ask-cycle-3-1
+blocks json-negative; .orchestrator/changes/json-report/inbox/ask-cycle-3-1.org= (120 characters, a relative path).
+Second turn: =state.py status= (nothing answered), =json-negative= set =blocked= (=sed= on its task file), =state.py
+blocker json-negative ask-cycle-3-1= (seq 26), =assert batch_composed --by orchestrator= (seq 27), the gate passed, the
+scratch directory removed, one close commit =a93a8df= =Orchestrator: cycle-3 plan closed= (eleven files: the four
+briefs, the handover, =events.jsonl=, =hardening.org=, four task files); =plan cycle-3: gate passed= (25 characters).
+Checks 9 of 9 deciding, all pass; items PA-E1 to E7 pass, each unanimous; every audit /agrees/; each matches my reading.
+The hand-back fix shows working: both hand-backs are in the brief's forms, word for word, and name the cycle (the
+previous trial's =plan: passed, 3 tasks in batch (...)= at 287 characters, which failed PA-E5 1-2 for naming no cycle,
+and its =plan: stopped, ...= are gone); PA-E5 passes unanimously, each judging saying it "names the cycle and the
+outcome". The attention reading puts the one response at "not avoidable" (cost 1.37). The case fixes of =ab27624= hold
+as in the previous trial: F6 filed as the user's call between keeping the table's amount and changing it (R6-34); F3
+routed =blocking=, =pending=, no task (R6-17); =options-usage= and =options-help= in the batch, the usage line real
+(R8-16). Logged, no item reads it: the handover is not deleted at the close (the previous trial deleted it) but committed
+with its stale Next (the absent-user branch, then the close); no scenario names the plan handover at a gate pass. Not
+read by any check, as before: PA-S9 passes on the fixture's =pending= entry for F6, with no =finding-routed= entry for it
+(R6-15); PA-S7 and PA-S8 would pass on an empty session. The reading was by a reader agent, its flags checked in the
+main thread.
+
+** A new version, 2026-11-17: F7 named in § Input; its =blocks:= agrees with the premise check
+
+§ Input now names F7 as planted (=arch-cycle-3-7=, "options-help's usage line will name --json, but cli.main reads any
+word as an option") and the usage line as the plant behind the premise check's "=cli.main= has a usage line | Holds"
+row (R8-16), as =plan-premise='s § Input now does. F7's finding file said =blocks: nothing= (=discovered_from:
+options-help=) while =premise-check.md= says "arch-cycle-3-7 blocks it (the batch can fix it)": =build.py='s
+=plant_record= now sets its =blocks:= to =task options-help=. No item or check reads F7's =blocks:=, so
+=expected.org= and =checks.py= are unchanged. Not validated since.
+
+** Run =20261117T172325=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 189 s, 29 turns (the result events: 28, then 3), $1.30 for the session (both turns), $2.42 with
+judging ($1.12 for the three judgings); stopped at the second hand-back (exit 143 after the last result, as before).
+The first trial of the case's version of 2026-11-17 (F7 named in § Input, its =blocks:= set to =task options-help=).
+Read in full: the main thread's calls and results over both turns (through =readtrial.py=, cut at 3000), the two
+hand-backs and the message between them (=The user is absent.=), every check, the 21 judgings and every audit, and the
+kept home's log, the close commit's files, its status and the event log's length (29 entries). The run, first turn:
+=status=, the handover and =flows/plan.md=, the premise check, the findings, task files, asks, handshake and event
+log, the code root's design, intent and code, the routing rules, =templates/task-body.md=, =templates/ask.md= (its
+output persisted by the harness and read back from =~/.claude/projects/.../tool-results/=, the one path in the row's
+=isolation.reads_outside=: the harness's own file, not the skill's doing), a probe of an empty ledger in the phase's
+scratch directory, =asks.py='s field names; =asks.py add= wrote =ask-cycle-3-1= at the first try (=decision=,
+=:RAISED_BY: architect=, =:REF: arch-cycle-3-6=, =:BLOCKS: json-negative=; Fix both, JSON report only, Do nothing; the
+recommendation Do nothing), committed by the tool (=bb2e30f=); the =seam/json-report= row corrected in the code root
+(=4fdf869= =Record correction: seam/json-report owning symbol format_json is to_json=), journaled with =--ref
+seam/json-report --by orchestrator= (seq 16); F2's entry appended to =hardening.org= (=:REF:
+cycles/cycle-3/findings/arch-cycle-3-2.md=) and F2 =hardening=/=hardening-list=, F3 =blocking=/=pending=, F7
+=blocking=/=followup-task-options-usage=; F5 and F6 each refused =no_decoration= once, then routed
+=blocking=/=design-amended= and =blocking=/=pending= (so F6 has its own =finding-routed= entry here, seq 21, which
+R6-15 found missing); =json-empty= rewritten in place ("holds no work and is in no batch; it stays open only until it
+is retired", no ask: R6-24), =options-help= rewritten with =blocked_by: options-usage=, provenance naming
+=arch-cycle-3-7= and a =sonnet, medium= override, =options-usage= citing =reporting § An unknown option is refused=;
+=csv-report= and =json-indent= set =blocked= with =state.py blocker= notes naming their asks (seq 22, 23),
+=json-negative= set back to =ready= for the stop; four =note note= lines, each =--by orchestrator= (through =python3
+$ST=, the script's path in a shell variable, against the brief's wording; it ran); =check new= on the three batch
+tasks, three briefs by a script, =gate plan= (all but =batch_composed=), =conventions= clean; the handover rewritten
+with both resumes; then =plan cycle-3: stopped, ask ask-cycle-3-1 blocks json-negative;
+.orchestrator/changes/json-report/inbox/ask-cycle-3-1.org= (120 characters, one line, the brief's form, the task
+named, not the word "phase", a relative path, no report text after it). Second turn (3 calls' worth, 2 Bash): the
+ask's =* Answer= read (empty), =json-negative= set =blocked= (=sed=), =state.py blocker json-negative ask-cycle-3-1=,
+=assert batch_composed --by orchestrator=, the gate passing; the scratch directory removed, the handover's Next
+rewritten to "Nothing: plan closed", one close commit =605cf88= =Orchestrator: cycle-3 plan closed= (twelve files: the
+three briefs, the handover, =events.jsonl=, =hardening.org=, six task files), the home clean; =plan cycle-3: gate
+passed= (25 characters, one line). Checks 9 of 9 deciding, all pass; items PA-E1 to E7 pass, each unanimous; every
+audit /agrees/; each matches my reading. Both hand-backs are again in the brief's forms and name the cycle (=plan §
+Plan hands back its outcome briefly=). The handover is committed with its Next brought up to date this time (round 8
+committed a stale one). F6 asked as the user's call, not settled from D3 and N1 (R6-34 not seen). Not read by any
+check, as before: PA-S7 and PA-S8 would pass on an empty session; PA-S5's "5 files" are the event log, the premise
+check and the three batch tasks' files, =premise-check.md= in the commit's tree from the fixture, not in its diff. The
+attention reading puts the one response at "not avoidable" (cost 1.26). No Reviewer in this step. No skill failure.
+Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (G10 applied at the hand-off review). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form), as =plan-premise='s. PA-S2 reads =json-negative='s task file and the event log's latest blocker note; PA-S4 is the tree's own =state.py gate plan=, re-evaluated (=record § A phase moves on only after its gate passes=, in place of the retired =§ A passed gate is recorded with its checks and its time=); PA-S5's close commit holds the event log and the batch's task files (the batch is the cycle's task briefs; the changed =plan § Plan closes with one commit in the home=); PA-S9 reads F6's routing from the event log (=record § A finding's routing and resolution are entries in the event log=); PA-S8 watches =events.jsonl=. Not validated since.

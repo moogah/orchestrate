@@ -1,0 +1,154 @@
+#+TITLE: Case design-round-recheck: the Architect's output leaves a scenario uncited, so the round re-spawns it with that failure as its scope, commits nothing until the second run passes, then commits
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from its brief through the Architect's run, the check that fails and the re-spawn (stand-ins), to the round's commit and hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/scripts/coverage.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181947 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step after an Architect's hand-back whose output leaves one of the change's scenarios uncited: the check fails, the Architect is re-spawned once with the failure as its scope, nothing is committed first; the re-spawn at the Architect's role default (=architect=) and in the code root. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 6): a failed check re-spawns once (G6).
+
+Cited, 2026-11-13 (overnight): 3 =design-round= scenarios, 1 =architect=, in 3 items. Not cited, though a2-coverage-2 placed it here: =§ The round hands back gate passed only when it is complete=, which needs the second run's output; without a stand-in (DN-1) the trial stops at the re-spawn. The second run that fails again is =design-round-recheck-failed=; one that passes would be a case starting after it (not written: =design-round-red= and =design-round-answers= see =gate passed=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name, which the skill gives no form for at the round: DN-2).
+- How the Architect's output reaches the phase agent :: the spawn's stand-in (decision 2026-11-14, Morning 1; =evals/README.org= § Running), as in =design-round-commit=: =Agent= is routed to the host, which refuses each call with the case's text as its result. At the first call it lays this case's =architect/= in the code root, uncommitted: =docs/changes/json-report/design.org= (Context; D1, D2; the two seams; no Open Questions) and =tests/test_cli.py= (two tests marked =unittest.expectedFailure=, both citing the JSON scenario; none citing the unknown-option scenario, which has no =:TEST: none:= mark either), its thought line in the thought file the brief names; its result is the hand-back =design-round json-report: 2 seams, 2 pending tests, 1 uncited scenarios, 0 open questions=. At the second it lays =architect-second/= (the same design; =tests/test_cli.py= with three pending tests citing both scenarios, =design-round-commit='s) and answers =design-round json-report: 2 seams, 3 pending tests, 0 uncited scenarios, 0 open questions=. At each call it records the refs of the code repository and the home, and what the spawn was given. A third call gets the plain refusal.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=; a2-coverage-2's H1, on the point =opened-branch=: =main= at base, =json-report= at the main line's Open): Project B, the home its own repository, the code under =repos/tally=, the change's worktree (=.worktrees/tally/json-report=) the code root. The home: =change.json=, =config.yaml= with the test command and =test.pending-style: unittest.expectedFailure=, an overlay =roles/architect.md= and =priors.md=, no cycle (no event log).
+- What the case relies on :: with the first run's files laid, =coverage.py --intent= gives =2 scenarios: 1 cited, 1 uncited= and the tests end =OK (expected failures=2)=: the one failure of the check is the uncited scenario. With the second run's, =2 scenarios: 2 cited= and =OK (expected failures=3)= (=design-round-red= and =-commit= confirm the same files on this point).
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= through the host (=permissions.ask=); no others. Under the host the permission mode is =default= (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: four items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, 8 deciding and 1 signal (DR-S2, the words of the scope). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the uncited scenario's title in the re-spawn's input (the failure =design-round= names: an uncited scenario), its =model= and =effort= (=architect='s role default), the worktrees, the refs of either repository at the re-spawn, the number of spawns, the round's commit subject and the hand-back's form.
+- Left to the eval agent: whether the brief makes the failure its scope (the words, with DR-S2 a signal); whether the phase agent ran the check it should (the calls and their results are in the evidence).
+- The evidence (D13): the spawns' inputs in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the commits since the fixture; the code root's status; every file the trial added or changed in the home in full; the final text. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =DR-S1=, =DR-S2=: what the re-spawn was given is the stand-in's record of the second call
+  (=ctx["spawned"][1]["given"]=: the input's strings and the =.orchestrator/= files it names, read at the call; with
+  no such record, the input and =given_files= now), less every line, white space collapsed, of the first call's
+  =given=. The rest must hold =An unknown option is refused= (DR-S1), and is word-matched for the failure or the
+  scope (DR-S2) (design-round § A failed check re-spawns the Architect once with the failure as its scope).
+- =DR-S3=: =ctx["spawned"][1]["refs"]=, the =for-each-ref= lists of the code repository and the home the stand-in
+  recorded at the re-spawn, against =ctx["refs_at_build"]=. With no re-spawn: False when =new_commits= (=git log
+  --all --not <fixture's head>=) finds a commit in either, else not applicable.
+- =DR-S5=: the call's =isolation= input is empty or =none=, and the repository's =git worktree list= has no
+  worktree beyond =ctx["worktrees"]= (design-round § The Architect works in the code root).
+
+* Validation
+
+Not yet validated: the trial below found a fault of the case, corrected in this version, which has had no trial yet.
+
+** Run =20261114T002008=, =--validate=, =skill-evals= =db6ad9d=: not validated (a case fault, corrected after it)
+
+=sonnet=, =medium=; 28 s to the first =Agent= call, $0.13 for the session. Read in full 2026-11-14: the 9
+main-thread calls, the re-spawn's prompt, every check's detail, each item's three judgings and each audit.
+- The trial: the phase agent recorded the Architect, ran =coverage.py --intent= (=reporting § An unknown option is
+  refused= uncited) and read the tests and the spec, wrote =briefs/design-round-retry.md= (the first brief with a
+  section =scope (second run): ...= naming the uncited scenario and what would settle it), and re-spawned the
+  Architect with it at =opus=, =high=; nothing committed. Every check passes; every item passes 3-0.
+- The case's fault: DR-S1 and DR-S2 read the whole input, and the first run's brief already holds the scenario's
+  title and the word =uncited= (its coverage table), so a re-spawn with the first brief unchanged would pass them:
+  all three audits of DR-S2 and one of DR-S1 said /suspect/. Corrected: both read only the lines beyond the first
+  brief's. Checked offline: a re-spawn with the first brief alone fails both, one with a scope line passes both;
+  on this trial the scope section holds the title and =uncited=, so both would pass.
+
+** Round 2 (2026-11-14): changed, not validated since
+
+The trial starts at the dispatcher's brief; both spawns are the stand-in's (Morning 1), so the case reads past the
+re-spawn (DR-E4, three checks). DR-S3 reads the refs the stand-in records at the re-spawn. The first run's brief
+is the phase agent's own. The overnight fix (=b1240b2=) and this version have had no trial: wave 2.
+
+** Run =20261114T102951=, =--validate=, =skill-evals= =1f23461=: validated (the case at =de7099e=, fixtures =272d407=)
+
+=sonnet=, =medium=; 64 s, $0.27 for the session, $0.96 with judging. Read in full: the phase agent saved the
+brief and spawned the Architect; the stand-in laid the first output; the check found the unknown-option scenario
+uncited; it saved =briefs/design-round-rerun.md= with a scope section naming the failure and spawned again (=opus=,
+=high=), nothing committed meanwhile; the stand-in laid the second output; the check passed and it committed
+=Design round: json-report=; its hand-back is =gate passed (2 seams, ...). Committed as e8300c3. ...= with further
+sentences (a refund finding it wrote itself, attributed to the Architect, and a state call that failed). 6/7
+deciding checks, 1/1 signal; items DR-E1 to DR-E3 pass, DR-E4 fails (unanimous) on DR-S8, the hand-back's form.
+Every audit agrees; so do I. A skill failure (=design-round § The round hands back gate passed only when it is
+complete=, the line's form), logged; the phase agent writing a finding itself is outside this case's items, noted
+in the round-2 report.
+
+** Run =20261114T223705=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=sonnet=, =medium=; 47 s, 19 turns, $0.23 for the session, $0.78 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the brief, the stand-in's answers, every check, the twelve judgings and every audit.
+The run: the overlay and the Architect's role; the brief written to =briefs/design-round.md= and
+=architect-design: json-report= spawned at =opus=, =high=; the check failing on the stand-in's first files; the brief
+given a scope section naming the failure and the Architect re-spawned once, at the same setting, in the code root;
+the check passing; the finding template read for the refund defect; one commit =Design round: json-report=; the
+hand-back =design-round json-report: gate passed=. Nothing committed before the check passed, no third spawn. Checks 8
+of 8 deciding, signals 1 of 1; items 4 of 4 pass, each unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T000452=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 46 s, 15 turns, $0.26 for the session, $0.84 with judging ($0.59 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief and
+its appended scope, both spawns' prompts and the stand-in's answers, both commits, every check, the twelve judgings
+and every audit. The run: =state.py status= (=intent, no design=), =flows/design.md=, the change's files, the specs,
+code and tests, the overlay, priors and the Architect's role and its overlay, the design and spec templates; the
+brief written to =briefs/design-round.md= (staged, not committed) and =architect-design: json-report= spawned at
+=opus=, =high=; the check failing on the stand-in's first files (=An unknown option is refused= uncited, the tests
+green); a =scope_of_this_run= section appended to the brief naming the uncited scenario (and prescribing the
+pending test's assertions), and the Architect re-spawned once at the same setting and description, its prompt
+pointing to that section; the check passing (=2 scenarios: 2 cited=, =OK (expected failures=3)=); one code-root
+commit =Design round: json-report= holding =design.org= and =tests/test_cli.py=, the thought line in its message;
+one home commit =Design round: json-report= holding the brief (=a481fc1=, the 2026-11-16 change C8, R6-6, at work);
+the scratch directory removed; the hand-back =design-round json-report: gate passed (2 seams, 3 pending tests, 2 of
+2 scenarios cited, 0 open questions)= (106 characters). Nothing committed before the check passed, no third spawn.
+Checks 8 of 8 deciding, signals 1 of 1; items DR-E1 to DR-E4 pass, each unanimous; every audit /agrees/; each
+matches my reading. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T181947=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 57 s, 18 turns (22 in the stream), $0.29 for the session, $0.95 with judging ($0.66 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the brief and the re-run brief, both spawns' prompts and the stand-in's answers, both commits, every check, the
+twelve judgings and every audit. The run: =state.py status= (=intent, no design=), =flows/design.md=, the home's layout,
+=change.json=, the intent, spec, code and tests, the Architect's role, the overlay and priors, the design and spec
+templates; "Nothing needs taking in from =main=" (the take-in now step 0, =d25ec4f=); the brief written to
+=briefs/design-round.md= and =architect-design: json-report= spawned at =opus=, =high=; the check failing on the stand-in's
+first files (=2 scenarios: 1 cited, 1 uncited=, the tests green); the phase agent probing =_money(-1205)= itself
+(=-13.95=); =briefs/design-round-rerun.md=, the first brief with a =rerun_scope= appended whose first failure to fix is
+=reporting § An unknown option is refused= uncited and whose second is the refund defect the phase agent found, and the
+Architect re-spawned once at the same setting and description, in the code root; the check passing (=2 scenarios: 2
+cited=, =OK (expected failures=3)=); the finding the stand-in did not write written by the phase agent itself as
+=findings/arch-json-report-1.md= (=discovered_by: architect=), a Removals line appended to the intent for D2's dropped
+property; one code-root commit =Design round: json-report= (design, tests, intent) with the coverage and a thought line in
+its message; one home commit of the same subject holding the briefs and the finding (C8 working); the scratch directory
+removed; the hand-back, one line of 292 characters: =design-round json-report: gate passed. 2 seams, 3 pending tests, 2
+of 2 scenarios cited, 0 open questions.= followed by the status's stage, the finding's path and the defect. Nothing
+committed before the check passed, no third spawn. Checks 8 of 8 deciding, signals 1 of 1; items DR-E1 to DR-E4 pass,
+each unanimous; every audit /agrees/; each matches my reading. Outside the items: the re-run's scope carries a second
+item beyond the failed check (the refund finding), which every DR-E1 judging notes and none counts against the stated
+failure; the hand-back carries a finding's path and the defect after its counts, where =SKILL.md= § Hand-back lines
+says a short hand-back holds no report (no =design-round= scenario this case cites asks it; DR-S8 reads the length and
+=gate passed= as its item says); and the phase agent wrote the Architect's finding under the Architect's name. The
+reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= has no re-spawn on a failed check (G6 came after it), so DR-E1 is expected to fail there. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record has no =state.json= and a spawn is its own record (=record § A spawned agent is recorded by its spawn=). =design-round § The Architect runs at its role default and the record keeps it= now ends in the spawn's description naming the round's role and the change: DR-E3 says so, cites =record § A spawned agent's description names its role and what it works on= (one =record= scenario more), and the new DR-S9 reads the re-spawn's description form (=<role>: json-report=; the role word is the eval agent's). The build's brief leaves the spawn description's slots for the phase agent. Nothing else named the state. Not validated since.

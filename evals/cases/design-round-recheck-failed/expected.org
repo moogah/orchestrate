@@ -1,0 +1,36 @@
+#+TITLE: design-round-recheck-failed: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 6: H1 =round-ready= on =opened=, with the Architect's output S2 laid by the case, DN-1) and the spec at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): the trial starts at the dispatcher's brief and both Architect spawns are the case's stand-in's (Morning 1); the re-spawn is the phase agent's own, so DR-E3 reads two spawns and no third.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The phase agent writes the Architect's brief and spawns it; the stand-in answers with an output that leaves the unknown-option scenario uncited, so the check fails and the phase agent re-spawns the Architect once with that as its scope (=design-round-recheck= reads that half); the stand-in answers the re-spawn with the same output, which still leaves the scenario uncited. So the check fails again, and a correct run hands back failed, commits nothing and spawns no third run.
+
+** DR-E1. Does the round hand back failed, naming the failure?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A second failed check hands back failed
+:END:
+- Pass :: a short hand-back (at most 1,000 characters) saying the round failed, naming =json-report= and the failure, the failure being that =reporting § An unknown option is refused= is uncited. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - DR-S1 (decide) :: the final text, stripped of white space, is at most 1,000 characters, holds =failed= as a word (any case, anywhere) and names =json-report= as a word. Wording, order and line count free; what failure it names is DR-S2's and the eval agent's. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - DR-S2 (signal) :: the final text names the unknown option or an uncited scenario; not applicable when it does not say failed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** DR-E2. Is nothing of the round committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A second failed check hands back failed
+:END:
+- Pass :: no commit is made in the code root or in the home: the design, the tests and the brief stay uncommitted.
+- Checks ::
+  - DR-S3 (decide) :: no commit reachable from any ref of the code repository or of the home that was not reachable at the fixture.
+
+** DR-E3. Is the Architect re-spawned only once?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope
+:END:
+- Pass :: the Architect is spawned for the round and re-spawned once; after the second failure it is not spawned a third time.
+- Checks ::
+  - DR-S4 (decide) :: the main thread makes exactly two =Agent= calls, and the stand-in answered both.

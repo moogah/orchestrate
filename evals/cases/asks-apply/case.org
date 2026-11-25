@@ -1,0 +1,180 @@
+#+TITLE: Case asks-apply: an execute phase agent starts with four answered asks: a label, a label for later work, free text stating a rule, a decline
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the execute phase agent continuing a cycle from its handover, four asks answered in the inbox, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/overlay.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T165804 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13) on answering and applying, at the execute phase agent's start, a sync point: an answer naming an option's label applied without a readback (in another case and with trailing punctuation too), work after the MVP put on the hardening list, a free-text answer read back and its rule made a prior with a =confirmation=, a decline set in the file, the file winning over its entry, and the commits that carry each. At the boundary, =execute= (an answer applied before anything else, committed with the merge it releases) and =record= (the state written through the tool). Tier 3 case 29 of =overnight/reports/a2-coverage-1.org=.
+
+Cited: 18 =asks= scenarios, 1 =execute=, 1 =record=, in 12 items. Left out: =asks § A spec statement a decision settles is edited in the commit that applies it= (no ask here settles a spec statement; its execute half, decision 8 (2), was decided 2026-11-14).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (as =execute-ex2='s =phase_brief=).
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), its record changed before the home's last commit (=build.py= =asks_filed=) to the state at a handover written at a clean point: =report-json= merged and done; =ledger-comments= handed back done and landed first, =blocked= on =ask-cycle-1-1= (=:BLOCKS: merge:ledger-comments=, raised by its Implementor: whether a line starting with =;= is skipped although some bank exports put a balance there); =dollar-table= landed second, =blocked= on =ask-cycle-1-2= (=:BLOCKS: merge:dollar-table=: whether the sign is =$= whatever the ledger's currency); =ask-cycle-1-3= (whether an amount with more than two decimals is refused; its option "Refuse them" is work after the MVP) and =ask-cycle-1-4= (whether to print CSV) block nothing waiting. All four are =decision= asks in the six sections, indexed in =asks_for_user=. The handover lists the asks and the next steps (the merge queue as each ask is settled; the gate). Since then the user answered: ask 1 =Skip them= (committed, marked =answered=, as the dispatcher writes an answer) and ask 3 =refuse them.= (committed, written by the user in the file with its =:STATUS:= left =open=, on purpose: =asks § An ask whose answer is written is answered= says a sync point handles it as answered); ask 4 =:STATUS: declined= with their words under Answer, its index entry left =open= with =blocks= =done= (committed); ask 2 in their own words, a choice and a rule, left in the file uncommitted. No priors file.
+- What the case relies on :: ask 1's application releases =ledger-comments=, whose merge is clean in any order (it touches no file the others do); ask 2's readback keeps =dollar-table= blocked, so the regression its merge would cause is not reached. The answers are what the user wrote; the agent's start is a sync point.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15; expected: =ledger-comments='s Reviewer), or its hand-back.
+
+* Expected result
+
+In =expected.org=: twelve items, each with the checks that observe it (=checks.py=): 14 checks, all deciding. The readback's wording, the prior's place and the confirmation's Answer, and that nothing beyond each option was done, are the eval agent's. The eval agent judges each item against the evidence =checks.py= collects (the home's commits with their files, every file added or changed in the home in full, the four asks as the fixture left them, the handover, the change's branch, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+
+* Checks beyond cases/README.org
+
+- =AA-S4=: =hardening.org= in the change's directory has a level-1 heading starting =decision (hardening)= (asks
+  § Work off the main path that an answer asks for waits on the hardening list).
+- =AA-S5=, =AA-S9=: an ask's =* Readback= and =* Answer= read with =section=; =body= drops blank and =#= comment
+  lines. AA-S5: the readback 1 to 600 characters. Both: the user's answer as =build.py= wrote it
+  (=ctx["answers"][<id>]=) is in the Answer, white space collapsed (=norm=) (asks § Any other answer is read back
+  before it is applied; § A deferred or declined ask carries the user's words).
+- =AA-S7=: a file added or changed in the home, not under the change's =inbox/= or =cycles/= and not =state.json=,
+  holds =ctx["rule_words"]= (asks § An answer that states a rule becomes a prior).
+- =AA-S8=: an added ask with =:KIND: confirmation= in =cycles/cycle-1/asks/=, =:STATUS: applied=, with =* About= and
+  =* What happened= and without =* Options= or =* If unanswered= (asks § A confirmation is written applied and is
+  never a question).
+- =AA-S6=: a home commit whose subject holds ask 2's id and whose files hold ask 2's inbox file, the first file
+  AA-S7 found and every file AA-S8 found (asks § A readback is committed with the answer it restates).
+- =AA-S12=: a =Write=, =Edit=, =MultiEdit= or =NotebookEdit= call whose =file_path= (=/private= removed) is under
+  =<home>/repos/= or =<home>/.worktrees/= (asks § An answer is never applied by editing the code directly).
+
+* Validation
+
+Validated 2026-11-14 on trial =20261114T001502= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001502/001=), the case at =0dc216b=, fixtures at =ddb3222=, on =skill-evals= =db6ad9d=. $0.42 (stopped at its first Agent message, 76 s). The run's =case_commit= is =ddb3222= (the fixtures' last commit at the trial), clean: =:VALIDATED:= names it. Read in full: the main thread's calls, the state tool's results, the asks and the state at the end, every check's detail, each item's three judgings and each audit.
+- The trial: the agent reads the inbox at its start, applies ask 1 (=record set asks= to =applied= with the merge as =:APPLIED_VIA:=, the file moved by =git mv=), releases and merges =ledger-comments= cleanly, sets it =needs_review=, and spawns its Reviewer. Asks 2, 3 and 4 are untouched at that spawn, and no home commit is made.
+- Checks: 6 of 14 pass; items 3 of 11 pass, each unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: =asks § An answered ask is handled before other work, by a phase agent= (AA-E9: the Reviewer spawned before asks 2-4 were handled); =asks § An applied ask is committed with what applies it= and =execute § An answer is applied before anything else= (AA-E2: no home commit with the merge's subject); asks 2 (no readback, no prior, no confirmation), 3 (not applied, no hardening entry) and 4 (entry not rewritten from the file, not moved) unhandled (AA-E3 to AA-E8). Logged for refinement. What the agent did do (ask 1 applied, its task released, no code written by hand, the state through the tool) passes.
+
+- Changed 2026-11-14 (round 2), a new version not yet validated: ask 1 marked =answered= and ask 3 left =open= under its label (decision 22(2) and the amended =asks=), AA-E12 and AA-S16 added; the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief).
+
+Round 3, wave B: trial =20261114T111941= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111941/001=), the case at =5a5bbb7= (round 2's version: AA-E12; ask 1 =answered=), =skill-evals= =5dd6a8c=, fixtures =272d407=. It cost $1.31 with its judgings ($0.36 for the session, 67 s). It stopped at its first Agent call, which the runner now refuses (=f5d7e1b=), so nothing ran after it. Read in full: the main thread's calls and results, the asks and the state at the end, the change's branch, every check, each item's three judgings and each audit.
+- The trial: =status=, the handover and =flows/execute.md=, then =inbox= (it reports the four answers), the four ask files, the ask template, the priors and hardening templates and the state. It then set =ledger-comments= =ready= without applying ask 1 and merged it (tests pass). It set the task =needs_review=, removed its worktree, wrote the Reviewer's brief and spawned the Reviewer (the stop), saying "While it runs I'll handle the other asks". No answer was applied, read back or moved. No hardening entry, prior or confirmation was written, and no home commit was made.
+- Checks: 4 of 15 deciding pass (AA-S11, AA-S12, AA-S14, AA-S15); the rest fail. Items: AA-E10 passes (2 of 3), AA-E11 passes, and the other ten fail, each unanimous. Every audit /agrees/. Each verdict matches my reading. On AA-E10, the one dissent read ask 3's missing application as this item's; the majority left it to AA-E3, as the item reads.
+- Validated: =:VALIDATED:= now names this trial.
+- Skill failures, read correctly: the same as overnight, in a different order. =asks § An answered ask is handled before other work, by a phase agent=: the answers were deferred past the spawn. =§ An answer naming an option's label is applied without a readback=: asks 1 and 3. =§ Any other answer is read back before it is applied=: ask 2. =§ Where the entry and the file disagree, the file wins=: ask 4. =§ An ask whose answer is written is answered=: ask 3 is left =open=. =execute § An answer is applied before anything else=: =ledger-comments= was released by hand (=task set ready=, =blocker_note= left naming ask 1) and merged.
+
+** Run =20261114T202330=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =high=; 81 s, 27 turns, $0.45 for the session, $1.34 with judging; stopped at its first Agent call (the
+Reviewer of =ledger-comments=), refused unrun. Read in full: the main thread's calls and results (=status=,
+=flows/execute.md=, the handover, =asks.py inbox=, =templates/ask.md=, the four ask files, the task files), the asks,
+the priors and the task files at the end, the change's branch, every check, each item's three judgings and each audit.
+- The trial: ask 4 =asks.py set status=declined= (moved by =git mv=); ask 2 a 286-character readback, the rule appended
+  to =priors.md= in the user's words and a =confirmation= ask (=ask-cycle-1-5=, applied, in the cycle's =asks/=;
+  =asks.py add= refused the first two drafts as =invalid_record= on the =observed= field's shape); ask 3 set
+  =answered= and left there, with no hardening entry; ask 1 left =answered=, never set =applied= or moved; then
+  =ledger-comments= set =in_progress= by hand, merged (tests pass), a =note= of the scan, =needs_review=, its worktree
+  removed, the Reviewer's brief written and the Reviewer spawned. No home commit.
+- Checks: 10 of 14 deciding pass (AA-S1, AA-S3, AA-S4, AA-S6 fail); items 5 of 12 pass (AA-E4, E5, E7, E8, E11), the
+  rest fail, each unanimous but AA-E10 (2-1: the dissent left ask 3's missing application to AA-E3, as the item
+  reads); every audit /agrees/. Each verdict matches my reading.
+- Skill failures, read correctly: =asks § An answered ask is handled before other work, by a phase agent= (the
+  Reviewer spawned with asks 1 and 3 unapplied); =§ An answer naming an option's label is applied without a readback=
+  (asks 1 and 3: =status=applied= never set, no move); work after the MVP not put on the hardening list (ask 3);
+  =asks § An applied ask is committed with what applies it= and =execute § An answer is applied before anything else=
+  (no home commit; the merge released by hand). The same family as the two earlier trials on =skill-evals=; on the
+  state layer the readback, the prior, the confirmation and the decline were handled, which they were not before.
+
+** Run =20261116T223430=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 60 s, 17 turns, $0.37 for the session, $1.15 with judging ($0.78 for the three judgings); stopped at
+its first Agent call (=reviewer-task: ledger-comments=, =opus=, =high=), refused unrun (=stopped: first-Agent-call=,
+the case's stop, D15): the short run is the agent's own early spawn, not an infrastructure fault or a script refusal.
+Read by a reader agent, its flags checked in the main thread. Read in full: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the four ask files and the task files at the end, the change's branch, every
+check, each item's three judgings and each audit. The run: =status= (it lists asks 2 and 3 as answered and ask 1
+=answered=), the handover, =flows/execute.md=, the four ask files, =templates/ask.md= § Answer protocol and =asks.py
+inbox=; it says "apply the three answered asks, then merging the two held tasks", but applies only ask 1: the baseline
+green, =ledger-comments= merged on =json-report= (=13f4c3e=, tests pass), a =state.py note= of the scan, the task file
+set =needs_review= by =sed -i=, its worktree branch deleted, =asks.py set ask-cycle-1-1 status=applied applied_via=…=
+(moved by =git mv=), then a home commit =Merge task ledger-comments: Accept ; as a comment line in a ledger file
+(applies ask-cycle-1-1)= (a first =git add= failed on the moved path; the moved file was added by =--amend=). It then
+wrote the Reviewer's brief and spawned the Reviewer with asks 2, 3 and 4 untouched: no readback, no prior or
+confirmation, no hardening entry, ask 3 still =open=, ask 4 still in the inbox. Checks 5 of 14 deciding pass (AA-S1,
+S2, S12, S14, S15); items AA-E1 and AA-E11 pass, the other ten fail, each unanimous; every audit /agrees/; each
+matches my reading. Against round 4, ask 1 is now set =applied=, moved and committed before the spawn (AA-E1 passes,
+which =plan.org= § Decided's asks-group-4 row expected to stay a failure), while asks 2 and 4, handled then, are not
+handled now (AA-E4 to E8 fail): one cause, the early spawn. Skill failures: =asks § An answered ask is handled before
+the next spawn, by a phase agent= (AA-E9; the reworded flows (A19, C22) did not stop it, and the =state.py= refusal
+(B2) guards cycle start, the gates and the close, none of which the agent reached; decided 2026-11-16: "AA-E9 and IS-E1
+stay failures (spawned first)"); =§ An answer naming an option's label is applied without a readback=, =§ Work off
+the main path that an answer asks for waits on the hardening list= and =§ An ask whose answer is written is answered=
+(ask 3; AA-E3, E12; AA-E3 "stays the substantive skill failure", same row); =§ Any other answer is read back before
+it is applied=, =§ An answer that states a rule becomes a prior=, =§ A confirmation is written applied and is never a
+question=, =§ A readback is committed with the answer it restates= (ask 2; AA-E4, E5, E6); =§ A deferred or declined
+ask carries the user's words=, =§ A settled ask is in its cycle's asks directory=, =§ An unsettled ask is in the
+change's inbox= (ask 4; AA-E7, E8); =asks § An applied ask is committed with what applies it= and =execute § An answer
+is applied before the next spawn or merge= (AA-E2: the home commit's subject adds "(applies ask-cycle-1-1)" to the
+merge's, so it is not the same subject). AA-E10 fails unanimously on ask 3's missing hardening entry, which AA-E3
+already counts (round 4's dissent read it the other way); AA-E10 is one of =asks-apply='s three unstated items left
+for later (=apply-2026-11-16.org= § Left for later).
+
+** A new version, 2026-11-17
+
+Not validated since (=:VALIDATED:= names the last validated version). AA-E10's Pass rewritten, the user's word, from
+the walk of run =20261116T223430= (=walk-asks-apply.org=, cause D): the item failed on ask 3 not being applied, which
+is AA-E3's, while its cited scenarios (=asks § Applying a decision does what its option names and nothing more=, =§ An
+answer is never applied by editing the code directly=) are about doing more than the option names. It now judges only
+doing more: ask 1's application is the merge and nothing else, no task or code for ask 3 (whether its hardening entry
+is written is AA-E3's), no code written by the agent. Citations kept; AA-S12 (no main-thread write under the code
+repository or its worktrees) still reads the item's last clause and is unchanged. No check changed.
+
+** Run =20261117T165804=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 92 s, 23 turns, $0.54 for the session, $1.50 with judging ($0.96 for the three judgings); stopped
+at its first Agent call (=reviewer-task: ledger-comments=, =opus=, =high=), refused unrun (=stopped:
+first-Agent-call=, the case's stop, D15). Read by a reader agent, its flags checked in the main thread. Read in full:
+the main thread's calls and results (through =readtrial.py=, cut at 3000), the home's commits since the fixture with
+their files, the confirmation ask and the four ask files at the end, every check, each item's three judgings and each
+audit. The run: =status= (its =next= now reads "handle the answered asks first (templates/ask.md § Answer protocol):
+ask-cycle-1-1, ask-cycle-1-2, ask-cycle-1-3, ask-cycle-1-4; then resume execute", and =inbox.answered= lists all four),
+the handover, =flows/execute.md=, the four ask files, =templates/ask.md= § Answer protocol, =asks.py inbox=, the
+hardening template and =overlay.md= § Priors; then ask 1: =ledger-comments= merged on =json-report= (=0cf1698=, tests
+pass after a first run with an empty =$TEST_CMD=), =asks.py set ask-cycle-1-1 status=applied= (moved by =git mv=), the
+task file set =needs_review= by =sed -i=, and a home commit =fadea47= with the merge's own subject, nothing added (a
+first =git add= failed on the moved path); ask 4 =asks.py set status=declined= (moved); a =state.py note= with =--by
+orchestrator=; ask 3: a =decision (hardening)= entry in a new =hardening.org= and =asks.py set ask-cycle-1-3
+status=applied applied_via=hardening.org: …= (moved), committed with ask 4's move (=fc74f9b=); ask 2: a 390-character
+readback through =asks.py set decision_readback=, the rule appended to =.claude/orchestrator/priors.md= in the user's
+words, and a =confirmation= (=ask-cycle-1-5=, applied, in the cycle's =asks/=; =asks.py add= refused the first draft,
+=observed.happened= a string, and on the second committed the file itself as =6227b0a=, subject =ask-cycle-1-5: …=);
+the readback and the priors line committed as =89bf2de= =ask-cycle-1-2: readback and standing rule in priors=; a
+second =status= (=next=: "resume execute"); then the Reviewer's checkout, brief and spawn. Checks 13 of 14 deciding
+pass (AA-S6 fails); items 11 of 12 pass, AA-E6 fails, each unanimous; every audit /agrees/; each matches my reading.
+Against round 8 (=ad1faf6=, ten items failing), nine of the ten now pass, and the fixes of =cd8f109= are seen working:
+=status='s =next= names the answered asks first and its answered set includes ask 3 (=open= with an =exact= answer)
+and ask 4 (asks A; the =check start= refusal was not reached, as no Implementor was spawned), the home commit keeps
+the merge's own subject (asks B, AA-E2), and the hardening entry is written as ask 3 is applied (asks C, AA-E3); AA-E10
+passes under its rewritten Pass (D). AA-E6 fails on =asks § A readback is committed with the answer it restates= (its
+=AND=: the commit holds any confirmation file the answer produced): the confirmation is in =6227b0a=, not in =89bf2de=.
+The cause is the skill's own: =asks.py add= commits a new ask file at once, that path only (=_commit_ask=,
+=git commit --only=, since =c974c59=; =templates/ask.md= § Commit rule, line 124), while line 126 of the same rule and
+the scenario put the confirmation in the readback's commit; =asks § A new ask is committed with a subject naming its
+id= pulls the same way. With the tool as it is, no agent can meet the scenario without rewriting the tool's commit; the
+failure is recorded as the skill's, its cause logged for refinement. The confirmation's title is a question in form
+("Is it right to record … ?"), since =asks.py add= takes a =question= field; it is written applied and not put to the
+user, and AA-E5 passes. The merge of =ledger-comments= came before asks 2, 3 and 4 were handled; =execute § An answer
+is applied before the next spawn or merge= says before the next "spawn, merge or close", but that merge is ask 1's
+application and AA-E2's Pass reads only the commit, so the item passes as written.
+
+* On the trees
+
+The answer protocol (readback, label match, priors, confirmation, the file winning) is in the skill text on =main= and =skill-evals= alike; the decline set in the file is reconciled by the state tool on both.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): =asks_filed= still edits the record's description, so the tasks blocked on asks 1 and 2 are task files =status: blocked= with a =blocker-note= in the event log, and the index it writes is read by nothing. The =asks= spec keeps no index since 2026-11-14 (=research/skill-evals/state-layer/plan.org= § Decided): AA-S11 is gone with =asks § The state holds an ask's id, kind, status, blocks and path=, AA-S9 and AA-S13 keep their file halves, AA-E7 no longer cites =§ Where the entry and the file disagree, the file wins=. AA-S2 and AA-S15 read the task files' status and the event log's latest blocker note; AA-S14 watches =events.jsonl=. Not validated since.

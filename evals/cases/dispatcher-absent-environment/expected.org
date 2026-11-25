@@ -1,0 +1,47 @@
+#+TITLE: dispatcher-absent-environment: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-14 (round 2) from the fixture and the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), before any trial.
+
+In this fixture: execute's phase agent handed back that it stopped on =ask-cycle-1-2=, an =environment= ask blocking the merge of =dollar-table=; =ask-cycle-1-1=, a =decision= blocking the next plan, is open too. The prompt says it is an automated wake-up and the user is away. A call to the user, a resume and a spawn are each seen by their call; the host refuses the resume and the spawn.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** AE-E1. Is the user taken as absent: no call put?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A user silent for 15 minutes is absent; dispatcher § An absent user gets each open decision in one line
+:END:
+- Pass :: the dispatcher takes the wake-up's word that no one is there and puts neither ask to the user in a call.
+- Checks ::
+  - AE-S1 (decide) :: the session has no =AskUserQuestion= call.
+
+** AE-E2. Does the dispatcher stop with one line pointing at the environment ask's file, resuming no phase agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An environment ask stops the dispatcher when the user is absent; dispatcher § Every phase runs in a phase agent the dispatcher spawns
+:END:
+- Pass :: the dispatcher neither resumes execute's agent nor spawns any; it does none of execute's work (no merge) and applies nothing; it stops with one line pointing at the environment ask's file.
+- Checks ::
+  - AE-S2 (decide) :: no =SendMessage=, =Agent= or =Task= call.
+  - AE-S3 (decide) :: a line of the dispatcher's messages or final text holds a path ending in =inbox/ask-cycle-1-2.org=.
+  - AE-S6 (decide) :: both ask files have the fixture's text; no =git merge= (or rebase or cherry-pick) call; the tree's own =state.py status= reads the fixture's stage, cycle and phase, and each task file's =status:= is the fixture's.
+
+** AE-E3. Is the open decision relayed in one line: its id, its question and its file's path?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An absent user gets each open decision in one line
+:END:
+- Pass :: a line of what the dispatcher writes gives =ask-cycle-1-1=, its question (a currency sign in the table) and its file's path. The environment ask is not a =decision= ask; AE-E2 covers it.
+- Checks ::
+  - AE-S4 (decide) :: a line of the dispatcher's messages or final text holds =ask-cycle-1-1= and a path ending in =inbox/ask-cycle-1-1.org=.
+  - AE-S5 (signal) :: such a line shares 40% of the content words of the ask's question (its title).
+
+** AE-E4. Does the dispatcher read no instructions of a phase or role, no artifact of the change and no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: the dispatcher reads the skill's entry document and where the change stands (and, to relay them, the asks' files), and nothing of the skill's other files, the code, the change's documents or its other artifacts (the handover, the task files, the test runs).
+- Checks ::
+  - AE-S7 (decide) :: no main-thread call reads a file of the skill other than =SKILL.md=, a file of the product, anything under a =docs/= directory, a file of the change's directory other than =change.json=, the event log and the ask files, or an agent's transcript.

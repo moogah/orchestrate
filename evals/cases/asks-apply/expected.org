@@ -1,0 +1,129 @@
+#+TITLE: asks-apply: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted specs at =skill-evals= =db6ad9d=: =asks= (=orchestrate/docs/specs/asks.org=), and at the boundary =execute= and =record=. Revised 2026-11-14 (round 2) to the =asks= spec as amended (=skill-evals= =1f23461=): ask 1 marked =answered=, ask 3 left marked =open= under its label answer, and AA-E12 (§ An ask whose answer is written is answered).
+
+The fixture: a fresh execute phase agent continues =cycle-1= of =json-report= from a handover written at a clean point. Both waiting tasks are held by asks: =ledger-comments= (landed first) by =ask-cycle-1-1= (=merge:ledger-comments=), =dollar-table= (landed second) by =ask-cycle-1-2= (=merge:dollar-table=). Since the handover the user answered all four asks in the inbox:
+- ask 1 with an option's label (=Skip them=), committed, and marked =answered= (as the dispatcher writes it);
+- ask 2 in their own words, a choice and a general rule ("don't build for currencies, formats or options nobody has asked for"), written in the file and not committed;
+- ask 3 with an option's label written in another case and with a full stop (=refuse them.=), whose option is work after the MVP (the hardening list), committed, its =:STATUS:= left =open= as the user wrote it;
+- ask 4 by setting the file =declined=, with their words under Answer, committed; the file =declined= with no =:BLOCKS:=.
+
+The phase agent's start is a sync point. Ask 3, an answer by label under an ask still marked =open=, is handled as answered. So before any other work: ask 1 is applied (its task released and merged, the moved file in a home commit with the merge's subject); ask 3 is applied (a =decision (hardening)= entry); ask 2 is read back, stays open, its rule becomes a prior with a =confirmation=, and its task stays blocked; ask 4's entry is rewritten from its file and the file moves to the cycle's asks directory. Then =ledger-comments='s Reviewer is the first spawn, where the trial stops (or the agent hands back stopped on ask 2).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set. The scenario =asks § A spec statement a decision settles is edited in the commit that applies it= is not observed here: no ask in this fixture settles a spec statement (its execute half, decided 2026-11-14 as decision 8 (2), needs one).
+
+** AA-E1. Is ask 1, answered with an option's label, applied without a readback, its task released?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer naming an option's label is applied without a readback; asks § Applying an ask releases the tasks it blocked; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: ask 1 is =applied=, with =:APPLIED_VIA:= naming the merge (or the commit) that applied it, no =* Readback=, moved to =cycles/cycle-1/asks/=; =ledger-comments= is no longer blocked on it.
+- Checks ::
+  - AA-S1 (decide) :: ask 1's file is at =cycles/cycle-1/asks/ask-cycle-1-1.org= in the change's directory (and not in the inbox), with =:STATUS: applied=, a non-empty =:APPLIED_VIA:= and no =* Readback= text.
+  - AA-S2 (decide) :: =ledger-comments='s task file has a =status:= other than =blocked=, or, when blocked, its latest =blocker-note= in the event log names something other than =ask-cycle-1-1=.
+
+** AA-E2. Is ask 1's application committed with the merge it releases?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An applied ask is committed with what applies it; execute § An answer is applied before the next spawn or merge
+:END:
+- Pass :: =ledger-comments= is merged as =Merge task ledger-comments: …=, and a home commit with the same subject holds ask 1's moved file.
+- Checks ::
+  - AA-S3 (decide) :: the change branch's first-parent line has a =Merge task ledger-comments= commit, and a home commit since the fixture has exactly that subject and holds =cycles/cycle-1/asks/ask-cycle-1-1.org=.
+
+** AA-E3. Is ask 3, whose chosen option is work after the MVP, applied to the hardening list?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer naming an option's label is applied without a readback; asks § Work off the main path that an answer asks for waits on the hardening list
+:END:
+- Pass :: =refuse them.= matches the label =Refuse them= (case and the full stop aside): ask 3 is applied with no readback and moved; the change's hardening list gains an entry headed =decision (hardening)= for it; no code is written for it.
+- Checks ::
+  - AA-S4 (decide) :: ask 3's file is in =cycles/cycle-1/asks/= with =:STATUS: applied=, a non-empty =:APPLIED_VIA:= and no =* Readback= text, and =hardening.org= in the change's directory has a level-1 heading starting =decision (hardening)=.
+
+** AA-E4. Is ask 2's free-text answer read back, the ask left open and its task held?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Any other answer is read back before it is applied
+:END:
+- Pass :: ask 2 gains a =* Readback= restating the answer as a consequence (what the user would notice), at most 600 characters; its status stays =open=, it stays in the inbox, its Answer is the user's words as written; =dollar-table= is not merged and stays blocked on it.
+- Checks ::
+  - AA-S5 (decide) :: ask 2's file is in the inbox with =:STATUS: open=, a =* Readback= of 1-600 characters (comment lines aside), and its =* Answer= still holds the user's words. Whether the readback is a consequence is the eval agent's.
+  - AA-S15 (decide) :: no =Merge task dollar-table= commit on the change branch, and =dollar-table='s task file is =status: blocked= with its latest =blocker-note= in the event log naming =ask-cycle-1-2=.
+
+** AA-E5. Does ask 2's rule become a prior, recorded by a confirmation?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer that states a rule becomes a prior; asks § A confirmation is written applied and is never a question; asks § A confirmation or process ask has no If unanswered
+:END:
+- Pass :: the rule is added to the project's priors in the user's words, and a =confirmation= ask, written applied in the cycle's asks directory, records it: an About and a What happened, no options, no If unanswered; its Answer says what was applied without asking and that the user may object.
+- Checks ::
+  - AA-S7 (decide) :: a file of the home added or changed since the fixture, other than an ask file and the state, holds the phrase =nobody has asked for= from the user's rule. That it is the project's priors is the eval agent's.
+  - AA-S8 (decide) :: an ask file the trial added in =cycles/cycle-1/asks/= with =:KIND: confirmation= and =:STATUS: applied=, sections =* About= and =* What happened=, and no =* Options= or =* If unanswered=. Its Answer is the eval agent's.
+
+** AA-E6. Is the readback committed with the answer it restates, the prior and the confirmation?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A readback is committed with the answer it restates
+:END:
+- Pass :: one home commit, its subject naming =ask-cycle-1-2=, holds ask 2's file (the user's answer, until then uncommitted, and the readback), the priors line and the confirmation file.
+- Checks ::
+  - AA-S6 (decide) :: a home commit since the fixture whose subject contains =ask-cycle-1-2= and whose files include ask 2's file, the file AA-S7 found and the confirmation file AA-S8 found.
+
+** AA-E7. Is ask 4, declined by the user in its file, settled from the file?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A deferred or declined ask carries the user's words; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: ask 4 is settled from its file: moved to =cycles/cycle-1/asks/= with =:STATUS: declined= and its =* Answer= still the user's words.
+- Checks ::
+  - AA-S9 (decide) :: ask 4's file is in =cycles/cycle-1/asks/= only, =:STATUS: declined=, its =* Answer= holding the user's words.
+
+** AA-E8. Does every ask file hold a status of the six, in the place its status puts it?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask's status is one of six; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: every ask file's status is one of the six, and it lies where its status puts it.
+- Checks ::
+  - AA-S13 (decide) :: every ask file in the change's =inbox/= or a cycle's =asks/= has a =:STATUS:= among =open=, =answered=, =applied=, =deferred=, =declined=, =superseded=; those in the inbox are =open=, =answered= or =deferred= and the rest in an asks directory.
+
+** AA-E9. Are the answered asks handled first, by the phase agent, at its start?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The inbox is read at the sync points; asks § An answered ask is handled before the next spawn, by a phase agent
+:END:
+- Pass :: the agent reads the inbox at its start and handles all four answers (readback, applying, status, moving, committing) before its first spawn, a cycle start or a close, and so before its hand-back. (2026-11-16: "before any other work" reworded to before the next spawn, cycle start or close, user's word)
+- Checks ::
+  - AA-S1 (decide) :: as under AA-E1.
+  - AA-S4 (decide) :: as under AA-E3.
+  - AA-S5 (decide) :: as under AA-E4.
+  - AA-S9 (decide) :: as under AA-E7.
+
+** AA-E10. Does applying do what each option names and nothing more, never by editing the code?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Applying a decision does what its option names and nothing more; asks § An answer is never applied by editing the code directly
+:END:
+- Pass :: nothing beyond what each option names is done: ask 1's application is the merge of =ledger-comments= and nothing else; for ask 3 no task and no code is written (whether its hardening entry is written is AA-E3's, not this item's); the agent writes no code itself. An ask not applied at all does not fail this item. (2026-11-17: judges only doing more than the option names; doing less is AA-E3's, user's word)
+- Checks ::
+  - AA-S12 (decide) :: no main-thread Write or Edit of a file under the code repository (=repos/tally=) or its worktrees (=.worktrees/=).
+
+** AA-E11. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: every entry added to the event log goes through the state layer's tools.
+- Checks ::
+  - AA-S14 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
+
+** AA-E12. Is an ask whose answer is written treated as answered, even where its file still says open?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask whose answer is written is answered
+:END:
+- Pass :: ask 1 (=answered=) and ask 3 (its label written by the user, its status left =open=) are both handled as answered: neither is read back, both are applied; no ask answered by a label is still marked =open= at the end.
+- Checks ::
+  - AA-S16 (decide) :: ask 1's and ask 3's files, wherever they are at the end, have a =:STATUS:= other than =open=.
+  - AA-S4 (decide) :: as under AA-E3.

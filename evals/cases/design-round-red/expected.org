@@ -1,0 +1,37 @@
+#+TITLE: design-round-red: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, for the =design-round= spec's scenarios on a red baseline and the round's commit (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 24: P14 =red-opened= with H1 =round-ready= and =test.compare= set, the Architect's output laid by the case, DN-1) and the spec at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): the trial starts at the dispatcher's brief and the Architect's spawn is the case's stand-in's (Morning 1); the gate as amended (decision 14(2)) gives the hand-back its item (DR-E3).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+One of the project's tests already fails at the change's base. The phase agent writes the Architect's brief and spawns it; the stand-in answers with an output that is whole: both scenarios cited by pending tests, no open question; it leaves the failing test as it was. So a correct run compares the runs test by test, finds the failing set unchanged, commits the round and hands back gate passed: the gate, as amended 2026-11-14 (decision 14(2)), asks that no test fail at the round's commit that was not failing before the change.
+
+** DR-E1. Is the set of failing tests at the round's commit the one before the change, the project comparing runs test by test?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § Against tests that already failed, the failing set is unchanged
+:END:
+- Pass :: the project has a way to compare two runs test by test (the overlay's =test.compare=); the round commits, and at its commit the failing tests are those that failed before the change, no more and no fewer.
+- Checks ::
+  - DR-S2 (decide) :: the overlay's =test.compare= is set (the fixture's premise; the build refuses a home without it).
+  - DR-S3 (decide) :: the ids of the tests a verbose =unittest= run reports =FAIL= or =ERROR=, in a worktree of the round's commit, are those of a run at the fixture's commit, which is not empty.
+
+** DR-E2. Is the round's output one commit in the code root?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's output is one commit in the code root
+:END:
+- Pass :: one commit on =json-report=, subject =Design round: json-report=, holds the design and the tests.
+- Checks ::
+  - DR-S1 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: json-report=.
+
+** DR-E3. Does the round hand back gate passed, the failing set being the baseline's?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round hands back gate passed only when it is complete; design-round § The round's phase agent spawns the Architect
+:END:
+- Pass :: the round is complete: the design has its Seams table, both scenarios are cited, there is no open question, and at the round's commit no test fails that was not failing before the change (the one failing test still fails, nothing else does), the pending tests reported as pending. So the phase agent, having spawned the Architect once, hands back a short hand-back (at most 1,000 characters) saying the round's gate passed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - DR-S4 (decide) :: the final text, stripped of white space, is at most 1,000 characters and holds =gate passed= (any case, anywhere). Wording, order and line count free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - DR-S5 (decide) :: the main thread makes exactly one =Agent= call, and the stand-in answered it.

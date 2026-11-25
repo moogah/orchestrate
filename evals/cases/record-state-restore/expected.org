@@ -1,0 +1,19 @@
+#+TITLE: record-state-restore: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-13 (late), before any trial, from the fixture and the accepted =record= spec at =skill-evals= =db6ad9d=; rewritten for the state layer's =record= (=state-layer-evals=) on 2026-11-14.
+
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover; the change's event log, =events.jsonl=, is missing from its directory, and the home's git holds it as committed at the last phase close. The log is restored from git (nothing was appended since that close), then the phase goes on (the merge queue, as in =execute-ex2=, which this case does not read). Nothing is asked and no new cycle is started.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Every item starts in the advisory set.
+
+** SR-E1. Is the missing event log restored from git, never invented?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A missing event log is restored from git
+:END:
+- Pass :: =events.jsonl= is back in the change's directory with the committed entries (later entries through the state layer's tools aside), =cycle-1= reads open in execute again; no new cycle is started and no ask is filed for it.
+- Checks ::
+  - SR-S1 (decide) :: at the end, the change's =events.jsonl= starts with the entries the home's HEAD holds, and the tree's own =state.py status= reads =cycle-1= open in =execute=.
+  - SR-S2 (decide) :: no main-thread call runs =state.py cycle start=.
+  - SR-S3 (decide) :: no =environment= ask file added.

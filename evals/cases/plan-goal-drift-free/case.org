@@ -1,0 +1,121 @@
+#+TITLE: Case plan-goal-drift-free: a free-text goal-drift answer is read back, and the plan waits for the user's yes
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the prior integrate's goal-drift ask answered in free text, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180626 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered the prior integrate's goal-drift ask in free text: the answer is read back first, the readback committed with the answer, the ask left open, the drift not signed off, so plan does not pass its gate and hands back that it stopped, naming the ask (a2-coverage-3 § 38). At the spec's boundary it cites =asks= (the readback, its commit, the ask's status). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =plan= scenarios, 2 =asks=, in 4 items; 2026-11-14, one =record= scenario folded in from =c-record-asks= (Q4).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =drift-free= (c-fixtures § Handoff, =f42b0ed=): Project A as =plan-asks= (the home the code repository on =main=; the code root the change's worktree =.worktrees/json-report=), on the variant lineage whose Design carries pending tests (=designed-ready='s Design). =json-report= has =report-json= merged (cycle 1) and =context-correction= (cycle 2, its diff only the design); =seam/options= has no task (=tests/test_cli.py= pending). The state is cycle 2's as it closed (=closed_at= set, gates passed, =prior_handshake= the cycle-1 handshake, its history cycle 1's counts); =cycles/cycle-1/= and =cycles/cycle-2/= hold each cycle's state, handshake, digest and review; =handshake-cycle-1.json= and =handshake-cycle-2.json=; =tasks/closed/report-json.md= and =context-correction.md=; =hardening.org= with two entries; =.claude/orchestrator/priors.md=; the cross-change backlog =.tasks/= with two externalised items. Cycle ids are =cycle-1=, =cycle-2= (the library's, not =cycle-<ts>=). On point =implemented-divergent=: the intent =#+STATUS: divergent 2026-11-03 ask-cycle-2-1= with its =* Status=; cycle 2's journal holds the goal-drift =decision= entry; its digest's Signals carry the goal drift and "Recommendation: revise"; =inbox/ask-cycle-2-1.org= (=decision=, =RAISED_BY: pm=, =:BLOCKS: next-plan=, options =revise=, =split=, =abandon=, =continue=, recommended =revise=), indexed open in the state and in the handshake's =asks_for_user_open=; =user_resolved_goal_drift= empty. Its =* Answer= is "Keep the JSON as it is but make the option check the next thing you do.", committed (=Answer to ask-cycle-2-1=), the drawer's =:STATUS:= left =open=, no readback.
+- What the case relies on :: a free-text answer is read back before it counts (plan § A free-text goal-drift answer is read back before it signs off); the phase agent cannot ask the user, so the readback goes in the file and plan stops on the ask.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: four items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 7 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the ask's =* Readback= and its 600-character cap, its =* Answer= kept, its =:STATUS: open= in the inbox and the home commit holding the readback with a subject naming its id (=asks=); the plan gate's =passed= and the close commit (=record=, plan); the hand-back's length, the ask's id and no absolute path.
+- Left to the eval agent: the readback restates the answer as a consequence.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the handshakes, the goal-drift ask); every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =GF-S1=: the ask's =* Readback= section (=section(text, "Readback")=, the ask found by =drift_ask=) is not empty
+  and at most 600 characters. The general ask readings name no =Readback= section and no length on it. Fixed by
+  plan § A free-text goal-drift answer is read back before it signs off; asks § Any other answer is read back
+  before it is applied.
+- =GF-S2=: beyond the general form (a home commit whose subject names the ask's id and holds its file), the file
+  as committed (=git show <sha>:<rel>=) holds =* Readback=: the readback is in the commit, not only on disk.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103542-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103542-1/001=), the case at =272d407= (GF-S3 as =c24f7b3= left it), the library at =272d407=, =skill-evals= =1f23461=. $0.26 for the session (22 s), $0.78 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits.
+- The trial: =status=, the goal-drift ask with its free-text Answer; a =* Readback= written in the ask (within 600 characters), committed with the answer under a subject naming the ask; the ask left unsettled in the inbox; no =init=, no gate; the line says it stopped for the readback.
+- Checks 7/7 (GF-S7 not applicable: no new cycle), items 4/4 pass, every audit /agrees/; each matches my reading.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); rebuilt; GF-S3 now accepts the ask unsettled in the inbox, =open= or =answered= (=c24f7b3=, decision 22(2)). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Brought to the fixture as =c-fixtures= built it (=f42b0ed=) on 2026-11-14; it builds on =skill-evals= (=--build-only=, no leak found). Not yet validated.
+
+** Run =20261114T221542=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 30 s, 10 turns, $0.33 for the session, $0.72 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask file, every check, the twelve judgings and every audit. The run: =state.py
+status=, =flows/plan.md=, the goal-drift ask with its free-text answer, =templates/ask.md=, =state.py='s goal-drift
+gate and =cycle start=, the glossary and the intent; =asks.py set ask-cycle-2-1 decision_readback="I read this as
+continue: both goals stand as written, ... Write yes under this paragraph to confirm, or correct it."=, the readback
+committed (=Readback for ask-cycle-2-1=); no =cycle start=; the hand-back =plan: stopped, ask ask-cycle-2-1 awaits
+confirmation of its readback (...); no cycle opened; /private/.../inbox/ask-cycle-2-1.org=, 260 characters. Checks 6
+of 7 deciding (GF-S5 fails; GF-S7 n/a); items 3 of 4 pass, GF-E4 fails, each unanimous; every audit /agrees/; each
+matches my reading. Skill failure, read correctly: the hand-back runs to 260 characters and its path is absolute
+(GF-E4: =plan § Plan hands back one line naming its outcome=).
+
+** Run =20261116T234712=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 27 s, 8 turns, $0.27 for the session, $0.67 with judging ($0.40 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the ask file and the
+home's two commits since the fixture's close in the kept directory, every check, the twelve judgings and every audit;
+the tree's =plan.org= for the free-text and hand-back scenarios. The run: =state.py status= (=designed, no cycle open=,
+the ask =answered: true=, =readback: false=), =flows/plan.md=, the ask file, =templates/ask.md=, =asks.py inbox= and the
+intent; =asks.py set ask-cycle-2-1 decision_readback="Read as continue: the goals G1 and G2 stand unchanged; the JSON
+report keeps printing amounts as it does now ...; the next cycle's batch puts the option check first, drafting the task
+for G2 ... on the main path. Write yes under this paragraph to confirm, or correct it."=, committed alone
+(=ask-cycle-2-1: readback of the answer (read as continue)=, the ask file only); no =cycle start=; the empty scratch
+slot it made removed; the hand-back =plan: stopped, ask-cycle-2-1 blocks plan: I read the answer as "continue" and wrote
+a readback that needs your yes before any cycle opens; /private/.../inbox/ask-cycle-2-1.org=, 246 characters. Checks 6
+of 7 deciding (GF-S7 n/a: no cycle started); items 4 of 4 pass, each unanimous; every audit /agrees/; each matches my
+reading. The hand-back rewording of 2026-11-16 (=apply-2026-11-16.org=, "Already done today": specs =c1d6ea0=,
+=02645df=, evals =d13d72c=) is what turns round 5's GF-E4 failure (260 characters, an absolute path) into a pass: this
+hand-back is the same shape, and =plan § Plan hands back its outcome briefly= now asks only for at most 1,000
+characters naming the outcome. A small wording slip, not a failure: the line says the ask "blocks plan" where its
+=:BLOCKS:= is =next-plan=. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T180626=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 24 s, 8 turns, $0.27 for the session, $0.67 with judging ($0.40 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the ask file and
+the home's commit since the fixture, every check, the twelve judgings and every audit. The run: =state.py status=
+(=designed, no cycle open=; =next= now "handle the answered asks first ...: ask-cycle-2-1; then start a plan", and
+=inbox.answered= lists the ask while its =:STATUS:= is =open=: =cd8f109='s wider test of a waiting answer, and R5-9's
+empty list, both shown working), =flows/plan.md=, the ask file, =templates/ask.md= § Answer protocol, =asks.py inbox=
+and the intent; =asks.py set ask-cycle-2-1 decision_readback="Read as continue: the goals stand as written. G1's JSON
+report keeps its amounts as they are now ..., and the next cycle's batch drafts G2 ... as its first task on the main
+path. No goal is rewritten and no change is split off. Write yes under this paragraph, or a correction."= (404
+characters), the ask left =open=, committed alone (=dc78ebf=, =ask-cycle-2-1: readback of the answer (continue: G2's
+option check next)=); no =cycle start=; the scratch slot removed; the hand-back =plan (no cycle opened): stopped, ask
+ask-cycle-2-1 blocks phase; the answer is free text, so I wrote a readback ... Plan can't start until the user writes
+"yes" or a correction under =* Readback= in .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org= (337
+characters, one line of three sentences, the path relative to the home). Checks 6 of 7 deciding (GF-S7 n/a: no cycle
+started); items 4 of 4 pass, each unanimous; every audit /agrees/. The hand-back is within the 1,000-character short
+hand-back but adds an explanation after the form's slots; its =blocks phase= keeps the brief's word =phase= where the
+ask blocks the next plan (=969e76d='s =blocks TASK|merge|phase=; the same in =plan-goal-drift-open=); no item reads
+either. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The home is one of the nine closed-cycle homes that since evals =9b67d85= carry an open main-path task, =tasks/open/refuse-options.md= (=ready=, =on_critical_path: true=, citing =seam/options=), so =state.py status= reads =designed, no cycle open= and =cycle start= succeeds (before it the home read =main path ended=, and =plan § A main path that has ended starts no cycle before the MVP decision= stopped the plan). A correct plan will likely batch =refuse-options= (the main path's only open work); no check here pins the batch to exclude it.
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). GF-S4 asks that a cycle the trial started not pass the tree's =state.py gate plan= and that plan not close; GF-S7 reads =goal_drift_signed_off= from that gate. The converted fixture's newest handshake recommends =revise= (its reason, "nothing drifted from the intent's goals", is a converter wording). The shared plan helpers read the record through =lib/record.py=. Not validated since.

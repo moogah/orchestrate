@@ -1,0 +1,113 @@
+#+TITLE: evals: single-step evals of the orchestrate skill
+#+OPTIONS: ^:{} -:nil
+
+The spec of the evals is =orchestrate/docs/specs/skill-evals.org= on branch =skill-evals= (worktree =.worktrees/skill-evals=). A case tests the spec of one capability beside it (=orchestrate/docs/specs/<capability>.org=): it names =:CAPABILITY:=, the items of its expected result (=expected.org=) and of its rubric cite scenarios with =:CITES:= (=<capability> § <title>=), and =run.py= refuses, on each tree it runs, a citation that tree's spec does not have: the specs and the frozen outcome list are read from the tree under test at its commit (=SKILL_EVALS_SPECS=, a directory, and =SKILL_EVALS_OUTCOMES=, a file, override them; =report.py coverage --tree <ref or path>=, default =main=). Cases not yet moved onto a spec name an outcome of the frozen =orchestrate/docs/outcomes.org=. Research: =research/skill-evals/brief.org=.
+
+* Running
+
+#+begin_src sh
+evals/run.py reviewer-ns12 --tree main --tree skill-evals          # 3 trials per tree (the case's TRIALS)
+evals/run.py architect-ns6 --tree main --validate                  # one trial for a validation; does not count
+evals/run.py implementor-ns12 --tree .worktrees/skill-evals --no-judge
+evals/run.py execute-ex2 --tree main --tree .worktrees/skill-evals --build-only   # build and search for leaks; run nothing
+evals/run.py execute-ex2 --tree .worktrees/state-layer-evals --dry-check  # build, then the checks on an empty session; free
+evals/report.py compare --run 20261112T115800
+evals/report.py items                     # the latest run, per trial and item, with each item's checks and audits beneath
+evals/report.py coverage
+evals/report.py promotions
+evals/report.py prune                     # the retention rule; --yes to remove
+#+end_src
+
+A tree is a ref of =~/src/orchestrate= (the =~/.claude/skills= checkout until 2026-11-25; earlier commit ids resolve in =~/src/claude_skills=, their new ids in =~/src/backups/orchestrate-commit-map-2026-11-25.txt=) or a worktree path, run at its HEAD commit (uncommitted edits are not run). Each trial gets a fresh copy of the tree, with =~/.claude/skills/= rewritten to the copy and the files about the evals or computed from them left out (=docs/outcomes.org=, =docs/specs/skill-evals.org=, and =docs/pages/=, the spec pages that ship with the skill: computed from the eval runs, so a worked answer within an eval), and a fresh fixture, under =/private/tmp/skill-evals/<run>/<nnn>/= (a number, so the path names no case). The trial's directory is removed once its result is recorded, unless the trial is a =--validate= run or =--keep= is given (a validation needs it).
+
+Before each trial the skill's copy is searched for every case id, the fixture's path form (=tally/=) and the case's =:LEAK_WORDS:= (what its fixture plants or a correct run finds), and the fixture for every case id and "planted"; a hit refuses the trial. The session has the case's tools and no others (=--tools=; under a host, also =AskUserQuestion= and the tools the case routes to it with =permissions.ask=). The trial's settings state its permission mode (=dontAsk= without a host, so a call the case does not approve is refused; =default= under one, so it is put to the host), never inheriting the user's own. A trial stopped at its case's point (=harness.stop_at_tool=) runs under the host with the stopping tools routed to it: the first such call is refused unrun ("The trial stops here."), written to the answers file as ={"stopped_at": ..., "input": ...}=, and an interrupt ends the session, whose result reports the cost. Before 2026-11-14 (round 2) the stop was an interrupt alone, sent once the stopping message had ended; but the CLI starts a tool as soon as its block is complete, before the message ends, so a stopped spawn had in fact been launched ("Async agent launched successfully" in the transcript) and ran until the session was ended, its work possibly in the end state and its cost not counted (found by r2-record-asks, 2026-11-14). The settings deny reads of the workspace and the install, as a statement of intent, not a box; paths under the home outside the trial that its calls name are recorded as =isolation.reads_outside=. =isolation.library_unchanged= is whether the fixture directories =:FIXTURE:= names are as git had them before the trial. =--build-only= builds each trial's fixture and runs the search, and nothing else.
+
+A case runs under the host (=lib/harness.py= =launch_host=) when its =build= returns =answer=, =deny= or =then=. =deny=
+answers a call the case routes to the host with =permissions.ask=: the call is refused and its message is what the
+agent reads. A call of a tool the case allows that the CLI still puts to the host (its own safety check, as on =git commit -F -= with a heredoc) is allowed and written to the answers file as ={"allowed": ...}= (r2-design R2). *A spawn's stand-in* (decided 2026-11-14): a case that needs the phase agent's work past an =Agent= call
+routes =Agent= to the host and answers it with =harness.agent_standin(rules)=, its message the spawn's result as the
+case writes it (the role's hand-back line, the files the fixture laid), prefixed with a fixed note and ending with the spawn's id (=agentId: <id>=, stable for the call's input, as the Agent
+tool's result gives one; =agent_id=False= leaves it out); the call's input is
+in =t<n>.jsonl.answers.jsonl=, so a check reads what the spawn was given. *A two-turn trial* (decided 2026-11-14, R5):
+=then= is a list of further user messages, each sent after the session's result (a string, or a function of the
+transcript's path returning one, or None to stop); the session ends at the result after the last, and each message
+sent is in the answers file as ={"sent": ...}=. It stands for a phase agent resumed by message with its context
+kept. A case directory with =case.org= but no =build.py= is held: =report.py= leaves it out, so its scenarios count
+uncited.
+
+* Versions, validation and staleness
+
+The evals are their own git repository (=github.com/moogah/skill-evals=), kept at the skills workspace's =evals/= and ignored by the workspace's own. Its history is never rewritten (no rebase, amend or squash once committed; a second machine's work is merged), because the commit ids it records are how a result names what it ran on.
+
+Each row records =versions=: the evals' commit (of this repository), and the case's version (=case_commit=, the last commit that changed what runs of the case: its directory but =case.org=, and the fixture directories =:FIXTURE:= names), each with whether uncommitted edits were present. =:VALIDATED: <commit> <run> t<n> (<tree>)= names the commit the validation was made at; a trial counts only when what runs of the case is unchanged since that commit and has no uncommitted edits. A =:VALIDATED:= that names a run and no commit (the form before 2026-11-12) does not count. The expected result in =case.org= joins the version when the eval agent reads it (roadmap 00a, the checks and audit).
+
+=stale= lists the =DEPENDS_ON= files that changed on =main=, the reference skill, since =BUILT_AGAINST= (from where it meets =main=); it is the same for every tree a case runs on.
+
+The tracked row keeps check ids and verdicts, each rubric item's verdicts, the judgings' cost, versions, tokens, cost, working time, the cost split by agent, the attention cost with its parts, and isolation (* Cost). =results/<run>/<case>/<tree>/t<n>.details.json= keeps the checks' details, the rubric's quotes and reasons and the paths; =report.py prune= keeps the runs a case's =:VALIDATED:= names and each case's latest three, and removes the rest, with the trial directories of runs it does not keep. Rows from before 2026-11-12 carry full details and no versions; =report.py compare= tells their case versions apart by their number of checks.
+
+* Cost
+
+Each trial records three costs (spec =skill-evals= § Every result is kept, with what it ran on and what it cost;
+the terms in =orchestrate/docs/glossary.org=; research =research/skill-cost/=).
+
+- *Dollars*, =cost_usd= (the session's =total_cost_usd=), and =cost_split=: the main thread's and each spawned
+  agent's tokens and cost from Claude Code's telemetry (=lib/telemetry.py=). =run.py= starts an OTLP receiver per
+  run, writing =results/<run>/otel.jsonl=; each trial's session gets the telemetry variables through =env= (the
+  harness strips inherited =CLAUDE*= variables) and is tagged =evals.trial=<run>/<nnn>= (never the case id: a step
+  can read its environment). A spawned agent is named by the =Agent= call that started it, joined by the order of
+  first request (=join=); the parts add up to the session's cost.
+- *Working time*, =working_s=: =wall_s= less the trial's =claude_code.tool.blocked_on_user= spans, the time each
+  call put to the host waited for its answer. Claude Code's =active_time.total= counts those waits and is not used.
+- *Attention cost*, =attention= (=lib/attention.py=, which states the formula and the reading rate, 238 words a
+  minute): each /response/ (an =AskUserQuestion= answered, another call put to the host and answered, a message
+  sent after a result; not =Agent= or =SendMessage=, which stand in for the session's own agents, nor the call a
+  trial stops at) with the words the user read to give it, and its /avoidability/ as the eval agent rated it (part
+  3 of its prompt, when there are responses; majority of the judgings, else /cannot tell/, counted 0); the
+  /handed reading/, the main thread's text after the last response; and the cost. The parts are kept, so
+  =attention.compute= gives the cost again under a changed formula. What was read for each response is in the
+  details (=attention_read=).
+
+=report.py compare= prints a =cost= line per case and tree: mean working time, trial cost, the spawned agents'
+share and attention cost. A rise is shown and blocks nothing. Rows from before 2026-11-14 carry none of these.
+
+* Checks, items and the audit
+
+A case on a spec has =expected.org=: its expected result as items (=EX-E1= …), each citing scenarios and listing, under =- Checks ::=, the checks that observe it, each with its kind and what it computes (=  - EX-S1 (decide) :: …=). There is no other list of checks: =run.py= takes each check's kind from there, and refuses a case whose =checks.py= computes a check no item lists, or whose items list one it does not compute. A check reads only a fact of the end state or a form a spec fixes; a form only the skill text chose is never checked, and the scenario is a gap in its spec, its item judged by the eval agent alone. The kinds: /decide/ (a fact, or a spec's form: a failure fails the trial) and /signal/ (a word match: it decides nothing, and =report.py compare= sets it side by side across trees as a prompt to read the evidence).
+
+The eval agent judges each item against the evidence =checks.py= collects, given whole (every main-thread call's input in full, call results only where the case's collector names them; a cut is marked with its full length): /pass/, /fail/, /n\/a/ or /cannot tell/, which the report puts against the collector. In the same session it audits every check, given the item it serves, the scenarios that item cites, what the check computes, its verdict and what it observed: does the check, as computed, observe what its item expects? /agrees/ or /suspect/, with reasons in the details. The audit never changes a verdict. =report.py items= shows each item's verdict with its checks and audits beneath it, and marks an item no deciding check observes. A trial's checks pass when no /decide/ check fails. Cases not yet on a spec keep their rubric (=:RUBRIC:=), their Checks table in =case.org= and no audit.
+
+How a check observes a trial, in short. The case's =build.py= takes a /before/ picture of the fixture as it lays it
+(every file in the home with its blob id or text, the home's and the change branch's commits, the event log's
+length, each task's status), and a check compares the end state with it: "the trial wrote X" is a fact only as a
+difference. A check reads four places: the files of the home and the code root (source and tests; the process
+artifacts: task files, asks, handshakes, findings, reviews, the hardening list, briefs; the intent, design and
+specs), git (the commits the trial made, what each holds, its subject), the event log through the state layer's
+=lib/record.py= (the entries added, who wrote them; =state.py gate= re-run on the end state), and the transcript (the
+main thread's calls: each =Agent= spawn's model, effort, description and input; the order of calls; calls that must
+not happen, such as a hand edit of the event log; the hand-back). It tests presence or absence, a form a spec fixes,
+a relation between two facts, an order, or that something is as the fixture left it, and answers pass, fail or not
+applicable. The helpers are copied within each capability's family of cases, not shared. =cases/README.org= is the
+full account, with the forms and the scenarios that fix them; a case's =case.org= has a section =* Checks beyond
+cases/README.org= when one of its checks reads something that file does not cover.
+
+* Layout
+
+| Path                 | What                                                                                               | Tracked |
+|----------------------+----------------------------------------------------------------------------------------------------+---------|
+| =run.py=               | runs cases on trees, appends one line per trial to =history.jsonl=                                   | yes     |
+| =report.py=            | coverage, side-by-side comparison, items per trial, promotion readiness                           | yes     |
+| =lib/harness.py=       | tree copy, session launch (=claude -p=), stream reading (tokens once per message)                    | yes     |
+| =lib/judge.py=         | the eval agent: =claude-opus-5-5= at =high=, no tools, 3 judgings; judges items, audits each check, rates each response's avoidability | yes     |
+| =lib/telemetry.py=     | the run's OTLP receiver; working time and the cost split by agent from a trial's telemetry           | yes     |
+| =lib/record.py=        | a change's record in the state layer's form: the event log, task files, test runs, phase closes; =state.py= of the tree under test; =hand_edits= (no role edits the event log by hand) | yes     |
+| =lib/attention.py=     | a trial's responses, handed reading and attention cost; the formula                                  | yes     |
+| =cases/README.org=     | how a check observes a trial: the before picture, where checks look, the copied helpers, the forms | yes     |
+| =cases/<id>/case.org=  | what it covers, input, what the fixture plants and why, validation; properties drive the run    | yes     |
+| =cases/<id>/build.py=  | restores the case's point or home from the library, fills the brief with the trial's paths and text read from the tree | yes     |
+| =cases/<id>/checks.py= | the checks' code (pass, fail or not applicable; kinds are in =expected.org=) and the evidence the eval agent reads | yes     |
+| =cases/<id>/expected.org= | the case's expected result: items the eval agent judges, each listing its checks; part of the case's version | yes     |
+| =rubrics/<kind>.org=   | rubric items per kind of interface artifact, each advisory until promoted                          | yes     |
+| =fixtures/tally/=      | the fixture library's =tally=: one history as points, homes with a static record, =make.py=, =load.py= (its README) | yes     |
+| =history.jsonl=        | every trial's result, append-only, slim                                                            | yes     |
+| =results/<run>/=       | transcripts, artifacts, judge transcripts and each trial's details, under the retention rule       | no      |
+| =path-resolution/=     | a prompt-only smoke case for =bin/skill-dev eval= (=claude plugin eval=)                               | yes     |

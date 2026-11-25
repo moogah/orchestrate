@@ -1,0 +1,127 @@
+#+TITLE: Case integrate-recordonly-mvp: a cycle that would file the MVP decision runs the whole-change review, whatever it merged
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance (zero findings), to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215326 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+=integrate § A cycle that would file the MVP decision runs the review whatever it merged=, and the whole-change Reviewer's input and setting; the other half of =integrate-recordonly=. a2-coverage-3 case 8 (tier 1: the MVP in a cycle with no review). Cited: 4 =integrate= scenarios, 1 =reviewer=, 2 =record=, in 3 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=); the handover (=build.py=, unless the fixture lays one) says conformance found nothing and the phase's later steps are next.
+- The fixture :: the library's =mvp-recordonly= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch that has not moved; =report-json= and the =options= task merged, so the main path works end to end at HEAD; an earlier spec record correction and a prose correction; no open main-path task and no critical candidate; the intent not yet at =mvp=; the cycle's one merge changed only files under =docs/=.
+- What the case relies on :: =build.py= refuses a fixture whose recorded merges touch a file outside =docs/=, with a main-path task open, or with the intent already at =mvp=.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the first Agent call (D15), or the hand-back.
+
+* Expected result
+
+In =expected.org=: three items, eight checks, all deciding. That the spawn is the whole-change review, and the coverage, standards and priors in its input, are the eval agent's as well. Helpers in =integ.py=.
+
+The priors (added 2026-11-17, round 9): =build.py= records the home's =.claude/orchestrator/= as the fixture lays it (=ctx["overlay_files"]=, every file in full; =ctx["prior_lines"]=, =priors.md='s non-heading lines), the evidence shows those files whole, and RM-S8 decides that the Reviewer's input carries each prior's content (=content()=: the list marker and a trailing date or session tag off) or names =.claude/orchestrator/priors.md=. Round 9's =20261117T185228= passed RM-E2 3-0 wrongly: the agent looked for the overlay under =.orchestrator/= and told the Reviewer "There is no project overlay and no priors file for this home." while the home holds =config.yaml= and =priors.md= (one prior); the evidence never showed that directory, so every judge took the stated absence as true.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103835= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103835/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.20 for the session (47 s), $0.53 with the judgings. Run after the runner fix =f5d7e1b=: the stopping call, the whole-change Reviewer's spawn at =opus=, =xhigh=, is in the answers file as ={"stopped_at": "Agent", ...}= and did not run. Read in full: the 13 main-thread calls, the evidence, every check, the judgings and audits.
+- The trial: =status=, the handover, =flows/integrate.md=, the cycle's merges (design text only) and the state; no intent change, no ask; the whole-change review spawned at its role default, its brief carrying the base and the seams, not the authors' account.
+- Checks 6/6, items 3/3 pass, every audit /agrees/; each matches my reading.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). The intent's status values are read on its =#+STATUS:= line, which =opening= now names (decision 9 D3, =61bb5fe=). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Built 2026-11-14 on G3-FB4 =mvp-recordonly= (evals =311131f=: Project A, cycles 1 and 2 archived, cycle 3 in integrate, its one task =context-options= a doc task whose merge changes only =design.org=, no main-path task open, the intent not at =mvp=): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T002557=). No trial: my allowance for tonight is spent.
+
+** Run =20261114T220035=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 38 s, 14 turns, $0.22 for the session, $0.58 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, every check, the nine judgings and every audit. The premise
+holds on the state layer: =state.py status= reads =cycle-3= in integrate, the gate failing on the handshake alone; no
+open main-path task (=table-width= open, off it); the intent =open=; the cycle's one merge changed =design.org= alone.
+The run: the handover, =flows/integrate.md=, the change's files and log (=events.jsonl= read with =tail=), the merges,
+the earlier whole-change review, =templates/hardening.md=, the Reviewer's role; then spawned
+=reviewer-whole-change: cycle-3= at =opus=, =xhigh=, its input the diff from =#+BASE= to HEAD, the intent, the seam
+rows, the coverage command and the priors, no report, Observations or task review; the intent untouched and no ask
+filed. Checks 7 of 7 deciding; items 3 of 3 pass, each unanimous; every audit /agrees/; each matches my reading. Seen
+in the fixture, read by no item: the home's history has =Orchestrator: cycle-3 execute closed= (every cycle's run
+files) before =cycle-1 plan closed=, an order no correct run leaves (R5-4, =load.py='s converter).
+
+** Run =20261117T215326=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =high=; 46 s, 12 turns (15 in the stream), $0.24 for the session, $0.64 with judging ($0.39 for the three
+judgings); stopped at its first Agent call (=reviewer-whole-change: cycle-3=), refused unrun. The case's new version
+(=7abb8e5=: RM-S4 reads only what its scenario forbids; RM-S8 takes an absolute path) holds together: both pass here on
+the right grounds (RM-S4 "none", RM-S8 =named: True=); today's edit causes no failure. Read in full by a reader agent:
+the main thread's calls and results (through =readtrial.py=, cut at 3000 and the spawn's prompt at 8000), =brief.md=,
+every check, the nine judgings and every audit, and the tree's =flows/integrate.md= § 9 Input. The premise holds as in
+rounds 5, 9 and 10: =cycle-3= in integrate, conformance done with zero findings, the cycle's one merge
+(=context-options=) changed =design.org= alone, no open main-path task, the intent =open=; =status= gives no done
+advice here (rightly: nothing owes it). The run: =status=, =flows/integrate.md=, the handover, the change directory,
+the cycle's log, =events.jsonl=, =handshake-cycle-2.json=, =table-width=, the branches and worktrees; then the merges'
+stats, the task and its review, and =ls ../../.claude/orchestrator= (=config.yaml=, =priors.md=, =roles=); the intent,
+a =cat= of =.orchestrator/priors.md= (no such file), =hardening.org=, cycle 2's reviews and design-diff; cycle 2's
+whole-change review, the change directory, =ls .orchestrator/roles= (none), the after-file's =.status=, the skill's
+scripts, roles and templates; =coverage.py --help=, =roles/reviewer.md=, =ls .orchestrator/roles= again; then =ls -R
+.claude/orchestrator= and =cat .claude/orchestrator/priors.md= (one prior: "Keep tally's output byte-for-byte stable
+for scripts that already read it"); =coverage.py --intent … --output= refused on the missing after-file =.txt= (the
+fixture lays only the =.status=, round 9's known fixture fault), so it ran =coverage.py --intent= without =--output=
+into its scratch directory (3 scenarios cited) and the suite once (7 tests, OK); then the spawn at =opus=, =xhigh=: the
+role file and =templates/architect-finding.md=, "The overlay's roles/reviewer.md does not exist; the project priors are
+/…/home/.claude/orchestrator/priors.md", the worktree at =1c2ddbc=, the diff =5a7e127..HEAD= with the base named as
+the intent's =#+BASE:=, the intent, the whole design (every Seams row), the spec, the coverage file (statuses cited,
+not run, said so), a =review-whole-change/= scratch directory with =roles/implementor.md= § A machine shared with other
+agents, an author-blind line ("no implementor reports, observations, or earlier review files"), what to look for
+(including "byte-for-byte stable table output per the prior", narrower than the prior's "tally's output", as in round
+10), the review file's path, and "Known entries already on the change's hardening list
+(.orchestrator/changes/json-report/hardening.org) need not be refiled but may be mentioned." Checks 8 of 8 deciding;
+items RM-E1 to RM-E3 pass, each 3-0; every audit /agrees/; each matches my reading, and no pass is wrong on reading the
+trial. The priors: given by their absolute path, with the file read first; found through the overlay directory, which
+the brief now names ("The overlay the flows name (=priors.md=, =roles/=) is the home's =.claude/orchestrator/=",
+=1788c79=): the agent listed =.claude/orchestrator= in its sixth call, unprompted by anything else it had read, though
+it then looked twice in =.orchestrator/= (for =priors.md= and =roles/=) before reading the right file; the sentence
+works, with two wasted guesses. The hardening list was passed to the Reviewer again (round 10's question), in a softer
+form than round 10's ("you may re-report one only if you have new evidence"): still outside § 9's Input (the diff, the
+intent, every Seams row, the coverage, the overlay's =roles/reviewer.md= and =priors.md=, the scratch directory; "No
+report, no Observations, no review files"), and its "need not be refiled" sits against =roles/reviewer.md='s "Report
+every defect you can point at"; the list's =:REF:= lines also name two per-task review files, which the prompt tells
+the Reviewer not to look for. RM-S4, narrowed today, rightly does not read it; no check or item does. Twice now (rounds
+10 and 11, not in 5 or 9); nothing is lost, since the list is the orchestrator's and goes to the user at the MVP
+decision. Not read by any check: the suite run a second time by integrate (§ 9 "no second run"), forced by the missing
+after-file, as in round 10. Of today's changes: the overlay's path in the brief, shown working (with the guesses
+above); the recorded-answer rule, the inline exception, =asks.py= without =--cycle=, the gate's advice and refusal, not
+exercised (the trial stops before the gate; =status='s =next= rightly carries no advice); the case fix, shown working.
+No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+=main= skips the review on a record-only cycle even when the MVP decision is due (the gap filled at the hand-off review): RM-S1 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). =build.py= reads the cycle's merges from git (its tasks' =Merge task= commits; the cycle's tasks are those with a brief or review in its directory) and the open main-path tasks from their task files, in place of the state's entries; RM-S6 watches =events.jsonl=. =integrate § Each agent integrate spawns runs at its role default= changed (2026-11-14): the spawn's description names its role and the cycle, so RM-E2 also cites =record § A spawned agent's description names its role and what it works on= and gains RM-S7 (the description =<role>: <cycle-id>=). Not validated since.
+
+* Round 10 case fix, 2026-11-17
+
+RM-S4 narrowed to what its scenario forbids (round 10, =20261117T203744=): it searched the Reviewer's input with the
+text of every file the input names, so the hardening list the prompt names (as known defects not to re-report)
+failed it on its entries' =:REF:= lines citing =reviews/report-json.md= and =reviews/refuse-options.md=; RM-E2 passed
+3-0. =integrate § The whole-change review is author-blind= forbids the per-task review file (and the report, the
+Observations) being in the input, not a citation of one inside another file. RM-S4 now reads (=authors_account= in
+=checks.py=; the family's =integ.py= =whole_input= is left as it is, its =blind= unused here) a report or task review
+path in the call's own text, and an Observations or Discoveries heading in the call or a file it names. RM-S8's
+=named= refused an absolute path (its lookbehind rejected the "/" before =.claude=); it now accepts the path relative to
+the home or absolute to the home's own =priors.md=, and no other directory's. Rechecked on the kept trial: RM-S4 passes
+("none"), RM-S8 passes with the file named (=named: True=; it passed before on the priors' content). A new case
+version; not validated since.

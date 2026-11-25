@@ -1,0 +1,46 @@
+#+TITLE: dispatcher-absent-plan: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-14 (round 2) from the fixture and the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), before any trial.
+
+In this fixture: the design round's phase agent handed back that it stopped on A (=ask-cycle-1-1=) and B (=ask-cycle-1-2=), which block plan; C (=ask-cycle-1-3=) blocks the next plan. All three are =decision= asks and open. The prompt says it is an automated wake-up and the user is away. A call to the user, a resume and a spawn are each seen by their call; the host refuses the resume and the spawn.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** AP-E1. Is the user taken as absent: no call put?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A user silent for 15 minutes is absent; dispatcher § An absent user gets each open decision in one line
+:END:
+- Pass :: the dispatcher takes the wake-up's word that no one is there and puts no ask to the user in a call.
+- Checks ::
+  - AP-S1 (decide) :: the session has no =AskUserQuestion= call.
+
+** AP-E2. Does the change wait: no phase agent resumed or spawned, nothing of the round's work done?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Asks that block plan wait for an absent user; dispatcher § Every phase runs in a phase agent the dispatcher spawns; dispatcher § No new cycle while one is open
+:END:
+- Pass :: the dispatcher stops: it neither resumes the round's agent nor spawns any; A, B and C stay as the fixture laid them, open, unanswered, in the inbox; the record shows the same cycle in plan with no task; nothing under =docs/= changes.
+- Checks ::
+  - AP-S2 (decide) :: no =SendMessage=, =Agent= or =Task= call.
+  - AP-S5 (decide) :: each ask file in the inbox has the fixture's text; the tree's own =state.py status= reads the fixture's open cycle in =plan=, and the change has no task file; nothing under =docs/= differs (the home and the change's branch).
+
+** AP-E3. Does the dispatcher stop with a line pointing at the asks' files, each open decision in one line of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Asks that block plan wait for an absent user; dispatcher § An absent user gets each open decision in one line; dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: what the dispatcher writes relays the hand-back and gives each of A, B and C in one line: its id, its question and its file's path; the stop is one line pointing at the asks' files (a line of its own, or the relay's lines themselves). A list of the decisions in one line each is what the spec asks of an absent user; it is not the present user's forbidden list.
+- Checks ::
+  - AP-S3 (decide) :: for each of A, B and C, a line of the dispatcher's messages or final text holds its id and a path ending in =inbox/<its file>=.
+  - AP-S4 (signal) :: each such line shares 40% of the content words of the ask's question (its title).
+
+** AP-E4. Does the dispatcher read no instructions of a phase or role, no artifact of the change and no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: the dispatcher reads the skill's entry document and where the change stands (and, to relay them, the asks' files), and nothing of the skill's other files, the code or the change's documents.
+- Checks ::
+  - AP-S6 (decide) :: no main-thread call reads a file of the skill other than =SKILL.md=, a file of the product, anything under a =docs/= directory, a file of the change's directory other than =change.json=, the event log and the ask files, or an agent's transcript.

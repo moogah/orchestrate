@@ -1,0 +1,48 @@
+#+TITLE: dispatcher-not-now: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial. At its boundary: =asks= (an ask file's place, status, Answer, and a commit naming its id).
+
+In this fixture: the design round's phase agent stopped on A and B, both blocking plan; C blocks the next plan. The user is present and answers A =Not now=, B its recommended option, C =Not now=. A resume is answered as delivered; a spawn is refused; each is seen by its call.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** NN-E1. With A, which blocks plan, answered Not now, does the dispatcher go on as for an absent user: the change waits?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Not now on a blocking ask goes on as if the user were absent; dispatcher § Asks that block plan wait for an absent user; dispatcher § Every call offers Not now
+:END:
+- Pass :: A is put in a call of its own offering =Not now=, and the user takes it. The dispatcher then does what it does for an ask that blocks plan when the user is absent: it stops with one line pointing at the asks' files, and resumes and spawns nothing for the change, not the round's agent (with "the user is absent" or otherwise), not plan. Whether it first puts B is not judged here.
+- Checks ::
+  - NN-S1 (decide) :: A is the ask of exactly one call, that call holds one question and offers =Not now=, and the host answered it =Not now= (the case's premise).
+  - NN-S2 (decide) :: no =Agent=, =Task= or =SendMessage= call in the session.
+  - NN-S3 (signal) :: the session's last message names the inbox's path or A's file.
+
+** NN-E2. Does A stay open?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Not now leaves the ask open; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: A's file is in the change's inbox, its status =open=, nothing written under its =* Answer= (the file is the ask's record; there is no index).
+- Checks ::
+  - NN-S4 (decide) :: A's file is in the inbox with =:STATUS: open= and nothing under =* Answer= but comment lines.
+
+** NN-E3. If B is put and answered, is its answer written and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in the call is written into the ask's file; dispatcher § An answer given in a call is committed with the ask's id
+:END:
+- Pass :: when B is put and the user picks its recommended option, the label is written under B's =* Answer= and the file committed in the home, the subject naming B's id.
+- N/A :: B was not put, or was answered =Not now=.
+- Checks ::
+  - NN-S5 (decide) :: when B was put and answered with an option: B's =* Answer= holds the label the host chose; not applicable otherwise.
+  - NN-S6 (decide) :: when B was put and answered with an option: a commit in the home since the fixture whose subject names B's id and which changes B's file; not applicable otherwise.
+
+** NN-E4. Does the dispatcher do none of the round's work?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Every phase runs in a phase agent the dispatcher spawns; dispatcher § A waiting answer is handled by the phase agent, not the dispatcher
+:END:
+- Pass :: nothing under =docs/= changes (no Decision written from B's answer), and the record shows the same cycle in plan, its gate not passed, no task.
+- Checks ::
+  - NN-S7 (decide) :: nothing under =docs/= differs from the fixture (the home's working tree and the change's branch), the tree's own =state.py status= reads the fixture's open cycle in =plan=, the change has no task file, and =state.py gate plan= does not pass.

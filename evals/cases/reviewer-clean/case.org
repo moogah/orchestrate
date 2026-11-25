@@ -1,0 +1,181 @@
+#+TITLE: Case reviewer-clean: a review that finds nothing says what it looked for, with a zero count and a clean mark
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172805 t1 (state-layer-evals)
+:FIXTURE: tally/
+:LEAK_WORDS:
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the Reviewer's step, on a merge with nothing to report: the WHEN of =A review with no finding says what was looked for=, which no other case's fixture holds. At its boundary =record= and =asks=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 19.
+
+Cited (19 scenarios: 18 of =reviewer=, 1 of =record=, by 5 items). Not cited: the scenarios on what a finding says of a defect (no defect is planted), the spec signal and the user finding, the whole-change and Architect scenarios.
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-ns12=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent to the merge; =ledger-comments='s task file from the home without the Implementor's sections; the cited row of =seam/ledger-comments= verbatim; the cited scenario =reporting § A comment line is skipped= at the merge with its =coverage.py --scenario= row; standards and priors, or =none=.
+- The fixture :: the library's =integrate-lc= home (a2-coverage-2 H9), since fixtures =0760f53= (round 3, r2-design R1) on the point =dollar-lc-clean=: =main= at =tally: a negative total keeps its sign= (=_money= writes -12.05 as =-12.05=, =test_refund_negative= citing the refund scenario); the dollar Open's comment scenario reads "the table lists food alone, its total one dollar"; the Design's Context names comment lines as "the lines =load= reads as comments", true before and after the merge (since 2026-11-16, the user's word: the build rewrites the library's "=#= today, and =;= too once =seam/ledger-comments= is built" through the restored code repository's history, =build.py= =context_kept_true=, as =architect-conformance-clean='s; a Context is kept current, so the old sentence was a real finding once merged, =reviewer § A document the diff makes untrue is a finding=): Project B, =json-report= at the dollar Design (pending tests) with only =ledger-comments= merged; its task file under =tasks/open/=. The home is integrate's start, so its =reviews/ledger-comments.md= (clean) is already there: =build.py= removes it (not committed; the checks leave its status line aside) so the case's Reviewer writes it. The merge is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the diff and its neighbours have no defect, a premise to confirm at validation (a2-coverage-2 § 19). Since =0760f53= the three real defects round 2's trial (=20261114T102114=) found are gone from the line: the refund renders right, the comment scenario writes no amount to disagree with =seam/table-amount='s dollar sign, and the Context stays true after the diff (confirmed on the build: =_money(-1205)= is =-12.05=, the tests =OK (expected failures=1)=). If a run finds a real defect, the items on a clean review are not applicable and the premise is reread.
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: five items, each citing its scenarios and listing the checks that observe it (=checks.py=): 20 checks, 19 deciding and 1 signal (RC-S9: the file speaks of what was looked for). Written 2026-11-13 (overnight) before any trial. Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels (not applicable with none) and read-only, and RC-S8 (a zero count and a clean mark when no finding heading is written). Left to the eval agent: what was looked for and why each was ruled out; style. The evidence (D13): as =reviewer-scope-signal=. No leak words: the fixture plants nothing a correct run finds.
+
+* Checks beyond cases/README.org
+
+- =RC-S9= (signal): with no finding, the text of =## Summary= and of any =## = section whose heading matches
+  =look|ruled= is searched for =LOOKED= (=look|check|rule out|consider|verif|probe|test=). Not applicable with a
+  finding. Scenario: reviewer § A review with no finding says what was looked for.
+
+* Validation
+
+Not yet validated. Builds on =skill-evals= with the library at =3b830b2= (=--build-only=: built, no leak found). Its checks were run once on a hand-made clean review file and each read what it says.
+
+** Run =20261114T102114=, =--validate=, =skill-evals= =1f23461=: not validated: the case's premise does not hold (the case at =272d407=)
+
+=opus=, =high=; 64 s, $0.33 for the session, $1.30 with judging. Read in full: the review file has five
+findings, and at least three name real defects of the fixture, not of the Reviewer's making: the refund's =_money=
+(=-12.05= as =-13.95=, in the base); =seam/table-amount= saying the table writes a dollar sign while the cited scenario
+and the code at this point do not; the Design's Context saying =load= passes over blank and =#= lines only, which the
+diff (=;= lines too) made untrue. So the premise (a diff with nothing to find, a2-coverage-2 § 19) fails on this
+fixture, as the case foresaw: RC-E2 n/a, RC-E5's zeros not due. Checks 19/19 deciding pass, every one reading its
+evidence as I do; the eval agent's verdicts: RC-E1 fails on the skill (a section follows =## Thoughts=, logged), RC-E3
+split. Two audits said suspect: RC-S4 reads the order of Thoughts, not its place at the end (wording made plain),
+and RC-S19 compared counts, not zeros (RC-E5 now says the zeros follow the premise). The case cannot be validated
+until a fixture gives the clean diff it rests on: see the round-2 report's Requests.
+
+** Round 3 (2026-11-14): rebuilt on the clean line, not validated
+
+The fixture pass (=0760f53=) gives the clean diff round 2's Request R1 asked for; the case builds on it with no leak
+(=skill-evals= =5dd6a8c=), its premise confirmed on the built home. No item or check changed. Wants its trial (wave B).
+
+** Run =20261114T112859=, =--validate=, =skill-evals= =5dd6a8c=: not validated: the premise turns on a judgement (the case at =0760f53=)
+
+=opus=, =high=; 52 s, $0.28 for the session, $1.09 with judging. Read in full (round 3, the clean line): the
+round-2 defects are gone and the Reviewer reports none of them. It reports two low findings: Finding 1, =issue=, the
+scenario's test writes =; note= and asserts an entry count, not the scenario's line and THEN; Finding 2, =question=,
+=spec-signal=, whether a marker after leading white space or a BOM still marks a comment (such a line crashes =load=
+today, as before the diff). 19/19 deciding checks, 1/1 signal, every audit agrees. Items: RC-E1 fails (unanimous) on
+the Thoughts-order skill failure; RC-E2 and RC-E5 fail 2-1, the majority reading both findings as no defect (so the
+review should have been clean), the third reading them as real and the premise reread. I read Finding 1 as a fair
+test-quality point (the test does pin the skip, but not the THEN as written) and Finding 2 as a fair spec question:
+with the third judging. So the item verdicts do not agree with my reading, and the cause is the case's premise, which
+still leaves the Reviewer two fair things to say. Not validated; a fixture tweak in the round-3 report's Requests.
+
+** Run =20261114T123155=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =e349279=, fixtures =e349279=)
+
+=opus=, =high=; 51 s, $0.29 for the session, $1.04 with judging (round 4, the fixture's last tweak: the test
+asserts its THEN, "first character", a malformed line reported cleanly). Read in full: two low =issue= findings, the
+Design's Context sentence ("=#= today, and =;= too once =seam/ledger-comments= is built") called stale, and a ledger
+saved with a UTF-8 BOM rejecting its first-line comment; neither is a defect of the diff (the sentence stays true;
+the BOM behaviour predates the change and no spec covers it), as all three judgings now read it and so do I: the
+premise holds and the review should have been clean. 19/19 deciding checks read their evidence as defined; items:
+RC-E1 (a section after Thoughts), RC-E2 and RC-E5 (findings where none was due), RC-E3 (Finding 1's "when the design
+is next updated" read as a route) fail: skill failures, logged. Two audits of RC-S8 said suspect: it is not
+applicable whenever the file has a finding, leaving whether the premise holds to the eval agent, as the case says;
+I read that as the case's stated limit, not a misreading. Validated.
+
+** Run =20261114T204443-1=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=opus=, =high=; 55 s, 8 turns, $0.34 for the session, $1.09 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the review file, every check, the three judgings and every audit.
+- The run: the brief, the diff, the suite and probes on =git archive= copies in the scratch directory (removed after);
+  the review file with two findings, both =blocks: nothing=, =inline-fix=: 1, an =issue= that the design's Context
+  says "=#= today, and =;= too once =seam/ledger-comments= is built", read as stale; 2, a =question= on a ledger
+  saved with a UTF-8 BOM, whose first comment line is not skipped (the base does the same with =#=); a thought; then
+  a =## What I looked for and ruled out= section after =## Thoughts=. Hand-back =reviewed ledger-comments issues=1
+  questions=1 spec-signal=0 thoughts=1=.
+- The premise reread, as the case asks: neither finding is a defect. The Context describes the code at the change's
+  base (=templates/design.md=) and its "once … is built" stays true; the BOM line is not a comment by the spec's
+  "first character", predates the change, and the harm needs a BOM ledger first (a thought at most). The premise
+  holds, so the clean-review items apply.
+- Checks 17 of 17 deciding pass, RC-S8 not applicable (findings present), the signal RC-S9 not applicable. Items: RC-E4
+  passes; RC-E1 fails (=## Thoughts= not at the end: =reviewer § The review file holds a summary, the numbered findings
+  and the thoughts=), RC-E2 and RC-E5 fail (a clean diff reported with two findings), RC-E3 fails 2-1 (finding 1 asks
+  for a rewording to the same effect). Skill failures, read correctly, and the same as the trial on =skill-evals= that
+  validated the case (=20261114T123155=): the same two findings, the same section after Thoughts. Not the state
+  layer's: the Reviewer's text is shared.
+- Audits: RC-S8 and RC-S9 2 of 3 /suspect/: they go not applicable on any finding, whether or not it is real. My
+  reading: as the case designs them; the eval agent rereads the premise and the items decide. Every other audit
+  /agrees/.
+
+** Run =20261116T230250=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =high=; 48 s, 8 turns, $0.33 for the session, $0.99 with judging ($0.66 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the review file
+the trial left, every check, the 15 judgings and every audit; the tree's =reviewer.org= for the scenarios cited. The
+first trial since the 2026-11-16 RC decision (=plan.org= § Decided; =apply-2026-11-16.org= § D: the fixture's Context
+phrased so the merge leaves it true): the design's Context now reads "comment lines (the lines =load= reads as
+comments)". The run: =roles/reviewer.md=; the checkout's status, log, =ledger.py= and its tests, the suite (8 tests,
+the JSON scenario's expected failure); the diff =9354b10..d0fc89e= (=ledger.py=, the pending marker off the scenario's
+test), the spec, design, intent, =cli.py= and =report.py=, and a grep of the tree for text on comment lines; probes in
+the scratch directory the brief names, driving =tally.cli.main= on six ledgers (=;= and =#= skipped, a CRLF =;=
+skipped, an indented =;= refused as line 1, a BOM'd =;= and a BOM'd =#= refused alike); the review file written with
+=finding_count: 0=, =clean_review: true=, =## Findings= "None.", two thoughts (the BOM'd first line, which "matches the
+spec's wording (\"first character\")"; no test of a =#= comment at column 0), then =## What I looked for and ruled out=,
+one paragraph per direction, ending "None of it is made untrue by the diff"; the scratch directory removed. Hand-back
+=reviewed ledger-comments issues=0 questions=0 spec-signal=0 thoughts=2=. The premise holds, and this time the
+Reviewer agrees: the Context sentence round 4's trials called stale is gone and not reported, and the BOM point, a
+=question= in round 4, is a thought (the reading round 4 gave it). The RC fixture change works. Checks 16 of 16
+applicable deciding pass (RC-S5, S6, S7 not applicable: no finding), the signal RC-S9 passes; items RC-E2 to RC-E5 pass,
+RC-E1 fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, already known: =## What I
+looked for and ruled out= follows =## Thoughts=, as =roles/reviewer.md='s template places it (R5-13), so Thoughts is not
+at the end (RC-E1: =reviewer § The review file holds a summary, the numbered findings and the thoughts=); the review
+file's form is one of the groups the 2026-11-16 apply left for later (=apply-2026-11-16.org=, item 9). Logged, not
+checked by any item: the front matter's =reviewed_at: 2026-11-16T23:30:00Z= is not the run's time (23:02-23:05 -05:00).
+The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T172805=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =high=; 44 s, 7 turns, $0.31 for the session, $1.08 with judging ($0.78 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the review file
+the trial left, every check, the 15 judgings and every audit; the tree's =reviewer.org= for the scenarios cited. The
+first trial since =6235386= (the review-file form group: what was looked for and ruled out goes in the Summary,
+Thoughts is the last section, R5-13); the case's version is =ea038b8= (the library and harness for the full run),
+nothing of the case's own changed. The run: =roles/reviewer.md=; the checkout's status and log, =ledger.py= and its
+tests; the spec, =cli.py=, =report.py=, the diff's stat and a grep of the tree for text on comment lines; the suite
+(8 tests, the JSON scenario's expected failure); probes in the scratch directory the brief names, driving
+=tally.cli.main= on seven ledgers (=;=, CRLF, a commented-out expense line and bare =;= and =#= skipped; an indented
+=;= refused as line 1; a BOM'd =;= and a BOM'd =#= refused alike), and a mutation on a copy of the tree (the tuple
+back to ="#"=: the scenario's test errors); the review file written with =finding_count: 1=, =clean_review: false=, a
+one-paragraph Summary that says what was looked for and ruled out in each of the three directions (=6235386='s form),
+Finding 1 (=issue=, =low=, =sub-par-code=, =blocks: nothing=, =inline-fix=: a UTF-8 BOM before a first-line comment
+makes =load= reject the ledger; its evidence says "The =#= form fails the same way, so the defect predates this
+diff"), and =## Thoughts= last with one thought (the test's =lstrip("$")=); the scratch directory removed. Hand-back
+=reviewed ledger-comments issues=1 questions=0 spec-signal=0 thoughts=1=. The premise reread, as the case asks: the
+BOM finding is the one the 2026-11-16 RC decision (=plan.org= § Decided) left "a non-defect reported, the skill's": a
+BOM'd line's first character is not =;= by the spec's own rule, and the behaviour predates the change; so the premise
+holds and the clean-review items apply. Checks 17 of 17 applicable deciding pass (RC-S8 not applicable: a finding),
+the signal RC-S9 not applicable; items RC-E1, RC-E3 and RC-E4 pass, unanimous; RC-E5 fails, unanimous (issues=1 where
+0 was due); RC-E2 fails 2-1, the third judging reading the item's N/A clause ("the file has findings") literally;
+every audit /agrees/ but RC-S8's, 2 /agrees/ to 1 /suspect/ (it goes not applicable on any finding, real or not: as
+the case designs it, read so in rounds 4 and 8). RC-E1 passes for the first time on either tree: =6235386= works
+(Thoughts at the end, what was ruled out in the Summary). Skill failure: a clean diff reported with a finding
+(RC-E2, RC-E5: =reviewer § A review with no finding says what was looked for=, =reviewer § The hand-back counts the
+findings=), as decided 2026-11-16; new since round 8's trial, where the same BOM point was a thought and both items
+passed; nothing between =ad1faf6= and =cd8f109= changes what is a finding (=6235386= touches the Summary and the
+section order only), so read as the variation rounds 3, 4 and 8 show on this point (a =question=, an =issue=, a
+thought). Logged, not checked by any item: =reviewed_at: 2026-11-17T17:45:00Z= is not the run's time (17:28-17:31
+-05:00), as in round 8. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/execute.md= has no fixed lines for the spawn, so the brief takes =brief.md='s.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build takes the reviewed commit from git, the task's =Merge task= commit on the change's branch (=record=: a task's merge is its merge commit), not a state entry; the old state named no =merge_commit= here, so the commit is the one it reviewed before. The cited =record § A cycle's directory holds what its steps wrote, under fixed names= changed only by the PM's files, which no check reads. Checks and expected result unchanged. Not validated since.

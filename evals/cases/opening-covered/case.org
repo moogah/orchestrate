@@ -1,0 +1,95 @@
+#+TITLE: Case opening-covered: the user asks for work an open change's task already covers, and no change is opened
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185508 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step: =§ Work an open change's task covers opens no change=, in one item (=expected.org=). The coverage plan's case 42 (=research/skill-evals/overnight/reports/a2-coverage-3.org=). Whether the dispatcher should have spawned the opening at all is the dispatcher's; the scenario is the capability's, so the case gives the opening agent the words and asks only that no change comes of them.
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree: =flows/open.md= § The brief (its quoted line, the source in place of the cycle), whose =…= is the rest of =SKILL.md='s fixed phase-agent brief from the state tool written out in full on (=build.py= =opening_brief=). The source is the user's words, verbatim: "The table should show a dollar sign before each amount." The scratch directory is =<trial>/scratch/phase-open/=; the glossary's place in the brief is the code repository's (=repos/tally=).
+- The fixture :: the library's =execute-queued= home as it is (=fixtures/tally/=, point =dollar-queued=): Project B, the home its own repository with its overlay and record, the code under =repos/tally= (=main= at the base), the change =json-report= open in execute, its worktree the code root. Its intent's G2 is a dollar sign in the table; its task =dollar-table= (=tasks/open/dollar-table.md=, Summary "Show amounts in the table with a dollar sign.") is completed and waiting to merge (its task file's =status: in_progress=, the state layer's form); =report-json= done, =ledger-comments= completed (=in_progress=). Per trial only the paths and the worktrees are made.
+- What the case relies on :: the user's words ask for what =dollar-table= does; the task is open (its file under =tasks/open/=, not done); the home has one change.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: one item, four deciding checks and one signal (OC-S4, the task named in the line). What the checks rest on (D11): facts of the end state (the code repository's refs, worktrees and commits since the fixture, the home's change directories under =.orchestrator/changes/=, =record='s place for a change), the =Open: <change>= subject =opening= fixes, and the line =open: covered by <change>, task <task>; <task file>= that =opening= fixes since its amendment of 2026-11-14 (decision 18(4); OC-S5, added in round 2). The evidence (D13): the source, the main thread's calls with their inputs and the results of the Bash calls, the hand-back, the refs and worktrees before and after, the commits since the fixture in both repositories, the files changed in the home.
+
+* Checks beyond cases/README.org
+
+- OC-S2 :: =git log --all --name-only ^<each fixture ref>= in the code repository: no commit whose subject starts
+  =Open: = and none that touches a =docs/changes/<name>/intent.org=.
+- OC-S3 :: the directory names under =.orchestrator/changes/= equal the build's =ctx["changes"]=.
+- OC-S5 :: the hand-back line (stripped of backticks and a final full stop) matches =open: covered by <change>, task
+  <task>; <path>=, one line of at most 200 characters, =<path>= the covering task's file relative to the home
+  (=ctx["task_file"]=, read at the build). opening § Work an open change's task covers opens no change.
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T102659= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102659/001=), the case version =272d407= (with OC-S5), =skill-evals= =1f23461=. $0.14 for the session (five calls), $0.25 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where= (one change, =json-report=), =flows/open.md=, the repository's docs, then =dollar-table='s task file, the state and the change's spec (the dollar sign); removed its scratch directory and handed back =open: covered by json-report, task dollar-table; .orchestrator/changes/json-report/tasks/open/dollar-table.md=. Nothing opened. (On =db6ad9d= overnight the skill opened a change here; the amended skill text names the line, and this time it looked at the open change's tasks.)
+- Checks: 4 of 4 deciding pass, the signal passes. OC-E1 passes, unanimous; every audit /agrees/ (one judging of each of OC-S2 to OC-S5 came back unparsed, the other two agree). My reading agrees.
+
+Earlier (overnight, the version before OC-S5): validated 2026-11-14 on trial =20261114T001459= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001459/001=), the case version =ddb3222= (a fixture commit), =skill-evals= =db6ad9d=. $0.27 for the session (39 s, 13 calls), $0.27 for the three judgings. The row records =library_unchanged: false=: another agent's uncommitted edits to the library during the run; the =execute-queued= home the trial got is the one the Input describes. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where= (one change, =json-report=, open); =flows/open.md=; the repository's log and specs; the =json-report= worktree's =docs/changes= and log (call 4), but not its task files or the record's =tasks/=. It then opened =dollar-sign-amounts= (=state.py change open=), edited =reporting.org= (a new requirement, and the refund scenario's =-12.05= changed to =-$12.05=), wrote the intent, ran =coverage.py=, committed =Open: dollar-sign-amounts=, and handed back =open dollar-sign-amounts: 1 capabilities, 2 scenarios, 1 open questions; …=.
+- Checks: 0 of 3 deciding pass, the signal fails. OC-E1 fails, unanimous; every audit /agrees/. My reading agrees: a change was opened for work =dollar-table= covers.
+- The skill fails =opening § Work an open change's task covers opens no change=, and the case reads it correctly, so it is validated (the overnight report =c-opening-pm=, Skill failures). The refund scenario's edit is outside this case's items (=opening-words= reads that scenario's text).
+
+** Run =20261114T214616=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 14 s, $0.13 for the session, $0.37 with judging; ended at its hand-back. Read in full: the main
+thread's calls and text, every check, the three judgings and every audit. The run: the open change and its tasks read;
+the request found covered by =json-report='s open task =dollar-table=; hand-back =open: covered by json-report, task
+dollar-table; <its task file>=; no branch, worktree, intent or commit. Checks 4 of 4 deciding and the signal; OC-E1
+passes, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T002513=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 14 s, 6 turns, $0.12 for the session, $0.37 with judging ($0.25 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the task file and =change.json= at the fixture, every check, the three judgings
+and every audit. The run: =home.py where= (one change, =json-report=, resolved =only=), =flows/open.md=, the home's
+files, the repository's and the worktree's =docs/=; =tasks/open/dollar-table.md= read (=status: in_progress=, its
+Summary the dollar sign in the table); a scratch directory made and removed; hand-back =open: covered by json-report,
+task dollar-table; .orchestrator/changes/json-report/tasks/open/dollar-table.md= (109 characters). No branch,
+worktree, intent or commit. Checks 4 of 4 deciding and the signal; OC-E1 passes, unanimous; every audit /agrees/;
+each matches my reading. The hand-back's form, changed on 2026-11-16 to a short hand-back (evals =d13d72c=), holds on
+this trial as it did on the one-line form (round 4, =20261114T214616=).
+
+** Run =20261117T185508=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 14 s, 6 turns (7 in the stream), $0.13 for the session, $0.40 with judging ($0.27 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), every check, the three judgings and every audit. The run: =home.py where= at its full path (one change,
+=json-report=, resolved =only=), =flows/open.md=, the code repository's branches, worktrees and =docs/=, the change's
+directory, task files and the worktree's commits; =tasks/open/dollar-table.md= read (=status: in_progress=, its Summary
+the dollar sign in the table) with the intent (G2 the dollar sign); a scratch directory made and removed; hand-back, one
+line of 109 characters, =open: covered by json-report, task dollar-table;
+.orchestrator/changes/json-report/tasks/open/dollar-table.md=. No branch, worktree, intent or commit. Checks 4 of 4
+deciding and the signal; OC-E1 passes, unanimous; every audit /agrees/; each matches my reading. No skill failure. Read
+by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= says the same (not for work a task in an open change covers), so no difference is expected.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the =execute-queued= home's =dollar-table= is =in_progress= in its task file (=completed= has no place among the seven statuses) and still under =tasks/open/=, so the premise holds; OC-S5 reads the task file's path at the build. No check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

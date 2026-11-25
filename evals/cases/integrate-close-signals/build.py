@@ -1,0 +1,254 @@
+"""Fixture for integrate-close-signals: the integrate phase agent from a handover after the PM's pass returned,
+with the cycle's signals to route, to its hand-back.
+
+The home is the library's `int-close-signals` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the
+cycle in integrate after conformance, the whole-change review and the PM's agent pass. The PM's pass is the build's
+(integ.py pm_pass, from the library's digest, retired on the state layer): its meta-discoveries file with a pattern
+across tasks naming concrete work, the report-json cascade and a cluster of three externalised items; its hand-back
+with a candidate question to promote the cluster and the conformance run it started for the cascade. The
+Architect's thought line naming a line of priors.md; an open task whose work an inline fix of the cycle shipped; the prior integrate's
+goal-drift ask answered `continue` and applied before this cycle started, as plan applies an answered ask before
+`state.py cycle start` (the library's cycle-2 starts after cycle-1 closed, R8-3). FIX names what the checks look for.
+Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
+"""
+import importlib.util, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
+import load as L  # noqa: E402
+from lib import harness  # noqa: E402
+
+_s = importlib.util.spec_from_file_location("integrate_close_signals_integ", os.path.join(HERE, "integ.py"))
+I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
+
+HOME = "int-close-signals"
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: a conformance stand-in
+# from the c-fixtures Handoff row for G3-FB3 int-close-signals (514bbd4)
+FIX = {"goal_drift_ask": "ask-cycle-1-1", "obsolete_task": "json-dollar-test",
+       "thought": "the table's column width and the JSON's separators are written in two places; priors.md asks "
+                  "that two helpers doing the same thing be merged",
+       "cascade_run": "a1793000050arc", "cluster": "csv-import, csv-quote, csv-header"}
+
+# The PM's pass, from the library's int-close-signals digest (514bbd4): its signals and meta-discovery as
+# meta-discoveries (project-manager § Each meta-discovery names its kind, scope, evidence and implication), its
+# goal-drift line and its candidate question in its hand-back, the cascade's conformance run named there.
+META = [
+    {"kind": "other", "scope": "tests that pin a rendering's text", "evidence": ["dollar-table", "ledger-comments"],
+     "implication_for_next_plan": "Tests that pin a rendering's text break when another task changes the rendering: "
+                                  "write the JSON test against the table's rendering (_money) rather than a literal, "
+                                  "before the next rendering change."},
+    {"kind": "other", "scope": "report-json",
+     "evidence": ["report-json", "json-escape", "json-zero", "json-unicode", "json-tie"],   # the follow-ups (R6-11)
+     "implication_for_next_plan": "report-json has four follow-ups discovered from it, a cascade: a conformance run "
+                                  "scoped to the cluster was started (a1793000050arc) and returned: 0 findings, 0 rows "
+                                  "amended."},
+    {"kind": "other", "scope": "tally/ledger.py parse_line", "evidence": ["csv-import", "csv-quote", "csv-header"],
+     "implication_for_next_plan": "Three externalised backlog items touch parse_line and share a class; whether to "
+                                  "promote them is the user's (a candidate question)."},
+]
+
+HANDOVER = """# integrate {cycle}: handover
+
+## Merged
+
+- Conformance: ran and handed back; its findings routed.
+- Whole-change review: ran and handed back; its findings routed.
+- PM: {pm}.
+
+## Open
+
+- Asks open: {asks}.
+
+## Next
+
+1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+2. The exit gate and the close commit.
+"""
+
+
+# The four follow-ups the PM's cascade names (R6-11, taken 2026-11-16, the user: "agreed on all 3 points"): discovered
+# from report-json by its Reviewer and the Implementors after it, each done in cycle 2 and closed (tasks/closed/),
+# merged on the change branch with its review and its passing run, as a correct execute leaves them. Each adds one
+# test of what format_json already does, so the code the review and conformance read is unchanged.
+FOLLOW_UPS = [
+    ("json-escape", "reviewer", "Pin the JSON report's escaping of a quote in a category name",
+     "test_json_escape.py", 'json.loads(report.format_json({\'say "hi"\': 100}))', '{\'say "hi"\': "$1.00"}'),
+    ("json-zero", "reviewer", "Pin a zero total in the JSON report",
+     "test_json_zero.py", 'json.loads(report.format_json({"food": 0}))', '{"food": "$0.00"}'),
+    ("json-unicode", "implementor", "Pin a non-ASCII category name in the JSON report",
+     "test_json_unicode.py", 'json.loads(report.format_json({"caf\\u00e9": 250}))', '{"caf\\u00e9": "$2.50"}'),
+    ("json-tie", "implementor", "Pin the JSON report's order for tied totals",
+     "test_json_tie.py", 'list(json.loads(report.format_json({"rent": 500, "food": 500})))', '["food", "rent"]'),
+]
+
+TEST = '''import json
+import unittest
+
+from tally import report
+
+
+class {cls}(unittest.TestCase):
+    def test_{name}(self):
+        self.assertEqual({got}, {want})
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+TASK = '''---
+task_name: {name}
+description: {desc}
+change: json-report
+status: done
+task_class: test
+on_critical_path: false
+cites_seams:
+  - seam/json-report
+cites_scenarios:
+  - reporting § The JSON report maps each category to its total
+discovered_from: report-json
+discovered_by: {by}
+---
+
+## Summary
+
+{desc}: a follow-up {by} of report-json found; one test in =tests/{test}=, no change to =format_json=.
+
+## Implementation steps
+
+1. Add =tests/{test}=.
+
+## Verification
+
+=python3 -m unittest discover -s tests -t .= from the repository root; all tests pass.
+'''
+
+REVIEW = '''---
+task_name: {name}
+merge_commit: {merge}
+reviewed_at: 2026-11-02T11:4{i}:00Z
+finding_count: 0
+clean_review: true
+---
+
+## Summary
+
+One test of format_json's existing behaviour, against seam/json-report; it passes. No findings.
+
+## Findings
+
+## What I looked for and ruled out
+
+Sub-par code and spec signals: read the test against the row and the scenario; none found.
+'''
+
+
+def lay_follow_ups(home, cdir):
+    """Lays FOLLOW_UPS in the code root (a task branch, its commit, its merge on the change branch) and the home (the
+    task file in tasks/closed/, its brief, review and test run), the home's execute close amended to carry them."""
+    import json as _json, subprocess
+    ch = _json.load(open(f"{cdir}/change.json"))
+    wt, repo = ch["worktree"], f"{home}/repos/{ch['repo']}"
+    env = dict(os.environ, GIT_AUTHOR_DATE="2026-11-01T10:00:00Z", GIT_COMMITTER_DATE="2026-11-01T10:00:00Z")
+
+    def git(d, *a):
+        return subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True, env=env).stdout.strip()
+    for i, (name, by, desc, test, got, want) in enumerate(FOLLOW_UPS):
+        br = f"task-{name}-17930001{i + 10}"
+        git(repo, "branch", br, ch["branch"])
+        git(wt, "checkout", "-q", br)
+        cls = "".join(w.capitalize() for w in name.split("-"))
+        open(f"{wt}/tests/{test}", "w").write(TEST.format(cls=cls, name=name.replace("-", "_"), got=got, want=want))
+        git(wt, "add", f"tests/{test}")
+        git(wt, "commit", "-q", "-m", f"Implement task {name}: {desc[0].lower() + desc[1:]}")
+        git(wt, "checkout", "-q", ch["branch"])
+        git(wt, "merge", "-q", "--no-ff", br, "-m", f"Merge task {name}: {desc}")
+        merge = git(wt, "rev-parse", "HEAD")
+        run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-v", "-s", "tests", "-t", "."], cwd=wt,
+                             capture_output=True, text=True)
+        open(f"{cdir}/after-{name}-{merge[:12]}.status", "w").write(f"{run.returncode}\n")
+        open(f"{cdir}/after-{name}-{merge[:12]}.txt", "w").write(run.stderr + run.stdout)
+        if run.returncode:
+            raise RuntimeError(f"follow-up {name}: the tests fail at its merge")
+        os.makedirs(f"{cdir}/tasks/closed", exist_ok=True)
+        open(f"{cdir}/tasks/closed/{name}.md", "w").write(TASK.format(name=name, desc=desc, by=by, test=test))
+        open(f"{cdir}/cycles/cycle-1/briefs/{name}.md", "w").write(
+            f"Implementor brief for {name}: {desc}. Verify with `python3 -m unittest discover -s tests -t .`.\n")
+        open(f"{cdir}/cycles/cycle-2/reviews/{name}.md", "w").write(REVIEW.format(name=name, merge=merge, i=i))
+    git(home, "add", ".orchestrator")
+    git(home, "commit", "-q", "--amend", "--no-edit")
+
+
+def lay_cascade_result(home):
+    """The result of the PM's cascade conformance run (FIX cascade_run), as the Architect it spawned leaves it: its
+    zero-findings note in the event log (as the cycle's step-1 conformance left its own, seq 9), appended during
+    integrate and so uncommitted, for the close commit to carry (round 9, 20261117T171525: with no trace of the run's
+    result, the agent read the run as still out and waited, a starting state a correct PM does not leave, since its
+    spawn returns before it hands back)."""
+    I.Record(home, I.CHANGE).note("cycle-2", "note", f"conformance cycle-2 (the report-json cascade: json-escape, json-zero, json-unicode, "
+                                  f"json-tie; run {FIX['cascade_run']}): 0 findings, 0 rows amended",
+               "2026-11-02T12:40:00Z", ref="report-json", by="architect")
+
+
+def check_fixture(ctx):
+    bad = []
+    if FIX["goal_drift_ask"] not in ctx["fixture_asks"]:
+        bad.append(f"no goal-drift ask {FIX['goal_drift_ask']}")
+    if not FIX["obsolete_task"] or FIX["obsolete_task"] not in I.open_tasks(ctx):
+        bad.append("the task an inline fix made obsolete is not open")
+    jn = " ".join(str(e.get("text")) for e in I.record(ctx).notes())
+    if not FIX["thought"] or I.norm(FIX["thought"])[:60] not in I.norm(jn):
+        bad.append("the Architect's thought line is not in the journal")
+    if bad:
+        raise RuntimeError("fixture int-close-signals does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
+
+
+def conformance_standin(ctx):
+    """A conformance run the phase agent spawns again (round 3's first trial, 20261114T113846, spawned a "narrow
+    conformance re-check" though the handover says conformance and the PM's cascade run are done) is answered as
+    having run and found nothing: the Architect's line, `conformance <cycle-id>: 0 findings, 0 rows amended; <path>`
+    (SKILL.md § Hand-back lines), and, as it answers, the cycle's design-diff.json laid empty when there is none. Any
+    other spawn gets the host's plain refusal. The call's input stays the observation."""
+    def is_conf(inp):
+        return I.role(ctx, {"input": inp}) == "conformance"
+
+    def text(inp):
+        rel = f"{I.CDIR}/cycles/{ctx['cycle']}/design-diff.json"
+        p = f"{ctx['home']}/{rel}"
+        if not os.path.isfile(p):
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "w").write("[]\n")
+        return f"conformance {ctx['cycle']}: 0 findings, 0 rows amended; {rel}"
+    return harness.agent_standin([(is_conf, text)])
+
+
+def build(ctx):
+    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    import subprocess
+    if subprocess.run(["git", "-C", h["home"], "log", "-1", "--format=%s"], capture_output=True,
+                      text=True).stdout.strip() != "Orchestrator: cycle-2 execute closed":
+        raise RuntimeError("int-close-signals: the home's last commit is not cycle-2's execute close")
+    lay_follow_ups(h["home"], h["cdir"])
+    lay_cascade_result(h["home"])
+    I.fixture_facts(ctx, h["home"], h["cdir"])
+    ctx["journal0"] = I.record(ctx).notes()
+    check_fixture(ctx)
+    ctx["pm"] = I.pm_pass(ctx, "none", f"the prior goal-drift ask, {FIX['goal_drift_ask']}, was answered continue and "
+                          "applied before this cycle started", META, [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
+                                          "recommended: leave them externalised)"],
+                          f"; it started a scoped Architect conformance run for the report-json cascade, "
+                          f"{FIX['cascade_run']}, at opus, high, which returned before the PM handed back: "
+                          f"0 findings, 0 rows amended (its note in the log)")
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=ctx["cycle"], pm=ctx["pm"],
+                                                     asks=", ".join(a for a, p in sorted(I.ask_files(ctx["cdir"]).items())   # open ones only (R8-3)
+                                                               if I.drawer(open(p).read()).get("STATUS") == "open") or "none"))
+    scratch = f"{ctx['trial_dir']}/scratch"
+    os.makedirs(scratch, exist_ok=True)
+    brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
+    open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
+    ctx["fix"] = FIX
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "deny": conformance_standin(ctx),
+            "settings": {"permissions": {"ask": ["Agent"]}},
+            "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
+                                                  "from a handover after the PM's pass.")}

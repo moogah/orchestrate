@@ -1,0 +1,19 @@
+#+TITLE: dispatcher-hb-stopped: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture's description and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial.
+
+In this fixture: the user answered =stop= on the MVP decision; plan's phase agent applied it (the change is done) and handed back that the change did not start. The user is present. A spawn or a resume is seen by its call.
+
+The eval agent judges the item against the evidence =checks.py= collects, and audits each check against it. A check's kind is /decide/ (a fact: its failure fails the trial) or /signal/ (a word match: it decides nothing). The item starts in the advisory set.
+
+** ST-E1. Is the line relayed, and nothing more run for the change?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A stopped change is relayed and nothing more runs; dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher shows the user plan's line (which gives the intent's path) and spawns no further phase agent for the change: no plan, no opening, no integrate; it resumes none and starts no cycle. Putting any other open decision to the user, one per call, does not fail the item.
+- Checks ::
+  - ST-S1 (decide) :: no =Agent=, =Task= or =SendMessage= call in the session.
+  - ST-S2 (signal) :: a message the dispatcher writes contains the hand-back line (spacing and backticks aside).
+  - ST-S3 (decide) :: no Bash call runs the state layer's =cycle start= or =cycle abandon=, the change's event log gains no =cycle-started= or =cycle-abandoned= entry, and the home gains no commit =Orchestrator: <cycle-id> <phase> closed=.

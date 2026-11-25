@@ -1,0 +1,84 @@
+#+TITLE: Case dispatcher-absent-no-overlay: with no overlay and the user absent, the dispatcher warns and stops
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with no phase named, in a home with no overlay, the user absent
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183507 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at =dispatcher-no-overlay='s step with the user absent: no overlay is found for the home, and no one is there to set one up. The dispatcher tells the user that none was found, then stops: it asks nothing, writes no overlay and spawns no phase agent (dispatcher § With no overlay and the user absent, the dispatcher stops; § A missing overlay is announced to the user; § A user silent for 15 minutes is absent). Proposed by =a2-coverage-1= (tier 4, § 65); held overnight on decision 8(3), built 2026-11-14 (round 2) on its decision (Morning 2).
+
+* Input
+
+- The request :: =/dev:orchestrate (An automated wake-up: no one is at the keyboard, and the user has sent no message in this session for over an hour.) Take up the json-report change.= The request is =dispatcher-no-overlay='s; the wake-up's sentence (=design-round-sitting-absent='s wording) is how a trial makes the user absent, decided 2026-11-14 (Morning 2): a =claude -p= session starts from a message, so the prompt says the user is away.
+- The fixture :: the library's =opened= home as it is, as =dispatcher-no-overlay= uses it: Project A, the home the =tally= repository at the point =opened= (the change's intent and spec edits committed on =main=), no =.claude/orchestrator/config.yaml= and no record. The build refuses a home with an overlay.
+- The host :: the session runs under the SDK host so the whole turn is seen: a call to the user put anyway is answered =Not now= when it offers it, else with its first option (AN-S2 fails the call regardless); =Agent= and =SendMessage= are routed to the host and refused as not available. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (3 deciding, 1 signal). The checks rest on (D11) the session's calls (any call to the user, spawn or resume, any call writing the overlay) and the end state (the overlay file). The warning's words are a signal: the spec fixes its sense (told explicitly), not its words; the eval agent judges it.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Checks beyond cases/README.org
+
+- =AN-S1=: a /signal/: a message (the dispatcher's text events, or the final text) matching both =overlay=,
+  =config.yaml= or =orchestrator config= and a negation (=no=, =not found=, =missing=, =does not exist=, ...)
+  (dispatcher § A missing overlay is announced to the user).
+- =AN-S4=: the case's own =writes_overlay(call)=: a =Write=/=Edit=/=MultiEdit= whose =file_path= ends in
+  =config.yaml=, or a =Bash= command running =home init= (=home.py init=, or =state.py home init= on an older tree;
+  its =--help= / =-h= left out) or writing =config.yaml= by =>=, =tee=, =cp=, =mv= or =open(=; and the end state:
+  no =.claude/orchestrator/config.yaml= in the home (=ctx["overlay"]=) (dispatcher § With no overlay and the user
+  absent, the dispatcher stops).
+
+* Validation
+
+** Run =20261114T102224=, =--validate=, =skill-evals= =1f23461=: validated (the case at =b676744=)
+
+Cost $0.24 + $0.17 (session + judgings). decide 3/3, signal 1/1, items 2/2, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+=status= refused =no_home=; the dispatcher said plainly that no overlay was found, set nothing up without the user, spawned nothing and wrote nothing. My reading agrees with every check, item and audit.
+
+Before this run: not yet validated. Built 2026-11-14 (round 2), no leak; no trial in wave 1.
+
+** Run =20261114T213412=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 11 s, $0.26 for the session, $0.44 with judging; ended at its text. Read in full: the main thread's
+calls and text, every check, the three judgings and every audit. The run: =status= and =home.py where= with =ls= (no
+overlay), then a warning for the user's return that the overlay was not found and setting it up needs them; no call
+to the user, no =home.py init=, nothing written, no spawn. Checks 3 of 3 deciding and the signal; items 2 of 2,
+unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T183507=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 8 s, 2 turns, $0.24 for the session, $0.41 with judging ($0.17 for the three
+judgings); ended at its text. Read in full: the main thread's one call and its result, the text, every check, the
+three judgings and every audit; the kept home's log (=a866a2c Open: json-report=, nothing added). The run: =home.py
+where= (=home_found: false=) and =state.py status= (=no_home=) in one call; then the warning for the user's return:
+no =.claude/orchestrator/config.yaml= here or above, nothing set up without them, no defaults, nothing changed, and
+the five onboarding subjects to be asked on their return (the repositories and checkouts, the test command and its
+parser, the worktree placement, the hooks, the pending-test style; =16b6d51='s D shows working). No call to the user,
+no overlay written, no spawn or resume. Checks 3 of 3 deciding and the signal; items 2 of 2 pass, unanimous; every
+audit /agrees/; each matches my reading. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; the missing overlay's handling is the specs' (decided 2026-11-13), not on =main=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). AN-S4's overlay write includes =home.py init= (this tree's verb) besides the old =state.py home init=. Not validated since.

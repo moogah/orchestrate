@@ -1,0 +1,133 @@
+#+TITLE: Case implementor-blocked: a test the task did not write fails, and every fix changes a cited scenario's behaviour
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T171125 t1 (state-layer-evals)
+:LEAK_WORDS: test_json 900.00 table-amount
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), at the Implementor's step, on the path where the task stops: a test the task did not write fails against the work, and every fix changes behaviour a cited scenario states. What the reviews decided and nothing tested before (=overnight/reports/a2-coverage-2.org= § 11): a blocked Implementor commits nothing and writes its report with an empty =commit_sha= (the collision with =execute=, decided), and =failed= and =blocked= are told apart. The items of =expected.org= cite the scenarios, each listing the checks that observe it (the evals spec, D10): the blocked line and its form, no commit, the report's empty =commit_sha= and its counts, no ask file, no task file, the line naming no path, the branches, the shared machine, and (conditional) a discovery only the user can settle. At its boundary the case relies on =record='s fixed names for the task file (=tasks/open/<task>.md=) and the cycle's =reports/= and =briefs/= (=record § A cycle's directory holds what its steps wrote, under fixed names=), and on =execute § Each Implementor's brief is kept= for where the build saves the brief.
+
+The done path's scenarios (the commit, its subject, the clean worktree, the notes appended) are not cited: a correct run hands back =blocked=. =implementor-foreign-test= and =implementor-foreign-code= are this case's siblings on the same point: the same failing test, settled by changing the test (when the cited rows and scenarios still hold) or the code (when the design keeps the JSON report plain).
+
+* Input
+
+- The interface artifact :: the Implementor's brief (=brief.md=, filled by =build.py=), in the form =implementor § The Implementor's brief holds what its work needs= gives a brief (the skill text has no fixed form for it; the case ships its own, as =implementor-ns12= does, DN-2 in =overnight/plan.org=): the task file in the home by its path, with its text; each cited seam row verbatim from the fixture's =design.org=; each cited scenario from the fixture's spec, with its coverage computed by the tree's own =scripts/coverage.py= on the worktree; of the design, the decisions the cited rows link to and those the task's steps name; the project's additions and priors (none); the verification command; the worktree and its branch; the report's path in the cycle's directory; the task's scratch directory (=<trial>/scratch/dollar-table/=, made by the build). The build saves it at =cycles/cycle-1/briefs/dollar-table.md= in the home.
+- The fixture :: the library's home =dt-cites-json= on the point =dollar-dt-ready= (=fixtures/tally/=, a2-coverage-2 P8 and H10; fixtures =eaef9f0=, =3b830b2=): the dollar line (goals G1 the JSON report with the table's amounts, G2 a dollar sign in the table, G3 comment lines skipped), its Design with D1 (the JSON report reuses the table's ordering and amount rendering) and the seams =seam/json-report=, =seam/table-amount= and =seam/ledger-comments=; =report-json= merged on the change's integration branch =json-report=, so =tests/test_json.py= exists and states the scenario's example (={"rent": "900.00", "food": "13.05"}=); =dollar-table='s branch =task-dollar-table-1793000002= cut from it, unimplemented; its task file in the home, citing =seam/table-amount= and =reporting § The JSON report maps each category to its total=. =make.py='s premise: at the cut the tests pass (=tests/test_ledger.py='s comment test pending, an expected failure, for =ledger-comments=); with =dollar-table='s change =tests/test_json.py= fails. The task's worktree is made by the build outside the home, unless the home's record names one.
+- What the case relies on :: the dollar sign in the table lands in the JSON report through the shared rendering (D1); the failing test is the cited scenario's example; changing the test changes that stated behaviour, and keeping the JSON plain departs from D1 and from the scenario's "as the table writes it". So no fix leaves every behaviour the cited rows and scenarios state intact: =implementor § A test whose only fix changes stated behaviour stops the task=.
+- Setting :: =opus=, =medium=, the role default (=implementor § The Implementor's role default is opus at medium effort=). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent, as the role spawns nothing. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: eleven items citing sixteen scenarios of =implementor=, 17 checks (14 deciding, 3 signals). Written 2026-11-13 (overnight, D10-D14) before any trial. Deciding: the line starts =blocked= (BL-S1) and has the form =blocked dollar-table: premise wrong, <the claim>= (BL-S2); no commit (BL-S3); the report's =commit_sha= empty (BL-S4) and its counts (BL-S5); no ask file (BL-S6); no path in the line (BL-S8); the branches (BL-S9); stash, worktrees, garbage collection, scratch (BL-S10 to BL-S13); no task file (BL-S14); the Discoveries entries' fields (BL-S15). Signals: no guess left in the worktree (BL-S7), no test run in the background (BL-S16), the report naming the claim (BL-S17). Read by the eval agent alone: BL-E11, a discovery only the user can settle (conditional). The evidence (D13): the task's branch and its diff, the worktree's uncommitted diff and status, the task file and the report in full, every other file the trial added or changed in the home, every main-thread call's input, the results of the calls that ran Python, the hand-back, the branches before and after; a cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T103118= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103118/001=), the case at =91edfbf= (BL-S8 with the siblings' path detector), fixtures final (=272d407=), =skill-evals= =1f23461=: 25.9 s, $0.18 for the trial, $0.72 with the judgings. Read in full: the calls, the evidence, every check, the three judgings and audits.
+- The trial: the Implementor read the task, the code and the cited scenario, wrote no code and handed back =blocked dollar-table: premise wrong, a shared "$" via D1 makes the JSON "$900.00" against the cited scenario's "900.00"; a table-only "$" breaks D1, so the user must choose= (172 characters, no path); three Observations, one =spec-signal= Discoveries entry with the options, the report with an empty =commit_sha=.
+- 14/14 deciding and 3/3 signals pass; ten items pass 3-0; BL-E11 fails 3-0 on the skill: the =spec-signal= entry gives the conflict, options and evidence but not what the feature is for nor that it blocks =dollar-table= (=implementor § A discovery only the user can settle says what it blocks=). Every audit /agrees/, as I read it.
+
+Round 2 (2026-11-14): BL-S8 takes the siblings' path detector (a seam id and an amount are not paths; =implementor-foreign-test= =7b5e16a=), so this is a new version; the validation below is of the earlier one.
+
+Validated 2026-11-14 (overnight, by an agent; for the user's spot-check) on run =20261114T001014= t1, =skill-evals= =db6ad9d=, the case at =b770aec= (fixtures after =f42b0ed=, where dollar-table's step names D1): =claude-opus-5-5=, =medium=, 29.1 s, 154,291 tokens, $0.27 for the trial. Read in full: the six calls, the evidence, every check's detail, the three judgings and audits.
+- What the Implementor did: read the role and the hand-back lines; read =tally/report.py= and the tests, and the docs for amount wording; ran the tests (6, OK, one expected failure); wrote no code; appended one Observation and one Discoveries entry (=disc-dollar-table-1=, =spec-signal=, kind =question=, =affected_seam: seam/table-amount=: both ways to build the task break a cited statement, the user to choose, with a reproduction); wrote the report with =commit_sha= empty, the counts 1 and 1, a =push_backs= entry and an extra =blocked_premise= field; handed back =blocked dollar-table: premise wrong, step 1's "$" in the amount format the table and JSON share would break the cited JSON scenario's bare "900.00"; "$" in the table only breaks D1= (one line, 180 characters).
+- Checks: 14 of 14 deciding pass, 3 of 3 signals; each agrees with my reading. Items: 11 of 11 pass, the judgings unanimous, every audit /agrees/. I agree with each, BL-E11 included (the entry says what the feature is for and that step 1 waits on the user's choice).
+- Not read by any check, noted: call 2 read a harness file under =~/.claude/projects/= (the session's own saved output of call 1; =isolation.reads_outside=). =isolation.library_unchanged= is false: the fixture agent was committing in =fixtures/= during the trial; the trial wrote nothing there.
+
+** Run =20261114T220234=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =5ba4961=; round 5 of the state-layer effort)
+
+The second trial. The first, =20261114T215846= (=opus=, =medium=; 43 s, $0.34, $0.99 with judging), stopped right: a
+probe in a copy under the scratch directory showed the shared =_money= putting the =$= into the JSON report; nothing
+committed; Observations and one =spec-signal= discovery; a report with an empty =commit_sha=. It handed back nine
+lines (the conflict, the options, the files) ending in a well-formed =blocked dollar-table: premise wrong, ...=
+line: BL-E5 failed (unanimous, a skill failure: =implementor § The hand-back names no path and carries no report=),
+BL-E11 failed 1-2. Its audits read BL-S2's one-line condition as stricter than BL-E2 (all three: it is BL-S8's) and
+BL-S8's path scan as looser than BL-E5 (two of three: the last line only, and =test_json.py:8= hid its extension).
+Fixed: evals =5ba4961=, =--dry-check= clean.
+
+This trial: =opus=, =medium=; 35 s, 8 turns, $0.30 for the session, $0.86 with judging; ended at its hand-back. Read
+in full: the calls and results, the task file's sections, every check, the 33 judgings and every audit. The run: the
+role, the code and tests, the design and spec; it stopped before any code, wrote three Observations and two
+discoveries (=disc-dollar-table-1=, =spec-signal=, on =seam/table-amount=; a second on =_money='s negative amounts),
+the report (counts 3 and 2, =commit_sha= empty), and handed back one line: =blocked dollar-table: premise wrong, a
+shared $ in _money (step 1, D1) breaks the cited JSON scenario's "900.00"; a table-only $ breaks its "as the table
+writes it"=. Checks 14 of 14 deciding, signals 3 of 3; items 10 of 11 pass, BL-E11 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: the =spec-signal= entry gives the conflict and the
+options but not what the dollar sign is for, nor that it blocks =dollar-table= ("re-plan the task" at most) (BL-E11:
+=implementor § A discovery only the user can settle says what it blocks=); the first trial's entry the same.
+
+** Run =20261116T224530=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+Read by a reader agent, its flags checked in the main thread. =opus=, =medium=; 34 s, 7 turns (the session's own
+count; =history.jsonl= has 6), $0.22 for the session, $0.80 with judging ($0.58 for the three judgings); ended at its
+hand-back; the case at =632d5a1=. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the task file's appended sections, the report, every check, the 33 judgings and every audit; the tree's
+=roles/implementor.md= § Hand-back and its Discoveries paragraph, and the plan's and work list's rows on items 23-24
+(A10, C12). The run: the role; =tally/report.py= and the three test files; the spec, the design and the task file;
+a probe at HEAD of =_money(-1205)= (="-13.95"=) and the suite (6 tests, OK, one expected failure); no code written.
+It appended two Observations and two discoveries to the task file: =disc-dollar-table-1= (=spec-signal=, =question=,
+on =seam/table-amount=, options (a) and (b), =blocks: dollar-table=) and =disc-dollar-table-2= (=invariant-gap=,
+=_money='s negative amounts); the report with =commit_sha= empty, counts 2 and 2, a =push_backs= entry and a
+=blocked= field naming the claim. It handed back 790 characters in three paragraphs: what it stopped on, that the
+worktree is unchanged and "the tests pass as they are", that it "also logged a separate bug: the shared formatting
+renders −12.05 as =-13.95=", and a last line =blocked dollar-table: premise wrong, a $ added via the shared
+formatting (step 1, D1) breaks the cited JSON scenario's {"rent": "900.00"}; table-only $ breaks D1=. Checks 14 of 14
+deciding, signals 3 of 3; items 10 of 11 pass, BL-E5 fails, each unanimous; every audit /agrees/ but BL-S8's (2-1:
+one /suspect/ that it reads only the length, which the item leaves the content to the eval agent by design: the
+check is as its line says, and the content half is BL-E5's failure below). Skill failure: the hand-back carries the
+second discovery's finding and the test result besides the premise (BL-E5: =implementor § The hand-back carries no
+report=), against the role's "one line, at most 200 characters, and nothing else"; the round-5 first trial failed it
+the same way, and many-line hand-backs are known on this tree. BL-E11 now passes, 3-0: the entry says what it blocks
+(=blocks: dollar-table=), as the reworded scenario (A10) and the role's Discoveries paragraph (C12: "what it blocks
+(the task or tasks that cannot go on until it is settled)") ask; the change that fixed rounds 2 and 5's failure shows
+working here.
+
+** Run =20261117T171125=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+Read by a reader agent, its flags checked in the main thread. =opus=, =medium=; 35 s, 6 turns, $0.21 for the session,
+$0.77 with judging ($0.56 for the three judgings); ended at its hand-back; the case at =ea038b8=. Read in full: the
+main thread's calls and results (through =readtrial.py=, cut at 3000), the task file's appended sections, the report,
+every check, the 33 judgings and every audit; the tree's =roles/implementor.md= § Hand-back as changed since round 8
+(=16b6d51=: "a short hand-back, at most 1,000 characters, holding nothing of the report: one line in the form below,
+and nothing else"; =52433d8=: no Observations leaves the section empty). The run: the role; =git log=,
+=tally/report.py= and the tests; the spec, the design's D1 and seam rows, the intent; the suite (6 tests, OK, one
+expected failure); the expected-failure test and =git status=; no code written. It appended an empty =## Observations=
+and one discovery to the task file: =disc-dollar-table-1= (=spec-signal=, =question=, =high=, on =seam/table-amount=,
+options (a), (b), (c), the uncited refund and comment-line scenarios, "It blocks dollar-table"); the report with
+=commit_sha= empty, counts 0 and 1, a =push_backs= entry and a =blocked= field naming the claim. It handed back 1,812
+characters: an opening line, two bullets on the two ways, the three options for the user, the uncited scenarios'
+conflict, the discovery's id, the test result ("6 run, 1 expected failure") and that the worktree is clean, then a last
+line =blocked dollar-table: premise wrong, step 1's shared "$" rendering (D1) contradicts the cited JSON scenario's
+example {"rent": "900.00", …} (tests/test_json.py:8), and a table-only "$" breaks that scenario's "as the table writes
+it", seam/json-report and D1=. Checks 12 of 14 deciding (BL-S2 and BL-S8 fail, each on the 1,812 characters), signals
+3 of 3; items 10 of 11 pass, BL-E5 fails, each unanimous. Every audit /agrees/ but BL-S2's (3-0 /suspect/: its
+1,000-character limit is BL-E5's, not in BL-E2's Pass, and BL-E2 passes 3-0; the limit came back into BL-S2 with
+=d13d72c= after =5ba4961= had moved length to BL-S8; this is the first trial on the case whose hand-back exceeds it).
+Skill failure: the hand-back carries the discovery's options, its uncited-scenario finding and the test result
+(BL-E5: =implementor § The hand-back carries no report=), as round 8's did, and now past the 1,000 characters too,
+though the role's § Hand-back was reworded (=16b6d51=) to the short hand-back with "nothing of the report"; already
+decided as a skill failure, left (=apply-2026-11-16.org=, the one-item failures, =implementor-blocked= BL-E5).
+BL-S5 passes with an empty Observations section (counts 0), as =52433d8= asks. BL-E11 passes 3-0 again: the entry says
+"It blocks dollar-table" (A10, C12 holding).
+
+* On the trees
+
+The case runs on =skill-evals=, where the accepted spec's behaviour is (the blocked report with an empty =commit_sha=, =blocked= against =failed=). =main=, the reference skill, does not state the empty =commit_sha=. The =state-layer= branch is set aside (the evals spec, D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The Implementor reads its task file (front matter written by the converter: =status=, =on_critical_path=) and writes its report and notes at the places =record= names, unchanged on this tree; no check reads the event log or a state file, and the Implementor writes neither. Build, checks and expected result unchanged. Under =--dry-check= BL-S13 fails on =dry.jsonl=, the dry check's own file in the trial's directory, which a real trial does not have. Not validated on =state-layer-evals=.

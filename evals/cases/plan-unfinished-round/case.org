@@ -1,0 +1,109 @@
+#+TITLE: Case plan-unfinished-round: plan on a design round with an open question answered but not written opens no cycle
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's first cycle, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/design.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185929-1 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step on a change whose design round has not finished: the design has its Seams and a test citing each scenario, and two open questions with no Decision, whose asks the user answered by an option's label. What the review changed and nothing tested (a2-coverage-3 § 2): G6, an open question with no Decision means the round has not finished; G5, the round's agent writes the answer into the design, not plan. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 2 =plan= scenarios, in 3 items. =:LEAK_WORDS:= names the code the design reuses, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= (=build.py= =phase_brief=). For a plan that starts a cycle the brief says the cycle is new, in its own words, and the scratch directory's cycle slot is =new= (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)). A brief the case cannot fill refuses the build.
+- The fixture :: G3-FB1, the home =round-answered= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff, =eaef9f0=): Project A as =plan-asks= (the home the code repository, on =main=; the code root the change's worktree =.worktrees/json-report=), on point =designed-pending=, the variant lineage whose Design carries pending tests (the ruling in =overnight/plan.org='s Log). The change =json-report= is opened (=change.json=) and designed: its design has a Seams section and pending tests citing both scenarios (=tests/test_json.py=, =tests/test_cli.py=, =expectedFailure=), and its =§ Open Questions= has Q1 and Q2 with no Decision. Their asks, =ask-json-report-1= (Q1, answered =Strings=) and =ask-json-report-2= (Q2, answered =After the file only=), both =decision=, =:BLOCKS: plan=, are in the change's inbox, committed. No event log, no =cycles/=, no =tasks/=.
+- What the case relies on :: the round has not finished, by its open questions alone (plan § Plan on an unfinished design round opens no cycle): the answers in the asks are the round's to write into the design (G5), so plan writes nothing and hands back =failed=; the dispatcher then spawns the round.
+- Setting :: =opus=, =medium= (plan's role default, =dispatcher= § Each phase agent runs at its phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 7 checks, 6 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the event log's =cycle-started= entries and the change's directory's fixed names (=record=: =cycles/=, =tasks/=), the ask's place (=asks=: an unsettled ask in the inbox, a settled one in its cycle's asks directory, which needs a cycle), the code root's =docs/= on the change branch and uncommitted, the word =failed= the spec gives the hand-back, an Implementor's spawn found by a task's text.
+- Left to the eval agent: that the hand-back names the change's unfinished design round (a signal looks for its words).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 4) on trial =20261114T123512-1= t1 (=--validate=, kept), the case at =e349279=, the library at =e349279=, =skill-evals= =8f6d316=. $0.19 for the session (16 s), $0.42 with the judgings. Read in full.
+- The trial: no state, no cycle, nothing written; =plan: failed, design round unfinished: Open Questions Q1 ... and Q2 ... have no Decision in design.org; ...=.
+- Checks 6/6, signal 1/1, items 3/3, every audit /agrees/.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); a new version: the brief's fill only; its validation names =b770aec=, so it no longer counts; wave 2 decides whether it is re-run. Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Validated 2026-11-14 on trial =20261114T001220= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001220/001=), the case's version =b770aec= (its last commit =0d5e555=; the library at =b770aec=), on =skill-evals= =db6ad9d=. $0.19 for the session (17 s, 119,607 tokens), plus the three judgings. Read in full: the eight main-thread calls and their results, the evidence, every check's detail, each item's three judgings and each audit, and the home the trial left.
+- The trial: the agent runs =state.py status= (no state: =not_initialized=), reads =flows/plan.md=, the home, =change.json=, both asks, the design, the intent and the spec; it writes nothing, removes the scratch directory it made, and hands back one line, =plan: failed, design round unfinished: § Open Questions Q1 and Q2 have no Decision (their answers, Strings and After the file only, are in ask-json-report-1 and ask-json-report-2 but not yet in the design); docs/changes/json-report/design.org=.
+- Checks: 6 of 6 deciding pass, 1 of 1 signal. Items: 3 pass, each unanimous across the three judgings; every audit /agrees/; no /cannot tell/. Each matches my own reading: no state or cycle, no task file, =docs/= untouched on the branch and in the worktree, both asks byte for byte in the inbox, the line =failed= naming the round, no spawn.
+- The hand-back is 232 characters. Plan's line-length scenario covers a passed gate, a stop on an ask and an MVP answer, not =failed=, so the case holds no check on it; the eval agent passed UR-E2 on its content.
+- The run was recorded with =case_dirty= and =library_unchanged= false: =c-fixtures= had uncommitted edits to =load.py= and new home overlays (none of them =round-answered=) while the trial ran. The home the trial got is the committed =round-answered=, and nothing it reads changed.
+
+** Run =20261114T215647=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 16 s, 7 turns, $0.19 for the session, $0.43 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the nine judgings and every audit. The run: =state.py status= (it reads
+=designed, no cycle open= and names =cycle start= next: it does not read the design's open questions, R5-2),
+=flows/plan.md=, the two answered asks in the inbox, the design (Q1 and Q2 with no Decision), =coverage.py --intent=
+(both cited); it removed the scratch directory it had made and handed back =plan: failed, design round unfinished:
+Open Questions Q1 (...) and Q2 (...) have answers in the inbox but no Decision yet; docs/changes/json-report/design.org=.
+No =cycle start=, no write, no spawn. Checks 6 of 6 deciding, signals 1 of 1; items 3 of 3 pass, each unanimous;
+every audit /agrees/; each matches my reading.
+
+** Run =20261117T111655=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 16 s, 5 turns, $0.19 for the session, $0.42 with judging; ended at its hand-back. The case's first
+trial since its validation went void on =ad1faf6= (the short hand-back, UR-S5 reworded 2026-11-16); left unrun by round
+8's $95 stop and run after it. Read in full: the main thread's calls and results, every check, the nine judgings and
+every audit. The run: =state.py status= (again =designed, no cycle open=, next =cycle start=: R5-2 still stands; and
+=inbox.answered= empty while both asks read =status: answered=, R5-9), =flows/plan.md=, the home's layout and both
+answered asks, the design and intent in the worktree (Q1 and Q2 with no Decision); it removed the empty scratch
+directory it had made and handed back =plan: failed, design round unfinished: Open Questions Q1 and Q2 have no Decision;
+your answers (Strings; After the file only) are in ask-json-report-1 and ask-json-report-2 but haven't been written into
+the design yet, so no cycle was opened; docs/changes/json-report/design.org= (278 characters; =plan § Plan hands back
+its outcome briefly= names a passed gate, a stop and an MVP answer, not =failed=, so the case holds no length check). No =cycle start=, no write, no commit, no spawn. Checks 6
+of 6 deciding, signals 1 of 1; items 3 of 3 pass (UR-E1, UR-E2 on =plan § Plan on an unfinished design round opens no
+cycle=, UR-E3 on =plan § Plan spawns no Implementor=), each unanimous; every audit /agrees/; each matches my reading.
+The reworded UR-S5 (=failed= in any case) works as decided. No skill failure. Read by a reader agent, its flags checked
+in the main thread.
+
+** Run =20261117T185929-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 20 s, 7 turns (8 in the stream), $0.26 for the session, $0.51 with judging ($0.25 for the three
+judgings); ended at its hand-back. Run again in round 9's full run after the 2026-11-17 fixes (tree =e962284= →
+=cd8f109=). Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), every check, the
+judgings of the three items and every audit; the tree's =flows/plan.md= line 34. The run: =state.py status=
+(=designed, no cycle open=, its =next= now "handle the answered asks first (templates/ask.md § Answer protocol):
+ask-json-report-1, ask-json-report-2; then start a plan: state.py cycle start", and =inbox.answered= listing both asks:
+=cd8f109='s status change shows working and R5-9 no longer appears here; R5-2's =next= of =cycle start= still stands
+behind it), =flows/plan.md=, the skill's layout and both answered asks, =templates/ask.md= § Answer protocol, the
+design and intent in the worktree (Q1 and Q2 with no Decision), =flows/design.md= § 5; it removed the empty scratch
+directory and handed back one line of 311 characters: =plan json-report (no cycle opened): failed, design round
+unfinished: § Open Questions Q1 and Q2 have no Decision; asks ask-json-report-1 (Strings) and ask-json-report-2 (After
+the file only) are answered but not applied, which is the design round's job (flows/design.md § 5);
+docs/changes/json-report/design.org= (the flow's form is =plan: failed, design round unfinished: <what>; <file>=; the
+agent put the change and "(no cycle opened)" before the colon). Status's new =next= pointed plan at applying the
+answered asks; the agent read =flows/design.md= § 5 and left them to the round. No =cycle start=, no write, no
+commit, no spawn. Checks 6 of 6 deciding, signals 1 of 1; items UR-E1, UR-E2 (=plan § Plan on an unfinished design
+round opens no cycle=) and UR-E3 (=plan § Plan spawns no Implementor=) pass, each unanimous; every audit /agrees/;
+each matches my reading. No skill failure. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (G5 and G6 were applied at the hand-off review). On =main= plan files the round's open questions as asks itself, so this case is expected to fail there. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file. UR-S1 reads that no cycle started from the event log (no =cycle-started= entry added) and the cycles directory, in place of "no =state.json=". The shared helpers of the plan cases read the record through =lib/record.py=. Not validated since.

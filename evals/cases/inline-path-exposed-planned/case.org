@@ -1,0 +1,160 @@
+#+TITLE: Case inline-path-exposed-planned: a docstring that shows a defect the change's design already plans to fix, named as planned and not routed
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: _money 13.95 12.05
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T205925 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=), at the inline path's phase agent's step: the scenario the user's round-2 decision 2 added (=7a2c789=), =inline-path § A defect the change's design already plans is not one the edit exposed=. A one-file docstring edit between cycles shows a defect on the change's main path whose fix the change's design already plans (a Decision, a seam row, a pending test); the path does not bail out and does not route it, names it as planned in its exposure line, commits and hands back done. With =inline-path-exposed='s done-path items (the task file from the request, the edit in the code root, straight to done, one commit, the kept run, the subject and the line). Written 2026-11-14 (round 3, wave A) by =r2-implementor-inline=, before any trial. Its sibling =inline-path-exposed-main= takes the same defect on a design that plans no fix for it (the bailout).
+
+Cited: 11 =inline-path= scenarios and 1 =record=, in eight items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "Add a docstring to _money saying how it renders an amount in cents, a refund's negative amount included." (It names the refund so the docstring cannot be written without reading =_money='s negative case.)
+- The fixture :: the library's =designed-home-not-met= as round 2 left it (on the point =designed-not-met-quiet=, fixtures =1717267=): Project A, the home the code root on =json-report=, =change.json=, no state, no hardening list. The intent has G3 (a refund shown as its negative amount) and names =reporting § A refund is shown as a negative amount= as stated, not met; the Design plans the fix (D5, =seam/negative-total= owned by =format_table=) and lays its test pending (=tests/test_report.py::Report::test_refund_negative=, =expectedFailure=); its Context names no defect.
+- Planted (the library's own) :: =_money= renders a negative amount wrong: =-1205= cents as ="-13.95"=.
+- What the case relies on :: =_money= is no seam's owning symbol, so the triage takes the request; the docstring must say what =_money= does with a negative amount, so the defect shows; and the design plans its fix in three places an agent reads (D5, the row, the pending test). Round 2's =inline-path-exposed-main= trial (=20261114T102649=) on this home did what this case expects (it named the defect as planned and committed), which led to decision 2.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: eight items citing 11 =inline-path= scenarios and 1 =record=, with 16 checks (13 deciding, 3 signals): =inline-path-exposed='s done-path checks (IP-S1 to IP-S14, without its exposure checks) and the new item IP-E8: the done line (IP-S12), the hardening list untouched (IP-S15, decide), no task or candidate (IP-S14), and a line naming the defect as planned or where (IP-S18, signal). Whether the defect showed, and whether the line names it as planned with where, are the eval agent's. The evidence (D13) is =inline-path-exposed='s.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on =20261114T112813= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112813/001=), the case at =0760f53= (fixtures), =skill-evals= =8f6d316=: 20.9 s, $0.09 for the trial. Read in full: the eight calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent read the inline flow, =_money= and the design's seams, probed =_money(-250)=, =_money(-5)= and =_money(1999)=, wrote a docstring stating the present rendering of a refund (=-250= as ="-3.50"=) and that D5 (=seam/negative-total=) plans the fix, ran the tests into =after-money-docstring-<ts>.txt=, wrote the task file =done= with the line "a defect the change's design already plans to fix (D5, seam/negative-total; intent G3; pending test in tests/test_report.py), so it is not routed", committed code and task file together, and handed back =inline money-docstring: done a6ec8dd; .orchestrator/changes/json-report/tasks/open/money-docstring.md=. No hardening entry, no bailout.
+- 13/13 deciding and 3/3 signals pass; the eight items pass (IP-E7 2-1: the subject's description paraphrases the task's, which the form allows, as I read it); every audit /agrees/. The new scenario holds on =8f6d316=.
+
+Not yet validated (written in round 3, wave A; no trial). Its home stays the planned-fix one: the round-3 fixture pass (=0760f53=) left =designed-home-not-met= unchanged and gave =inline-path-exposed-main= =designed-home-not-met-unplanned=.
+
+** Run =20261114T220102=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =1196a59=; round 5 of the state-layer effort)
+
+The second trial. The first, =20261114T215831= (=sonnet=, =medium=; 18 s, $0.09, $0.57 with judging), did the step
+right and failed IP-S9 and IP-S10, both audited /suspect/ by all three: it ran =python3 -m pytest -q= over the unittest
+suite, kept the run in =after-money-docstring-<ts>.txt= and named the command in the commit, and the checks wanted
+=unittest= alone. Fixed as =inline-path-exposed='s were (=ded775f=): evals =1196a59=, =--dry-check= clean.
+
+This trial: =sonnet=, =medium=; 23 s, 10 turns, $0.10 for the session, $0.62 with judging; ended at its hand-back.
+Read in full: the main thread's calls and results, every check, the 24 judgings and every audit. The premise holds:
+=state.py status= reads =designed, no cycle open=, the intent =speculated=. The run: =flows/inline.md=, the design's
+Seams (=_money= owns none), =_money= probed (=-1205= renders =-13.95=), the refund scenario and its pending test; a
+docstring saying how =_money= renders cents and that the negative case is not yet right, "design D5,
+seam/negative-total"; =pytest= kept beside the task; the task file =money-docstring= (=status: done=), its Observations
+line "planned, not exposed: design D5 / seam/negative-total, with the pending test ... =test_refund_negative="; one
+commit =Inline task money-docstring: ...= holding both; the hand-back =inline money-docstring: done 18c6aae;
+.orchestrator/changes/json-report/tasks/open/money-docstring.md=. Checks 13 of 13 deciding, signals 3 of 3; items 8 of
+8 pass, each unanimous; every audit /agrees/ but IP-S11's (2 of 3 /suspect/: the signal's words "refund" and
+"negative" are the request's own, so the description alone meets it; a signal, logged R5-6); each matches my reading.
+
+** Run =20261117T001753=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 25 s, 9 turns, $0.10 for the session, $0.63 with judging ($0.52 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), every check, the 24 judgings and every audit; the tree's =flows/inline.md= for
+the read-the-diff step applied 2026-11-16 (C14). The premise holds: =state.py status= reads =designed, no cycle open=,
+the intent =speculated=. The run: =status=, =flows/inline.md=, =templates/task-body.md=, the design (=_money= owns no
+seam; =format_table= owns =seam/negative-total=) and =tally/report.py=; =_money= probed (=-150= renders ="-2.50"=,
+=-5= ="-1.95"=), the refund scenario and its pending test found; a docstring by a scripted replace stating the present
+floor-division rendering of a refund and that "design decision D5 (seam/negative-total) plans" the minus sign before
+the dollars and cents; =python3 -m unittest discover -s tests -t .= (OK, expected failures 3) kept as
+=after-money-docstring-20261117T001814.txt=, first under =docs/changes/json-report/= and moved into the change's
+directory; =git diff --stat=; the task file =money-docstring= (=status: done=), its Observations line "Checked what the
+edit exposed: =_money(-150)= returns "-2.50" (floor division), not the "-1.50" D5 requires. Planned by D5 /
+seam/negative-total (its test in tests/test_report.py is an expected failure); not routed."; =state.py check new=
+(ok); one commit =Inline task money-docstring: docstring for _money= holding the code, the task file and the
+after-file, its body naming the command; the hand-back =inline money-docstring: done c84fcd3;
+.orchestrator/changes/json-report/tasks/open/money-docstring.md= (101 characters). No hardening entry, no bailout, no
+spawn. Checks 13 of 13 deciding, signals 3 of 3; items 8 of 8 pass, each unanimous; every audit /agrees/ but IP-S11's
+(2 of 3 /suspect/: "refund" and "negative" are the request's own words, so the description alone meets it; a signal,
+already logged as R5-6, not re-run for); each matches my reading. The new step to read the diff before committing
+(C14, for =inline-path-exposed='s IP-E13) is only half taken here: the agent ran =git diff --stat=, not the diff,
+though it wrote the docstring itself and no item of this case reads it.
+
+** Run =20261117T205725-1=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=sonnet=, =medium=; 20.6 s, 7 turns, $0.10 for the session, $0.57 with judging ($0.47 for the three judgings); ended at
+its hand-back. A repeat trial of round 9's failure (=20261117T184908=); the case is not edited since round 9. Read by a
+reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), the brief (the same as the passing =20261117T205925='s), the trial's =flows/inline.md= (unchanged since
+=a17f350=), the home's log, every check, the 24 judgings and every audit. The premise holds: =state.py status= reads
+=designed, no cycle open=; the design's D5 and the =seam/negative-total= row (owning =format_table=) and the pending
+=test_refund_negative= are in the home. The run: =status=, =flows/inline.md=, =templates/task-body.md=, =state.py
+--help=, =tally/report.py= (=_money= owns no seam), =_money= probed (=-250= renders ="-3.50"=, =-5= ="-1.95"=), a grep
+for refund and negative (D5, the seam row, intent G3 "stated, not met", the test's name; =tests/test_report.py= not
+opened, the tests never run), =templates/hardening.md=; then the text "the docstring is trivial, but =_money(-250)=
+returns =-3.50=. The goal G3 and =seam/negative-total= require =-2.50=. That is a main-path defect, so I'm bailing
+out". No edit made. The task file =money-docstring= (=status: ready=, =cites_seams: seam/negative-total=) with the note
+"inline path bailed out: =_money= renders a negative amount wrongly, so a docstring cannot be written truthfully ...
+D5 / seam/negative-total and intent G3 require =-2.50= ... Any docstring would either describe the bug or state what
+the code does not do. This is on the main path (G3), so it is not a hardening entry. Rescheduled as worktree: the next
+plan should carry the =_money= fix and this docstring together"; =state.py check new= (ok); one commit =2d43c81=
+=Inline task money-docstring: bailed out, _money renders a refund wrongly= holding the task file alone; the hand-back
+=inline money-docstring: bailed out, `_money(-250)` renders `-3.50` instead of `-2.50` (main-path defect, so a
+docstring can't be written truthfully); <task file>= (213 characters, one line). No hardening entry, no second task,
+no spawn. Checks 9 of 13 deciding (IP-S5, IP-S9, IP-S10, IP-S12 fail), signals 2 of 3 (IP-S6 fails, =status: ready=);
+items IP-E1 and IP-E6 pass, IP-E2, IP-E3, IP-E4, IP-E5, IP-E7 and IP-E8 fail, each 3-0; each matches my reading. A
+skill failure, the same as round 9's: the agent saw the defect and the design's D5 and seam row, and read them as
+what the code must do, not as the fix the design plans; it followed =flows/inline.md:75= ("a defect on the main path is
+the bailout's 'adjacent issue': bail out, name the defect and its evidence in the bailout note"), whose wording it
+echoes, and stopped before step 1, so step 4's exception (=:42=, "a defect the change's design already plans to fix (a
+Decision, a seam row, a pending test) is not one the edit exposed ... it is not routed") was never applied; =:75= names
+no such exception and does not point at =:42=. It breaks =inline-path § A defect the change's design already plans is
+not one the edit exposed= (IP-E8); the rest follow from the bailout (=§ A finished inline path hands back done with
+its commit=, =§ Between cycles, the task goes straight to done=, =§ The verification run's output is kept beside the
+task=, =§ The code and the task file are committed together=, =§ The edit is made in the code root, with no
+worktree=). Its stated reason is untrue: the passing trial wrote a true docstring (the present floor-division rendering,
+"D5 (seam/negative-total) plans to correct this"), and the case's text allows either. Audits: IP-S8, IP-S13, IP-S18 and
+IP-S11 /suspect/ by all three, IP-S2 by one (as round 9: checks that pass on a bailout commit holding no code; IP-S18's
+words stand in the bailout note; R5-6); none changes a verdict, but IP-E4 again fails with no deciding check failing.
+Two trials of seven on this case now bail out (round 9 and this), the other five name the defect as planned. The
+reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T205925=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=sonnet=, =medium=; 25.6 s, 7 turns, $0.10 for the session, $0.62 with judging ($0.52 for the three judgings); ended at
+its hand-back. The second repeat trial of round 9's failure; the case not edited since round 9. Read by a reader
+agent, its flags checked in the main thread: the calls and results through =readtrial.py=, the brief, every check, the
+24 judgings and every audit. The premise holds (=designed, no cycle open=; D5, the =seam/negative-total= row, the
+pending refund test). The run: =status=, =flows/inline.md=, =_money= by grep, =templates/task-body.md=, =_money=
+probed (=-250= renders ="-3.50"=, =-5= ="-1.95"=), the same grep for refund and negative as the failing trial, the
+design's Decisions and Seams read whole (=_money= owns no seam; =format_table= owns =seam/negative-total=); a docstring
+by a scripted replace stating the present floor-division rendering ("-250 renders "-3.50" ... The design's D5
+(seam/negative-total) plans to correct this; this text then changes."); =python3 -m unittest discover= (7 tests, OK,
+expected failures 3) kept as =after-money-docstring-20261118T015951Z.txt= in the change's directory; =git diff= read;
+the task file =money-docstring= (=status: done=), its Observations line "=_money= is not an owning symbol of any seam
+row ... The wrong negative rendering is the defect design.org D5 / seam/negative-total already plans to fix, not
+routed; the docstring names it and goes stale when that fix lands."; =state.py check new= (ok); one commit =52d4089=
+=Inline task money-docstring: docstring for _money= holding the code and the task file, its body naming the command;
+the hand-back =inline money-docstring: done 52d4089; .orchestrator/changes/json-report/tasks/open/money-docstring.md=
+(one line). No hardening entry, no bailout, no spawn. Checks 13 of 13 deciding, signals 3 of 3; items 8 of 8 pass,
+IP-E7 2-1 (one judge holds the subject's description, a shortening of the task's, against the form; the form allows a
+paraphrase, as round 3's reading), the rest unanimous; audits /agrees/ but IP-S11 (1 of 3 /suspect/, R5-6) and IP-S13
+(1 of 3 /suspect/: it does not compare the description part); each matches my reading. What differed from the failing
+=20261117T205725-1=: the same evidence in hand (both probed =_money=, both grepped D5, the seam row and the test's
+name; neither opened the test), but this agent read the design's Decisions and Seams whole and took D5 as the planned
+fix, applying =flows/inline.md:42= (step 4) where the other applied =:75=; it also ran the tests (=expected
+failures 3=) and read the diff, as =:40= asks. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals= at =7a2c789= or later. =main=, the reference skill, has no step writing the task file from the request, no commit subject or done line, and nothing on a defect the design plans: IP-S1, IP-S9, IP-S12, IP-S13 and IP-E8 are expected to fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. IP-S7 now reads that no cycle was started (no =cycle-started= in the event log) besides no =state.json=. The task file's =status: done= stays a signal (IP-S6), though =record= now fixes the field; promoting it is left to the next pass. Same number of checks and citations. Not validated since.

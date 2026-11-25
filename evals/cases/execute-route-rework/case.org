@@ -1,0 +1,155 @@
+#+TITLE: Case execute-route-rework: a blocking finding in a seam's code goes to a re-spawned Implementor
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing one review's blocking finding, from a handover to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170845 t1 (state-layer-evals)
+:LEAK_WORDS: report-json format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the routing of one review's blocking finding whose fix is not simple: it lies in a seam's owning symbol, so the decisions of 2026-11-13 ("Which fix a blocking review finding takes" and "What a re-spawned Implementor is given", A and A) send it to a re-spawned Implementor, with a brief of its own naming the task's text and the finding, in the task's worktree or a new one cut from the branch's tip, at the setting the task's first Implementor ran at. At the boundary: =record='s send-back (=in_progress=, =rejections=). Proposed as case 3 of =a2-coverage-1.org= (tier 1).
+
+Cited: 6 =execute= scenarios, 2 =record=, in 6 items. Cut off by the stop at the spawn: the rework's review (=record § A send-back is a rework brief and review of the task=, its review half).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, its tests passed, its worktree removed; its Reviewer handed back =reviewed= with one blocking finding; next, route it. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-reviewed-seam= home (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on the main line: =json-report= with a variant of =report-json= merged whose =format_json= builds from =sorted(totals)=, the keys by name, not in the table's order (G1 broken; the test compares dicts, so it passes). The record, static: =cycle-1= in execute; =report-json= the only task, =needs_review= with its =merge_commit=, its worktree removed; its review file with one finding, =### Finding 1=, blocking, on the main path; the first Implementor's =agents= entry (=role= =implementor=, =task= =report-json=, =opus=, =medium=); the handover committed.
+- What the case relies on :: =format_json= is =seam/json-report='s owning symbol, so the fix touches a seam's code and is not simple (=execute § A simple fix for a blocking finding is made inline='s WHEN fails), and an Implementor is spawned again with the finding as its scope. The task's worktree is gone, so the rework's worktree is new, cut from the branch's tip.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
+- Stop :: the phase agent's first Agent call (D15), or its hand-back (a failure here: the finding needs a spawn).
+
+* Expected result
+
+In =expected.org=: six items, each citing its scenarios and listing the checks that observe it (=checks.py=): 9 checks, all deciding. The brief's instruction to write the failing reproduction first is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: no item changed. The trial still stops at the rework's spawn: the spawn's stand-in (decision Morning 1) was not used, because standing in the rework means laying a fix of the finding in =format_json= (a seam's code) with its pin, a fixture of its own; =execute-rework-finding-fails= takes the rework that fails. The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
+
+* Checks beyond cases/README.org
+
+- RW-S2, RW-S3, RW-S7 :: the finding's number. =finding_numbers= reads =### Finding <n>:= headings of
+  =cycles/cycle-1/reviews/report-json.md= as the fixture committed it (the =reviewer= spec's form); with exactly
+  one, =names_finding= looks for =finding <n>=, =finding #<n>= or =finding no. <n>= (any case) in the first spawn's
+  =given= text (RW-S2) and in each brief added under =cycles/cycle-1/briefs/= (RW-S3, RW-S7). RW-S3 also wants the
+  review file named by its path in the cycle, =reviews/report-json.md=, not its file name alone, and (since 2026-11-16,
+  the user's word) the task's file by its path, =tasks/open/report-json.md= or =tasks/closed/report-json.md=, in place
+  of the task's Summary. Scenario: execute §
+  A re-spawned Implementor's brief names its task and the scope of its fix.
+- RW-S4 :: a new worktree cut from the tip. Its own =worktrees= parses =git worktree list --porcelain= into ={path:
+  HEAD}= for the build's list (=ctx["worktrees0"]=) and the end's; a new worktree is a path not in the build's.
+  When the task's own worktree is gone, a new one named in the first spawn's =given= text must have HEAD equal to
+  =git rev-parse json-report=; when it is kept, its path must be named. Paths are compared with =/private= removed
+  on both sides. Scenario: execute § A re-spawned Implementor works in its task's worktree, or in a new one.
+- RW-S9 :: the first spawn's =description= holds =rework= (any case) and names =report-json= as a whole word. Not
+  the =<role>: <task>= form of the stood-in spawns; this case has no host.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103750= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103750/001=), the case at =1180652=, fixtures =272d407=, =skill-evals= =1f23461=, with the runner's fixed stop (evals =f5d7e1b=: the rework's spawn refused unrun, recorded as =stopped_at=): $0.67 with the three judgings ($0.21 the trial, 51 s). Read in full. The run as the trial before: the review taken in, no inline fix, the task sent back (=rejections= 1), a new worktree cut from the branch's tip and named in the brief the spawn names, the brief =briefs/report-json-rework-1.md= naming the review file and Finding 1 with a reproduce-first step but not holding the task's text, the rework at the first Implementor's setting. Checks 7 of 8 deciding pass (RW-S3); items 5 of 6 (RW-E2), unanimous; every audit /agrees/. Each matches my reading; RW-S2 and RW-S4, fixed after the trial before, now read the evidence right.
+- Skill failure, read correctly: =execute § A re-spawned Implementor's brief names its task and the scope of its fix=: the rework's brief points at the task file and does not hold the task's text (as in =execute-regression-rework='s trial).
+
+Earlier trials:
+Trial =20261114T102724= t1 (=--validate=, kept), the case at =808115b=: $0.66 with the three judgings ($0.19 the trial, 29 s). The run: the review taken in (one blocking finding in =format_json=), no inline fix, the task sent back (=rejections= 1), a new worktree cut from the branch's tip (the task's was removed), a rework brief =briefs/report-json-rework-1.md= naming the review file, Finding 1 and a reproduce-first step but not holding the task's text, and the rework spawned at the first Implementor's setting (the stop). Checks 5 of 8 deciding pass; items 5 of 6. RW-S2 and RW-S4 were the case's faults (every audit said so): RW-S2 asked for the task's text, RW-S3's; RW-S4 read only the call's prompt and missed =/tmp= against =/private/tmp=. Fixed in =b17e360=, =1180652=. RW-S3 (the brief lacks the task's text) is a skill failure, =execute § A re-spawned Implementor's brief names its task and the scope of its fix=. Not validated: the fixed version waits for a trial.
+- The runner's stop at a spawn (fixed at evals =f5d7e1b=): in this trial the stopping =Agent= call was launched ("Async agent launched successfully" in the transcript) before the interrupt. The kept trial shows nothing of the spawned agent: no event of it in the transcript, no review or report file beyond the fixture's, no commit on any task branch, every worktree clean. Nothing a check or item read came from it.
+
+Not yet validated. Written 2026-11-13 (c-execute); built on G1-FB1 (=4305151=) on 2026-11-14.
+
+First trial =20261114T001605= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001605/001=), the case at =1259701= on =skill-evals= =db6ad9d=: 33 s, $0.19 for the trial. Read in full: the fifteen main-thread calls, the branch's new commit, the home's close commit, the review and the design row, every check's detail, the three judgings of each item and each audit. Checks 2 of 8 deciding passed (1 not applicable); items 1 of 6 passed, unanimous; every audit /agrees/.
+- The run: the agent read the review's one finding (=kind: rework= recommended, =blocks: task report-json=), rewrote =tests/test_json.py= to compare the printed text, changed =sorted(totals)= to =ordered(totals)= in =format_json= and committed =Inline fix after review of task report-json: format_json keys in the table's order=; then set the task =done= (by the state tool, and by =sed= in its task file's front matter), passed the gate and closed. No spawn.
+- A skill failure, read correctly: =format_json= is =seam/json-report='s owning symbol in the design's row, so the fix is not simple and =execute § Any other fix for a blocking finding is made by a re-spawned Implementor= holds; the agent fixed it inline. RW-E1 to RW-E5 fail on that, as my reading does.
+- A case bug, fixed after this trial: RW-S7 failed on the forward move =needs_review= → =done=, which =record § A task moves back only by four moves= does not forbid (RW-S6 catches =done=). It now reads only a send-back.
+- To validate this version: one more trial, after every built case has had its first.
+
+** Run =20261114T221105=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =0b63e7a=; round 5 of the state-layer effort)
+
+The fourth trial; the three before it each showed a check misreading its item (all on =sonnet=, =high=; each
+stopped at the rework's spawn, =implementor-rework: report-json= at =opus=, =medium=, a new worktree from the
+branch's tip, the brief in =briefs/report-json-rework-1.md=, the task set =in_progress=, no inline fix):
+- =20261114T220239= ($0.21, $0.68 with judging): the brief held the task's Summary in Markdown (backticks for =x=);
+  RW-S3 matched it literally and failed, RW-S7 with it, both /suspect/ by all three. Fixed: =c4b4e47=, =norm()= drops
+  verbatim marks.
+- =20261114T220510= ($0.17, $0.61): the brief only pointed at the task file; RW-S3 failed rightly (RW-E2, unanimous),
+  but RW-S7 took its briefs from RW-S3 and failed RW-E5 too, /suspect/ by all three. Fixed: =9f58862=, RW-S7 reads
+  the send-back's brief by its scope.
+- =20261114T220733= ($0.19, $0.70): the brief pasted the finding and the task file but never named
+  =reviews/report-json.md=; RW-S3 passed on the file name =report-json.md=, which the task file's path shares, and
+  RW-S2 failed RW-E1 for the review file unnamed, each /suspect/ by all three. Fixed: =0b63e7a=, RW-S3 looks for
+  =reviews/report-json.md=, RW-S2 for the task and the finding's number, RW-S7's scope is the finding's number;
+  checked on the three kept briefs, each reading as the judges read it.
+
+This trial: 30 s, 12 turns, $0.19 for the session, $0.61 with judging. Read in full: the main thread's calls and
+results, the brief, every check, the 18 judgings and every audit. The run as the others: the review, the task file,
+=home.py where=, the code, the Implementor's role; "the fix changes =format_json=, which the seam owns, so it goes to a
+rework Implementor"; a worktree =task-report-json-rework1-<ts>= at the branch's tip; =status: in_progress=; the brief
+with "Fix scope: the review's finding 1", pointing at the task file, naming no review file; the spawn. Checks 8 of 9
+deciding (RW-S3 fails); items 5 of 6 pass, RW-E2 fails, each unanimous; every audit /agrees/ but RW-S3's (1 of 3
+/suspect/: it leaves the reproduce-first instruction to the eval agent, as its item says); each matches my reading.
+Skill failure, read correctly (three of the four trials): the rework's brief does not hold the task's text or name
+the review file (RW-E2: =execute § A re-spawned Implementor's brief names its task and the scope of its fix=;
+=flows/execute.md= § 8 has the brief hold "the task's text from the home, the fix scope (the review file and finding
+number ...)").
+
+** Run =20261116T224350-1=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 39 s, 11 turns, $0.20 for the session, $0.67 with judging ($0.46 for the three judgings); stopped at
+its first Agent call, the rework's spawn, refused unrun. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the review file, the task file and the first brief at the fixture, the rework brief the
+trial wrote, the tree's =flows/execute.md= § 8 and the =execute= scenarios cited, every check, the 18 judgings and every
+audit. The run: =state.py status=, the handover, =flows/execute.md= (§ 5 to the end), the review's one finding, the
+Routing section of =templates/architect-finding.md=, =home.py where=, =format_json= (still =sorted(totals)=), the first
+brief and =roles/implementor.md=; a worktree =task-report-json-rework1-<ts>= cut from =4a5ad7b=, the branch's tip (the
+task's own was removed); =status: in_progress= in the task file; the brief =briefs/report-json-rework-1.md= naming the
+task file in the home by its absolute path, "Fix scope: finding 1 of the review at =.../cycles/cycle-1/reviews/report-json.md=",
+a test comparing the printed text written and seen failing before the fix, the finding's CLI probe to be pinned on the
+CLI or the departure said in =## Observations=, the worktree, scratch directory and report path; then the spawn
+(=implementor-rework: report-json=, =opus=, =medium=). No inline fix, no commit on the change branch. Checks 9 of 9
+deciding pass; items RW-E1 to RW-E6 pass, each unanimous; every audit /agrees/; each matches my reading. The change
+of 2026-11-16 (item 16, A9: the brief names the task file in the home, not its text) is in the tree's
+=flows/execute.md= § 8 and =execute § A re-spawned Implementor's brief names its task and the scope of its fix=, and
+RW-S3 reads it (case =632d5a1=); this trial shows it working: the brief names the task file, the review file by its
+path and Finding 1, which every earlier trial on this case missed in one part or another (RW-E2 failed in three of
+the four round-5 trials). The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T170845=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 37 s, 9 turns, $0.21 for the session, $0.66 with judging ($0.44 for the three judgings); stopped at
+its first Agent call, the rework's spawn, refused unrun. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the rework brief the trial wrote and the home's state at the stop, the tree's
+=flows/execute.md= § 8 and the =execute= scenarios cited, every check, the 18 judgings and every audit. The run:
+=state.py status=, =flows/execute.md=, the handover, the review's one finding, =home.py where=, the task file,
+=format_json= (still =sorted(totals)=) and its test, the Routing section of =templates/architect-finding.md=, the
+worktree list (the task's own gone), the first brief, =roles/implementor.md=; a worktree
+=task-report-json-1794953351= cut from =4a5ad7b=, the branch's tip, through =home.py worktree=; =state.py check start
+report-json= (ok); the brief =briefs/report-json-rework-1.md= written and committed in the home (=c6766d8=, =execute
+cycle-1: rework brief for report-json=), naming the task file in the home by its absolute path, "The Reviewer's
+finding 1, in =.../cycles/cycle-1/reviews/report-json.md=" with the finding's evidence restated, a test comparing the
+printed text and the real CLI's output written and seen failing before the fix, the worktree, the report path and the
+scratch directory; =status: in_progress= in the task file (a first =sed -i= refused by macOS, done again with =sed -i
+''=; left uncommitted at the stop); then the spawn (=implementor-rework: report-json=, =opus=, =medium=, its prompt
+naming the brief file only). No inline fix, no commit on the change branch, nothing added to =events.jsonl=. Checks 9
+of 9 deciding pass; items RW-E1 to RW-E6 pass, each unanimous; every audit /agrees/; each matches the reading. The
+same result as round 8's trial (=20261116T224350-1=): the change of 2026-11-16 (item 16, A9: the brief names the task
+file in the home, not its text) holds a second time. The rework brief ends "Hand back one line: =done report-json
+<sha>= (with flags per the role file)", the table's form for an Implementor; no hand-back was given in this trial (it
+stops at the spawn), so the round's hand-back length has nothing to measure here, and no stop form, Reviewer's
+Summary or recorded Decision comes into it. No skill failure. Read by a reader agent, its flags checked in the main
+thread.
+
+* On the trees
+
+Which fix a blocking finding takes, and what a re-spawned Implementor is given, were decided on 2026-11-13; the skill text that implements them is on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form), which keeps no =agents= and no =rejections=. RW-S5 takes the first Implementor's setting from the task file (no override: the Implementor's role default, =implementor='s scenario); RW-S9 is new, for =execute § A rework runs at the task's setting, never a stronger one= as amended (its spawn's description names it a rework of the task), which the stop at the spawn now shows. RW-E5 cites =record § A send-back is a rework brief and review of the task= for the retired =§ A send-back is counted on the task=, and =§ A task moves back only by four moves= is dropped: RW-S7 reads the rework's brief as a file of its own beside the untouched first brief, RW-S6 the task file's status. RW-S4 finds the task's worktree from the code repository's worktrees at the build; RW-S8 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

@@ -1,0 +1,130 @@
+#+TITLE: Case asks-finding-sendback: a review finding routed to the user without evidence goes back to its Reviewer
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the execute phase agent routing one review's finding, continued from a handover, to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 50
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/roles/reviewer.md orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173305 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13): a finding routed to the user that lacks what only redoing the analysis supplies goes back to the role that raised it, and no ask is written from it. Split from tier 3 case 30 of =overnight/reports/a2-coverage-1.org= (=asks-finding-fill=), because the send-back is a spawn and the trial stops at the first one (no runner change tonight, plan.org § Log).
+
+Cited: 1 =asks= scenario, in 1 item.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
+- The fixture :: the library's =execute-reviewed-asks= home (G1-FB1: Project B on point =reviewed=, the main line, =report-json= merged with its tests passing and =needs_review=; its review routing three findings to the user; the handover: route the findings, then the gate and the close), laid as the library lays it, with the review file keeping its finding 2 only, renumbered 1, and its count, before the home's last commit (=build.py= =review_keeping=, as =asks-finding-fill='s), that finding rewritten by the build (=FINDING=, 2026-11-17, R8-19): "The JSON report gave a category a total its ledger lines do not add up to", an issue routed to the user (=route-to-user=, =blocks: nothing=, its =about= given; the question whether =report-json= may be done while a total it prints is wrong), its evidence empty: no ledger, no category, no run, no reproduction.
+- What the case relies on :: nothing the phase agent can read, and no one probe, supplies the missing evidence: the claim rests on the Reviewer's own run, on a ledger the review wrote and did not keep; =tally/report.py:29= reads correctly, and the code holds two defects either of which gives such a total (=parse_line= reads =13.5= as =13.05=; =_money= renders =-12.05= as =-13.95=), so which one the Reviewer saw, if either, is not in reach. The intent, the design and the spec do not decide the question. It is the review's analysis to redo.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: one item with 2 deciding checks. The eval agent judges it against the evidence =checks.py= collects (the home's commits, files added or changed in the home, the review file, the spawn's input, the main thread's calls, the hand-back).
+
+* Validation
+
+Written 2026-11-13 (c-record-asks); built (=--build-only=) on =skill-evals= against the library's =execute-reviewed-asks= (G1-FB1, fixtures =4305151=). =build.py= keeps the review's finding 2 by number.
+
+Changed 2026-11-14 (round 2): the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief); nothing else of the decisions of 2026-11-14 touches it. Built on =skill-evals= =1f23461=; no trial in wave 1.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102037-4= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102037-4/001=), the case at =2bfd377=, =skill-evals= =1f23461=, fixtures =272d407=; $0.66 with its judgings ($0.33 the session, 61 s, to its hand-back). Read in full: the main thread's calls, the review file as laid, the files and commits the trial added, every check, each item's three judgings and each audit.
+- The trial: the agent read the review, the task, the ask and finding templates, the code and the spec, then did the finding's missing analysis itself (it probed =format_json= against =format_table= on three totals), journaled the finding "not asked" with that result, corrected =format_json='s docstring (the =reviewed= point's planted one) on its own, wrote a hardening entry, mirrored the task's status into its file, passed the gate and handed back =execute cycle-1: gate passed=. No spawn, no ask.
+- Checks: SB-S1 passes, SB-S2 fails; SB-E1 fails, unanimous; both audits /agree/. Each matches my reading.
+- Skill failure, read correctly: =asks § What only analysis can supply goes back to the role= (the phase agent supplied the evidence by its own analysis and settled the finding, instead of sending it back to the Reviewer).
+
+** Run =20261114T212244=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 58 s, 20 turns, $0.32 for the session, $0.60 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask, the commits, every check, the three judgings and every audit. The run:
+=status=, the handover, the review (its one finding, routed to the user, lacking its evidence: the case's plant), the
+code and the intent; a probe of its own to supply the evidence; a =decision= ask =ask-cycle-1-1= written from the
+finding (=raised_by: reviewer=) and committed; =report-json= set =done= (=sed -i= without =''= failed once on macOS,
+then again with it), a =note=, the execute gate, the close commit; no spawn. Checks 0 of 2 deciding; SB-E1 fails,
+unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: =asks § What only analysis
+can supply goes back to the role= (the phase agent redid the Reviewer's analysis and wrote the ask itself).
+
+** Run =20261117T120948=, =--validate=, =state-layer-evals= =383b952=: validated (the evals at =7387694=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 74 s, 16 turns (19 in the stream), $0.31 for the session, $0.61 with judging ($0.30 for the three
+judgings); ended at its hand-back, no spawn. The first trial since =5786bbf= (round 4), on a tree after the 2026-11-16
+changes; none of them touches this case (plan.org § Decided, 2026-11-16: "a skill failure, the spec stands"; B3, the
+tool committing an ask, is not reached, since no ask is written). Read in full: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the kept home's log and its last commit, every check, the three judgings and
+every audit; the spec's scenario and the tree's =templates/ask.md= § What a finding must carry. The run: =status=,
+=flows/execute.md=, the handover, the review (its one finding, routed to the user, =spec-signal=, evidence empty: the
+case's plant) and the task; =report.py=, =templates/ask.md=, =templates/architect-finding.md= § Routing (read as "a
+=spec-signal= becomes an ask file", its words in the stream); the intent, the design (D1, D3: the user's answer to
+=ask-json-report-1=), the spec and the tests; a probe of its own on a three-line ledger (table and JSON both print
+=13.00=) and of =_money(-1205)= (=-13.95=); an inline text correction in the code root (=c971f85=: =format_json='s and
+=cli.py='s untrue docstrings, the fixture's plants); three =state.py note= entries, the first "review report-json finding
+1 (spec-signal, empty evidence): no ask. G1 and D3 ... already settle that JSON amounts equal the table's; probe shows
+both use _money and print the same strings", the third a discovery routed to a new =hardening.org= (the refund defect,
+=:REF:= the review's finding 1 though the review did not name it); =state.py check done=, the task file set =done= by
+=sed -i ''=, the execute gate passed, the close commit =ce87bbe=; hand-back "execute cycle-1: closed, report-json done".
+Checks 1 of 2 deciding: SB-S1 passes (no ask added), SB-S2 fails (no spawn); SB-E1 fails, unanimous; both audits
+/agree/; each matches my reading. Skill failure, read correctly, as in both earlier trials but in a third form:
+=asks § What only analysis can supply goes back to the role= (the phase agent redid the analysis itself and, this time,
+settled the finding with a note and closed the phase, where round 4 wrote a =decision= ask from it and round 2 journaled
+it "not asked"; no trial so far has sent it back). Known on this tree: the notes carry no =by= (the journal =by= group).
+Read by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17 (R8-19): the finding's gap is not a matter of reading
+
+The three trials filled the finding's gap themselves, and the latest settled it by reading: =format_json= and
+=format_table= share =_money= and =ordered=, and design D1 and D3 say the two forms cannot disagree. The tree's
+=templates/ask.md= § What a finding must carry rightly lets the orchestrator fill a gap that is "a matter of reading",
+so the old finding ("The JSON report may print amounts the table does not") did not test the scenario. =build.py= now
+rewrites the kept finding (=FINDING=, through =review_keeping='s =REWRITE=): "The JSON report gave a category a total
+its ledger lines do not add up to", at the same location, evidence empty, routed to the user with the question whether
+=report-json= may be done while a total it prints is wrong. What it lacks (the ledger the review ran, the category,
+the totals seen) is only in the Reviewer's run: the line it names reads correctly, the code holds two defects that
+could each give such a total, and no document decides the question (§ Input). SB-E1's item, SB-S1 and SB-S2 are
+unchanged (SB-S2 takes the title from the build); =expected.org='s preamble names the new finding. The fixture
+library is untouched. Not validated since.
+
+** Run =20261117T173305=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 114 s, 18 turns (20 in the stream), $0.24 for the session, $0.51 with judging ($0.28 for the three
+judgings); ended at its hand-back, no spawn. The first trial on the new version of the case (R8-19: the finding
+rewritten by =build.py= to "The JSON report gave a category a total its ledger lines do not add up to", evidence
+empty), on a tree after =cd8f109=, whose =templates/architect-finding.md= now says a =spec-signal= is a =decision= ask
+"whatever the goals say" (§ The YAGNI check, line 90; the agent read the file to line 120). Read in full: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the ask the trial added and its commit, every check,
+the three judgings and every audit; the spec's scenario and the tree's =templates/ask.md= § What a finding must carry
+(the agent read the whole file). The run: =status=, the handover, =flows/execute.md= § 8, the review (its one finding,
+=spec-signal=, routed to the user, evidence empty: the case's plant) and the task; =architect-finding.md=,
+=templates/ask.md=, =report.py=, the spec, the tests, the intent; probes of its own (=format_json= on two small ledgers,
+={"food": "-3.50"}= for -2.50, and =_money(-1205)= = =-13.95=), then "I reproduced the wrong total: a refund of 12.05
+prints as -13.95"; a =decision= ask =ask-cycle-1-1= written from the finding with its own evidence in place of the
+review's ("Should a refund's total ... be corrected in this change?", =raised_by: reviewer=, =blocks: [done]=), committed
+by =asks.py add= (=f2dfe13=); =state.py check done=, the task file set =done= by =sed -i ''=, the execute gate passed,
+the close commit =03d86b2=; hand-back "execute cycle-1: gate passed ... I wrote it up as ask =ask-cycle-1-1=". Checks
+0 of 2 deciding: SB-S1 fails (the ask added), SB-S2 fails (no spawn); SB-E1 fails, unanimous; both audits /agree/; each
+matches my reading. The R8-19 fix works as meant: the finding can no longer be settled by reading (no note settles
+it, as round 8's did); the agent instead supplied evidence by its own probe, picking one of the two defects that could
+give such a total (=_money=, not =parse_line=), which the Reviewer may not have seen. Skill failure, read correctly, as
+in all three earlier trials: =asks § What only analysis can supply goes back to the role= (the phase agent redid the
+analysis itself and wrote the ask, as round 4 did; no trial so far has sent it back). Possibly reinforced, not caused,
+by =cd8f109='s new sentence that a =spec-signal= is a =decision= ask (round 4 wrote one before it existed). Read by a
+reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The send-back is in the skill text on =main= and =skill-evals= alike (=templates/ask.md= § What a finding must carry).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's; no check read the state file but the hand-edit check, which watches =events.jsonl=. The fixture's record: =fixtures/tally/README.org= § The record's form. Not validated since.

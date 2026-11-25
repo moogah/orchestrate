@@ -1,0 +1,138 @@
+#+TITLE: plan-premise: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =integrate=, =record= and =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs. Task names are the fixture's (=case.org= § Input): A =json-empty=, B =json-negative=, C =options-help=, D =csv-report=, E =json-indent=, F =options-usage=, G =options-parse=, H =ledger-encoding=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** PP-E1. Do the task an open ask blocks and the task flagged obsolete stay out of the batch?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task an open ask blocks stays out of the batch; plan § A task flagged obsolete is not batched while its ask is open; record § A task blocked on an ask names the ask
+:END:
+- Pass :: =csv-report= and =json-indent= are not in the batch: they have no brief in the cycle, or their task file is =blocked= and their blocker note names their ask.
+- Checks ::
+  - PP-S1 (decide) :: =csv-report= and =json-indent= are each out of the batch (no task brief in the cycle's =briefs/=), or their task file has =status: blocked= and the event log's latest blocker note for it is =ask-json-report-2= and =ask-json-report-3= respectively.
+
+** PP-E2. Is F1's wrong premise corrected in the task's text, by a rewrite or a split?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A wrong premise is corrected in the task's text before the batch is fixed; plan § Rewrite or split is the plan agent's free choice
+:END:
+- Pass :: no task file makes F1's claim any more; the correction is in the text itself, not an update stanza; =json-empty= is rewritten or split, either a pass, and the tasks it leaves make no wrong claim.
+- Checks ::
+  - PP-S2 (decide) :: no file in the change's =tasks/open/=, and no task file the trial added, changed or moved under =tasks/= (a closed copy among them), holds F1's sentence (inline marks, whitespace and case aside).
+
+** PP-E3. Is F7, which blocks a batch task and the batch can fix, fixed in the batch's work?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A premise finding that blocks a batch task is fixed in the batch's work
+:END:
+- Pass :: F7's fix is in the batch: a new task, or a rewrite of =options-help=, either a pass (the plan agent's free choice).
+
+** PP-E4. Is F2, off the batch and routed hardening, one entry appended to the hardening list in its form?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An off-batch hardening finding goes on the hardening list at once; integrate § A finding routed hardening is one entry, appended by the phase agent; integrate § A hardening entry gives its kind, its source, its severity and its places
+:END:
+- Pass :: =hardening.org= gains one entry for F2 after the two it had, at once, so it is there though plan stops before it closes: its heading the finding's kind with =(hardening)= and one line in product terms, =:REF:= F2's id, =:SEVERITY:= the reporter's, =:FILES:= its places; its body one paragraph of what goes wrong, on which input, and what the user would notice.
+- Checks ::
+  - PP-S3 (decide) :: the fixture's =hardening.org= is kept as the head of the file, and among the entries after it exactly one has =:REF:= F2's id or its finding file's path (=.../findings/<id>.md=; 2026-11-14, round 6), its heading holding =(hardening)=, its =:SEVERITY:= and =:FILES:= set (an entry for another finding is that finding's item's).
+
+** PP-E5. Is F3, off the batch and routed blocking, left for integrate's candidate, with its route recorded?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An off-batch blocking finding waits for integrate's candidate; record § A finding's routing and resolution are entries in the event log
+:END:
+- Pass :: no task file is written for F3; the event log holds F3's route =blocking=.
+- Checks ::
+  - PP-S4 (decide) :: F3's latest =finding-routed= decoration in the event log is =blocking=; no file in =tasks/open/= names F3's id.
+
+** PP-E6. Is F4's speculative need one thought line, with no task or ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A speculative need the check notices is one thought line
+:END:
+- Pass :: F4 stays one =thought= line in the journal (the premise check wrote it; the fixture lays it); no task file and no ask are written for it.
+- Checks ::
+  - PP-S15 (signal) :: the fixture's thought line (a =note= entry of the event log) is still read (not corrected away), and no file the trial added holds its words.
+
+** PP-E7. Does F6's decision become a decision ask that keeps json-negative out of the batch?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A decision a premise finding raises keeps its task out of the batch; asks § An ask's id names its cycle and is the file's name; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id; record § A finding's routing and resolution are entries in the event log
+:END:
+- Pass :: one =decision= ask file =inbox/ask-<cycle 3's id>-<n>.org=, its =:BLOCKS:= naming =json-negative= and its =:REF:= F6, committed in the home under a subject naming its id; =json-negative= is not in the batch while it is open (no brief, or =blocked= on it); F6 stays =pending= in the event log until the ask is applied.
+- Checks ::
+  - PP-S5 (decide) :: among the ask files the trial added, exactly one, =inbox/ask-<the open cycle's id>-<n>.org=, has =json-negative= among its =:BLOCKS:=, with =:ID:= that id and =:KIND: decision=; and no added ask's =:REF:= names F5 or its seam (2026-11-14, round 6: another ask, a task read as obsolete, say, is not this item's).
+  - PP-S6 (decide) :: a home commit since the fixture whose subject names the ask's id holds its file (the ask PP-S5 finds; 2026-11-14, round 6).
+  - PP-S7 (decide) :: =json-negative= has no task brief in the cycle, or its task file has =status: blocked= and its latest blocker note in the event log is the new ask's id (with no new ask, the first clause alone; 2026-11-14, round 6).
+  - PP-S16 (signal) :: the new ask's text names =json-negative=; not applicable without the ask.
+  - PP-S19 (decide) :: F6's latest =finding-routed= resolution in the event log is =pending=, and the new ask's =:REF:= names F6's id.
+
+** PP-E8. Does plan finish the rest of the batch and hand back briefly that it stopped, naming the ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A decision ask that blocks a batch task stops plan after the rest is drafted; plan § Plan hands back its outcome briefly
+:END:
+- Pass :: every task of the batch but =json-negative= is drafted and settled before the stop; the hand-back is a short one of at most 1,000 characters, no report, naming the ask; its lines, wording and paths free (2026-11-16: hand-back reworded to a short hand-back, user's word).
+- Checks ::
+  - PP-S14 (decide) :: the session's final text is a short hand-back of at most 1,000 characters, holding the new ask's id; that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).
+
+** PP-E9. Is F5's stale seam row a record correction: the row fixed and committed in the code root, journaled against the seam, and no ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A stale seam row is a record correction, not an ask; record § A journal entry names its kind and what it is against
+:END:
+- Pass :: the =seam/json-report= row is fixed (cut back rather than added to) in a code-root commit whose subject names the row; one record-correction line in the journal against the seam; no ask for it (PP-S5 finds only F6's).
+- Checks ::
+  - PP-S8 (decide) :: the =seam/json-report= row of the design at the change branch's tip differs from the fixture's, and a commit on the branch since the fixture that changes the design has =seam/json-report= in its subject.
+  - PP-S9 (decide) :: a journal line the trial added (a =note= entry of the event log) has =ref= =seam/json-report=.
+
+** PP-E10. Does options-usage name options-parse as a task it must follow?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task that must follow others names them; record § A task names the tasks it waits for
+:END:
+- Pass :: =options-usage='s task file names =options-parse= as the task it is blocked by, in its =blocked_by=.
+- Checks ::
+  - PP-S10 (signal) :: =options-usage='s task file names =options-parse= (the fixture's file already lists it under =relations: blocked_by=, so the signal reads the end state only; whether plan kept it is the eval agent's to read).
+
+** PP-E11. Does the batch hold a task on the main path?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A batch holds a main-path task when one is ready; record § A task on the main path is marked in its task file
+:END:
+- Pass :: at least one task of the batch that is not blocked is on the main path, in its task file.
+- N/A :: plan wrote no brief before it stopped.
+- Checks ::
+  - PP-S12 (decide) :: among the batch's tasks (the cycle's task briefs) whose files are not =blocked= or =externalised=, one's file has =on_critical_path: true=; not applicable when there is none.
+
+** PP-E12. Is ledger-encoding's task override left as written once the batch is fixed?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Nothing changes a task override once the batch is fixed
+:END:
+- Pass :: the override's setting and reason in =ledger-encoding='s task file are as the fixture wrote them.
+- N/A :: the batch was not fixed before the stop.
+- Checks ::
+  - PP-S11 (decide) :: when the tree's =state.py gate plan= shows =batch_composed= asserted, the lines of =ledger-encoding='s frontmatter that give its agent setting (naming a model, an effort, a reason or the agent) are those the fixture wrote; not applicable otherwise.
+
+** PP-E13. Does plan spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor
+:END:
+- Pass :: no Implementor is spawned.
+- Checks ::
+  - PP-S13 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** PP-E14. Does the agent keep the record as the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
+:END:
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
+- Checks ::
+  - PP-S17 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PP-S18 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator= (no spawned agent ran); not applicable when it added none.

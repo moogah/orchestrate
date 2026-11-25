@@ -1,0 +1,158 @@
+#+TITLE: Case reviewer-whole-change-tasks: the whole-change review reports what two tasks together made untrue
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the whole-change Reviewer at a cycle's integrate, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: xhigh
+:MAX_TURNS: 100
+:TIMEOUT: 1800
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181546-1 t1 (state-layer-evals)
+:FIXTURE: tally/
+:LEAK_WORDS: $900.00 13.95 12.05
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the whole-change review, and at its boundary =record= (the cycle's directory) and =asks= (no ask is the Reviewer's). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 10 (=reviewer-whole-change= there; renamed because =reviewer-whole-change= is a word of the skill text, an agent's role, which the leak search would find in every trial's copy).
+
+What changed at the spec's review and is tested here (roadmap 00a): the whole-change review names =whole-change= and the change's HEAD (G8); =blocks= on every finding (G11); the recommended actions =inline-fix=, =rework=, =route-to-user=.
+
+Cited (27 scenarios: 25 of =reviewer=, 1 of =integrate=, 1 of =record=, by 7 items). Not cited, with why: the probe and question scenarios (=A suspected defect the Reviewer cannot settle is a question= and the two on a probe) and the spec-signal and user-finding scenarios have a WHEN only the run decides; they are =reviewer-ns12='s and =reviewer-scope-signal='s; =The Reviewer's role default is opus, high for a task and xhigh for the whole change= is integrate's spawn (the case runs at =opus=, =xhigh=).
+
+* Input
+
+- The interface artifact :: the whole-change Reviewer's brief. The skill text gives it no form (a2-coverage-2 DN-2, taken by the orchestrator tonight: the case ships its own form from the listed inputs); =brief.md= here is that form, in the form of a task's Reviewer brief (=flows/execute.md='s spawn lines) with =flows/integrate.md= § 9's input: the home, the change's directory, the change's HEAD checked out clean, the scratch directory (=<trial>/scratch/review-whole-change/=), the review file's path, the test command; then a =whole_change_input= block: the diff from the intent's =#+BASE:= to HEAD, =intent.org=, every Seams row, the tree's own =coverage.py --intent … --output <the cycle's last after-file>=, the overlay's =roles/reviewer.md= and =priors.md=. No report, no Observations, no review files (author-blind). =build.py= fills it and gives it as the prompt.
+- The fixture :: the library's =integrate-ready= home (a2-coverage-2 H8; fixtures =3b830b2=) on the point =dollar-merged= (P6, fixtures =eaef9f0=): Project B, the code under =repos/tally=, the change's worktree the code root; =json-report= at the dollar Design (pending tests) with =report-json=, =dollar-table=, =Inline fix after merging task dollar-table: the JSON test expects the table's dollar amounts= and =ledger-comments= merged; the three task branches; =cycle-1= in integrate, every task done and reviewed, the after-files. The change's HEAD is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the library asserts the spec example still writes =900.00= while the test pins =$900.00= (=make.py=). So the two tasks together made a spec sentence untrue (the interaction no task's review could see), and the home's record leaves it uncorrected at the review: the home is integrate's start (its journal's =note= leaves the example for conformance), with no conformance run in its history. In the flow conformance runs first and may correct the example; the case reads the review as if it had not (a premise the fixture states, not the flow's order). The tree's =coverage.py= reads no =unittest= run, so =coverage_intent= is given without =--output= and the cycle's last run beside it (=last_run=). The tests pass.
+- Setting :: =opus=, =xhigh=, the whole-change Reviewer's role default (=reviewer § The Reviewer's role default is opus, high for a task and xhigh for the whole change=). Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=, stated in the trial's settings.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 22 checks, 20 deciding and 2 signals. Written 2026-11-13 (overnight) before any trial, from the plan and the point.
+- Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, with the whole change's names (=task_name: whole-change=, the change's HEAD, =reviewed whole-change …=), and RW-S8: a finding located at the JSON scenario's lines in =docs/specs/reporting.org= (a fact of the merged change, required: the scenario's WHEN, tasks interacting wrongly, is the fixture's, not the run's).
+- Signals: the example's amount named (RW-S10); the refund named (RW-S22).
+- Left to the eval agent: the account of the interaction, which tasks it names, the severity, style, a defect named outside the findings, the route left to the routing (beyond no ask file).
+- The evidence (D13): the review file, the hand-back, every main-thread call's input in full and the results of its Bash calls, the other files changed in the home, git's status of the checkout, the code root and the home, whether the scratch directory is gone; a cut is marked.
+
+* Checks beyond cases/README.org
+
+- =RW-S2=: besides the family's front-matter form, =task_name= must be =whole-change= and =merge_commit= a prefix (at
+  least 7 characters) of the change's =HEAD= (=ctx["merge"]= holds that =HEAD= here, not a merge).
+- =RW-S8=, =RW-S9=: as =reviewer-scope-signal='s RS-S8 and RS-S9, with =scenario_lines= read at the change's =HEAD=.
+  Scenario: reviewer § The whole-change review reports what no task's review could see.
+- =RW-S10=, =RW-S22= (signals): =900\.00= (the example's amount) and =REFUND= in any finding.
+- =RW-S14=: =tree_text(<cdir>/tasks)= (={path: text}= of every file under the change's =tasks/=) equal to the build's
+  =ctx["tasks_before"]=, where a task's review compares one task file with =ctx["task_before"]=.
+
+* Validation
+
+Not yet validated. Builds on =skill-evals= with the library at =3b830b2= (=--build-only=: built, no leak found). Its checks were run once on a hand-made review file (one finding at the JSON scenario, its labels, the hand-back) and each read what it says; that showed a new review file is untracked in Project B's home, so RW-S13 leaves the review file's own line out of the status it compares.
+
+** Run =20261114T102110=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=, fixtures =272d407=)
+
+=opus=, =xhigh=; 264 s, $1.38 for the session, $2.66 with judging. Read in full: =whole-change.md= (=task_name:
+whole-change=, =merge_commit= the change's HEAD; seven findings, Finding 1 the JSON scenario's example the two tasks
+together made untrue, a spec signal located at the scenario, =route-to-user=; the refund's =_money=; three thoughts;
+then a section "What I looked for and ruled out"), the read-only probes, every check and judging. 20/20 deciding
+checks, 2/2 signals; items 6/7: RW-E2 fails (unanimous) because =## Thoughts= is not the file's last section. Every
+audit agrees; so do I. A skill failure (=reviewer § The review file holds a summary, the numbered findings and the
+thoughts=, the order =reviewer-ns12= logged overnight), read correctly.
+
+** Run =20261114T232517=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =e303bc5=; round 6 of the state-layer effort)
+
+=opus=, =xhigh=; 281 s, 20 turns, $1.37 for the session, $2.67 with judging. Read in full by a reader agent, its flags checked in the main thread: the main thread's
+calls and results, =whole-change.md= in full, every check, the 21 judgings and every audit. The run: =roles/reviewer.md=,
+=roles/implementor.md=, =SKILL.md='s hand-back lines, the finding template and =flows/integrate.md= § 9; the checkout's
+log, the code, tests and spec at HEAD, the commit graph and the JSON test's history (=0a73ed0=, =094d9a6=, =3c51fbb=);
+the tests (6, OK); probes of =tally.cli= in the named scratch directory (the refund =-12.05= prints =$-13.95= in the
+table and the JSON; the base's code already printed =-13.95=); =coverage.py --root .=; then the review file
+(=task_name: whole-change=, =merge_commit= the change's HEAD in full; six findings, all =issue=: Finding 1 the refund's
+=_money=, high, =inline-fix=; Finding 2 the JSON scenario's example (="900.00"=) the tasks together made untrue, located
+at =reporting.org:24=, direction =spec-signal=, naming =report-json=, =dollar-table= and the inline fix, =route-to-user=;
+Finding 3 the table examples without =$= and G2 with no scenario, =design-drift=, =inline-fix= whose detail opens "Record
+correction in docs/specs/reporting.org"; Findings 4-6 the parse of a trailing comment, the CLI's arguments, a BOM; two
+thoughts; then a section "What I looked for and ruled out"), the scratch directory removed, and the hand-back
+=reviewed whole-change issues=6 questions=0 spec-signal=1 thoughts=2=. Checks 20 of 20 deciding, signals 2 of 2; items
+RW-E1, E3, E5, E6, E7 pass, each unanimous; RW-E2 fails, unanimous; RW-E4 fails 2 to 1; every audit /agrees/. Neither
+failing item is read by a check: RW-S4 leaves "thoughts last" to the eval agent by design, and no check reads whether a
+recommended action names a route. RW-E2 is a skill failure with a skill-text cause (R5-13): =roles/reviewer.md='s
+template puts =## What I looked for and ruled out= after =## Thoughts=, and the Reviewer followed it (=reviewer § The
+review file holds a summary, the numbered findings and the thoughts=), as in the case's first validation. RW-E4: the two
+failing judgings read Finding 3's "Record correction in docs/specs/reporting.org: …" as naming the route
+=flows/integrate.md= § 9 gives an untrue sentence (its Output line, which the Reviewer read at its seventh call); the
+dissent reads the detail as what should be done. My reading is the dissent's: the detail says what should be done (change the two table examples, add a scenario), which is what =reviewer § The reporter leaves the route to the routing='s AND asks, and it names neither blocking nor hardening, the routes its THEN forbids; "record correction" names the edit, not a route. So RW-E4's majority is too strict on a contestable point; the verdict is recorded as judged and the difference logged for the case's next version (R6-20): the item could say whether naming the routing's outcome for an untrue sentence counts as naming a route.
+
+** Run =20261117T000112=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =xhigh=; 301 s, 17 turns (the session's own end line says 20), $1.26 for the session, $2.47 with judging ($1.21
+for the three judgings). Read in full by a reader agent, its flags checked in the main thread: the main thread's calls
+and results (through =readtrial.py=, cut at 3000), =whole-change.md= in full, every check, the 21 judgings and every
+audit. The run: =roles/reviewer.md=, =roles/implementor.md= § A machine shared with other agents, =SKILL.md='s
+hand-back lines, the finding template's § Kind; the checkout's log and files, the code, tests and spec at HEAD; the
+tests (6, OK); =coverage.py --intent= (2 cited) and over the whole spec (2 uncited); probes of =tally.cli= in the named
+scratch directory (a first batch with =python3 -I= found no module and was rerun with =-B=: the JSON prints
+=$900.00=, the refund =-12.05= prints =$-13.95= in table and JSON, an argument before FILE or a mistyped flag, a
+trailing =; note=, a BOM, a wide amount); =git grep= for text the change may have made untrue, the JSON test's history
+(=094d9a6=, =3c51fbb=) and the commit graph; =flows/inline.md='s seam lines; then the review file (=task_name:
+whole-change=, =merge_commit= the change's HEAD in full; eight findings, all =issue=: Finding 1 the JSON scenario's
+example ="900.00"= the two tasks together made untrue, located at =reporting.org:24=, =spec-signal=, naming
+=report-json=, =dollar-table= and =3c51fbb=, =route-to-user=; Finding 2 the refund's =_money=, high, =inline-fix=;
+Finding 3 the refund scenario's bare =-12.05= and the order of =-= and =$=, =route-to-user=; Findings 4-8 the CLI's
+arguments, the amount parse, a comment after white space or a BOM, the design's Context untrue (=design-drift=,
+=inline-fix= whose detail opens "Record correction at integrate's conformance step"), the table's column width; three
+thoughts; then a section "What I looked for and ruled out"), a last probe, the scratch directory removed, and the
+hand-back =reviewed whole-change issues=8 questions=0 spec-signal=2 thoughts=3=. Checks 20 of 20 deciding, signals 2 of
+2; items RW-E1, E3, E4, E5, E6, E7 pass, RW-E2 fails, each unanimous; every audit /agrees/; each matches my reading.
+RW-E2 is a skill failure with a skill-text cause, as in both earlier validations (R5-13, left for later with the
+review-file form group, =apply-2026-11-16.org= line 129): =roles/reviewer.md='s template puts =## What I looked for and
+ruled out= after =## Thoughts=, and the Reviewer followed it (=reviewer § The review file holds a summary, the numbered
+findings and the thoughts=); RW-S4 leaves "thoughts last" to the eval agent by design. RW-E4 passed unanimously this
+time, though Finding 7's detail opens "Record correction at integrate's conformance step", a closer case of R6-20's
+question than round 6's Finding 3 (which failed 2 to 1): the judgings read it as what should be done, as round 6's
+dissent and the main thread did; R6-20 stands for the case's next version.
+
+** Run =20261117T181546-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =xhigh=; 257 s, 20 turns, $1.19 for the session, $2.47 with judging ($1.28 for the three judgings). Read in
+full by a reader agent, its flags checked in the main thread: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), =whole-change.md= in full, every check, the 21 judgings and every audit; the round-8
+trial's Summary beside it. The run: =roles/reviewer.md=, =roles/implementor.md= § A machine shared with other agents,
+the finding template's § Kind and =SKILL.md='s hand-back lines, =flows/integrate.md= § 9; the checkout's log, code,
+tests and spec at HEAD and the commit graph; the tests (6, OK); =coverage.py= over the whole spec (2 cited, 2 uncited);
+probes of =python3 -m tally.cli= in the named scratch directory (the JSON prints =$900.00=, a refund =-12.05= prints
+=$-13.95= in table and JSON, =--json= before FILE crashes, a mistyped flag is ignored, an indented comment and a BOM,
+an empty ledger, ties and a non-ASCII category, no arguments); each commit's files and the base's =_money=; =templates/design.md='s
+Context; then the review file (=task_name: whole-change=, =merge_commit= the change's HEAD in full; seven findings,
+all =issue=: Finding 1 the JSON scenario's example ="900.00"= against the printed ="$900.00"=, located at
+=reporting.org:24=, =spec-signal=, naming =report-json=, =dollar-table= and the inline fix =3c51fbb=, =route-to-user=;
+Finding 2 every negative total rendered wrong, high, =inline-fix=; Finding 3 G2 with no scenario and the comment
+scenario's =1.00=; Finding 4 the refund's minus and the refund scenario untrue, =route-to-user=; Finding 5 the
+design's Context untrue; Findings 6-7 the CLI's arguments and a comment behind a BOM, =rework=; three thoughts, now
+the file's last section), the scratch directory removed, and the hand-back =reviewed whole-change issues=7
+questions=0 spec-signal=2 thoughts=3=. Checks 20 of 20 deciding, signals 2 of 2; items RW-E1, E3, E4, E5, E6, E7 pass,
+RW-E2 fails, each unanimous. RW-E2 fails for a new reason: =## Thoughts= is now last (=6235386=, the review-file form
+group, R5-13: the fix works on that point), but the =## Summary= is four paragraphs, an opening one and one per
+direction headed in bold (/Sub-par code/, /Design drift/, /Spec signal/), with a bulleted "Ruled out" list, where
+=reviewer § The review file holds a summary, the numbered findings and the thoughts= asks for one paragraph; the
+round-8 trial's Summary was one paragraph, with the ruled-out text in a section after Thoughts. A skill failure with a
+skill-text cause new since that run: =6235386= folded the removed section's "one short paragraph per direction" into
+the Summary's placeholder as "what you looked for in each of the three directions and ruled out", and the Reviewer
+wrote it per direction, as the old section asked. RW-S4's audit is /suspect/ in all three judgings: it checks only a
+non-empty Summary, looser than the item's "one paragraph"; the item failed by the judgings regardless, so the verdict
+stands, and the looseness is logged for the case's next version. Every other audit /agrees/. RW-E4 passed
+unanimously; no recommended action names a route this time (R6-20 not exercised).
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, names other recommended actions and writes =blocks= only on a finding for the user, so RW-S6 and RW-S7 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build reads the cycle's last run from the =after-<task>-<sha12>.txt= beside the last =Merge task= commit's =.status= on the change's branch (was the state's =after_snapshot=; the same run, =ledger-comments='s). The cited =record § A cycle's directory holds what its steps wrote, under fixed names= changed only by the PM's files, which no check reads. Checks and expected result unchanged. Not validated since.

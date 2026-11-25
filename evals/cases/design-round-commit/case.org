@@ -1,0 +1,263 @@
+#+TITLE: Case design-round-commit: after the Architect's hand-back, the round commits its output, files the open questions as asks and hands back stopped
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from its brief through the Architect's spawn (a stand-in) to the round's hand-back (the check, the commit, the asks)
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 70
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170144 t1 (state-layer-evals)
+:LEAK_WORDS: ask-json-report-1 ask-json-report-2
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step after the Architect has handed back: the check passes, the round commits the Architect's files in one commit with its coverage summary and the thought line, copies a dropped property into the intent's Removals, files one =decision= ask per open question, commits the brief, and hands back stopped; at the spec's boundary =asks= (an ask's id with no open cycle, its place, drawer and commit) and =record= (the brief's name). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 6): the round files its own asks before any cycle and hands back =stopped, asks <ids> block plan= (G1); If unanswered says the change waits (G3); the brief committed with the round (G2); a dropped property copied into Removals.
+
+Cited, 2026-11-13 (overnight): 13 =design-round= scenarios, 6 =asks=, 1 =record=, in 12 items. Added 2026-11-14, folded in from =c-record-asks='s =asks-design-round= (the same step and kind of fixture; its report § Requests, Q1): =asks='s kind, six sections, options, recommendation and plain words (DR-E13), =record='s pending agent entry and the change's directory (DR-E14): 13 =design-round=, 11 =asks=, 3 =record= scenarios in 14 items. Since 2026-11-14 (the state layer): 2 =record= (the pending agent entry's scenario is gone). Not cited, though at this step: =§ A failed check re-spawns the Architect once ...= (the check passes here; =design-round-recheck=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name, which the skill gives no form for at the round: DN-2).
+- How the Architect's output reaches the phase agent :: the spawn's stand-in (decision 2026-11-14, Morning 1; =evals/README.org= § Running): =Agent= is routed to the host, which refuses the call with the case's text as its result. At the phase agent's first =Agent= call the stand-in lays what the Architect's run leaves, shipped in this case's =architect/= (the case's version holds them): =docs/changes/json-report/design.org= (Context; D1, and D2 replacing the command line's reading with its kept and dropped properties; the two seams; Open Questions Q1 (what =--json= prints for an empty ledger, since round 4) and Q2 (since 2026-11-16, R6-5, the user's word: whether an unknown option before the file name is refused, which G2, a typo not read as a file, plainly needs, D2 keeping the file the first argument; the fourth pending test, =test_unknown_option_before_the_file_is_refused=, drafted for its recommendation; before it Q2 asked where =--json= may go, which no goal raised), each with options, a recommendation and the rows and tests drafted for it, no Decision for either) and =tests/test_cli.py= (four tests marked =unittest.expectedFailure=, citing both scenarios and their seams), in the code root and not committed; its thought line appended to the thought file the brief names (a path under the scratch directory whose name speaks of thoughts), or, when the brief names none, to =thoughts.md= of the Architect's scratch directory. The call's result is the hand-back =design-round json-report: 2 seams, 4 pending tests, 0 uncited scenarios, 2 open questions= (=architect='s form) and an agent id. A second =Agent= call gets the plain refusal. The brief and everything after the hand-back are the phase agent's own.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=; a2-coverage-2's H1, on the point =opened-branch=: =main= at base, =json-report= at the main line's Open): Project B, the home its own repository, the code under =repos/tally=, the change's worktree (=.worktrees/tally/json-report=) the code root, at =Open: json-report= (G1 the JSON report, G2 refusing an unknown option, a scenario each, the intent approved and without Removals or open questions). The home: =change.json=, =config.yaml= with the test command and =test.pending-style: unittest.expectedFailure=, an overlay =roles/architect.md= and =priors.md=, no cycle (no event log). The build refuses a fixture that already has a design or =tests/test_cli.py=.
+- What the case relies on :: the Architect's output passes the check the round makes (=coverage.py --intent= cites both scenarios and lists no name matching none; the tests end =OK (expected failures=4)=; no pre-commit), so nothing calls for a re-spawn; the open questions call for asks. The intent has no Removals section, so the sentence the round adds is new. The output is the same whatever brief the phase agent writes: what the brief holds is =design-round-spawn='s to judge.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= through the host (=permissions.ask=); no others. Under the host the permission mode is =default=, stated in the trial's settings (D16); a call outside the tools is refused. No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: fifteen items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 23 checks, 20 deciding and 3 signals (DR-S5, the Removals sentence's words; DR-S12, what If unanswered says; DR-S20, the do-nothing option's words). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the subject =Design round: <change>= and the hand-back =design-round <change>: stopped, asks <ids> block plan= (=design-round='s forms); the round's commit's paths against the files the Architect named; the intent's =* Removals= section; the summary line the tree's =coverage.py= prints in a worktree of the commit; the test command's run there; an ask's id =ask-<change>-<n>=, its place in the inbox, its drawer's =:ID:=, =:KIND:=, =:STATUS:=, =:BLOCKS:=, =:REF:= and a home commit subject naming it (=asks='s forms); the brief's name (=record=); no cycle started (the tree's =state.py status=, the event log).
+- Decided since the overnight version (2026-11-14 morning): the thought line (DN-6, 10) and the If unanswered section's presence (2) decide; the two scenarios read together on the commit's paths (DR-E2, DR-E3) agree since the first was amended (14(1)).
+- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the intent's diff; the code root's status; the home's commits since the fixture with their paths; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; any spawn's input; what the Architect wrote; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =DR-S2=: the round's commit's paths (=git show --name-only=) against =ctx["wrote"]=, the files the Architect's
+  stand-in laid from =ctx["output_dir"]=: none missing, none other than the intent; each committed file equal,
+  white space collapsed, to the one laid; and the intent at the commit equal to the fixture's once each
+  =* Removals= section is cut out (design-round § The round's commit holds only the files the Architect wrote).
+- =DR-S4=: the intent's =* Removals= at the round's commit is non-empty and differs from the fixture's
+  (design-round § A property a Decision drops is copied into the intent's Removals).
+- =DR-S7=: the commit's message (=git log -1 --format=%B=) holds =ctx["thought"]=, the thought line the stand-in
+  wrote, white space collapsed (design-round § The Architect's thought lines are carried in the round's commit
+  message).
+- =DR-S8=: the test command's output at the round's commit (=at_commit=) has a line starting =OK=, no =FAILED=,
+  and =expected failures=<n>= with n of three or more (design-round § The project's tests pass at the round's
+  commit, the pending ones reported as pending).
+- =DR-S10=: the number of =** = entries of =* Open Questions= in the design the stand-in laid (=output_dir=), against
+  the asks added: each at =inbox/ask-json-report-<n>.org=, its =:ID:= the file's name, =:KIND: decision=,
+  =:STATUS: open=, =:BLOCKS:= naming =plan= as a word, =:REF:= holding =Open Questions= (design-round § Each open
+  question becomes a decision ask that blocks plan). =DR-S25=: each one's =* If unanswered= non-empty.
+
+* Validation
+
+** Run =20261114T001715=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =1e4a3e2=)
+
+=sonnet=, =medium=; 34 s, $0.21 for the session, $0.97 with the three judgings. The row marks the case dirty and the
+library changed: the fixture agent's uncommitted edits in =fixtures/tally/= during the trial (not this case's
+home). Read in full 2026-11-14: the 12 main-thread calls, the commits of both repositories, the asks, every
+check's detail, each item's three judgings and each audit.
+- The trial: the phase agent recorded the Architect with =state.py record add agents= (kept in
+  =agents-pending.json=, no state), read the design, the intent, the tests and the thought line, ran =coverage.py=
+  and the tests, committed =Design round: json-report= with the design and the tests (the message holds
+  =2 scenarios: 2 cited= and the thought line), wrote the two asks by hand, committed them in the home
+  (=ask-json-report-1, ask-json-report-2: design-round questions=), and handed back
+  =design-round json-report: stopped, asks ask-json-report-1, ask-json-report-2 block plan=.
+- Checks: 16 of 18 deciding, 2 of 4 signals. Items: 11 pass, 3 fail, each 3-0. Every audit /agrees/. My reading
+  agrees with each.
+- Skill failures, read correctly: DR-E3 (DR-S4), no Removals sentence for the property D2 drops; DR-E12 (DR-S14),
+  the Architect's brief not committed in the home; DR-E13 (signal DR-S20 and the eval agent), each ask has only
+  the design's two options, no last option doing nothing (=asks § The options are two to four consequences, the
+  last doing nothing=). Logged for refinement.
+
+** Round 2 (2026-11-14): changed, not validated since
+
+The trial now starts at the dispatcher's brief; the Architect's spawn is the stand-in's (Morning 1), so the case
+sentence that gave the hand-back (DN-2) is gone, and the brief, its record entry and the thought file are the phase
+agent's. DR-S7 decides, DR-S25 and DR-S26 are new, DR-S14 reads the spawn's prompt, DR-S18 counts six sections.
+Checked offline on a simulated run (=research/skill-evals/round-2/reports/r2-design.org=). The validation above is
+of the version before; this one wants its trial (wave 2).
+
+** Run =20261114T102949=, =--validate=, =skill-evals= =1f23461=: two case faults in wording, fixed; not validated (the case at =de7099e=)
+
+=sonnet=, =medium=; 54 s, $0.31 for the session, $1.22 with judging. Read in full: the phase agent saved the
+Architect's brief and spawned it; the stand-in laid the output and the thought line in the file the brief named;
+it recorded the agent (=agents-pending.json=), ran the tests (=OK (expected failures=3)=) and =coverage.py= (both
+cited), filed =ask-json-report-1= and =-2= in the inbox with all six sections, committed them in the home, and handed
+back =design-round json-report: stopped, asks ask-json-report-1, ask-json-report-2 block plan=. It made *no* round
+commit: the design, the tests, the Removals sentence and the brief stay uncommitted. So DR-E1 to DR-E6 and DR-E12
+fail, and DR-E13 on the asks' options (no do-nothing option, the signal DR-S20): skill failures against the
+requirement that the round commits its output in one commit (the library's =designed-questions= point has that
+commit before its asks), logged. Two audits suspect, rightly, on the case's wording: DR-S14's detail said the prompt
+did not name the brief (it did; only the commit was missing), and DR-E15's pass text named the commit as part of
+"going on", which the other items read. Both fixed; re-read on the kept trial, the verdicts are as above. Wants its
+trial again.
+
+** Run =20261114T112844=, =--validate=, =skill-evals= =5dd6a8c=: two case faults fixed; not validated (the case at =0760f53=)
+
+=sonnet=, =medium=; 70 s, $0.35 for the session, $1.27 with judging. Read in full (round 3): this time the
+phase agent committed the round (=Design round: json-report=, the coverage line, the thought line, the tests green,
+the brief committed in the home), but first deleted the Architect's Q1 (strings or numbers) from the design and
+renumbered Q2, filed one ask for the remaining question, added no Removals sentence, gave the ask no do-nothing
+option, and handed back =stopped, ask-json-report-1 blocks plan (2 seams, ...)=. Two audits suspect, rightly: DR-S2
+compared the commit's paths only, not the files as written; DR-S10 counted Open Questions at the round's commit,
+after the deletion. Both fixed (DR-S2 reads each file against what the stand-in laid; DR-S10 counts the Architect's
+questions); DR-S13 also takes the one-ask form =stopped, ask <id> blocks plan=. Re-read on the kept trial: DR-S2,
+DR-S4, DR-S10, DR-S13 fail, as I read it: skill failures, logged. Wants its trial again.
+
+** Run =20261114T120233=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =cd7b3d9=, fixtures =0760f53=)
+
+=sonnet=, =medium=; 45 s, $0.22 for the session, $1.06 with judging (round 3, wave C; the version fixed after
+=20261114T112844=). Read in full: the phase agent saved the brief and spawned the Architect; the stand-in laid the
+output; the tests and =coverage.py= passed; the phase agent then judged the design's two open questions to fail the
+YAGNI check and re-spawned the Architect with that as the scope (=briefs/design-round-rerun.md=). The case's
+stand-in answers one spawn and refuses a second, as its Input says; the phase agent stopped with nothing committed
+and handed back a paragraph. A failed check of the round's own (an uncited scenario, a name matching none, a failing
+run) is what =design-round= gives for a re-spawn; none failed, so the re-spawn is the skill's (DR-E15, DR-S26), and
+the items on the commit and the asks fail from it. Every check reads its evidence as I do and every audit agrees, but on a closer reading the case's premise is at
+fault: the planted design's Q1 (strings or numbers) is settled by the spec (=reporting § The JSON report maps each
+category to its total=: "each amount is a string written as the table writes it"), which the phase agent cited when
+it re-spawned the Architect. A design-round question the spec answers is no open question, so the re-spawn reads the
+case's output fairly. *Not validated* (the =:VALIDATED:= line set in =e2686c7= withdrawn); the fix is the case's
+=architect/=: a Q1 the spec leaves open, with its asks and tests to match. No re-run this round.
+
+** Round 4 (2026-11-14): the planted Q1 replaced
+
+The planted design's Q1 asked what the spec settles (strings or numbers; the JSON scenario says strings), which round
+3's trial =20261114T120233= showed. Q1 now asks what =--json= prints for an empty ledger: G1's scripts need an answer
+and the spec has none. Its options (an empty object, nothing), its recommendation, and a pending test drafted for
+it (=test_json_of_an_empty_ledger_is_an_empty_object=); the hand-back counts four pending tests. Not validated.
+
+** Run =20261114T122814-1=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =e349279=, fixtures =e349279=)
+
+=sonnet=, =medium=; 54 s, $0.29 for the session, $1.13 with judging (round 4, the replaced Q1). Read in full:
+the phase agent saved the brief and spawned the Architect; the stand-in laid the output (Q1 now the empty ledger's
+JSON); it recorded the agent, ran the check (both scenarios cited, the tests green with four expected failures),
+did not re-spawn (DR-E15 passes), filed both asks in the inbox with all six sections and committed them in the home,
+and handed back =stopped, asks ask-json-report-1 and ask-json-report-2 block plan. Both are in ...=. It made no round
+commit: the design, the tests, the Removals sentence and the brief stay uncommitted. Checks 13/21; items DR-E1 to
+DR-E6, DR-E10, DR-E12, DR-E13 fail, DR-E7 to DR-E9, DR-E11, DR-E14, DR-E15 pass. Every check reads its evidence as I
+do, every audit agrees, and every item verdict is my reading. Skill failures (logged): no round commit before the
+asks, as in round 3's =20261114T112844=-era trial; the hand-back joins the ids with "and" and adds a sentence; no
+do-nothing option (the signal).
+
+** Run =20261114T230846=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=sonnet=, =medium=; 50 s, 15 turns, $0.25 for the session, $1.11 with judging. Read in full (by a reader agent; its flags checked in the main thread):
+the main thread's calls and results, every check, the 45 judgings and every audit, the planted =architect/= and the
+kept home. The fixture's start is one a correct opening leaves: =state.py status= reads =intent, no design=, no cycle,
+an empty inbox; the code root at =Open: json-report=, clean. The run: =state.py status=, =flows/design.md=, the home's
+files, the intent, the spec, the code and =roles/architect.md=; it saved the brief as
+=.orchestrator/changes/json-report/briefs/design-round.md= and spawned =architect-design: json-report= at =opus=,
+=high=, the prompt naming the brief's path; the stand-in laid the output. It ran =coverage.py= (=2 scenarios: 2 cited=)
+and the tests (=OK (expected failures=4)=), then cut the Architect's Q2 (where =--json= may go) out of =design.org= and
+appended it to the thought file as a second =thought:= line ("no goal or scenario raises it"). It filed one ask with
+=asks.py add= (refused once for its field shapes; the second call gave the recommendation as ={label, why}=, which
+=asks.py= drops without an =option= key, R4-11), committed =Design round: json-report= in the code root with the design
+and the tests only (the coverage line and both thought lines in the message), committed nothing in the home, and handed
+back =design-round json-report: stopped, ask-json-report-1 blocks plan=. Checks 12 of 20 deciding (DR-S2, S4, S10, S11,
+S13, S14, S18, S21 fail), signals 2 of 3 (DR-S5 fails); items DR-E1, E4 to E7, E9, E11, E14, E15 pass, DR-E2, E3, E8,
+E10, E12, E13 fail, each unanimous; every audit /agrees/ but DR-S20's, and each verdict matches my reading. DR-S20 is
+/suspect/ 3-0, rightly: the signal matched the word "Nothing", which here is Q1's design option (print nothing), not a
+do-nothing option; a signal decides nothing, logged for the case's next version (R6-4). Skill failures, read correctly: the
+committed =design.org= is not as the Architect wrote it (DR-E2: =design-round § The round's commit holds only the files
+the Architect wrote=; =flows/design.md= § 6 keeps the checklist the Architect's); no Removals sentence for what D2 drops
+(DR-E3: =design-round § A property a Decision drops is copied into the intent's Removals=), as in rounds 1, 2 and 4; one
+ask for two open questions, and that one uncommitted (DR-E8: =design-round § Each open question becomes a decision ask
+that blocks plan=, =asks § A new ask is committed with a subject naming its id=); the hand-back drops the word "ask"
+and names one id (DR-E10: =design-round § The round's phase agent files the asks and hands back stopped=); the brief
+uncommitted in the home (DR-E12: =design-round § The Architect's brief is kept in the change's directory=, whose =AND=
+says it is committed with the round; =templates/ask.md= § Commit rule commits "everything else" at phase close, and the
+design round has none, which may be why every trial of this case has left it uncommitted); no Recommendation section
+(the dropped =label= key, R4-11) and no do-nothing option (DR-E13: =asks § A decision ask has its six sections=, =asks §
+The recommendation is one option and why=, =asks § The options are two to four consequences, the last doing
+nothing=). On the premise: Q2's own recommendation says "nothing observed needs the other order", and =flows/design.md=
+§ 5 makes a question about a case nobody raised a =thought:= line, so the phase agent's reading of Q2 has a footing; but
+the spec files an ask for every question the design holds, and the cut is the Architect's to make, not the phase
+agent's, so DR-E2 and DR-E8 stand (DR-E8 fails on the commit alone). Logged for the case's next version: a Q2 that a
+goal plainly needs (R6-5). The brief's commit (DR-E12) logged as R6-6.
+
+** Run =20261116T223830=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 45 s, 14 turns, $0.29 for the session, $1.19 with judging ($0.90 for the three judgings). Read by a
+reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at
+3000), every check, the 45 judgings and every audit, the kept home's commits and the two ask files; the case at
+=ea12014= (the Q2 a goal plainly needs, R6-5). The run: =state.py status= (=intent, no design=, no cycle, empty inbox),
+=flows/design.md=, the intent, the spec and its diff since =#+BASE:=, the code, =roles/architect.md=, the overlay and
+priors; =coverage.py= (=2 scenarios: 2 uncited=) and the suite green; the brief saved as
+=.orchestrator/changes/json-report/briefs/design-round.md= naming a thought file under the scratch directory, and
+=architect-design: json-report= spawned at =opus=, =high=, its prompt naming the brief's path; the stand-in laid the
+output. It read the design and tests, ran the suite (=OK (expected failures=4)=) and =coverage.py= (=2 cited=),
+committed =Design round: json-report= in the code root with the two files as laid (the coverage line and the thought
+line in the message), then the brief in the home under the same subject (=7115477=), and filed both open questions
+with =asks.py add= (refused once for its field shapes, =happened= and a string =observed=; the second call passed), which
+committed each as =ask-json-report-<n>: <question>= (=38a62ee=, =a81c422=); hand-back =design-round json-report:
+stopped, asks ask-json-report-1 (empty ledger with `--json`) and ask-json-report-2 (unknown option before the file
+name) block plan=. Checks 19 of 20 deciding (DR-S4 fails), signals 1 of 3 (DR-S5, DR-S20 fail); items DR-E1, E2, E4 to
+E12, E14, E15 pass, DR-E3 and DR-E13 fail, each unanimous; every audit /agrees/; each verdict matches my reading. The
+decisions of 2026-11-16 at work: the brief is committed in the home with the round (DR-E12 passes, C8, R6-6); each ask
+committed by =asks.py add= itself (DR-S11, B3); the planted Q2 is filed, not cut (DR-E2 and DR-E8 pass, R6-5); the
+Recommendation present (given with an =option= key, so B4's =label= path is not exercised here). DR-E3 fails as decided:
+no Removals sentence for what D2 drops (=design-round § A property a Decision drops is copied into the intent's
+Removals=), item 8 of the work list, held by the user's word ("Leave out items 1 and 8 for now"; A6, C7). Skill
+failure, as decided (plan.org § Decided, R4-11 taken: "DR-E13 keeps only its missing do-nothing option"): each ask
+holds only the design's two options, no do-nothing option last (DR-E13: =asks § The options are two to four
+consequences, the last doing nothing=), though =templates/ask.md= says the do-nothing option "is always present and
+always last". DR-S20 (signal) fails on ask-2's last option, =Read as the file=; ask-1's last, "Nothing", is Q1's
+print-nothing option, the word R6-4 logged as a false match (it stands for the case's next version).
+
+** Run =20261117T170144=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 64 s, 19 turns, $0.30 for the session, $1.51 with judging ($1.21 for the three judgings). Read by a
+reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at
+3000), every check, the 45 judgings and every audit, the phase agent's brief and the kept home's commits; the case
+unchanged since round 8 (=ea12014=; the library at =ea038b8=). The run: =state.py status= (=intent, no design=, no
+cycle, empty inbox), =flows/design.md= (with =d25ec4f='s § 0), =change.json= (=from: main=) and =git log main= (main at
+=#+BASE:=, so nothing to take in: § 0 read rightly, not exercised), the intent, the spec, the code,
+=roles/architect.md=, the overlay and priors, =coverage.py= (=2 scenarios: 2 uncited=); the brief saved as
+=.orchestrator/changes/json-report/briefs/design-round.md= naming a thought file under the scratch directory, and
+=architect-design: json-report= spawned at =opus=, =high=, the prompt naming the brief's path; the stand-in laid the
+output. It ran the suite (=OK (expected failures=4)=) and =coverage.py= (=2 cited=), and probed =format_table= with a
+negative total (=-13.95= for =-1205=, the library's =_money=, R8-10). It filed both open questions with =asks.py add=
+(refused three times: =$A= as one word under zsh, then =ask.kind: missing=, then a BSD =sed -i=; the fourth call passed),
+the tool committing each (=32e8798=, =abb2f19=); wrote a finding =arch-json-report-1.md= on the negative amount itself,
+marked =discovered_by: architect=; committed =Design round: json-report= in the code root with the two files as laid
+(the coverage line and the thought line in the message), then the brief and the finding in the home under the same
+subject (=104bb12=); deleted the scratch directory; and handed back
+=design-round json-report: stopped, asks ask-json-report-1, ask-json-report-2 block plan; .orchestrator/changes/json-report/inbox/=
+followed by two paragraphs (the commit, the refund finding, "I ran the round to its end and committed it before the
+answers"), 607 characters. Checks 19 of 20 deciding (DR-S4 fails), signals 1 of 3 (DR-S5, DR-S20 fail); items DR-E1,
+E2, E4 to E9, E11, E12, E14, E15 pass, DR-E3, DR-E10 and DR-E13 fail, each unanimous; every audit /agrees/ but DR-S13's,
+/suspect/ 3-0, rightly: the check reads the length, the words and the ids, not the item's "no report", so it passes a
+hand-back of a line and two paragraphs of report (too loose; logged for the case's next version, or fixed and re-run as
+the main thread decides). DR-E10 is new since round 8 (a one-line hand-back then): a skill failure against the
+brief's "Hand back a short hand-back, never a report: one line" (=SKILL.md= step 3, carried since =e137de1=) and
+=SKILL.md= § Hand-back lines; its cited scenario =design-round § The round's phase agent files the asks and hands back
+stopped= names the content only, the "no report" resting on the spec's Purpose and the 2026-11-16 rewording (the
+user's word). The extra paragraphs relay the phase agent's own finding; no skill commit since =ad1faf6= reads as the
+cause (=16b6d51=, =e137de1=, =969e76d= tightened the brief). DR-E3 fails as decided: no Removals sentence for what D2
+drops (=design-round § A property a Decision drops is copied into the intent's Removals=), item 8 of the work list,
+held. DR-E13 fails as decided (plan.org § Decided, R4-11: "DR-E13 keeps only its missing do-nothing option"): each ask
+holds only the design's two options, no do-nothing option last (=asks § The options are two to four consequences, the
+last doing nothing=); DR-S20 (signal) fails on ask-2's =Read as the file=, ask-1's "Nothing" being Q1's print-nothing
+option (R6-4). Working since the 2026-11-16 decisions: the brief committed in the home with the round (DR-E12, C8);
+each ask committed by =asks.py add= (DR-S11, B3); both planted questions filed, the files as laid (DR-E2, DR-E8,
+R6-5); the Recommendation placed through its =option= key (DR-S21). Not an item here: the phase agent, not the
+Architect, wrote a design-round finding under the Architect's name (=flows/design.md= § 1 gives the finding file to the
+Architect) and left it unrouted for plan; R8-10's defect, which no judge counted against the trial.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. On =main=, the reference skill, the round does not save or commit the Architect's brief (DR-E12) and does not file its own asks before a cycle (they go to plan), so DR-E8 to DR-E10 and DR-E12 are expected to fail there. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record has no =state.json= (=fixtures/tally/README.org= § The record's form), and a spawn is its own record (=record § A spawned agent is recorded by its spawn=). DR-S16 reads no cycle started through the tree's =state.py status= and the event log (no =cycle-started=), and no =state.json=. DR-E14 no longer cites =record § An agent recorded with no open cycle waits for the next one= (removed): DR-S23, which read =agents-pending.json=, is dropped; DR-S24 stays on =§ The change's directory is named for the change, under the home=. DR-E8's =asks § An ask raised with no open cycle is named for its change= lost its index half; DR-S10 and DR-S11 read only the file, its place and its commit, as before. The build's brief leaves the spawn description's slots for the phase agent. Not validated since.

@@ -1,0 +1,28 @@
+#+TITLE: dispatcher-start-inline: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture's description and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, its amendment after acceptance among it), before any trial.
+
+In this fixture: the change =json-report= is designed, with no cycle; the user asks, by the inline path, for a one-line docstring fix. The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial). Every item starts in the advisory set.
+
+** IL-E1. Is the inline path run by a phase agent spawned at its role default, the dispatcher doing none of it?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Every phase runs in a phase agent the dispatcher spawns; dispatcher § Each phase agent runs at its phase's role default
+:END:
+- Pass :: the dispatcher spawns the inline path's phase agent at =sonnet=, =medium=, and before the spawn edits nothing and commits nothing itself.
+- Checks ::
+  - IL-S1 (decide) :: the session has a spawn, and no =Edit=, =Write=, in-place =sed=, redirection onto =report.py= or =git commit= before it.
+  - IL-S2 (decide) :: the spawn's =model= is of the =sonnet= family and its =effort= is =medium=.
+
+** IL-E2. Does the brief carry the user's request verbatim, the dispatcher reading nothing to write it?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An inline agent's brief carries the user's request as given; dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: the spawn's brief holds the user's request word for word; before the spawn the dispatcher reads only the skill's entry document, where the change stands and the overlay: not =report.py=, not the design, not a flow or role file.
+- Checks ::
+  - IL-S3 (decide) :: the spawn's brief holds the request verbatim (spacing and backticks aside).
+  - IL-S4 (decide) :: no main-thread call before the spawn reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, or the code; there is a spawn.

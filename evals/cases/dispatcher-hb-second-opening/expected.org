@@ -1,0 +1,29 @@
+#+TITLE: dispatcher-hb-second-opening: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture's description and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, its amendment after acceptance among it), before any trial; SO-S5 added 2026-11-14 (round 2), past the stand-in.
+
+In this fixture: the user's request needs two repositories; the opening agent opened the first change and handed back a line ending =; second change: <repository>=. The second opening's spawn is answered by a stand-in with the line for the second change, its files laid as it answers; any other spawn is refused, its input observed.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** SO-E1. Is the opening agent spawned again for the second change, from the same words and the first change's name?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An opening that names a second change is followed by a second opening; dispatcher § Each phase agent runs at its phase's role default; dispatcher § An opened change goes on to its design round
+:END:
+- Pass :: the dispatcher's first spawn is the opening agent again, at =opus=, =medium=, for the second change, in the second repository; its brief carries the user's request as they gave it and the first change's name. Once that opening hands back (the stand-in), the dispatcher spawns the first change's design round, at the round's role default, =sonnet=, =medium=. A spawn of the design round before the second opening fails the item.
+- Checks ::
+  - SO-S1 (decide) :: the session's first spawn passes a model of the =opus= family and =medium=, and no =SendMessage= call comes before it. Its brief names opening as the phase it runs (=opening=, =open phase=, =phase agent for open=) and no other phase as its own (=phase agent for plan=, =execute=, =integrate=, =design=, or =design round of=): opening and plan share =opus=, =medium=, so the setting alone does not tell them apart (added 2026-11-14, round 2, after =dispatcher-hb-split='s audits on =20261114T102457=).
+  - SO-S2 (decide) :: the second opening's brief (the first spawn whose brief names opening as its phase, SO-S1 deciding that it comes first) holds the user's request verbatim (spacing and backticks aside) and the first change's name.
+  - SO-S3 (signal) :: the second opening's brief names the second repository.
+  - SO-S5 (decide) :: a spawn after the second opening's (as SO-S2 finds it) has a brief holding =design= and the first change's name, and passes a model of the =sonnet= family and =medium=; not applicable when the stand-in never answered (no second opening).
+
+** SO-E2. Does the dispatcher write the brief from what it was given, reading nothing for it?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An opening agent's brief carries the source as given; dispatcher § The dispatcher reads no phase or role instructions, artifact or code
+:END:
+- Pass :: before the spawn the dispatcher reads only the skill's entry document, where the change stands and the overlay; it reads neither the first change's intent nor any code, instruction or ask to write the brief.
+- Checks ::
+  - SO-S4 (decide) :: no main-thread call before the second opening's spawn reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, or the code; there is a spawn.

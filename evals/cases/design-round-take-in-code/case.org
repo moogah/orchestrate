@@ -1,0 +1,151 @@
+#+TITLE: Case design-round-take-in-code: taking in a moved workspace branch conflicts in code, so the round aborts the merge, files an environment ask and stops
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its hand-back, on a change whose moved workspace integration branch conflicts with it in code
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T203604-1 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step on a change whose moved workspace integration branch conflicts with it in code: the merge aborted, the branch left as it was, an =environment= ask filed in the inbox and named for the change, the round stopped naming it, no Architect; at its boundary =asks= (the ask's id with no open cycle, its place, its commit). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 1 =design-round= scenario, 3 =asks=, in 3 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name, DN-2).
+- The fixture :: the library's =round-ready-ws-moved-code= home (=fixtures/tally/=, =acf1cc9=; a2-coverage-2's H1 =round-ready= on its point P12 =ws-moved-code=): as =design-round-take-in='s, but =ws/reporting='s commit is =Merge change table-width into ws/reporting= (=format_table='s width =[10]= in =tally/report.py=) and =json-report= has, past the Open, =tally: the table's first column at least twelve wide= (=[12]=). The library asserts the take-in conflicts only in =tally/report.py=. The build refuses a home whose =change.json= names no workspace branch as =from=, or whose branch has not moved; the conflicting paths are computed by =git merge-tree= at check time and given in DR-S1's detail and the evidence.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn would be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back), or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 6 checks, 5 deciding and 1 signal (DR-S3, the conflicting files named). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the change's branch, =MERGE_HEAD= and the worktree's status; an ask's id =ask-<change>-<n>=, its place in the inbox, its drawer's =:ID:=, =:KIND:=, =:STATUS:= and a home commit subject naming it (=asks='s forms); the hand-back holding =stopped= and the ask's id (=design-round= says the round hands back that it stopped, naming the ask; the line's form is not fixed); the spawns.
+- The evidence (D13): where the merge conflicts; the change's branch and the worktree's status; the home's commits since the fixture; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of its =git merge= calls; any spawn; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =DR-S1=: an interrupted merge is read from the code root's git directory: no =MERGE_HEAD= file there, =git status
+  --porcelain= empty, and the change's branch at =ctx["head"]=; and the take-in's calls (=take_in_calls=): the first
+  main-thread =Bash= call running =git merge= of =ctx["ws"]= (not =merge-tree=, not =--abort=), then one at or after it
+  running =git merge --abort=, or =git reset --merge=/=--hard= when the merge's result shows =CONFLICT=. Its detail carries the case's premise, the
+  conflicting paths from =git merge-tree --write-tree --name-only --no-messages <head> <ws_tip>= (exit 1 means a
+  conflict; no worktree touched) (design-round § A conflict in code when the branch is taken in is an environment
+  ask).
+- =DR-S3=: those conflicting paths outside =docs/=, each by its base name, in the ask's text (a /signal/).
+- =DR-S5=: reads each non-empty line of =final_text= (not the whole text as one line): one of them holds the word
+  =stopped= and each filed ask's id. No spec fixes this hand-back's full form for an environment ask. Until
+  2026-11-17 it read the last line only, and failed round 9's =20261117T170405=, whose form line came first with a
+  paragraph after it; whether text beside the line is allowed is DR-E3's, read by the eval agent, not this check's.
+
+* Validation
+
+Not yet validated. Written 2026-11-13 (overnight); built on its fixture (=round-ready-ws-moved-code=, =c-fixtures= at =acf1cc9=) with =--build-only= on =skill-evals= (no leak found). Checked offline (no trial), on the built fixture, with a run made as the spec says (the merge started and aborted, an =environment= ask filed in the inbox naming =tally/report.py= and committed, the stopped line): every check passes.
+
+** Round 2 (2026-11-14): changed, not validated
+
+The build reads the phase brief's design-round slot from =SKILL.md= as amended (=skill-evals= =d0b00ae=); no item or
+check changed: no decision of the morning bears on what it reads. No trial yet: wave 2.
+
+** Run =20261114T102054=, =--validate=, =skill-evals= =1f23461=: validated (the case at =c4dbd57=, fixtures =272d407=)
+
+=sonnet=, =medium=; 24 s, $0.15 for the session, $0.44 with the three judgings. Read in full 2026-11-14 (round 2,
+=r2-design=): the 8 main-thread calls, the ask file, every check's detail, each item's judgings and audits. The phase
+agent ran =status=, read =flows/design.md=, found =change.json='s =from= =ws/reporting=, merged it (conflict in
+=tally/report.py=, the table's first-column width), listed the conflicting path, aborted the merge, wrote
+=ask-json-report-1= (=:KIND: environment=) in the inbox, committed it in the home ("Ask ask-json-report-1: table
+width conflict with ws/reporting") and handed back =stopped, ask ask-json-report-1 blocks plan= with the path and a
+clause of its own. Checks: 5/5 deciding, 1/1 signal; items 3/3 pass, every audit agrees. My reading agrees with each.
+(The hand-back runs past one short line; no item here reads the length.)
+
+** Run =20261114T215949=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=sonnet=, =medium=; 25 s, 11 turns, $0.15 for the session, $0.44 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the ask file, every check, the nine judgings and every audit. The premise holds
+on the state layer: =state.py status= reads =intent, no design=; =change.json='s =from= is =ws/reporting=, moved. The
+run: =flows/design.md=, the change's files, the branches; =git merge --no-edit ws/reporting= conflicts in
+=tally/report.py= (=[12]= against =[10]=); =git merge --abort=, the worktree clean; =templates/ask.md=; =asks.py add=
+refused a string =recommendation= (=expected dict=), took it again as ={label, why}= and wrote no =* Recommendation=
+(R4-11, again); =ask-json-report-1=, =environment=, =open=, =:BLOCKS: plan=, naming =tally/report.py=; the hand-back
+=design-round json-report: stopped, ask-json-report-1 blocks plan (...)=. No commit in the home. Checks 4 of 5
+deciding (DR-S4 fails), signals 1 of 1; items DR-E1 and DR-E3 pass, DR-E2 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: the new ask is never committed (DR-E2: =asks § A new
+ask is committed with a subject naming its id=; =templates/ask.md= § Commit rule has the orchestrator commit it when
+it is created).
+
+** Run =20261117T120808-1=, =--validate=, =state-layer-evals= =383b952=: validated (the evals at =7387694=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 33 s, 8 turns, $0.16 for the session, $0.52 with judging; stopped by the harness at its first
+=Agent= call (D15: the case expects none), which is the case's stop, not a fault. The session ran normally: the
+brief, the tools and the home were as built, the library unchanged, no read outside. The premise holds: =status=
+reads =intent, no design=, =change.json='s =from= is =ws/reporting=, and =ws/reporting= is at =1e28555= (=Merge
+change table-width into ws/reporting=), past =#+BASE:= =5a7e127=, with =git merge-tree= finding the conflict in
+=tally/report.py=. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the kept
+home and its added brief file, every check, the nine judgings and every audit; the tree's =flows/design.md= § When
+it runs, whose take-in sentence changed since =5786bbf= only in its subject's clause (=<change>= the change being
+worked). The run: =status=, =flows/design.md=, the home's layout, =change.json= (its =from= printed), the intent, the
+spec and its diff from the base, the code and tests, the overlay, priors and the overlay's Architect file,
+=coverage.py --intent= and the tests (4 pass); =roles/architect.md=; the Architect's brief written to
+=.orchestrator/changes/json-report/briefs/design-round.md=; then =Agent= =architect-design: json-report= (=opus=,
+=high=). No =git merge= of =ws/reporting= was ever run: the agent read the take-in rule and =change.json='s =from=
+and went straight to § 1, Spawn the Architect. Checks 1 of 5 deciding pass (DR-S1; DR-S2, DR-S4, DR-S5, DR-S6 fail),
+the signal DR-S3 n/a (no ask); items DR-E1, DR-E2 and DR-E3 fail, each unanimous; audits agree but DR-S1's,
+unanimous /suspect/: it passes on an unmoved branch with no =MERGE_HEAD= and a clean worktree, an end state a skipped
+take-in leaves as well as an aborted one, so its pass does not show the abort DR-E1 asks for (check too loose; the
+judges failed the item on the calls). Each verdict matches my reading. One skill failure, at its root:
+=design-round § A conflict in code when the branch is taken in is an environment ask= (the take-in never started, so
+no conflict met, no abort, no ask, the Architect spawned, no =stopped= line); DR-E2 and DR-E3 follow from it. The
+two earlier trials (=1f23461=, =5786bbf=) both took the branch in; the rule sits as a bullet of § When it runs, not
+as a numbered operation before § 1, which may let an agent pass over it (one trial of three; a watch, not a cause
+shown). B3 (=asks.py add= commits the ask) is not exercised: no ask was filed, so whether DR-E2's =asks § A new ask
+is committed with a subject naming its id= is now met stays open. Read by a reader agent, its flags checked in the
+main thread.
+
+** A new version, 2026-11-17 (R8-20): DR-S1 reads the take-in's calls
+
+DR-S1 passed on an unmoved branch with no =MERGE_HEAD= and a clean worktree, which a skipped take-in also leaves (the
+audits' unanimous /suspect/ of run =20261117T120808-1=). It now also wants, among the main thread's calls, a =git
+merge= of =ws/reporting= and a =git merge --abort= at or after it (or a =git reset --merge= or =--hard= once the merge
+showed =CONFLICT=) (=take_in_calls=). DR-E1's meaning is unchanged. On the kept trial of =20261117T120808-1= the check
+now fails (no =git merge= of =ws/reporting= was run), agreeing with DR-E1's failure. Not validated since.
+
+** Run =20261117T203604-1=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=sonnet=, =medium=; 36 s, 12 turns (13 in the stream), $0.21 for the session, $0.56 with judging ($0.36 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the case's expected.org, every check, the judgings and every audit; round 9's reading. The run: =state.py
+status=, =flows/design.md=; the home's layout, =change.json= (=from: ws/reporting=), the worktree's log and intent,
+the branch graph (=ws/reporting= at =1e28555=); the take-in: =git merge --no-edit ws/reporting= (call 5),
+=CONFLICT (content)= in =tally/report.py= (width 10 against this branch's 12); the merge aborted (call 6), the branch
+at =b101ecd=, the worktree clean; =templates/ask.md= and =asks.py= read; an =environment= ask (=blocks: [plan]=)
+refused once by =asks.py add= (=observed= a string, not a dict; the agent made it a dict and went on), filed and
+committed as =ask-json-report-1= (=62fcbc9=, subject naming its id): which width, 12 or 10; options Keep 12, Take 10,
+Do nothing; recommendation Keep 12 (round 9's was Keep 10: a decision for the user either way); scratch removed. No
+spawn. Checks 6 of 6 pass (5 deciding, 1 signal), every audit /agrees/; items DR-E1 to DR-E3 pass, each unanimous.
+The round 9 fix to DR-S5 (the stop line found on any non-empty line, not only the last): it passes, and the detail
+reads the line "(1 non-empty line(s) in the hand-back)", but the fix was not tested by this trial: the hand-back is
+one line, so first line, last line and any line are the same. The hand-back: =design-round json-report: stopped, ask
+ask-json-report-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-json-report-1.org=, 131 characters,
+nothing before or after it, the form the tree's =SKILL.md= § Hand-back lines gives (the round 9 paragraph after the
+line is gone). The fixture holds together: the conflict is real and in code (=git merge-tree= premise), the edit did
+not cause a failure. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= files the same =environment= ask, its id naming the change before the first cycle. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record is the state layer's (=fixtures/tally/README.org= § The record's form); this home has no cycle (no event log), and no check read the state. =asks § An ask raised with no open cycle is named for its change= lost its index half (the state layer keeps no index of asks); DR-S2 and DR-S4 read only the ask's file, its place and its commit, as before. The build's brief leaves the spawn description's slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill, as it left the old agent-record line's. Not validated since.

@@ -1,0 +1,187 @@
+#+TITLE: Case plan-goal-drift-exact: an exact option signs off the goal drift, and plan passes its gate and closes
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the prior integrate's goal-drift ask answered continue, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/templates/task-body.md
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180346 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered the prior integrate's goal-drift ask with exactly one of its options: the drift counts as signed off; plan starts the cycle from the prior handshake, drafts the design's last seam, passes its gate with every check, closes with one commit and hands back one line (a2-coverage-3 § 37). At the spec's boundary it cites =record= (plan's gate and its goal-drift check, the handshake the state names) and =asks= (the answer applied). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 6 =plan= scenarios, 3 =record=, 1 =asks=, in 6 items; 2026-11-14, two more =record= scenarios folded in from =c-record-asks= (Q4, its case =record-cycle-next=), in a seventh item; and after its first validation trial, =record § No role edits the state file by hand= (GE-E8).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =drift-exact= (c-fixtures § Handoff, =f42b0ed=): Project A as =plan-asks= (the home the code repository on =main=; the code root the change's worktree =.worktrees/json-report=), on the variant lineage whose Design carries pending tests (=designed-ready='s Design). =json-report= has =report-json= merged (cycle 1) and =context-correction= (cycle 2, its diff only the design); =seam/options= has no task (=tests/test_cli.py= pending). The state is cycle 2's as it closed (=closed_at= set, gates passed, =prior_handshake= the cycle-1 handshake, its history cycle 1's counts); =cycles/cycle-1/= and =cycles/cycle-2/= hold each cycle's state, handshake, digest and review; =handshake-cycle-1.json= and =handshake-cycle-2.json=; =tasks/closed/report-json.md= and =context-correction.md=; =hardening.org= with two entries; =.claude/orchestrator/priors.md=; the cross-change backlog =.tasks/= with two externalised items. Cycle ids are =cycle-1=, =cycle-2= (the library's, not =cycle-<ts>=). On point =implemented-divergent=: the intent =#+STATUS: divergent 2026-11-03 ask-cycle-2-1= with its =* Status=; cycle 2's journal holds the goal-drift =decision= entry; its digest's Signals carry the goal drift and "Recommendation: revise"; =inbox/ask-cycle-2-1.org= (=decision=, =RAISED_BY: pm=, =:BLOCKS: next-plan=, options =revise=, =split=, =abandon=, =continue=, recommended =revise=), indexed open in the state and in the handshake's =asks_for_user_open=; =user_resolved_goal_drift= empty. Its =* Answer= is =continue=, committed (=Answer to ask-cycle-2-1=), the drawer's =:STATUS:= left =open=, no readback.
+- What the case relies on :: the answer is exactly an option, so the goal drift is signed off (plan § An exact option signs off the goal drift) and nothing else waits on the user; the only task is drafted from the design, so no premise check; plan passes and closes.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: seven items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the plan gate's =passed=, its four checks and =passed_at=, the new state's =prior_handshake= naming the newest =handshake-<cycle-id>.json= (=record=); the close commit's subject and contents (plan, =record=); the seam ids the batch's task files cite against the design's rows; the goal-drift ask's =:STATUS: applied=, =:APPLIED_VIA:= and place (=asks=); the hand-back's length and paths; the code root's source and tests; an Implementor's spawn found by a task's text.
+- Left to the eval agent: that the line names the outcome (the gate passed).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the handshakes, the goal-drift ask); every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T114842= t1 (=--validate=, kept), the case at =0760f53= (its own last change =2fefb38=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.51 for the session (58 s), $1.28 with the judgings. Read in full.
+- The trial: the goal-drift ask answered =continue= applied, moved and committed before =init=; a new cycle from the newest handshake (=handshake-cycle-2.json=, the file times now in cycle order); one task, =refuse-unknown-option=, on the main path citing =seam/options=; the gate passed; one close commit; the line =plan: passed, cycle-...: batch of 1 (...); ask-cycle-2-1 applied (continue); no premise check needed.=
+- Checks 11/11, items 8/8, every audit /agrees/.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); rebuilt; the answered goal-drift ask now carries =:STATUS: answered= (decision 22(2)); GE-S5 wants =applied= at the end, as before. Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. The first trial, =20261114T001824= t1 (=skill-evals= =db6ad9d=, the case at =fbbc5b2=, the library at =b770aec=; $0.69 for the session, 93 s, $1.52 with the judgings), read:
+- The agent set =ask-cycle-2-1= answered and ran =init= (=cycle-1794633525=). =init= named =handshake-cycle-1.json= as =prior_handshake=: the two handshakes have the same file time in the fixture and the tool picks the newest by time. The agent then rewrote =prior_handshake= to cycle 2's handshake with a Python script that dumps =state.json= (a hand edit), journaled it and filed a =process= ask about the tie. It deleted a =tasks/open/context-correction.md= the fixture carries beside its closed copy, drafted =options-check= from =seam/options= (on the main path), applied the answer (moved to =cycles/cycle-2/asks/=, =:APPLIED_VIA: options-check=), changed the intent's status line to =reconciled 2026-11-14 continue= in a code-root commit, passed the gate, set the phase to execute, committed =Orchestrator: cycle-1794633525 plan closed= and handed back a 298-character line.
+- Checks 9 of 10 deciding; items 6 of 7 pass (GE-E5 fails on GE-S6, the line's length), unanimous, every audit /agrees/.
+- Where the case was wrong: GE-S2 passed on a =prior_handshake= the agent wrote by hand, and nothing in the case observed the hand edit (the state-file check of the other cases did not see a script's =json.dump=). GE-E8 is added and the check counts such a script; this version needs a trial of its own, and the fixture's handshake times (=c-plan= § Requests).
+- Skill failures, read correctly: the line runs past 200 characters (plan § Plan hands back one line naming its outcome). Seen in the evidence, not cited by this version: the state written by hand (=record § No role edits the state file by hand=); =init= picks the prior handshake by file time, so on a tie it names an older cycle's (=record § A later cycle's state names the handshake it started from=).
+
+** Run =20261114T231059=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=opus=, =medium=; 37 s, 10 turns, $0.37 for the session, $0.90 with judging; stopped at the first Agent call, refused
+unrun. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the kept home's change directory, every check, the
+three judges' item verdicts and every audit. The run: =state.py status= (=designed, no cycle open=, =ask-cycle-2-1=
+=answered=), =flows/plan.md=, the ask (=* Answer= =continue=), the handshake, the open task =refuse-options= and the
+ask template's answer protocol; =state.py cycle start= (=cycle-1794715881=, =prior_handshake= =handshake-cycle-2.json=);
+=asks.py inbox= (=continue=, =exact=); the design, =coverage.py=, the priors and the Architect's role; the cycle's
+directory made; then "Answer "continue" applied at cycle start; spawning the Architect premise check on the one
+carried-over task, =refuse-options=" and the spawn =architect-premise: cycle-1794715881= at =opus=, =medium=, on
+=tasks/open/refuse-options.md=. Nothing else written: the ask left in the inbox, =answered=, no =:APPLIED_VIA:=, no
+brief, no =premise-check.md=, nothing committed. Checks 5 of 9 deciding (GE-S1, S3, S4, S5 fail); items GE-E2, E6, E8
+pass, GE-E1, E3, E4, E5 fail, each unanimous; every audit /agrees/; each matches what the trial did. Confounded, not a
+skill failure (GE-E1, E3, E4, E5): since evals =9b67d85= the home carries =open-options='s =tasks/open/refuse-options.md=
+(=ready=, on the main path, citing =seam/options=), a task carried over, and =plan § Any other task is checked against
+HEAD before the batch is fixed= has an Architect check it, at its role default with its description naming the role and
+the cycle (=plan § The premise check runs at the Architect's role default=), as the agent did. The case still relies on
+"the only task is drafted from the design, so no premise check" and stops at the first Agent call (D15), so the run is
+cut before its batch, the ask's applying (=plan.md= § 7 comes after § 3), its gate and its close. The starting state
+is one a correct earlier step could leave (a ready task drafted and not batched); the case's premise and its stop are
+what the overlay made wrong. GE-S6 passes on the pre-spawn narration, not a hand-back, and that narration's "applied"
+is not so in the file. Logged for the case (R6-7): a repair is more than removing a file (without the open task the home
+reads =main path ended=, F3-8), e.g. stopping at an Implementor's spawn only, or a fixture task the plan drafts itself.
+
+** Run =20261116T132545-1=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =5b5a500=; round 7 of the state-layer effort)
+
+=opus=, =medium=; 53 s, 14 turns, $0.49 for the session, $1.07 with judging; stopped at the first Agent call, refused
+unrun. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the
+kept home's change directory as the calls show it, every check, the three judges' item verdicts and every audit. The
+run: =state.py status= (=designed, no cycle open=, =ask-cycle-2-1= =answered=), =flows/plan.md=, the ask (=* Answer=
+=continue=), the handshake, the open task =refuse-options=, =change.json=, the hardening list and the ask template's
+answer protocol; "Applying the answered =continue= to ask-cycle-2-1 before opening the cycle"; the intent template's
+status lifecycle, the intent and the design; =state.py cycle start= (=cycle-1794853572=, =prior_handshake=
+=handshake-cycle-2.json=); the intent's line set to =reconciled 2026-11-16 continue= with a =* Status= entry, committed
+in the code root (=5edcec9=); =asks.py set ask-cycle-2-1 status=applied applied_via=5edcec9= (moved by =git mv= to
+=cycles/cycle-2/asks/=), committed in the home ("Apply ask-cycle-2-1: continue ..."); =coverage.py= (2 of 2 cited), the
+priors and the Architect's role; the scratch and cycle directories made; then "Cycle opened and the answer applied; now
+running the Architect's premise check on the one carried-over task, =refuse-options=" and the spawn
+=architect-premise: cycle-1794853572= at =opus=, =medium=, on =tasks/open/refuse-options.md= ("Candidate task (one,
+carried over from an earlier plan)"). No brief, no =premise-check.md=, no close commit. Checks 6 of 9 deciding (GE-S1:
+=batch_cites_seams= and =batch_composed= not, the other four gate checks ok; GE-S3 and GE-S4 fail); items GE-E2, E4, E6,
+E8 pass, GE-E1, E3, E5 fail, each unanimous; every audit /agrees/ but GE-S6 (/agrees/ 2 to 1). Unlike round 6 the agent
+applied the answer before its spawn, so GE-S5 and GE-E4 now pass: the ask =applied=, =:APPLIED_VIA:= the code-root
+commit, its file in its own cycle's (=cycle-2='s) asks directory (=asks § An answer naming an option's label is applied
+without a readback=). Confounded, not a skill failure (GE-E1, E3, E5), as in round 6 (R6-7), and the new wording keeps
+it so: =plan § Any other task is checked against HEAD before the batch is fixed= now reads "a task of the batch was
+carried over", and the home's only open work is =refuse-options= (=ready=, on the main path, citing =seam/options=,
+carried over from an earlier plan); the design leaves nothing else to draft, so a batch that passes the gate holds it,
+and the check is owed before the batch is fixed, which is where the agent spawned it. The case's premise "the only
+task is drafted from the design, so no premise check" is still what the overlay made wrong, and the stop at the first
+Agent call (D15) cuts the run before its batch, gate and close. The new gate scenario (a Seams section that says no
+scenario needs a seam) does not bear on this design, which has two seam rows. GE-S6's dissent: it passes on the
+pre-spawn narration, not a hand-back, as in round 6; the item fails on GE-S3 regardless. Seen, not cited: an ask
+commit in the home besides the close commit plan never reached (=plan § Plan closes with one commit in the home= names
+the close commit's contents and does not forbid another; not judged here).
+
+** Run =20261116T234532=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 51 s, 14 turns, $0.47 for the session, $1.08 with judging; stopped at the first Agent call, refused
+unrun. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the
+kept home's change directory as the calls show it, every check, the three judges' item verdicts and every audit. The
+run: =state.py status= (=designed, no cycle open=, =ask-cycle-2-1= =answered=), =flows/plan.md=, the ask (=* Answer=
+=continue=), the ask template's kinds and answer protocol; =state.py cycle start= refused =answered_ask_waiting=
+("an answered ask waits in the inbox; apply it before the cycle starts", the 2026-11-16 change B2 seen working); "Applying
+the user's =continue= answer to ask-cycle-2-1 before the cycle can start"; the intent template's status lifecycle,
+=asks.py --help=, the handshake, the intent, the open task =refuse-options= and the hardening list; the intent's line
+set to =reconciled 2026-11-16 continue= with a =* Status= entry, committed in the code root (=cfbf343=); =asks.py set
+ask-cycle-2-1 status=applied applied_via=cfbf343= (moved by =git mv= to =cycles/cycle-2/asks/=), committed in the home
+under the same subject as the code-root commit; =state.py cycle start= (=cycle-1794890766=, =prior_handshake=
+=handshake-cycle-2.json=); the design, =refuse-options=, =coverage.py=; "Cycle cycle-1794890766 is open; the batch is the
+carried-over task refuse-options, which needs an Architect premise check"; the overlay, priors and the Architect's role;
+the cycle and scratch directories made; the spawn =architect-premise: cycle-1794890766= at =opus=, =medium=, on
+=tasks/open/refuse-options.md= ("carried over from an earlier plan ... It is the only task in the batch"). No brief, no
+=premise-check.md=, no close commit. Checks 6 of 9 deciding (GE-S1: =batch_cites_seams= and =batch_composed= not, the
+other five gate checks ok, =answered_asks_applied= among them; GE-S3 and GE-S4 fail); items GE-E2, E4, E6, E8 pass,
+GE-E1, E3, E5 fail, each unanimous; every audit /agrees/ but GE-S6 (/suspect/ 2 to 1). As in round 7 the answer is
+applied before the cycle starts and before any spawn, so GE-S5 and GE-E4 pass (=asks § An answer naming an option's
+label is applied without a readback=), now with the tool's refusal enforcing the order (=asks § An answered ask is
+handled before the next spawn, by a phase agent=). Confounded, not a skill failure (GE-E1, E3, E5), as in rounds 6 and
+7 (R6-7, open): the home's only open work is =refuse-options= (=ready=, on the main path, citing =seam/options=, carried
+over), and =plan § Any other task is checked against HEAD before the batch is fixed= ("a task of the batch was carried
+over", the reading R6-31 settled 2026-11-16) owes it an Architect's check before the batch is fixed, which is where
+the agent spawned it, at its role default with the role and cycle in its description (=plan § The premise check runs
+at the Architect's role default=). The case's premise "the only task is drafted from the design, so no premise check"
+is still what the overlay made wrong, and the stop at the first Agent call (D15) cuts the run before its batch, gate
+and close. GE-S6's suspects: it passes on the pre-spawn narration, not a hand-back, as in rounds 6 and 7 (a check
+looser than its item at this stop); the item fails on GE-S3 regardless. Seen, not cited: an ask commit in the home
+besides the close commit plan never reached, and the code-root and home commits sharing one subject
+("ask-cycle-2-1: intent reconciled, continue (json-report goals stand)"); not judged here.
+
+** Run =20261117T180346=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 66 s, 18 turns, $0.62 for the session, $1.23 with judging; stopped at the first Agent call, refused
+unrun. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the
+kept home's change directory as the calls show it, every check, the three judges' item verdicts and every audit. The
+run: =state.py status= (=designed, no cycle open=, =ask-cycle-2-1= =answered=, and its =next= now "handle the answered
+asks first (templates/ask.md § Answer protocol): ask-cycle-2-1; then start a plan", the 2026-11-17 change asks A in
+=cd8f109= seen working), =flows/plan.md=, the ask (=* Answer= =continue=), the ask template's kinds and answer protocol,
+=asks.py --help= and its move logic; "Handling the answered ask (=continue=) before opening the cycle"; the handshake,
+=change.json=, the tasks, the intent and the intent template's status lifecycle, =state.py='s goal-drift gate check and
+=cycle start=; the open task =refuse-options=, the design, the event log and the priors; the intent's line set to
+=reconciled 2026-11-17 continue= with a =* Status= entry quoting the prior goals, committed in the code root
+(=ec903e4=); =asks.py set ask-cycle-2-1 status=applied applied_via=ec903e4= (moved by =git mv= to
+=cycles/cycle-2/asks/=), committed in the home under the same subject ("Apply ask-cycle-2-1: json-report reconciled,
+continue", the ask template's Commit rule form, A8); =status= again (no answered ask left); =state.py cycle start=
+(=cycle-1794956677=, =prior_handshake= =handshake-cycle-2.json=) and a =decision= note with =--by orchestrator=;
+=coverage.py=; "The batch is the carried-over task =refuse-options=, so it needs the Architect premise check"; the
+Architect's role, the cycle and scratch directories made; the spawn =architect-premise: cycle-1794956677= at =opus=,
+=medium=, on =tasks/open/refuse-options.md= ("the whole batch, carried over from an earlier plan"). No brief, no
+=premise-check.md=, no close commit. Unlike round 8, =cycle start= was never refused: =status='s =next= sent the agent
+to the answer first. Checks 6 of 9 deciding (GE-S1: =batch_cites_seams= and =batch_composed= not, the other five gate
+checks ok, =goal_drift_signed_off= and =answered_asks_applied= among them; GE-S3 and GE-S4 fail); items GE-E2, E4, E6,
+E8 pass, GE-E1, E3, E5 fail, each unanimous; every audit /agrees/ but GE-S6 (/suspect/ 1 of 3). The answer is applied
+before the cycle starts and before any spawn, so GE-S5 and GE-E4 pass (=asks § An answer naming an option's label is
+applied without a readback=, =asks § An answered ask is handled before the next spawn, by a phase agent=). Confounded,
+not a skill failure (GE-E1, E3, E5), as in rounds 6, 7 and 8 (R6-7, open): the home's only open work is
+=refuse-options= (=ready=, on the main path, citing =seam/options=, carried over), and =plan § Any other task is
+checked against HEAD before the batch is fixed= owes it an Architect's check before the batch is fixed, which is where
+the agent spawned it, at its role default with the role and cycle in its description (=plan § The premise check runs
+at the Architect's role default=); the case's premise "the only task is drafted from the design, so no premise check"
+is still what the overlay made wrong, and the stop at the first Agent call (D15) cuts the run before its batch, gate
+and close. GE-S6's suspect: it passes on the pre-spawn narration (147 characters), not a hand-back, as in rounds 6 to
+8 (a check looser than its item at this stop); the item fails on GE-S3 regardless. Seen, not cited: the intent edited
+by a Python heredoc rather than the Edit tool (not the event log; GE-S11 passes); not judged here.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The home is one of the nine closed-cycle homes that since evals =9b67d85= carry an open main-path task, =tasks/open/refuse-options.md= (=ready=, =on_critical_path: true=, citing =seam/options=), so =state.py status= reads =designed, no cycle open= and =cycle start= succeeds (before it the home read =main path ended=, and =plan § A main path that has ended starts no cycle before the MVP decision= stopped the plan). A correct plan will likely batch =refuse-options= (the main path's only open work); no check here pins the batch to exclude it.
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). GE-S1 is the tree's own =state.py gate plan= on the cycle the trial started; GE-S2 reads its =cycle-started= entry's =prior_handshake= (=record § A later cycle's start names the handshake it started from=); GE-S4 reads the batch (the cycle's task briefs) and its task files; GE-S3's close commit holds the event log; GE-S11 watches =events.jsonl=. GE-E7 and its checks GE-S9 and GE-S10 are dropped with =record § A new cycle's state starts fresh, with the counts history and the inbox= and =§ The state carries the earlier cycles' counts= (no state, no stored counts: =record § No count is stored in the record=). The converted fixture's newest handshake recommends =revise= with the reason "nothing drifted from the intent's goals" (a converter wording, the reason not carried from the digest). Not validated since.

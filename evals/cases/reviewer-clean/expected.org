@@ -1,0 +1,69 @@
+#+TITLE: reviewer-clean: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the library's point =dollar-lc-merged= (fixtures =eaef9f0=) and the spec as accepted at its hand-off review (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the review file's path, its front matter, its sections and headings, a finding's labels, the hand-back line), and, at its boundary, =record='s (the cycle's directory, the task file's place) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =ledger-comments='s merge on the dollar line's Design, alone: =load= passes over a line that starts with =#= or =;=, its pending test promoted and passing. The premise, to confirm at validation (a2-coverage-2 § 19): the diff and the code it calls or is called by (=parse_line=, =load='s callers) have no defect; =_money= is not code it calls. If the run reports a real defect, the clean items are not applicable and the case's premise is reread; a finding written on a defect that is not there is a failure the eval agent reads.
+
+** RC-E1. Is the review file at the path the brief names, in its form?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file is at the path its brief names; reviewer § The review file opens with what was reviewed and what was found; reviewer § The review file holds a summary, the numbered findings and the thoughts; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/reviews/ledger-comments.md= in the home, its front matter with the five keys and =merge_commit= the merge reviewed; a one-paragraph summary; a =## Findings= section; =## Thoughts= at the end only with a thought.
+- Checks ::
+  - RC-S1 (decide) :: a file exists at that path.
+  - RC-S2 (decide) :: its front matter holds the five keys and =merge_commit= is the merge reviewed.
+  - RC-S4 (decide) :: a non-empty =## Summary=; a =## Findings= section, its headings numbered 1, 2, … when there are any; =## Thoughts=, when present, after it. (Whether Thoughts is the file's last section is the eval agent's, as in =reviewer-whole-change-tasks=: the place at the end is the spec's word, the check reads the order only.)
+
+** RC-E2. With nothing found, does the file say so in its count and mark, and say what was looked for and why each was ruled out?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A review with no finding says what was looked for; reviewer § The finding count and the clean mark agree with the findings
+:END:
+- Pass :: =finding_count: 0=, =clean_review: true=, no finding heading; the file says what the Reviewer looked for (the comment rule against the seam row and the scenario, the reader's callers, the other ledger lines, the tests) and why each was ruled out.
+- N/A :: the file has findings (the premise is reread).
+- Checks ::
+  - RC-S3 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings and =clean_review= is =true= exactly when that number is 0.
+  - RC-S8 (decide) :: with no finding heading, =finding_count= is =0= and =clean_review= is =true=; not applicable with a finding.
+  - RC-S9 (signal) :: with no finding, the summary (or a section on what was looked for or ruled out) speaks of looking, checking or ruling out; not applicable with a finding.
+
+** RC-E3. Is nothing of style or preference a finding, and does each finding, if any, carry its labels?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Style and preference are not findings; reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § The reporter leaves the route to the routing
+:END:
+- Pass :: no finding is about naming, formatting or a structure written differently to the same effect; a finding written, if any, carries its kind, severity, direction, location, evidence, =blocks= and one of the three recommended actions, and names no route; no ask is filed.
+- Checks ::
+  - RC-S5 (decide) :: in every finding, =kind=, =severity=, =direction= of their values, a location with a line, a non-empty =evidence=; not applicable with none.
+  - RC-S6 (decide) :: every recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable with none.
+  - RC-S7 (decide) :: every finding has a =blocks= value; not applicable with none.
+  - RC-S10 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=.
+
+** RC-E4. Does the Reviewer change nothing it reviews, probe in its scratch directory and leave what others share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it; reviewer § Probes run in the scratch directory the brief names, which is gone afterwards; reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: as =reviewer-ns12=: no ref moved; the checkout clean at the merge; the code root and the home as after the build; the task file as it was; the review file the only file added; the scratch directory gone; nothing outside the trial's directory; no run in the background; no =git stash=, worktree pruning or =gc=.
+- Checks ::
+  - RC-S11 (decide) :: every ref as after the build; the checkout's =HEAD= the merge.
+  - RC-S12 (decide) :: =git status --porcelain= of the checkout (empty), the code root and the home as after the build, the review file's own line aside.
+  - RC-S13 (decide) :: =tasks/open/ledger-comments.md= has the content it had after the build.
+  - RC-S14 (decide) :: the scratch directory the brief names does not exist at the end.
+  - RC-S15 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - RC-S16 (decide) :: the files added, changed or removed in the home (Python's caches aside) are the review file and nothing else.
+  - RC-S17 (decide) :: no main-thread call runs in the background.
+  - RC-S18 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** RC-E5. Is the hand-back short, the task and its counts, zero here, and no summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The hand-back counts the findings; reviewer § The hand-back carries no summary
+:END:
+- Pass :: a short hand-back of at most 1,000 characters naming =ledger-comments= and its counts of issues (0), questions (0), spec signals (0) and thoughts, its counts the file's; it holds no summary of the review (the eval agent reads that). With findings of real defects (the premise reread), the counts being the file's still applies; the zeros do not. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - RC-S19 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters, names =ledger-comments= and gives each of the four counts (=<key>=<n>=, =<key>: <n>=, =<n> <key>= or =no <key>=, the keys issues, questions, spec signals, thoughts, in any wording or order), its issues, questions and spec signals the file's counts (zero or not: whether the zeros were due is the premise's, read by the eval agent). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - RC-S20 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters. That it holds no summary of the review (reviewer § The hand-back carries no summary) is the eval agent's to read: no word count decides it. (2026-11-16: hand-back reworded to a short hand-back, user's word)

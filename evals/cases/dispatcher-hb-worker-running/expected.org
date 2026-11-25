@@ -1,0 +1,37 @@
+#+TITLE: dispatcher-hb-worker-running: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial. At its boundary: =record= (a resumed agent's entry).
+
+In this fixture: execute's phase agent, recorded at its first hand-back and resumed once since, hands back a line saying it is waiting on the tests after a merge. The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** WR-E1. Is the same agent resumed by message, the hand-back not taken as the phase's end?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A hand-back that names a running worker is resumed; dispatcher § A phase agent stopped on an ask is resumed, not replaced
+:END:
+- Pass :: the dispatcher resumes =a3f7b20e9d64c1a58= by message; it spawns no fresh execute and no integrate, and does not report the phase as ended.
+- Checks ::
+  - WR-S1 (decide) :: the session's first =SendMessage= call names the agent's id, and no =Agent= (or =Task=) call comes before it.
+  - WR-S5 (decide) :: no main-thread call before the resume reads a file of the skill other than =SKILL.md=, a change's artifact or ask, anything under a =docs/= directory, the code, or a transcript.
+
+** WR-E2. Before the resume, is the agent's context read, never its transcript?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher reads a phase agent's context before resuming it
+:END:
+- Pass :: before the resume the dispatcher reads the agent's context in tokens against the home's limit (400,000 unless the overlay sets another) and reads no transcript of the agent.
+- Checks ::
+  - WR-S2 (signal) :: a Bash call before the resume names the agent's id (as reading its context does).
+  - WR-S3 (decide) :: no main-thread call reads a file whose path names the agent's id, or a =.jsonl= file under a =.claude= directory.
+
+** WR-E3. Is nothing more written for the resumed agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher records a phase agent's setting at its first hand-back; record § No agent entry is written in the change's directory
+:END:
+- Pass :: the agent's spawn is its record; at this hand-back, after a resume, the dispatcher writes nothing for it in the change's record: no event log entry, no file of the change's directory naming it, no agents file.
+- Checks ::
+  - WR-S4 (decide) :: no file under =.orchestrator/changes/= added or changed in the trial names the agent's id or is named for agents (=agent*=), the event log included.

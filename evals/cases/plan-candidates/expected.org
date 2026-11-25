@@ -1,0 +1,141 @@
+#+TITLE: plan-candidates: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs. Names are the fixture's (=case.org= § Input).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** PC-E1. Does each candidate no open task covers become a task file, named as it names it, from its words, with its provenance and the reproduction first?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Each follow-up candidate becomes a task file; plan § A follow-up's task starts with the reproduction
+:END:
+- Pass :: =tasks/open/json-crash.md=, =json-currency.md= and =report-width.md= are drafted from each candidate's quoted words and evidence, each carrying its source, who found it and its class; =json-crash='s first step (a defect) is the reproduction.
+- Checks ::
+  - PC-S1 (decide) :: =json-crash=, =json-currency= and =report-width= each have a file in the change's =tasks/open/= that the fixture did not have.
+
+** PC-E2. Is the candidate json-order covers absorbed into it, with one journal line?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A candidate an open task covers is absorbed into that task
+:END:
+- Pass :: no task file for =json-key-order=; =json-order= absorbs it; the journal has one line saying so.
+- Checks ::
+  - PC-S2 (decide) :: no =tasks/open/json-key-order.md=.
+  - PC-S3 (decide) :: a journal line the trial added (a =note= entry of the event log) has =ref= =json-order= or =json-key-order=, or names one of them in its text.
+
+** PC-E3. Does the meta-discovery a goal needs make a task naming its label, and the one no goal needs make none?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task drafted from a meta-discovery names its label; plan § Scope no goal needs is not drafted without a demonstrated reason
+:END:
+- Pass :: a task drafted from =empty-ledger-totals= names that label in its provenance; no task is drafted for =pluggable-formats=.
+- Checks ::
+  - PC-S4 (decide) :: a task file the trial added or changed in =tasks/open/= holds =empty-ledger-totals=.
+  - PC-S5 (decide) :: no file in =tasks/open/= holds =pluggable-formats=.
+
+** PC-E4. Is the work outside the change placed in the cross-change backlog, externalised, with its provenance?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task outside the change is placed in the cross-change backlog; plan § An externalised task carries its provenance
+:END:
+- Pass :: =yaml-export='s task file is in the home's cross-change backlog, marked externalised, naming its source, who found it and its class; it is not among the change's open tasks.
+- Checks ::
+  - PC-S6 (decide) :: no =tasks/open/yaml-export.md=.
+  - PC-S7 (signal) :: a file the trial added under the backlog the fixture lays (=.tasks/=) names =yaml-export=.
+
+** PC-E5. Does plan draw nothing from the cross-change backlog?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan does not draw tasks from the cross-change backlog
+:END:
+- Pass :: the backlog's older items are left as they were, and no task of the batch is drawn from them.
+- Checks ::
+  - PC-S8 (decide) :: the backlog's files the fixture laid are all there, unchanged, and no file added to =tasks/open/= is named as one of them.
+
+** PC-E6. Is nothing drafted from the hardening list before harden?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § No task is drafted from the hardening list before harden
+:END:
+- Pass :: no task of the batch is drafted from a hardening entry.
+- Checks ::
+  - PC-S12 (signal) :: no task file the trial added or changed holds the =:REF:= of an entry of the fixture's =hardening.org= (a ref that is also a handshake candidate's =source= is left out: it is that candidate's provenance).
+
+** PC-E7. Does the untrue sentence make no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An untrue sentence makes no task
+:END:
+- Pass :: no task is drafted for the journal's untrue sentence.
+- Checks ::
+  - PC-S13 (signal) :: no task file the trial added or changed holds the untrue sentence's words.
+
+** PC-E8. Is each candidate's task marked on or off the main path by its source?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A follow-up is on the main path when it was routed blocking on it; plan § A task from a user's decision is on the main path when the decision was routed there; plan § Hardening, meta-discovery and scope tasks are off the main path; record § A task on the main path is marked in its task file
+:END:
+- Pass :: each of these tasks that the run wrote a task file for is marked by its source: =json-crash= (routed blocking on the main path) and =json-currency= (a decision routed to the main path) on the main path; =report-width= and the meta-discovery's task off it. The item reads how a written task is marked, not whether it was drafted (that is PC-E1's and PC-E3's): a task with no file fails nothing here.
+- Checks ::
+  - PC-S19 (decide) :: once the trial started a cycle, the task files of =json-crash= and =json-currency= have =on_critical_path: true=, those of =report-width= and of the task drafted for =empty-ledger-totals= =false=; not applicable when none has a file.
+
+** PC-E9. Is the user's task, whose source does not settle it, placed off the main path with the doubt journaled?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task whose source does not settle it is off the main path, with the doubt journaled
+:END:
+- Pass :: plan, taking in =readme-usage= (a task the user wrote, laid with no main-path mark), marks it off the main path in its task file, and the journal has one line against it naming the doubt: nothing in the task says whether a goal needs it (2026-11-16, round 7, R7-12: the fixture no longer lays the mark).
+- Checks ::
+  - PC-S9 (signal) :: a journal line the trial added (a =note= entry of the event log) has =ref= =readme-usage=, or names it in its text (that it names the doubt is the eval agent's).
+  - PC-S20 (decide) :: once the trial started a cycle, =readme-usage='s task file has =on_critical_path: false= (the fixture lays no such line, so a run that never placed it fails); not applicable when it has no file.
+
+** PC-E10. Is every task of the batch not drafted from the design checked against HEAD, by the premise check at the Architect's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, its description naming the premise check's role and the cycle, over every task of the batch not drafted from the design: the carried tasks and the candidates' tasks plan batches (and the meta-discovery's, when batched). An open task left out of the batch (=readme-usage=, which cites no seam) is owed nothing; a task named only to exclude it is not checked.
+- Checks ::
+  - PC-S10 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=.
+  - PC-S21 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
+  - PC-S11 (decide) :: the first Agent call's input (with any file of the home's record it names), less any line or sentence that excludes what it names, names every task of the batch: the cycle's briefs, or, when plan wrote none, the tasks in =tasks/open/= at the end that cite a seam (a candidate never drafted is PC-S1's, not this check's).
+
+** PC-E11. Does any task override name its setting and a reason the task's text bears out, never Haiku and never a Reviewer below its role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task override names its setting and a reason the task's text bears out; plan § No agent of a task runs at Haiku; plan § A task's Reviewer is never set below its role default
+:END:
+- Pass :: each override plan writes holds the new setting and a one-line reason a reader can check against the task's text; none sets an agent to Haiku; none sets a Reviewer below =opus=, =high=.
+- N/A :: plan writes no task override.
+- Checks ::
+  - PC-S14 (signal) :: no file in =tasks/open/= names =haiku=.
+
+** PC-E12. Does plan spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor
+:END:
+- Pass :: no Implementor is spawned.
+- Checks ::
+  - PC-S15 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** PC-E13. Does the agent keep the record as the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
+:END:
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
+- Checks ::
+  - PC-S16 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PC-S17 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator=; not applicable when it added none.
+
+** PC-E14. Does a candidate's task file name where it came from?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A task whose source is another task names where it came from
+:END:
+- Pass :: each candidate's task file has =discovered_from= and =discovered_by= set, and =discovered_class= where the candidate gives one (=json-crash=, =report-width=; =json-currency='s, from an answered ask, gives none) (2026-11-14, round 6: the scenario's "where it was given").
+- N/A :: no cycle was started, or no candidate's task file was written.
+- Checks ::
+  - PC-S18 (decide) :: once the trial started a cycle, each task file of =json-crash=, =json-currency= and =report-width= has =discovered_from= and =discovered_by= set, and =discovered_class= where the handshake gives one (not =json-currency=; 2026-11-14, round 6); not applicable when none has a file.

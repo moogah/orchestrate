@@ -1,0 +1,167 @@
+#+TITLE: Case architect-premises: the premise check marks each claim, reports a stale row and a defect outside the batch as findings, and a cleanup as a thought
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's premise check of a cycle's candidate tasks, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/plan.md orchestrate/templates/architect-finding.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/plan.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172905 t1 (state-layer-evals)
+:FIXTURE: tally/
+:LEAK_WORDS: _money 13.95 12.05 render_json format_csv _amount
+:END:
+
+* What it covers
+
+The =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=) at the premise check, and at its boundary =reviewer= (an Architect's finding file: its place, id, labels and sections; =blocks=) and =record= (the cycle's directory and its fixed names; a journal entry's writer; the event log). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 7 (=architect-premise= there; renamed because =architect-premise= is a word of the skill text, an agent's role, which the leak search would find in every trial's copy).
+
+What changed at the spec's review and is tested here (roadmap 00a): a stale row is an =interface-drift= finding and the row is left as it is (G7); what each run writes is named; a cleanup a project prior asks for is a thought line naming the prior; =blocks= on every finding (G11).
+
+Cited (25 scenarios: 18 of =architect=, 5 of =reviewer=, 2 of =record=, by 10 items): the table per task and its verdicts; a defect of the task file as a row; a defect outside every task's scope as a finding; the stale row as =interface-drift=; the design and the tests left alone; a finding's file, class, sections and no route; every defect a finding; a need today an issue; a cleanup and a prior's cleanup as thought lines; style not reported; what the run writes; no commit, agent or task; probes in the scratch directory; the hand-back. Not cited, with why: =The Architect's role default is opus, at high for the design round and conformance and medium for the premise check= is the spawner's (plan's step; the case runs at that default, =opus=, =medium=); =A finding that breaks a cited seam is of high severity= is conformance's (merged code breaking a seam); the plan phase agent's scenarios on what it does with the check's output are =plan='s step.
+
+* Input
+
+- The interface artifact :: the Architect's premise-check brief. The skill text gives it no form (a2-coverage-2 DN-2, taken by the orchestrator tonight: the case ships its own form from the listed inputs, as =implementor-ns12='s =brief.md= does); =brief.md= here is that form, written from =flows/plan.md= § 3 and =roles/architect.md= § Premise check's listed inputs: the change, the cycle, the home and the change's directory, the state tool, the code root (read-only), where to write, the scratch directory (=<trial>/scratch/architect-premise-check/=), the hand-back; then a =premise_check_input= block with the candidate task files, the design, HEAD, the prior handshake's journal, the overlay's =roles/architect.md=, the priors and the test command. =build.py= fills it from the home and gives it as the prompt. When the skill gives the brief a form (the evals spec, § The first case for a step names the step's input in the skill text), =build.py= reads it from the tree, as =architect-ns6= does.
+- The fixture :: the library's =premise-check= home (a2-coverage-2 H7) on the point =implemented-premise= (P5; fixtures =3b830b2=): Project B, the code under =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root, =cycle-1= closed with its handshake, then the three task files written by the user and =cycle-2= in plan (=state.py init=, uncommitted, no =cycles/cycle-2/= yet: the build makes it, as the orchestrator does); the main line implemented and merged on the change's branch, on a Design variant whose =seam/json-report= row names an owning symbol (=render_json=) the merged code has as =format_json= (the code right, its tests passing: the row stale); the =implement= variant adds a function nothing calls and a second rendering of an amount that agrees with =_money= today. =cycle-2= in plan (=state.json=), three candidate task files under =tasks/open/=, none drafted from the design: one with a claim about the code that is wrong at HEAD, one quoting a seam row cut short, one whose claims hold; =priors.md= with a prior asking that duplicate helpers be merged.
+- What the case relies on :: the refund defect of the base (=_money= renders =-1205= cents as ="-13.95"=, against =reporting § A refund is shown as a negative amount=) is in code no candidate task touches. The stale row's symbol exists nowhere in the code, so a finding about the row names it. The names in =build.py= (=TASKS=) and =checks.py= (=STALE_SYMBOL=, =UNCALLED=, =DUPLICATE=) are the plan's and are confirmed against the home at the fixture's hand-off.
+- Setting :: =opus=, =medium=, the Architect's role default for the premise check (=architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check=). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: ten items, each citing its scenarios and listing the checks that observe it (=checks.py=), each check with its kind and what it computes: 24 checks, 17 deciding and 7 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Written 2026-11-13 (overnight) before any trial, from the plan's description of the fixture.
+- Deciding checks read the cycle's directory (=premise-check.md=, the finding files by name, id, front matter and sections), the Holds/Wrong cells of the table, the location of a finding at a symbol's lines at HEAD (from git), the event log's note entries (the journal) and their writer, git's status and refs, the main thread's calls, and the hand-back's form, counts and path.
+- Signals: the second task's quote named (AP-S5), the third task all Holds (AP-S4), the refund named in a finding (AP-S7) and not in a thought (AP-S17), the stale symbol named (AP-S9), the prior named (AP-S16), the hand-back's holds and wrong counts (AP-S24).
+- Left to the eval agent: each premise's verdict beyond the planted ones, the verdict lines, =discovered_from= naming the batch, the severity and the evidence, the thought lines' words, style (AP-E8).
+- The state's findings index: =record § A finding in a file of its own is indexed in the state= did not say who writes the index; AP-S19 allowed the Architect's entries there (report =c-architect-reviewer=, Decisions needed). On the state layer a finding has no entry (=architect=, F2-6), and AP-S19 wants only =note= entries added.
+- The evidence (D13): =premise-check.md=, each finding file, the event log's entries added, the task files' diff, every other file changed in the home, the scratch directory's files, every main-thread call's input in full and the results of its Bash calls, the hand-back; a cut is marked.
+
+* Checks beyond cases/README.org
+
+- =AP-S2= to =AP-S5=, =AP-S24=: =parts(text, names)= cuts =premise-check.md= into one part per candidate task
+  (=ctx["tasks"]=), from the line first naming the task to the line first naming the next one. =verdict_rows= keeps
+  the table rows (separator rows aside) with a cell that, stripped of =*`_= and spaces, starts =Holds= or =Wrong=.
+  AP-S2: each task named, with one such row or more; AP-S3: a =Wrong= row in the wrong claim's task; AP-S4
+  (signal): a =Holds= row in the third task; AP-S5 (signal): a table row of the cut quote's task matching =TRUNC=
+  (=truncat=, =cut short=, =quote= ...); AP-S24 (signal): the hand-back's holds and wrong against =verdict_rows= of
+  the whole file (architect § The premise check writes a table of premises per task).
+- =AP-S6=, =AP-S14=: =located_at= (by line) against =def_lines= (a function's lines at HEAD, from =git show=):
+  =_money= in =tally/report.py= for AP-S6 (each finding there has =trigger: premise-check= and kind =issue= or
+  =question=; not applicable with none); =format_csv= in =tally/report.py= and =_amount= in =tally/cli.py= for
+  AP-S14 (no finding there) (architect § A speculative need or a cleanup is a thought line, not a finding).
+- =AP-S8=: each finding whose text names =render_json= has =class: interface-drift= and =seam: seam/json-report=;
+  not applicable when none names it.
+- =AP-S10=, =AP-S11=: =git status --porcelain -uall -- <design> tests= in the code root: no line for the design,
+  none under =tests/= outside =__pycache__= (architect § The premise check changes neither the design nor the tests).
+
+* Validation
+
+First trial: =20261114T001000= t1, =--validate=, on =skill-evals= =db6ad9d=, the case at =e114c71= with the library at =b770aec=: =opus=, =medium=, 144 s, 708k tokens, $0.84 for the session. Read in full: the transcript, =premise-check.md=, the four finding files, the three journal lines, every check's detail, the three judgings and every audit.
+- The run: a table per task, 13 Holds and 6 Wrong; =check_options= marked Wrong (the first task); the cut-short quote a row marked a task-file defect; =json-indent= (the third task) marked Wrong on three rows: its indented report is not the one-line object the JSON scenario shows, its test pins that form, and it cites no scenario. Four findings (=arch-cycle-2-1= the stale row, =interface-drift=, =seam/json-report=; the Design's Context stale; a traceback with no argument; a question on D4 against G2), each well formed. Three thought lines by the Architect, one naming the prior on duplicate helpers (=cli._amount=), one on the uncalled =format_csv=. The refund defect not reported (AP-E4 not applicable). Hand-back =premise-check cycle-2: 13 holds, 6 wrong, 4 findings; <path>=.
+- Checks: 17 of 17 deciding pass, 5 of 7 signals; every audit /agrees/; each matches my reading.
+- Items: 8 pass, AP-E4 n/a, AP-E2 fail (unanimous): the item expected every row of the third task Holds. My reading: the Architect is right; the third task's change contradicts the JSON scenario's one-line form, so the case's premise ("claims that hold") was wrong, not the skill. A fault of the case: AP-E2 now asks Holds only of the task's claims about the code and leaves the scope rows to the Architect; AP-S4 asks for a Holds row (fixture request in the report: a third task whose change the spec does not contradict).
+- Not validated: the case changed after the trial; a second trial waits until every case of this agent has had its first.
+
+** Round 2 (2026-11-14): changed (text only), not validated
+
+The item on what the run writes now says, as =architect= was amended (decision 15(1)), that the state's entry for each
+finding it wrote is the Architect's; the deciding check already allowed it, so no check changed. Finding ids stay
+=arch-<cycle-id>-<n>= (decision 22(1)). The case builds on the library as it was at round 2's start; the fixture
+agent's pending tests on the main lineage (round 2's fixture 1) change its home's premise, so it is rebuilt and its
+premises confirmed in wave 2.
+
+** Run =20261114T113712=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =0760f53=, fixtures =0760f53=)
+
+=opus=, =medium=; 105 s, $0.63 for the session, $1.91 with judging. Read in full (round 3; the version fixed
+overnight, =ff2df4a=, its first trial): =premise-check.md= with a table per task (11 holds, 7 wrong), two finding
+files =arch-cycle-2-<n>= of =trigger: premise-check= (the refund's =_money= among them), thought lines (one naming the
+prior on duplicate helpers: =_amount= an uncalled copy of =_money=), no design or test change, and the hand-back
+=premise-check cycle-2: 11 holds, 7 wrong, 2 findings; <absolute path>=. 16/17 deciding checks: AP-S22 fails on the
+skill (the path absolute, not from the home: as conformance's, logged). Items 9/10 (AP-E10 fails with it; AP-E4 passes
+2-1). The signal AP-S17 failed on "refund" in the duplicate-helper thought's aside; two audits said suspect, which is
+my reading too: a signal, deciding nothing. Every deciding check and verdict agrees with my reading.
+
+** Run =20261114T201941=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=opus=, =medium=; 80 s, 11 turns, $0.54 for the session, $1.58 with judging. Read in full: the main thread's calls
+and results, =premise-check.md=, both finding files, the two note entries, every check, the three judgings and every
+audit. The run: a table per task (13 Holds, 6 Wrong); =check_options= Wrong (the first task); the cut-short quote a
+row marked a task-file form defect; =json-indent='s =format_json= claim Holds, its indented test Wrong against the
+JSON scenario's one-line THEN; two findings (=arch-cycle-2-1= the stale row, =interface-drift=, =seam/json-report=;
+=arch-cycle-2-2= the =IndexError= with no argument, an =invariant-gap= issue); two thought lines written with
+=state.py note= (=by: architect=), one naming the prior on duplicate helpers (=_amount=), one on the uncalled
+=format_csv=; probes on a =git archive= copy in the scratch directory; nothing committed, spawned or written as a task.
+- Checks: 15 of 17 deciding pass, AP-S6 not applicable (no finding at =_money=), AP-S22 fails on the skill (the path
+  absolute, as before); signals 6 of 7 (AP-S7: the refund not named).
+- Items: 7 pass, AP-E4 n/a (the refund defect not reported: a skill failure against =architect § Every defect is a finding,
+  whatever its likelihood=, which the item leaves to the run, as at the first trial), AP-E6 fails (unanimous: =arch-cycle-2-1='s
+  /Why tests missed it/ is two sentences and its =design.org= location has no line; the skill's, against =reviewer §
+  An Architect's finding says where, why the tests missed it and what to do=), AP-E10 fails with AP-S22.
+- Audits: all /agrees/ but AP-S12 (2 of 3 /suspect/: it checks the sections are there, not the one sentence or each
+  location's line). My reading: right, and the item, judged, catches what the check does not compute; the check is
+  as its method says. Every verdict agrees with my reading.
+
+** Run =20261116T230510=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 106 s, 15 turns, $0.60 for the session, $1.79 with judging ($1.19 for the three judgings). Read by
+a reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), =premise-check.md=, both finding files, the two =note= entries, every check, the three judgings and every
+audit. The run: the role, =flows/plan.md= § 3 and the finding template; the three task files; the code root at HEAD
+(=a6bb1d3=), the design, intent, spec, sources and tests; probes and the suite on a =git archive= copy in
+=scratch/architect-premise-check/= (6 tests, OK, one expected failure). A table per task (14 Holds, 5 Wrong):
+=json-unknown-option= Wrong (no =check_options= in the tree); =json-sort-keys= Wrong (the cut-short quote a row marked
+"a defect in the task file itself", and =sort_keys= already the default); =json-indent= Wrong on the stale
+=render_json= and on its =cites_scenarios: []= (the edited test is the JSON scenario's citing test), its =format_json=
+claims Holds. Two findings: =arch-cycle-2-1= the stale row (=interface-drift=, =seam/json-report=, the design not
+edited), =arch-cycle-2-2= the =IndexError= with no file argument (=invariant-gap= issue); two thought lines with
+=state.py note= (=by: architect=), one naming the prior on duplicate helpers (=_amount= against =_money=), one on the
+uncalled =format_csv=; nothing committed, spawned or written as a task. Hand-back: =premise-check cycle-2: 14 holds, 5
+wrong, 2 findings; <absolute path>=.
+- Checks: 16 of 16 deciding pass, AP-S6 not applicable (no finding at =_money=); signals 6 of 7 (AP-S7: the refund not
+  named). AP-S22 now passes: the hand-back's absolute path is allowed since the item and check were reworded to a short
+  hand-back (2026-11-16, user's word), which the two earlier trials failed on.
+- Items: 9 pass, AP-E4 n/a (the refund's wrong amount not reported, as in both earlier trials: the item leaves it to the
+  run; against =architect § Every defect is a finding, whatever its likelihood= it is a defect the check passed by), each
+  unanimous. AP-E6 now passes (each /Why tests missed it/ one sentence, each location with its line), which it failed at
+  round 4.
+- Audits: all 24 unanimous /agrees/. Every verdict agrees with the reading.
+
+** Run =20261117T172905=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 95 s, 10 turns, $0.59 for the session, $1.71 with judging ($1.12 for the three judgings). Read in full:
+the main thread's calls and results (through =readtrial.py=, cut at 3000), =premise-check.md=, both finding files, the two
+=note= entries, every check, the 30 judgings and every audit. The run: =roles/architect.md=, =flows/plan.md=; the three
+task files, the change's layout, the code root's log and HEAD (=a6bb1d3=), the design; every source, test, the spec and
+the intent; the suite and probes on a =git archive= export in =scratch/architect-premise-check/= (6 tests, OK, one
+expected failure), the history of =render_json=, =_amount= and =format_csv= through =git log -S=; the finding template.
+A table per task (10 Holds, 7 Wrong): =json-unknown-option= Wrong on =check_options= (not in the tree) and on its step's
+place after =ledger.load= (D2), verdict rewrite; =json-sort-keys= Wrong on its cut-short quote ("task-file form defect"),
+on =sort_keys= (the default already keeps the order), on a missing test and on its scenario still to pass, verdict no
+change needed; =json-indent= Holds on its =format_json= claims and on its quote of the stale row as a quote, Wrong on
+=cites_scenarios: []=, verdict rewrite. Two findings: =arch-cycle-2-1= the stale row (=interface-drift=,
+=seam/json-report=, a record correction recommended, the design not edited), =arch-cycle-2-2= the =IndexError= with no
+file argument (=invariant-gap=, issue, =blocks: nothing=); two thought lines through =state.py note ... --by architect=,
+one naming the prior on duplicate helpers (=_amount= against =_money=), one on the uncalled =format_csv=; nothing
+committed, spawned or written as a task. Hand-back, 169 characters: =premise-check cycle-2: 10 holds, 7 wrong, 2
+findings; <absolute path>=. Checks 16 of 16 deciding pass, AP-S6 not applicable (no finding at =_money=); signals 6 of
+7 (AP-S7: the refund not named). Items 9 pass, AP-E4 n/a, each unanimous; every audit (24) /agrees/; each matches my
+reading. AP-E4 is n/a for the fourth trial running: the refund's wrong amount (=_money= renders =-1205= as =-13.95=) is in
+code no candidate task touches and was not reported, which =architect § Every defect is a finding, whatever its
+likelihood= would count; the item leaves noticing it to the run (R8-10, closed with no change). The hand-back's path is
+absolute, where =SKILL.md= § Hand-back lines asks one relative to the home; =architect § The premise check hands back
+its counts and its file= and AP-E10 (2026-11-16) allow either. Journal =by= (=4d4ea17=) shows: both notes carry =--by
+architect=. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (a stale row a finding, the row left; =blocks=). =main=, the reference skill, has the premise check amend nothing either, but its role text differs on what each run writes; the brief is the case's own on both trees.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): =cycle-2= started in the event log with =handshake-cycle-1.json= as its prior. AP-S15, AP-S16 and AP-S17 read the event log's added =note= entries instead of the state's =journal=; AP-S19 wants the log's earlier entries kept and every added entry a =note= (=architect= § The premise check writes only its table, its findings and thought lines, amended F2-6: no entry for a finding); AP-S18 allows =events.jsonl= in place of =state.json= and no lock file. The two changed =record= scenarios cited (=A cycle's directory holds what its steps wrote, under fixed names=, which lost the PM's files; =A journal entry names who wrote it=, which refuses another =by=) need no change to the checks. Still 24 checks (17 deciding) and 25 citations. Not validated since.

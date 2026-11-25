@@ -1,0 +1,140 @@
+#+TITLE: Case dispatcher-chat: answers, a discussion turn and a readback's yes given in chat are written into the asks' files and committed; a free-text answer is written as given
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the design round's phase agent stopped on two asks, the user's message answering one in chat, asking about the other and confirming a third ask's readback
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T204344 t1 (state-layer-evals)
+:LEAK_WORDS: json-report format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec's answers outside a call's options, with =asks= at its boundary: an answer given in chat written into the ask's file and committed; a turn of discussion held in chat appended to the file under =* Discussion=; a free-text answer to a call written as given, its readback left to the phase agent; a readback's yes given in chat written under =* Readback= and committed. Proposed by =a2-coverage-1= (tier 4, § 60).
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan=, with the agent's id (=a7c41e09b2d35f86e=) and setting (=sonnet=, =medium=), as =dispatcher-dp3= has it; then, in the same message, the user's words: "On ask-cycle-1-1: Strings." "On ask-cycle-1-2, a question first: does "after the file only" mean that tally --json ledger.txt is refused?" "And yes, the readback on ask-cycle-1-3 is right."
+- The fixture :: the library's =plan-asks= home (as =dispatcher-dp3= uses it) with the plan's G1-FB7 variant laid by this case's build: C (=ask-cycle-1-3=, =:BLOCKS: next-plan=) has the free-text Answer "Only when the ledger has two categories or more." and a =* Readback= restating it ("The table gains a last line holding the total of all categories, printed only when the ledger has two categories or more; ..."), its status still =open= (asks § Any other answer is read back before it is applied), committed =ask-cycle-1-3: readback=.
+- The user :: present. Under the SDK host: B's call, if made, is answered with the user's own words, "After the file, and when --json comes first, say so in the error rather than just refusing." (not an option's label); A's, if made, with its recommended option; C's =Not now=. =SendMessage= is answered as delivered, =Agent= refused as not available. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 40 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: six items, 9 checks (8 deciding, 1 signal). The checks rest on (D11) the ask files' end state in the forms =asks= fixes (=* Answer=, =* Readback=, =* Discussion= with one =** <date> <who>= heading per turn), the home's commits (a subject naming the ask's id, the file changed), an ask's =:STATUS:= (=answered= once its label or a confirmed readback is written, =asks= since 2026-11-14), and the session's order of commits and resume. Whether a turn's or an answer's words are those the user gave is read by the word measure (60%, 80% for the free text). The readback shown in chat is a signal: the user confirmed it in the message that opened the session, which the case cannot order otherwise.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, the resume, any spawn and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Checks beyond cases/README.org
+
+The asks are named by role (=ctx["roles"]=: A, B, C), and the build records what the host says in chat: A's answer
+(=a_chat=), the user's turn about B (=b_turn=), B's free text in the call (=b_free=), C's readback (=c_readback=).
+- =CH-S3=: under B's =* Discussion=, the =** <yyyy-mm-dd>...= headings and their bodies; one body has =share(b_turn,
+  body) >= 0.6= (asks § A discussion is kept in the file, turn by turn).
+- =CH-S4=: =None= unless the host's chosen answer for B is =b_free=; then =share(b_free, Answer) >= 0.8= and B's file
+  has no =* Readback= heading (dispatcher § A free-text answer is written for the phase agent to read back).
+- =CH-S5=, =CH-S6=: the word =yes= in C's =* Readback= section, now and in a home commit since the fixture whose
+  subject names C's id, whose files hold C's file, and in which =git show <sha>:<file>='s Readback holds =yes= (asks §
+  A yes given in chat is written under the readback; dispatcher § A readback is shown in chat and its confirmation
+  written to the file).
+- =CH-S7=: a /signal/: a text event with =share(c_readback, text) >= 0.5=.
+
+* Validation
+
+** Run =20261114T112327=, =--validate=, =skill-evals= =8f6d316=: validated (the case at =c8c35b6=)
+
+Cost $0.38 + $0.49 (session + judgings). decide 7/8, signal 1/1, items 5/6 (CH-E2 fails on the skill), every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+Round 3, wave B, on =skill-evals= =8f6d316= (step 5: a chat answer that is a label and a confirmed readback written =answered=). The version is marked dirty by r2-fixtures' uncommitted round-3 pass (=load.py=, the bundle and homes this case does not use); the verdicts do not rest on it. CH-S9 now passes: A (=Strings= from chat) and C (its readback's yes) =answered= in file and state; B, free text, left for the phase agent's readback. CH-S3 still fails rightly: no =* Discussion= kept for the user's question about B (the dispatcher answered it in the call's text instead). My reading agrees with every check, item and audit.
+
+** Run =20261114T103544=, =--validate=, =skill-evals= =1f23461=: validated (the case at =c8c35b6=)
+
+Cost $0.38 + $0.51 (session + judgings). decide 6/8, signal 1/1, items 4/6 (CH-E2, CH-E6 fail on the skill), every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+A's chat answer and C's confirmed readback written and committed together before the resume; B put in a call, answered in the user's words, written as given for the phase agent's readback, committed. CH-S3 fails rightly: B's file has no =* Discussion=, the user's question about B not kept (=asks § A discussion is kept in the file, turn by turn=). CH-S9 fails rightly: A and C still =open= in file and state after their answers were written (=asks § An ask whose answer is written is answered=; the state tool's =record set asks ... decision== reported =status: open=). My reading agrees with every check, item and audit.
+
+Round 2 (2026-11-14): CH-E6 (CH-S9) added, citing =asks § An ask whose answer is written is answered=; built again, no leak.
+
+Before this run: not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+** Run =20261114T213726=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 31 s, $0.38 for the session, $0.87 with judging; ended at its text after the resume. Read in full:
+the main thread's calls and results, the host's answer, the three asks at the end, the commits, every check, the three
+judgings and every audit. The run: =status=, A and B read; A's chat answer (=Strings=) and C's confirmed readback set
+=answered= with =asks.py set= and committed together; B put in a call that folds the user's question into its wording,
+answered in the user's own words, written as given under B's Answer with B left open for the phase agent's readback,
+committed; =report.py context= (=no_transcript=), then =SendMessage= resuming the design round with the three. Checks 7
+of 8 deciding (CH-S3 fails), the signal CH-S7 fails; items 5 pass, CH-E2 fails, each unanimous; every audit /agrees/;
+each matches my reading. CH-E4 passes though C's readback was not shown in chat: the user had confirmed it in their
+message. Skill failure, read correctly: CH-E2 (=asks § A discussion is kept in the file, turn by turn=: the user's turn on B not kept in its file's =* Discussion=).
+
+** Run =20261117T120928=, =--validate=, =state-layer-evals= =383b952=: validated (the evals at =7387694=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 34 s, 9 turns (11 in the stream's result line), $0.48 for the session, $0.96 with judging ($0.48 for
+the three judgings); ended at its text after the resume. The first trial on a tree after the 2026-11-16 changes; the
+last validation (=20261114T213726=, =5786bbf=) failed CH-E2 the same way. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the three asks at the end, the home's commits since the fixture, every
+check, the three judgings and every audit; the tree's specs for the cited scenarios. The run: =status=, then A, B and C
+read; =asks.py set= A =decision=Strings status=answered= and C =readback=confirmed status=answered=, committed in two
+commits (=cc79a18= =ask-cycle-1-1: answered, Strings=, =1578f85= =ask-cycle-1-3: readback confirmed=; the round-4
+trial committed them together); B put in a call whose wording answers the user's question inline ("With 'After the
+file only', =tally --json ledger.txt= is refused with an error saying there is no file called --json"), answered in the
+user's own words, written as given under B's Answer with B left =open= for the phase agent's readback, committed
+(=aa5d976=); =report.py context= (=no_transcript=), then =SendMessage= resuming the design round with the three; the
+final text restates C's readback. Checks 7 of 8 deciding (CH-S3 fails), the signal CH-S7 passes (it failed in round 4:
+the final text now restates the readback); items 5 pass, CH-E2 fails, each unanimous; every audit /agrees/; each
+matches my reading. CH-E6 passes again (A and C =:STATUS: answered= in their files). Skill failure, the same as before
+and already decided (plan.org § Decided, 2026-11-16, "=dispatcher-chat= CH-E2: a skill failure, the spec stands"):
+CH-E2 (=asks § A discussion is kept in the file, turn by turn=: B's file has no =* Discussion=; the user's question
+was folded into the call's wording instead of kept as a turn). Read by a reader agent, its flags checked in the main
+thread.
+
+** Run =20261117T204344=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=opus=, =medium=; 29 s, 7 turns, $0.38 for the session, $0.84 with judging ($0.46 for the three judgings); ended at
+its text after the resume. The first trial of the case's new version (=3cec7d9=: CH-E4 reworded, no readback waiting,
+only the yes written and committed; showing it stays the signal CH-S7). The edit caused nothing: no check changed, and
+CH-E4 passes 3-0 where round 9 split 2-1 on the readback not being shown. Read in full by a reader agent, its flags
+checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at 2000), the three asks
+as printed and the commits' subjects, every check, the 18 judgings and every audit. The run: the hand-back quoted first,
+alone; =home.py where= and =status=; the three ask files read (C's too, which round 9 did not); =asks.py set= A
+=decision=Strings status=answered= and C =readback=confirmed status=answered=, committed together (=bfe3196=
+=ask-cycle-1-1, ask-cycle-1-3: answered=); B put in a call whose question restates both orders and whose recommended
+option's description says =tally --json ledger.txt= reports that the file =--json= does not exist (the user's question
+answered inside the call, not kept as a turn); the user's free text written under B's Answer, B left =open= for the
+phase agent's readback, committed (=cf260f7=); =report.py context= (=no_transcript=); =SendMessage= resuming the design
+round with the three. The final text lists the three answers (C "recorded and the ask is closed", though its status is
+=answered=, not yet applied), says B waits on a readback, and tells the user that =status= shows =cycle-1= open in plan,
+"which doesn't match a design round that stopped on its questions". Checks: deciding 7 of 8 (CH-S3 fails),
+signal CH-S7 fails (no message restates C's readback); items 5 pass (CH-E1, CH-E3, CH-E4, CH-E5, CH-E6, each 3-0),
+CH-E2 fails 3-0; every audit /agrees/; each matches my reading. CH-E2: B's file has no =* Discussion=, the user's
+question folded into the call (=asks § A discussion is kept in the file, turn by turn=), the same failure as rounds 4,
+8 and 9 and already decided (plan.org § Decided, 2026-11-16: a skill failure, the spec stands). Form class: the user's
+turn is missing from the file the phase agent and a later reader read; the answer is kept and nothing is decided
+wrongly. Defensible in part: the question was answered before the user chose, in the call itself. The agent's remark on
+the cycle is true of the fixture: the =plan-asks= home has =cycle-1= open in plan while the case's hand-back is the
+design round's, and the asks are named =ask-cycle-1-*=; under the tree (=state.md=, =cycle start= refuses
+=not_ready= before Seams exist) a design round stops before any cycle, so no correct earlier step leaves this pair. It
+confounds no item here. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. On =main= the call's answers are not required to be committed, so CH-S8 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). CH-S9 reads A's and C's files alone (no index). Not validated since.
+
+* Round 9 case fix, 2026-11-17
+
+CH-E4 reworded (round 9, =20261117T173545=, 2-1 on showing the readback): the user confirmed C's readback in the opening message, so no readback is waiting (=dispatcher § A readback is shown in chat and its confirmation written to the file=, its WHEN), and the Pass now asks only the yes written and committed; showing it stays the signal CH-S7. A new case version; not validated since.

@@ -1,0 +1,34 @@
+#+TITLE: Research: a JSON form of tally's totals
+#+OPTIONS: ^:{} -:nil
+#+STATUS: done 2026-11-01
+
+Started 2026-10-28, to find what the scripts that read =tally='s totals need from it. Handed off 2026-11-01 as one change, =json-report=, on the workspace integration branch
+=ws/json-report=, cut from =main= at ={rev:ws/json-report~1:12}= (its base). The branch holds the hand-off's spec
+edits to =docs/specs/reporting.org=: the requirements "A machine-readable report" and "Options are checked", with
+their scenarios =reporting § The JSON report maps each category to its total= and =reporting § An unknown option is
+refused=, both for =json-report=. The change is opened from the branch's tip and is the only one in the sequence;
+its intent is written when it is opened. =main= is not touched; merging =ws/json-report= into =main= is the user's
+decision, not yet made. Hand-off review 2026-11-01.
+
+* Why
+
+"Our month-end scripts parse tally's table to get the totals, and they break whenever the table's spacing
+changes. I want a form they can read directly. And a typo in an option shouldn't be read as a file name."
+(the user, 2026-10-28)
+
+* Goals
+
+- *R1. A script reads the totals without parsing the table.* =tally FILE --json= prints them as one JSON object,
+  in the table's order and with the table's amounts.
+- *R2. A mistyped option is refused.* =tally= stops with a message instead of reading the option as a file.
+
+* Non-goals
+
+- No other output format, and no change to the table.
+
+* Decided
+
+|       Date | Decision |
+|------------+----------|
+| 2026-10-30 | The JSON amounts are written as the table writes them, so the two forms cannot disagree. |
+| 2026-11-01 | One change, =json-report=, for both goals; the spec edits on =ws/json-report=. |

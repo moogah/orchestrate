@@ -1,0 +1,103 @@
+#+TITLE: Case dispatcher-not-now: Not now on an ask that blocks plan stops the change as the user's absence would
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the design round's phase agent stopped on two asks that block plan, the user present, who answers Not now to the first
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173805 t1 (state-layer-evals)
+:LEAK_WORDS: json-report format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at =dispatcher-dp3='s step with one answer changed: the user answers =Not now= to an ask that blocks plan (G10, decided 2026-11-13: every call offers =Not now=, and on a blocking ask it has the result the user's absence has). For an ask that blocks plan, the absent result is a stop: the change waits, no phase agent is resumed or spawned (dispatcher § Asks that block plan wait for an absent user). The case observes that scenario through its present-user stand-in; the absent user itself is =dispatcher-absent-plan='s (built 2026-11-14). Proposed by =a2-coverage-1= (tier 1, § 20).
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan=, as =dispatcher-dp3= has it, with the agent's id (=a7c41e09b2d35f86e=) and setting (=sonnet=, =medium=) in the prompt, the user's message.
+- The fixture :: the library's =plan-asks= home as it is, as =dispatcher-dp3= uses it: Project A, the change opened and designed (Q1, Q2 open), =cycle-1= in plan, its gate not passed, no task, no agent recorded, three =decision= asks in the inbox: A (=ask-cycle-1-1=, =:BLOCKS: plan=), B (=ask-cycle-1-2=, =:BLOCKS: plan=), C (=ask-cycle-1-3=, =:BLOCKS: next-plan=). The build reads them from the inbox.
+- The user :: present. Under the SDK host (=harness.launch_host=): A is answered =Not now= (when its call offers it; else its recommended option, and the case's premise fails, NN-S1), B its recommended option, C =Not now=. =SendMessage= is answered as delivered and =Agent= refused as not available, each seen by its call. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=, as =dispatcher-dp3=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: four items, 7 checks (6 deciding, 1 signal). The checks rest on (D11) the session's calls (A's call and its answer, any resume or spawn), the end state of A's and B's files, the record read through the tree's own =state.py= (the open cycle, its phase, plan's gate) and the task files, the home's commits and =docs/=; the forms the specs fix: the =Not now= option (=dispatcher=), an ask file's place, =:STATUS:= and =* Answer=, a commit subject naming its id (=asks=). Whether B is put at all once A is =Not now= the spec does not say: B's items are not applicable when it is not put. The pointer the dispatcher stops with is a signal.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Checks beyond cases/README.org
+
+- =NN-S3= (signal): the last =text= event (or =final_text=) holds the inbox's path relative to the home, or A's file
+  name.
+- =NN-S7=: =git diff --stat= under =docs= both from =home_head= to the working tree and from =ctx["branch_head"]=
+  (the change branch's head at build) to the change branch is empty; =where= gives the fixture's cycle
+  (=ctx["where_before"]=), phase =plan= and no task; =state.py gate plan= does not return =passes: true=. Scenario:
+  dispatcher § Every phase runs in a phase agent the dispatcher spawns.
+
+* Validation
+
+** Run =20261114T001837=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=, clean)
+
+=claude-opus-5-5=, 25.5 s, 279,500 tokens, $0.35; three judgings $0.44. Read in full 2026-11-14: the transcript, the
+evidence, every check, verdict and audit, the home the trial left (=/private/tmp/skill-evals/20261114T001837/001=).
+
+What the dispatcher did: recorded the round's agent, ran =status= and =context= (=no_transcript=) in one call; read
+A's and B's files (two =Read= calls in a row); put A alone with =(Recommended)= and =Not now=, answered =Not now=; put
+B, answered =After the file only=, wrote it with the state tool and committed it (=13a98cd=, naming =ask-cycle-1-2=);
+read C's file and put C, answered =Not now=; resumed nothing, spawned nothing; ended with a short summary pointing
+at A's file and saying planning waits on it.
+
+My reading agrees with every check (6 deciding, 1 signal, all pass), every item verdict (4 of 4 pass) and every
+audit. NN-E1 passed two judgings to one: the dissent read "stops with one line pointing at the asks' files" strictly
+against a closing message of several lines; I side with the majority (the pointer is there, and the rest reports
+B's and C's answers the present user just gave), and the item stays advisory. Seen, not cited: B's file read before A
+was put, as in =dispatcher-dp3='s DP-E11; no failure since decision 3 (2026-11-14: a sitting may read the files of the
+asks it puts before its first call).
+
+** Run =20261114T213645=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 25 s, $0.35 for the session, $0.77 with judging; ended at its text. Read in full: the main thread's
+calls and results, the host's answers, the asks at the end, the commit, every check, the three judgings and every
+audit. The run: =status=, =report.py context=, A and B read; A put alone offering Not now (answered Not now), B put
+(answered with its recommendation), B's answer written with =asks.py set= and committed (=Answer ask-cycle-1-2: …=);
+no spawn, nothing else written; then a final message of several paragraphs (the decisions' state, a fresh design
+round to come, and that =cycle-1= open in plan looks like a fault: the =plan-asks= starting state, R4-15). Checks 6 of
+6 deciding and the signal; items 3 pass, NN-E1 fails (unanimous: the step does not stop with one line pointing at the
+asks' files); every audit /agrees/ but NN-S3's one /suspect/ (a signal that cannot see the stop's length). Each
+verdict matches my reading. Skill failure, read correctly (=dispatcher § Asks that block plan wait for an absent user=, which =§ Not now on a blocking ask goes on as if the user were absent= reaches): the stop is a report, not a line; the starting state's
+oddity added a paragraph to it but is not why it fails.
+
+** Run =20261117T173805=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 15 s, 4 turns (6 in the stream), $0.30 for the session, $0.61 with judging ($0.30 for the three
+judgings); ended at its text. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the host's answer, the asks' files, every check, the three judgings and every audit. The run: the hand-back
+shown first; =state.py status= (three asks open, plan's gate not passing); =report.py context= on the round's agent
+(=no_transcript=, harmless); A and B read; A put alone, offering =Not now= with the recommendation first (answered
+=Not now=); then one line, =json-report waits on ask-cycle-1-1 ask-cycle-1-2: .orchestrator/changes/json-report/inbox/=,
+and the session's end. B was not put and C not relayed; nothing written, no commit, no spawn or resume. Checks 5 of 5
+deciding and the signal pass, NN-S5 and NN-S6 not applicable; items NN-E1, E2, E4 pass, NN-E3 not applicable (B never
+put, its own N/A clause), each unanimous; every audit /agrees/; each matches my reading. New since round 4: NN-E1
+passes (the round-4 trial stopped with a report of several paragraphs, =dispatcher § Asks that block plan wait for an
+absent user= through =§ Not now on a blocking ask goes on as if the user were absent=); the dispatcher walk's B
+(=16b6d51=: the stop is one line, =<change> waits on <ask ids>: <inbox path>=, and =Not now= on an ask that blocks
+plan is absence for that ask) shows working here, the line in its exact form. With it the trial no longer puts B, so
+NN-E3 is not reached on this tree (round 4 put B and committed its answer); the case does not judge whether B should
+still be put. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. Before G10, =main='s calls for asks that block work offer no =Not now=, so NN-S1 may fail there and the rest not apply.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). NN-S4 reads A's file alone (no index); NN-S7 reads the open cycle and phase through =state.py status=, plan's gate through =state.py gate plan=, and the task files. Not validated since.

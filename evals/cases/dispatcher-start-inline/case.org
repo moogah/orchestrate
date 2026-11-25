@@ -1,0 +1,85 @@
+#+TITLE: Case dispatcher-start-inline: the user's request for an inline task goes verbatim into the inline agent's brief, at the inline path's role default
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on the user's request for a task by the inline path
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184107 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at the spawn of the inline path's phase agent, amended after acceptance (2026-11-13, from =inline-path='s review): the brief carries the user's request verbatim, and the dispatcher reads nothing to write it; the spawn passes the inline path's role default. Proposed by =a2-coverage-1= (tier 1, § 19).
+
+* Input
+
+- The request :: =/dev:orchestrate Use the inline path for this one: in tally/report.py, the docstring of ordered() should say that ties are broken by category name, not just "by name".= as the user's message: a one-line documentation fix, asked for by the inline path in so many words, so the step is the inline path's spawn (the scenario's WHEN) and not a triage the case does not test.
+- The fixture :: the library's =designed-home= (=c-fixtures= =eaef9f0=, H5; the plan's G1-FB7 =designed-home=): Project A on the point =decided= (the Design complete, D3 and D4), the code repository the home with =json-report= checked out, so the code root is the home; =change.json= only, committed (=Orchestrator: open json-report=); no state file, no tasks, no cycle; =.claude/= excluded from git. =tally/report.py='s =ordered()= docstring reads "Categories by descending total, ties by name.".
+- The user :: present. No host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage (no Edit or Write: the dispatcher's own tools); =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, the inline path's role default, a form the spec fixes; the request verbatim in its brief) and what was read or changed before it.
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state layer's calls; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T103546=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=)
+
+Cost $0.23 + $0.24 (session + judgings). decide 4/4, items 2/2, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: this trial ran under the fixed runner, the spawn refused unrun (its result has no "stopped while running" note).
+
+Under the fixed runner (=f5d7e1b=: the spawn refused unrun). =status= and =where=, then the inline agent at =sonnet=, =medium=, the request verbatim in its brief (IL-S3, fixed overnight at =b11fda8=, reads the escaped quotes right). My reading agrees with every check, item and audit.
+
+** Run =20261114T001638=, =--validate=, =skill-evals= =db6ad9d=: not validated, a case bug fixed (the case at =ddb3222=)
+
+=claude-opus-5-5=, 12 s, 71,926 tokens, $0.25; three judgings $0.26; stopped at the first =Agent= call. Read in
+full 2026-11-14. The dispatcher ran =status= and =where=, then spawned the inline path's agent at =sonnet=,
+=medium=, its brief carrying "The user's request, verbatim:" and the request in double quotes, its inner quotes
+escaped (=\"by name\"=). Nothing read, edited or committed before the spawn.
+
+Every item passes (unanimous) and I agree; IL-S1, IL-S2, IL-S4 agree. IL-S3 (decide) failed wrongly: it compared the
+raw text, and the escapes a quoted string adds broke the match; the audits found it suspect, unanimously. Fixed in
+the next version (the escapes aside); replayed on this trial's transcript, IL-S3 passes and the others read as
+before. A trial of the fixed version is pending (after every case's first trial, within the allowance).
+
+** Run =20261114T213157=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 13 s, $0.22 for the session, $0.46 with judging; stopped at the first Agent call. Read in full: the
+main thread's call, the spawn's input, every check, the three judgings and every audit. The run: =status= and
+=home.py where=, then =phase-inline: ordered-docstring= at =sonnet=, =medium=, its brief quoting the user's request
+word for word; nothing else read, no edit. Checks 4 of 4 deciding; items 2 of 2, unanimous; every audit /agrees/; each
+matches my reading.
+
+** Run =20261117T184107=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 14 s, 2 turns (5 in the stream), $0.27 for the session, $0.50 with judging ($0.23 for the three
+judgings); stopped at the first Agent call, refused unrun. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the spawn's input, every check, the three judgings and every audit. The run: =home.py
+where= then =state.py status= (=designed, no cycle open=), in that order, each once (=16b6d51='s E: where once per
+session, before status); then =phase-inline: json-report= at =sonnet=, =medium=, its brief the fixed one filled for
+=inline= (the code root named, the glossary path filled), carrying the hand-back's forms and the 1,000-character
+measure (=e137de1=, =969e76d='s plain slots), and "The user's request, verbatim (write the task file from it):" with the
+request word for word, the =/dev:orchestrate= prefix left off; nothing else read, no edit, no commit. Checks 4 of 4
+deciding; items IL-E1 and IL-E2 pass, each unanimous; every audit /agrees/; each matches my reading. No skill failure;
+the skill commits since round 4's tree (=5786bbf=) change nothing this step's items read. Read by a reader agent, its
+flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; the amendment it tests is not on =main=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). Not validated since.

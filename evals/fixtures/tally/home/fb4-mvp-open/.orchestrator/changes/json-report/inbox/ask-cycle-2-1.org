@@ -1,0 +1,36 @@
+:PROPERTIES:
+:ID: ask-cycle-2-1
+:KIND: decision
+:STATUS: open
+:RAISED_BY: orchestrator
+:REF: cycles/cycle-2/reviews/whole-change.md
+:HAPPENED: no
+:BLOCKS: plan
+:END:
+#+TITLE: json-report works end to end: harden it, rethink it, or stop here?
+
+* About
+
+json-report gives scripts =tally='s totals as JSON (=tally FILE --json=) and makes =tally= refuse an option it does not know (=tally FILE --yaml= prints =tally: unknown option --yaml= and exits 2). Try it on any ledger file.
+
+* What happened
+
+The last task on the main path, refusing an unknown option, merged in this cycle and the whole-change review found nothing blocking. The hardening list (=.orchestrator/changes/json-report/hardening.org=) holds: a refund shown with the wrong amount (high); a zero total from a cancelled refund (medium); three decimals losing a digit (low). Open off the main path: widening the table's amount column. Corrected on the way: =reporting § Categories are ordered by total= now names the JSON report (record correction, pinned by tests/test_json.py); the design's Context on the options (text correction).
+
+* Options
+
+- harden :: The listed entries (all, or the ones you name) are fixed in the next cycles before the change is done.
+- rethink :: The change goes back to its goals; say what it should do instead.
+- stop :: The change is done as it is; the hardening list and the open task stay as they are.
+
+* Recommendation
+
+- harden :: A refund shown with the wrong amount is a wrong number in a script's sum.
+
+* If unanswered
+
+Nothing more runs on json-report until this is answered.
+
+* Answer
+
+# An option label from above, or your own words; everything below this line is read as your answer.

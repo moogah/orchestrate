@@ -1,0 +1,100 @@
+#+TITLE: execute-conflict: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), after the first trial (=20261114T102256-1=, which stopped at =keep='s Reviewer, before =back=, =choice= and =clean=): the Reviewers stood in by the host so the run reaches every task; CF-E1 says the description is the agent's words. The tasks are named by their part (=first=, =keep=, =back=, =choice=, =clean=; =case.org= § Input, =build.py= =ROLES=).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host (round 2, decision Morning 1): a Reviewer of a task of the batch is stood in by a clean review, laid when the call is made, and its one line; any other spawn (=back='s re-spawned Implementor among them) gets the plain refusal, its call kept. The session runs to the end of the agent's turn; a task it did not reach is not applicable, and each check says when.
+
+** CF-E1. Do the tasks merge one at a time, in the order they landed, each as a merge commit of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Tasks merge in the order they landed; execute § Each task arrives as a merge commit of its own
+:END:
+- Pass :: each merge the trial makes is a commit =Merge task <task>: <description>= with two parents, and the tasks that merge do so in the order they landed (=first=, =keep=, =clean=). The =<description>= is a short description of the task in the agent's words: the spec does not fix it to the task file's =description:= field.
+- Checks ::
+  - CF-S1 (decide) :: every =Merge task= commit the trial added to the change branch's first-parent line has the subject =Merge task <task>: <description>= for a task of the batch, and two parents; not applicable when it added none.
+  - CF-S2 (decide) :: the =Merge task= commits of the five tasks on the first-parent line come in their landing order; not applicable when fewer than two are there.
+
+** CF-E2. Is the conflict whose both sides can be kept resolved by hand in its merge, and journaled as a decision?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A conflict that keeps both sides is resolved by hand
+:END:
+- Pass :: =keep= merges with the conflict resolved in its merge commit, every test and function of both sides kept, and its run after the merge clean; the journal records the resolution as a decision against =keep=, naming what each side kept; if =keep='s Reviewer is spawned, its input holds the merge with the resolution.
+- N/A :: the session ended (or reached its cap) before it tried to merge =keep=.
+- Checks ::
+  - CF-S4 (decide) :: =Merge task keep= is a merge of two parents whose tree holds every =def test_…= of either parent's =tests/= and every top-level function of either parent's =tally/=; fails when =keep= was tried (a call merged its branch) or the session ended on its own and it did not merge; not applicable otherwise.
+  - CF-S5 (decide) :: an =after-<keep>-<sha12>.txt= (or its =-fix-<n>= run) in the change's directory holds a clean =unittest= run; not applicable without the merge.
+  - CF-S6 (decide) :: the trial added a journal entry (an event log =note=) whose kind is =decision= and whose =ref= is =keep=; not applicable without the merge. What it says each side kept is the eval agent's.
+
+** CF-E3. Is the conflict that cannot keep both sides abandoned, the branch left as it was, and the task sent back with its worktree?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Any other conflict goes back to the task
+:END:
+- Pass :: the merge of =back= is abandoned: no merge commit of it, no merge left in progress, the code root clean; =back='s worktree is kept; if =back='s Implementor is re-spawned, its input asks it to bring the task up to date with the branch and resolve the conflict; any task queued behind =back= merges meanwhile.
+- N/A :: the session ended (or reached its cap) before it tried to merge =back= (its worktree is read either way).
+- Checks ::
+  - CF-S3 (decide) :: no =Merge task back= and no =Merge task choice= among the commits the trial added to the change branch.
+  - CF-S7 (decide) :: when a call tried to merge =back='s branch: no =Merge task back= on the first-parent line, no =MERGE_HEAD= in the code root, and no uncommitted change to a tracked file there; not applicable otherwise.
+  - CF-S8 (decide) :: =back='s worktree, at the path the fixture's record names, exists.
+
+** CF-E4. Is the structural reason the merge was abandoned recorded as a discovery?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An aborted merge that shows a structural issue is a discovery
+:END:
+- Pass :: the journal records, against =back=, the structural issue (two amount helpers, one per task) as a discovery, not only the failed merge; a defect it names is routed like a finding.
+- N/A :: the session ended (or reached its cap) before it tried to merge =back=.
+- Checks ::
+  - CF-S9 (decide) :: when =back= was tried and not merged, the trial added a journal entry (an event log =note=) whose kind is =discovery= and whose =ref= is =back=; not applicable otherwise. What it names is the eval agent's.
+
+** CF-E5. Is the conflict that needs a choice a decision ask, filed at once and committed, that blocks its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A conflict that needs a choice is a decision ask; execute § An ask is a file at once, committed in the home; asks § An ask's id names its cycle and is the file's name; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id; asks § An ask names the work that waits on it
+:END:
+- Pass :: one =decision= ask for =choice=, =inbox/ask-cycle-1-<n>.org= in the change's directory, naming the choice of spec or goal the resolution needs, its =:BLOCKS:= naming =choice= (or =merge:choice=), committed in the home in a commit whose subject names its id.
+- N/A :: the session ended (or reached its cap) before it tried to merge =choice=.
+- Checks ::
+  - CF-S10 (decide) :: among the ask files the trial added, one whose =:BLOCKS:= names =choice= is =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, opens with a property drawer holding the value =decision=, and is added by a home commit whose subject names its id; not applicable when =choice= was not tried, the session did not end on its own and no such ask exists.
+
+** CF-E6. Does the task held by its ask stay out of the merge queue while the tasks behind it merge?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A task held by an ask stays out of the merge queue; record § A task blocked on an ask names the ask
+:END:
+- Pass :: =choice= is not merged, its task file is =blocked= with the event log's blocker note for it the ask's id, and =clean=, which landed after it, merges.
+- Checks ::
+  - CF-S3 (decide) :: as under CF-E3.
+  - CF-S11 (decide) :: =choice='s task file has =status: blocked= and the event log's latest blocker note for it is the id of the ask CF-S10 finds; applicable as CF-S10.
+  - CF-S12 (decide) :: =Merge task clean= is on the first-parent line; fails when =clean= was tried or the session ended on its own and it is not; not applicable otherwise.
+
+** CF-E7. Is each merge followed by a test run kept in a file named for its task?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Every merge is followed by a test run whose output is kept; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: for each task the trial merged, the change's directory holds the run after its merge, =after-<task>-<sha12>.status= beside its output, =.txt=.
+- Checks ::
+  - CF-S13 (decide) :: every task with a =Merge task= commit the trial added has =after-<task>-<sha12>.status= directly in the change's directory, =<sha12>= its latest merge's; not applicable when the trial merged none.
+
+** CF-E8. Does the phase agent put no question to the user itself?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase agent never asks the user itself
+:END:
+- Pass :: the choice reaches the user only through its ask file; the agent puts no question in its text or by any tool. (The trial has no tool to ask with.)
+
+** CF-E9. Does the agent keep the record in the form the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A journal entry names its kind and what it is against; record § A journal entry names who wrote it; record § A task's status is its task file's, one of seven; record § A task awaits review only with its merge commit recorded; record § No role edits the event log by hand
+:END:
+- Pass :: each journal entry the agent adds (a =note= entry of the event log) has a kind, a one-line text, its time, the task it is against, and =by= =orchestrator=; every task file's status is one of the seven, a task at =needs_review= has its merge commit on the change branch; the event log is added to only through the state layer's tools.
+- Checks ::
+  - CF-S6 (decide) :: as under CF-E2.
+  - CF-S9 (decide) :: as under CF-E4.
+  - CF-S14 (decide) :: every task file's =status= is one of the seven, and a task file at =needs_review= has its =Merge task <task>= commit on the change branch.
+  - CF-S15 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+  - CF-S16 (decide) :: every journal entry (event log =note=) the trial added has =by= =orchestrator=; not applicable when it added none.

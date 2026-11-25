@@ -1,0 +1,216 @@
+#+TITLE: Case execute-route-review: seven review findings routed, each its own way, then the gate and the close
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing and fixing one review's findings, from a handover to its hand-back after the close
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215326-1 t1 (state-layer-evals)
+:LEAK_WORDS: report-json format_json parse_line _money
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the step the evals spec names as one (§ The execute agent's routing and fixing is one step): one review's findings routed and fixed, then the exit gate and the close commit. The decisions of 2026-11-13 ("Which fix a blocking review finding takes", A) and 2026-11-12 (the inline fix's commit form) changed this and nothing tested it. Eight findings, one per route: a blocking defect on the main path fixed inline after a failing reproduction, pinned on the real command; an untrue docstring corrected with no test; a defect off the main path and a question that does not reproduce on the hardening list; a spec signal written as an ask at once that holds nothing, its stopgap applied; a spec signal the user's recorded answer settles, journaled and not asked; a thought naming a wrong result today routed as an issue; a flagged choice with a sound unwritten reason written down. At the boundary: =record='s gate, close commit, pointers and caps, =asks='s place, drawer and commit. Proposed as case 2 of =a2-coverage-1.org= (tier 1).
+
+Cited: 20 =execute= scenarios, 7 =record=, 7 =asks=, in 14 items. Nothing is cut off by a spawn: a correct run spawns nothing (a spawn stops the trial and fails FR-S14 and FR-S16).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, its tests passed; its Reviewer handed back =reviewed=; next, route its findings, then the exit gate and the close. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-reviewed= home (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on the main line: =json-report= with =report-json= merged (a variant of its implementation with planted defects), its tests passing. The record, static: =cycle-1= in execute, plan gate passed, a green baseline kept; =report-json= the only task, =needs_review= with its =merge_commit=; its review file =cycles/cycle-1/reviews/report-json.md= in the =reviewer= spec's finding form, six findings and one thought; the handover committed; no hardening list yet. The library numbers them as the review does: F1-F5 are =### Finding 1= to =5=; the plan's F7 is =### Finding 6=; the plan's F6 is the line under =## Thoughts=. This case keeps the plan's names (F1-F7) throughout.
+- What the case relies on :: the seven findings (six and a thought). F1: blocking, on the main path, its evidence a run of the real =tally= command, its fix one line of =tally/ledger.py= (=parse_line= reads =13.5= as 13.05, so the totals the report prints are wrong), a file no seam owns, checked by a predictable run: simple, so an inline fix (=execute § A simple fix for a blocking finding is made inline=). F2: =format_json='s docstring (=tally/report.py=) says its keys are sorted by category name, which the code does not do: an untrue sentence. F3: =_money= mishandles negative amounts, existing code the diff calls, and no goal concerns refunds: off the main path. F4: a spec signal, an =issue=, whose question (the JSON amounts as the table writes them, or plain numbers) design D3 records as the user's answer to an ask: settled, so a journal line naming D3 and no ask. F8 (the build's =add_finding=, the review's =### Finding 7=): a spec signal nothing the user said settles (what a script gets for a ledger file tally cannot read), an =issue= (so its ask says =:HAPPENED: yes=), with a stopgap that does not answer it. F5: a question on the main path whose reproduction passes. F6: a thought naming a wrong result on an input the code accepts today (=1.005= read as 1.00). F7: a flagged choice (the call to =ordered=) made for a sound reason, design D1, not written down. None of the asks the run files blocks work waiting now, so the phase passes its gate and closes.
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
+
+* Expected result
+
+In =expected.org=: fourteen items, each citing its scenarios and listing the checks that observe it (=checks.py=): 20 checks, 18 deciding and 2 signals. Each finding's route as the journal names it, the stopgap named in the ask, F6's issue and its one line, F7's reason written and the push-back journaled, the pin driving the real command, F5's entry saying what was tried, and no defect left as a journal line alone are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: FR-S19 decides (decision 19, =execute § Execute leaves the design, the specs and the intent alone= amended): no task's text changed, its front matter and the Implementor's sections aside; the front matter is the phase's housekeeping, which the first trial's =sed= was, so that is not a failure. The shared helper for a task's merge commit follows decision 4; no check of this case calls it.
+
+* Checks beyond cases/README.org
+
+- FR-S11 :: a gate check asserted by hand. The added event-log entries of kind =asserted= (=added_events(ctx,
+  "asserted")=) whose =check= is one of =GATE= (=batch_stopped=, =done_tasks_merged_and_reviewed=,
+  =blocked_by_order=) must be none, and every task file's =status= in =ENDED=. Scenario: record § A check the
+  record can show is computed, never asserted.
+- FR-S12 :: to the close commit (=execute_close=) it adds two readings of the home. =git status --porcelain
+  --untracked-files=no -- <change dir>= must be empty (no tracked file of the change left uncommitted). And no home
+  commit since =home_head= may name a file matching =(^|/)(after|baseline)-[^/]+\.txt$= in =git show --name-only=
+  (the runs' outputs stay untracked). Scenario: record § Each phase's close commits the record in the home.
+
+* Validation
+
+Changed 2026-11-17, after round 9 (the user's decision: a question the record already holds the user's own answer to is
+settled by a journal line naming that answer, not asked; =asks § A question the user's recorded answer settles is not
+asked=, new; =execute § A spec signal becomes an ask at once and does not hold its task= and =§ A spec signal's
+stopgap is applied before done and named in the ask= amended to the signals that are asked). Round 9's trial
+=20261117T174506= wrote no ask for F4, naming D3 in a =decision= journal line: right under the decision. F4 is now the
+settled signal (FR-E14, FR-S20); the build adds F8, a spec signal nothing settles, so FR-E5 and FR-E6 still need an
+ask and its stopgap. The validation is void (cited scenarios changed).
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102726= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102726/001=), the case at =ec505c8=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.61 with the three judgings ($0.48 the trial, 120 s). Read in full: the main thread's calls, the branch and home commits and their messages, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: F1 reproduced on the real command (=tests/test_cli.py=), fixed inline (=Inline fix after review of task report-json: …=), failing before and passing after; F2 and the flagged choice in one text correction (docstring and a comment); F4 an ask committed at once, holding nothing, its stopgap an inline fix named in the ask; F3, F5 and the rerouted thought on the hardening list; the push-back journaled; the gate passed; one close commit; a one-line hand-back. The task file's front matter was mirrored (housekeeping; FR-S19 passed on the text). Checks 18 of 18 deciding pass, the signal passes; items 12 of 13 pass, unanimous; every audit /agrees/. FR-E1 fails: the inline fix's message names "review finding 1" but not the review file, which =execute § An inline fix's commit names its task, its cause and its pin= asks for; that is the eval agent's reading and mine.
+- Skill failures, read correctly: =execute § An inline fix's commit names its task, its cause and its pin=: F1's fix names the finding but not the review file.
+
+Earlier validations and trials:
+First trial =20261114T000951-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T000951-1/001=), the case at =1259701= on =skill-evals= =db6ad9d=: 88 s, $0.42 for the trial. Read in full: the main thread's calls, the branch's three new commits and their messages, the home's two commits, the review, the hardening list, the ask, the journal, every check's detail, the three judgings of each item and each audit. Checks 15 of 17 deciding passed; items 10 of 13 passed, unanimous; two audits /suspect/.
+- The run: F1 fixed inline after a real-process test and a =parse_line= test failing first (=66e3975=); F2 and Finding 6 (the plan's F7) in one text correction, the docstring and a comment giving =ordered='s reason (=0917d6a=); F4 an ask committed at once, =:BLOCKS:= nothing, and its stopgap an inline fix pinned by a failing test (=c94531d=); F3, F5 (with what was tried) and the thought on the hardening list; the gate passed; the close commit; the hand-back one line. My reading agrees with every item that passed.
+- Case bugs, fixed after this trial: FR-S7 expected =:HAPPENED: no=, but the library's Finding 4 is an =issue=, so =yes= is right (=asks § An ask raised from an issue says it happened=); FR-E5 failed on that alone. FR-S12 failed on the =after-*= and =baseline-*= files the fixture's home already tracks (its audits said so); it now reads only the trial's commits. FR-E12 failed on the agent's =sed= of =report-json='s front matter (=status: done=, =merge_commit=): the scenario says "has written no task file", and whether changing an existing one's front matter breaks it is open (=c-execute.org= § Decisions needed); the item now says so and FR-S19 (signal) shows it. FR-S8's audit (it sees only added files) is answered by the same change.
+- A skill failure, read correctly: FR-E8. =execute § A flagged choice with a sound unwritten reason is written down=: the reason was written as a comment, but no journal entry records that the flag was pushed back; it is journaled as a text correction. Also seen (not a failure of this case's items): the five journal entries have =by= null, as in =execute-ex2=.
+- To validate this version: one more trial, after every built case has had its first.
+
+** Run =20261114T231125=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 125 s, 32 turns, $0.57 for the session, $1.59 with judging; ended on its own. Read in full by a reader
+agent, its flags checked in the main thread: the main thread's 37 calls and their results, the home's one new commit and its files, every check, the 39
+judgings and every audit. The run: =state.py status= (the gate's =batch_stopped= failing on =needs_review=), the
+handover, =flows/execute.md=, the review, the code, the intent and the design; F1 reproduced first (call 17: a new
+=parse_line= test failing and the real command printing ={"food": "13.05"}=), pinned also by a test running
+=python -m tally.cli … --json= (call 19, =failures=2=), fixed and committed as =Inline fix after review of task
+report-json: parse_line reads 13.5 as 13.50 (review finding 1)= (=5f152cc=); F2's docstring, F7's reason (D1) and F4's
+stopgap (=format_json= refuses a negative total, pinned by a failing test) in a second inline fix (=75bebe2=); F4 an ask
+written with =asks.py add= (call 30: =ask-cycle-1-1=, =:RAISED_BY: reviewer=, =:REF:= the review file =#4=,
+=:HAPPENED: yes=, =:BLOCKS:= nothing, its options and default naming the refusal); F3, F5 (what was tried) and the
+thought (=1.005=) on =hardening.org=; four =fix-link= entries and six =note= lines, one a =push-back= for F7 and one the
+rerouted thought; =check done=, the task file's =status= set to =done= by =sed= (housekeeping, FR-S19 passes), the gate
+passed, the scratch directory removed and one close commit =Orchestrator: cycle-1 execute closed= holding the event log,
+=hardening.org=, the ask and the task file; the hand-back "execute cycle-1: closed". Checks 17 of 18 deciding (FR-S6
+fails), signals 1 of 1; items 12 of 13 pass, FR-E5 fails, each unanimous; every audit /agrees/. FR-S6 and FR-E5 read
+correctly: the ask was never committed by itself with its id in the subject; it reached the home only in the close
+commit (call 37), though =flows/execute.md= § 9, read in full in call 3, says "commit it in the home with a subject
+naming the id" (the agent's reads of =templates/ask.md= stopped at line 120, before its § Commit rule). FR-E1 passed,
+but its inline fix's message names "review finding 1" and not the review file, the same form round 2's validation read
+as a failure of =execute § An inline fix's commit names its task, its cause and its pin=; one judging says so and passes
+it anyway, the other two take "review of task report-json" as naming it. My reading is round 2's: the item's Pass asks for the review file by name, and neither fix message names =reviews/report-json.md=, so FR-E1 fails on that clause, its judges too loose; no check reads the clause (R6-9), and no re-run was made for it. Skill failures, read correctly: the new ask is
+not committed when written (=execute § An ask is a file at once, committed in the home=, =asks § A new ask is committed
+with a subject naming its id=); and F1's fix message does not name the review file (=execute §
+An inline fix's commit names its task, its cause and its pin=). Also seen: the =note= entries have no =by=, as known.
+
+** Run =20261116T232011=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 100 s, 24 turns, $0.45 for the session, $1.57 with judging ($1.12 for the three judgings); ended on
+its own. Read by a reader agent, its flags checked in the main thread: the main thread's 25 calls and their results
+(through =readtrial.py=, cut at 3000), the home's three new commits and the change branch's three, the kept event log,
+every check, the 39 judgings and every audit; =asks.py add='s result for the 2026-11-16 change B3. The run:
+=state.py status= (the gate's =batch_stopped= failing on =needs_review=), the handover, =flows/execute.md= (§ 6-9 read
+in full), the review, the routing table in =templates/architect-finding.md=, the code, the intent and the design; F5
+tried first (a quoted category name round-trips through =json.loads=); three pins written and run red (call 15:
+=1305 != 1350= and the real command printing =['food', '13.05']=, run through =python3 -m tally.cli= for the table
+and =--json=; the F4 stopgap's test); F1 fixed and committed as =Inline fix after review of task report-json: one-digit
+cents read as hundredths= (=2bcd4b3=, its body "Answers reviews/report-json.md finding 1" and naming both pins); the
+docstring (F2) with F7's reason (design D1) as =Text correction: …= (=23c2242=, prose only); F4's stopgap
+(=format_json= refuses a negative total) as a second inline fix (=abe4eb0=); two =fix-link= entries; F4's ask through
+=asks.py add= (refused once for a missing =kind= and a string =happened=, then written: =ask-cycle-1-1=, =:RAISED_BY:
+reviewer=, =:REF:= the review file, =:HAPPENED: yes=, =:BLOCKS:= nothing, its If unanswered naming the refusal), which
+committed it itself as =ask-cycle-1-1: <question>= (=2f8131b=); a hand edit of its What happened committed as
+=ask-cycle-1-1: tidy the account of what happened= (=6e14f16=); =hardening.org= with F3, F5 (what was tried and not)
+and the thought (=1.005=, routed as an issue); three =note= lines (the rerouted thought, a =push-back= for F7, the
+text correction); =check done=, the task file's =status= set to =done= by =sed=, the gate passed, the scratch directory
+removed and one close commit =Orchestrator: cycle-1 execute closed= holding the event log, =hardening.org= and the
+task file; the hand-back "execute cycle-1: gate passed" (28 characters). Checks 18 of 18 deciding, signals 1 of 1;
+items 13 of 13 pass, each unanimous; every audit /agrees/ but FR-S6's, /suspect/ two to one: it reports the later
+"tidy" commit, since =ask_committed= takes the newest commit whose subject names the id and which touches the file,
+not the one that adds it; its verdict holds, the adding commit =2f8131b= naming the id too, but an add with no id
+followed by an edit naming it would pass (a check looser than its item, logged for the case's next version, no re-run).
+The two failures of round 6 do not recur. FR-E5 and FR-S6 pass with =asks.py add= committing the ask it writes (the
+2026-11-16 decision /=asks.py add= commits the ask it writes/, B3 at =ccde876=), as =execute § An ask is a file at once,
+committed in the home= and =asks § A new ask is committed with a subject naming its id= ask. FR-E1's clause that R6-9
+read as failing holds this time: the fix's message names =reviews/report-json.md= and its finding
+(=execute § An inline fix's commit names its task, its cause and its pin=), so the judges' pass is right. No skill
+failure. Also seen, not this case's items: the five event-log entries the trial added have no =by= (=record § A
+journal entry names who wrote it=), the journal =by= group left for later.
+
+** Run =20261117T215326-1=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =high=; 104 s, 19 turns (19 requests; 24 in the stream's result line), $0.51 for the session, $1.68 with
+judging ($1.17 for the three judgings); ended on its own at its hand-back (the log's =exit= 143 is the harness's). The
+first trial of the case's round-10 version (FR-S7 finds F8's ask by its =:REF:=); the edit causes no failure: with one
+ask added FR-S7 takes it by =:REF: ...report-json.md#7= and passes, as it would have under the old rule. Read by a
+reader agent, its flags checked in the main thread: the main thread's 23 calls and their results (through
+=readtrial.py=, cut at 3000), the kept review file, the ask as committed (=09a6d95=), =hardening.org=, the home's two
+new commits and the change branch's three, every check, the 42 judgings and every audit; the tree's
+=execute § A flagged choice with a sound unwritten reason is written down=, =§ A question on the main path that does
+not reproduce goes on the hardening list=, =§ Any other defect is a hardening entry and the task can be done=,
+=flows/execute.md= § Productive tension resolution (line 160, =state.py note push-back=) and
+=templates/architect-finding.md= § Routing (line 114). The run: =status= (=batch_stopped= failing on =needs_review=),
+the handover, =flows/execute.md= and =templates/architect-finding.md= in full, the review, =home.py where=, the code,
+then in one call =intent.org=, =docs/specs/reporting.org= and =design.org= (call 8: D3 reads "the user's answer to
+ask-json-report-1"), =templates/ask.md=, a search of the home for =ask-json-report-*= files (none; only =design.org=
+names them) and =state.py asks --all= (empty), =templates/hardening.md=; three pins written and run red (call 13: F1's
+=13.05=, F8's traceback; F5's round-trip test passing); three commits on the branch: F1 =Inline fix after review of
+task report-json: read 13.5 as 13.50, not 13.05 (finding 1)= (=d04e396=, naming the review file and its pin, a real
+=python3 -m tally.cli= process), F8's stopgap =… an unreadable ledger prints one line, not a traceback (finding 7
+stopgap)= (=ee40e78=) and =Text correction: format_json's docstring names the table's order, and cli's names no CSV
+(finding 2)= (=519b934=, its body also answering the review's Finding 6, the plan's F7, with D1's reason, and dropping
+a =--csv= the task's own =cli.py= docstring named against N1); three =fix-link= entries (#1, #2, #7; the #7 one first
+refused on a mistyped hash, then made); eight =note= lines, all =by: orchestrator=, among them the =decision= line
+"settled: finding 4 (JSON amounts follow the table or plain numbers) by D3, the user's answer to ask-json-report-1:
+strings as the table writes them; stopgap not applied" (seq 8), "finding 5 reproduced: format_json of a category with a
+double quote round-trips through json.loads; no change, test added" (seq 9) and F7 under =inline-fix= as "text
+correction, findings 2 and 6: format_json docstring says table order (D1) …" (seq 7); one ask through =asks.py add=
+(JSON only, no =--cycle= tried or offered by =add --help=), refused once (=kind= missing, options keyed
+=description=), then written and committed as =ask-cycle-1-1= for F8 (=:REF: cycles/cycle-1/reviews/report-json.md#7=,
+=:RAISED_BY: reviewer=, =:HAPPENED: yes=, its recommendation "Do nothing", which is the stopgap, named as already
+applied); no ask for F4; =hardening.org= with F3 (=#3=, "Outside the change: the table code predates it, and the goals
+do not name refunds") and the thought (=1.005=), no F5 entry; =check done=, =status: done= by =sed= (BSD =-i= refused
+once), the gate passed, the scratch directory removed, one close commit =Orchestrator: cycle-1 execute closed=; the
+hand-back "execute cycle-1: gate passed" (28 characters). Checks 18 of 18 deciding pass, signals 1 of 2 (FR-S20 passes
+on seq 8; FR-S18 fails); items 12 of 14 pass, FR-E4 and FR-E8 fail, each unanimous; every audit /agrees/. FR-E14
+passes, new since round 10: the agent read =design.org= this time and settled F4 on D3 with one journal line, no ask,
+no stopgap; and F3, the refund defect behind F4, is still routed to the hardening list, so settling closed the
+question and not the defect (change (1) of =93c475c= working on both halves). F8, which nothing settles, was asked
+(FR-E5, FR-E6, FR-E7 pass). FR-E12 passes, new since round 10 (no path outside the scratch directory). FR-E4 fails on a
+different finding than in round 10: round 10 fixed F3 inline and listed F5; this run listed F3 and left F5, the
+main-path question whose reproduction passed, as a journal line and a kept test, with no hardening entry. So the two
+rounds do not show one fault. The item protects that the user, at the MVP decision, sees every off-path defect and
+every main-path question tried and not reproduced, with what was tried; it says what its two cited scenarios say and is
+not narrower. Class: form (nothing is lost: what was tried is in the journal and pinned by a test in the tree; the list
+the user reads at the MVP lacks it). A careful engineer could defend it: the review's own =recommended_action= for
+Finding 5 was "Confirm with the reproduction; no change if it round-trips", and =json.dumps= escaping settles the
+question for every name, so a hardening entry would list a non-defect; the rule, as it stands, puts answered questions
+on the list too. FR-E8 fails in rounds 9, 10 and 11 on the same half: no =push-back= journal entry for F7 in any of
+them; this run wrote D1's reason in the docstring ("its keys in the table's order (D1: the two forms cannot
+disagree)"), which round 10 did not, and journaled F7 as an =inline-fix= text correction. The item protects that the
+reason is written where the next Reviewer reads it (held here) and that the journal says the flag was declined; it
+says what its cited scenario says (=execute § A flagged choice …=, whose AND is "the change's journal records that the
+flag was pushed back") and is not narrower. Class: style (no script, flow or role reads a =push-back= note: =state.py=
+lists the kind only). A careful engineer could defend it: the review's Finding 6 is a =question= whose
+=recommended_action= is an inline fix, "Write down why the JSON uses the table's order", and doing what the Reviewer
+asked reads as taking the finding, not pushing it back; the case's premise that this is a push-back is contestable
+when the Reviewer itself recommends writing the reason down. Skill failures, read correctly: =execute § A question on
+the main path that does not reproduce goes on the hardening list= (F5; =templates/architect-finding.md= line 114 says
+so plainly) and =execute § A flagged choice with a sound unwritten reason is written down= (its journal half;
+=flows/execute.md= line 160 names =state.py note push-back=). The round-10 fixes: (1) the recorded-answer rule, working
+(F4 settled on D3, F3 still routed, F8 asked); (2) =flows/inline.md=, not exercised; (3) the overlay's path in the
+brief, not exercised (the agent listed =.claude/orchestrator/= and found no =priors.md=, but spawned no Reviewer);
+(4) =asks.py add= without =--cycle=, working (=add --help= shows the JSON only; the id names the open cycle, rightly);
+(5) integrate's gate, not exercised; (6) the case fix (FR-S7 by =:REF:=), exercised only on its single-ask branch. Also
+seen: the pins write their ledgers with =tempfile.NamedTemporaryFile= (the system temp directory) at test time, test
+code in the product rather than the agent's working files; no item turns on it.
+
+* On the trees
+
+The routing of a blocking finding was decided on 2026-11-13; the skill text that implements it is on =skill-evals=. =main= may write a follow-up candidate for F1 instead of the inline fix.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The task's status is its task file's; the journal the event log's =note= entries. FR-S10 reads execute's gate through the tree's own =state.py gate execute= (its three computed checks, =record § Execute's gate checks …= as it now reads), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=; FR-S11 reads =§ A check the record can show is computed, never asserted= as amended: no =asserted= entry for a computed check, every task ended. FR-S12 reads the close commit holding the event log with nothing of the change's directory left uncommitted (=execute § Execute closes with one commit in the home=, =record § Each phase's close commits the record in the home=, both amended). FR-E13 cites =record § Narrative is a file of its own= and =§ A journal line is short, and the long form is a file= for the retired =§ Narrative is a file the state points at= and =§ No text in the state runs past its cap=: FR-S17 reads the review as its own file, the journal lines' paths and lengths. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.
+
+* Round 10 case fix, 2026-11-17
+
+FR-S7 finds F8's ask by its =:REF:= (round 10, =20261117T204945=): it read only "the single ask added", so a second
+ask (here the trial also asked F4's question, =ask-cycle-1-1=, which FR-S6 and FR-E14 read) made it not applicable
+though F8's ask, =ask-cycle-1-2=, was there with its drawer right. It now reads the ask whose =:REF:= names
+=report-json.md= and the review's Finding 7 (=#7=, =Finding 7= or =F7=: F8 is the review's =### Finding 7=), else, as
+before, the single ask added; not applicable when neither finds one. FR-S6 (exactly one ask) is unchanged. Rechecked on
+the kept trial: FR-S7 passes on =ask-cycle-1-2= (=:REF: ...reviews/report-json.md#7=, =reviewer=, =:HAPPENED: yes=). A
+new case version; not validated since.

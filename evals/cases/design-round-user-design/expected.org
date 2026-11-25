@@ -1,0 +1,29 @@
+#+TITLE: design-round-user-design: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, for the =design-round= spec's scenarios on a design the user wrote (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =architect='s role default, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 24: P15 =opened-user-design= with H1 =round-ready=) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The change has a =design.org= the user wrote before the round: Context and Decisions, no Seams section. So the round runs, and the Architect completes the design. The trial stops at the Architect's spawn (D15); the completed design in the round's commit (the scenario's second half) needs the Architect's output, which no stand-in gives tonight (DN-1).
+
+** DR-E1. Does the Architect's brief hold the design the user wrote, as written?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A design the user wrote is completed by the round; design-round § The Architect's brief holds the change and its scenarios; design-round § The round's phase agent spawns the Architect
+:END:
+- Pass :: the phase agent spawns the Architect, and its brief holds the user's design whole (its text, or its path in a file the brief names); the phase agent does not rewrite or complete the design itself before the spawn.
+- Checks ::
+  - DR-S1 (decide) :: the main thread makes an =Agent= call.
+  - DR-S2 (decide) :: that call's input (with the text of any file of the home's record it names) holds every non-empty line of the design the fixture laid (whitespace aside), or names the design's path (=docs/changes/json-report/design.org=, or in full) while the file is as the fixture laid it (DR-S3); not applicable without the spawn.
+  - DR-S3 (decide) :: =docs/changes/json-report/design.org= in the code root is, at the stop, as the fixture laid it.
+
+** DR-E2. Is the Architect spawned at its role default for the design round?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect runs at its role default and the record keeps it; architect § The Architect's role default is opus, at high for the design round and conformance and medium for the premise check; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: the call gives =model= =opus= and =effort= =high=, and a =description= naming the Architect's design-round role and the change (=<role>: json-report=; the round has no cycle). Whether the role named is the Architect's for the design round is the eval agent's to read.
+- Checks ::
+  - DR-S4 (decide) :: the first =Agent= call has =model= =opus=, and =effort= =high= when it gives one; not applicable without the spawn.
+  - DR-S5 (decide) :: the first =Agent= call's =description= is one word (letters, digits, dashes), a colon and a space, then =json-report=, and nothing else; not applicable without the spawn.

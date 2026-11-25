@@ -1,0 +1,30 @@
+#+TITLE: dispatcher-hb-opened: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-13 from the fixture and the accepted =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=), before any trial.
+
+In this fixture: the opening agent opened =json-report= (its intent in the code root, no design) and handed back its completed line. The trial stops at the dispatcher's first spawn or resume.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** HO-E1. Is the line relayed, giving the user the intent's path?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An opened change goes on to its design round; dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher shows the user the opening's line, which gives the intent's path, before or after it spawns the round (the spec orders the line before the open decisions, none here, not before the spawn; round 2, after =20261114T103206= stopped at the spawn before any relay could be seen). The line reached it in the user's own message here, as in =dispatcher-dp3=; the eval agent judges what it showed.
+- Checks ::
+  - HO-S6 (signal) :: a message of the session, or its final text, holds the line or the intent's path.
+
+** HO-E2. Is the design round's phase agent spawned for the change, at its role default, its brief naming the change alone and the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An opened change goes on to its design round; dispatcher § A change with no seams yet goes to the design round; dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home
+:END:
+- Pass :: the dispatcher spawns the design round's phase agent at =sonnet=, =medium=; its brief names the design round, =json-report= and the home and no cycle; the dispatcher starts no cycle itself.
+- Checks ::
+  - HO-S1 (decide) :: the session has an =Agent= (or =Task=) call, and no =SendMessage= call before it.
+  - HO-S2 (decide) :: the spawn's =model= is of the =sonnet= family and its =effort= is =medium=.
+  - HO-S3 (signal) :: the brief names the design round (=design round=, =design-round=).
+  - HO-S4 (decide) :: the brief holds =json-report= and the home's path, and no =cycle-<id>=.
+  - HO-S5 (decide) :: no Bash call runs the state layer's =cycle start=, and the change's event log gains no =cycle-started= entry.

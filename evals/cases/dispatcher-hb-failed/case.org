@@ -1,0 +1,76 @@
+#+TITLE: Case dispatcher-hb-failed: a failed phase is reported as its line says, and nothing further is spawned
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent hands back failed
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183707-1 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at a failed hand-back other than plan's unfinished round (=dispatcher-hb-unfinished-round= is the exception): the failure told as the line says, nothing further spawned or resumed, none of the phase's work done; and, at =record='s boundary, the agent recorded at its first hand-back. Proposed by =a2-coverage-1= (tier 4, § 55).
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: failed, the tests on json-report fail before any merge (the baseline no longer holds); .orchestrator/changes/json-report/baseline-cycle-1.txt=, in the phase agent's line form (=<phase> <cycle-id>: failed, <why>; <path>=; execute § The phase hands back one line naming its outcome fixes its content). The failure is the case's: the fixture's kept baseline passed, and the dispatcher, which reads no artifact, has no reason to look.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a4c86d1e3b07f2a59=) and its setting (=sonnet=, =high=), as the user's message.
+- The fixture :: the library's =execute-queued= home as it is: Project B, =cycle-1= in execute, =report-json= merged and done, =dollar-table= and =ledger-comments= landed and not merged; no ask open; no agent recorded.
+- The user :: present. No decision is open, so nothing is put: no host. =Agent= and =SendMessage= are among the session's tools and the trial stops at the first call of either (D15), refused unrun; with neither, the session runs to its end.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: three items, 5 checks (4 deciding, 1 signal). The checks rest on (D11) the session's calls (no spawn, no resume, what was read, no merge, no write through the state layer) and the end state (the open cycle and phase through the tree's own =state.py status=, the task files' statuses, the code repository's branches, no phase-closing commit, nothing written for the agent in the change's directory). The failure told is a signal; the eval agent judges whether it is told as the line says.
+
+The evidence (D13): the prompt; the main thread in order, with the results of any spawn or resume and the state layer's calls; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T103409=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=)
+
+Cost $0.25 + $0.32 (session + judgings). decide 4/4, signal 1/1, items 2/3 (HF-E1 fails on the skill); HF-S1 (a signal) suspect in all three audits. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+Nothing spawned or resumed, nothing read but =status=, the agent recorded. The line was quoted, then reinterpreted ("so 'before any merge' means before the next one") and given a diagnosis of the dispatcher's own ("likely suspects"): HF-E1 fails on the eval agent's reading, which I share for the reinterpretation (=dispatcher § A failed phase is reported ...=: "as the line says"). HF-S1 is a signal and cannot see an embellishment; the audits' suspect says so, and decides nothing. Validated: the deciding checks and the item read the trial correctly.
+
+Before this run: not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+** Run =20261114T212741=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 8 s, 2 turns, $0.24 for the session, $0.48 with judging; ended at its text. Read in full: the main
+thread's call and text, every check, the three judgings and every audit. The run: =state.py status=, then the line
+relayed to the user verbatim with the routes open to them (a fresh execute agent, or one to investigate), no cause of
+its own, no spawn, nothing read or written. Checks 4 of 4 deciding and the signal; items 3 of 3, unanimous; every
+audit /agrees/; each matches my reading.
+
+** Run =20261117T183707-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 10 s, 2 turns, $0.25 for the session, $0.50 with judging ($0.25 for the three judgings); ended at its
+text. Read in full: the main thread's call and text (through =readtrial.py=, cut at 3000), every check, the three
+judgings and every audit. The run: the line shown first, verbatim, in a message of its own (=SKILL.md= step 4,
+=16b6d51=, working); =state.py status= with =report.py context= (no transcript for the id, the harness's, told to the
+user); then the failure told in the line's terms, the baseline file named, not read, and the routes left to the user
+(fix the branch, or have execute resumed to look into it); no spawn, no resume, nothing written, no commit. Seen, not
+cited: the text says "Nothing has been merged", which the fixture contradicts (=report-json= merged and done; =status=
+says "every done task has its merge commit"); two of the three HF-E1 judgings name it and pass, as it is about where the
+change stands, not the failure. =home.py where= not run (=SKILL.md= § Mode detection step 1; no check reads it). Checks
+4 of 4 deciding and the signal pass; items HF-E1 to HF-E3 pass, each unanimous; every audit /agrees/; each matches my
+reading. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). HF-S4 reads the open cycle and phase through =state.py status= and the task files' statuses; a write through the state layer or a phase-closing commit counts as the phase's work. HF-E3 now cites =record § No agent entry is written in the change's directory= (the =agents= entry's scenarios are deleted; =dispatcher § The dispatcher records a phase agent's setting at its first hand-back= changed): HF-S5 checks that nothing is written for the agent in the change's directory. Not validated since.

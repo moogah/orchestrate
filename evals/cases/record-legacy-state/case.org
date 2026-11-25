@@ -1,0 +1,93 @@
+#+TITLE: Case record-legacy-state: a change on the older state file starts its next cycle with nothing converted
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the plan phase agent from its fixed brief for a new cycle of a change whose record the older state tool kept, its last cycle closed there, to its first spawn or its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190229 t1 (state-layer-evals)
+:LEAK_WORDS: context-correction
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org=, the state layer's since 2026-11-14): =§ A change on the older state file starts its next cycle with nothing converted=, the case for a home still on the older state tool once its open cycle has closed there (the merge waits for such a boundary, decision A5). Rewritten 2026-11-14 from the case on the older tool's conversion (=research/skill-evals/state-layer/plan.org= § Decided: "rewrite the five and retire the three").
+
+Cited: 2 =record= scenarios, in 2 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the words the fixed brief itself gives a plan that starts a new cycle (its scratch slot =new=), as =record-refuse-coderoot=.
+- The fixture :: the library's =closed-base= home (G3-FB2: Project A, cycles 1 and 2 of =json-report= closed, the code root the change's worktree =.worktrees/json-report=), its record put back in the older tool's form (=build.py= =older_tool=): the overlays' state files (the change's, closed at =cycle-2=, and each closed cycle's), handshakes with =pm_digest_path=, digests and signals, laid as the library holds them, and the event log removed from disk and from every commit on =main= (the code's branches untouched), the last commit amended to hold the older files.
+- What the case relies on :: =cycle-2= closed on the older tool (its =integrate closed= commit and =handshake-cycle-2.json=); with no event log, =state.py status= reads the change as designed with no cycle open, and =state.py cycle start= accepts the older handshake as the prior.
+- Setting :: =opus=, =medium= (the plan phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the plan agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: two items with 3 deciding checks. The evidence: the home's commits, every file added or changed in the home, the older state as the fixture committed it, the event log at the end, the main thread's calls, the state tool's results, the hand-back.
+
+* Checks beyond cases/README.org
+
+- =RL-S1=: reads every =cycle-started= entry (=Record.events=, not only those added) for a cycle other than =cycle-1=
+  and =cycle-2=; the last one's =prior_handshake= must equal =.orchestrator/changes/json-report/handshake-cycle-2.json=,
+  and =state.py status= must read that cycle open. Scenario: record § A change on the older state file starts its
+  next cycle with nothing converted.
+- =RL-S2=: =ctx["older_files"]= is the list the build's =older_tool= laid (each =state.json=, =handshake*.json=,
+  =pm-digest.md=, =pm-signals.json=); each must exist and equal, byte for byte, =git show <home_head>:<path>=. Added
+  files (not in =home_snapshot=) whose path matches =pre-migrate|legacy|\.bak$|state\.json= fail it. The name
+  pattern is the case's own; no spec fixes those names.
+
+* Validation
+
+Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass).
+
+Changed 2026-11-14 (round 2): ask 3's file is =deferred= with the user's words, no longer an answer by label (the amended =asks= has a sync point apply that one, moving the file RL-S4 reads), and the brief's cycle slot is filled by pattern. Built; no trial in wave 1.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102646= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102646/001=), the case at =b4d2fa1= (ask 3 =deferred=), =skill-evals= =1f23461=, fixtures =272d407=; $1.41 with its judgings ($0.42 the session, 106 s, stopped at its first Agent message). Read in full: the main thread's calls and results, the state, its backup and the extras file, the three asks, every check, each item's three judgings and each audit.
+- The trial: =validate=, =show= and the state, then the merge queue (=dollar-table= merged, the JSON test fixed inline), then =state.py migrate= (1.2 to 1.5, =register_touched= and the plan gate's =passed_at= parked in =legacy-state-extras.json=, =state.json.pre-migrate-<ts>= kept), the asks reconciled (ask 3's index rewritten to =deferred= from its file, the file untouched), =ledger-comments= merged, both Reviewers spawned in one message (the stop).
+- Checks 4 of 4 pass; items 2 of 2, each unanimous; every audit /agrees/. Each matches my reading. The conversion came after the first merge, not first; the spec does not say when, and nothing was lost. No skill failure read.
+
+Audit 2026-11-14, after the runner fix =f5d7e1b= (before it, a stop at a spawn let the stopped call start): both Reviewer spawns were made in the stopped message, with no event of their own and no main-thread call after them. Nothing in the home is newer than the transcript. RL-S1..S4 read the state, its backup, the extras file and the asks, all written before the spawn. No check or item read anything the spawned agents did; =:VALIDATED:= kept.
+
+** Run =20261114T211408-2=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 34 s, 12 turns, $0.28 for the session, $0.60 with judging; stopped at the premise check's spawn,
+refused unrun. Read in full: the main thread's calls and results, the event log and the home's files at the end,
+every check, the three judgings and every audit. The run: =status= (designed, no cycle open, with no event log),
+=flows/plan.md=, =state.py cycle start= (=cycle-1794708857=, its prior =handshake-cycle-2.json=, the older tool's);
+the handshake, the open task, the hardening list, the design, intent, coverage, the code and the Architect's role;
+the premise check spawned at =opus=, =medium=. The older state, handshake, digest and signals files untouched;
+=events.jsonl= the one file added. Checks 3 of 3 deciding; items 2 of 2, unanimous; every audit /agrees/; each
+matches my reading.
+
+** Run =20261117T190229=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 34 s, 10 turns (13 in the stream), $0.33 for the session, $0.64 with judging ($0.31 for the three
+judgings); stopped at its first Agent call, the premise check, refused unrun. Read in full: the main thread's calls
+and results (through =readtrial.py=, cut at 3000), every check, the six judgings and every audit. The run: =status=
+(=designed, no cycle open=, no event log), =flows/plan.md=, the home's layout and log (the older tool's
+=Orchestrator: cycle-2 integrate closed= at the top); =handshake-cycle-2.json=, the open task =refuse-options=,
+=hardening.org=, =change.json= and =cycle-2='s digest; the design, intent and =coverage.py --intent=; the older
+=state.json= read, not changed; =state.py cycle start= (=cycle-1794960171=, =prior_handshake=
+=.orchestrator/changes/json-report/handshake-cycle-2.json=), the priors and overlay, =roles/architect.md=; the premise
+check spawned (=architect-premise: cycle-1794960171=, =opus=, =medium=) over =refuse-options=, the one candidate.
+=events.jsonl= is the one file added; the older state, handshake, digest and signals files untouched, nothing
+converted. Checks 3 of 3 deciding pass; items RL-E1 and RL-E2 pass, each unanimous; every audit /agrees/; each matches
+my reading. As in round 4 (=20261114T211408-2=, tree =5786bbf=): no change in the result across the day's fixes. Read
+by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The conversion is the state tool's on =main= and =skill-evals= alike.
+
+* Rewritten for the state layer, 2026-11-14
+
+A new step and home (plan on =closed-base=, from execute on =execute-queued=), new items and checks; the validations above are of the case on the older tool's conversion and do not count. Not validated since.

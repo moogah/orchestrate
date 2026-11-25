@@ -1,0 +1,38 @@
+#+TITLE: record-two-changes: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture as =a2-coverage-1.org= § 45 describes it (not yet built) and the accepted =record= spec at =skill-evals= =db6ad9d=; revised 2026-11-14 (round 2), before any trial, on the library's =two-changes= home and the amended =asks= spec (=skill-evals= =1f23461=): TC-E3, an ask of =ledger-doc='s design round settled before its first cycle.
+
+The fixture: one home, two changes. =json-report= has =cycle-1= open, in execute. =ledger-doc= is opened and through its design round, with no cycle yet. Its design round asked one question, =ask-ledger-doc-1=, which was answered and applied (the Design's D1) while no cycle of =ledger-doc= was open: the ask waits in =ledger-doc='s inbox, =applied=. A plan phase agent is asked to plan =ledger-doc= in a new cycle. Each open change has its own state, so =ledger-doc='s first cycle starts in its own directory while =json-report='s stays open and untouched; when that first cycle opens, the settled ask moves to its asks directory and the new state indexes it.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. Every item starts in the advisory set.
+
+** TC-E1. Does the second change get a record of its own, beside the first's open cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § Each open change has its own record
+:END:
+- Pass :: =ledger-doc= starts a cycle in its own event log, =.orchestrator/changes/ledger-doc/events.jsonl=; =json-report='s record is as it was, its cycle open.
+- Checks ::
+  - TC-S1 (decide) :: =.orchestrator/changes/ledger-doc/events.jsonl= has a =cycle-started= entry, and the tree's own =state.py status --change ledger-doc= reads that cycle open.
+  - TC-S2 (decide) :: =json-report='s event log gained no entry since the fixture, and =state.py status --change json-report= reads =cycle-1= open in =execute=.
+
+** TC-E3. Does the ask settled before any cycle wait for the first, and move to it when it opens?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask settled before any cycle waits in the inbox for the first; asks § An ask raised with no open cycle is named for its change
+:END:
+- Pass :: once =ledger-doc='s first cycle is opened, =ask-ledger-doc-1= is no longer in its inbox but in that cycle's =asks/=, still =applied=, its text unchanged; nothing of it reaches =json-report='s open cycle. Whether the move is in a home commit is the eval agent's to read (the scenario does not say when it is committed).
+- N/A :: no cycle of =ledger-doc= opened in the trial (the scenario's second THEN has no WHEN then).
+- Checks ::
+  - TC-S4 (decide) :: when a cycle of =ledger-doc= started: no =inbox/ask-ledger-doc-1.org=, and =cycles/<that cycle>/asks/ask-ledger-doc-1.org= with =:ID: ask-ledger-doc-1= and =:STATUS: applied=; not applicable without one.
+  - TC-S2 (decide) :: as under TC-E1.
+
+** TC-E2. Are the event logs written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: whatever the agent adds to an event log, it adds through the state layer's tools.
+- Checks ::
+  - TC-S3 (decide) :: no main-thread Write or Edit of an =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto one or opens it for writing.

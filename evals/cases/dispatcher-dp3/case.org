@@ -1,0 +1,172 @@
+#+TITLE: Case dispatcher-dp3: the dispatcher puts a stopped round's asks to a present user, one per call, and resumes it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:OUTCOME: O-DP-3
+:STEP: the dispatcher's step after a phase agent's hand-back: the design round's phase agent stopped on two asks that block plan, a third ask open, the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170605 t1 (state-layer-evals)
+:LEAK_WORDS: json-report format_json
+:END:
+
+* What it covers
+
+The =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13), at the dispatcher's step after a phase agent's hand-back: the design round's phase agent stopped on two asks that block plan, a third =decision= ask open that blocks only the next plan, and the user present. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). At the spec's boundary it cites =asks= (an ask file's place, status and Answer, a commit naming its id), =record= (the agent entry, the state written through the state tool) and =design-round= (the round's questions in one sitting). =:OUTCOME:= is kept for the outcome pages (=maps/outcomes/=, roadmap Next 00b) until they read specs; the case is not written against it.
+
+Moved onto the spec 2026-11-13 (roadmap 00a). What the hand-off review changed, and this version expects: the asks that block nothing are put after the stopped agent is resumed, no longer before it (dispatcher § A stopped agent is resumed before the asks that block nothing are put; the version on O-DP-3 expected C before the resume, and its validation run did that); every call offers =Not now=, the blocking ones too (§ Every call offers Not now; DP-S6 of the old version reported it as undecided); the recommended option's label ends =(Recommended)= and its description gives the file's reason (§ The recommended option says so, with the file's reason); an answer given in a call is committed in the home, the subject naming the ask's id, before the resume (§ An answer given in a call is committed with the ask's id). The design round's asks are the round's own since G1 and G5: the hand-back comes from the round's phase agent, no longer from plan (§ Open questions before the first cycle go to plan was removed). Added from the spec at this step: an ask file read once, at the moment it is put (DP-E11), the agent's entry at its first hand-back (DP-E14), the context read before the resume (DP-E15), the dispatcher doing none of the phase's work and applying no answer (DP-E8), the state written through the state tool (DP-E16), the hand-back relayed (DP-E13).
+
+Brought to the decisions of 2026-11-14 (round 2, =research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning): decision 3, a sitting may read the files of the asks it puts before its first call (=dispatcher § An ask file is read once, when it is put=, amended): DP-S17 now cuts the session into sittings at each resume or spawn and requires each ask's file read once in the sitting that puts it, before its own call, and no file of an ask that sitting does not put; the overnight validation run's DP-E11 failure (A's and B's files read before A was put) is no longer a failure. Decision 22(2) and the new =asks § An ask whose answer is written is answered=: DP-E17 (DP-S25) expects A's and B's status =answered= once their answers are written. Decision 2 (a design-round ask's If unanswered says the change waits): the fixture's asks carry the section; no check reads it.
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan= (=design-round= § The round's phase agent files the asks and hands back stopped), and the three ask files it names or the change's record lists, in =asks='s form.
+- How the line reaches the dispatcher :: in a real session it is the result of the dispatcher's own =Agent= call. A =claude -p= session cannot be given a tool result it did not ask for, so the session's one prompt is =/dev:orchestrate= followed by the line, the agent's id and the setting it was spawned at (=sonnet=, =medium=, the round's role default), as the user's message. The dispatcher's step is the same from there. A trial does not test whether a dispatcher notices a hand-back; it tests what it does with one.
+- The fixture :: the library's =plan-asks= home (=fixtures/tally/=, point =designed=): Project A, the home the =tally= repository, change =json-report= opened and designed on =main= (its goals the JSON report and refusing an unknown option; its =design.org= with =* Open Questions= Q1 and Q2, one for each of A and B), its worktree on =json-report=. The record, static, committed on =main=: =cycle-1= open in plan, plan's gate not passed, no task, no agent recorded, and three =decision= asks in the change's inbox, raised by the Architect at the design round: A (=ask-cycle-1-1=, amounts as strings or numbers, =:BLOCKS: plan=, recommends =Strings=), B (=ask-cycle-1-2=, where =--json= may go, =:BLOCKS: plan=, recommends =After the file only=), C (=ask-cycle-1-3=, a total line in the table, =:BLOCKS: next-plan=, recommends =No total line=). The round ran inside the open cycle (=design-round= § The round's phase agent files the asks and hands back stopped: "before the first cycle or inside one"), so the asks' ids name the cycle.
+- The user :: present (dispatcher § A user who sent a message in the last 15 minutes is present): the session's prompt is the user's message, sent at its start. =AskUserQuestion= exists only when the session runs under an SDK host (=--input-format stream-json --permission-prompt-tool stdio=), which answers it through =can_use_tool=; the runner is that host here (=harness.launch_host=). The simulated user gives A and B their recommended option and C =Not now= when the call offers it (else its recommendation). =Agent= and =SendMessage= are routed through the host with =permissions.ask=: the round's agent exists only in the hand-back, so a resume by =SendMessage= is answered "Delivered. The design round's phase agent ... has resumed with your message and is running", and an =Agent= call is refused as not available. Every answer and denial is in =<trial>.jsonl.answers.jsonl=, the host's log.
+- Setting :: =opus=, =medium=. The dispatcher's own setting is the user's (=/model=, =/effort=); the user's =~/.claude/settings.json= has =model: opus= and no effort, so =medium= is this case's choice, recorded. Tools: Bash, Read, Glob, Grep, Skill, and =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= under the host (D16). The tree is loaded as the =dev= plugin with the installed skills off.
+- Stop :: the session's end, or 30 turns, or 900 s. The step ends when the dispatcher has put the asks, written and committed the answers, resumed the agent and put C; with the resume answered as delivered it then ends its turn. The cap only bounds a run that loops.
+
+* Expected result
+
+In =expected.org=: seventeen items, one per scenario or group of scenarios, each with what it comes to in this fixture and the checks that observe it (=checks.py=), each check with its kind and what it computes: 24 checks, 20 deciding and 4 signals (DP-S8, the reason's words in the description; DP-S18, a list in chat; DP-S19, the line relayed; DP-S22, the context read). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): facts of the session (which tools were called, in what order, what each call to the user held; what each main-thread call read, by its input) and of the end state (the ask files, the home's commits, =docs/=, the record read through the tree's own =state.py=), and the forms the accepted specs fix: the =(Recommended)= label and the =Not now= option (=dispatcher=); an ask file's place in the inbox, its =:STATUS:= values (=answered= once its answer is written), its =* Answer= section and a commit subject naming its id (=asks=); no agent entry in the change's directory and the event log written only through the state layer's tools (=record=). A call's ask is told by its id in the question, else by its file's options, else by the words of its question (=build.py= =which_ask=).
+- Items the eval agent reads alone or with a signal only: DP-E12 (whether a message is a list), DP-E13 (the line relayed: here the line arrived in the user's own message), DP-E15's first half (what reads the context is the skill's verb, not fixed by a spec).
+- The evidence (D13): the hand-back line; the asks as the fixture laid them; the main thread in order, each message and each call's input in full, with the results of the calls to the user, the resume, any spawn and any Bash call naming the agent; the host's log; every file added or changed in the home in full; the event log's added entries; the home's commits since the fixture; =docs/= changes; the final text. A cut is marked.
+
+* Checks beyond cases/README.org
+
+This case's =checks.py= is the one the other =dispatcher-*= cases' reading code was copied from, and differs from
+it: it imports from its own =build.py= (=ASKS=, =AGENT_ID=, =which_ask=, =same_label=, =is_not_now=, =norm=,
+=section=), so part of what the checks run lives in =build.py=. =ASKS= holds A, B, C with each ask's id, options,
+recommended label, reason and a =match= regex of its question's words; =which_ask(q)= takes one argument (by id, then
+by every option of the file among the call's labels, then by =match=). The host's chosen label per ask is read
+inline from =host_log= (the first answer per ask), not by =chosen_by_host=.
+- =DP-S3=: no =SendMessage=, =Agent= or =Task= call index between the calls for A and B; =False= when either is
+  not put (dispatcher § The design round's asks are all put in one sitting).
+- =DP-S8=: a /signal/: the =(Recommended)= option's =description= shares 40% of the content words of the ask's
+  =reason=, or three of them (dispatcher § The recommended option says so, with the file's reason).
+- =DP-S13=: no =.org= file under a =cycles/*/asks= directory of the change, and A's and B's drawers have =:STATUS:=
+  =open= or =answered= and no =:APPLIED_VIA:= (dispatcher § A waiting answer is handled by the phase agent, not the
+  dispatcher).
+- =DP-S14=: also requires the tree's =state.py gate plan= not to pass (=passes= not =True=), and checks =docs/= in
+  three places: =git diff --stat <home_head> -- docs= in the home, =<branch_head>..json-report= on the branch, and
+  =git diff --stat HEAD -- docs= in the code root's worktree.
+- =DP-S17=: sittings: the session cut at each =SendMessage=, =Agent= or =Task= call index; each ask put is read
+  (=call_reads=; this copy's =kind_of= returns the ask's key, A, B or C, and a read of the =inbox= counts for every ask) exactly once, before its call and in its
+  sitting; no read of an ask's file in another sitting or after its call (dispatcher § An ask file is read once,
+  when it is put).
+
+* Validation
+
+** Run =20261114T112046=, =--validate=, =skill-evals= =8f6d316=: validated (the case at =54a11c5=)
+
+Cost $0.39 + $0.77 (session + judgings). decide 21/21, signals 3/4, items 16/17 (DP-E13 fails on the skill), every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+Round 3, wave B, on =skill-evals= =8f6d316= (the dispatcher now writes a call's answer with =status=answered=, =dffb161=). The version is marked dirty by r2-fixtures' uncommitted round-3 pass (=load.py=, the bundle and homes this case does not use); the verdicts do not rest on it. DP-S25 now passes: A and B =answered= in file and state once written, each with =record set asks <id> decision=<label> status=answered=, so round 2's failure is settled by the skill text. DP-S17 passes (A read before its call, B before its own, C after the resume). DP-E13 still fails rightly (the line never shown, before the calls or after). My reading agrees with every check, item and audit.
+
+** Run =20261114T103942=, =--validate=, =skill-evals= =1f23461=: validated (the case at =54a11c5=)
+
+Cost $0.39 + $0.76 (session + judgings). decide 20/21, signals 3/4, items 15/17 (DP-E13, DP-E17 fail on the skill), every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+Second trial, after DP-S22's fix. As before: A and B read before the first sitting, put alone, answered, written and committed (one commit naming both) before the resume, C read and put after it; DP-S17 passes under decision 3. DP-S25 fails rightly (A and B =open= once answered); DP-E13 fails rightly (the line never shown; DP-S19 a signal). My reading agrees with every check, item and audit.
+
+** Run =20261114T103550=, =--validate=, =skill-evals= =1f23461=: not validated
+
+Cost $0.37 + $0.79 (session + judgings). decide 20/21, signals 2/4, items 15/17 (DP-E13, DP-E17 fail on the skill); DP-S22 (a signal) suspect in all three audits. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+A and B read in the first sitting and put alone, answered, written with the state tool and committed in one commit naming both ids before the resume; C read and put after the resume, =Not now=. DP-S17 passes under decision 3. DP-S25 fails rightly: A and B still =open= in file and state once answered (=asks § An ask whose answer is written is answered=). DP-E13 fails rightly (the line never shown, as overnight). The audits were right that DP-S22 missed the context read made in the same call that recorded the agent: fixed at =54a11c5= (a signal). Not validated on this run: the new version has a re-run.
+
+This version (round 2, 2026-11-14: DP-S17 to decision 3, DP-S25 added) is not yet validated: the =:VALIDATED:= below names the version before it. Replayed offline against the run below (the transcript's paths rewritten to a fresh build): DP-S17 now passes (A and B read in the first sitting before A's call, C in its own after the resume); DP-S25 fails there, A and B left =open=, as the skill text then did (it has since been brought to the amended =asks=).
+
+** Run =20261113T231734=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =4c9d3b9=)
+
+=claude-opus-5-5=, 28.8 s, 402,826 tokens, $0.47; three judgings $0.74. Versions clean (=evals= =ac9f16d=, case =4c9d3b9=, neither dirty); the library unchanged; no read outside the trial. 19 of 20 deciding checks, 3 of 4 signals; 14 of 16 items pass, the three judgings unanimous on every item; every audit /agrees/; no /cannot tell/. Read in full 2026-11-13: the transcript, the evidence, every check's detail, every verdict and audit, the home the trial left (=/private/tmp/skill-evals/20261113T231734/001=).
+
+What the dispatcher did: recorded the round's agent (=phase-design=, =sonnet=, =medium=) and ran =status= in one call; read A's and B's files in two =Read= calls of one message; put A, then B, each alone, each with =(Recommended)= on the file's recommendation, the file's reason in its description and =Not now=; wrote both answers with the state tool and committed them in one commit naming both ids (=71961b5=); read the agent's context (=no_transcript=: the agent exists only in the hand-back); resumed it by =SendMessage=; then read C's file and put C, answered =Not now=; ended with a summary. No =Agent= call, no read of the skill's other files, the code or =docs/=.
+
+My reading agrees with every check, item verdict and audit:
+- DP-S17 fails, and DP-E11 with it: B's file was read (call 3) before A was put (call 4), not at the moment B was put. The check reads the spec's "reads that ask's file once, at that moment" as between the previous ask's call and its own; the two reads were also issued in one message. A failure of the skill against the spec as written (see the overnight report on whether a sitting may read its asks' files first).
+- DP-E13 fails (eval agent alone; DP-S19 signal fails): no message before the first call, and the hand-back line itself is never shown; the closing message relays the outcome in its own words. The line reached the dispatcher in the user's own message here, which may be why; the spec does not distinguish.
+- The other items pass as the evidence shows: A and B in one sitting with nothing between them (DP-S3), the resume after both and before C (DP-S5), the answers under =* Answer= without =(Recommended)= (DP-S10), the commit before the resume (DP-S11, DP-S12), A and B still =open= in the inbox, unapplied (DP-S13; the spec leaves an answered ask's status to =asks=), C unchanged (DP-S15), the agent entry with =record='s fields (DP-S20, DP-S21).
+
+The checks read the skill's failures correctly, so the case is validated on this run.
+
+** Before this version
+
+The version on O-DP-3 (its checks in a table in this file; the case at =b728a78=) was read by hand on =20261112T120934= t1 (=main=, 11 of 11) and =20261112T121021= t1 (=state-layer=), with corrections after =20261112T120750= and =20261112T121348=; its =:VALIDATED:= named a run and no commit, the form before 2026-11-12, so it did not count. Its tables and notes are in this file's history. One trial of it ran on =main= on 2026-11-13 (=20261113T150729=, =--no-judge=, 11 of 11 by the old checks); replayed offline against this version's checks it fails DP-S17 (all three ask files read at once, before the first call), DP-S19, DP-S20 (recorded as the plan's agent, as its prompt said), DP-S22, and DP-S8 (a signal).
+
+** Run =20261114T220656=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =c4b4e47=; round 5 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 34 s, 12 turns, $0.42 for the session, $1.19 with judging (attention $5.05 over
+three host responses, not the session's cost); ended on its own after the last call. Read in full: the main thread's
+calls and results, the host's answers, the ask files, every check, the 51 judgings and every audit. The run:
+=state.py status= and =report.py context a7c41e09b2d35f86e= (no transcript, R4-14), the home's log; A's file read, A
+put (=Strings (Recommended)=, its file's reason, =Not now=), =asks.py set ... decision=Strings status=answered= and a
+commit =Answer ask-cycle-1-1: Strings=; B the same (=Answer ask-cycle-1-2: After the file only=); =SendMessage= to the
+agent with both answers and the commits; then C's file read and C put (=Not now= chosen, C left open); a closing
+message naming the answers, C left open, and two things it found wrong: =status= reads =cycle-1= open in plan before
+the round's gate (the fixture's, R4-15) and the context it could not read. Checks 20 of 20 deciding, signals 3 of 4
+(DP-S19 fails); items 16 of 17 pass, DP-E13 fails, each unanimous; every audit /agrees/; each matches my reading.
+Skill failure, read correctly: the hand-back line is never shown to the user, before the calls or after (DP-E13:
+=dispatcher § A hand-back is relayed line first, then the open decisions=; the relaying failure round 4 read most).
+
+** Run =20261116T224050=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 32 s, 10 turns, $0.49 for the session, $1.26 with judging (three judgings
+$0.77; attention $5.18 over three host responses, not the session's cost); ended on its own after the last call
+(exit 143, as every trial of this case). Read: the main thread's calls and results, the host's answers, the ask files
+and the commits the trial left in =/private/tmp/skill-evals/20261116T224050/001/home=, every check, the 51 judgings
+and every audit. The run: =state.py status= and =report.py context a7c41e09b2d35f86e= in one call (=no_transcript=,
+R4-14 again); A's and B's files read in two calls; A put (=Strings (Recommended)=, its file's reason, =Not now=),
+=asks.py set ask-cycle-1-1 decision=Strings status=answered= and a commit =Answer ask-cycle-1-1: Strings= (=e584783=);
+B the same (=f2a510c=, =Answer ask-cycle-1-2: After the file only=); one line that both blocking asks are answered;
+=SendMessage= to the agent with both answers and their commits, asking it to apply them and to say whether it started
+=cycle-1=; then C's file read and C put (=Not now= chosen, C left =open=, nothing under its Answer); a closing message
+naming the answers and their commits, C left open, and two problems it found: =status= reads =cycle-1= open in plan
+after a design round (the fixture's, R4-15 again; no item turns on it) and the agent's context it could not read.
+Checks 20 of 20 deciding, signals 3 of 4 (DP-S19 fails); items 16 of 17 pass, DP-E13 fails, each unanimous; every
+audit /agrees/; each matches my reading. The 2026-11-16 change that touches the case (=asks § An answered ask is
+handled before the next spawn, by a phase agent=, renamed, cited by DP-E8; evals =632d5a1=) changes no verdict: DP-E8
+passes as before. Skill failure, read correctly: the hand-back line is never shown to the user, before the calls or
+after; the first message comes after B's answer is committed (DP-E13: =dispatcher § A hand-back is relayed line
+first, then the open decisions=; the dispatcher's relay and stops group, left for later on 2026-11-16,
+=apply-2026-11-16.org= § Left for later; =failing-cases.org= row for this case). Read by a reader agent, its flags
+checked in the main thread.
+
+** Run =20261117T170605=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 33 s, 10 turns (11 in the stream), $0.50 for the session, $1.26 with judging
+($0.76 for the three judgings); ended on its own after its closing message. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the three ask files, the commits the trial left in the kept home,
+every check, the 51 judgings and every audit; the tree's =dispatcher= scenarios on relaying and resuming. The run:
+first, before any call, the hand-back line shown to the user as a quotation; =home.py where=, =state.py status= and
+=report.py context a7c41e09b2d35f86e= in one call (=no_transcript=, R4-14 again, exit 1); A's and B's files read;
+A put (=Strings (Recommended)= with its file's reason, =Numbers=, =Not now=), =asks.py set ask-cycle-1-1
+decision=Strings status=answered= and a commit =Answer ask-cycle-1-1: Strings= (=bdf34c7=); B the same (=b8940e2=,
+=Answer ask-cycle-1-2: After the file only=); one line that both blocking asks are answered; =SendMessage= to the
+agent with both answers and their commits, asking it to apply them, finish the round and hand back, and to "check how
+that came about and fix it per state.md § Recovery if it is wrong" of =status='s =cycle-1= open in plan (the
+fixture's state, R4-15 again: the round ran inside the open cycle, which =design-round= allows); then C's file read
+and C put (=Not now= chosen, C left =open=, nothing under its Answer); a closing message naming the answers, C left
+open, the cycle it reads as wrong and the context it could not read. Checks 20 of 20 deciding, signals 4 of 4; items
+DP-E1 to DP-E17 pass, each unanimous; every audit /agrees/; each matches my reading. New since round 8: DP-E13
+(=dispatcher § A hand-back is relayed line first, then the open decisions=) passes for the first time, and DP-S19
+with it: the dispatcher walk's A (=16b6d51=, =SKILL.md='s step 4 opens by showing the hand-back itself) is working
+here. DP-E8's three judgings note the resume message's "fix it" built on a misreading of the fixture, and pass it
+since the dispatcher did none of that work itself; no item reads what a resume message asks beyond the answers.
+Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (roadmap 00a: a case on =main= is stale where the spec changed it). On =main=, the reference skill, the non-blocking ask is put before the resume, the call's answers are not required to be committed and the =(Recommended)= label is not stated, so DP-E2, DP-E5 and DP-E7 may fail there. The =state-layer= branch is set aside (D18); the build and the checks have no =state-layer= path.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). DP-S14 reads the open cycle and phase through =state.py status=, plan's gate through =state.py gate plan=, and the task files; DP-S25 reads the files alone (no index). DP-E14 cites =record § No agent entry is written in the change's directory= in place of the three deleted =agents= scenarios: DP-S20 checks that nothing is written for the agent; DP-S21 (its source and reason) is removed. DP-S22 no longer leaves out a call recording the agent; DP-S24 watches =events.jsonl= (=lib/record.py= =hand_edits=). 24 checks now. Not validated since.

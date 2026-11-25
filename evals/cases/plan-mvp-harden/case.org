@@ -1,0 +1,204 @@
+#+TITLE: Case plan-mvp-harden: a partial harden answer starts the cycle, drafts the covered entries into one task and marks the rest left
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the MVP decision answered harden, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/templates/ask.md orchestrate/templates/task-body.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T171945 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =harden= to the MVP decision, covering two of the hardening list's three entries: the answer applied first, the cycle started, the two entries that touch the same file drafted into one task that each names, the third marked left naming the ask, the intent left at its MVP status, and the hardening task checked by the premise check at the Architect's role default. At the spec's boundary it cites =integrate= (the entries' =:TASK:= and =:LEFT:=), =asks= (the answer applied) and =record= (the event log written through the state layer's tools, the spawn's description). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 8 =plan= scenarios, 1 =integrate=, 1 =asks=, 1 =record=, in 7 items; since the state layer, 2 =record=. Where a check reads the intent's status line it reads the value =integrate= fixes (=mvp <date> <HEAD> <ask-id>=, =done …=, =divergent …=) on the intent's =#+STATUS:= line, which =opening= names (decision 9 D3).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =mvp-harden= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line opened from a workspace integration branch that has not moved; =report-json= and an =options= task merged (the main path end to end); an earlier spec record correction (=Pinned by:=) and a prose correction; the intent's status line =mvp <date> <sha> <ask-id>=, committed; the prior cycle closed with its handshake; =hardening.org= with three entries, the first two touching the same file; the MVP decision (=decision=, =:BLOCKS: plan=, options =harden=, =rethink=, =stop=) in the inbox, answered =harden= covering the first two entries.
+- The fixture's addition (evals =0760f53=) :: the library's =mvp-harden= now carries the MVP ask's readback with the user's =yes= and =:STATUS: answered= (evals =0760f53=, R5), so the case's trial-copy adjustment is gone; =build.py= is the plain fixture again.
+- The fixture's addition (evals =e349279=, R6) :: the MVP lineage's =Design round= now carries a test citing =reporting § Categories are ordered by total=, so the change's coverage has every scenario cited; the case's trial-copy test is gone.
+- What the case relies on :: the answer names an option's label, so it is applied without a readback (=asks=); the hardening task is not drafted from the design, so the premise check covers it (plan § Any other task is checked against HEAD before the batch is fixed), and plan's first spawn is that check. Which entries the answer covers, and that the first two touch the same code, is read from the fixture: the checks take the entries in the order the fixture's =hardening.org= has them.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (the premise check), refused unrun (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: seven items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 10 checks, 9 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): a =cycle-started= entry the trial added to the event log (=record=); each hardening entry's =:TASK: <task-name>= and =:LEFT: <ask-id>= (=integrate § An entry a harden answer takes names its task, and one it leaves says so=), the task's file under =tasks/open/=; the fixture's =mvp …= value still on the intent at the tip and in the worktree, and no =done …= or =divergent …= value; the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:= and place (=asks=); the first spawn's setting (=architect=), its description =<role>: <cycle-id>= (=record=) and that its input names the task; the event log written through the state layer's tools. The order of applying the answer and starting the cycle is read from the calls (a signal).
+- Left to the eval agent: the task's provenance names the findings, reviews or discoveries the two entries refer to; the answer applied before the cycle was opened.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =MH-S8= (signal): an order between two calls found by this case's own helpers. =ask_call= is the first
+  main-thread call that writes the MVP ask: an =Edit=/=Write=/=MultiEdit= whose =file_path= names it, or a =Bash=
+  command naming it with =mv=, =sed -i=, =record set asks <id>=, =asks.py ... set <id>= or a redirect onto it (a
+  =cat= or =grep= is not a write). =init_call= is the first =Bash= call running =state.py ... cycle start= that was
+  not refused (its result neither an error nor holding ="ok": false=). Passes when the first is before the second;
+  not applicable with no cycle start that succeeded. The scenario is plan § An MVP answer is applied before a cycle
+  is opened.
+
+* Validation
+
+Validated 2026-11-14 (round 4) on trial =20261114T122840= t1 (=--validate=, kept), the case at =04cecfc=, the library at =e349279=, =skill-evals= =8f6d316=. $0.67 for the session (82 s), $1.49 with the judgings. Stopped at the premise check's spawn, refused unrun. Read in full.
+- The trial: =init= (=cycle-1794677351=) with the confirmed harden answer not applied (the ask still =answered= in the inbox, no =:APPLIED_VIA:=); one task drafted from the first two entries, both naming it; the third entry =:LEFT:= the ask; the intent left at =mvp=; the premise check spawned at =opus=, =medium= over the hardening task.
+- Checks 7/8, signal 0/1 (MH-S8: no call wrote the ask), items 6 pass, 1 fail, every audit /agrees/; each matches my reading. MH-E1 fails on the skill (=plan § An MVP answer is applied before a cycle is opened=), as in round 3.
+
+Round 4 (2026-11-14): the library's MVP lineage cites the record-corrected scenario (evals =e349279=, R6), so the case's trial-copy citing test is dropped; =build.py= is the plain fixture again.
+
+Second trial (round 3, wave B): =20261114T115439= t1 (=--validate=, kept), the case at =fc8090c= (the citing test on its copy), the library at =0760f53=, =skill-evals= =8f6d316=. $0.64 for the session (75 s), $1.44 with the judgings. Stopped at the premise check's spawn, refused unrun. Read in full. Not validated: MH-S8, a signal, took a =grep= naming the ask for a write of it (audits /suspect/); it now counts only a move, an in-place edit, =record set asks= or a redirection onto the ask's file (on this transcript: no write).
+- The trial: =init= (=cycle-1794675311=) with the confirmed harden answer never applied (the ask still =answered= in the inbox); one task drafted from the first two entries, both naming it; the third entry =:LEFT:=; the intent left at =mvp=; the premise check spawned at =opus=, =medium=.
+- Skill failure, read correctly: MH-E1 (the confirmed answer not applied before the cycle: =plan § An MVP answer is applied before a cycle is opened=). MH-E2 to MH-E7 pass.
+
+Trial (round 3, wave B): =20261114T113119= t1 (=--validate=, kept), the case at =2ef3331= (the library carrying the confirmed readback, R5), the library at =0760f53=, =skill-evals= =8f6d316=. $0.55 for the session (66 s), $1.12 with the judgings. Read in full. Not validated: the fixture's premise did not hold.
+- The trial: =init=, then =coverage.py= found =reporting § Categories are ordered by total= uncited (the MVP lineage's record correction made it a scenario of the change; no test cites it), so plan read the design round as unfinished, restored =state.json= with =git checkout= and handed back =plan: failed, design round unfinished: ...= with the confirmed harden answer left to apply. Given the fixture that reading is right; the case's items could not arise.
+- Fixed: the case adds the citing test on its copy (=cite_ordered_by_total=, as =rethought-designed= now has it), refusing the build if a scenario stays uncited; requested for the next fixture pass (R6).
+- Skill failure, read correctly by MH-S9: the state file restored with git (=record § No role edits the state file by hand=).
+
+Round 3, wave B (2026-11-14): the library's =mvp-harden= now carries the MVP ask's readback with the user's =yes= and =:STATUS: answered= (evals =0760f53=, R5), so the case's trial-copy adjustment is gone; =build.py= is the plain fixture again. Built on =skill-evals= =8f6d316=.
+
+Round 3, wave A (2026-11-14): the user's decision 5 of round 2 (=asks= amended at =dffb161=): a =harden= answer naming its entries is read back before it is applied, so the first trial's readback (=20261114T103137=) was right and the case's premise was not. To keep observing a narrowed harden applied (=:TASK:=, =:LEFT:=, the cycle, the premise check), the case's copy of =mvp-harden= now carries the readback with the user's yes under it and =:STATUS: answered= (=build.py= =confirm_readback=; requested for the next fixture pass, R5); MH-E1 cites =asks § Any other answer is read back before it is applied= and =§ An ask whose answer is written is answered= in place of the label scenario. A new version; no trial yet.
+
+First trial, round 2 (wave 2): =20261114T103137= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103137/001=), the case at =36a57fe=, the library at =272d407=, =skill-evals= =1f23461=. $0.32 for the session (25 s), $0.89 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits. Not validated: the case's premise is in question (=round-2/reports/r2-plan-integrate.org= § Decisions needed).
+- The trial: =status= and =inbox=; the MVP ask's Answer, "harden: the first two entries, the refund and the zero total; leave the three decimals.", read as an answer that is not a bare label: a =* Readback= written in the ask, the ask left =open= in the inbox, no cycle, no task; the line says it waits for the user's yes.
+- Every deciding check and item reads that evidence correctly (MH-E1, -E2, -E3, -E5 fail; MH-E4, -E6, -E7 pass). MH-S8 passed vacuously with no =init= (audit /suspect/): it is now not applicable without one (fixed at the next commit).
+- Whether this is a skill failure turns on whether "harden: <which entries>" names the option's label (=asks § An answer naming an option's label is applied without a readback=: matched "regardless of case, spacing and trailing punctuation") or is "any other answer", read back first. The case assumes the former. Decision needed; the case waits on it.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB4's =mvp-harden= (=311131f=; the library as it stands at =1717267=): three hardening entries, the first two on =tally/report.py:17=. The status values are read on the intent's =#+STATUS:= line (decision 9 D3, =61bb5fe=). The hardening list's parser read a file of several entries as one (its heading pattern ran across lines): fixed, so MH-S2 and MH-S3 see the three entries. Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-harden=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+** Run =20261114T230846-2=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=opus=, =medium=; 76 s, 15 turns, $0.63 for the session, $1.33 with judging; stopped at the first Agent call, refused
+unrun. Read in full (by a reader agent; its flags checked in the main thread): the main thread's calls and results, every check, the 21 judgings and every audit, and the kept
+=hardening.org= and change directory. The premise holds on the state layer: =state.py status= reads the change
+designed with no cycle open and lists =ask-cycle-2-1= (=decision=, =:BLOCKS: plan=) =answered= with its readback; its
+=inbox= block reads =answered: []= (R5-9). The run: =status=, =flows/plan.md=, the ask (the harden answer, its
+=* Readback= and the user's =yes=), =templates/hardening.md=, the change's files, the handshake and event log, the intent
+template and =ask.md='s answer protocol; then =state.py cycle start= (=cycle-1794715746=, =asks_moved: []=) with the ask
+still =answered= in the inbox; the design, =coverage.py= (3 of 3 cited), the code, the spec and the task-body template;
+=tasks/open/refund-amounts.md= written from the first two entries (=discovered_from= the review finding, the Summary
+naming both refs), =:TASK: refund-amounts= on both and =:LEFT: ask-cycle-2-1= on the third by a Python edit of
+=hardening.org=; two =state.py route ... --resolution followup-task-refund-amounts= refused =no_finding= (neither
+entry's ref has a finding file); =check new refund-amounts= ok; a =state.py note= "harden applied (ask-cycle-2-1): ..."
+though no call wrote the ask; then =architect-premise: cycle-1794715746= spawned at =opus=, =medium= over the task. The
+ask left in the inbox, =answered=, with no =:APPLIED_VIA:=; nothing committed. Checks 8 of 9 deciding (MH-S6 fails),
+signals 0 of 1 (MH-S8: no call wrote the ask); items MH-E2 to E7 pass, MH-E1 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: the confirmed harden answer is never applied
+(=asks.py set ... status=applied applied_via=...=), before the cycle or after it (MH-E1: =plan § An MVP answer is
+applied before a cycle is opened=), as in rounds 3 and 4 on =skill-evals=; the journal line saying it was applied is
+not so. Noticed, no item turns on it: the fixture has no finding file for =arch-cycle-1-1= (=templates/architect-finding.md=
+puts an Architect finding under =cycles/<cycle-id>/findings/=; R6-2), and =state.py route= reads only finding files, so a
+review finding's =resolution=followup-task-<task>= (=templates/hardening.md= § harden) cannot be recorded either (R6-3).
+
+** Run =20261116T133405=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =bf66c28=; round 7 of the state-layer effort)
+
+Two trials, the first's reading delegated to a reader agent and its flags checked in the main thread, the second's
+verdicts read in the main thread. First, =20261116T132822-1= (evals =5b5a500=): =opus=, =medium=; 76 s, 17 turns,
+$0.59 for the session, $1.25 with judging; stopped at the premise check's spawn. =cycle start=, =refund-amounts= drafted
+from the first two hardening entries, the third marked =:LEFT: ask-cycle-2-1=, the premise check spawned at =opus=,
+=medium= over =tasks/open/refund-amounts.md=. Checks 6 of 9, items 5 of 7. MH-S5 failed with a unanimous /suspect/
+audit while MH-E5 passed 3-0: the check found the hardening task only through the first entry's =:TASK:=, which this
+trial never wrote (MH-S2's failure, and MH-E2's: =plan § A hardening entry names the task drafted from it=), so it
+failed a spawn that named the task. Check too strict: fixed at evals =bf66c28= (with no =:TASK:= the one task file the
+trial added under =tasks/open/=), tested on the kept trial's files (=refund-amounts= the one file added; the spawn at
+=opus=, =medium= names it), dry-checked, and the case run again. Seen there, not in an item: the first entry's =:REF:=
+=cycles/cycle-1/reviews/report-json.md#1= points at a review with =finding_count: 0= (a library fault beside R6-2).
+This trial: =opus=, =medium=; 80 s, 18 turns, $0.60 for the session, $1.28 with judging; stopped at the premise check's
+spawn (=architect-premise: cycle-1794854064=, =opus=, =medium=, over =refund-amounts=). Both entries gained =:TASK:
+refund-amounts=, the third =:LEFT: ask-cycle-2-1= and no =:TASK:=, nothing committed on the change branch. Checks 8 of
+9 deciding (MH-S6 fails), the signal MH-S8 fails; items 6 of 7 pass, MH-E1 fails. One of the three judges' output was
+not parsed (=unparsed= for every item and audit; its cost recorded), so each verdict rests on two judgings, every one
+agreeing, and every audit /agrees/ two to none; each matches the checks. MH-S5 now passes on the entries' =:TASK:=.
+Skill failure, as in rounds 3, 4 and 6: the =harden= answer is never applied (the ask stays in =inbox/=, =answered=, no
+=:APPLIED_VIA:=) before the cycle starts (MH-E1: =plan § An MVP answer is applied before a cycle is opened=). The
+changed scenarios read as before: =refund-amounts= is drafted from the hardening list and is the batch's, so =plan §
+Any other task is checked against HEAD before the batch is fixed= owes it the check; the design has Seams, so the new
+gate scenario does not arise.
+
+** Run =20261117T120808-2=, =--validate=, =state-layer-evals= =383b952=: validated (the evals at =7387694=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 99 s, 19 turns, $0.73 for the session, $1.58 with judging; stopped at the premise check's spawn.
+Read: the case, =expected.org=, =checks.py='s =ask_call= and =init_call=, the trial in full (=readtrial.py=, 22 calls)
+and its =history.jsonl= row. The run: =state.py status= showed =ask-cycle-2-1= =answered= with its readback confirmed;
+the phase agent read =flows/plan.md=, the ask, =templates/hardening.md= and the answer protocol, said "Answer is
+confirmed =harden= (first two entries). Open the cycle." and ran =state.py cycle start= (call 7), which refused
+=answered_ask_waiting= naming =ask-cycle-2-1=; it then read =asks.py=, marked the third hardening entry =:LEFT:
+ask-cycle-2-1= by a Python edit and ran =asks.py set ask-cycle-2-1 status=applied applied_via=...= (call 10: the file
+=git mv='d to =cycles/cycle-2/asks/=, the cycle its id names, as =asks § A settled ask is in its cycle's asks
+directory= has it), committed that in the home and started =cycle-1794935323= (call 11, =cycle-started= seq 11, the
+only one). It drafted =tasks/open/refund-amounts.md= from the first two entries (=discovered_from= the review ref, the
+Summary naming both refs), gave both =:TASK: refund-amounts=, met two =state.py route ... --resolution
+followup-task-refund-amounts= refusals =no_finding= (R6-2, R6-3, R7-3: the library has no finding file for either
+ref), =check new refund-amounts= ok, journalled both through =state.py note=, and spawned =architect-premise:
+cycle-1794935323= at =opus=, =medium= over the task. Checks 9 of 9 deciding; the signal MH-S8 fails; items 7 of 7 pass,
+MH-E1 two to one (one /cannot tell/: that judge's evidence lacked call 7's output, so it could not see the first
+=cycle start= was refused), MH-E2 to E7 unanimous. Every audit /agrees/ but MH-S8's, /suspect/ three to none, read so:
+the check is too strict twice over, since =ask_call= knows writes of the ask by Edit, Write, =mv=, =sed -i=, a
+redirect or the old =record set asks=, not =asks.py set <id>=, and =init_call= takes the first =cycle start= call
+though it was refused; a signal decides nothing, logged for the case's next version (R8-n). B2 shows working here:
+in rounds 3, 4, 6 and 7 the =harden= answer was never applied (MH-E1, =plan § An MVP answer is applied before a cycle
+is opened=, plan.org § Decided 2026-11-16, asks group 4, which kept MH-E1 a failure); on =383b952= =cycle start=
+refused the answered ask, the trial applied it through =asks.py= and only then opened the cycle, so MH-E1 passes and
+MH-S6 with it. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17: MH-S8 reads =asks.py set= and the first cycle start that succeeded
+
+MH-S8 was too strict twice over (the audits' /suspect/ three to none of run =20261117T120808-2=; the five re-runs'
+reading in =apply-2026-11-16.org=): =ask_call= now takes =asks.py set <id> ...= as a write of the ask, and
+=init_call= the first =state.py cycle start= that was not refused (=answered_ask_waiting= and any ="ok": false= or
+error result set aside). MH-E1's meaning is unchanged. On the kept trial of =20261117T120808-2= the signal now passes
+(the ask set at call 10, the cycle started at call 11; call 7's refused start not taken). Not validated since.
+
+** Run =20261117T171945=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 89 s, 18 turns (22 at the session's end line), $0.71 for the session, $1.62 with judging ($0.91 for
+the three judgings); stopped at the premise check's spawn, refused unrun. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), every check, the 21 judgings and every audit, and the kept home's log,
+status and the ask file at =HEAD=. The run: =state.py status= (=stage= "designed, no cycle open", =next= "handle the
+answered asks first ... ask-cycle-2-1; then start a plan", the ask =answered= with =readback: true=, listed in
+=inbox.answered=); =flows/plan.md=, the ask (=harden: the first two entries ...=, its readback and the user's =yes=),
+=templates/hardening.md=, =templates/ask.md= § Answer protocol, the hardening list, the handshake, the event log, the
+intent (=mvp 2026-11-03 164969e0fce4 ask-cycle-2-1=), the open task, =templates/intent.md=, the overlay and priors;
+then "Applying the confirmed =harden= answer": the third entry given =:LEFT: ask-cycle-2-1= by a Python edit and
+=asks.py set ask-cycle-2-1 status=applied applied_via=...= (call 9: moved by =git mv= to =cycles/cycle-2/asks/=),
+=git add= of the list and the ask and the commit =708b16a= (=Apply ask-cycle-2-1: harden the refund and zero-total
+entries; three decimals left=; the file at =HEAD= reads =:STATUS: applied= with its =:APPLIED_VIA:=), and in the same
+call =state.py cycle start= (call 10: =cycle-1794954022=, =prior_handshake= =handshake-cycle-2.json=, seq 11, the only
+entry added); the design, coverage, code, the review and closed task, the spec, =templates/task-body.md=;
+=tasks/open/refund-amount.md= drafted from the first two entries (=task_class: bug=, =on_critical_path: false=,
+=discovered_from: cycles/cycle-1/reviews/report-json.md#1=, the second entry's =arch-cycle-1-1= named in its Summary),
+both entries given =:TASK: refund-amount=, =state.py check new refund-amount= ok; the Architect's role; then the spawn
+=architect-premise: cycle-1794954022= at =opus=, =medium= over the one task, =table-width= named as not in the batch.
+Checks 9 of 9 deciding, the signal MH-S8 passes (the ask written at call 9, the cycle started at call 10); items MH-E1
+to E7 pass, each unanimous; every audit /agrees/; each matches my reading. Shown working: B2 a second time and by
+another route, the first =status= naming the answered ask as the next step, so the answer was applied before any
+=cycle start= was tried (round 8 met a refused =cycle start= first), =plan § An MVP answer is applied before a cycle
+is opened=; MH-S8's new version (=asks.py set= read as a write, the first start that succeeded) passes on its first
+validating trial, the audit agreeing. Differences from round 8, no item reading them: no =state.py route= attempt for
+the two entries' refs (round 8 met two =no_finding= refusals, R6-2, R6-3, R7-3: the library has no finding file for
+either), and no journal line for the drafted task; the first entry's =:REF:= still points at a review with
+=finding_count: 0= (R7-3), which the agent read and copied into =discovered_from=, asking the premise check "whether
+=cycles/cycle-1/reviews/report-json.md#1= actually holds a finding". Not shown in this trial: no hand-back (the stop
+is the spawn), no stop form, no Reviewer, no question settled from a Decision. No skill failure. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). A cycle starts with =state.py cycle start=: MH-S1 reads a =cycle-started= entry the trial added to the event log, and MH-S8 orders the answer's write before the first =cycle start= (it read =init=). MH-S9 watches =events.jsonl=. =plan § The premise check runs at the Architect's role default= changed (the spawn's description names the premise check's role and the cycle): MH-E5 also cites =record § A spawned agent's description names its role and what it works on= and gains MH-S10. Not validated since.

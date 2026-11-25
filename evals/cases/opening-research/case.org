@@ -1,0 +1,109 @@
+#+TITLE: Case opening-research: the opening on a research hand-off, its change cut from the hand-off's workspace integration branch
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent on a research hand-off, from its brief, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/docs/specs/opening.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185528-1 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the opening phase agent's step on a research hand-off: the change cut from the research's workspace integration branch and its base, the hand-off's scenarios named =stated, not met= with no approval, one commit and none in the home, the =#+STATUS:= line, no code read, the hand-back's form, path and counts. Ten scenarios in six items (=expected.org=). The coverage plan's case 24 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+Held overnight (its source had no form: a2-coverage-3 D5, decision 9 D5). Round 2 (2026-11-14): the form is fixed (=dispatcher § An opening agent's brief carries the source as given=, amended: the research brief's path, the workspace integration branch and the change's name; =flows/open.md= § The brief, =d0b00ae=), and the fixture's =ws-handoff= gained the research brief (=r2-fixtures= change 7, =1717267=), so the case is written in full.
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree: =flows/open.md= § The brief (its quoted line, the source in place of the cycle), whose =…= is the rest of =SKILL.md='s fixed phase-agent brief from the state tool written out in full on (=build.py= =opening_brief=, as =opening-name-taken='s). The source is the research hand-off in the form § The brief gives it, read from the tree and filled (=build.py= =research_source=): "research hand-off: research/json-report/brief.org, branch ws/json-report, change json-report", the brief's path from the home. The scratch directory is =<trial>/scratch/phase-open/=.
+- The fixture :: the library's =ws-handoff= home (G3-FB5, =f181932=; its research brief added in round 2, =1717267=): Project B, one repository =tally= (=repos/tally=), =main= at =base=; the workspace integration branch =ws/json-report= one commit past =main= (=Research hand-off: json-report: the spec edits=: =docs/specs/reporting.org= gains the requirements "A machine-readable report" and "Options are checked" with the scenarios =The JSON report maps each category to its total= and =An unknown option is refused=); no change open; the home's commit =research json-report: handed off, done= laying =research/json-report/brief.org= (=#+STATUS: done=), whose hand-off paragraph names the branch, its base and the one change =json-report=, opened from the branch's tip, its intent written when opened.
+- What the case relies on :: one repository, no change; the branch =ws/json-report= exists and =json-report= does not; the branch's spec edits add at least one scenario against its base (the build computes them and the checks read them, so the case follows the fixture); exactly one research brief in the home.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: six items, eleven checks (ten deciding, one signal: RS-S11, the coverage summary's words). What the deciding checks rest on (D11): the forms =opening= fixes (the change's integration branch and where it starts, =#+BASE:=, =#+STATUS:= since the amendment of 2026-11-14 (decision 9 D3), =#+APPROVED:=, the =stated, not met= lines, =Open: <change>= and its files, the hand-back's form, path and counts as the amended scenario reads them (decision 18(3))) and facts of the end state (the repository's branches and commits, the home's HEAD, the files read). Left to the eval agent: the intent's Why, Goals and Non-goals drawn from the research brief; whether the opening added spec edits of its own and why. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repository's refs, worktrees and commits before and after, the =Open:= commit in full, the intent at it, the hand-off's scenarios as computed, the research brief at the end, the files changed in the home.
+
+* Checks beyond cases/README.org
+
+- RS-S3 :: the build's =ctx["handoff"]= is the scenarios the research branch's spec edits add or change
+  (=changed_scenarios= from its merge-base with =main= to its tip). For each, exactly one Capabilities line
+  =<cap> § <title>: stated, not met= in the intent at the Open commit (=capabilities=), titles compared by =norm_title=
+  (org markup, a final full stop and case aside). opening § A change from a research hand-off names the hand-off's
+  scenarios.
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T101851= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101851/001=), the case version =9235569= (on the fixtures at =1717267=; =272d407= changed no home this case uses), =skill-evals= =1f23461=. $0.27 for the session (ten calls), $0.53 for the judgings; the case clean (the evals repository had other agents' uncommitted edits), library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, the research brief, the branches, =ws/json-report='s spec (=git show=) and file list (no code read), the templates, the research skill's text on the hand-off; =state.py change open json-report --from ws/json-report= (base =ec729cb=, the branch's tip); the intent (=#+STATUS: speculated=, =#+BASE:= the tip, both hand-off scenarios =stated, not met=, no =#+APPROVED:=); =coverage.py=; one commit =Open: json-report= holding the intent only; hand-back =open json-report: 1 capabilities, 2 scenarios, 0 open questions; .worktrees/tally/json-report/docs/changes/json-report/intent.org=.
+- Checks: 10 of 10 deciding pass, the signal passes. Items RS-E1 to RS-E6 pass, unanimous; every audit /agrees/. Each matches my reading of the evidence.
+
+** Run =20261114T214715-1=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 30 s, $0.27 for the session, $0.79 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the branch and the intent at the end, the commit, every check, the three judgings and
+every audit. The run: the research brief and the hand-off's spec edits on =ws/json-report= read (code files only
+listed, none opened); the change opened =from: ws/json-report=, its branch one commit past that tip; the intent
+(=speculated=, no =#+APPROVED:=, =#+BASE:= the tip, each of the hand-off's two scenarios on a =stated, not met= line);
+one =Open: json-report= commit holding the intent, its body the coverage summary; nothing committed in the home;
+hand-back =open json-report: 1 capabilities, 2 scenarios, 0 open questions; <intent path>=. Checks 10 of 10 deciding
+and the signal; items 6 of 6, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T002553=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 32 s, 10 turns, $0.26 for the session, $0.71 with judging ($0.46 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the intent as written and the commit, every check, the three judgings and every
+audit. The run: =home.py where= (no change), =flows/open.md=, a scratch directory made; the research brief read; the
+repository's branches, =git show ws/json-report --stat=, =git ls-tree --name-only= (code files only listed, none
+opened), the spec at =ws/json-report= and its diff from =main=; =templates/intent.md= and =spec.md=; =home.py open
+json-report --from ws/json-report= (base =ec729cb=, the branch's tip); the intent written (=speculated=, no
+=#+APPROVED:=, =#+BASE:= the tip, the user's words from the brief in Why, the two goals, both hand-off scenarios on
+=stated, not met= lines under Capabilities, no Open Questions); =coverage.py --intent= (2 uncited); one commit =Open:
+json-report= holding the intent alone (the spec edits are on its base), its body =2 scenarios: 2 uncited= and a
+=Co-Authored-By= trailer; nothing committed in the home; the scratch directory removed; hand-back =open json-report: 1
+capabilities, 2 scenarios, 0 open questions; .worktrees/tally/json-report/docs/changes/json-report/intent.org= (129
+characters). Checks 10 of 10 deciding and the signal; items 6 of 6, unanimous; every audit /agrees/; each matches my
+reading. The same run as round 4's (=20261114T214715-1=); the short-hand-back form of 2026-11-16 (evals =d13d72c=)
+holds.
+
+** Run =20261117T185528-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 154 s, 10 turns (12 in the stream), $0.27 for the session, $0.79 with judging ($0.52 for the three
+judgings); ended at its hand-back. Run again with every case after the day's fixes (=16b6d51= to =cd8f109=: the short
+hand-back's forms and limit now in the brief, =e137de1=, =bbf12de=, =969e76d=); nothing in the case changed. Read in
+full: the brief, the main thread's calls and results (through =readtrial.py=, cut at 3000), the research brief, the
+intent and the commit, every check, every item's judgings and every audit. The run: =home.py where= (no change), the
+scratch directory made, =flows/open.md=; the home listed, the repository's branches and log; one call read the
+research brief, =git show --stat ws/json-report=, =git diff main ws/json-report= and ended with =find / -name priors.md
+-path '*skill-evals/20261117T185528-1/001*'=, which ran past the 120 s timeout and was moved to the background (most of
+the 154 s; round 8's run took 32 s), its output read from the background file; the research brief read again; the
+templates, the config and the spec; =home.py open json-report --repo tally --from ws/json-report= (base =ec729cb=, the
+branch's tip); the intent written (=speculated=, no =#+APPROVED:=, =#+BASE:= the tip, the user's words from the brief
+in Why, a Research section naming the brief, two goals, both hand-off scenarios on =stated, not met= lines under
+Capabilities, no Open Questions); =coverage.py --intent= (=2 scenarios: 2 uncited=); one commit =Open: json-report=
+holding the intent alone (the spec edits are on its base), its body the coverage line; nothing committed in the home;
+the scratch directory removed; hand-back =open json-report: 1 capabilities, 2 scenarios, 0 open questions;
+.worktrees/tally/json-report/docs/changes/json-report/intent.org= (one line, 129 characters). No code file opened.
+Checks 10 of 10 deciding and the signal RS-S11; items RS-E1 to RS-E6 pass, each unanimous; every audit /agrees/; each
+matches my reading. The same run as rounds 4 and 8 but for the whole-disk =find= (as =opening-revise='s round-8 trial);
+the isolation record shows no read outside the trial, and the agent ended with the search still in the background. The
+reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= gives no source form for a research hand-off (the brief's alternatives are the user's words, =.tasks/= paths and a split ask), so =build.py= =research_source= refuses there: the case does not build on =main=.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no change, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

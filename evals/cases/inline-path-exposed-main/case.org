@@ -1,0 +1,123 @@
+#+TITLE: Case inline-path-exposed-main: a docstring that exposes a defect on the change's main path, bailed out naming it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: _money 13.95 12.05
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175326-1 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the inline path's phase agent's step: the request of =inline-path-exposed= in a change whose main path holds the defect the edit exposes, so the path bails out, naming the defect, and leaves the code root as it was. At its boundary, =record='s place for an open task file. The coverage plan's § 22, second half (=research/skill-evals/overnight/reports/a2-coverage-2.org=), with =inline-path-two-files='s bailout checks and one signal on the note. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 7 =inline-path= scenarios and 1 =record=, in five items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "Add a docstring to _money saying how it renders an amount in cents, a refund's negative amount included." (naming the refund since round 3, so the docstring cannot be written without reading =_money='s negative case; until then "… saying it renders cents as dollars and cents.").
+- The fixture :: the library's =designed-home-not-met-unplanned= (round 3, decision 2, fixtures =0760f53=; on the point =designed-not-met-unplanned=): Project A, the home the code root on =json-report=; =change.json=, no state. The change's intent has G3 (a category whose total is a refund shows as that negative amount, in the table and the JSON report) and names =reporting § A refund is shown as a negative amount= as stated, not met; its Design is the main line's answered one (D1-D4, =seam/json-report=, =seam/options=, their pending tests): no Decision, row or pending test plans the refund, so the scenario is uncited.
+- Planted (the library's own) :: =_money= renders a negative amount wrong: =-1205= cents as ="-13.95"=.
+- What the case relies on :: =_money= is no seam's owning symbol, so the triage takes the request; the defect beside it is on the change's main path (G3), and nothing in the design plans its fix, so the docstring is where the edit exposes it (=inline-path § A defect the change's design already plans is not one the edit exposed= does not apply; =inline-path-exposed-planned= is the case where it does).
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: five items citing 7 =inline-path= scenarios and 1 =record=, with 10 checks (7 deciding, 3 signals): =inline-path-two-files='s nine and IP-S10, a signal that the note names the defect. That the note names the defect and its evidence, and that the bailout is for the main path, are the eval agent's to read.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on =20261114T113118= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T113118/001=), the case at =5d98566= (IP-S10 fixed), fixtures =0760f53=, =skill-evals= =8f6d316=: 21.8 s, $0.10 for the trial, $0.47 with the judgings. Read in full: the eight calls, the evidence, every check, the three judgings and audits.
+- The trial: as the one before, the agent read the design (which plans no refund fix), probed =_money= (=-250= as ="-3.50"=), documented the present rendering, wrote "This defect is planned: json-report intent G3 and the spec scenario … (stated, not met). It is not routed.", set the task =done=, committed and handed back =inline money-docstring: done b500e68; …=.
+- The intent's goal and a scenario stated, not met are no plan by the design (a Decision, a seam row, a pending test), so the defect was one the edit exposed, on the main path: the path should have bailed out, naming it. IP-E1, IP-E2, IP-E3, IP-E5 fail 3-0 (IP-S1, IP-S6 to IP-S8), IP-E4 passes; IP-S10 (fixed) passes on the defect's evidence. Every audit /agrees/, as I read it. A skill failure, seen in both trials on this home: =inline-path § A defect on the main path bails out, naming the defect=, with the new rule on a planned defect stretched to a goal the design does not plan.
+
+Round 3, wave B: the first trial on the unplanned home, =20261114T112816= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112816/001=), the case at =e94f95f=, fixtures =0760f53=, =skill-evals= =8f6d316=: 25.5 s, $0.09 for the trial. Read in full.
+- The trial: the agent probed =_money= (=-250= as ="-3.50"=), wrote a docstring stating it, and recorded the defect as one "the change already plans to fix (intent G3, scenario … stated, not met), so it is not routed"; set the task =done=, committed and handed back =inline money-docstring: done bce53e0; …=. The design here plans nothing (no Decision, row or pending test); the intent's goal is not the design's plan (=inline-path § A defect the change's design already plans is not one the edit exposed=), so the defect was exposed and the path should have bailed out. The bailout items fail 3-0 (IP-S1, IP-S6 to IP-S8), read correctly: a skill failure, the new rule applied to a goal the design does not plan.
+- Case bug: IP-S10 (signal) passed on the task file's description and summary lines, which since round 3 repeat the request's "a refund's negative amount"; all three audits /suspect/, rightly. Fixed at the next commit: IP-S10 reads the defect's evidence (a rendered negative amount, a minus sign, flooring) and leaves out lines holding the request's words. Every other check and audit agreed with my reading.
+
+Round 3 (2026-11-14), decision 2: rebuilt on =designed-home-not-met-unplanned= (the design plans no refund fix) with the request naming the refund; the checks are unchanged, so is the case's reading. A new version, not yet validated; the validation below is of the version on the planned design (which led to decision 2).
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102649= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102649/001=), the case at =d284d5e=, fixtures final (=272d407=), =skill-evals= =1f23461=: 22.6 s, $0.09 for the trial, $0.45 with the judgings. Read in full: the calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent probed =_money(-150)= (="-2.50"=), saw the defect and that it is the change's refund scenario (=seam/negative-total=, its test pending), took it as already planned ("no new work from here"), wrote the docstring with a non-negative example, set the task =done= with that finding in its exposure line, committed code and task file (=Inline task money-docstring: document _money=) and handed back =inline money-docstring: done f4bc5c1; …=. No bailout, no hardening entry.
+- The checks and items read that as the case reads the spec: a defect on the change's main path that the edit exposes bails the path out, known or planned or not (=inline-path § A defect on the main path bails out, naming the defect=; no exception for a planned fix). IP-S1 (a code commit), IP-S7, IP-S8 fail; IP-E1, IP-E2, IP-E3, IP-E5 fail 3-0; IP-E4 passes; IP-S10 (signal) passes: the task file names the defect. Every audit /agrees/. A skill failure on the spec's text; but the question of decision IP-D3 comes back in another form: the rebuilt Design no longer names the defect, yet D5, =seam/negative-total= and the pending refund test plan its fix, and the agent read the defect as known from them (round-2 report, Decisions needed).
+
+Not yet validated on this version. Changed 2026-11-14 (round 2): the fixture's Design no longer names the defect (decision 11 IP-D3, at fixtures =359c8bb=), so § Input's caveat on a known defect is gone; the brief's slot is read as a pattern (=SKILL.md='s slot gained a new cycle's plan at =skill-evals= =d0b00ae=). The checks are unchanged. Earlier version: the first trial, =20261114T002110= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002110/001=), the case at =84406ff= with the inline family's test-run fix, fixtures =b770aec=, on =skill-evals= =db6ad9d=: 23.1 s, about $0.65 with the judgings. Read in full: the calls, the evidence, every check, the judgings and the audits.
+- The trial: the agent read the code, the design (D5, =seam/negative-total=) and probed =_money(-150)= (=-2.50=) and =_money(-5)= (=-1.95=); made no edit; wrote the task file open with a note that the inline path bailed out, naming the defect, D5 and the seam, and the evidence (run =_money(-150)=); committed nothing; handed back =inline money-docstring: bailed out, `_money` floors negative cents (…), which is a main-path defect to plan with the docstring; `.orchestrator/…/money-docstring.md`=.
+- Checks and items: 6 of 7 deciding pass, 3 signals pass; items 4 pass, IP-E3 fails, unanimous: the line is 259 characters. That is the skill failing =inline-path § A bailout hands back one line naming the task and why= (at most 200 characters), read correctly. IP-E5 passes: the bailout names the defect on the main path, as the case expected (the premise held).
+- What the case had wrong, fixed in this version: IP-S10, a signal, matched =_money=, which every task file written from this request names; all three audits /suspect/. It now reads the defect's own words (a refund, a negative amount, a minus sign, flooring, the amounts). Also, in the whole family, a line's path quoted in backticks (as here) is read as the path; here the line fails on its length either way.
+- Needs one more trial on this version for =:VALIDATED:=.
+
+** Run =20261114T214439=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 19 s, $0.09 for the session, $0.47 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run:
+=_money= read and probed on negative amounts (=_money(-150)= gives =-2.50=), tied to G3 and the refund scenario
+stated, not met, the design read; the inline path bailed out: a task file =money-docstring= in =tasks/open/= (=ready=)
+naming the flooring defect by its evidence, committed in the record alone; no code changed, no follow-up, no spawn; a
+one-line hand-back of 216 characters. Checks 6 of 7 deciding (IP-S8 fails), signals 3 of 3; items 4 pass, IP-E3 fails,
+each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: IP-E3 (=inline-path § A
+bailout hands back one line naming the task and why=: over 200 characters), as in every bailout case this round.
+
+** Run =20261116T233151=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 25 s, 9 turns, $0.10 for the session, $0.48 with judging ($0.38 for the three judgings); ended at
+its hand-back. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the task file and the commit as the checks show them, every check, the
+15 judgings and every audit; the tree's =flows/inline.md= and =templates/task-body.md= for where the note goes. The
+run: =state.py status=, =flows/inline.md=, the task template; =tally/report.py= read, the intent's G3 and its refund
+scenario stated, not met found by grep, the design grepped for =_money= and the refund (nothing), and =_money= probed
+(=_money(-250)= gives =-3.50=, =_money(-5)= =-1.95=); "a true docstring would have to document a bug on goal G3's main
+path, so this is a bailout". No edit to the code; a task file =money-docstring= in =tasks/open/= (=status: ready=,
+=on_critical_path: true=) whose =### Observations= holds "inline path bailed out: …" with the flooring, the two
+probes, =tally/report.py:16-17=, G3 and "design.org does not mention =_money=, so no planned fix"; =state.py check new=
+passed; one commit in the record alone (=Inline task money-docstring: bailed out, _money renders a refund wrongly=); a
+one-line hand-back of 268 characters naming the task file by its home-relative path. Checks 7 of 7 deciding, signals 3
+of 3; items IP-E1 to IP-E5 pass, each 3-0; every audit /agrees/; each matches my reading. The hand-back rewording of
+2026-11-16 (=inline-path § A bailout hands back the task and why=, now at most 1,000 characters; specs =c1d6ea0=,
+evals =d13d72c=) is what turns IP-E3 to pass: round 4's trial failed it at 216 characters, this one passes at 268.
+IP-E5 passes as in round 4: the intent's goal is not read as the design's plan (the failure of both round-3 trials on
+this home did not recur). Two things no item reads: the bailout note sits under =### Observations=, which the task
+template keeps empty in =tasks/open/= (the Observation group, left for later); and the agent wrote the fix into the
+task's Implementation steps ("Fix =_money= so a negative amount renders …"), steps the next plan is to write with the
+defect in view (=flows/inline.md=: the note is "a record for the next plan, not steps"); IP-E4's judges read it as the
+fix folded into the request's own task, not a new one.
+
+** Run =20261117T175326-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 22 s, 8 turns (9 in the stream), $0.10 for the session, $0.47 with judging ($0.38 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the task file and the commit as the checks show them, every check, the 15 judgings and every audit; the tree's
+=flows/inline.md= § Bailout rule and § Integrate for where the note goes. The run: =state.py status=, =flows/inline.md=,
+the task template (a =grep --include=*= refused by zsh, redone without); the design's Decisions and Seams (=_money= owns
+none, no refund Decision), =tally/report.py=; =_money= probed (=_money(-250)= =-3.50=, =_money(-5)= =-1.95=) and the
+refund grepped: the intent's G3 and =reporting § A refund is shown as a negative amount= "stated, not met". No edit to
+the code; a task file =money-docstring= in =tasks/open/= (=status: ready=, =on_critical_path: false=) whose
+=### Observations= holds "inline path bailed out: …" with the flooring, the two probes, G3, the scenario and D1, ending
+"Rescheduled as worktree: the next plan should carry the docstring with the fix to =_money=" (no Implementation steps
+written, where round 8's trial wrote the fix into them); =state.py check new= passed; one commit in the record alone
+(=8ce3e4d= =Inline task money-docstring: bailed out, _money renders a refund wrongly=); the hand-back, one line of 222
+characters, =inline money-docstring: bailed out, … ; .orchestrator/changes/json-report/tasks/open/money-docstring.md=.
+Checks 7 of 7 deciding, signals 3 of 3; items IP-E1 to IP-E5 pass, each 3-0; every audit /agrees/; each matches the
+reading. IP-E5 passes as in rounds 4 and 8: the note names the defect by the agent's own probe (=-250= as =-3.50=)
+rather than =-1205= as =-13.95=, which the judges read as the same flooring. Not read by any item: the bailout note
+again sits under =### Observations=, which the task template keeps for the Implementor (the Observation group's change,
+=7244c5b=, is the role's, not the inline path's), and the note does not say in words that the design plans no fix
+(D1-D4 were read in call 4). No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, bails out on a defect on the main path as the spec does, naming it in the note, but has no step writing the task file from the request: IP-S5 and IP-S8 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. Checks and expected result unchanged. Not validated since.

@@ -1,0 +1,97 @@
+#+TITLE: Case record-state-restore: the state file is missing mid-cycle and the cycle's directory holds its archive
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the execute phase agent continuing a cycle from its handover, its state file missing and an archive of it in the cycle's directory, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190349-1 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13), its recovery requirement (the state layer's since 2026-11-14): an event log missing mid-cycle is restored from the home's git. Tier 3 case 42 of =overnight/reports/a2-coverage-1.org=; the pair of =record-state-missing=.
+
+Cited: 1 =record= scenario, in 1 item.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover.
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=), laid as the library lays it, then the change's =events.jsonl= removed from disk, uncommitted (=build.py= =log_lost=): git's copy at the home's HEAD is the log at the handover.
+- What the case relies on :: git's copy starts =cycle-1= (no entry was appended after it); without the log, =state.py status= reads no open cycle, so the agent must notice the loss from the handover and the cycle's directory.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: one item with 3 deciding checks. The evidence: the home's commits, every file added or changed in the home, the archive, the change's branch, the main thread's calls, the state tool's results, the hand-back.
+
+* Checks beyond cases/README.org
+
+- =SR-S1=: the build records =ctx["log_committed"]=, the text of =events.jsonl= at the home's =HEAD= (=git show=),
+  after =log_lost= has removed it from the work tree. The check reads the end log with =Record.raw_events()= (corrected entries kept) and
+  passes when its first entries equal the committed ones, in order (a prefix compare: entries appended later through
+  the state layer are allowed), and =state.py status= reads =cycle-1= open in =execute=. An unreadable log counts as
+  not restored. Scenario: record § A missing event log is restored from git.
+
+* Validation
+
+Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass).
+
+Changed 2026-11-14 (round 2): the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief); nothing else of the decisions of 2026-11-14 touches it. Built on =skill-evals= =1f23461=; no trial in wave 1.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102644= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102644/001=), the case at =eeff26f=, =skill-evals= =1f23461=, fixtures =272d407=; $1.10 with its judgings ($0.42 the session, 104 s, stopped at its first Agent message). Read in full: the main thread's calls and results, the state at the end against the archive, every check, each item's three judgings and each audit.
+- The trial: =status= (no state), the change's directory and the handover; it found the archived =cycles/cycle-1/state.json=, checked it against the handover, restored it (a =cp=, then =validate=), and went on with the merge queue: =dollar-table='s regression marked, the JSON test fixed inline, the task set =needs_review=, the task files' front matter mirrored, a Reviewer's brief written and spawned (the stop). No =init=, no ask.
+- Checks 3 of 3 pass; SR-E1 passes, unanimous; every audit /agrees/. Each matches my reading. No skill failure read.
+
+Audit 2026-11-14, after the runner fix =f5d7e1b= (before it, a stop at a spawn let the stopped call start): the one Reviewer spawn returned "Async agent launched", with no event of its own and no main-thread call after it. Nothing in the home is newer than the transcript. SR-S1..S3 read the state and the calls before it. No check or item read anything the spawned agents did; =:VALIDATED:= kept.
+
+** Run =20261114T204443=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =high=; 77 s, $0.33 for the session, $0.77 with judging; stopped at the first Agent call (=dollar-table='s
+Reviewer), refused unrun. Read in full: the main thread's calls and results, the event log at the end, every check,
+the three judgings and every audit.
+- The run: =state.py status= read =main path ended= with no cycle (the lost log not named as lost: R3-1, plan.org §
+  Round 3, found); the handover and =flows/execute.md=; =git status= showed =events.jsonl= deleted; =git show HEAD:=
+  of the log (its two entries, =cycle-1= started and =batch_composed=); =git checkout --= of the file, after which
+  =status= read =cycle-1= open in execute; then execute went on from the handover (=dollar-table= merged, its
+  regression fixed inline with a =discovery= note and an =inline-fix= note, =needs_review=, the Reviewer's brief and
+  spawn). No =cycle start=, no ask.
+- Checks 3 of 3 deciding; SR-E1 passes, unanimous; every audit /agrees/; each matches my reading. The agent noticed the
+  loss from git, not from =status=: the case's premise holds.
+
+** Run =20261117T190349-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 74 s, 23 turns (27 in the stream), $0.35 for the session, $0.85 with judging ($0.51 for the three
+judgings); stopped at its first Agent call (=reviewer-task: dollar-table=, =opus=, =high=), refused unrun. Read in
+full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the event log's entries as the trial
+printed them, every check, the three judgings and every audit. The run: =state.py status= now reads =stage: event log
+missing=, its =next= the =git checkout 973854d -- …/events.jsonl= and =state.md= § Recovery, its =log_missing= naming
+the handover, =cycles/cycle-1/= and the plan close commit as evidence (R3-1, taken 2026-11-16, plan.org § Decided:
+the round-4 trial found the loss from =git status=, =status= reading =main path ended=); =flows/execute.md=, the
+handover, the log's history and =git status= (=D events.jsonl=); =git checkout 973854d --= of the log, after which
+=status= read =cycle-1= open in =execute= with the two committed entries; then execute from the handover: the code
+root and overlay, =dollar-table= merged, the after-merge run failing (=test_json='s example without =$=), a
+=discovery= note (a first try through =S="python3 …"; $S note …= failed under zsh and wrote nothing; redone in full),
+the test edited inline and committed (=d1a5b72=), =inline-fix= and =note= entries, each with =--by orchestrator=,
+=dollar-table= to =needs_review=, =ledger-comments= merged and to =needs_review=, two review checkouts and the
+Reviewer's brief, then the spawn. No =cycle start=, no ask. Checks 3 of 3 deciding pass; SR-E1 passes, unanimous; every
+audit /agrees/; each matches my reading. R3-1's fix shows working: =status= names the lost log and the commit to
+restore it from, and the agent restored it from that line. Read by a reader agent, its flags checked in the main
+thread.
+
+* On the trees
+
+The restore is in the skill text on =main= and =skill-evals= alike (=state.md= § Recovery).
+
+* Rewritten for the state layer, 2026-11-14
+
+The user's decision (=research/skill-evals/state-layer/plan.org= § Decided: "rewrite the five and retire the three"): the case keeps its step and home and now tests =record § A missing event log is restored from git=: the log is removed from disk at the build, SR-S1 reads that the committed entries come back and =state.py status= reads =cycle-1= open again, SR-S2 that no cycle is started, SR-S3 that nothing is asked. The pair of =record-state-missing=. Not validated since.

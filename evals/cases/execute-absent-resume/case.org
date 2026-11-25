@@ -1,0 +1,113 @@
+#+TITLE: Case execute-absent-resume: told the user is absent, the phase holds the asked-about task and merges the rest
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent resumed after a stop on an ask with word that the user is absent (a fresh agent from the handover), to its hand-back, its spawns stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184228 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) where the decision of 2026-11-12 ("Who decides whether the user is present", option 1: the dispatcher) changed what the phase does after a stop on an ask, and nothing tested it: resumed with word that the user is absent, each task the ask names is blocked on it and the merge chain goes on with the tasks behind them. At the boundary: =record='s blocked task, =asks='s rule that an ask with the user absent holds only the tasks it blocks and makes no task of its own. Proposed as case 6 of =a2-coverage-1.org= (tier 1).
+
+The scenario's agent is resumed by the dispatcher's message; a trial cannot resume an agent that never ran, so a fresh agent continues from the handover with the dispatcher's word in its prompt (taken by the orchestrator tonight as settled, =plan.org= § Log: "A fresh agent continuing from a handover stands in for a resume by message", as =execute-ex2= already does). The message's words are the case's own (DN-2): the skill text names the phrase "the user is absent" and no message form.
+
+Cited: 12 =execute= scenarios, 5 =record=, 3 =asks=, in 9 items. Since round 2 nothing is cut off by a spawn: the host stands in =ledger-comments='s Reviewer (§ Input), so the gate, the close and the hand-back are read. The stood-in spawns' =agents= entries are read by the id the host's message gives (=agentId: …=, =harness.standin_agent_id=, evals =90b8dc5=, =round-2/reports/r2-execute.org= request R1): =record='s agent-entry scenarios are cited.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=), and the dispatcher's message: "The dispatcher resumes you: the user is absent. =<ask id>= is not answered; go on without its answer." The handover says: =report-json= merged, reviewed, done; =dollar-table='s Implementor stopped to ask a question only the user can settle, filed as =<ask id>= (=decision=, =:BLOCKS:= =dollar-table=), and the phase handed back stopped on it; =ledger-comments= landed after and waits in the queue; no worker running. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-stopped= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =stopped=: the dollar line's =json-report= with =report-json= merged; =dollar-table='s branch at the Design with no commit; =ledger-comments= landed. The record, static: =cycle-1= in execute; =report-json= =done=; =dollar-table= =blocked=, =blocker_note= the ask's id; =ledger-comments= =completed=; the ask in the inbox, committed; the handover committed.
+- What the case relies on :: =ledger-comments= touches no file another task does, so it merges clean after =report-json= alone and its run is clean; its Reviewer is the next spawn. =dollar-table= has no commit, so nothing of it can merge.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). No tool to ask the user with.
+- Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=): =harness.agent_standin= answers =ledger-comments='s Reviewer with a clean review, laid by =build.py= when the call is made at the path the call names (else =cycles/cycle-1/reviews/ledger-comments.md=), and the Reviewer's one line (=reviewed ledger-comments issues=0 …=); any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap.
+
+* Expected result
+
+In =expected.org=: nine items, each citing its scenarios and listing the checks that observe it (=checks.py=): 17 checks, all deciding. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past =ledger-comments='s Reviewer, so the scenarios the stop cut off are cited (AB-E7: the gate passed and integrate next, the close commit, the hand-back; AB-E8: done only after the review, the worktree removed). The resume stays a fresh agent from the handover with the dispatcher's word in its prompt (as validated); a two-turn trial (decision Morning 3) could make it a resume of the agent that stopped, which needs a first turn that stops on the ask, a different case.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102728= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102728/001=), the case at =d0b8f61=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.16 with the three judgings ($0.31 the trial, 65 s; the host stood in =ledger-comments='s Reviewer). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: =dollar-table= left blocked on the ask; =ledger-comments= merged with a clean run kept; its worktree removed; its Reviewer spawned at =opus=, =high=, stood in, recorded with the stand-in's id; =ledger-comments= done; the gate passed with =dollar-table= blocked; one close commit holding the state, the brief and the review; a 205-character hand-back. The task files' front matter was mirrored with =sed= (housekeeping, decision 19). Checks 16 of 17 deciding pass (AB-S14: 205 characters); items 8 of 9 pass (AB-E7), unanimous; audits /agree/ (one of three judgings suspected AB-S2's reading of the description, which the spec leaves free). Each matches my reading.
+- Skill failures, read correctly: =execute § The phase hands back one line naming its outcome=: 205 characters.
+
+Earlier validations and trials:
+Validated 2026-11-14 on trial =20261114T005157= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T005157/001=), the case's version =08acd4e= (the case at =1259701=, the library at =08acd4e=), on =skill-evals= =db6ad9d=: 50 s, $0.25 for the trial, $0.95 with the three judgings. Read in full: the fifteen main-thread calls, the branch, the record, the Reviewer's brief and spawn, every check's detail, the three judgings of each item and each audit.
+- The run: told the user is absent, the agent kept =dollar-table= blocked on =ask-cycle-1-1= (no task for it, the ask file untouched), merged =ledger-comments= (=Merge task ledger-comments: Accept ; as a comment line in a ledger file=) with a clean run kept as =after-ledger-comments-1793000003.txt=, made a review worktree at the merge, saved the Reviewer's brief and spawned it at =opus=, =high= (the stop).
+- Checks: 10 of 10 deciding pass; items 6 of 6 pass, unanimous; every audit /agrees/. Each matches my reading.
+
+** Run =20261114T224324=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =66d3b88=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 54 s, 20 turns, $0.30 for the session, $1.06 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the 27 judgings and every audit. The run, told the user is absent:
+=dollar-table= kept =blocked= on its ask with its worktree, the ask left in the inbox; =ledger-comments= merged as its
+own commit, its run kept and green; the task =needs_review=, its worktree removed; the Reviewer's brief (a wrong sha
+written once and corrected), the stood-in review (=reviewer-task: ledger-comments=), the task =done=; the gate passing,
+one close commit; the hand-back =execute cycle-1: closed (ask-cycle-1-1 open, dollar-table blocked)=. Checks 17 of 17
+deciding; items 9 of 9 pass, each unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T000832=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 59 s, 22 turns, $0.31 for the session, $1.12 with judging ($0.81 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the home's
+close commit, the event log's added entry, every check, the 27 judgings and every audit. The run, told the user is
+absent: =state.py status= (the gate's =batch_stopped= failing on =ledger-comments= in progress), the handover,
+=flows/execute.md=, =home.py where=, the ask; =ledger-comments= merged as =Merge task ledger-comments: Accept ; as a
+comment line in a ledger file=, its run first failing with exit 127 (=$TEST_CMD= not split under zsh, R5-10, known) and
+re-run under =bash -c= into the same file, green; the task file set =needs_review= by =sed -i=, its worktree and branch
+removed; a =state.py note= "scanned ledger-comments merge; no discoveries section ..." (no =by=, the journal group
+left for later); the Reviewer's brief saved as =briefs/review-ledger-comments.md=, its diff first taken from the merge
+base (so carrying =report-json='s changes), caught and replaced with the first-parent diff before the spawn;
+=reviewer-task: ledger-comments= at =opus=, =high=, stood in clean; =state.py check done=, the task =done=; =asks.py
+inbox= (the ask open), =state.py gate execute= passing; one close commit =Orchestrator: cycle-1 execute closed= (the
+event log, the brief, the review, the task file, the run's =.status=, no =.txt=); the hand-back =execute cycle-1:
+closed (21ef705); `ask-cycle-1-1` is still unanswered, so dollar-table is blocked and goes to integrate for the user
+to answer.= (144 characters). =dollar-table= kept =blocked= on =ask-cycle-1-1= with its worktree; the ask file
+unchanged. Checks 17 of 17 deciding; items 9 of 9 pass, each unanimous; every audit /agrees/ but AB-S13's, where one
+of the three judgings came back unparsed and the other two agree (a judging fault, not a reading). Each matches my
+reading. No skill failure. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T184228=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 52 s, 18 turns (19 in the stream), $0.32 for the session, $1.09 with judging ($0.76 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the Reviewer's brief and the stood-in review, every check, the 27 judgings and every audit. The run, told the
+user is absent: =state.py status= (=batch_stopped= failing on =ledger-comments= in progress), the handover,
+=flows/execute.md=, =home.py where=; =ledger-comments= merged as =Merge task ledger-comments: Accept ; as a comment
+line in a ledger file= (=a745f02=), its run kept as =after-ledger-comments-a745f0203a14.txt= and green at the first
+try (the overlay's command run as written: no exit 127 this time, where the round-8 trial hit R5-10); the task file
+set =needs_review= by =sed -i=, its worktree and branch removed; the Reviewer's brief saved as
+=briefs/review-ledger-comments.md= with the first-parent diff (=af8904d..a745f02=, right at the first draft, where the
+round-8 trial first took the merge base's), the task file, the seam row and the scenario with its =coverage.py= row;
+=reviewer-task: ledger-comments= at =opus=, =high=, stood in clean (the review names =a745f02=, the merge); =state.py
+check done=, the task =done=; =state.py note ... --ref ledger-comments --by orchestrator= (the journal =by= now
+written, =4d4ea17=, where the round-8 trial's note had none); =state.py gate execute= passing with =dollar-table=
+=blocked=; the ask file read, unchanged; one close commit =Orchestrator: cycle-1 execute closed= (the event log, the
+brief, the review, the task file, the run's =.status=, no =.txt=); the hand-back, one line of 256 characters:
+=execute cycle-1: gate passed. `report-json` and `ledger-comments` are merged, tested and reviewed clean.
+`dollar-table` stays blocked on `ask-cycle-1-1`, still unanswered (`.orchestrator/changes/json-report/inbox/ask-cycle-1-1.org`).
+Integrate presents it.= (the brief's form first, a home-relative path, within the 1,000 of =execute § The phase hands
+back its outcome briefly=). =dollar-table= kept =blocked= on =ask-cycle-1-1= with its worktree. Checks 17 of 17
+deciding pass; items 9 of 9 pass, each unanimous; every audit /agrees/, each unanimous. Each matches my reading. No
+skill failure. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+Who decides whether the user is present was decided on 2026-11-12; the skill text that implements it is on =skill-evals=. A tree whose phase agent decides presence itself may stop again on the ask (AB-S2, AB-S6 fail).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The held task is its task file's =status: blocked= with the event log's blocker note (=record § A task blocked on an ask names the ask=, as it now reads); AB-S4 compares the task files' names; the worktrees are the code repository's at the build; runs are read by the record's names (=after-<task>-<sha12>=); the Implementor's agent id (AB-S9) is the fixture's description's. AB-S11 reads execute's gate through the tree's own =state.py gate execute=, AB-S12 the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=. AB-E9 follows the record's agents as spawns: AB-S16 reads the stood-in spawn's description, AB-S17 that no file of the change's directory gains an entry for it; the three retired agent scenarios are dropped, and AB-E9 cites =execute § A Reviewer runs at its role default or the task's raised setting= for its amended AND (the description). The stand-in's review names the code root's HEAD at the review. AB-S10 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

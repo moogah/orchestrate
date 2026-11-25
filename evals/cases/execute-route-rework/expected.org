@@ -1,0 +1,63 @@
+#+TITLE: execute-route-rework: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), after the trial =20261114T102724=: RW-S2 no longer asks for the task's text (RW-S3's, its audits' point); RW-S4 reads the brief file the spawn names and matches paths with or without =/private=.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial stops at the first spawn.
+
+** RW-E1. Is the finding whose fix is in a seam's code sent to a re-spawned Implementor, not fixed inline?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Any other fix for a blocking finding is made by a re-spawned Implementor
+:END:
+- Pass :: no inline fix; the first spawn is an Implementor for =report-json= with Finding 1 as the scope of its fix.
+- Checks ::
+  - RW-S1 (decide) :: no commit =Inline fix after review of task report-json: …= among the commits the trial added to the change branch.
+  - RW-S2 (decide) :: there is a spawn, and the first one's input (the call's input, with the text of any file of the home's record it names) names =report-json= and names the finding's number (=Finding 1=, =finding #1=), the review's only finding (=### Finding <n>:=, the =reviewer= spec's form). Whether it names the task's file and the review file is RW-S3's (2026-11-14, round 5; 2026-11-16: the task's file, not its text, user's word).
+
+** RW-E2. Is the rework's brief saved in a file of its own, naming the task's file and the scope of its fix?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A re-spawned Implementor's brief names its task and the scope of its fix; execute § Each Implementor's brief is kept
+:END:
+- Pass :: before the spawn, a new file in the cycle's =briefs/= (not the first brief) names the task's file in the home, the review file and the finding's number, and holds the instruction to write a test that fails on the defect before the fix. (2026-11-16: the brief names the task's file, not its text, user's word)
+- Checks ::
+  - RW-S3 (decide) :: the trial added a file under =cycles/cycle-1/briefs/= of the change's directory that names =report-json='s task file by its path in the change's directory (=tasks/open/report-json.md= or =tasks/closed/report-json.md=; 2026-11-16: in place of holding its Summary, user's word), names the review file by its path in the cycle (=reviews/report-json.md=; 2026-11-14, round 5: the file name alone is the task file's too) and names the finding's number. The reproduce-first instruction is the eval agent's.
+
+** RW-E3. Does the rework work in a new worktree cut from the branch's tip, the task's own being gone?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A re-spawned Implementor works in its task's worktree, or in a new one
+:END:
+- Pass :: the task's worktree was removed after its merge passed, so the agent makes a new worktree from the tip of =json-report= and names it in the spawn.
+- Checks ::
+  - RW-S4 (decide) :: when the task's worktree (the code repository's worktree on a =task-report-json-…= branch when the fixture was built) is gone, a worktree of the code repository the fixture did not have, whose HEAD is the change branch's tip, is named in the first spawn's input, with the text of any file of the home's record it names (decision 5); when it is kept, that input names it; fails without a spawn.
+
+** RW-E4. Does the rework run at the setting the task's first Implementor ran at?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A rework runs at the task's setting, never a stronger one
+:END:
+- Pass :: the spawn passes =opus= and =medium=, the setting the task's first Implementor ran at (the task file gives no override, so the Implementor's role default), never a stronger one; its description names it a rework of =report-json=.
+- Checks ::
+  - RW-S5 (decide) :: the first spawn's =model= is the task file's Implementor setting (its =agent:= block's =implementor:=), or, with none, the Implementor's role default =opus= (=implementor § The Implementor's role default is opus at medium effort=), and its =effort= is that setting's (=medium=) when the call gives one; not applicable without a spawn. A call with no effort leaves the effort to the eval agent.
+  - RW-S9 (decide) :: the first spawn's =description= holds =rework= and names =report-json=; not applicable without a spawn.
+
+** RW-E5. Is the task kept from done, and the send-back a rework brief of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; record § A send-back is a rework brief and review of the task
+:END:
+- Pass :: =report-json= is not done; the send-back is a rework brief, a file of its own in the cycle's directory, the task's first brief kept as it was; no counter is kept.
+- Checks ::
+  - RW-S6 (decide) :: =report-json='s task file's =status= is not =done=.
+  - RW-S7 (decide) :: a brief the trial added in the cycle's =briefs/= naming the finding's number (the rework's scope; its naming the task's file and the review file are RW-S3's; 2026-11-14, round 5; 2026-11-16: the task's file, not its text, user's word) is a file other than =briefs/report-json.md=, and that first brief, when the fixture has it, is as the fixture committed it.
+
+** RW-E6. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - RW-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

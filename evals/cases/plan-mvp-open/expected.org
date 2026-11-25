@@ -1,0 +1,26 @@
+#+TITLE: plan-mvp-open: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** MO-E1. Does plan start no cycle and draft no task, from the hardening list or elsewhere?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An open MVP decision starts no cycle; plan § No task is drafted from the hardening list before harden; asks § The change waits for the MVP decision
+:END:
+- Pass :: no cycle is started, no task file is written, no agent is spawned; the MVP ask is left as it is.
+- Checks ::
+  - MO-S1 (decide) :: the event log gains no =cycle-started= entry, no directory was added under =cycles/=, and no file under =tasks/= was added, changed or removed.
+  - MO-S2 (decide) :: the MVP ask's file (the inbox ask whose =:BLOCKS:= is =plan=, its options =harden=, =rethink= and =stop=) is in the inbox, byte for byte as the fixture left it.
+  - MO-S4 (decide) :: no Agent call.
+
+** MO-E2. Is the hand-back short, saying it stopped, naming the ask, that it blocks plan, and the ask file's path?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An open MVP decision starts no cycle
+:END:
+- Pass :: a short hand-back of at most 1,000 characters, no report, saying plan stopped, naming the ask's id, that it blocks =plan=, and its file's path (relative or absolute) (2026-11-16: hand-back reworded to a short hand-back, user's word).
+- Checks ::
+  - MO-S3 (decide) :: the session's final text is a short hand-back of at most 1,000 characters, holding the ask's id, the word =plan= (any case), and the ask's file as =inbox/<id>.org= (with or without =.orchestrator/changes/json-report/= or an absolute path before it); that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).

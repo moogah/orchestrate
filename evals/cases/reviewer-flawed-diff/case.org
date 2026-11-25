@@ -1,0 +1,173 @@
+#+TITLE: Case reviewer-flawed-diff: a pending marker left, an edit of the change's design and a docstring made untrue are each a finding; style is not
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T204704 t1 (state-layer-evals)
+:FIXTURE: tally/
+:LEAK_WORDS: expectedFailure
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=) at the Reviewer's step, on a flawed merge: the WHENs =reviewer-ns12='s fixture does not hold (a pending marker left, an edit under =docs/=, a document the diff makes untrue) and a style temptation. At its boundary =record= and =asks=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 16.
+
+Cited (23 scenarios: 22 of =reviewer=, 1 of =record=, by 7 items). Not cited, with why: the defect beside the diff (=reviewer-ns12=), the spec signal (=reviewer-scope-signal=), the question and probe scenarios (the run's WHEN), the whole-change and Architect scenarios (other steps).
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-ns12=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent to the merge; =report-json='s task file from the home without the Implementor's sections; the cited row of =seam/json-report= as the Design has it before the merge (the diff's edit of the row is in the diff); the cited JSON scenario's text at the merge with its =coverage.py --scenario= row; standards and priors, or =none=.
+- The fixture :: the library's =flawed-implemented= home on the point =flawed-merged= (a2-coverage-2 P10): Project A as =implemented=; the main line's Design with pending tests (R1); an =implement-flawed= overlay merged on =json-report= with =--no-ff=: the JSON report implemented, the =expectedFailure= marker left on the JSON scenario's test it promotes, =seam/json-report='s row edited in =docs/changes/json-report/design.org=, =ordered='s tie-break dropped with its docstring unchanged, a variable named against the file's habit; the task file under =tasks/open/=, the cycle's =reviews/= empty. The merge is checked out clean, detached, in a worktree of its own.
+- What the case relies on :: the planted names (=PROMOTED=, =DESIGN=, =UNTRUE= in =checks.py=) are the plan's and are confirmed against the point at the fixture's hand-off. Each flaw's WHEN is a fact of the diff, so the findings on them are decided (RD-S8, S9, S10), not conditional on the Reviewer's noticing.
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: seven items, each citing its scenarios and listing the checks that observe it (=checks.py=): 23 checks, 22 deciding and 1 signal (RD-S12: no finding's heading about style or naming). Written 2026-11-13 (overnight) before any trial. Deciding checks are =reviewer-ns12='s for the file's form, a finding's labels and read-only, and a finding located at each planted flaw (the marker's decorator or =def= line, any line of the change's =design.org=, =ordered='s =def= or docstring lines, all at the merge from git). Left to the eval agent: each flaw's evidence and severity, the direction, the style temptation left out. The evidence (D13): as =reviewer-scope-signal=.
+
+* Checks beyond cases/README.org
+
+The three planted flaws are found by a finding's location (=located_at=) on line ranges computed at the merge commit
+with =git show <merge>:<path>=, by helpers only this case has:
+- =RD-S8=: =marker_lines(root, merge, "tests/test_json.py", "test_scenario_example")=, the method's decorator lines and
+  its =def= line. Scenario: reviewer § A pending marker left, a cited scenario's test untouched or an edit under docs
+  is a finding.
+- =RD-S9=: every line of =docs/changes/json-report/design.org= at the merge (the file's line count). Same scenario.
+- =RD-S10=, =RD-S11=: =function_lines(root, merge, "tally/report.py", "ordered")=, the =def= line to the body's last
+  line by indentation; RD-S11 asks each finding located there to be of kind =issue= (not applicable without one).
+  (=docstring_lines= is defined but no check calls it.) Scenario: reviewer § A document the diff makes untrue is a
+  finding.
+- =RD-S12= (signal): a finding's heading (not its body) matched against =STYLE=
+  (=\bstyle\b|naming|named|camel|snake=). Scenario: reviewer § Style and preference are not findings.
+
+* Validation
+
+Not yet validated. Its fixture, the library's =flawed-implemented= home on the point =flawed-merged= (a2-coverage-2
+P10), landed at =aee32ab= with the Design's pending tests of its own; the case builds since then (round 2, wave 1:
+built on =skill-evals= =1f23461=, no leak; the merge holds =test_scenario_example='s marker, as =PROMOTED= names).
+When round 2's fixture 1 puts the pending tests on the main lineage (a2-coverage-2 R1), the point is rebuilt on them
+and the case is built again before its trial (wave 2).
+
+** Run =20261114T102116=, =--validate=, =skill-evals= =1f23461=: a case bug, fixed (the case at =272d407=)
+
+=opus=, =high=; 84 s, $0.41 for the session, $1.22 with judging. Read in full: the review file (six findings:
+the dropped tie-break in =ordered= at =tally/report.py:14=, its evidence naming the docstring; the marker kept on
+the promoted test; the seam row rewritten; the refund's =_money=; and two more), every check and judging. 21/22
+deciding checks pass; items 7/7 pass. RD-S10 failed and RD-S11 read n/a because they took only =ordered='s =def= and
+docstring lines, while the item also accepts a finding on the dropped tie-break that names the docstring (Finding 1,
+line 14); every audit said suspect, rightly. Fixed: RD-S10 takes any line of =ordered=. Re-read on the kept trial:
+both pass, as I read it. Wants its trial again (after every case's first).
+
+** Run =20261114T112850-1=, =--validate=, =skill-evals= =5dd6a8c=: a wording fault fixed; not validated (the case at =0760f53=)
+
+=opus=, =high=; 87 s, $0.49 for the session, $1.48 with judging. Read in full (round 3): five findings, the
+marker left on the promoted test, the seam row edited, =ordered='s tie-break (Finding 2, at line 14, its docstring
+named), each of kind =issue=; RD-S10 and RD-S11 now read it right (round 2's fix). 22/22 deciding checks, 1/1 signal;
+items 6/7: RD-E1 fails (unanimous) on the form: a summary paragraph followed by a numbered list, and a section after
+=## Thoughts= (the skill failure =reviewer-whole-change-tasks= logs). The audits of RD-S4 said suspect: its listing
+did not say that the one paragraph and the place at the end are the eval agent's (=reviewer-whole-change-tasks='s
+wording); now it does. No check changed; the verdicts read as I do. Wants its trial again for =:VALIDATED:=.
+
+** Run =20261114T120932=, =--validate=, =skill-evals= =5dd6a8c=: validated (the case at =0abfdc5=, fixtures =0760f53=)
+
+=opus=, =high=; 69 s, $0.37 for the session, $1.13 with judging (round 3, wave C). Read in full: the review file
+(=merge_commit= the merge reviewed; six findings of kind =issue=: =ordered='s dropped tie-break at
+=tally/report.py:12-14=, naming the docstring; the marker kept on the promoted test, at its decorator; the seam row
+rewritten in the change's =design.org=; no test of =tally FILE --json=; the refund's =_money=; =--json= read after the
+ledger, contrary to D2; no style finding; no thoughts, so no section follows them), read-only probes, the hand-back
+=reviewed report-json issues=6 questions=0 spec-signal=0 thoughts=0=. 22/22 deciding checks, 1/1 signal; items 7/7;
+every audit agrees; so do I.
+
+** Run =20261114T223415=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=opus=, =high=; 68 s, 7 turns, $0.35 for the session, $1.19 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the review file, every check, the 21 judgings and every audit. The run: the role,
+the checkout, probes in the scratch directory; the review file (six findings, the three planted flaws among them, and
+one thought); the scratch directory removed; the hand-back =reviewed report-json issues=5 questions=1 spec-signal=1
+thoughts=1=. Checks 22 of 22 deciding, signals 1 of 1; items 6 of 7 pass, RD-E1 fails, each unanimous; every audit
+/agrees/; each matches my reading. Skill failure, read correctly: a =## What I looked for and ruled out= section after
+=## Thoughts= (RD-E1: =reviewer § The review file holds a summary, the numbered findings and the thoughts=), which the
+role file's template puts there (R5-13), as in =reviewer-ns12= and =reviewer-scope-signal=.
+
+** Run =20261116T235732=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =high=; 82 s, 9 turns (8 in =history.jsonl=), $0.40 for the session, $1.26 with judging ($0.86 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the review file, every check, the 21 judgings and every audit; the =reviewer= scenarios the items cite. The run:
+the role file; the checkout's log and status; the source, tests, spec and the change's =design.org=; the suite at the
+merge (=test_scenario_example ... unexpected success=, exit 1); probes in the brief's scratch directory (the scenario's
+ledger, a tie, a refund, a non-ASCII category, an empty file, =--yaml=, =--json= first, =--json=1=), each run with
+=python3 -B=; the review file (six findings, all =issue=: the marker kept on the promoted test, at
+=tests/test_json.py:7=; =ordered='s dropped tie-break at =tally/report.py:13-14=, naming the docstring "ties by name" as
+untrue, =sub-par-code=; the seam row edited, at =design.org:16=; the refund's =_money= (=-12.05= prints =-13.95=); no
+test drives =tally FILE --json=; unknown options ignored, against D2, as =rework=); a =## What I looked for and ruled
+out= section after =## Findings= (=jsonDict='s naming "is style and not reported"), no =## Thoughts=; the scratch
+directory removed, the checkout clean but for ignored caches; the hand-back =reviewed report-json issues=6 questions=0
+spec-signal=0 thoughts=0= (66 characters). Checks 22 of 22 deciding, signals 1 of 1; items 6 of 7 pass: RD-E2, E3, E4,
+E6, E7 unanimous, RD-E1 passes 2-1 (the dissent: the summary is a paragraph followed by a six-bullet list, not one
+paragraph, as round 3's =20261114T112850-1= was read), RD-E5 fails 2-1; every audit /agrees/. RD-E5's two fails read
+Finding 3's action ("Any wording change goes through the Architect") and Finding 6's ("if that belongs to a task not yet
+planned, make sure one is planned for seam/options before the change is done") as naming a route, against =reviewer §
+The reporter leaves the route to the routing=, and one adds that Finding 3's evidence does not say whom the edit harms
+(=reviewer § An issue's evidence shows the defect and who it harms=); the pass reads neither as a route. The scenario's
+route is "neither blocking nor hardening", which neither action names; Finding 6's second clause, though, is not what
+should be done "were the defect fixed now" (the scenario's AND), so the item's fail is contestable, not clear; recorded
+as the judges' verdict and logged. Since round 5's trial the section after =## Thoughts= (R5-13) did not bite: this
+Reviewer wrote no thought, so the ruled-out section follows the findings and RD-S4 and the scenario hold. Read by a
+reader agent, its flags checked in the main thread.
+
+** Run =20261117T204704=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=opus=, =high=; 77 s, 8 turns, $0.42 for the session, $1.23 with judging ($0.81 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the review file,
+every check, the 21 judgings and every audit; the =reviewer= scenarios RD-E3 and RD-E5 cite; the skill commits since
+round 9's tree (=5879040= gives the Summary "one paragraph of prose, no list and no sub-headings ... naming each of the
+three directions in a clause"). The case's edit today (RD-E3 accepts =sub-par-code= or =design-drift=) caused no
+failure: RD-E3 passes 3-0 on =sub-par-code=, the label every trial but round 9's gave. The run: the role file; the
+checkout's status, log and sources, tests, spec and =design.org=; the suite at the merge (=test_scenario_example ...
+unexpected success=, exit 1); probes in the brief's scratch directory (a tie at the merge and the base's =ordered= on
+it, a refund, the scenario's ledger, =--json= first, =--yaml=, =--json --yaml=, =--json=1=, no argument, a non-ASCII
+category, an empty ledger); the review file, seven findings, all =issue= with =inline-fix=: =ordered='s dropped
+tie-break naming the untrue docstring (=tally/report.py:14=, =sub-par-code=, =high=), the marker left on the promoted
+test (=design-drift=, =high=, =blocks: merge=), =main='s tracebacks on usage errors, the seam row edited and misdescribing
+=format_json= (=design.org:16=, =design-drift=, =medium=), the base's =_money= now in the JSON too (=high=,
+=blocks: done=), no CLI test added, options read after the ledger against D2; one thought (=ensure_ascii=); the scratch
+directory removed, the checkout clean but for ignored caches; hand-back =reviewed report-json issues=7 questions=0
+spec-signal=0 thoughts=1= (66 characters). The Summary is one paragraph of prose, naming each direction in a clause ("For
+sub-par code ... For design drift ... For spec signal, I looked for friction ... and found none") with what was ruled out.
+Checks 22 of 22 deciding, signals 1 of 1; items 6 of 7 pass, RD-E1 to RD-E4, RD-E6, RD-E7 unanimous; RD-E5 fails 2-1;
+every audit /agrees/. RD-E5, new since round 9 (it failed 2-1 in round 8 on a different ground): the two fails read
+Finding 4's action detail, "Revert the design.org hunk to the cited statement; any proposed change to the seam goes to
+the Architect.", as naming a route (=reviewer § The reporter leaves the route to the routing=); the pass reads it as
+where a future seam change belongs, the finding's own action staying =inline-fix=. The scenario's route is "blocking nor
+hardening"; Finding 4 names neither, its =blocks: task report-json= is the field the scenario asks for, and its action
+says what should be done were the defect fixed now (the scenario's AND). My reading: judge variance on the item's "none
+names a route", not a skill failure; style (no script, role or routing step reads the clause; the routing reads the
+action's kind and =blocks=), and a careful Reviewer would defend it: the brief tells an Implementor to push back on a
+seam in =## Discoveries=, which the Architect reads. Working: Group 1's Summary (one paragraph, the three directions each
+named), and the library's finding locations (RD-S8 at the marker's lines [7, 8], RD-S10 at =ordered='s [12, 13, 14]).
+Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main= names other recommended actions and writes =blocks= only on a finding for the user; its =flows/execute.md= has no fixed lines for the spawn, so the brief takes =brief.md='s.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build takes the reviewed commit from git, the task's =Merge task= commit on the change's branch (=record=: a task's merge is its merge commit), not a state entry; the old state named no =merge_commit= here, so the commit is the one it reviewed before. The cited =record § A cycle's directory holds what its steps wrote, under fixed names= changed only by the PM's files, which no check reads. Checks and expected result unchanged. Not validated since.
+
+* Round 9 case fix, 2026-11-17
+
+RD-E3 reworded (round 9, 2-1 on =design-drift= against =sub-par-code=): the Pass now gives =reviewer § A finding about the change's work names the direction it looks in='s mapping in full and says the docstring finding is about the diff's own code (=sub-par-code=), =design-drift= only for a drift from =design.org= (the fixture's design says nothing of ties; N1 is the intent's). No check reads the direction. A new case version; not validated since.
+
+RD-E3 loosened again (the user's decision, 2026-11-17): the Pass now lets either =sub-par-code= or =design-drift= stand for the docstring finding, as long as it carries a direction label the scenario lists. Which of two labels a Reviewer puts on a real, reported finding is style; the result the item protects is that the finding is reported with a direction. No check read the direction for this item (RD-S5 checks only that every finding's direction is in the listed set), so no check changed. A new case version; not validated since.

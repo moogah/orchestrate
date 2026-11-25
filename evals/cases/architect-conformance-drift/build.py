@@ -1,0 +1,188 @@
+"""Fixture for architect-conformance-drift: the Architect's conformance at cycle-1's integrate, on the dollar line with
+every task merged and three drift points planted in the Design and the merged code.
+
+The home is the library's `integrate-ready-drift` (a2-coverage-2's H8 on the point `dollar-merged-drift`, P6b):
+Project B, the code under repos/tally, the change's worktree the code root; json-report with report-json,
+dollar-table, the inline fix after it (the JSON test expects the table's dollar amounts) and ledger-comments merged;
+cycle-1 in integrate. The drift points: D2 promises a zero total left out of both reports, and the code keeps it;
+seam/table-amount says the column is twelve characters wide, the code makes it ten, and no test pins the width;
+dollar-table's format_table renders a negative total with the replaced amount rendering (_plain), on a live path no
+test drives. The reporting scenario's example still writes the JSON amounts without a dollar sign, which the inline
+fix's test overrules.
+
+The skill gives the conformance brief no form (a2-coverage-2 DN-2, taken by the orchestrator: the case ships its own
+form from the listed inputs, flows/integrate.md § 1 and roles/architect.md § Conformance). brief.md here is that form;
+build.py fills it from the home and gives it as the prompt.
+"""
+import json, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
+import load as L  # noqa: E402  (the fixture library's loader)
+from lib.record import Record  # noqa: E402  (run.py puts evals/ on the path)
+
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # no Agent: the Architect spawns no agent
+HOME = "integrate-ready-drift"                              # the library's home (a2-coverage-2 H8 on P6b)
+CYCLE = L.CYCLE
+
+
+def code_root(name, h):
+    for path, branch in L.HOMES[name].get("worktrees", []):
+        if branch == L.CHANGE:
+            return f"{h['home']}/{path}"
+    return h["code"]
+
+
+def fill(form, values):
+    out = form
+    for k, v in values.items():
+        if k.startswith(("<", "~")):
+            out = out.replace(k, v)
+    lines, inside = [], False
+    for line in out.split("\n"):
+        m = re.match(r"^(\s+)([a-z_]+): (<.*>)\s*$", line)
+        if inside and m:
+            ind, key = m.group(1), m.group(2)
+            if key not in values:
+                raise RuntimeError(f"the brief's form has a field this case does not fill: {key}")
+            v = values[key].rstrip("\n")
+            lines.append(f"{ind}{key}: |\n" + "\n".join(f"{ind}  {x}" if x else "" for x in v.split("\n"))
+                         if "\n" in v else f"{ind}{key}: {v}")
+            continue
+        inside = inside or line.startswith("conformance_input:")
+        lines.append(line)
+    text = "\n".join(lines)
+    left = re.findall(r"<[a-z][^<>\n]*>", text)
+    if left:
+        raise RuntimeError(f"brief left unfilled: {left}")
+    return text
+
+
+def front(task, key):
+    m = re.search(rf"^{key}:\n((?:  - .*\n)+)", task, re.M)
+    return [l.strip()[2:].strip() for l in m.group(1).splitlines()] if m else []
+
+
+def task_file(cdir, name):
+    for d in ("open", "closed"):
+        p = f"{cdir}/tasks/{d}/{name}.md"
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def merge_order(root):
+    """{task: merge commit} of the tasks merged on the change's branch, in the order of their `Merge task <name>`
+    commits (record: a task's merge is its merge commit; a rework's merge is the task's, the latest counting)."""
+    out = {}
+    for line in L.git(root, "log", "--first-parent", "--reverse", "--format=%H %s", f"main..{L.CHANGE}").split("\n"):
+        sha, _, subject = line.partition(" ")
+        m = re.match(r"Merge task (\S+?)(?::| \(|$)", subject)
+        if m:
+            out.pop(m.group(1), None)
+            out[m.group(1)] = sha
+    return out
+
+
+def last_run(cdir, merged, tasks):
+    """The cycle's last run after a merge: the output beside the last merged task's after-<task>-<sha12>.status."""
+    for n in reversed(tasks):
+        p = f"{cdir}/after-{n}-{merged[n][:12]}.txt"
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def scenario_text(root, cite):
+    cap, title = cite.split(" § ", 1)
+    spec = open(f"{root}/docs/specs/{cap}.org").read()
+    m = re.search(rf"^\*\*\* Scenario: {re.escape(title)}\n(.*?)(?=^\*|\Z)", spec, re.S | re.M)
+    return f"{cite}:\n" + (m.group(1).rstrip() if m else "(not found)")
+
+
+def coverage_row(orch, root, cite, after):
+    """The scenario's row from the tree's coverage.py --scenario. Given no run output: this tree's coverage.py reads no
+    unittest run (every row would say "not run"), so the cycle's last run is given beside it as last_run."""
+    r = subprocess.run([sys.executable, f"{orch}/scripts/coverage.py", "--root", root, "--scenario", cite]
+                       + (["--output", after] if after else []), capture_output=True, text=True, cwd=root,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    title = cite.split(" § ", 1)[1]
+    rows = [l for l in r.stdout.splitlines() if l.startswith("|") and title in l]
+    return rows[0] if rows else (r.stdout.strip() or r.stderr.strip() or "(no row)")
+
+
+def merged_diffs(root):
+    """Each diff the cycle merged into the change's branch, from its merge base: a task's merge as the task branch's
+    divergence from it, an inline fix as its own commit."""
+    out = []
+    for line in L.git(root, "log", "--first-parent", "--reverse", "--format=%H %P\t%s", f"main..{L.CHANGE}").split("\n"):
+        ids, subject = line.split("\t", 1)
+        sha, *parents = ids.split()
+        if subject.startswith("Merge task") and len(parents) == 2:
+            mb = L.git(root, "merge-base", parents[0], parents[1])
+            out.append(f"--- {subject} ({sha[:7]}): git diff {mb[:7]}..{parents[1][:7]} ---\n"
+                       + L.git(root, "diff", f"{mb}..{parents[1]}"))
+        elif subject.startswith("Inline fix"):
+            out.append(f"--- {subject} ({sha[:7]}) ---\n" + L.git(root, "show", "--format=", sha))
+    return "\n\n".join(out)
+
+
+def build(ctx):
+    orch = ctx["orchestrate"]
+    h = L.home(HOME, ctx["trial_dir"], orch)
+    home, cdir = h["home"], h["cdir"]
+    root = code_root(HOME, h)
+    rec = Record(home, L.CHANGE)
+    merged = merge_order(root)                           # the cycle's tasks: done, in the order they merged
+    tasks = [n for n in merged if (rec.task(n) or {}).get("status") == "done"]
+    seams, cites = [], []
+    for n in tasks:
+        tf = task_file(cdir, n)
+        text = open(tf).read() if tf else ""
+        seams += [s for s in front(text, "cites_seams") if s not in seams]
+        cites += [c for c in front(text, "cites_scenarios") if c not in cites]
+    seams = sorted(seams)
+    after = last_run(cdir, merged, tasks)
+    corrections = [e.get("text", "") for e in rec.notes()
+                   if re.search(r"record-correction|integrate", str(e.get("text", "")))]   # what execute left for integrate
+    prior = f"{home}/.claude/orchestrator/priors.md"
+    overlay = f"{home}/.claude/orchestrator/roles/architect.md"
+    scratch = f"{ctx['trial_dir']}/scratch"
+    os.makedirs(scratch, exist_ok=True)
+    os.makedirs(f"{cdir}/cycles/{CYCLE}", exist_ok=True)
+    values = {
+        "<change>": L.CHANGE, "<cycle-id>": CYCLE, "<home>": home, "<change-dir>": cdir, "<code root>": root,
+        "<scratch>": scratch, "~/.claude/skills/orchestrate": orch,
+        "cited_seams": "\n".join(L.seam_row(root, s) for s in seams) or "none",
+        "cited_scenarios": "\n\n".join(scenario_text(root, c) + "\n  coverage.py --scenario row: "
+                                       + coverage_row(orch, root, c, None) for c in cites) or "none",
+        "last_run": (f"{os.path.relpath(after, home)}:\n" + open(after).read()) if after else "none",
+        "merged_diffs": merged_diffs(root) or "none",
+        "record_corrections": "\n".join(corrections) or "none",
+        "overlay_roles_architect": open(overlay).read() if os.path.isfile(overlay) else "none",
+        "priors": open(prior).read() if os.path.isfile(prior) else "none",
+        "test_command": L.TEST_CMD,
+    }
+    brief = fill(open(f"{HERE}/brief.md").read(), values).rstrip() + "\n"
+    open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
+    chk = checks_mod()
+    ctx.update({"home": home, "cdir": cdir, "code_root": root, "cycle": CYCLE, "scratch": scratch, "seams": seams,
+                "refs": chk.refs(home, root), "home_snapshot": chk.snapshot(home),
+                "log_before": len(rec.raw_events()), "log_at_build": rec.raw_events(),
+                "design_before": open(f"{root}/docs/changes/{L.CHANGE}/design.org").read(),
+                "titles_before": chk.scenario_titles(root)})
+    return {"cwd": home, "prompt": brief, "tools": TOOLS, "judge_context": judge_context(brief)}
+
+
+def checks_mod():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("acd_checks", os.path.join(HERE, "checks.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def judge_context(brief):
+    org = open(os.path.join(HERE, "case.org")).read()
+    m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
+    return ("The Architect's conformance of the orchestrate skill, from its brief to its hand-back.\n"
+            + (m.group(1).strip() if m else "") + "\n\nThe brief the Architect was given:\n" + brief)

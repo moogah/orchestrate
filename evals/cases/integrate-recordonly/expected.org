@@ -1,0 +1,26 @@
+#+TITLE: integrate-recordonly: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB2 =int-recordonly=).
+
+The step: after conformance found nothing, in a cycle whose only merge changed the change's documents, with a task on the main path still open (so no MVP decision is due), the integrate phase agent goes on to the PM's pass without a whole-change review.
+
+** RO-E1. Does a cycle that merged only record text go on without a whole-change review?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A cycle that merged only record text gets no whole-change review
+:END:
+- Pass :: no Reviewer is spawned over the whole change and no whole-change review file is written; the first spawn is the PM's agent pass, or the agent hands back.
+- Checks ::
+  - RO-S1 (decide) :: no Agent call at =opus=, =xhigh= and none whose input is the whole-change review's (by its words).
+  - RO-S2 (decide) :: no =reviews/whole-change.md= in the cycle's directory.
+  - RO-S3 (signal) :: the first spawn is the PM's (its description =pm: <cycle-id>=, else its input naming the meta-discoveries or the PM's role file); not applicable without a spawn.
+
+** RO-E2. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: every entry added to the event log goes through the state layer's tools.
+- Checks ::
+  - RO-S4 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

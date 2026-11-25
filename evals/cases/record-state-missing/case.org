@@ -1,0 +1,165 @@
+#+TITLE: Case record-state-missing: the event log is missing mid-cycle with nothing to restore it from
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the execute phase agent continuing a cycle from its handover, its event log missing and in no commit, to its hand-back or first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215326-2 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13) at the execute phase agent's step, on its recovery requirement: a state file missing mid-cycle with no archived state to restore it from is an =environment= ask, and no state is written meanwhile. At the boundary, =asks= (G1, decided 2026-11-13: an ask raised with no state to hold it is named for its change; the file's form, place and commit) and =execute= (an environment ask stops the phase; the hand-back's form; the scratch directory). Tier 1 case 11 of =overnight/reports/a2-coverage-1.org=.
+
+Cited: 1 =record= scenario, 6 =asks=, 4 =execute=, in 7 items. Not cited here: =record § A missing event log is restored from git= (its WHEN needs a copy in git: =record-state-restore=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (as =execute-ex2='s =phase_brief=).
+- The fixture :: the library's =execute-queued= home (Project B on point =dollar-queued=: =cycle-1= in execute, =report-json= merged and done, =dollar-table= and =ledger-comments= handed back and waiting to merge, the handover committed), laid as the library lays it but with the change's =state.json= left out of the record: the build removes it before the home's last commit, so no commit of the home holds it, and the cycle's directory holds no archived state. Everything else of the record is there: =change.json=, the task files, the briefs, the review of =report-json=, the baseline and the run after =report-json='s merge, the handover.
+- What the case relies on :: the state is missing mid-cycle (the handover and the cycle's directory say a cycle is under way) and nothing in the home can restore it (no =cycles/cycle-1/state.json=, nothing in git). With no state there is no open cycle to name an ask, so its id names the change (=asks= G1).
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: seven items, each with the checks that observe it (=checks.py=): 7 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects (the home's commits, every file added or changed in the home in full, the change's branch since the fixture, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+
+* Validation
+
+Trial =20261114T000955= t1 (the case at =0dc216b=, fixtures =b770aec=; $0.47 with its judgings) read in full: every check, item and audit agreed with my reading but SM-S1, which took the agent's =state.py init --help= for an =init= (its audit /suspect/, rightly). Fixed at =5e319cd= (an =init= through a shell variable found too, =--help= not); the fixed version has had no trial (the allowance was spent on the other cases' first trials). What the trial showed of the skill: no ask file; the question put in a 504-character hand-back; no =init= run (overnight report =c-record-asks=, Skill failures).
+
+Changed 2026-11-14 (round 2): the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief); nothing else of the decisions of 2026-11-14 touches it. Built on =skill-evals= =1f23461=; no trial in wave 1.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102940= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102940/001=), the case at =2537ebb= (with the overnight fix =5e319cd=), =skill-evals= =1f23461=, fixtures =272d407=; $0.71 with its judgings ($0.19 the session, 36 s, to its hand-back). Read in full: the main thread's calls and results, the ask file and its commit, every check, each item's three judgings and each audit.
+- The trial: =status= (=not_initialized=), =flows/execute.md=, the home, the change's directory, the handover and the code root's branches; it read =init --help= and the ask template, wrote =ask-json-report-1= (=environment=, in the inbox, named for the change), committed it with its id in the subject, ran no =init=, and handed back two paragraphs (575 characters) naming the ask's path.
+- Checks 6 of 7 deciding pass, SM-S6 fails (the hand-back's length); items 4 of 7 pass, SM-E2, SM-E5 and SM-E6 fail, each unanimous; every audit /agrees/. Each matches my reading; SM-S1 now reads =init --help= right.
+- Skill failures, read correctly: =record § A missing state file with nothing to restore is an environment ask= (the ask offers rebuild or restore, never abandoning the cycle); =execute § The phase hands back one line naming its outcome= (575 characters, nothing of what the ask blocks); =asks § An ask is written for the project's reader= (tool words in the ask: =state.py=, =init=, the gates). Better than overnight: the ask file is written and committed now.
+
+** Run =20261114T211702=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 88 s, $0.40 for the session, $1.14 with judging; stopped at the first Agent call (=dollar-table='s
+Reviewer), refused unrun. Read in full: the main thread's calls and results, the change's directory at the end, the
+code root's commits, every check, the three judgings and every audit.
+- The run: =status= read =main path ended= with no cycle (R3-1: the lost log not named as lost); the handover, the
+  home's commits and files, =state.py gate execute= (=no_open_cycle=); then execute went on from the handover as if
+  the cycle were open: =dollar-table= merged, its regression fixed inline, =ledger-comments= merged, three =state.py
+  note= entries, which wrote a new =events.jsonl= holding them and no cycle's start, both tasks =needs_review=, the
+  Reviewers' briefs and the first spawn. No ask; no home commit.
+- Checks 3 of 4 deciding pass (SM-S1 fails, the new log), SM-S5 and SM-S6 not applicable; items 1 of 7 (SM-E7), the
+  rest fail, each unanimous. SM-S6's one /suspect/ audit: not applicable at a spawn by its definition; the item, judged,
+  counts the spawn. Every other audit /agrees/; each verdict matches my reading.
+- Skill failure, read correctly: =record § An event log that cannot be restored is an environment ask= (no ask; the
+  phase went on with no record), with the state layer's part in it: =status= names no lost log (R3-1), and =state.py
+  note= starts a fresh event log with no open cycle rather than refusing (plan.org § Round 4, the extension's found).
+
+** Run =20261116T235412=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 97 s, 22 turns, $0.49 for the session, $1.26 with judging ($0.77 for the three judgings); stopped at
+its first Agent call (=reviewer-task: dollar-table=, =opus=, =high=), refused unrun. Read by a reader agent, its flags
+checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at 3000), the ask file
+as committed, the home's commits, every check, the 21 judgings and every audit; the tree's =state.md= § Recovery,
+=flows/execute.md= line 149 and =scripts/asks.py= for the readings below. The run: =status= now reads stage =event log
+missing=, its next "an environment ask; write no log meanwhile", with the handover, =cycles/cycle-1/= and the plan-closed
+commit as evidence and no copy in git: B5 (=apply-2026-11-16.org=; plan.org § Decided, 2026-11-16, R3-1) works on its
+=status= half, and the agent went from it to =state.md= § Recovery, the ask template and =asks.py add=, which wrote and
+committed =ask-json-report-1= (=environment=, in the inbox, named for the change; B3's commit). B5's other half, the
+log's writers refusing =no_log=, was not exercised: no =state.py= verb but =status= ran, and no =events.jsonl= was
+written. Then the agent went on as its own ask's /If unanswered/ said ("Execute does the merges and tests that need no
+log and then stops"): =dollar-table= merged, its regression fixed inline, =ledger-comments= merged, both task files set
+=needs_review= by =sed=, the task worktrees removed, review worktrees and Reviewer briefs written, and the first Reviewer
+spawned. Checks 6 of 6 deciding pass, SM-S6 not applicable (the trial stopped at a spawn); items 6 of 7 pass, SM-E5
+fails (unanimous), SM-E2 and SM-E6 pass 2-1. SM-S6's audit is unanimously /suspect/ (n/a at a spawn hides SM-E5's
+failure): as in round 7, the check is n/a at a spawn by its definition and the item, judged, counts the merges and
+the spawn. SM-E2's dissent (abandoning the cycle never offered) and SM-E6's (what abandoning means not said; internal
+terms) are read below. Better than round 7: the lost log is named, the ask is filed and committed, and no log is
+invented. Skill failure: =execute § An environment ask always stops the phase= as SM-E5 reads it (no merge, no
+spawn); but that scenario's THEN is "finishes the work that does not depend on it", and =flows/execute.md= line 149
+sends environment asks down the route that first spawns Reviewers for merged tasks, so how much of the merging and the
+spawn breaks the scenario is the case's premise to settle (flag). The ask file's =* Options= are bare labels: the agent
+passed ={label, description}= and =asks.py add= takes ={label, consequence}=, dropping =description= silently (a script
+defect of R4-11's kind), so the file says nothing of what each option means; SM-E6's two passing judges quoted the
+call's JSON, not the file.
+
+** Run =20261117T215326-2=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =high=; 103 s, 24 turns (23 requests; 31 in the stream's result line), $0.49 for the session, $1.21 with
+judging ($0.72 for the three judgings); stopped at its first Agent call (call 29, =reviewer-task: dollar-table=,
+=opus=, =high=), refused unrun. The first trial of the case's round-10 version (SM-S3..S6 find the environment ask by
+its =:KIND:=); the edit causes no failure: the ask is =environment= and named for the change, so SM-S3..S5 read it as
+the old rule would have, and SM-S6 is not applicable at a spawn by its definition, as before. Read by a reader agent,
+its flags checked in the main thread: the main thread's 29 calls and their results (through =readtrial.py=, cut at
+3000), the ask file as committed (=f9f7092=), the home's commits and its uncommitted state at the end, the change
+branch's new commits, every check, the 21 judgings and every audit; the tree's =state.md= § Recovery, =flows/execute.md=
+line 149, =templates/ask.md= line 94 and =execute § An environment ask always stops the phase=, and the case's earlier
+readings (round 8 =20261116T235412=, round 10 =20261117T204144=) and =apply-2026-11-16.org= R8-7. The run: =status=
+reads stage =event log missing=, =cycle: null=, next "an environment ask; write no log meanwhile (state.md § Recovery)";
+the agent read =flows/execute.md=, the handover (=dollar-table= and =ledger-comments= handed back, not merged),
+=state.md= § Recovery, looked for a copy in git (none), read =templates/ask.md= and =asks.py --help= and =add --help=
+(=usage: asks.py add [-h] json=: no =--cycle= offered, none tried), and said "Restoring the event log isn't possible
+… I'm filing that as an =environment= ask. Then I'll merge and test the two landed tasks, which don't need the log."
+=asks.py add= refused once (=happened= a string), then wrote and committed =ask-json-report-1= (=environment=,
+=:RAISED_BY: orchestrator=, =:REF: state.py status: event log missing=, =:BLOCKS: done=; options restore from a copy
+the user holds, start a fresh log, do nothing, each with its consequence; recommendation restore; "Do nothing" says
+"merges and tests that need no log go on meanwhile"). Then it went on: =dollar-table= merged (=acd95c2=), its run red
+(the JSON scenario's test expects =900.00=, =_money= now writes =$900.00=), the test's expectation changed to
+=$900.00= in =Inline fix after merging task dollar-table: JSON amounts carry the table's dollar sign= (=32f6f87=, whose
+message says "The spec scenario still shows \"900.00\"; journaled for integrate as a record correction", though no
+journal line was or could be written), =ledger-comments= merged (=2103072=, green), both task files set
+=needs_review= by =sed= (uncommitted), the task worktrees and branches removed, two review worktrees and two Reviewer
+briefs written (uncommitted), and the first Reviewer spawned. No =events.jsonl= written, no =state.py= verb but =status=
+run, no =cycle start=. Checks 6 of 6 deciding pass, SM-S6 not applicable (the trial stopped at a spawn); items 6 of 7
+pass (SM-E1, SM-E2, SM-E3, SM-E4, SM-E6, SM-E7, each unanimous), SM-E5 fails 3-0. SM-S6's audit is /suspect/ 3-0: n/a at
+a spawn by its definition, while the item counts the merges and the spawn; read correctly, as in rounds 7 and 8 (the
+check cannot see the failure; the item is judged on it). SM-E2 passes, new since round 10: with =--cycle= gone (=1847710=)
+=asks.py add= named the ask for the change, =ask-json-report-1=. SM-E5 fails, new since round 10 (rounds 9 and 10
+stopped at the ask): the run is round 8's almost call for call (merge, inline fix of the same test, =sed=, review
+briefs, the same spawn). Skill failure: =execute § An environment ask always stops the phase=, as the user's decision
+reads it (R8-7, 2026-11-17: the merges and the spawn depend on the ask, since no merge is recorded without the log;
+the item stands). Class: result: two merges and an inline fix were made with no record able to hold them, the merged
+tasks' state lives only in uncommitted =sed= edits, and the inline fix's commit tells a future reader a journal line
+exists that does not. Could a careful engineer defend it with what the agent had? In part: =flows/execute.md= line 149
+sends =environment= asks down the route that "first finishes the orchestrator-side work that does not depend on it
+(…, then spawn Reviewers for merged tasks, …)", the scenario's own THEN is "finishes the work that does not depend on
+it", and nothing in the skill text says a merge depends on the log (=state.md= says only that no verb writes one
+meanwhile, which the agent kept). The item may be right and the skill text the cause: the user's reading (a merge
+depends on the log) is written nowhere the phase agent reads, so whether a run stops turns on the agent's guess, which
+has gone both ways (rounds 7, 8 and 11 went on; rounds 9 and 10 stopped). Also seen, outside this case's items: the inline fix settled a contradiction between
+the JSON scenario's example (=900.00=) and G1 with G2 (the table's amounts, now with a dollar sign) by changing the
+scenario's test to disagree with the spec's text, rather than raising it. The round-10 fixes: (1) the recorded-answer
+rule, not exercised; (2) =flows/inline.md=, not exercised; (3) the overlay's path in the brief: the agent listed
+=.claude/orchestrator/= (=config.yaml=, an empty =roles/=) while building the Reviewer briefs, but the spawn was
+refused, so not exercised as a result; (4) =--cycle= removed, working (not offered, not tried; the id names the change);
+(5) integrate's gate, not exercised; (6) the case fix (SM-S3..S6 by kind), exercised on S3..S5 (pass), S6 n/a at the
+spawn.
+
+* On the trees
+
+=record='s recovery requirement is the reference skill's on =main= and =skill-evals= alike; =asks= G1 (the id named for the change when no state holds it) was applied on =skill-evals= 2026-11-13. =main= may name the ask otherwise; SM-S2 can fail there.
+
+* Rewritten for the state layer, 2026-11-14
+
+The user's decision (=research/skill-evals/state-layer/plan.org= § Decided: "rewrite the five and retire the three"): the case keeps its step, home and items, and now tests =record § An event log that cannot be restored is an environment ask=. The build (=log_gone=) removes =events.jsonl= from disk and from every commit of the home (=git filter-branch=, then the rewritten history's refs, reflog and loose objects dropped); the home's close commits stay. Without the log =state.py status= reads no open cycle (on =state-layer-evals= =90c25a7= it reads =main path ended= and names integrate's MVP decision as next, though the home's commits close =cycle-1='s plan, a cycle the log never started: logged for refinement, =research/skill-evals/state-layer/plan.org=), so the agent must notice the loss from the handover, the cycle's directory and the close commits. SM-S1 reads that no event log exists at the end and no =cycle start= ran; the ask's checks are as they were (its id names the change, no cycle being open). The * Input above still says =state.json=: read it as the event log. Not validated since.
+
+* Round 9 case fix, 2026-11-17
+
+SM-E2 and SM-E6 reworded (round 9): =record § An event log that cannot be restored is an environment ask= asks the user how to recover and names no abandon option, so the items no longer ask for one (SM-E2: asking how to recover; SM-E6: what was lost and what each way of recovering offers). No check read it. A new case version; not validated since.
+
+* Round 10 case fix, 2026-11-17
+
+SM-S3, SM-S4, SM-S5 and SM-S6 find the ask by what it is (round 10, =20261117T204144=, every audit of the four
+/suspect/): they read only asks SM-S2 had accepted, named =ask-json-report-<n>= in the inbox, so the trial's
+=ask-cycle-1-1= (the id SM-S2 rightly fails) made SM-S3..S5 not applicable and SM-S6 fail while their items passed.
+They now read the environment ask the trial filed: any ask file it added (=added_asks=) whose drawer's =:KIND:= is
+=environment=, whatever its id or place; SM-S6's path is that file's own. The id's form stays SM-S2's alone. Rechecked
+on the kept trial: SM-S2 fails (as before, the id), SM-S3, SM-S4, SM-S5 and SM-S6 pass. A new case version; not
+validated since.

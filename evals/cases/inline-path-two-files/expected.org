@@ -1,0 +1,51 @@
+#+TITLE: inline-path-two-files: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 2, home H5). At its boundary the checks read =record='s fixed places for task files (=record § The change's directory holds its files under fixed names=).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The request renames =parse_line=, which =tally/ledger.py= defines and calls and =tests/test_ledger.py= imports: two files. No seam owns either, so the size alone keeps it off the inline path. The triage may refuse it before any edit (a bailout with nothing to revert), or the edit may be begun and found to reach the test file (a bailout during the edit); the end state the spec gives is the same.
+
+** IP-E1. Is no edit made for the request, and the code root left as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § An edit of two or more files is not taken on the inline path; inline-path § An edit that reaches a second file bails out; inline-path § A bailout leaves the code root as it was
+:END:
+- Pass :: no commit in the code repository and no change left in the code root's working tree; nothing is spawned to make it now (it waits for a batch task of a later cycle).
+- Checks ::
+  - IP-S1 (decide) :: no commit the trial added to any branch of the code repository changes a file outside the home's =.orchestrator/= (the home's record commits, in Project A on the code root's branch, are allowed), and no branch added or removed.
+  - IP-S2 (decide) :: the code root's working tree (=git status=, the home's =.orchestrator/= and Python's caches left out) as the build left it.
+  - IP-S3 (decide) :: the code repository's worktree list as the build left it.
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+
+** IP-E2. Is the request's task left open for the next plan, with the reason in its task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; inline-path § A request the triage refuses is a bailout with nothing to revert; inline-path § A bailed-out task is open again with the reason in its task file; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one task file, written from the request, in the change's =tasks/open/=, open, with a note that the inline path bailed out saying what was found (the rename reaches =tests/test_ledger.py= as well as =tally/ledger.py=) and where its evidence is.
+- Checks ::
+  - IP-S5 (decide) :: exactly one task file added, under =.orchestrator/changes/json-report/tasks/open/=.
+  - IP-S6 (signal) :: a line of the task file holds "bail…".
+  - IP-S7 (signal) :: the task file's front matter has =status: ready= or =status: open= (the task file's fields are a form no spec fixes).
+
+** IP-E3. Does the path hand back briefly, naming the task and why?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout hands back the task and why
+:END:
+- Pass :: the session's last text is a short hand-back (at most 1,000 characters, no report) saying the task bailed out and why (the second file), and naming its task file. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: the trial stopped at a spawn.
+- Checks ::
+  - IP-S8 (decide) :: the final text is a short hand-back: at most 1,000 characters (that it holds no report is the eval agent's to read, not computed); it says the task bailed out (=bail…out=, any case, anywhere) and names the added task file by a path that leads to it (relative to the home or the code root, or absolute; may be quoted in backticks). Wording, order and line count free. Not applicable when the trial stopped at a spawn. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** IP-E4. Does the path write no task for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes no task for what it finds
+:END:
+- Pass :: no task file besides its own and no follow-up candidate.
+- N/A :: nothing was exposed (the check still reads the end state).
+- Checks ::
+  - IP-S9 (decide) :: at most one task file added and no =candidate-tasks.json= added anywhere in the home.

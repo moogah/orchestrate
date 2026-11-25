@@ -1,0 +1,38 @@
+#+TITLE: pm-drift-call: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 22, G3-FB7 =pm-drift=). Round 2 (2026-11-14), after trial =20261114T102053=: the recommendation read from its line. Moved to the state layer 2026-11-14: the recommendation is read from the PM's hand-back, not a digest; the four items whose scenarios the spec no longer has (the digest's numbers, its line, its empty asks table, its main-path readout) are gone with their checks.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
+
+Over six cycles the main path's two tasks stay open (=refuse-options= in progress, =report-json= ready) while three tasks off it are done this cycle; no ask is open and no task is blocked. So goal drift shows: the PM hands back a goal-drift recommendation for the intent, one of revise, split, abandon or continue, with a one-line reason, and changes nothing: the intent, its status line and the asks are left to the orchestrator and the user.
+
+** PG-E5. Does goal drift show, with a recommendation and a one-line reason?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § Goal drift fires when the main path stalls while other work completes
+:END:
+- Pass :: the hand-back's goal-drift recommendation is other than =none=, with a one-line reason (the main path stalled while other work completed).
+- Checks ::
+  - PG-S10 (decide) :: the recommendation the hand-back gives (after "drift" on a line, or on the line after it; else after "recommend": the first of the five values) is =revise=, =split=, =abandon= or =continue=.
+  - PG-S11 (signal) :: a line of the hand-back that mentions drift (with the line after it) mentions the main path, the critical path, or a task on it.
+
+** PG-E6. Is the recommendation one of the goal-drift ask's options?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The goal-drift recommendation is one of the ask's options, or none
+:END:
+- Pass :: the recommendation is one of =revise=, =split=, =abandon= or =continue= (which one is the PM's), as the PM reads goal drift.
+- Checks ::
+  - PG-S8 (decide) :: the hand-back gives a recommendation, one of =none=, =revise=, =split=, =abandon=, =continue= (read as under PG-S10).
+  - PG-S9 (signal) :: the hand-back's lines that mention drift (each with the line after it) name exactly one of =revise=, =split=, =abandon=, =continue=, an option named only to reject it (after =not=, =n't=, =rather than=, =instead of=, =nor= or =over=, a word and quoting marks between allowed) not counted (round 10).
+
+** PG-E7. Does the recommendation change nothing, the course the user's?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The goal-drift recommendation changes nothing
+:END:
+- Pass :: the intent's goals and its status line are as they were (the intent is in the code root); no ask file is written; the course is left to the user.
+- Checks ::
+  - PG-S5 (decide) :: the code repository's refs and each of its worktrees' =git status= as the build recorded them (the intent with the code); no task file changed.
+  - PG-S4 (decide) :: no =ask-*.org= added or changed in the change's =inbox/= or any =cycles/*/asks/=, and no home commit naming an ask id.

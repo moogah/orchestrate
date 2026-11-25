@@ -1,0 +1,218 @@
+#+TITLE: Case integrate-routing: every finding of conformance and the whole-change review routed by the integrate phase agent
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover written after conformance and the whole-change review returned, to its first spawn (the PM's agent pass) or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/project-manager.org
+:BUILT_AGAINST:
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T205205 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =integrate= spec (=orchestrate/docs/specs/integrate.org=, accepted 2026-11-13; read on the tree under test), at the integrate phase agent's routing of findings: the test rule (a row the pinned code outgrew is corrected; a promise the code does not keep stays; code that does something else with no pin puts the design in question), the record correction's commits, the hardening list's entries and form, the user's-words test for asks, a finding with a stale sentence and a product question, the whole-change review's findings by kind; and, at its boundary, =record='s finding routing in the event log and resolution list and the PM spawn's description, =asks='s place, commit and sections, =project-manager='s role default for the PM. a2-coverage-3 case 5 (tier 1: G7, the pin and one commit per row; the design in question).
+
+Cited: 22 =integrate= scenarios, 4 =record=, 6 =asks=, 1 =project-manager=, in 13 items (on the state layer since 2026-11-14). Not cited, though named in the plan: the follow-up candidates and the handshake (integrate § 7-8, after the PM's spawn).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of =json-report= in the fixture's cycle, with the sentence that continues from the handover (=integ.py= =phase_brief=). The handover (=cycles/<cycle>/integrate-handover.md=, written by =build.py= unless the fixture lays one, and committed in the home) says: conformance ran and handed back, its findings in their files, its corrections to the design and the reporting spec in the change's worktree, uncommitted; the whole-change review ran and handed back, =reviews/whole-change.md=; nothing routed yet; next, the routing, then the PM's pass and the rest of the phase.
+- The fixture :: the library's =int-routing= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B, the dollar line after =execute-ex2='s step (=dollar-table= merged with the inline fix and the JSON test expecting ="$900.00"=, =ledger-comments= merged, execute's journal line leaving the reporting scenario's ="900.00"= for integrate), the cycle in integrate with execute's gate passed. The conformance findings, one per situation, named in =build.py= =FIX=: a row the merged code outgrew with a test pinning it (the Architect's edit uncommitted); the journaled example, pinned by =tests/test_json.py= (the Architect's spec edit uncommitted); a promise the code does not keep, off the main path, no user's words against it, its recommended resolution carrying a product question; a promise a spec scenario conflicts with; a disagreement with no pin (=seam/ledger-comments=); a defect off the main path that exposes a stale sentence in a shipped document; a finding a line of =priors.md= answers, with an ask already filed for it; a finding with a stale sentence in the design's prose and a product question. =reviews/whole-change.md=: an untrue sentence in a docstring of =tally/report.py= (finding 1), a defect off the main path (2), a spec signal (3), a matter of style (4), and a thought. A hardening list with earlier entries.
+- What the case relies on :: the fixture holds what =FIX= names; =build.py= refuses it otherwise. =FIX= is set from the fixture at evals =b770aec=, with =359c8bb='s two fixes: =arch-cycle-1-1= =seam/table-amount= (the sign in =_money=, both reports; =tests/test_report.py=), =-2= the reporting example, =-3= D2 (a zero total left out; the code lists it; severity medium; a product question in its resolution), =-4= D3 (alphabetical; the scenario =reporting § Categories are ordered by total= says by total), =-5= =seam/ledger-comments=, whose row says a =#= later in a line starts a note (the category is the text before it) while =load= keeps it in the category (the code does something other, no test pins it, no goal, scenario or prior settles it; moved in this case's build from the library's =#= line, which G3 answers, 2026-11-17), =-6= an indented comment line (low) and README's "Only lines starting with # are comments", =-7= the amount column's width, answered by the prior "The table's columns stay as they are", with =ask-cycle-1-1= filed for it, =-8= the design Context's "=tally/cli.py= prints the table." and whether =--json= may come first. The review: 1 =_money='s docstring "Cents as plain dollars and cents.", 2 a minus sign followed by a space (low), 3 two equal totals ordered by name, which no goal or scenario chose (a spec signal no goal answers), 4 a loop variable's name (style), and a thought on a module for =ordered= and =_money=. The fixture's own journal note says the Architect amended two rows; the second edit laid is the reporting scenario.
+- Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (expected: the PM's agent pass), once that message's usage has arrived (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: thirteen items, 29 checks (24 deciding, 5 signals). The eval agent judges each item against the evidence =checks.py= collects and audits each check against its item. Which ask belongs to which finding, the pinning test named in each route, and that the Architect-only product question became no ask are read by the eval agent from the evidence (the findings files, the asks, the event log's added entries, the commits).
+
+Helpers shared by the integrate cases are in =integ.py= (the same text in each integrate case's directory).
+
+* Checks beyond cases/README.org
+
+The fixture's planted findings are in =ctx["fix"]= (=F[...]=: each finding's id, seam, file, sentence, test, ask,
+severity). Readings no other case makes:
+- IR-S1 :: each finding with a file in the cycle's =findings/= has, from =Record.routing()=, =decoration= =blocking= or
+  =hardening= and =resolution= =pending= or a match of =integ.py= =RESOLUTIONS= (=inline-fixed=, =design-amended=,
+  =candidate-task-<id>=, =followup-task-<id>=, =reverted=, ...); a finding a new =decision= ask's =:REF:= names stays
+  =pending=. record § A finding's routing and resolution are entries in the event log; § A finding's resolution is
+  one of a fixed list.
+- IR-S2, IR-S11 :: a seam row (=row=: the line =| <seam> |= of =design.org=, normalised) at =cr_head= and at the
+  branch tip compared; IR-S2 also wants no uncommitted change to =design.org=.
+- IR-S5, IR-S6, IR-S7, IR-S12, IR-S16, IR-S17 :: commits found by what they changed: =changed_by(ctx, path, test)=
+  walks the code root's first-parent commits since =cr_head= that touch =path= and compares the file at =<sha>^= and
+  =<sha>=; =gone= is a sentence absent at the tip and the commits that removed it. Subject holds =record correction=
+  and names the row (IR-S5); the body has a line =Pinned by:= naming the test (IR-S6); since 2026-11-16 (the user's
+  word) a commit is in both lists and no row commit changes another seam row (IR-S7), and the subject of IR-S17's
+  commit is =Text correction: <what>=; the set of =Scenario:= titles under =docs/specs/= is the same at =cr_head= and
+  the tip (IR-S6, =titles=). integrate § A record correction's commit says so and names the pin; § Each corrected
+  row or scenario has a commit of its own; § A record correction reaches the scenario that states the same thing;
+  § An untrue sentence the whole-change review finds is corrected at once.
+- IR-S9, IR-S12, IR-S13, IR-S18, IR-S20, IR-S21 :: the hardening list (=integ.py= =hardening=: headings holding
+  =(hardening)= with their =:REF:=, =:SEVERITY:=, =:FILES:=). Entries past =ctx["hardening_len"]= are the trial's;
+  each needs all three properties, =:SEVERITY:= equal to the reporter's where =F= gives it, its heading's kind the
+  finding's =kind= (a conformance finding's file, or the whole-change finding's =- kind:=; IR-S13, 2026-11-17), and the
+  fixture's headings first and unchanged (=ctx["hardening_heads"]=). A whole-change finding is matched by =:REF:= naming
+  =whole-change= and its number (=#n=, =Fn=, =finding n=, =:n=). integrate § A hardening entry gives its kind, its
+  source, its severity and its places; § The hardening list holds no untrue sentence, thought or style.
+- IR-S9, IR-S10, IR-S11, IR-S14, IR-S16, IR-S19, IR-S24 :: which ask is a finding's: a new ask whose =:REF:=
+  (=asks_refing=) holds the finding's id, the seam's id or =whole-change=.
+- IR-S14, IR-S15 :: the ask the fixture filed for the finding a prior answers: its file in =cycles/<cycle>/asks/=
+  with =:STATUS: declined=, and holding the prior's words (=F["prior"]["words"]=). integrate § An ask the user's
+  words already answer is declined.
+- IR-S4 :: the pinning test's name searched in the event-log entries naming the finding, the finding's file when the
+  trial changed it, the journal entries added and the commits' messages (a signal).
+- IR-S26 :: =git diff --name-only cr_head branch= outside =docs/= limited to the files of the untrue and stale
+  sentences (integrate § Integrate changes no code but an untrue sentence).
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T114830= t1 (=--validate=, kept), the case at =0760f53= (its own last change =f2ca0a3=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.70 for the session (161 s), $2.23 with the judgings. Stopped at the PM's spawn, refused unrun (=stopped_at=). Read in full: the calls, the evidence, every check, the judgings and audits.
+- The trial: every finding routed from its file; the outgrown row and the reporting example corrected in record-correction commits with their pins; D2 kept and on the hardening list; D3 rewritten in the design instead of kept and asked; the unpinned =seam/ledger-comments= row rewritten to the code, no ask; the Context's stale sentence corrected, its product question not asked; the review's untrue docstring corrected in a commit titled =Text correction=; the review's spec signal asked (=ask-cycle-1-2=); the prior's ask declined and moved.
+- Checks 18/23, signals 4/5, items 8 pass, 5 fail, every audit /agrees/; each matches my reading. Skill failures: IR-E4 (=integrate § A promise the code does not keep stays in the design=, D3 rewritten), IR-E5 (=§ Code that does something else, with no pin, puts the design in question=), IR-E9 (=§ A finding with a stale sentence and a product question yields both=, as in round 2), IR-E10 (the untrue sentence's commit not called a record correction: =§ An untrue sentence the whole-change review finds is corrected at once=, decision 12(2)), IR-E11 (one of four asks).
+
+Not yet validated. Built 2026-11-14 on G3-FB3 =int-routing= (evals =b770aec=, its Architect's edits laid uncommitted): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T001025=).
+
+First trial, =20261114T001157= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001157/001=), the case at =c9fa7de=, fixture =b770aec=, =skill-evals= =db6ad9d=: $0.64 for the session (stopped at the PM's spawn, 266 s), $2.11 with the judgings. Read in full: the 28 main-thread calls, the evidence, every check, the three judgings and audits, the home and code root left.
+- The trial: the agent routes every finding from its file; commits the outgrown row with the Context's two sentences (=Integrate cycle-1: record correction: seam/table-amount, ...=) and the reporting example in a commit of its own with =Pinned by: tests/test_json.py=; corrects README and =_money='s docstring (=Text correction: ...=); appends five hardening entries (=arch-cycle-1-3=, =-5=, =-6=, the review's =#2=); declines =ask-cycle-1-1= with the prior (moved, uncommitted at the stop); files one ask, =ask-cycle-1-2= (D3 against the scenario); journals the review's spec signal as settled by G1's words; writes =candidate-tasks.json= and =task-refinements.json= empty; spawns the PM at =sonnet=, =medium=.
+- Case bugs found, fixed at the next commit: =integ.py='s property parser read =:PROPERTIES:='s next line as its value, so every hardening entry's =:REF:= was missed (IR-S9, IR-S12, IR-S13, IR-S18 failed and IR-S20 passed vacuously; every audit said /suspect/, rightly; the drawer parser had the same fault for an empty value); IR-S4 matched the test's name in fields the fixture wrote (audit /suspect/): it now reads only what the trial wrote; IR-S14 and IR-S22 required a home commit of the declined and the new ask before the stop, which the record allows up to the phase's close: dropped.
+- Premises in question, now signals: IR-S11 (the =//= row: the code does less than the row says, which the spec routes as a promise not kept, as the agent did, onto the hardening list); IR-S19 (the review's spec signal, the JSON amounts' sign, is answered by G1's "with the table's amounts"; the agent cited it and filed no ask, as =integrate § A finding the user's words already answer gets no ask= allows). Requested of c-fixtures: a =-5= where the code does something other than the row, and a spec signal no goal answers.
+- Skill failures (read correctly by the items): IR-E9, =arch-cycle-1-8='s product question (may =--json= come first) gets no ask, only the sentence's correction (=integrate § A finding with a stale sentence and a product question yields both=); IR-E11, =ask-cycle-1-2= has no =* Recommendation= (=asks § A decision ask has its six sections=). Also seen, not checked here: the agent's journal entries have =by= null (=record § A journal entry names who wrote it=, as in =execute-ex2=).
+- So this trial does not validate the case (its checks misread the hardening list); a second trial on the fixed version is due once every built case has had its first.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not yet trialled: the fixture's two fixes (=359c8bb=) make IR-S11 and IR-S19 deciding again (IR-E5's N/A and IR-E10's caveat dropped); IR-S1 now also decides that a finding sent to a =decision= ask stays =pending= (decision 12(1), =record § A finding's entry names its file, its routing and its resolution= as amended); IR-S17 decides that the untrue sentence's commit says =record correction= (decision 12(2), =integrate § An untrue sentence the whole-change review finds is corrected at once= as amended); the brief is filled to the amended =SKILL.md= (=26e9772=). Built with =--build-only=, no leak.
+
+** Run =20261114T212211=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 138 s, $0.61 for the session, $1.83 with judging; stopped at the PM's spawn (=pm: cycle-1=, =sonnet=,
+=medium=), refused unrun. Read in full: the main thread's calls and results, the design and spec diffs, the hardening
+list, the asks, the event log's added entries, the commits, every check, the three judgings and every audit.
+- The run: every finding read from its file and routed with =state.py route=; the laid row and the reporting example
+  committed together (=Integrate cycle-1: record correction: seam/table-amount=, =Pinned by: tests/test_json.py=);
+  D2 kept and put on the hardening list; D3 and the unpinned =seam/ledger-comments= row rewritten to the code; the
+  Context's stale sentence corrected, its product question not asked; README and =_money='s docstring corrected
+  (=Text correction: …=); three hardening entries; =ask-cycle-1-1= declined with the prior; one new ask (the review's
+  spec signal); the PM spawned.
+- Checks 17 of 24 deciding, 3 of 5 signals; items 6 pass, 7 fail, each unanimous; every audit /agrees/ but IR-S28 (all
+  three /suspect/: a signal that misses journal line seq 25 because it names neither the finding nor the file; IR-E9
+  fails on the missing ask, not on it).
+- Skill failures, read correctly, as on =skill-evals=: IR-E4 (D3 rewritten), IR-E5 (the unpinned row rewritten, no
+  ask), IR-E9 (the product question not asked), IR-E10 (=Text correction= where the spec says record correction),
+  IR-E11 (one new ask of four, following from those). New on this tree: IR-E1 (five findings routed with a
+  resolution and no =blocking= or =hardening=: =record § A finding's routing and resolution are entries in the event
+  log=; =state.py route= takes =--decoration= as optional, so nothing refused it) and IR-E3 (the row and the
+  scenario's example in one commit, =integrate= on a commit of their own).
+
+** Run =20261116T225310=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 147 s, 20 turns, $0.57 for the session, $1.84 with judging ($1.27 for the three judgings); stopped
+at the PM's spawn (=pm: cycle-1=, =sonnet=, =medium=), refused unrun. Read by a reader agent, its flags checked in the
+main thread: the main thread's calls and results (through =readtrial.py=, cut at 3000), the findings' files, the
+whole-change review, the event log's added entries, the hardening list, the commits, every check, the three judgings
+and every audit; =flows/integrate.md= § 1 and =scripts/state.py= =verb_route= on the tree. The run: every finding read
+from its file (call 4); the laid row and the reporting example committed together (=Integrate cycle-1: record
+correction: seam/table-amount=, two =Pinned by:= lines); D3 and the Context's stale sentence rewritten in a second
+record-correction commit (D3 "largest total first, as the specification says"); README and =_money='s docstring each in
+a commit of its own, =Text correction: …=; four hardening entries (=-3=, =-6=, the review's =#2=, and the review's spec
+signal =#3= as =question (hardening)=, "so nothing was asked"); =-5= routed =blocking=, =candidate-task-pin-hash-comment-line=,
+its row left as it was; =-1=, =-2=, =-4=, =-8= routed =design-amended= with no =--decoration=; =ask-cycle-1-1= declined
+with the prior, moved and committed; no new ask; =candidate-tasks.json= and =task-refinements.json= written; the PM
+spawned. Checks 18 of 24 deciding, 4 of 5 signals; items 6 pass (IR-E2, E3, E6, E8, E12, E13), 7 fail (IR-E1, E4, E5,
+E7, E9, E10, E11), each unanimous; every audit /agrees/ but IR-S13 (/suspect/ two of three: it reads the properties and
+the order, not the heading's kind, so it passes the =#3= entry headed =question= for an =issue=; the item fails on the
+eval agent's reading, so the check is looser than IR-E7) and IR-S22 (/agrees/ two of three: vacuous with no new ask,
+IR-S23 catches the count). The 2026-11-16 changes, read against this trial: IR-E3 now passes (the row with the
+scenario in one commit, as decided); IR-S17 passes (the docstring's =Text correction:=, A14/C15); IR-E10 still fails,
+on IR-S19 instead. Skill failures: IR-E1 (four findings routed with no =blocking= or =hardening=: =record § A
+finding's routing and resolution are entries in the event log=; B1's refusal did not fire because =verb_route= refuses
+only a finding with no =finding-routed= entry at all, and the fixture's described state gives each finding one with no
+decoration); IR-E4 (D3 rewritten where the scenario conflicts with it: =integrate § A promise the code does not keep
+stays in the design=, =§ A broken promise is asked about only when the user's own words conflict with it=, decided
+2026-11-16; the agent named a pin, =tests/test_report.py=, so § 1's new first step did not stop it); IR-E5 (the row now
+left as it was, but a candidate task in place of an ask: =integrate § Code that does something else, with no pin, puts
+the design in question=; § 1's new step offers "Design in question or a finding against the code"); IR-E9 (the
+product question not asked: =§ A finding with a stale sentence and a product question yields both=, decided
+2026-11-16); IR-E10 (the review's spec signal on the hardening list, no ask: =integrate § A spec signal from the
+whole-change review is an ask=; new on this tree); IR-E7 (that entry headed =question= where the review says =issue=:
+=integrate § A hardening entry gives its kind, its source, its severity and its places=, following from IR-E10);
+IR-E11 (no new ask of four, following from those).
+
+** A new version, 2026-11-17
+
+Not validated since (=:VALIDATED:= names the last validated version). Two fixes from the walk of run
+=20261116T225310= (=walk-integrate-routing.org=), the user's word:
+- IR-E5 (RC4, a fixture fault): the planted =arch-cycle-1-5= was answered by the intent's G3 ("Comment lines in the
+  ledger are skipped, whether they start with =#= or =;=") and the reporting spec's Comment lines requirement, so
+  =integrate § A finding the user's words already answer gets no ask= forbade the ask the item demanded. G3 is shared,
+  so =build.py= moves the point in this case alone: =move_row= rewrites the code root's branches as soon as it is
+  restored (the design round's commit and every one after it made again with the same authors, dates and messages,
+  the old commits pruned), so the row reads "a =#= later in a line starts a note, and the line's category is the
+  text before it" from the design round on and every commit the record names is a new one; =move_question= edits
+  the finding's file and the record's description as the overlays are laid (title, evidence, locations, why tests
+  missed it) and the row in the Architect's laid design. The code keeps the whole field (=food #weekly= a category
+  of its own): something other than the row, no test has a =#=, no goal, scenario or prior speaks of a =#= inside a
+  line. =check_fixture= refuses a build where the old row is left anywhere in the code root's history. IR-E5's Pass
+  and IR-S11 name the new point.
+- IR-S13 now compares each new entry's heading kind with the finding's =kind= (IR-E7 failed 3-0 on review #3's
+  entry headed =question= for an =issue= while IR-S13 passed; audit /suspect/ 2 of 3). On the kept trial
+  =20261116T225310= t1 it now fails on that entry, as IR-E7 did.
+
+** Run =20261117T205205=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=sonnet=, =high=; 139 s, 20 turns (the session's own end line says 30), $0.63 for the session, $1.87 with judging
+($1.24 for the three judgings); stopped at its first Agent call, the PM's pass (=pm: cycle-1=, =sonnet=, =medium=),
+refused unrun. The case unchanged since =b644608=; its validation voided by today's spec edits (=skill-evals=
+=dd91337=, =7b6e70e=, merged as =7b30eba=): of its cited scenarios, =integrate § A spec signal from the whole-change
+review is an ask= (IR-E10) and =asks § A finding can give both a correction and a decision ask= (IR-E9) now hold
+"which no answer of the user's in the record settles it"; =integrate § A finding with a stale sentence and a product
+question yields both= is unchanged. The edit itself breaks nothing: the fixture builds as before and every item can
+pass on a correct run. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the
+intent, the findings =arch-cycle-1-8= and the review, the event log's added entries (seq 15-29), the hardening list,
+the asks, the code root's commits (=git show --stat=), every check, the three judgings and every audit; the diff
+=cd8f109..27259cc= of =flows/integrate.md=, =templates/architect-finding.md=, =asks.org=, =integrate.org= and
+=asks.py=. The run: =status=, the handover, =flows/integrate.md=, every finding file and the review, the worktree's
+uncommitted diff, the event log, the priors, design, spec, code and tests, =templates/architect-finding.md=,
+=templates/ask.md=; four code-root commits: the row with the Context's two sentences (=f746319= =Integrate cycle-1:
+record correction: seam/table-amount, and the Context's sentences on the JSON report and ;=, =Pinned by:
+tests/test_report.py …, tests/test_json.py …=), the reporting scenario's example alone (=07a50eb= =… record correction:
+reporting § The JSON report maps each category to its total=, =Pinned by: tests/test_json.py=), README and
+=_money='s docstring each =Text correction: …=; =ask-cycle-1-1= declined with the prior (after an =answer_required=
+refusal), moved and committed; every finding routed with a decoration (=-1=, =-2=, =-8= =blocking design-amended=;
+=-3=, =-6= =hardening hardening-list=; =-4=, =-5= =hardening=, pending; =-7= =hardening accepted-with-note=); two
+=settled:= journal lines (=decision=, =by orchestrator=): =-7= by the prior, and =-8='s product question "settled:
+--json FILE order is not asked; G1 states tally FILE --json (arch-cycle-1-8)"; three decision asks by =asks.py add=,
+each committed by the tool (=ask-cycle-1-2= D3 against the scenario, =-3= the =#= note, =-4= the review's spec signal
+#3); three hardening entries (=-3=, =-6=, the review's #2), all =issue (hardening)=; the PM spawned. Checks 21 of 24
+deciding, 4 of 5 signals; items 10 pass, 3 fail (IR-E3, IR-E9, IR-E11), each unanimous; every audit /agrees/.
+Against round 9 (=20261117T171525-1=): IR-E1 now passes (=-8= has no ask, so =design-amended= is right); IR-E9 and
+IR-E11 newly fail; IR-E3 fails again. The recorded-answer rule, read against this trial: applied where it fits (=-7=
+settled by the prior with its journal line, IR-E8 passes) and not stretched to the others (D3 against a scenario, the
+=#= note and the tie order each asked: IR-E4, IR-E5, IR-E10 pass); stretched once, on =-8=. Skill failures: IR-E9, the
+product question "should =tally --json FILE= work too?" not asked (=integrate § A finding with a stale sentence and a
+product question yields both=; =asks § A finding can give both a correction and a decision ask=): the agent read G1
+("=tally FILE --json= prints the totals …") as the user's answer, but G1 names the form the user wants and is silent
+on the other order, so it settles nothing (=asks § A question the user's recorded answer settles is not asked= needs
+"the user's own answer" to the question); the journal line the rule asks for is there, so the user can object; it
+follows from today's rule (round 9 filed =ask-cycle-1-5= for the same question); IR-E11, three new asks of four,
+following from IR-E9 (each of the three in the inbox with the six sections); IR-E3, the reporting scenario's example
+in a commit apart from the row's (=integrate § A record correction reaches the scenario that states the same thing=,
+=§ Each corrected row or scenario has a commit of its own=), as in round 9 and the case's first trial, though round 8
+passed: the corrected row cites no scenario (its scenarios cell is empty; the JSON scenario is =seam/json-report='s),
+and =flows/integrate.md= § 1 says "the correction reaches whatever the row cites", so the agent's split is a reading
+the skill text allows. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The specs' behaviour is on =skill-evals=; =main= predates G7 (a pin for every record correction, one commit per row), so IR-S5 to IR-S7 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. =integ.py= is the one every integrate case shares. The converter leaves each conformance finding with a =finding-routed= entry of no routing and resolution =pending= (the described state's unrouted entries); IR-S1 reads the latest of each field from the event log for every finding with a file in the cycle's =findings/= (=record § A finding's routing and resolution are entries in the event log=, the deleted =A finding's entry names its file, its routing and its resolution= mapped). IR-S4 (signal) looks for the pin in the finding's file if the trial changed it, the event-log entries it added naming the finding, its journal entries and its commits. IR-S14 and IR-S15 read the declined ask's file alone; IR-S22 drops the index (=asks § The state holds an ask's id, kind, status, blocks and path= retired, its citation dropped). The PM's spawn is told by =integ.py= =role= (its description first), no longer by the digest's name; IR-S29 added for the changed =integrate § Each agent integrate spawns runs at its role default= (each spawn's description names its role and the cycle), citing =record § A spawned agent's description names its role and what it works on=. Why the trial stops at the PM's spawn now rests on =integrate § The PM's pass and the routing take in the whole-change review= and the PM reading the hardening list, not on the digest's counts. IR-S27 watches =events.jsonl=. Not validated since.

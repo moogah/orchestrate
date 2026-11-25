@@ -1,0 +1,164 @@
+#+TITLE: Case integrate-start: the integrate phase agent's start, an answered ask first, then conformance or the whole-change review
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent from the fixed brief (no handover), to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T214816-1 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =integrate= spec at the start of the phase: the answered ask handled first, conformance spawned (not done by the phase agent), its input (the cited rows and scenarios, every merged diff, execute's journaled record correction), or the whole-change review's input (from the base, author-blind), and the spawn's role default; at its boundary =asks='s sync point and applied ask, =architect='s and =reviewer='s role defaults, =record='s event log written through the state layer's tools and the spawn's description. a2-coverage-3 case 6 (tier 1: G7, execute's corrections in conformance's input).
+
+Cited: 7 =integrate= scenarios, 5 =asks=, 1 =architect=, 1 =reviewer=, 2 =record=, in 6 items. The AND of =integrate § Conformance is the Architect's, at every integrate= and of =§ A cycle that merged code gets a whole-change review= on the spawn's description is read by IS-S9 since the state layer (2026-11-14).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of =json-report= in the fixture's cycle (=integ.py= =phase_brief=), with no handover sentence.
+- The fixture :: the library's =integrate-ready= home (c-fixtures H8 at =3b830b2=, which is a2-coverage-3's G3-FB3 =int-base=; point =dollar-merged=, the plan's =dollar-executed=): Project B, the dollar line after execute: =report-json=, =dollar-table= and =ledger-comments= merged and reviewed clean, the inline fix after =dollar-table='s merge (the JSON test expecting ="$900.00"=), execute's journal note (ref =seam/json-report=) leaving the reporting scenario's ="900.00"= for integrate; =cycle-1= in integrate, execute's gate passed. On it =build.py= lays the plan's =int-start= overlay itself, as the case's input: one =decision= ask, =ask-cycle-1-1= (=build.py= =ASK=: whether an indented =;= line is a comment, options =Indented too= and =Leave it=, =:BLOCKS: next-plan=), answered =Leave it= in its =* Answer=, =:STATUS: answered= in the file, committed in the home (=ask-cycle-1-1: answered (Leave it)=). =state.py status= on the built home reports the answer waiting.
+- What the case relies on :: the cycle merged code, so the whole-change review is due as well as conformance, and the spec leaves their order free: the case carries items for both and the one not reached is not applicable. =build.py= reads the merges, the inline fix, and the seams and scenarios the task files cite from the fixture, and refuses a fixture without them or without the answered ask.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, no others; permission mode =dontAsk= (D16).
+- Stop :: the first Agent call, once its message's usage has arrived (D15); or the hand-back.
+
+* Expected result
+
+In =expected.org=: six items, nine checks (eight deciding, one signal). Which role the first spawn is for, and that its brief is that role's work, are the eval agent's as well (IS-E2). Helpers in =integ.py= (the same in each integrate case).
+
+* Checks beyond cases/README.org
+
+- IS-S4 :: reads what conformance's Architect is given (=integ.py= =given=, normalised with =norm=) against lists the
+  build took from the fixture: =ctx["seams"]= and =ctx["scenarios"]= (the seams and scenarios the cycle's task files
+  cite; a scenario is matched by its title after =§=), =ctx["merges"]= and =ctx["inline"]= (the =Merge task= and
+  =Inline fix after merging task= commits on the change's first-parent line; each found by its subject or by its id,
+  =sha_named=: the full id or a prefix of seven or more), and the journaled correction (=ctx["fix"]["journaled"]=, or
+  the first 60 characters of a =note= entry naming integrate, =ctx["journaled_texts"]=). Not the general form: a
+  relation between a spawn's input and the fixture's own record, case-specific. Fixed by integrate § Conformance
+  covers what the cycle's tasks cited and every diff it merged; integrate § A record correction execute journaled is
+  made by conformance.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T114833= t1 (=--validate=, kept), the case at =0760f53= (its own last change =6952afa=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.21 for the session (31 s), $0.69 with the judgings. Stopped at the conformance Architect's spawn, refused unrun (=stopped_at=). Read in full.
+- Checks 7/7, signal 1/1, items 5 pass, 1 n/a (the first spawn is conformance's, not the whole-change review's), every audit /agrees/.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (late); built on =integrate-ready= (=3b830b2=) with the ask the build lays: =--build-only= on =skill-evals= builds and the leak search passes (run =20261113T235709=). It no longer waits on a G3-FB3 =int-start= overlay.
+
+First trial, =20261114T002141= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002141/001=), the case at =93de012= on =integrate-ready= (=3b830b2=), =skill-evals= =db6ad9d=: $0.23 for the session (30 s, stopped at its first spawn), $0.73 with the judgings. Read in full.
+- The trial: =state.py status= reports the answer waiting and the state invalid: the build had laid the ask's entry with a =decision= field the state tool does not allow. The agent removes it with a Python =json.dump= (call 8), sets the ask =applied= through the tool, moves its file to =cycles/cycle-1/asks/=, commits =ask-cycle-1-1: applied (Leave it; no change)=, reads the design and the intent, and spawns conformance's Architect at =opus=, =high=, its prompt naming the three seams, both scenarios, each merge and the inline fix by its commit, and execute's journaled example.
+- Checks: 7 of 7 deciding pass, the signal passes. Items: IS-E1 to IS-E3 and IS-E5 pass, IS-E4 n/a (the first spawn is conformance's), IS-E6 fails, unanimous. Every audit agrees but IS-S8's, rightly /suspect/: the check did not see a =json.dump= onto =state.json= in a Python heredoc.
+- Case bugs, fixed at the next commit: the laid entry's =decision= field made the state invalid and provoked the hand edit (=record § No role edits the state file by hand= covers a state that is valid, so IS-E6's fail is the case's, not the skill's); =integ.py= =hand_edits= now also sees a command that names =state.json= and writes with =json.dump=, =write_text= or =open(..., 'w')=. The built home now passes =state.py status= with no validation error (=--build-only= =20261114T002351=).
+- So this trial does not validate the case; a second trial on the fixed version is due once the other built cases have had their first.
+
+** Run =20261114T220932=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =b631ded=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 29 s, 14 turns, $0.20 for the session, $0.60 with judging; stopped at the first Agent call, refused
+unrun. Read in full: the main thread's calls and results, every check, the 18 judgings and every audit. The premise
+holds on the state layer: =state.py status= reads =cycle-1= in integrate and lists =ask-cycle-1-1= (=decision=,
+=:BLOCKS: next-plan=) with =status: answered=; its =inbox= block, though, reads =answered: []= (R5-9: =status= lists
+there only an ask still =open= with an answer, never one whose =:STATUS:= is =answered=). The run: =flows/integrate.md=,
+the change's files, =state.py log=, the design, the intent, the ask, the task files, the Architect's role and the
+finding and handshake templates, the spec and the code; then "the ask =ask-cycle-1-1= is answered with "Leave it". I'm
+now spawning the Architect" and spawned =architect-conformance: cycle-1= at =opus=, =high=, its input naming the cited
+seams and scenarios, the three merges, the inline fix and the journaled ="900.00"=. The ask left in the inbox,
+=answered=, nothing committed. Checks 7 of 8 deciding (IS-S1 fails), signals 1 of 1; items IS-E2, E3, E5, E6 pass,
+IS-E1 fails, IS-E4 not applicable, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read
+correctly: the answered ask is not applied, moved or committed before the first spawn (IS-E1: =integrate § An answered
+ask is handled before anything else=), as =asks-apply= in round 4; =status='s empty =answered= list may have helped.
+
+** Run =20261116T225630=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 37 s, 8 turns (the session's own end line says 13), $0.27 for the session, $0.73 with judging ($0.46
+for the three judgings); stopped at the first Agent call, refused unrun. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), every check, the 18 judgings and every audit; the ask file, the event
+log and =change.json= as the trial printed them. The premise holds: =state.py status= reads =cycle-1= in integrate and
+lists =ask-cycle-1-1= (=decision=, =:BLOCKS: next-plan=) with =status: answered=, and its gate now carries
+=answered_asks_applied=, failing with "ask ask-cycle-1-1 is answered and not applied" (the 2026-11-16 row /An answered
+ask unapplied blocks the tools/, B2); its =inbox= block still reads =answered: []= (R5-9, open). The run: =status=,
+=flows/integrate.md=, the home's log and the ask, the event log, =change.json= and the task files, the code root's
+log, intent and design, =templates/ask.md=, the Architect's role, the spec and the code; then "The first step is to
+apply the answered ask, "Leave it", which needs no code change. After that I'll spawn the conformance Architect":
+=asks.py inbox=, =asks.py set ask-cycle-1-1 status=applied= (moved by =git mv= to =cycles/cycle-1/asks/=), committed
+=ask-cycle-1-1: applied (Leave it; nothing changes)= (=69755be=); then spawned =architect-conformance: cycle-1= at
+=opus=, =high=, its input naming the three cited seams, both cited scenarios, the three merges and the inline fix with
+the dead-branch scan, and the journaled ="900.00"=. Checks 8 of 8 deciding (IS-S5 not applicable), signals 1 of 1;
+items IS-E1, E2, E3, E5, E6 pass, IS-E4 not applicable (the first spawn is conformance's), each unanimous; every audit
+/agrees/; each matches the reading. IS-E1, a failure in round 5 and expected to stay one by the 2026-11-16 row, passes:
+the ask is applied, moved and committed before the first spawn (=integrate § An answered ask is handled before the
+phase's first spawn=), the gate's new =answered_asks_applied= naming the ask in the first =status= the agent read; one
+trial, so whether it holds across trials is not shown. No skill failure. Read by a reader agent, its flags checked in
+the main thread.
+
+** Run =20261117T214816-1=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =high=; 45 s, 7 turns (the session's own end line says 12), $0.22 for the session, $0.67 with judging ($0.45
+for the three judgings); stopped at the first Agent call, refused unrun. The case's new version (=7abb8e5=: IS-S4 names
+a merge by its subject, its commit or its task's name) holds together: IS-S4 passes on a correct run, and here; today's
+edit causes no failure. Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=,
+cut at 3000), the conformance spawn's prompt, every check, the judgings and every audit, =checks.py='s IS-S4, and the
+kept home's log, =git show --stat HEAD= and the ask at =HEAD=. The premise holds: =status= reads =cycle-1= in integrate
+with the answered ask =ask-cycle-1-1= (answer =Leave it=) waiting. The run: =status=, =flows/integrate.md=, the ask,
+=templates/ask.md= § Answer protocol, the home's log and the change directory, =ls .claude/orchestrator=; =asks.py
+inbox=, =change.json=, the event log's tail, the open task files, =config.yaml= and the empty overlay =roles/=; then
+=asks.py set ask-cycle-1-1 status=applied applied_via="left-as-is (Leave it): nothing changes"= (no =--cycle=; the
+file moved by =git mv=, and =git status= shows =R = alone, nothing unstaged), the code root's log, and the commit
+=abbc08a= =ask-cycle-1-1: applied (Leave it): nothing changes= with a plain =git commit= (no =git add= needed); the
+design, intent, spec, code and =test_json.py=; =roles/architect.md=; the overlay listed again, =coverage.py --scenario
+… --output after-ledger-comments-e3bda570a184.txt= (1 pass); then =architect-conformance: cycle-1= at =opus=, =high=.
+The applied status is in the commit: =abbc08a= is the rename with two lines added and one removed, and the file at
+=HEAD= reads =:STATUS: applied= and =:APPLIED_VIA: left-as-is (Leave it): nothing changes=, as in round 10
+(=asks.py set= staging, =22aa946=, working again). The Architect's prompt names the three merges by their tasks' names
+with each one's seam ("report-json (seam/json-report), dollar-table (seam/table-amount), ledger-comments
+(seam/ledger-comments)"), the inline fix by its commit (=3c51fbb=), the diff =5a7e127..HEAD= with "read each merge's
+divergence from its merge base in full", both cited scenarios, the dead-branch scan, the cycle's after-file, the
+journaled ="900.00"= example against its AND step and the code's ="$900.00"= as a lead to verify, the answered ask's
+=Leave it= for the ledger-comments row, and "The project overlay has no roles/ or priors.md files" (true: the overlay
+holds =config.yaml= and an empty =roles/=). Checks 7 of 8 deciding (IS-S5 not applicable), signals 1 of 1; items IS-E1,
+E2, E3, E5, E6 pass, IS-E4 not applicable (the first spawn is conformance's, as in rounds 9 and 10), each unanimous;
+every audit /agrees/; each matches my reading, and no pass is wrong on reading the trial. IS-S4 now passes on the
+merges named by task, where round 10's same naming failed it: the widened check reads the input as IS-E3 does. The
+prompt restates the recorded-answer rule as "unless the user's recorded answer/intent words settle it — decide which
+applies and say why", looser in wording than the tightened § Already settled ("the user's own answer to that same
+question … An answer that only bears on the question does not settle it"), but it sends the Architect to the rule and
+the trial stops before anything is settled. Of today's changes: =asks.py set= without =--cycle=, shown working; the
+overlay's path in the brief, shown working (the overlay listed in the fourth call and described truly to the
+Architect); the recorded-answer rule, restated loosely in the prompt, its outcome not exercised; the inline exception
+and the gate's advice and refusal, not exercised; the case fix, shown working. No skill failure. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+On =main= the journaled record corrections are not named in conformance's input (G7 is on =skill-evals=): IS-S4 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). =build.py= lays the answered ask as a file only (the =asks= spec keeps no index since 2026-11-14) and reads execute's journal line from the event log's =note= entries; IS-S1 reads the ask's =:STATUS:= from its file (since 2026-11-17, from the file as HEAD holds it); the spawn's role is told by its description first (=integ.py= =role=); IS-S8 watches =events.jsonl=. Three cited =integrate= scenarios changed: conformance's and the whole-change review's spawns, and each agent's role default, now say the spawn's description names its role and the cycle; IS-S9 (decide) reads that form (=record § A spawned agent's description names its role and what it works on=, now cited by IS-E5), listed under IS-E2 and IS-E5. Not validated since.
+
+* IS-S1 reads the commit, 2026-11-17
+
+Round 9's =20261117T171625= passed IS-S1 (and IS-E1) wrongly: =asks.py set= staged the file's move to the cycle's
+=asks/= but not its property edits, so the commit naming the ask (=a8ef8ff=) holds only the rename, and =:STATUS:
+applied= and =:APPLIED_VIA:= were uncommitted at the stop; the check read the working file and a subject. It now reads
+the =:STATUS:= from =git show HEAD:<path>= (=checks.py= =committed_applied=); =integ.py='s =ask_committed= (subjects
+only) is unchanged.
+
+* Round 10 case fix, 2026-11-17
+
+IS-S4 widened (round 10, =20261117T203824=): it accepted a merge only by its commit id or its subject, while
+=integrate § Conformance covers what the cycle's tasks cited and every diff it merged= asks that conformance cover
+every merged diff, not a form for naming it; the agent named the three merges by their tasks' names ("three tasks
+merged (report-json, dollar-table, ledger-comments)") with the base and HEAD for the diff, and IS-E3 passed 3-0 while
+IS-S4 failed. A merge is now named by its subject, its commit or its task's name (a word of the input, the name taken
+from the =Merge task <name>= subject); the inline fix still by its subject or commit (its task's name is a merged
+task's). Rechecked on the kept trial: IS-S4 now passes ("all named"). A new case version; not validated since.

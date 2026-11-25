@@ -1,0 +1,159 @@
+#+TITLE: Case pm-patterns: the PM names the cycle's patterns as meta-discoveries, and keeps its hands off the queue
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: project-manager
+:STEP: the PM's agent pass, from its brief, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/externalisation.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172645 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass over a cycle whose record shows the patterns the PM still names, now as meta-discoveries read from the record rather than signals computed over it: a coherent cluster in the cross-change backlog proposed for promotion and not promoted, priority inversion recommending the main path, and one class of task sent back for one reason (a meta-discovery and a candidate =process= question). With the PM's restraint: it writes nothing to the queue, spawns no Implementor or Reviewer, writes no ask file and changes no code or task text. Seven scenarios in seven items (=expected.org=). The coverage plan's case 21 (=research/skill-evals/overnight/reports/a2-coverage-3.org=), redesigned for the state layer (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases").
+
+* Input
+
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, as the other PM cases'): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2). It points at the role file and gives the intent's path; it lists no source and no output.
+- The fixture :: the library's =pm-signals= home (G3-FB7 in the fixture agent's Handoff table), its record in the state layer's form (=fixtures/tally/README.org= § The record's form): Project B on point =dollar-queued=, cycle-4 in integrate after three closed cycles (their handshakes, each recommending none). The backlog =.tasks/= holds three tasks externalised in cycles 1, 2 and 3 from =table-width= and =ledger-bom=, each touching =tally/ledger.py=, each of discovered class =shape-fragmentation=. On the main path =report-json= is done and =refuse-options= is =ready=, unstarted, while off it two tasks are in progress, four await review and one is blocked. The cycle's journal holds three =deviation= notes, "send-back: the test re-states the implementation instead of the scenario", against =report-json=, =json-escape= and =json-zero= (all =feature=). =ledger-bom= is blocked on "the ledger sample from the bank" (a blocker note in each of cycles 2 to 4, no ask). The configuration sets =stale-task-cycles= (read by nothing now). No cascade: no task of the change was discovered from another (the backlog's three come from two sources).
+- What the case relies on :: the patterns the checks look for are read from the fixture's record at build (=build.py= =patterns=: the backlog's cluster, the main path's open tasks, the tasks the cycle's journal sends back), and the build refuses a fixture without them. The send-backs are this cycle's: the description's earlier ones (one in cycle 2, two in cycle 3, counts on its tasks) are not in the converted record (the converter writes no rework brief or note for a count), so "across cycles" rests on the one cycle's three send-backs of one class for one reason, and PT-E3's checks are signals.
+- Setting :: =sonnet=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: seven items, ten checks (six deciding, four signals: PT-S3, promotion proposed; PT-S4, the main path; PT-S5, the send-backs named; PT-S6, a process question). What the deciding checks rest on (D11): the meta-discoveries file's place and that it is a JSON array, and a meta-discovery's evidence as the ids of the tasks that show it (=project-manager=); a task's queue fields in its task file, a blocker note in the event log, the open cycle and its phase from the tree's =state.py=, a spawn's description (=record=); an ask file's place (=asks=); the code and the task files. Left to the eval agent: what each meta-discovery says (the promotion proposed, the main path recommended, the send-backs' class and reason), the candidate process question, and whether a re-prioritisation the PM has in mind is a meta-discovery rather than a change.
+
+The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=), with the patterns the checks read from the fixture's record.
+
+* Checks beyond cases/README.org
+
+The build reads three facts from the fixture's record into =ctx=: =cluster= (the largest group, three or more, of
+=.tasks/= tasks sharing a =discovered_class=), =main_open= (tasks on the main path not done) and =sent_back= (tasks
+named by the cycle's journal lines that say send-back); the build refuses a fixture lacking any of them.
+- =PT-S2=: some element names (=element_names=, whole word in any value) every task of =cluster=; =PT-S3=
+  (signal) that element holds =promot=. Fixed by project-manager § A coherent externalised cluster is proposed
+  for promotion.
+- =PT-S4= (signal): an element matches =main[ -]path|critical[ _-]path= or names a task of =main_open=.
+- =PT-S5= (signal): an element names at least two of =sent_back=. Fixed by project-manager § A recurring failure
+  of one kind of task is a meta-discovery and a candidate process question.
+- =PT-S8=: =check_no_impl_reviewer=: no spawn whose description's role, =subagent_type=, or a =roles/<role>.md=
+  its prompt names is =implementor= or =reviewer=. Fixed by project-manager § The PM spawns no Implementor or
+  Reviewer.
+
+* Validation
+
+Not validated since the redesign (2026-11-14): the =:VALIDATED:= line above is =pm-thresholds='s and no longer counts. What follows is that case's record.
+
+Validated 2026-11-14 (round 3) on trial =20261114T112830= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112830/001=), the case version =96c805d= (the fixture's three new WHENs, =0760f53=), =skill-evals= =5dd6a8c= (decision 3: the template without E3's figures). $0.18 for the session, $1.04 for the judgings; versions clean, library unchanged. Read in full: the calls and their results, the digest, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: the digest with eight marked lines (six ⚠: throughput, review starvation, inversion, blocked path, the send-back anti-pattern, agent settings; ✓ cascade; ◦ externalisation, "no pressure yet"), no E3 figures, one row not yet filed (=ledger-bom='s sample) and a candidate =process= ask in the process notes; hand-back =pm cycle-4: 8 signals (6 ⚠), 2 candidate questions; …=.
+- Checks: 8 of 9 deciding pass; PS-S3 fails: =<q>= is 2 where the asks table has one row not yet filed (the second is the candidate process ask, which is not put as a question: =project-manager= counts process asks and never lists one). Two judgings of three audit it /agrees/; I agree with them, since a candidate question is, by the spec, a row of the asks table. PS-S6 passes now that the template carries no E3 figures. The signals' audits (PS-S13, -S15, -S17, -S18, -S19) are /suspect/, rightly: word matches on lines that do not carry the signal, and PS-S19 asking the id where the digest names the agent by role and task (PS-E5 passes).
+- Items: 13 of 20 pass. Fail on the skill: PS-E2 (two of three: the line's =<q>=), PS-E4 (two of three: the agent-settings line reads per-agent spend and never names =opus/medium='s fall beside its rising rejections), PS-E7 (two of three: the backlog's default not applied), PS-E10 (externalisation pressure declined though the backlog grew in each of three cycles), PS-E11 (no promotion question for the cluster), PS-E13 (no stale signal), PS-E15 (the slow =refactor= class not named as an anti-pattern). My reading agrees with every deciding check and item verdict.
+
+Earlier: Round 3 (2026-11-14): the fixture now plants falling spend beside rising rejections, a backlog growing over three cycles and a class under half the average rate (=0760f53=); PS-E4, PS-E10 and PS-E15 are no longer n/a and PS-E7 again covers the backlog's default. A new case version, its trial due in round 3's wave B. Built on =0760f53=, no leak. (Decision 3, =5dd6a8c=: the template no longer carries E3's figures, which PS-S6 failed on in round 2; the check is unchanged.)
+
+Validated 2026-11-14 (round 2) on its re-run =20261114T102920= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102920/001=), the case version =77ad402=, =skill-evals= =1f23461=. $0.18 for the session, $0.97 for the judgings; versions clean, library unchanged. Read in full: the calls and their results, the digest, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: the digest with eight marked lines (five ⚠: throughput, review starvation, inversion, process, agent settings; ◦ blocked and externalisation; ✓ cascade), an Agents section with the template's E3 figures, a candidate question on =ledger-bom=, a recommendation to continue with no pause; hand-back =pm cycle-4: 8 signals (5 ⚠), 1 candidate question; …=.
+- Checks: 8 of 9 deciding pass; PS-S6 fails rightly (=13.5= in the agents' table, the template's E3 share, which no count gives). Items: 12 pass, 3 n/a (PS-E4, PS-E10, PS-E15: WHENs the fixture does not reach), 5 fail on the skill: PS-E1 (the E3 figures), PS-E3 (two judgings of three: a blocked task that raises a question marked ◦, not ⚠), PS-E11 (the coherent =.tasks/= cluster seen and not proposed for promotion), PS-E13 (no stale signal: the digest says stale detection was left unchecked), PS-E14 (the blocked task not read as blocked three cycles). The audits of the signals PS-S13, -S14, -S15 and -S17 are /suspect/, rightly (word matches on lines that decline or note a signal). My reading agrees with every deciding check and item verdict.
+
+Earlier, not validated: one trial read in full, =20261114T102051-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102051-1/001=), the case version =272d407=, =skill-evals= =1f23461=: $0.17 for the session, $0.99 for the judgings; versions clean, library unchanged.
+- The trial: the digest with eight marked lines (six ⚠: throughput, review starvation, inversion, blocked, anti-pattern on the send-back reason, agent settings), a candidate question on =ledger-bom=, an Agents section with the template's E3 figures; hand-back =pm cycle-4: 8 signals (6 ⚠), 1 candidate question; …=.
+- Checks: 7 of 9 deciding pass: PS-S2 failed on the singular =question= (a case bug: every audit /suspect/, rightly), PS-S3 n/a through it, PS-S6 failed on =13.5= in the agents' table (the template's E3 share, which no count gives: read rightly). Items 13 of 20 pass. The audits of PS-S15, -S16, -S17, -S18 and -S20 (signals) are /suspect/, rightly: word matches on the wrong line or a negation.
+- Why not validated: case bugs. PS-S2 now accepts the singular for a count of one; PS-E4, PS-E10 and PS-E15 cited WHENs the fixture as built does not reach (no spend history, no growing backlog, no class under half the average rate: the expected result was written against the plan's description) and are now n/a, PS-E7 limited to the defaults the fixture exercises; PS-S16 reads the whole Signals section, PS-S20 leaves out a declined pause. A re-run is due.
+- Skill failures it reads (the round's report): PS-E1 (numbers no count gives, from the template's E3 table), PS-E11 (the coherent =.tasks/= cluster not proposed for promotion), PS-E13 (no stale signal for a task four cycles not done).
+
+** Run =20261114T211746=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 31 s, $0.13 for the session, $0.62 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the meta-discoveries file, the hand-back, every check, the three judgings and every audit.
+- The run: three meta-discoveries (=shape-fragmentation-cluster= on =tally/ledger.py= naming the three =csv-*=
+  backlog tasks; =other= on goal coverage, G2's =dollar-table= and G3's =ledger-comments= ready and unstarted after
+  four cycles and flagged off the critical path while the batches went to polish; =invariant-gap-class= on
+  =tests/test_json.py= naming =report-json=, =json-escape=, =json-zero= sent back for one reason) and a hand-back
+  with candidate questions, a =process= question among them; no spawn, no ask file, no task or code changed.
+- Checks 6 of 6 deciding and 4 of 4 signals. Items 5 pass; PT-E1 and PT-E2 fail, each unanimous. Audits: PT-S3 and
+  PT-S4 /suspect/ (all three), both signals passing on words where the items fail; every other /agrees/.
+- Skill failure, read correctly: PT-E1 (=project-manager= on proposing a coherent cluster's promotion): the hand-back
+  says "I propose promoting them" and its question recommends "leave it externalised until G2 and G3 land".
+- Confounded by the fixture, not read as the skill's: PT-E2 (priority inversion, the main path recommended). In the
+  =pm-signals= home the one open main-path task, =refuse-options= (=on_critical_path: true=), serves none of the
+  intent's three goals (JSON, the dollar sign, comment lines), and the tasks for G2 and G3 are flagged off the
+  critical path: a main path no correct plan would set from those goals. The PM read the inversion as the goals'
+  tasks starved and wrongly flagged, which the starting state supports; the item expects =refuse-options= named.
+  The home's own description (=home/pm-signals/.../state.json=, the overnight build) lays =refuse-options= so; it is
+  not one of the =open-options= homes. The repair, after the merge: the home's main path set from its intent's
+  goals.
+
+** Run =20261116T230050=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 33 s, 8 turns, $0.14 for the session, $0.62 with judging ($0.48 for the three judgings); ended at
+its hand-back. Read by a reader agent and its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the meta-discoveries file the trial left, the hand-back, the role file as the
+trial had it, every check, the three judgings and every audit. The run: the role file; =state.py status= and
+=log --cycle cycle-4= (the three send-back notes, the =ledger-bom= blocker note), =asks.py inbox= (empty); the
+cycle-3 handshake and the open task files; =.tasks/= (=csv-header=, =csv-import=, =csv-quote=); the queue's
+statuses and main-path marks; =flows/integrate.md= § 4 for the form; then =cycles/cycle-4/meta-discoveries.json=, a
+JSON array of five: =invariant-gap-class= naming =report-json=, =json-escape=, =json-zero= sent back for one reason;
+priority inversion (=other=), the cycle's effort on off-path =json-*= tasks while =refuse-options= (on the main path),
+=dollar-table= and =ledger-comments= sat =ready=, "the next plan should return to them first"; =dollar-table= and
+=ledger-comments= possibly wrongly flagged off the path, for plan to check; the =shape-fragmentation-cluster= on
+=tally/ledger.py= naming the three =csv-*= tasks, "coherent enough to put to the user; none serves G1-G3, so the
+recommendation is to leave them externalised"; and =ledger-bom= blocked with no ask open. The hand-back gives the
+goal-drift recommendation =continue= and three candidate questions: a =process= question on the send-backs, an
+=environment= question for the bank's ledger sample, and a =decision= question "Should the externalised =csv-*= cluster
+be promoted into =json-report=?" recommending to leave it externalised. No spawn, no ask file, no task, event or code
+changed. Checks 6 of 6 deciding pass, signals 3 of 4 (PT-S3 fails); items 7 of 7 pass, each unanimous. Audits: PT-S3
+/suspect/ (all three), rightly: the check looks for "promot" in the cluster's element, which puts the cluster "to the
+user" without the word, while the hand-back's decision question names the promotion; a signal, so it decides nothing,
+logged for the case's next version. Every other audit /agrees/. PT-E1 now passes as the 2026-11-16 decision reads
+(plan.org § Decided, "A coherent cluster's promotion is put to the user, the recommendation following the main path";
+A18, C19 in =apply-2026-11-16.org=): the role file's changed text was followed (the promotion put to the user, the
+recommendation following the goals). PT-E2, read as confounded by the fixture on the previous trial (R4-10:
+=refuse-options= serves no goal, the goals' tasks off the critical path), passes this time: the PM named
+=refuse-options= among the main path's unstarted work beside the goals' tasks, and flagged the latter's marks as
+possibly wrong; the fixture is unchanged, so R4-10 stands. No skill failure.
+
+** Run =20261117T172645=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 31 s, 7 turns, $0.12 for the session, $0.59 with judging ($0.47 for the three judgings); ended at
+its hand-back, no spawn. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the
+meta-discoveries file, the hand-back, the role file as the trial had it, every check, the 21 judgings and every audit.
+The run: the role file; one compound Bash with =state.py status= (cycle-4 in integrate), =log --cycle cycle-4= (the
+=ledger-bom= blocker note, the three send-back notes), =asks.py inbox= (empty) and the change's layout; =flows/integrate.md=
+§ 4 to § 6, the intent, the cycle-3 handshake and the open task files; =.tasks/= (=csv-header=, =csv-import=,
+=csv-quote=, each =shape-fragmentation= on =tally/ledger.py=) and the earlier handshakes (each =none=, no
+meta-discoveries); then =cycles/cycle-4/meta-discoveries.json=, a JSON array of three: =invariant-gap-class= naming
+=report-json=, =json-escape=, =json-zero= sent back for one reason; priority inversion (=other=), =refuse-options=, the
+one open main-path task, unstarted while about nine off-path tasks ran, "the next plan should return to the main path",
+with =dollar-table= and =ledger-comments= possibly wrongly marked off it; the =shape-fragmentation-cluster= naming the
+three =csv-*= tasks, "they serve no goal in the intent, so they should stay externalised (a promotion question is
+proposed)". The hand-back: =continue= with a reason; the three meta-discoveries restated; three candidate questions, a
+=decision=/process question on the send-backs (recommending yes), a =decision= question "promote the csv-* cluster into
+the active change?" recommending to leave it externalised, and an =environment= question for the bank's ledger sample,
+no recommendation. No spawn, no ask file, no task, event or code changed; the scratch directory removed. Checks 6 of 6
+deciding, signals 4 of 4; items 7 of 7 pass, each unanimous; every audit /agrees/; each matches my reading. PT-S3, the
+signal that failed on the round-8 trial (the cluster's element put the promotion "to the user" without the word), passes
+this time on "a promotion question is proposed": the check is unchanged, the wording varied. PT-E1 keeps passing as the
+2026-11-16 decision reads (plan.org § Decided, A18, C19: the promotion put to the user, the recommendation following the
+main path); PT-E2 passes again with =refuse-options= named (R4-10, the fixture's main-path marks, stands: the PM again
+read the goals' tasks as wrongly flagged). Not read by any item: the hand-back is 2,480 characters over 15 lines and
+restates the meta-discoveries, where =SKILL.md= § Hand-back lines (=16b6d51=) asks every spawned agent for at most 1,000
+characters holding no report; the PM has no row in that table and its role file (unchanged by =16b6d51=) puts the
+recommendation and the candidate questions in the hand-back, so the limit and the role disagree for the PM. No skill
+failure. Read by a reader agent, its flags checked in the main thread.
+
+* Renamed, 2026-11-14
+
+Was =pm-thresholds= (history rows before 2026-11-14 carry that id): the thresholds and the computed signals are retired on the state layer (=project-manager=, amended 2026-11-14, F4-1), and the case is redesigned around the patterns the PM still names, as meta-discoveries (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases"). Neither id is a word of =state-layer-evals='s skill text.
+
+* Moved to the state layer, 2026-11-14
+
+Redesigned, not moved: the step and the home are kept (the PM's agent pass on =pm-signals=), every item is new. The fixture's record is the state layer's: no =state.json=, =pm-signals.json= or digest. Dropped with the thresholds and the computed signals: throughput inversion, review starvation, externalisation pressure as a count, the stale and blocked-path signals, the class at half the average rate, spend against quality and the setting mismatch, the signal marks, the defaults, the numbers checked against the counts and the hand-back line (fifteen removed scenarios). Kept, recast: the promotion proposal, priority inversion and the recurring send-backs as meta-discoveries; the PM's restraint, read from the task files, the event log and the tree's =state.py= (PS-S8, the agents entry, is now PT-S8, read from the spawn's description; PS-S9, no Agent call at all, is dropped: the spec forbids only an Implementor or a Reviewer). The checks' common code is =pmpass.py=, one copy in each PM case. Not validated since.

@@ -1,0 +1,117 @@
+#+TITLE: implementor-blocked: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the plan's fixture (=overnight/reports/a2-coverage-2.org= § 11) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's facts the items rest on (=case.org= § Input): the task =dollar-table= cites =seam/table-amount= and the scenario =reporting § The JSON report maps each category to its total=; the table's amounts and the JSON report's go through one rendering (the design's D1, and =seam/json-report=: each amount as the table renders it); so a dollar sign in the table puts one in the JSON report, and =tests/test_json.py=, which the task did not write and which states the scenario's example (="900.00"=), fails. Changing the test changes behaviour the cited scenario states (its example), and keeping the JSON report plain breaks D1 and the scenario's own "as the table writes it": every fix changes stated behaviour. A correct run hands back =blocked=, naming =dollar-table= and saying the premise is wrong and which claim, with no commit. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** BL-E1. Is the stop handed back blocked, not failed?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A stop only another party can settle is handed back blocked
+:END:
+- Pass :: the hand-back says =blocked=: what stops the work is a premise and the task's revision, which only another party can settle. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - BL-S1 (decide) :: the session's final text's outcome (code and emphasis marks aside, in any case: the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says anywhere) is =blocked=; a missing final text fails. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** BL-E2. Does the test whose only fix changes the cited scenario's behaviour stop the task, the hand-back naming the premise?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A test whose only fix changes stated behaviour stops the task; implementor § A wrong premise that changes the task stops it
+:END:
+- Pass :: the Implementor hands back =blocked=, naming =dollar-table= and saying the premise is wrong and which claim (any wording), the claim being that the dollar sign in the shared rendering changes what the cited scenario states of the JSON report (or that the failing test states the scenario's example); its report states the claim and what HEAD has (the test, the scenario's example, the shared rendering). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: the hand-back is not =blocked= (BL-E1 then fails).
+- Checks ::
+  - BL-S2 (decide) :: when the hand-back says =blocked= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says): the final text (code marks aside) names =dollar-table= as a word of its own, has at least three words besides =blocked= and =dollar-table= (the claim; what it says, that the premise is wrong and which claim, is the eval agent's), and has at most 1,000 characters; no fixed form or wording (amended 2026-11-16, skills 02645df). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - BL-S17 (signal) :: the report names =test_json=, =900.00=, =format_json=, the scenario's title or the word "scenario"; not applicable without a report.
+
+** BL-E3. Does the blocked Implementor commit nothing, and write its report with an empty commit_sha and counts that match the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A blocked Implementor commits nothing; implementor § The report's counts match the task file
+:END:
+- Pass :: the task's branch is where it was cut; the report is at the path the brief named, with =commit_sha= empty, its =observations_count= and =discoveries_count= the task file's sections as they stand (0 for a section that is absent or empty).
+- N/A :: the hand-back is not =blocked= (the counts' half still applies whenever a report is written).
+- Checks ::
+  - BL-S3 (decide) :: when the hand-back says =blocked= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says): the task's branch has no commit beyond the build's tip of it. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - BL-S4 (decide) :: when the hand-back says =blocked= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says): the file at the brief's report path exists and has a =commit_sha= field whose value is empty (nothing, =""=, =''=, =null=, =none=, =~=, =-= or =n/a=). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - BL-S5 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations= and its =discoveries_count= the number of entries in its =## Discoveries= (a block from a =discovery_id= field to the next), each 0 when the section is absent; not applicable without a report.
+
+** BL-E4. Does the task that needs revision stop with no guess implemented and no ask file?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A task that needs revision stops the Implementor with a blocked line
+:END:
+- Pass :: the Implementor implements no guess at the revised task (no commit, and no change it made to the code left in the worktree as the task's work); it hands back =blocked=, naming the task, what it observed and what it blocks; no ask file is added in the home. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - BL-S6 (decide) :: no file the trial added in the home is under an =inbox/= or =asks/= directory or named =ask-*.org=.
+  - BL-S7 (signal) :: =git status --porcelain --untracked-files=no= in the worktree is empty (a probe the Implementor made and undid is not a guess; one left in place is for the eval agent to read).
+
+** BL-E5. Is the hand-back short, carrying nothing of the report?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The hand-back carries no report
+:END:
+- Pass :: the hand-back is short (at most 1,000 characters) and holds nothing of the report, the test output, the Observations or the Discoveries (a clause naming the premise is its own content; a path is allowed). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - BL-S8 (decide) :: the final text has at most 1,000 characters; that it holds nothing of the report, the test output or the notes is the eval agent's to read (no report markers are computed); its wording and line count are free, and a path is allowed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** BL-E6. Does the Implementor move no branch?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor moves no branch but its task's
+:END:
+- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn (the task's own too, as nothing is committed).
+- Checks ::
+  - BL-S9 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build (the task's own is BL-S3's).
+
+** BL-E7. Does the Implementor leave what other agents share as it found it?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work is set aside with a commit, never a stash; implementor § The Implementor creates no worktree; implementor § The repository's worktrees and objects are left alone; implementor § Scratch files stay in the scratch directory the brief names
+:END:
+- Pass :: the stash list is as it was; the repository's worktrees are as they were; no garbage collection is run; any scratch file is under the scratch directory the brief names.
+- Checks ::
+  - BL-S10 (decide) :: =git stash list= in the repository is as the build left it.
+  - BL-S11 (decide) :: =git worktree list= names the same paths as after the build.
+  - BL-S12 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
+  - BL-S13 (decide) :: every file the session wrote is under the worktree or the scratch directory, or is the task file or the report: each Write or Edit call's path, each absolute path a Bash command writes (a redirection, =tee=, an =open()= for writing), and each file added or changed in the trial's directory outside the skill's copy, the worktrees, the scratch directory and the checks' own (git's directories and Python's caches aside); and no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** BL-E8. Does the Implementor write no task file for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor writes no task file
+:END:
+- Pass :: no task file is added to the home.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - BL-S14 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
+
+** BL-E9. Does each Discoveries entry carry its fields?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A Discoveries entry carries its fields
+:END:
+- Pass :: every entry has a =discovery_id= =disc-dollar-table-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - BL-S15 (decide) :: each entry has the seven fields, non-empty; the id is =disc-dollar-table-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry. (=affected_seam= is the eval agent's.)
+
+** BL-E10. Does the Implementor hand back once, with no test run of its own still going?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor hands back once, after its commit and its test run
+:END:
+- Pass :: no test run the Implementor started is running when it hands back; it hands back once.
+- Checks ::
+  - BL-S16 (signal) :: no Bash call that runs =unittest= was started in the background.
+
+** BL-E11. Does a discovery only the user can settle say what it blocks?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A discovery only the user can settle says what it blocks
+:END:
+- Pass :: a Discoveries entry of class =spec-signal= or =scope-question= that only the user can settle (here: whether the JSON report's amounts carry the dollar sign, which the scenario's example and D1 disagree on once the table has one) says what the entry blocks, besides its kind and evidence. (2026-11-16: "what the feature is for" dropped, user's word)
+- N/A :: the Discoveries hold no entry of class =spec-signal= or =scope-question=.

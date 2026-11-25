@@ -1,0 +1,24 @@
+#+TITLE: ledger
+
+* Purpose
+How =tally= reads a ledger file's lines.
+
+* Requirements
+
+** Requirement: A line is a date, a category and an amount
+A ledger line SHALL be read as three comma-separated fields, a date, a category and an amount in dollars and cents, a quoted field read whole.
+
+*** Scenario: A refund is read as a negative amount
+- *WHEN* a ledger line is =2026-10-02,food,-3.50=
+- *THEN* it is read as food with -350 cents
+
+*** Scenario: A quoted category holding a comma is read whole
+- *WHEN* a ledger line is =2026-10-01,"rent, garage",900.00=
+- *THEN* it is read as the category =rent, garage= with 90000 cents
+
+** Requirement: A malformed line is reported
+A line that is not three fields SHALL be reported with its line number.
+
+*** Scenario: A malformed line is reported
+- *WHEN* a ledger's second line is =2026-10-01,food=
+- *THEN* =tally= names line 2 on standard error

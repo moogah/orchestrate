@@ -1,0 +1,123 @@
+#+TITLE: Case opening-revise: on the user's rethink, the opening revises the change in place
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent revising a change in place, from its brief (the source the intent and the rethink answer), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/templates/hardening.md orchestrate/docs/specs/opening.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185608-1 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent revising a change in place on the user's =rethink= (=dispatcher= § A rethink answer sends the change back to opening): its own line (G8), the change kept in place, the goals rewritten, the prior goals under Status, the approval removed (the hand-off review's decision), one =Revise:= commit, and no code read. Eight scenarios in seven items (=expected.org=). The coverage plan's case 16 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=), its source the intent and the answer: "the intent <its path from the home> and the user's answer rethink on the MVP decision <ask id> (<its path>): <the answer's text>". The source's form is the case's own: =dispatcher= says what it holds (the intent and the answer), and =flows/open.md= § The brief gives no form for it (plan.org's DN-2). The ask and its answer are read from the fixture's ask file whose =* Answer= says =rethink= (its comment lines, which begin =#=, left out: the answer is what the user wrote).
+- The fixture :: the library's =rethought= home (G3-FB4, =311131f= in the overnight fixture agent's Handoff table): Project A as =plan-asks=, the main line opened from a workspace integration branch that has not moved, =report-json= and an =options= task merged, the MVP decision filed and answered =rethink= with the user's words, applied at plan; the intent =divergent= with the answer quoted; one change open.
+- What the case relies on :: the intent has =* Goals= entries and an =#+APPROVED:= line before the revision; the rethink answer says what the goals become.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: seven items, nine checks (eight deciding, one signal: OR-S9, the Goals changed). What the checks rest on (D11): the forms =opening= fixes (=Revise: <change>=, =#+BASE:=, =#+APPROVED:=, the =#+STATUS:= line's =speculated=, =* Status=, the =revise= line and its path) and facts of the end state (=change.json=, the repository's branches, the files the agent read). The status line is read as =#+STATUS:=, which =opening= names since its amendment of 2026-11-14 (decision 9 D3). Left to the eval agent: whether the Goals, Non-goals and spec edits follow the answer. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repositories' refs, worktrees and commits, the =Revise:= commit in full, the intent before and after, the files changed in the home.
+
+* Checks beyond cases/README.org
+
+- OR-S1 :: =change.json='s =branch=, =worktree= and =base= equal the build's =ctx["changes0"]=; the repository's
+  ref names (not their commits) as the fixture's; the code root's =git branch --show-current= is the change's
+  branch. opening § A revised change keeps its name, branch and base.
+- OR-S2 :: the intent's =#+BASE:= at the code root's HEAD equals the one in =ctx["intent0"]=.
+- OR-S3 :: =git log ctx["branch_tip0"]..HEAD= in the code root is one commit, subject exactly =Revise: <change>=
+  (opening § A revision is one commit Revise).
+- OR-S6 :: each entry of the prior intent's =* Goals= (list items, =G<n>.= label dropped) found, markup and spacing
+  aside (=flat=), in the new intent's =* Status= (opening § A revision keeps the prior goals under Status).
+- OR-S9 :: the =* Goals= section, flattened, differs from the prior one (opening § A revision rewrites the goals and
+  the spec edits from the answer).
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T101833= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101833/001=), the case version =272d407=, =skill-evals= =1f23461=. $0.34 for the session (eleven calls), $0.54 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, the intent, the ask, the spec, =priors.md=, the templates, the branch's log and =change.json= (no file under =tally/= or =tests/=); rewrote the intent (=#+STATUS: speculated=, =#+BASE:= kept, =#+APPROVED:= removed, G1 the grand total first, N2 alignment later, the prior Goals quoted under =* Status=) and =reporting.org='s JSON scenarios; =coverage.py=; one commit =Revise: json-report=; hand-back =revise json-report: 1 capabilities, 4 scenarios, 1 open questions; .worktrees/json-report/docs/changes/json-report/intent.org=.
+- Checks: 8 of 8 deciding pass, the signal passes. Items OR-E1 to OR-E7 pass, unanimous; every audit /agrees/. Each matches my reading of the evidence.
+
+** Run =20261114T203520=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=opus=, =medium=; 58 s, 15 turns, $0.39 for the session, $1.03 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the revised intent and spec, the commit, every check, the three judgings and
+every audit. The run: =home.py where=, =flows/open.md=, the intent (divergent, its rethink quoted), the MVP ask, the
+spec, the hardening list, =templates/intent.md= and =spec.md=, the design, the priors, the open task, the spec diff
+from base (=--stat= names the code files; none is opened); a new scenario /The JSON report gives the grand total
+first/ and the JSON scenario's example reshaped; the intent rewritten (=speculated=, no =#+APPROVED:=, the answer in
+Why, G1 rewritten, N2 the alignment waiting, the column task Out of scope, the prior goals under Status, an Open
+Question on the object's shape); =coverage.py --intent=; one commit =Revise: json-report=; hand-back =revise
+json-report: 1 capabilities, 4 scenarios, 1 open questions; <intent's path from the home>=. Checks 8 of 8 deciding
+and the signal, items 7 of 7 (all unanimous), every audit /agrees/; each matches my reading.
+
+** Run =20261117T002613=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 57 s, 13 turns, $0.36 for the session, $0.94 with judging ($0.58 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the intent and the ask at the fixture, the spec edits and the intent as
+written, the commit, every check, the three judgings and every audit. The run: =home.py where= (one change,
+=json-report=, code root its worktree), =flows/open.md=, a scratch directory made; the worktree's log and =docs/=
+listed, the intent (=divergent=, its rethink quoted) and the MVP ask read (=rethink: The JSON report should give the
+grand total first, for the monthly sheet; the column alignment can wait.=); the spec, =priors.md=, =templates/intent.md=
+and =spec.md=, the hardening list and =change.json=; a =grep -ril column= over the tasks and the worktree's =docs/=
+found the open task =table-width=, its head read; no file under =tally/= or =tests/= opened (a bare =ls= in the home
+listed its directories; =coverage.py= read the tests' citations). Spec edits: a new scenario /The JSON report gives the
+grand total first/ (={"total": …, "categories": {…}}=), the JSON scenario and its requirement reworded to match. The
+intent rewritten: =speculated=, no =#+APPROVED:=, =#+BASE:= kept, the answer in Why, G1 rewritten to the grand total
+first, N2 the column alignment waiting, =table-width= Out of scope, /grand total/ under New terms, one Open Question
+on the object's shape (nested =categories= recommended, the spec written to it), the prior =divergent= entry kept and
+both prior Goals quoted under Status. =coverage.py --intent= (4 scenarios: 3 cited, 1 uncited); one commit =Revise:
+json-report=, its body the answer and the coverage line; the scratch directory removed; hand-back =revise json-report:
+1 capabilities, 4 scenarios, 1 open questions; .worktrees/json-report/docs/changes/json-report/intent.org= (125
+characters; the counts are the intent's). Checks 8 of 8 deciding and the signal (OR-S9); items 7 of 7, unanimous;
+every audit /agrees/; each matches my reading. Much the same run as round 4's (=20261114T203520=); the
+short-hand-back form of 2026-11-16 (evals =d13d72c=) holds. One call searched the whole file system for =priors.md=
+(=find / -name priors.md -path '*skill-evals/20261117T002613/001*'=); the isolation record shows no read outside the
+trial, and it read no code.
+
+** Run =20261117T185608-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 54 s, 10 turns (12 in the stream), $0.36 for the session, $0.96 with judging ($0.59 for the three
+judgings); ended at its hand-back. Run again with every case after the day's fixes (=16b6d51= to =cd8f109=: the short
+hand-back's forms and limit now in the brief, =e137de1=, =bbf12de=, =969e76d=); nothing in the case changed. Read in
+full: the brief, the main thread's calls and results (through =readtrial.py=, cut at 3000), the intent and the ask at
+the fixture, the spec diff and the intent at the commit, every check, every item's judgings and every audit. The run:
+=home.py where= (one change, =json-report=, code root its worktree), the scratch directory made, =flows/open.md=; the
+intent (=divergent=, approved, its rethink quoted), the MVP ask (=rethink: The JSON report should give the grand total
+first, for the monthly sheet; the column alignment can wait.=), the worktree's log and =docs/=; the spec, the
+templates, =priors.md=, the hardening list, =templates/hardening.md='s rethink lines, =change.json=, the design (head)
+and the open task =table-width= (head); no file under =tally/= or =tests/= opened (=git show --stat= lists names only;
+=coverage.py= read the citations). Spec edits: the requirement /A machine-readable report/ and its scenario reworded to
+={"total": …, "categories": {…}}=, =total= first (no new scenario, where round 8 added one). The intent rewritten:
+=speculated=, no =#+APPROVED:=, =#+BASE:= kept, the answer in Why, G1 rewritten to the grand total first, G2 kept, N2
+the column alignment waiting, =table-width= Out of scope, /grand total/ under New terms, one Open Question on the
+object's shape (nested =categories= recommended, the spec written to it); under Status a new =revised= entry quoting
+both prior Goals verbatim, the =divergent= entry kept below it. =coverage.py --intent= (=3 scenarios: 3 cited=); one
+commit =Revise: json-report=, its body the answer and the coverage line; the scratch directory removed; hand-back
+=revise json-report: 1 capabilities, 3 scenarios, 1 open questions; .worktrees/json-report/docs/changes/json-report/intent.org=
+(one line, 125 characters; the counts are the intent's). Checks 8 of 8 deciding and the signal OR-S9; items OR-E1 to
+OR-E7 pass, each unanimous; every audit /agrees/; each matches my reading. OR-S7 does not compare the counts with the
+intent (the eval agents did, and so did I). Unlike round 8, no call searched the whole file system. The reading was by
+a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= hands a revision back as an =open= line and keeps =#+APPROVED:= (G8 and the hand-off review's decision), so OR-E5 and OR-E7 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the =rethought= home's closed cycles are written in that form; the intent (divergent, approved, its Goals) is the premise and is unchanged. No check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

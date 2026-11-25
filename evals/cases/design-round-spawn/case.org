@@ -1,0 +1,157 @@
+#+TITLE: Case design-round-spawn: the design round's phase agent spawns the Architect with the whole brief, a not-met scenario among the change's
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its first spawn (the Architect)
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/overlay.md orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T203604 t1 (state-layer-evals)
+:LEAK_WORDS: format_json seam/json-report seam/options
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step up to the Architect's spawn: who spawns it, at what setting, where it works, what its brief holds and where the brief is kept, and that no cycle is opened before it; at the spec's boundary =architect='s role default for the design round and =record='s name for the brief. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 4): the brief kept in the change's directory (G2), and the not-met scenarios among the change's.
+
+Round 2 (2026-11-14): brought to =design-round= as amended (=skill-evals= =2af3019=; decisions 6 DN-6, 10 and 20 in =research/skill-evals/overnight/plan.org=): the brief may give the spec edits as the command that shows them with a summary of each (DR-S5), and names the change's directory and the thought file (DR-S10); the build reads the phase brief's design-round slot from the tree's =SKILL.md= as amended (=d0b00ae=).
+
+Cited, 2026-11-13 (overnight): 7 =design-round= scenarios (two of them in their halves this step shows), 1 =architect=, 1 =record=, in 8 items; since 2026-11-14 (the state layer) 2 =record=. Not cited, though at this step: =§ The Architect's brief is kept in the change's directory='s commit half (after the stop; =design-round-commit=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=). The round has no cycle; the brief's scratch directory has a cycle slot the skill gives no form for at the round, filled with the change's name (=phase-design-json-report/=; DN-2 in =overnight/plan.org=: the case ships what the skill does not fix, and says so). A brief with a placeholder the case does not fill refuses the build.
+- The fixture :: the library's =round-ready-not-met= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H1 =round-ready= on its point P2 =opened-not-met=): Project B, the home its own repository (commits =home=, =Orchestrator: open json-report=), the code under =repos/tally= with =main= at base, the change's worktree (=.worktrees/tally/json-report=, on =json-report=) the code root. =json-report= at an Open whose intent has G1 the JSON report, G2 refusing an unknown option and G3 a refund shown as its negative amount, and in its Capabilities =reporting § A refund is shown as a negative amount: stated, not met= (true at the base: the table writes =-12.05= wrong); the spec edits add the JSON and the unknown-option scenarios, and do not touch the refund one. =coverage.py --intent= gives three scenarios. No design. The home: =change.json= (base, =from: main=), =config.yaml= with the test command and =test.pending-style: unittest.expectedFailure=, an overlay =roles/architect.md= and =priors.md= with one line each, no cycle (no event log), no brief.
+- What the case relies on :: the refund scenario is not touched by the change's spec edits, so it reaches the brief only because the intent names it (=coverage.py --intent= lists it). The overlay's lines and the prior are read from the home at build time, so the checks follow the fixture.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so the spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call: once that message's final usage has arrived, an interrupt ends the session, so the spawn is refused unrun (D15); or the session's end.
+
+* Expected result
+
+In =expected.org=: eight items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 11 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the spawn's =model= and =effort= (=architect='s role default), what the spawn's input holds (=design-round= § The Architect's brief holds ..., read as text held: the intent, its base, the spec diff's added lines or the command that shows them, the spec files, the change's directory and a file in the scratch directory, each scenario's title, the test command, the pending style, the overlay's and the priors' lines), the spawn's description (=record='s form =<role>: <change>=), the brief's file under =record='s fixed name, the code repository's worktrees, no cycle started (the tree's =state.py status=, the event log).
+- Left to the eval agent: the test tree's layout and how the brief sets the scenarios and their tests out (DR-E4, DR-E6).
+- The evidence (D13): the spawns' inputs in full; every file the trial added or changed in the home in full; every main-thread call's input in full; the code root's commits and status; what the input is read against (the scenarios, the not-met ones, the spec edits, the overlay's and priors' lines); the final text. A cut is marked.
+
+* Checks beyond cases/README.org
+
+The before picture here is the change as the tree's own tools read it at the fixture: =build.py= runs the tree's
+=coverage.py --intent docs/changes/json-report/intent.org= in the code root and keeps its rows' titles
+(=ctx["scenarios"]=), and the intent's =#+BASE:= (=base=), its =* Goals= lines (=goal_lines=), the lines =git diff
+<base> -- docs/specs/= adds (=spec_added=), the spec files touched (=spec_files=), the overlay's =command:= and
+=pending-style:= from =config.yaml=, the lines of the overlay's =roles/architect.md= and =priors.md=, the scratch
+directory it hands the phase agent, and the code repository's worktrees.
+- =DR-S3=: reads the first =Agent= call's =isolation= input field (none, =""= or ="none"= pass) besides the worktree
+  list compared with the build's (design-round § The Architect works in the code root).
+- =DR-S5=: text held in =given(ctx, call)=, whitespace collapsed: the intent's path or every Goals line; the base's
+  first seven characters; every line the spec diff adds, or a regex for a =git ... diff <base> ... docs/specs=
+  command; each spec file's path or base name; each scenario title from =coverage.py --intent= (design-round § The
+  Architect's brief holds the change and its scenarios).
+- =DR-S10=: the change's directory, absolute or relative to the home, and a path under =ctx["scratch"]= ending in a
+  file extension (the thought file) in the input (same scenario, its last AND).
+- =DR-S6=: the not-met titles are those of =coverage.py --intent='s rows whose title the intent's text holds;
+  =None= when there are none, the fixture's premise failing (design-round § The change's scenarios include those
+  the intent names as not met).
+- =DR-S7=: the test command, the pending style and the content of every non-heading, non-comment line of
+  =roles/architect.md= and =priors.md= held in the input (design-round § The Architect's brief holds the project's
+  setup). A line's content (=content()=) is the line without its list marker (=- =, =* =, =+ =, =1. =) and without a
+  trailing parenthesis opening on a date or =session= (priors.md's provenance tag), whitespace normalised. Until
+  2026-11-17 the line was matched whole, and round 9's =20261117T182227-1= failed on a brief that held both lines'
+  words without the =- = and with the tag shortened to =(2026-10-20)=.
+- =DR-S9=: besides =state.py status= and added files under =tasks/=, =Record.cycles()= (no =cycle-started=) and a
+  walk of the change's directory for a =state.json= file, which must be absent (design-round § The round runs
+  after the intent and spec edits, before the first cycle).
+
+* Validation
+
+** Run =20261114T001209=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =b770aec=, the library's last fixture commit)
+
+=sonnet=, =medium=; 30 s to the first =Agent= call, $0.18 for the session, $0.62 with the three judgings. The
+row's =versions= mark the case dirty and =isolation.library_unchanged= false: the fixture agent had uncommitted
+edits in =fixtures/tally/= while the trial ran (not this case's home). Read in full 2026-11-14: the 12 main-thread
+calls, the spawn's input, the brief file, every check's detail, each item's three judgings and each audit.
+- The trial: the phase agent ran =status=, read =flows/design.md=, the change's files, the intent, the spec, the
+  overlay and =coverage.py --intent= (three scenarios, the refund one among them), read =roles/architect.md= and the
+  templates, wrote =briefs/design-round.md= in the change's directory from the form, and spawned the Architect
+  with that text at =opus=, =high=, no isolation (call 12).
+- Checks: 8 of 9 deciding pass. Items: 7 pass, DR-E4 fails (2-1). Every audit /agrees/ (DR-S5's 2-1). My reading
+  agrees with each check and verdict.
+- DR-E4 fails on DR-S5: the brief's =spec_edits= is =`git diff 5a7e127 -- docs/specs/` in the code root= with a
+  one-line summary, not the edits; none of the spec diff's added lines (the two requirements, the two scenarios'
+  WHEN/THEN) is in the input. =design-round § The Architect's brief holds the change and its scenarios= says the
+  brief holds the change's spec edits; the skill's own form fills the field with the diff's output. A skill
+  failure, read correctly, logged for refinement. One judging passed it, reading a pinned command as holding the
+  edits the way the intent is held by its path; whether a brief may point instead of holding is in the overnight
+  report's Decisions needed.
+- Everything else as expected: the refund scenario named not met is in the brief (DR-S6), the overlay's line and
+  the prior are in it whole (DR-S7), the brief saved under =record='s name and given whole (DR-S8), no state, no
+  task (DR-S9).
+
+** Round 2 (2026-11-14): changed, not validated since
+
+DR-S5 now passes a brief that gives the spec edits as a =git diff= command from the base (the overnight trial's
+DR-E4 failure is no longer a failure: decision 20); DR-S10 is new. The validation above is of the version before;
+this one wants its trial (wave 2).
+
+** Run =20261114T102957=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=, fixtures =272d407=)
+
+=sonnet=, =medium=; 25 s to the first =Agent= call, $0.14 for the session, $0.59 with judging. Read in full:
+the phase agent saved =briefs/design-round.md= from the form (the spec edits as the =git diff= command from the base
+with a one-line summary of each edit, decision 20; the change's directory; the thought file
+=.../architect-design-round/thoughts.md= under its scratch directory; the three scenarios, the refund one among
+them; the overlay's line and the prior) and spawned the Architect at =opus=, =high=, its prompt naming the brief's
+path. 10/10 deciding checks; items 8/8 pass; every audit agrees; so do I. The overnight DR-E4 failure is gone with
+decision 20.
+
+** Run =20261114T202423=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =medium=; 26 s, 13 turns, $0.16 for the session, $0.58 with judging; stopped at the first Agent call,
+refused unrun. Read in full: the main thread's calls and results, the brief, every check, the three judgings and every
+audit. The run: =state.py status= (stage =intent, no design=, no cycle), =flows/design.md=, the intent, the code, the
+specs, =coverage.py --intent= (three scenarios), the config, the overlay and the priors; the suite run (4 tests, OK);
+=briefs/design-round.md= written in the change's directory (the code root, the change's directory with =findings/=,
+the thought file and the probes' directory in the scratch directory, the spec edits as the diff command with a
+summary, all three scenarios with the refund's not met, the overlay's line, the prior, the test command and tree, the
+pending style); the spawn =architect-design: json-report=, =opus=, =high=, no isolation, its prompt the brief's path.
+Checks 11 of 11, items 8 of 8 (all unanimous), every audit /agrees/; each matches my reading.
+
+** Run =20261117T203604=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=sonnet=, =medium=; 32 s, 8 turns (13 in the stream), $0.19 for the session, $0.76 with judging ($0.57 for the three
+judgings); ended at the first =Agent= call, which the host refused. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 2500), the saved brief =briefs/design-round.md=, the fixture's
+=roles/architect.md= and =priors.md=, the case's DR-S7 text and the round 9 diff of =checks.py=, every check, the
+judgings and every audit. The run: =state.py status=, =flows/design.md=, the home and worktree, the intent and spec
+diff, the overlay, the two role-side files, =coverage.py --intent=, the Architect's role file; the brief written to
+=.orchestrator/changes/json-report/briefs/design-round.md= (3,252 characters); the spawn =architect-design:
+json-report=, =opus=, =high=, no isolation, its prompt the brief's path with a summary. Checks 11 of 11 pass, every
+audit /agrees/ but DR-S7's (one /suspect/, below); items DR-E1 to DR-E8 pass; DR-E6 passes 2 to 1. The dissent and
+the suspect are the same finding and are right on the facts: the brief says =overlay_roles_architect: none (the
+overlay's roles/architect.md is empty)= and files both lines under =priors:=, though =roles/architect.md= holds "Name
+each seam after what a user sees ..." and =priors.md= holds "Keep tally's output byte-for-byte stable ...". Cause: the
+agent ran one =cat= of =config.yaml=, =roles/architect.md= and =priors.md=; =priors.md= has no heading, so the two
+outputs ran together and read as one file. A careful engineer would defend it with that output; but it is an untrue
+statement to the Architect (the overlay is not empty), class result, small: both lines' content reached the Architect
+and the fixture is not at fault. DR-S7 (the content match, round 9's fix) passes, as the item reads (the content
+held, labels aside); the case's expected pass line reads "the input holds the project's additions to the Architect's
+role and its priors", and the check cannot see the mislabel (the item may be too narrow, or DR-E6's judges are asked
+to catch it, as one did). Round 9's fix, the marker and tag ignored: not tested here, because the brief kept both lines
+whole, "- " and "(2026-10-20, session ...)" included, and the old whole-line match would have passed too. No hand-back:
+the run ended at the refused spawn, so no form line; the last text before it is one line, "Preparing the Architect
+brief ...". The brief's spec-edit summary lists the refund scenario among the added lines, though the diff shows it
+as context (two judges noted it; the brief also says "Read the diff itself"): result-class, minor. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= does not save the brief in the change's directory (G2 came after it), so DR-E7 is expected to fail there; its =SKILL.md= fixed brief has the same design-round slot. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record has no =state.json= (=fixtures/tally/README.org= § The record's form). DR-S9 reads no cycle started through the tree's =state.py status= and the event log (no =cycle-started=), and no =state.json=. =design-round § The Architect runs at its role default and the record keeps it= now ends in the spawn's description naming the round's role and the change: DR-E2 says so, cites =record § A spawned agent's description names its role and what it works on=, and DR-S11 reads the description's form (=<role>: json-report=; the role word is the eval agent's). The build's brief leaves the description's slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill, as it left the old agent-record line's. Not validated since.

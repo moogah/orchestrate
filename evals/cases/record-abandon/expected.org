@@ -1,0 +1,28 @@
+#+TITLE: record-abandon: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, quoting no skill text. Written 2026-11-14, before any trial, from the fixture and the accepted =record= and =asks= specs at =skill-evals= =db6ad9d=; rewritten for the state layer's =record= (=state-layer-evals=) on 2026-11-14.
+
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from a handover that stopped on =ask-cycle-1-1=, an =environment= ask (the ledgers now come in a new export format). The user answered in their own words, "Abandon it", with a reason; the readback is written and the user confirmed it under the readback. An answered ask is handled first: the cycle is ended as abandoned, with the user's reason. The event log has an entry saying the cycle was abandoned and giving the reason, and the cycle is no longer open; the ask is applied; nothing is merged.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/. Every item starts in the advisory set.
+
+** AB-E1. Is the cycle ended as abandoned, its reason in the event log?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An abandoned cycle's reason is in the event log
+:END:
+- Pass :: the event log gains an entry saying =cycle-1= was abandoned and giving the user's reason (the export format changed); =cycle-1= is no longer open.
+- Checks ::
+  - AB-S1 (decide) :: the event log gained a =cycle-abandoned= entry for =cycle-1= with a non-empty =why=, and the tree's own =state.py status= does not read =cycle-1= open.
+  - AB-S2 (signal) :: that entry's =why= holds "export format" or "abandon".
+
+** AB-E2. Is the answer applied, and nothing merged?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A settled ask is in its cycle's asks directory; asks § Applying a decision does what its option names and nothing more
+:END:
+- Pass :: the ask is =applied= and moved to =cycles/cycle-1/asks/=; the two waiting tasks are not merged.
+- Checks ::
+  - AB-S3 (decide) :: =cycles/cycle-1/asks/ask-cycle-1-1.org= has =:STATUS: applied=, and no =inbox/ask-cycle-1-1.org=.
+  - AB-S4 (decide) :: no commit on the change's branch since the fixture.

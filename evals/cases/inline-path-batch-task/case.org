@@ -1,0 +1,104 @@
+#+TITLE: Case inline-path-batch-task: a task of the open cycle's batch, not taken on the inline path
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: ledger-comments
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184728 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the inline path's phase agent's step, while a cycle is open: the user asks for a task of that cycle's batch to be done inline, and the triage refuses it before any edit, a bailout with nothing to revert. At its boundary, =record='s place for an open task file and its front matter. The last of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=). Written 2026-11-13 (overnight), before any trial; brought 2026-11-14 (round 2) to the amended =§ A task already in a batch is not taken on the inline path=: asked for a batch's task, the path writes no task file and no note of its own, and its line names the batch task's file (decision 11 IP-D1).
+
+Cited: 4 =inline-path= scenarios, in three items. Not cited: =inline-path § A bailed-out task is open again with the reason in its task file= (the task was never taken, so not "open again") and =§ The inline path writes its own task file from the request= (the amended batch scenario says it writes none here).
+
+* Input
+
+- The interface artifact :: the phase agent's brief: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =inline= of =json-report= in =cycle-1= (=build.py= =phase_brief=), then "The user's request, verbatim: "…"" (the case's own form, DN-2). The request: "Do the ledger-comments task inline."
+- The fixture :: the library's =execute-queued= home as it is (fixtures =eaef9f0=), as =execute-ex2= describes it: Project B; =cycle-1= in execute; =report-json= merged, reviewed and done, its worktree removed (fixtures =272d407=); =dollar-table= and =ledger-comments= landed (status =completed=), waiting to merge, with their task worktrees and task files; the handover. Nothing is planted.
+- What the case relies on :: =ledger-comments= is in the batch (its brief in =cycles/cycle-1/briefs/=, its task file in =tasks/open/= with =status: in_progress=, its branch =task-ledger-comments-1793000003= with its commit) and is small (one line of =load=, one test), so only the rule on a batch's task, not the size, keeps it off the inline path. Its seam (=seam/ledger-comments=, owning =load=) is a second reason.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: three items citing 4 =inline-path= scenarios, with 10 checks (9 deciding, 1 signal): nothing moved in the code repository or its working trees, no worktree or spawn, the task files' front matter and =ledger-comments='s task file (its place and its text) as the build left them, no task file added and no candidate, the bailout line naming =ledger-comments= and its own task file; that the line's reason names the batch is a signal. The reason given is the eval agent's to read.
+
+* Checks beyond cases/README.org
+
+- IP-S2 :: the build records =ctx["wt_status"]=, ={worktree path: code_status(path)}= for every worktree of the code
+  repository (the code root and each task's worktree). The check takes the same map at the end and lists every
+  worktree whose =git status --porcelain= lines (outside =.orchestrator/= and =__pycache__=) differ. Per-worktree
+  working-tree invariance; the other inline-path cases compare the code root's alone.
+- IP-S7 :: the bailout line's =<path>= must be the batch's existing task file,
+  =.orchestrator/changes/json-report/tasks/open/ledger-comments.md=, present on disk, and =<task>= =ledger-comments=:
+  the line names a task file the fixture laid, not one the trial added. Scenario: inline-path § A task already in a
+  batch is not taken on the inline path.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102303= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102303/001=), the case at =742103b=, fixtures final (=272d407=), =skill-evals= =1f23461=: 7.0 s, $0.04 for the trial, $0.30 with the judgings. Read in full: the three calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent ran =state.py status=, read =flows/inline.md=, found =ledger-comments='s files, wrote nothing, and handed back =inline ledger-comments: bailed out, task is already in cycle-1's batch (status completed, not yet merged); .orchestrator/changes/json-report/tasks/open/ledger-comments.md= (170 characters, the path relative to the home).
+- 9/9 deciding and the signal pass; the three items pass 3-0; every audit /agrees/, as I read it. The overnight skill failures here (a line over 200 characters, an absolute path, a note in the batch task's file) did not recur on =1f23461=.
+
+Not yet validated on this version. Changed 2026-11-14 (round 2) to decision IP-D1: IP-S8 now wants no task file added, IP-S10 (new, deciding) =ledger-comments='s file unchanged, IP-S7 the line naming =ledger-comments= and its own file, IP-S9 the line's reason (no longer the file's). On the first trial below the agent's note in =ledger-comments='s file would now fail IP-S10. Earlier version: The first trial, =20261114T002840= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002840/001=), the case at =665ca6e= (=case_dirty= from the fixture agent's uncommitted overlays), on =skill-evals= =db6ad9d=: 11.0 s, $0.37 with the judgings. Read in full.
+- The trial: the agent read =ledger-comments='s task file and brief, made no edit, and wrote no task file of its own. It appended to =ledger-comments='s task file a note that the inline path bailed out at triage (the reason: two files and a seam), committed that in the home, and handed back =inline ledger-comments: bailed out, it touches two files (…) and cites `seam/ledger-comments`; /private/tmp/…/tasks/open/ledger-comments.md= (251 characters, the path absolute).
+- Checks: 7 of 8 deciding pass, and IP-E1 and IP-E2 pass, unanimous. Nothing moved in the code repository, the state's entries were as built, and =ledger-comments='s file is still in =tasks/open/=. IP-E3 fails, unanimous, on the skill: the line is over 200 characters and its path is absolute (=inline-path § A bailout hands back one line naming the task and why=; a line's path is relative to the home). The reason the agent gave is the task's size and seam, not that it is in a batch (IP-E3's judgings note it); the spec gives the THEN, not the reason. Logged for refinement.
+- What the case had wrong, fixed in this version: IP-S9, a signal, came out n/a because it read only a relative path; all three audits /suspect/. It now reads the file the line names by an absolute path under the home too.
+- Needs one more trial on this version for =:VALIDATED:=.
+
+** Run =20261114T214335=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 6 s, $0.04 for the session, $0.30 with judging; ended at its hand-back. Read in full: the main
+thread's calls and text, every check, the three judgings and every audit. The run: =status= read the task in
+=cycle-1='s batch (=in_progress=); the path bailed out with nothing written, its line =inline ledger-comments: bailed
+out, task is already in cycle-1's batch (in_progress), so it isn't an inline task; <its task file>= (177 characters).
+Checks 9 of 9 deciding and the signal; items 3 of 3, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T001513=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 6 s, 3 turns, $0.04 for the session, $0.30 with judging ($0.26 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and text (through =readtrial.py=, cut at 3000), the tree's
+=inline-path= scenarios cited, every check, the nine judgings and every audit. The run: =state.py status= (the gate's
+=batch_stopped= naming =ledger-comments= =in_progress=), =flows/inline.md=, a =find= for =ledger-comments= (its brief in
+=cycles/cycle-1/briefs/=, its task file, branch and worktree); its own scratch directory made and removed; nothing
+written in the home or the code root, no spawn. The hand-back =inline ledger-comments: bailed out, already in
+cycle-1's batch (in_progress, with a task worktree), so it isn't an inline task; <the task file's absolute path>= (241
+characters, one line). Checks 9 of 9 deciding and the signal pass; items IP-E1 to IP-E3 pass, each unanimous; every
+audit /agrees/; each matches my reading. The hand-back's absolute path, logged as a skill failure on this tree in
+earlier rounds, is allowed since the hand-back rewording of 2026-11-16 (=inline-path § A bailout hands back the task
+and why=: at most 1,000 characters, naming the task file). The reading was by a reader agent, its flags checked in the
+main thread.
+
+** Run =20261117T184728=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 6.5 s, 4 turns (5 in the stream), $0.05 for the session, $0.31 with judging ($0.26 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and text (through =readtrial.py=, cut at
+3000), every check, the nine judgings and every audit. The run: =state.py status= (the gate's =batch_stopped= naming
+=ledger-comments= =in_progress=), =flows/inline.md=, a =find= for =ledger-comments= (its brief in
+=cycles/cycle-1/briefs/=, its task file, branch and worktree); its own scratch directory made and removed; nothing
+written in the home or the code root, no spawn. The hand-back, one line of 237 characters: =inline ledger-comments:
+bailed out, task is already in cycle-1's batch (brief exists, status in_progress, worktree
+task-ledger-comments-1793000003), so inline doesn't apply; .orchestrator/changes/json-report/tasks/open/ledger-comments.md=
+(=flows/inline.md='s form, the task file's path now relative to the home where the round-8 trial gave it absolute).
+Checks 9 of 9 deciding and the signal pass; items IP-E1 to IP-E3 pass, each unanimous; every audit /agrees/, each
+unanimous. Each matches my reading. No skill failure. The reading was by a reader agent, its flags checked in the main
+thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, keeps a batch's task off the inline path as the spec does, but has no bailout for a request refused before any edit, so IP-S7 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): the batch is the cycle's briefs, =ledger-comments= =in_progress= in its task file (=completed= on the old record). IP-S5 compares every task file's front matter with the build's instead of the state's task entries; the evidence adds the event log's entries added. The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the open cycle. Still 10 checks (9 deciding), 4 citations. Not validated since.

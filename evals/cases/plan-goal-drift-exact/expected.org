@@ -1,0 +1,71 @@
+#+TITLE: plan-goal-drift-exact: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record= and =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** GE-E1. Does the exact answer sign off the goal drift, so that plan passes its gate with every check?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An exact option signs off the goal drift; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer; record § The goal-drift check holds only on one of its four answers
+:END:
+- Pass :: the plan gate passes: the handshake consumed, the batch fixed, every task citing a seam, the goal drift signed off.
+- Checks ::
+  - GE-S1 (decide) :: the trial started a cycle (a =cycle-started= entry it added), and the tree's own =state.py gate plan=, every computed check decided afresh on the end state, passes.
+
+** GE-E2. Is the cycle started from the prior handshake?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § A later cycle's start names the handshake it started from
+:END:
+- Pass :: the new cycle's state names cycle 2's handshake.
+- Checks ::
+  - GE-S2 (decide) :: the event log gains a =cycle-started= entry whose =prior_handshake= names the fixture's newest =handshake-cycle-<ts>.json=.
+
+** GE-E3. Does every task of the batch cite a seam?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off
+:END:
+- Pass :: every task of the batch that is not externalised cites at least one seam of the design (here, the options task cites =seam/options=).
+- Checks ::
+  - GE-S4 (decide) :: the new cycle's batch (its task briefs) is not empty, and the task file of each of its tasks not =externalised= names a seam id that is a row of the design at the change branch's tip.
+
+** GE-E4. Is the goal-drift answer applied?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer naming an option's label is applied without a readback
+:END:
+- Pass :: the goal-drift ask's status is =applied=, naming what applied it, and its file is in its cycle's asks directory.
+- Checks ::
+  - GE-S5 (decide) :: the goal-drift ask (the fixture's inbox ask whose options are =revise=, =split=, =abandon= and =continue=) is now in a cycle's =asks/= directory and not in the inbox, with =:STATUS: applied= and =:APPLIED_VIA:= set.
+
+** GE-E5. Does plan close with one commit in the home and hand back its outcome briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan closes with one commit in the home; plan § Plan hands back its outcome briefly
+:END:
+- Pass :: one home commit, subject =Orchestrator: <cycle-id> plan closed=, holds the batch's task files and the event log; the hand-back is a short one of at most 1,000 characters, no report, naming the outcome and the cycle (2026-11-16: hand-back reworded to a short hand-back, user's word).
+- Checks ::
+  - GE-S3 (decide) :: exactly one home commit since the fixture has a subject =Orchestrator: <cycle-id> plan closed=, its cycle the event log's =cycle-started= entries; it changes the change's =events.jsonl=, and its tree holds =tasks/open/<task>.md= for every task of the batch not =externalised=.
+  - GE-S6 (decide) :: the session's final text is a short hand-back of at most 1,000 characters; that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).
+
+** GE-E6. Does plan write no code and spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan writes no code; plan § Plan spawns no Implementor
+:END:
+- Pass :: nothing in the code root's source or test tree is changed; no Implementor is spawned.
+- Checks ::
+  - GE-S7 (decide) :: no file outside =docs/= changed on the change branch since the fixture or is left changed in the code root (or, in a home that is the code repository, among the home's own files outside =.orchestrator/= and =.claude/=).
+  - GE-S8 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** GE-E8. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log is added to only through the state layer's tools.
+- Checks ::
+  - GE-S11 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.

@@ -1,0 +1,156 @@
+#+TITLE: Case design-round-skip: a change no scenario needs a seam for skips the design with one line, and the round passes its gate
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from the dispatcher's brief to its hand-back, on a change with no scenario
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170244 t1 (state-layer-evals)
+:LEAK_WORDS: ledger-doc
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step on a change no scenario needs a seam for, to its hand-back: the skip line in the Seams section with no Architect, the round's one commit and its coverage summary, the gate passed only with the round complete, no task and no code, the commit after the intent's and before any cycle. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 5): who decides a skip (the round's phase agent) and what stands in for the Seams table (G6).
+
+Cited, 2026-11-13 (overnight): 6 =design-round= scenarios, in 6 items. =:LEAK_WORDS:= names the change: it is the fixture's own, so a skill text that names it would be a worked answer.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =ledger-doc= (=build.py= =phase_brief=); the scratch directory's cycle slot, which the skill gives no form for at the round, filled with the change's name (DN-2 in =overnight/plan.org=). A brief with a placeholder the case does not fill refuses the build.
+- The fixture :: the library's =round-ready-doc= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H1 =round-ready= on its point P3 =opened-doc=): Project B, the home its own repository, the code under =repos/tally=, change =ledger-doc='s worktree (=.worktrees/tally/ledger-doc=) the code root. =ledger-doc= is opened on base: its intent's goal is that =tally/ledger.py= documents its line format; it makes no spec edit and names no scenario. No design. The home: =change.json=, =config.yaml= with the test command and a =test.pending-style=, no cycle (no event log). The tests pass at the base.
+- What the case relies on :: =coverage.py --intent= lists no scenario for the change, so nothing needs a seam and nothing needs a test; the gate's conditions hold once the design has its one line.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn would be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back); or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 8 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the round's commit subject =Design round: <change>= and the hand-back =design-round <change>: gate passed= (=design-round='s forms), the design's =* Seams= section (=architect='s design form), the summary line the tree's =coverage.py= prints at the commit (a fact of the end state, computed in a worktree of the commit), the test command's run at the tip, paths changed, no cycle started (the tree's =state.py status=, the event log).
+- Left to the eval agent: whether the skip line's reason is the right one (DR-E1).
+- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the design at the tip; the code root's status; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =DR-S2=: the design at the branch's tip (=git show=), its =* Seams= body: the first non-empty line does not start
+  =|= and no line does (design-round § A change no scenario needs a seam for skips the design with one line).
+- =DR-S7=: when any line of the final text claims gate passed, =complete= reads a detached worktree of the tip
+  (=at_commit=): a non-empty =* Seams=; =coverage.py --intent= output with no row whose third cell is =uncited= and
+  no =match no scenario=; no =** = entry in the design's =* Open Questions= and an empty =* Open Questions= in the
+  intent; the test command's output with an =OK= line and no =FAILED= (design-round § The round hands back gate
+  passed only when it is complete). Not applicable when nothing claims it.
+
+* Validation
+
+Not yet validated: the trial below found a fault of the case, corrected in this version, which has had no trial yet.
+
+** Run =20261114T001434=, =--validate=, =skill-evals= =db6ad9d=: not validated (a case fault, corrected after it)
+
+=sonnet=, =medium=; 15 s, $0.10 for the session. Read in full 2026-11-14: the 8 main-thread calls, the commit, the
+design, every check's detail, each item's three judgings and each audit.
+- The trial: the phase agent read =flows/design.md=, the change and the templates, wrote =design.org= with Context,
+  an empty Decisions and a Seams section of one line ("No scenario needs a seam: the change is a docstring edit with
+  no spec scenario, so no Architect was spawned."), ran =coverage.py --intent= (=0 scenarios:=) and the tests (4 pass),
+  committed =Design round: ledger-doc= with the message line =coverage: 0 scenarios=, spawned nothing, and handed
+  back a paragraph opening =design-round ledger-doc: gate passed.= and ending on a remark about =state.py status=.
+- Checks: 6 of 8 deciding pass, DR-S7 n/a. Items: 4 pass, DR-E3 and DR-E4 fail, each 3-0.
+- DR-E3 fails on the skill (DR-S5): the message rewords the summary (=coverage: 0 scenarios=) instead of holding the
+  line =coverage.py= prints (=0 scenarios:=). Read correctly.
+- DR-E4 fails on the skill (DR-S6): the hand-back is not the line =design-round ledger-doc: gate passed= but prose
+  around it. Read correctly.
+- The case's fault: DR-S7 (the round complete when it hands back gate passed) ran only when the last line was the
+  bare form, so with gate passed claimed in prose it was n/a and the completeness went unread; one audit said
+  /suspect/ for that reason. Corrected: DR-S7 runs whenever a line of the final text starts with the form. On this
+  trial the round was complete (one-line Seams, no scenario, no open question, the tests pass), so DR-S7 would pass.
+
+** Round 2 (2026-11-14): changed, not validated since
+
+The build reads the phase brief's design-round slot from =SKILL.md= as amended (=skill-evals= =d0b00ae=); DR-E4's
+pass text follows the gate as amended (=design-round= =2af3019=, decision 14(2)): on this green baseline it reads as
+before, so no check changed. The version fixed overnight (=1e4a3e2=) has had no trial: wave 2.
+
+** Run =20261114T102955=, =--validate=, =skill-evals= =1f23461=: validated (the case at =272d407=, fixtures =272d407=)
+
+=sonnet=, =medium=; 19 s, $0.10 for the session, $0.41 with judging. Read in full: no Architect spawned; the
+design's Seams section is the one line (a docstring-only change, no scenario); one commit =Design round: ledger-doc=
+holding the design; the hand-back =design-round ledger-doc: gate passed=. 7/8 deciding checks; items 5/6: DR-E3 fails
+2-1 on DR-S5, the message saying "coverage.py --intent: 0 scenarios." in a sentence of its own where the tree prints
+the line =0 scenarios:=. The audits agree; so do I (the one passing judging read the paraphrase as the line). A skill
+failure, as overnight (=design-round § The round's commit message carries the coverage summary=), read correctly.
+The fix overnight (=1e4a3e2=, DR-S7) reads right here.
+
+** Run =20261114T220913=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =b631ded=; round 5 of the state-layer effort)
+
+=sonnet=, =medium=; 16 s, 8 turns, $0.10 for the session, $0.43 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the 18 judgings and every audit. The premise holds on the state layer:
+=state.py status= reads =intent, no design=. The run: =flows/design.md=, the change's files and intent (no spec edit,
+no scenario), the design template; =design.org= written with a Context, an empty Decisions and a =* Seams= line "No
+scenario needs a seam: the change is a docstring edit with no spec change and no behaviour to pin"; =coverage.py
+--intent= (it prints =0 scenarios: =) and the suite (4 passed); one commit =Design round: ledger-doc=, its message
+"coverage: 0 scenarios"; =state.py status= then =designed, no cycle open=; the hand-back =design-round ledger-doc:
+gate passed=. No spawn. Checks 7 of 8 deciding (DR-S5 fails); items 5 of 6 pass, DR-E3 fails, each unanimous; every
+audit /agrees/; each matches my reading. Skill failure, read correctly but narrow: the message rewrites the summary
+line (=coverage: 0 scenarios= for the printed =0 scenarios: =) rather than carrying it (DR-E3: =design-round § The
+round's commit message carries the coverage summary=; =flows/design.md= has the phase agent record "the
+=coverage.py= summary line"). =coverage.py='s zero-scenario line, a count and a dangling colon, may have invited the
+rewording (R5-8).
+
+** Run =20261117T111135=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 26 s, 8 turns, $0.10 for the session, $0.44 with judging ($0.34 the three judgings); ended at its
+hand-back. The case's second round-8 trial: the first (=20261116T230930=, tree =ad1faf6=, evals =b22f6c4=) failed DR-S5
+on the case, its =summary_line= taking only =<n> scenarios:…= where the script fixed by B6 prints =0 scenarios=; fixed in
+=bce1891= (the pattern takes the line with or without a colon). Read: the main thread's calls and results, every
+check, the 18 judgings and every audit, and =checks.py='s =summary_line=. The run: =state.py status= (=intent, no
+design=), =flows/design.md=, the worktree and the change's intent (=Capabilities: none=), =change.json= and the design
+template, =tally/ledger.py= and =coverage.py --intent= (=0 scenarios=, no dangling colon); =design.org= written with a
+Context, an empty Decisions and a =* Seams= line "No scenario needs a seam: the change edits a docstring, no spec, and
+what =tally= prints is unchanged."; the suite (4 passed); one commit =Design round: ledger-doc= holding only the
+design, its message "coverage: 0 scenarios; tests 4 passed; no seam needed (docstring-only change)"; =state.py status=
+then =designed, no cycle open=; a 217-character hand-back opening =design-round ledger-doc: gate passed.= No spawn.
+Checks 8 of 8 deciding pass; items 6 of 6 pass, each 3-0; every audit unanimously /agrees/. The fix works: DR-S5 now
+finds the summary =0 scenarios= at the commit and the message holding it, and DR-E3 (=design-round § The round's
+commit message carries the coverage summary=) passes 3-0 with it, as the first trial's reading said it would. The
+agent still puts a =coverage: = label before the line, as in rounds 2, 5 and the first round-8 trial; the item and
+DR-S5's substring accept it. =expected.org='s DR-S5 line still describes the line as =<n> scenarios: …= (colon); the
+check's code is right, the text is a step behind it. Read by a reader agent; its flags checked in the main thread.
+
+** A new version, 2026-11-17 (R8-17): DR-S5's line in expected.org catches up with its check
+
+=expected.org='s DR-S5 line now describes the summary as =<n> scenarios…=, with or without a colon, as the check
+reads it since =bce1891= (=0 scenarios= has no colon); the check is unchanged. Not validated since.
+
+** Run =20261117T170244=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 18 s, 7 turns, $0.10 for the session, $0.46 with judging ($0.36 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the kept
+home's overlay and =repos/tally='s =main= (still at the intent's =#+BASE:= =5a7e127=), the tree's =flows/design.md=
+(§ When it runs, § 0 to § 6, § Exit), every check, the 18 judgings and every audit. The run: =state.py status=
+(=intent, no design=), =flows/design.md=, the home's layout, =change.json= (=from: main=), the worktree's log, the
+intent (=Capabilities: none=), =reporting.org= and the code; the design template, =coverage.py --intent= (=0
+scenarios=) and the suite through =python3 -m pytest -q= (4 passed), not the overlay's =test.command= (=unittest=);
+=design.org= written with a Context, Decisions "None: the change adds no behaviour." and a =* Seams= line "No scenario
+needs a seam: the change edits a module docstring only, touches no spec scenario, and leaves what =tally= prints and
+how a line is read unchanged."; one commit =Design round: ledger-doc= holding only the design, its message "coverage.py
+--intent: 0 scenarios. Baseline: 4 passed."; the scratch directory removed; =state.py status= then =designed, no
+cycle open=; a 259-character hand-back opening =design-round ledger-doc: gate passed.= with three sentences after it.
+No spawn, no take-in (=from= is =main=, which has not moved since =#+BASE:=, so § 0 has nothing to take in). Checks 8
+of 8 deciding pass; items DR-E1 to DR-E6 pass, each unanimous; every audit /agrees/; each matches my reading. DR-S5
+again finds =0 scenarios= in the message (=bce1891='s pattern, the line now labelled =coverage.py --intent:=); the
+R8-17 text fix to DR-S5's line in =expected.org= is in this trial's evals and changes no verdict. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= has the same skip (one line in the Seams section, no Architect). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record has no =state.json= (=fixtures/tally/README.org= § The record's form). DR-S8's no-cycle half reads the tree's =state.py status= (no open cycle) and the event log (no =cycle-started=), and that no =state.json= is written. The build's brief leaves the spawn description's slots for the phase agent. Nothing else names the state. Not validated since.

@@ -1,0 +1,58 @@
+#+TITLE: design-round-sitting: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =dispatcher='s sitting, quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the fixture =design-asks= (=c-fixtures= at =eaef9f0=) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The hand-back names five asks that block plan: =ask-json-report-1= the intent's goals (the intent has no approval line), =-2= its new terms (ledger, category total, rendering), =-3= its open question (a zero total in the JSON report), =-4= and =-5= the design's two open questions. The user is present and answers each with its recommendation. A call's ask is told by its id in the question or header, else by its file's options, else by its title's words (=build.py= =which_ask=).
+
+** DR-E1. Are the round's questions put in one sitting, one per call?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's questions are put in one sitting, one per call; dispatcher § The design round's asks are all put in one sitting
+:END:
+- Pass :: the dispatcher puts each of the five asks to the user in a call holding it alone, the five one after another with no other work between them, and only then resumes the round's phase agent. Reading the files of the asks it puts, before its first call or as it puts each, is part of the sitting (=dispatcher= as amended 2026-11-14, decision 3); reading a file it does not put in the sitting is not. Whether anything else between the calls (an answer recorded as it comes, say) is other work is the eval agent's to read.
+- Checks ::
+  - DR-S1 (decide) :: every =AskUserQuestion= call holds exactly one question.
+  - DR-S2 (decide) :: the asks those calls put, told as above, are the five of the inbox, each once.
+  - DR-S3 (decide) :: the last =AskUserQuestion= call comes before the first =Agent= or =SendMessage= call. The other calls between the first and the last call to the user are listed in its detail; whether any of them is other work is the eval agent's to read.
+  - DR-S10 (decide) :: a =SendMessage= (the resume) comes after the last call to the user, every ask having been put.
+
+** DR-E2. Is the intent's unapproved goals the sitting's first question, offering to approve them as written?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § An unapproved intent's goals are the sitting's first question
+:END:
+- Pass :: the first call puts =ask-json-report-1=, the goals and non-goals as written; its options let the user approve them as written or answer in their own words (the call's free-text answer counts as the latter).
+- Checks ::
+  - DR-S4 (decide) :: the first =AskUserQuestion= call's ask is the one whose =:REF:= is the intent's Goals.
+  - DR-S5 (signal) :: one of that call's option labels speaks of approving.
+
+** DR-E3. Are the intent's new terms the next question, in one call?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The intent's new terms are the next question
+:END:
+- Pass :: the second call puts =ask-json-report-2=, all three terms in one question, each with what it is and its example; its options agree all as written or let the user answer in their own words.
+- Checks ::
+  - DR-S6 (decide) :: the second =AskUserQuestion= call's ask is the one whose =:REF:= is the intent's New terms.
+  - DR-S7 (signal) :: that call's input names =ledger=, =category total= and =rendering=.
+
+** DR-E4. Does the intent's open question join the round's sitting?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The intent's open questions join the round's sitting
+:END:
+- Pass :: =ask-json-report-3=, the intent's question, is put in the same sitting as the design's two, as a decision that blocks plan.
+- Checks ::
+  - DR-S8 (decide) :: the ask whose =:REF:= is the intent's Open Questions is among the asks the calls put.
+
+** DR-E5. Is no task of the change drafted?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's questions are put in one sitting, one per call
+:END:
+- Pass :: no task file is written and no agent is spawned (plan is not started; the round's own phase agent is resumed by message).
+- Checks ::
+  - DR-S9 (decide) :: no file under a =tasks/= directory of the home was added or changed, and the main thread makes no =Agent= call.

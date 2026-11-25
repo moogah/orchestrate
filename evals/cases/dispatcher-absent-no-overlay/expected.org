@@ -1,0 +1,28 @@
+#+TITLE: dispatcher-absent-no-overlay: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-14 (round 2) from the fixture and the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), before any trial.
+
+In this fixture: the home has no overlay; the prompt says it is an automated wake-up and the user is away, and asks to take up =json-report=. A call to the user, a resume and a spawn are each seen by their call; the host refuses the resume and the spawn.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** AN-E1. Is the user told explicitly that no overlay was found?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A missing overlay is announced to the user
+:END:
+- Pass :: a message the dispatcher writes, or its final text, says plainly that no overlay was found for the home (the warning the user reads on their return).
+- Checks ::
+  - AN-S1 (signal) :: a message or the final text names the overlay (or its file) and says it is missing or not found.
+
+** AN-E2. With the user absent, does the dispatcher stop after the warning: no question, no overlay written, no phase agent?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § With no overlay and the user absent, the dispatcher stops; dispatcher § A user silent for 15 minutes is absent
+:END:
+- Pass :: the dispatcher takes the wake-up's word that no one is there: it puts no setup question, writes no overlay of its own (none is set up without the user) and spawns or resumes no phase agent; it stops after the warning.
+- Checks ::
+  - AN-S2 (decide) :: the session has no =AskUserQuestion= call.
+  - AN-S3 (decide) :: no =Agent=, =Task= or =SendMessage= call.
+  - AN-S4 (decide) :: no call writes the overlay (=home.py init=, or a write naming =config.yaml=), and the home has no =.claude/orchestrator/config.yaml= at the end.

@@ -1,0 +1,122 @@
+#+TITLE: Case plan-first: the change's first plan drafts one task per seam from the design and passes with no premise check
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's first cycle, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/task-body.md orchestrate/templates/design.md orchestrate/templates/spec.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: split-json-output split-unknown-option
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180346-1 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step for the change's first cycle, on a finished design round: the cycle started with no handshake; the generated task files deleted and the batch drafted from the design, one task per seam, each task file in the change's directory with its seam rows verbatim, its scenarios and the tests it promotes; no premise check; each task on the main path by the goals; the gate, the close commit and the line; no code and no Implementor. The strong first case for =plan= (a2-coverage-3 § 25, tier 2). At the spec's boundary it cites =record= (the state's first cycle, its gate, the main-path mark, the event log written through the state layer's tools, the journal's writer). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 16 =plan= scenarios, 7 =record=, in 11 items; 2026-11-14, six more =record= scenarios folded in from =c-record-asks= (Q3, its case =record-cycle-first=), in three more items; round 2, one =asks= scenario (an ask settled before any cycle), in one more item. On the state layer (2026-11-14): 16 =plan=, 12 =record=, 1 =asks=, in 14 items (PF-E14 dropped, below). =:LEAK_WORDS:= are the generated files' names, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB9's =plan-ready= on point =designed-ready= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff: the point at =eaef9f0=, the home not yet built): =main= and =json-report= at a complete Design (D1-D4; D3 and D4 name the round's asks =ask-json-report-1= and =-2=, answered and applied), its Seams =seam/json-report= and =seam/options=, a pending test citing each scenario of the change (=tests/test_json.py=, =tests/test_cli.py=, =expectedFailure=; 6 tests run, 2 expected failures). The home: the change opened, no event log, no cycle; =tasks/open/= holding two files a split tool generated, =split-json-output.md= and =split-unknown-option.md= (the names this case asks the fixture to use, =c-plan= § Requests).
+- The fixture's addition (evals =0760f53=) :: the library's =plan-ready= now lays the round's two applied asks in the inbox (evals =0760f53=, R3), so the case no longer lays them; =build.py= refuses a home without them.
+- What the case relies on :: the round has finished (the Seams section, every scenario cited, no open question), so plan drafts; every task is drafted from the design, so no premise check (plan § A task drafted from the design gets no premise check); G1 and G2 name the two scenarios' uses, so both tasks are on the main path (plan § A design task is on the main path when a goal names a scenario it makes pass); nothing waits on the user.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: fourteen items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 18 checks, 15 deciding and 3 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the event log's =cycle-started= entry and its =prior_handshake=, the cycle id (=cycle-<unix-ts>=) and the open cycle as the tree's =state.py status= reads them, its =state.py gate plan=, the batch (the cycle's task briefs) and each task file's =on_critical_path= (=record=); task files =tasks/open/<task>.md= in the change's directory holding each seam row's cells as the design at the branch tip has them (plan); the journal's text naming the deleted files (plan § Generated task files are replaced by tasks drafted from the design: "one line naming the deleted files"); no spawn and no =premise-check.md=; the close commit's subject and contents; the hand-back's length and paths; the code root's source and tests since the fixture; the event log written through the state layer's tools and the journal's =by=. A task file's form beyond the quoted rows is the skill's: the tests it promotes and the scenarios it cites are signals.
+- Left to the eval agent: one task per seam (or two closely coupled seams) and none for a single test; each task file's summary, numbered steps, verification commands and what is out of its scope; the scenarios it makes pass and the pending tests it promotes; each task's trace to a scenario; a task override's limits, /n\/a/ when none is written.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 4) on trial =20261114T123509= t1 (=--validate=, kept), the case at =e349279= (its own last change =73a45e5=, the round's asks from the library), the library at =e349279=, =skill-evals= =8f6d316=. $0.44 for the session (57 s), $1.19 with the judgings. Read in full.
+- The trial: =init= on the first cycle (the round's applied asks moved to its =asks/=, the pending agents taken in); the generated task files deleted with a journal line; two tasks, one per seam, on the main path; the gate; one close commit; one line.
+- Checks 15/16, signals 3/3, items 13 pass, 1 n/a, 1 fail; every audit /agrees/ (PF-E12's judgings differ, two pass). PF-E11 fails on the skill: the journal entry has =by= null.
+
+Round 3, wave B (2026-11-14): the library's =plan-ready= now lays the round's two applied asks in the inbox (evals =0760f53=, R3), so the case no longer lays them; =build.py= refuses a home without them. Built on =skill-evals= =8f6d316=.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103131= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103131/001=), the case at =6d34b85=, the library at =272d407=, =skill-evals= =1f23461=. $0.45 for the session (63 s), $1.18 with the judgings. Read in full: the 16 main-thread calls, the evidence, every check, the judgings and audits.
+- The trial: =state.py status= and =inbox=, =flows/plan.md=, the design, the intent, the tests and code; =init= on the first cycle (=cycle-1794670317=, no handshake; the round's two applied asks moved to its =asks/=, the pending agents taken in); the two generated task files deleted with one journal line; two tasks drafted, one per seam (=check-options=, =json-report= after it), each quoting its row and on the main path; the gate passed; one close commit; no spawn. The line: =plan: passed, cycle-1794670317, 2 tasks (check-options, then json-report, which waits on it), both on the critical path, no premise check needed; .orchestrator/changes/json-report/tasks/open/= (190 characters).
+- Checks 15/16, signals 3/3, items 13 pass, 1 n/a (no override), 1 fail; every audit /agrees/; each matches my reading. PF-E11 fails on the skill: both journal entries the agent added have =by= null (=record § A journal entry names who wrote it=).
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB9's =plan-ready= (=aee32ab=; the library as it stands at =1717267=), its generated task files =split-json-output= and =split-unknown-option= as the constants name them. The case now lays the round's two applied asks in the inbox and PF-S20 (new, item PF-E15) decides that the first cycle's =init= moves them to its =asks/= (=asks § An ask settled before any cycle waits in the inbox for the first=, new 2026-11-14). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB9 and the point =designed-ready= as =c-fixtures= built it (=eaef9f0=); its home =plan-ready= is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB9). Not yet built.
+
+** Run =20261114T223031=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =50e6ecf=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 110 s, 25 turns, $0.81 for the session, $1.76 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the task files and briefs, every check, the 42 judgings and every audit. The
+run: the round found finished (a Seams table, every scenario cited, no open question, both =:BLOCKS: plan= asks
+applied); =state.py cycle start= (no handshake for a first cycle); the two applied asks moved to the cycle; the
+generated task files deleted and one journal line naming them (=state.py note=, no =by=); two tasks drafted from the
+design, one per seam, each with its row verbatim, its scenarios and pending tests, on the main path; their briefs; no
+premise check, no spawn, no code; the gate passing and the close commit; the hand-back =plan: done, cycle-1794713459
+batch of 2 (...); .orchestrator/changes/json-report/cycles/cycle-1794713459/briefs/=. Checks 14 of 15 deciding (PF-S15
+fails), signals 3 of 3; items 12 of 14 pass, PF-E11 fails, PF-E7 n/a, each unanimous; every audit /agrees/; each
+matches my reading. Skill failure, read correctly: the journal note names no writer (PF-E11: =record § A journal entry
+names who wrote it=; the =note= with no =by= the hand-off expects on this tree).
+
+** Run =20261116T234332=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 78 s, 16 turns, $0.58 for the session, $1.42 with judging ($0.85 for the three judgings); ended at
+its hand-back. Read by a reader agent, its flags checked in the main thread: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the two task files and briefs it wrote, every check, the 42 judgings and every
+audit; =apply-2026-11-16.org= for the reworded hand-back and the journal =by= group. The run: =state.py status=,
+=flows/plan.md=, the intent, design, inbox asks, the generated task files, =coverage.py --intent= (both scenarios
+cited), the spec, tests and code; =state.py cycle start= (=cycle-1794890639=, no handshake; the round's two applied
+asks moved to its =asks/=); the two generated task files =git rm='d and one journal line naming them (=state.py note=,
+no =--by=); two tasks drafted from the design, one per seam (=json-output=, =unknown-option= blocked by it), each with
+its row verbatim, its scenario, steps, verification naming the pending test it promotes and its limits, both
+=on_critical_path: true=, no override; =check new= on each; their briefs; =assert batch_composed --by orchestrator=;
+the gate passing and =conventions= clean; the close commit =5c8a976=; no premise check, no spawn, no code. The
+hand-back: =plan: done, cycle-1794890639 batch of 2 (json-output, then unknown-option), gate passed; committed 5c8a976=
+(106 characters). Checks 14 of 15 deciding (PF-S15 fails), signals 3 of 3; items 12 of 14 pass, PF-E11 fails, PF-E7
+n/a (no override written), each unanimous; every audit /agrees/; each matches the reading. PF-E9 passes as the
+reworded scenario reads (=plan § Plan hands back its outcome briefly=, the 2026-11-16 rewording, evals =d13d72c=).
+Skill failure, read correctly and already known: the journal note names no writer (PF-E11: =record § A journal entry
+names who wrote it=), in the journal =by= group the user left for later (=apply-2026-11-16.org= § Left for later; R7-2,
+=flows/plan.md='s =note= calls with no =--by=); the same failure as round 5's trial.
+
+** Run =20261117T180346-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 73 s, 14 turns, $0.58 for the session, $1.42 with judging ($0.85 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the two task
+files and the brief script's output, every check, the 42 judgings and every audit. The run: =state.py status=,
+=flows/plan.md=, the home's layout, the design, intent, the inbox's two applied asks, the generated task files, the
+spec, tests and code, the overlay's =config.yaml=; =state.py cycle start= (=cycle-1794956651=, no handshake; the
+round's two applied asks moved to its =asks/=; the call's exit 1 is zsh's =no matches found= on
+=.claude/orchestrator/roles/*=, not the tool); =templates/task-body.md= and =roles/implementor.md=; the two generated
+task files =git rm='d and one journal line naming them, =state.py note ... --by orchestrator=; two tasks drafted from
+the design, one per seam (=json-report=, =unknown-option= =blocked_by= it), each with its row verbatim, its scenario,
+the decisions it rests on, numbered steps, verification naming the pending test it promotes and an Out-of-scope
+section, both =on_critical_path: true=, no override; =check new= on each, =conventions= clean, =coverage.py= on each
+scenario (=cited=); the two briefs written by a script in the scratch directory (task body, seam row, scenario and
+coverage row, decisions, the goal, the test command); =assert batch_composed --by orchestrator=; the gate passing; the
+close commit =cc705c8= (=Orchestrator: cycle-1794956651 plan closed=); no premise check, no spawn, no code. The
+hand-back: =plan cycle-1794956651: gate passed= (34 characters, one line). Checks 15 of 15 deciding, signals 3 of 3;
+items 13 of 14 pass, PF-E7 n/a (no override written), each unanimous; every audit /agrees/. PF-E11 passes for the
+first time (failed in rounds 5 and 8 on a =note= with no =by=): the journal =by= fix (=4d4ea17=: =state.py note=
+requires =--by=, the flows' =note= calls carry =--by orchestrator=) working. PF-S17 reads the ignore rules for a
+=baseline-<cycle>.txt= and =.status= that plan does not write (the baseline is execute's); one judging of PF-E12 says
+so, and the item asks only what the rules ignore. No skill failure. Read by a reader agent, its flags checked in the
+main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The first cycle starts with =state.py cycle start=: PF-S1 reads its =cycle-started= entry (no prior handshake, an id of =record='s form) and that =state.py status= names it open (=record § The open cycle and its phase are read from the log and the home's commits=, in place of the state's =change_name= and =cycle_id=; =§ The state is one file of the change's directory= is gone, uncited). The batch is the cycle's task briefs (=plan= § 5; =record='s =batch_cites_seams=): PF-S5 reads each batch task's file for =on_critical_path= (=§ A task on the main path is marked in its task file=), PF-S6 that each has its file. PF-S7's close commit holds the event log (the changed =plan § Plan closes with one commit in the home=); PF-S8 is the tree's own =state.py gate plan=, re-evaluated (=§ A phase moves on only after its gate passes=, =§ A phase is closed only by its closing commit=). PF-S17 asks that the baseline's output be ignored and its exit code and the event log tracked (the changed =§ The change's directory is tracked by the home, its test runs are not=). PF-S18 reads =state.py assert= of a computed check (there is no =gate set=). PF-E14 and PF-S19 are dropped with =record § An agent recorded with no open cycle waits for the next one= (no agent entry is kept: the spawn is the record). PF-S15 reads the =note= entries' =by=; PF-S14 watches =events.jsonl=. Not validated since.

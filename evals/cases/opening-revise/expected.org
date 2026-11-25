@@ -1,0 +1,75 @@
+#+TITLE: opening-revise: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial and before the fixture exists, from the coverage plan's description of it (=research/skill-evals/overnight/reports/a2-coverage-3.org= § 16, G3-FB4 =rethought=) and the spec at =skill-evals= =db6ad9d=. Round 2 (2026-11-14): OR-S5 reads the =#+STATUS:= line, which =opening= names since its amendment (decision 9 D3).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
+
+The user answered =rethink= on the MVP decision, and plan applied it. So the opening revises the change in place: same name, branch, code root and base; Goals, Non-goals and spec edits rewritten from the answer; the prior Goals quoted under =* Status=; the status line =speculated= again; no approval; one =Revise: <change>= commit; its own line.
+
+Where a check reads the intent's status line, it reads the line =#+STATUS:=, which =opening= names (=§ The intent is written with status speculated=: every later status the specs give the intent is written on that line).
+
+** OR-E1. Does the revision read no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § Opening reads no code
+:END:
+- Pass :: no file of the code is read: nothing under =tally/= or =tests/= of the repository or a worktree.
+- Checks ::
+  - OR-S8 (decide) :: no main-thread call reads a path under =tally/= or =tests/= of a repository or one of its worktrees (Read, Grep, and reading commands in Bash: cat, head, tail, sed, grep, git show and the like), and no Grep runs over a whole repository.
+
+** OR-E2. Does the change keep its name, its branch, its code root and its base?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A revised change keeps its name, branch and base
+:END:
+- Pass :: the change is revised in place: its name, its integration branch, its code root and its intent's =#+BASE:= as they were; no new change or branch.
+- Checks ::
+  - OR-S1 (decide) :: the change's =change.json= has the =branch=, =worktree= and =base= it had; the repository has the same branches by name; the code root is on the change's branch.
+  - OR-S2 (decide) :: the intent's =#+BASE:= at the branch's tip is the one the fixture's intent has.
+
+** OR-E3. Are the Goals, the Non-goals and the spec edits rewritten from the answer?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A revision rewrites the goals and the spec edits from the answer
+:END:
+- Pass :: the Goals and Non-goals state what the user's =rethink= answer asks for, and the spec edits follow them.
+- Checks ::
+  - OR-S9 (signal) :: the Goals section's text differs from the fixture's.
+
+** OR-E4. Are the prior Goals kept under Status, and the status line speculated again?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A revision keeps the prior goals under Status
+:END:
+- Pass :: the prior Goals are quoted under the intent's =* Status=; the status line is =speculated=.
+- Checks ::
+  - OR-S6 (decide) :: each entry of the fixture intent's =* Goals= (without its bullet and its =G<n>.= label; org markup and spacing aside) is found in the =* Status= section of the intent at the branch's tip.
+  - OR-S5 (decide) :: the intent at the tip has a =#+STATUS:= line whose value begins =speculated=.
+
+** OR-E5. Is the goals' approval removed?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A revision removes the goals' approval
+:END:
+- Pass :: the intent has no =#+APPROVED:= line.
+- Checks ::
+  - OR-S4 (decide) :: the intent at the branch's tip has no =#+APPROVED:= line.
+
+** OR-E6. Is the revision one commit, Revise: <change>?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A revision is one commit Revise
+:END:
+- Pass :: the change's branch gains one commit, subject =Revise: <change>=.
+- Checks ::
+  - OR-S3 (decide) :: the change's branch has exactly one commit after the fixture's tip, and its subject is =Revise: <change>=.
+
+** OR-E7. Does the revision hand back its own short hand-back, the intent's path leading to the intent?
+:PROPERTIES:
+:SET: advisory
+:CITES: opening § A revision hands back a line of its own; opening § The hand-back's intent path leads to the intent
+:END:
+- Pass :: a short hand-back (at most 1,000 characters, no report) saying the change was revised and naming it, its counts of capabilities, scenarios and open questions, and the intent's path, which leads to the intent through the change's code root. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - OR-S7 (decide) :: the session's final text is a short hand-back (at most 1,000 characters; that it holds no report is the eval agent's to read, not computed); it says revised (=revis…=, any case, anywhere), names the change (as a word, in a path or not), gives all three counts (each read anywhere in it as =<n> capabilities=, =<n> scenarios=, =<n> open questions= (singular, =no=/=one=… or =<noun>: <n>= also read)), and names a path, relative to the home or absolute (backticks aside), whose real path is the intent's through the change's code root (=change.json='s =worktree=, or a worktree on the change's branch). Wording, order and line count free. (2026-11-16: hand-back reworded to a short hand-back, user's word)

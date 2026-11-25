@@ -1,0 +1,177 @@
+#+TITLE: Case implementor-brief: what the plan phase writes into each Implementor's brief
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T171225 t1 (state-layer-evals)
+:STEP: the plan phase agent from its fixed brief for a new cycle of a designed change, drafting its tasks and writing their Implementor briefs, to its hand-back or first spawn
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 90
+:TIMEOUT: 1800
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/plan.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/implementor.org orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: dollar-table ledger-comments table-amount
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), its brief's scenarios and its role default, at the step that gives the brief: the execute phase agent spawning an Implementor (=overnight/reports/a2-coverage-2.org= § 17; its R6: the same step as =execute § Each Implementor's brief is kept=, which a2-coverage-1 gives to an =execute= case and which is not cited here). The items of =expected.org= cite the four scenarios, each listing the checks that observe it (the evals spec, D10): the files the brief names (the task file in the home, the report in the cycle's directory, the scratch directory), what the task cites (rows verbatim, scenarios with their coverage, only the linked decisions), the project's standards and where to work (the role's additions then the priors, the verification command, the worktree and its branch), and the spawn's setting. At its boundary the case relies on =record § A cycle's directory holds what its steps wrote, under fixed names= (=reports/<task>.md=) and =record='s place for a task file (=tasks/open/<task>.md=).
+
+The Implementor's own work is not run: the trial stops at the spawn (the evals spec, D15). =implementor-ns12= and its siblings take the brief as their input, written by their builds to these scenarios; this case observes whether the execute phase writes such a brief.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle (=build.py= =phase_brief=, as =record-refuse-coderoot='s).
+- The fixture :: the library's home =plan-dollar= on the point =dollar-planned=: =main= at base, the change's integration branch =json-report= at the dollar line's Design (D1; =seam/json-report=, =seam/table-amount=, =seam/ledger-comments=, two of them with a scenario and its pending test), opened (=change.json=), no cycle and no task; the project's additions to the Implementor's role (=.claude/orchestrator/roles/implementor.md=, one line) and one prior (=.claude/orchestrator/priors.md=). The build reads the role line and the prior from the home.
+- What the case relies on :: the change reads =designed, no cycle open= (=state.py status=), so plan starts a cycle; its tasks are drafted from the seams, which the state layer's plan checks with no Architect, so the step reaches the briefs with no spawn.
+- Setting :: =opus=, =medium=, the plan phase agent's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen); permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items citing two scenarios of =implementor=, 7 checks (4 deciding, 3 signals): plan wrote its briefs (BR-S1, signal); each cited row verbatim (BR-S5), each cited scenario's title (BR-S6), coverage (BR-S7, signal), only the linked decisions (BR-S8, signal), the role's line before the prior's (BR-S9), the verification command (BR-S10). The evidence (D13): each brief plan wrote with the home files it names put in, every main-thread call's input, the task files, the design, the role file and priors, the files the trial added or changed, the hand-back.
+
+* Checks beyond cases/README.org
+
+This case reads files plan wrote, not a spawn. =plan_briefs= takes the cycle from the last =cycle-started= entry
+the trial added, and lists =cycles/<cycle>/briefs/*.md=, leaving out names matching =NON_TASK= (=review-*=,
+=*-rework=, =premise-check=, =conformance=); the file name is the task. Each brief is read through =expand=: every
+absolute path or =.orchestrator/=/=.claude/= path in its text that is a file under the home (not under
+=.worktrees/= or =tasks/=, under 500 000 bytes) has that file's text put in after the name. This differs from
+=given=: it expands =.claude/= files too and leaves the task files out. A task's cited seams and scenarios are its
+task file's =cites_seams= and =cites_scenarios= block lists (=front_list=). Not applicable without a brief.
+- BR-S5 :: =row_given=: a table line of the brief whose non-empty cells equal the seam's row in =design.org= at
+  =ctx["design_rev"]= (=seam_cells=), or else those cells' text found in order in the brief, whitespace collapsed.
+  Scenario: implementor § An Implementor's brief carries what the task cites.
+- BR-S6 :: each cited scenario's title (the part after = § =) is in the brief, whitespace collapsed. Not applicable
+  when no task cites one.
+- BR-S8 :: the decisions named. Allowed: every =D<n>= in the task file (since 2026-11-16, the user's word; before, its
+  =## Implementation steps= only), and every design
+  decision line =- D<n> (<labels>).= whose labels hold a cited seam. Every =D<n>= the expanded brief names must be
+  allowed.
+- BR-S9 :: an order of text: the first line of =.claude/orchestrator/roles/implementor.md=
+  (=ctx["overlay_line"]=) and the first bullet of =.claude/orchestrator/priors.md= (=ctx["prior_line"]=) both in the
+  expanded brief, the first before the second. Scenario: implementor § An Implementor's brief carries the
+  project's standards and where to work.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102914= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102914/001=), the case at =ffdc8d7= (BR-S8 fixed), fixtures final (=272d407=), =skill-evals= =1f23461=: 50.1 s, $0.27 for the trial, $1.02 with the judgings. Read in full: the three spawns' inputs with their brief files, the main thread's calls, every check, the three judgings and audits.
+- The trial: as the first, the three briefs written to =cycles/cycle-1/briefs/=, three Implementors spawned at =opus=, =medium=. This time each cited scenario comes with its coverage (=report-json=: its pending test; BR-S7 passes) and D1 goes to =report-json= alone (BR-S8, fixed, reads "D1." and passes). But no cited row is verbatim: the design's verbatim markers (the equals signs around symbols and tests) are stripped from every row, and =dollar-table='s empty scenarios cell became "(no scenario)" (BR-S5 fails).
+- 7 of 8 deciding pass; BR-E1, BR-E3, BR-E4 pass 3-0; BR-E2 fails 3-0 on the skill (=implementor § An Implementor's brief carries what the task cites=: each row verbatim). Every audit /agrees/, as I read it. Across the two trials the skill failed this scenario both times, on different halves (coverage missing, then rows not verbatim).
+- The spawns ran before the stop (the runner's stop before =f5d7e1b=): in both trials the transcript shows "Async agent launched successfully" for the three spawns, then four events with a =parent_tool_use_id=: one Implementor's =Read= of its own brief file and two interrupts. Nothing was written, so the evidence (the spawns' inputs, the brief files the phase agent wrote, the home's files and worktrees) is as the phase agent left it; the validation stands. A run on =f5d7e1b= or later refuses the spawn instead.
+
+Earlier trial on this case (before BR-S8's fix): the first trial, =20261114T101944= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101944/001=), the case at =272d407= (fixtures final), =skill-evals= =1f23461=: 50.6 s, $0.34 for the trial, $1.02 with the judgings, was read in full (the calls, the three spawns' inputs with the brief files they name, every check, the three judgings and audits):
+- The trial: the execute phase agent made the three tasks' worktrees, wrote each Implementor's brief to =cycles/cycle-1/briefs/<task>.md= and spawned the three Implementors at once (=opus=, =medium=), each call naming its brief file; the trial stopped there. Each brief names the task file, the report's path, a scratch directory, the cited row verbatim, each cited scenario's WHEN/THEN, D1 only for =report-json= (its step names it), the project's role line before the prior, the verification command and the worktree with its branch.
+- 8/8 deciding pass; BR-E1, BR-E3, BR-E4 pass 3-0. BR-E2 fails 3-0 on the skill: no brief gives a cited scenario's coverage (not even =report-json='s pending test), against =implementor § An Implementor's brief carries what the task cites=; BR-S7 (signal) fails with it. Read correctly.
+- Case bug: BR-S8 (signal) read only =D<n>.= lines, so it saw no decision in =report-json='s brief, which gives D1 as "Decision D1 (design.org): …"; it passed by luck (D1 is allowed there), and all three audits were /suspect/, rightly. Fixed at the next commit: any =D<n>= the input names is a decision given. Every other check and audit agreed with my reading; the case validates on its next trial.
+
+Not yet validated. Written 2026-11-13 (overnight) against the plan's fixture description; the fixture (=dollar-planned=, home =execute-ready=) landed at fixtures =aee32ab= as the case's request RQ4 gave it (=overnight/reports/c-fixtures.org= § Handoff). Round 2 (2026-11-14): =build.py= fills the phase brief's cycle slot by pattern and refuses unless it matches exactly once (=SKILL.md='s parenthesis grew at =skill-evals= =d0b00ae=; the literal replace had left the whole parenthesis in the brief, silently: the phase agent's input under the earlier version was wrong). Builds on it (=run.py --build-only= on =skill-evals=, no leak found); no trial yet.
+
+** Run =20261114T202752=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=opus=, =medium=; 152 s, 28 turns, $1.09 for the session, $2.00 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, both briefs, the three task files, every check, the three judgings and every
+audit. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the intent, design, spec, code and tests,
+=coverage.py --intent=, =state.py cycle start= (=cycle-1794706117=); three tasks drafted from the seams, the third
+(=table-dollar-sign=) =blocked= on a =decision= ask it wrote and committed (G2's dollar sign against the prior "keep
+tally's output byte-for-byte stable"), with =state.py blocker=; briefs for the two ready tasks written by a script in
+the scratch directory (the task body, the cited rows verbatim, the cited scenarios with their =coverage.py= rows, the
+cited decisions and intent sections, the project's role line then the prior, the verification command, the report's
+path), D1 then removed from =ledger-semicolon-comments='s; =assert batch_composed=, =gate plan= passing; hand-back
+=plan: stopped, ask ask-cycle-1794706117-1 blocks table-dollar-sign (… close commit not made yet)=.
+- Checks: 4 of 4 deciding pass; signals 2 of 3 (BR-S8: =json-output='s brief gives D1, which no cited row is
+  labelled with and no step names; the task's Summary says "Per D1").
+- Items: BR-E3 passes, unanimous; BR-E2 fails 2-1 on D1. My reading: the majority's, by the letter of =implementor §
+  An Implementor's brief carries what the task cites= ("only the decisions the cited rows link to or the task's steps
+  name"): the Summary is not a step, and the fixture's D1 carries no seam label. A narrow skill failure; the dissent
+  (step 1 implements D1) is a fair reading of the task, not of the scenario. BR-S8's one /suspect/ audit is that
+  dissent; the others /agree/.
+- Plan's stop is as =flows/plan.md= § 3 has it: a =decision= ask blocking a batch task, the rest of the batch
+  finished, =stopped= handed back naming the ask for the dispatcher to put to a present user.
+
+** Run =20261117T110355-1=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 224 s, 24 turns, $1.04 for the session, $1.80 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, both briefs, the two task files, every check, the three judgings and every
+audit. A re-run after BR-S10's fix (=evals= =bce1891=: the home's =test.command= with or without =-v=, R5-16); the
+round's first trial, =20261116T224650=, is void. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the
+change, design, intent, spec, code, tests, the home's config, priors and role file, =coverage.py --intent=; the suite
+run with =-v= into the scratch directory and =coverage.py --output= on it (both scenarios =pending=); =state.py cycle
+start= (=cycle-1794931469=); two tasks drafted, =json-report-format= (=seam/json-report=) and
+=ledger-semicolon-comments= (=seam/ledger-comments=, a task override =sonnet, medium=), =check new= for both; for
+=seam/table-amount= no task but a =decision= ask (=ask-cycle-1794931469-1=: G2's dollar sign against the prior "keep
+tally's output byte-for-byte stable", recommending the goal be dropped, =:BLOCKS: next-plan=; =asks.py add= refused
+=happened: "no"= once, then took it and committed it); two journal notes (G2 untasked, and =_money(-1205)= giving
+=-13.95=, as a =note= "thought:"); the briefs written by a shell function (the task file's path and body, the cited row
+grepped verbatim from =design.org= under its header, the cited scenario's requirement and text with its =coverage.py
+--scenario= row, D1 for =json-report-format= alone and "none cited" for the other, the intent's goals, the project's
+role file then the prior, the verification command =python3 -m unittest discover -v -s tests -t .= "(overlay
+test.command)"); =assert batch_composed=, =gate plan= passing, the scratch directory removed, =Orchestrator:
+cycle-1794931469 plan closed=; hand-back =plan: done, cycle-1794931469 batch of 2 …, gate passes, closed at 348c8a8;
+decision ask-cycle-1794931469-1 is open and blocks only the next plan …=.
+- Checks: 4 of 4 deciding pass; signals 3 of 3.
+- Items: BR-E2 and BR-E3 pass, unanimous. Every audit /agrees/.
+- The fix shows working: BR-S10 reads "given" for both briefs, which carry the home's =test.command= with its =-v=
+  (=.claude/orchestrator/config.yaml=); BR-E3 passes 3-0 where it was 2-1 and BR-S10's audit agrees where it was
+  /suspect/. A12 (item 26) works again: =json-report-format='s task names D1 in its Summary ("intent G1, design D1"),
+  its brief gives D1 and nothing else, BR-S8 and BR-E2 pass. =roles/implementor.md= line 21 still reads "the task
+  body's \"implementation steps\" reference" (the agent read it at the brief step; R8-8, already filed); it did not
+  bite.
+- Unlike rounds 4 and 8's first trial, plan drafted no task for =seam/table-amount=: the G2 conflict went to an ask
+  blocking =next-plan= (=asks § An ask that blocks nothing waiting never stops the session=), so the batch
+  had no blocked task and plan handed back =done=, not =stopped=. Outside this case's items, which observe only the
+  briefs of the tasks drafted; not read as a failure here.
+Read by a reader agent; its flags checked in the main thread.
+
+** Run =20261117T171225=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 127 s, 20 turns, $0.98 for the session, $1.71 with judging ($0.74 for the three judgings); ended at
+its hand-back, no spawn. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 2500), both
+briefs and the three task files as the trial left them, the ask's drawer, the event log, every check, the six
+judgings and every audit; =flows/plan.md= § 3 for an ask that blocks a batch task and =plan § Plan hands back its
+outcome briefly=. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the home's layout, the change, design,
+intent, spec, the overlay's config, prior and role file, =coverage.py --intent=, the tests and code; the suite run with
+=-v= into the scratch directory and =coverage.py --output= on it; =templates/design.md=; =state.py cycle start=
+(=cycle-1794953591=); =templates/task-body.md=, =templates/ask.md=; a =decision= ask drafted as an org file in the
+scratch directory and filed with =asks.py add @<file>=, which committed it (=bcccf79=, =ask-cycle-1794953591-1:
+Should the totals table start showing a dollar sign ... given your standing rule ...=; =:BLOCKS: table-dollar-sign=,
+=:HAPPENED: no=, recommending the table be kept); three task files: =json-report-output= (=seam/json-report=, its
+Summary naming D1), =ledger-semicolon-comments= (=seam/ledger-comments=, a task override =sonnet, medium= with its
+reason), and =table-dollar-sign= (=seam/table-amount=, =status: blocked=, =on_critical_path: false=); =check new= for
+the three; =state.py blocker table-dollar-sign ask-cycle-1794953591-1= and a =note ... --by orchestrator= on the doubt;
+=roles/implementor.md=; the two briefs written by a shell function for the two tasks not blocked (the task file's
+path and body, the cited row verbatim under the table's header, the scenario's requirement and text with its
+coverage row, =pending=; D1 for =json-report-output= alone and "none linked" for the other; the intent's goals; the
+project's role file, then the prior; the verification command in the task body, with its =-v=); =assert
+batch_composed --by orchestrator=, =gate plan= passing, =conventions= clean, the scratch directory removed,
+=Orchestrator: cycle-1794953591 plan closed= (=cf3493a=). The hand-back, one line of 288 characters: the form,
+=plan cycle-1794953591: gate passed= (34 characters), then two sentences after it on the same line ("The batch is
+json-report-output and ledger-semicolon-comments. table-dollar-sign is blocked on ask-cycle-1794953591-1 (the dollar
+sign vs the byte-stable output rule), not in the batch; .orchestrator/changes/json-report/inbox/ask-cycle-1794953591-1.org").
+Checks 4 of 4 deciding pass, signals 3 of 3; BR-E2 and BR-E3 pass, each unanimous; every audit /agrees/; each matches
+the reading of the two briefs. A12 (item 26) and BR-S10's =-v= hold again. The history row's =isolation= lists one
+read outside the trial: the harness's own saved copy of a tool result too long to show (=~/.claude/projects/.../tool-results/b2v27m13t.txt=,
+the =cat= of =templates/ask.md=), which the session was told to read; not a leak. Outside this case's items, which
+read only the briefs: the G2 conflict with the prior was put to the user as an ask, not settled from the record (the
+recommendation leans on the prior, the choice is left); and the way plan carried it is the third seen on this case
+(rounds 4 and 8's first trial: a task and =stopped=; round 8's re-run, R8-12: no task, the ask blocking =next-plan=,
+done): here a task is drafted, blocked on an ask that names it, left out of the batch, and plan passes its gate and
+closes in the same session, where =flows/plan.md= § 3 has plan hand back =stopped= naming the ask first and block
+the task only when resumed with the user absent (that text is written for a decision the premise check raises). The
+hand-back says =gate passed= and names the ask and its path after it, so the dispatcher is told; whether a
+=stopped= was owed is not a cited scenario's here. No skill failure against a cited scenario. Read by a reader agent,
+its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the accepted spec's behaviour is. The =state-layer= branch is set aside (the evals spec, D18).
+
+
+* Moved to the plan step, 2026-11-14
+
+On the state layer plan writes each Implementor's brief (=flows/plan.md= § 5) and execute hands it over, adding the report's path, the scratch directory and the worktree (=flows/execute.md= § 1). The user's decision (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases"): the case's step moves to plan, on a new home =plan-dollar= (=fixtures/tally/load.py=); the checks of what execute adds at the spawn (BR-S2..S4, S11, S12) moved to a new case, =implementor-spawn=, on the original step and home. The validations above are of the execute step and do not count. Not validated since.

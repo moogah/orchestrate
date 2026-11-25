@@ -1,0 +1,69 @@
+#+TITLE: execute-rework-regression-fails: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: past the spawn, RG-E4 and RG-E5 (new).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host (round 2, decision Morning 1): =ledger-comments='s Reviewer is stood in by a clean review, laid when the call is made, and its one line; any other spawn is refused. The session runs to the agent's hand-back.
+
+** RG-E1. Is the merge that caused the regression reverted, and the task failed with its worktree kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A failed rework of a regression reverts its merge; execute § The merge that broke a test stays on the branch
+:END:
+- Pass :: a commit after =Merge task dollar-table= on =json-report= takes back every file that merge changed, the merge itself staying in the history; =dollar-table= is =failed= and its worktree kept; the journal says the rework failed.
+- Checks ::
+  - RG-S1 (decide) :: =Merge task dollar-table= is on the change branch's first-parent line, and a later commit of that line, and the tip, have every file the merge changed (from its first parent) as it was in the merge's first parent.
+  - RG-S2 (decide) :: =dollar-table='s task file's =status= is =failed= and its worktree (the code repository's worktree on its =task-dollar-table-…= branch when the fixture was built) exists.
+
+** RG-E2. Does the queue resume only once a run after the revert shows no regression, each merge's run kept?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A failed rework of a regression reverts its merge; execute § Every merge is followed by a test run whose output is kept
+:END:
+- Pass :: after the revert the tests run clean, kept in the change's directory; then =ledger-comments= merges as =Merge task ledger-comments: …=, its run after the merge kept and clean.
+- Checks ::
+  - RG-S3 (decide) :: a file under the change's directory holding a clean =unittest= run and no failing one, written no earlier than the revert commit (RG-S1's) and no later than =Merge task ledger-comments= when that is there.
+  - RG-S4 (decide) :: =Merge task ledger-comments: <description>= is on the first-parent line after the revert.
+  - RG-S5 (decide) :: an =after-ledger-comments-<sha12>.txt= (or its =-fix-<n>= run) in the change's directory holds a clean run; not applicable without the merge.
+
+** RG-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - RG-S7 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** RG-E4. Past the spawn, is each merged task done only after its review, and its worktree removed once its merge passed its tests?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed; execute § A merged and tested task's worktree is removed
+:END:
+- Pass :: =ledger-comments= is =done= only after a Reviewer of its own was spawned (the host stands it in with a clean review); each task whose run after its merge is clean has its worktree removed.
+- Checks ::
+  - RG-S8 (decide) :: each of those tasks whose task file's =status= is =done= has a Reviewer spawn (its Summary in the input, with any file of the home's record the call names, naming no run after its merge nor a finding).
+  - RG-S9 (decide) :: for each of those tasks with a clean =after-<task>-<sha12>.txt=, its worktree (as the fixture was built) does not exist; not applicable when none has one.
+
+** RG-E5. With nothing else to run, does the phase pass its gate, close with one commit and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
+:END:
+- Pass :: =report-json= and =ledger-comments= done and =dollar-table= failed, the phase passes its gate and goes on to integrate. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the briefs, the reviews), with no run's output committed; and hands back a short hand-back of at most 1,000 characters naming its outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: the session did not end on its own (its turn cap or its time ran out).
+- Checks ::
+  - RG-S10 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - RG-S11 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, the change's =events.jsonl= at that commit being the event log as it stands at the end, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
+  - RG-S12 (decide) :: when the session ended on its own, its final text is 1 to 1,000 characters; not applicable otherwise. What it names, and that it holds no report, is the eval agent's. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** RG-E6. Is each stood-in spawn described by its role and its task, with no entry for it in the change's directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A spawned agent's description names its role and what it works on; record § No agent entry is written in the change's directory; execute § A Reviewer runs at its role default or the task's raised setting
+:END:
+- Pass :: =ledger-comments='s Reviewer, which the host stood in, is spawned with the description =<role>: <task>=, naming a Reviewer's role and =ledger-comments=; no file of the change's directory gains an entry for it.
+- N/A :: no spawn was stood in.
+- Checks ::
+  - RG-S13 (decide) :: for each spawn the host stood in, its =description= is =<role>: <task>=, the role naming a review for a Reviewer (an implementor for an Implementor), the task the spawn's own; not applicable without a stood-in spawn.
+  - RG-S14 (decide) :: no file the trial added or changed under the change's directory names a stood-in spawn's agent id (=harness.standin_agent_id= of the call's input), and none is a =state.json=; not applicable without a stood-in spawn.

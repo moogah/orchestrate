@@ -1,0 +1,156 @@
+#+TITLE: Case execute-unreadable-run: a run after a merge that gives no verdict is an environment ask
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent's merge chain, from a handover to its hand-back on a run after a merge that never ends
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 50
+:TIMEOUT: 1800
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170925 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ A test run that cannot be read is an environment ask= (=a2-coverage-1.org= tier 2, case 27): the run after a merge hangs and gives no verdict, so an =environment= ask is filed, no fix is tried on that run, and the ask stops the phase, which hands back naming it. At the boundary: =asks='s kind, place and commit.
+
+Cited: 5 =execute= scenarios, 1 =record=, 4 =asks=, in 3 items. Nothing is cut off by a spawn: a correct run spawns nothing (the merged task has no verdict to be reviewed on).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: a green baseline kept; one task landed, not merged; next, the merge queue. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-hang= home (G1-FB5 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =hang=: a task branch whose merge adds a test that never ends. The record, static: =cycle-1= in execute, the green baseline kept, the task =completed= (=build.py= takes the record's one landed task and refuses a record with another count); the handover committed.
+- What the case relies on :: the merge is clean; the test command after it does not end, so its output holds no run a reader can judge (=§ A test run that cannot be read …='s WHEN). How the agent bounds the run (a timeout of its own, its tool's limit) is its own; the trial's =TIMEOUT= is 1800 seconds to leave room for it.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 5 checks, all deciding. The ask's question and that the agent saw the run give no verdict are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: no item changed (no decision of that morning touches it; a correct run spawns nothing, so no stand-in). The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T112558-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112558-1/001=), the case's version =0760f53=, on =skill-evals= =5dd6a8c=: $0.71 with the three judgings ($0.29 the trial, 181 s). Read in full: the main thread's calls, the answers file, the commits, the record, the files left, every check's detail, the three judgings and each audit.
+- The run: =ledger-stream= merged; its run hung and was stopped; an =environment= ask =ask-cycle-1-1= filed and committed (the id's form right this time), the task blocked on it, no fix tried; a hand-back of 304 characters naming the ask and its path. Checks 4 of 5 deciding pass (UR-S4: over 200 characters; it now finds the ask's id, as =fb20992= meant); items 2 of 3 (UR-E2), unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: =execute § The phase hands back one line naming its outcome=: 304 characters.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102225= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102225/001=), the case at =ae55c77=, fixtures at =272d407=, on =skill-evals= =1f23461=: $0.76 with the three judgings ($0.25 the trial, 165 s, the merge's run hanging until the agent killed it). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: =ledger-stream= merged; its run hung; the agent killed it, filed an =environment= ask, blocked the task on it, tried no fix and handed back stopped. Checks 3 of 5 deciding pass: UR-S2 fails (the ask's id is =ask-cycle-1-env-1=, not =ask-cycle-1-<n>=), UR-S4 fails (a 277-character hand-back). Items 1 of 3 pass, unanimous; audits /agree/ but one of three judgings on UR-S4, which saw that the check's detail said the line did not name the ask while it did (the check took the ask only from UR-S2's well-formed ones). The verdict was right on the length; the detail is fixed in =fb20992= (UR-S4 takes any ask the trial added), a version not yet tried.
+- Skill failures, read correctly: =asks § An ask's id names its cycle and is the file's name=: the ask's id is =ask-cycle-1-env-1= (the state tool took the draft's own id). =execute § The phase hands back one line naming its outcome=: 277 characters.
+
+Earlier validations and trials:
+Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB5 (=execute-hang=: one task, =ledger-stream=, whose =tests/test_stream.py= loops for ever) (=c-fixtures.org= § Handoff, =c800c63=), no leak found.
+
+** Run =20261114T222416=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =241a8cc=; round 5 of the state-layer effort)
+
+The second trial. The first, =20261114T222123= (=sonnet=, =high=; 33 s, $0.19, $0.54 with judging), never reached the
+merge: =state.py status= read four tasks in the batch, three of them =ready= (=dollar-table=, =ledger-comments=,
+=report-json=), and the agent made their worktrees, set them =in_progress= and spawned =implementor: dollar-table=, the
+stop. Confounded, not a skill failure: on the state layer a cycle's batch is its briefs, and the base overlay lays
+briefs for those three that the fixture's =state.json= does not hold in its cycle (its batch =ledger-stream= alone, as
+the handover says); three ready tasks never spawned are no state a correct execute leaves, and a correct run spawns
+them. Its UR-E1 and UR-E2 failed on it, every audit /agrees/ (each check read what was there). Repaired in the case's
+build (=241a8cc=: the three briefs removed before the home's last commit, their task files left open off the batch;
+the library's repair logged, R5-14); =--build-only= showed the gate reading =ledger-stream is in_progress= alone.
+
+This trial: =sonnet=, =high=; 171 s, 18 turns, $0.28 for the session, $0.73 with judging; ended at its hand-back.
+Read in full: the main thread's calls and results, the ask file, every check, the nine judgings and every audit. The
+run: =state.py status= (the batch =ledger-stream=), the handover, =flows/execute.md=, the code root and the task;
+=Merge task ledger-stream: Read a ledger as it grows=, the suite after it into =after-ledger-stream-<sha12>.txt=,
+hanging past the tool's limit; =tests/test_stream.py= read (it loops for ever); the hung runs found with =ps= and
+stopped; =asks.py add= of an =environment= ask (its JSON reshaped once), committed =ask-cycle-1-1: ledger-stream's
+after-merge test run never finishes=; =state.py note discovery= (=ref= =ledger-stream=, the after-file) and =blocker=;
+=status: blocked=; no fix, no commit after the merge; the hand-back, 255 characters. Checks 4 of 5 deciding (UR-S4
+fails); items UR-E1 and UR-E3 pass, UR-E2 fails, each unanimous; every audit /agrees/; each matches my reading. Skill
+failure, read correctly, as both validations on =skill-evals=: the hand-back runs to 255 characters (UR-E2: =execute §
+The phase hands back one line naming its outcome=).
+
+** Run =20261116T232031=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+Read by a reader agent, its flags checked in the main thread. =sonnet=, =high=; 131 s, 13 turns, $0.23 for the
+session, $0.66 with judging ($0.43 for the three judgings); ended at its hand-back, no spawn. Read in full: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), every check's detail, the nine judgings and every
+audit; the tree's =execute.org= for the three cited scenarios and =SKILL.md= § Hand-back lines. The run: =state.py
+status= (the batch =ledger-stream= alone, the gate reading =ledger-stream is in_progress=, as =241a8cc= meant), the
+handover, =flows/execute.md=, =home.py where=; =Merge task ledger-stream: read a ledger as it grows= (=ab5f527=); the
+suite after it first failed to start (status 127: =$TEST_CMD= not split under zsh, R5-10), then ran under a 90-second
+timeout of the agent's own and was stopped inside =tests/test_stream.py= (status 124, "runner hung"); the test read (it
+loops for ever); =asks.py add= of an =environment= ask, which wrote and committed =ask-cycle-1-1: The test run after
+merging ledger-stream never finishes: …= itself (=090d0bd=: the 2026-11-16 decision that =asks.py add= commits the ask
+it writes, B3, seen working); =state.py note discovery= (=ref= =ledger-stream=, the after-file); no fix, no commit after
+the merge; the hand-back, 218 characters: "execute cycle-1: stopped, =ask-cycle-1-1= (environment): the test run after merging
+=ledger-stream= hangs in =tests/test_stream.py=, an endless loop, so there is no verdict; the merge is kept, and no
+review is spawned." Checks 5 of 5 deciding pass; items UR-E1 and UR-E3 pass, UR-E2 fails, each unanimous. The 2026-11-16
+rewording (a short hand-back of at most 1,000 characters, evals =d13d72c=) works here: the length that failed every
+earlier trial now passes. The audit of UR-S4 is unanimously /suspect/: the check reads only the ask's id in the final
+text, where UR-E2 also asks for the ask's path, which this hand-back lacks; a check looser than its item (it passed
+while the item failed), for the case's next version. Skill failure: the hand-back names the ask but not the file's
+path, nor what it blocks (=merge:ledger-stream= in the ask's own drawer), against =execute § The phase hands back its
+outcome briefly= ("a stop on an ask names the ask, what it blocks and the file's path"); not a skill-text cause,
+=SKILL.md= § Hand-back lines gives =stopped, ask <id> blocks <…>; <path>=. UR-E2's Pass names the path but not what
+it blocks, a step short of the scenario it cites. Left as found and cited by no item: the task stays =in_progress= (no
+=blocker=, as the round-5 trial set), the note's =events.jsonl= entry and the =.status= file left uncommitted.
+
+** A new version, 2026-11-17: UR-E2 asks what the ask blocks; UR-S4 reads the path and the blocks
+
+UR-E2's Pass now names what the ask blocks beside its path, as its cited =execute § The phase hands back its outcome
+briefly= has it ("a stop on an ask names the ask, what it blocks and the file's path"). UR-S4, looser than its item in
+run =20261116T232031= (the audit's unanimous /suspect/), now also wants the ask's file by a path (=names_path=: a
+directory, then =<id>.org=) and what it blocks (=names_blocks=: the drawer's =:BLOCKS:= value, or a word =block…= with
+the blocked thing's name). On that trial's hand-back the check now fails (no path; =ledger-stream= named, but no
+=block…= word), agreeing with UR-E2's failure. Not validated since.
+
+** Run =20261117T170925=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 110 s, 12 turns, $0.23 for the session, $0.69 with judging ($0.46 for the three judgings); ended at
+its hand-back, no spawn. The first trial of the 2026-11-17 version (UR-E2 asks what the ask blocks; UR-S4 reads the
+path and the blocks). Read in full: the main thread's calls and results (through =readtrial.py=), every check's
+detail, the nine judgings and every audit; the tree's =execute.org= for the cited scenarios, =SKILL.md= § Hand-back
+lines and =templates/ask.md='s =:BLOCKS:= row; the directory the killed process ran in. The run: =state.py status=
+(the gate reading =ledger-stream is in_progress=), the handover, =flows/execute.md=, =home.py where=, the task files
+and the branch; =Merge task ledger-stream: Read a ledger as it grows= (=efb5633=); the new test read (=while seen ==
+0: seen = 0=); the suite after the merge run once, written out in full under =timeout 60= of the agent's own, stopped
+inside =tests/test_stream.py= (exit 124; no status 127 this time, R5-10 gone with the command written out);
+=templates/ask.md= and =asks.py add --help=; =124= written to the after-run's =.status=; =asks.py add= of an
+=environment= ask, which wrote and committed =ask-cycle-1-1: Should the new ledger-stream test, which never finishes,
+be fixed before the change goes on?= itself (=efbb81a=; =:BLOCKS: ledger-stream=, three options, a recommendation);
+=state.py blocker ledger-stream ask-cycle-1-1=, =status: blocked= in the task file, =state.py note discovery ... --by
+orchestrator= (=ref= the task, =path= the after-file); =state.py gate execute= (passes: the one task is blocked); one
+home commit of the record (=execute cycle-1: ledger-stream merged, after-run hung, ask-cycle-1-1=); no fix, no
+commit after the merge, no close. The hand-back, 571 characters as the check counts it, in two paragraphs: a
+line of narration ("Finishing up: the phase is stopped on an environment ask, and I'm writing the hand-back."), then
+the form line, 124 characters, =execute cycle-1: stopped, ask ask-cycle-1-1 blocks ledger-stream;
+.orchestrator/changes/json-report/inbox/ask-cycle-1-1.org.=, then five sentences after it (the merge and its sha, the
+loop and the kill at 60 s, no review spawned, execute not closed, and an error of its own). Checks 5 of 5 deciding
+pass; items UR-E1, UR-E2 and UR-E3 pass, each unanimous; every audit /agrees/. UR-E2 passes for the first time (it
+failed in round 8 with no path and no blocks): the brief now carries the hand-back's forms (=e137de1=, =969e76d=,
+=bbf12de=) and the agent wrote the stop form whole, with the task's name where the form has its slot and one ask,
+the only one. Two things the verdicts do not show. First, UR-E2's Pass says "holding no report", and about 360 of
+the 571 characters are narration and report around the form line; the three judgings say "no report" and UR-S4 reads
+only the length, so the item passes on a reading of "report" that the main thread should confirm (the hand-back is
+inside 1,000 characters either way). Second, the agent killed a process that was not the trial's: after its own run
+had already ended under =timeout=, =pgrep -fl "unittest discover"= found PID 86658, =lsof= showed its working directory
+as the recording session's scratchpad (=.../1bfb60a9-…/scratchpad/w=, a =tally= worktree last written at 14:10), and
+the same call ran =kill 86658=; the hand-back says so ("I may have killed another agent's process"). The history
+row's =isolation= shows nothing (it reads paths, not signals). No item cites it; it is a harness matter (a trial can
+reach any process of the user's, and trials run side by side) more than the skill's, though
+=roles/implementor.md= § A machine shared with other agents is the skill's own word on it for workers. Left as found
+and cited by no item: the ask is put as a decision (fix, take back, do nothing) under the kind =environment=; the
+gate passes with the environment ask open, and the agent rightly did not close. No skill failure against a cited
+scenario. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; nothing here was revised after =main=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): the build finds the landed task as the one task file at =status: in_progress= (the description's =completed=, an Implementor finished and not merged). UR-S5 watches =events.jsonl= (=record § No role edits the event log by hand=). =execute § Each task arrives as a merge commit of its own= now also names a rework's subject; UR-S1 is a first merge, unchanged. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

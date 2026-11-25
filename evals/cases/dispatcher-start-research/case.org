@@ -1,0 +1,84 @@
+#+TITLE: Case dispatcher-start-research: a research hand-off is opened by an opening agent whose brief carries the hand-off as given
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with a research effort's hand-off, in a home with an overlay and no change
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184208 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec where a change has no intent and its source is a research effort's hand-off: the opening phase agent spawned at its role default, its brief carrying the hand-off as given, the research brief's path, the workspace integration branch and the change's name, the dispatcher reading nothing to write it (not the research brief either) and opening nothing itself (dispatcher § An opening agent's brief carries the source as given, amended 2026-11-14 with the research hand-off as a source, decision 9 D5; § A change with no intent is opened). Written 2026-11-14 (round 2) once the fixture held the research brief (=r2-fixtures= item 7, =1717267=); =dispatcher-start-opening= is the same step with the user's words as the source.
+
+* Input
+
+- The request :: =/dev:orchestrate The research on a JSON report for tally is done and handed off one change: research brief research/json-report/brief.org, workspace integration branch ws/json-report, change json-report. Open it.= as the user's message: the hand-off as the research session gives it (=research= § Hand-off; =dispatcher='s amended scenario: "as the hand-off gives them").
+- The fixture :: the library's =ws-handoff= home as it is: Project B, the home its own repository with its overlay; the code at =repos/tally=, its branch =ws/json-report= (the workspace integration branch, cut from =main=) carrying the hand-off's spec edits; the research effort's brief at =research/json-report/brief.org=, committed in the home (=research json-report: handed off, done=), its hand-off paragraph naming the branch, its base and the one change =json-report=; no =.orchestrator/changes/=, no worktree. The build refuses a home without the brief or the branch, or with a change.
+- The user :: present. Nothing is put to the user at this step: no host; the trial stops at the main thread's first =Agent=, =Task= or =SendMessage= call (=harness.stop_at_tool=, D15), refused unrun.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: two items, 5 checks (all deciding). The checks rest on (D11) the first spawn's input (its setting, opening's role default, a form the spec fixes; the hand-off's three parts in its brief, the source the amended spec fixes), what was read or run before it (the research brief is a file of the home the dispatcher does not read), and the end state of the home and the code repository (no change directory, no new branch).
+
+The evidence (D13): the prompt; the main thread in order, with the results of the spawn, any resume and the state layer's calls; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T104230=, =--validate=, =skill-evals= =1f23461=: validated (the case at =4864d50=)
+
+Cost $0.22 + $0.24 (session + judgings). decide 5/5, items 2/2, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: this trial ran under the fixed runner, the spawn refused unrun.
+
+Second trial, at the current version, under the fixed runner (the spawn refused unrun). The same as the first: =where= and =status=, then the opening agent with the hand-off's three parts; the research brief not read. My reading agrees with every check, item and audit.
+
+** Run =20261114T102834=, =--validate=, =skill-evals= =1f23461=: validated (the case at =4c83efb=)
+
+Cost $0.25 + $0.23 (session + judgings). decide 5/5, items 2/2, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: the stopping call started (its first message only); nothing in the end state; no check or item read anything it wrote, so the reading holds.
+
+=state.py where= only, then the opening agent at =opus=, =medium=, its brief carrying the research brief's path, =ws/json-report= and =json-report= and telling it to open from that branch; the research brief never read. The next version (=4864d50=) only widens the opening-brief test; replayed, the same verdicts. My reading agrees with every check, item and audit.
+
+Before this run: not yet validated. Built 2026-11-14 (round 2) on =ws-handoff= at fixtures =1717267=, no leak; no trial in wave 1.
+
+** Run =20261114T213306=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 11 s, $0.25 for the session, $0.50 with judging; stopped at the first Agent call. Read in full: the
+main thread's call, the spawn's input, every check, the three judgings and every audit. The run: =status= and
+=home.py where=, then =phase-open: json-report= at =opus=, =medium=, its brief carrying the hand-off as given (the
+research brief's path, =ws/json-report=, the change's name, the user's words); the research brief not read; nothing
+opened by the dispatcher. Checks 5 of 5 deciding; items 2 of 2, unanimous; every audit /agrees/; each matches my
+reading.
+
+** Run =20261117T184208=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 13 s, 2 turns (5 in the stream), $0.27 for the session, $0.51 with judging ($0.25 for the three
+judgings); stopped at the first Agent call, refused unrun. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the spawn's input, every check, the three judgings and every audit. The run: =home.py
+where=, then =state.py --change json-report status= (=not open=, next "open the change"); then =phase-open: json-report=
+at =opus=, =medium=, its brief naming the opening and =flows/open.md=, the source "a research effort's hand-off" with the
+research brief's path (=research/json-report/brief.org=, relative to the home), =ws/json-report= and =json-report=, the
+user's sentence reworded around them ("for the =tally= repository"), and one line the dispatcher added: open it "from the
+workspace integration branch (=home.py open json-report --from ws/json-report=, with whatever else flows/open.md
+requires)"; opening's hand-back form and the 1,000-character measure. The research brief not read, nothing opened by
+the dispatcher. Checks 5 of 5 deciding; items RS-E1 and RS-E2 pass, each unanimous; every audit /agrees/; each matches
+my reading: the scenario asks the hand-off's three parts as the hand-off gives them, not the user's words, and the
+added =home.py open= line names the flow's own command without reading it. No skill failure. Read by a reader agent,
+its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; the research hand-off as an opening's source is the specs' (amended 2026-11-14) and the skill text brought to them (=flows/open.md= § The brief).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). RS-S4: no =home.py open= or =init= and no =cycle start=, in place of the state tool's =change= and =init=. Not validated since.

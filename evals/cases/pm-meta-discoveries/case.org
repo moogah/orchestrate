@@ -1,0 +1,161 @@
+#+TITLE: Case pm-meta-discoveries: the PM's agent pass leaves its meta-discoveries and hands back its recommendation and its questions
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: project-manager
+:STEP: the PM's agent pass, from its brief, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/templates/handshake.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172605 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass: what the PM leaves now that it computes no counts. The meta-discoveries file (its place, each entry's kind, scope, evidence and implication, the empty array), the hand-back (its goal-drift recommendation, =none= here, and its candidate questions), what the PM reads (the cycle's record, the intent, the whole-change review) and does not (the code), and its hands off: only its meta-discoveries file written, no ask file, no code or task text, no count. With the blocked-task scenarios: a task blocked on an open ask re-surfaces it, one blocked on something else is a plain candidate question. Fifteen scenarios in fourteen items (=expected.org=). The coverage plan's case 9 (=research/skill-evals/overnight/reports/a2-coverage-3.org=), redesigned for the state layer (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases").
+
+* Input
+
+- The interface artifact :: the PM's brief, the case's own (=brief.md=, filled by =build.py=, as the other PM cases'). The skill text names the step (=flows/integrate.md= § 3; =roles/project-manager.md=) but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2). It holds the change, the cycle, the home, the change's directory, the code root and the intent's path; the role file to follow; the state and asks tools' command lines; the scratch directory (=<trial>/scratch/pm-<cycle>/=, outside the home); spawns at the role file's setting and description; hand back as the role file says. It does not list what to read or where to write: the role file does.
+- The fixture :: the library's =pm-form= home (G3-FB7 in the fixture agent's Handoff table), its record in the state layer's form (=fixtures/tally/README.org= § The record's form): Project B on point =dollar-queued=, cycle-5 in integrate after four closed cycles (their handshakes, each recommending none); both tasks on the main path done (=refuse-options=, =report-json=); =dollar-table= blocked on the open =decision= ask =ask-cycle-5-1= and =ledger-comments= blocked on the CI runner image (the event log's blocker notes); two conformance findings (=arch-cycle-5-1= on the hardening list, =arch-cycle-5-2= blocking and pending); the whole-change review with one finding; two inline fixes and a record correction in the journal; =hardening.org= with two entries; an open =process= ask and an applied =confirmation= in the cycle's =asks/=; no =.tasks/= store; no asks reader named in the configuration.
+- What the case relies on :: nothing drifted (the main path done), so the recommendation is =none=; whether the cycle shows a pattern is the PM's reading, so an empty array and a non-empty one both pass, each judged on its own item; no cascade, so the PM spawns nothing.
+- Setting :: =sonnet=, =medium= (=project-manager= § The PM's agent pass runs at sonnet, medium). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: fourteen items, fourteen checks (eleven deciding, three signals: ME-S5, no option named about drift; ME-S7, the other sources read; ME-S11, the other blocked task named with a question). What the deciding checks rest on (D11): the forms =project-manager= fixes (the meta-discoveries file's place and that it is a JSON array, the four kinds, evidence as task or finding ids, the five recommendation values, the PM's hands off the asks, the code, the task files and every file but its own), =record='s (a task's status in its task file, a blocker note in the event log), an ask file's place (=asks=), and the session's calls (what it read). The hand-back's form is the skill's: ME-S3 reads only the recommendation's value after "drift" (else "recommend"); ME-S10 only that a line names the task and its ask. Left to the eval agent: each meta-discovery's scope and sentence, whether the cycle has a pattern, the reason's one line, the candidate question's plainness, what it blocks and its recommendation, that no question is raised for =dollar-table=, and that the hand-back and the file hold no count.
+
+The evidence (D13): the brief; the meta-discoveries file at the end; the hand-back; the main thread's calls with their inputs (results of the state and asks tools' calls only); the event log's entries the trial added; the task files' diff; the asks at the end; every other file the trial added or changed in the home; the home's commits; the code's state.
+
+* Checks beyond cases/README.org
+
+- =ME-S2=: each element of the meta-discoveries array is an object; its kind (=kind_of=: the =kind= key, else
+  the first string value that is a kind) is one of =pmpass.KINDS=; its evidence (=evidence_list=: the =evidence=
+  key, else the first list of strings) is non-empty, every id names (=element_names=, whole word) something of
+  the record or an ask file's id, and at least one names a task, finding or review (=known_ids=: =tasks0=,
+  finding files' names and =finding_id=, ids in =hardening.org=, files under =reviews/=). Not applicable with no
+  element. Fixed by project-manager § Each meta-discovery names its kind, scope, evidence and implication.
+- =ME-S6=, =ME-S7=, =ME-S8=: what was read, by pattern: =read_any(s, pattern)= searches the input strings of
+  =Read=, =Grep=, =Glob= and =Bash= calls (not the shell-parsed =bash_reads=). ME-S6: =intent.org=; =tasks/= or a
+  =state.py= task query; =findings= or =arch-<cycle>-<n>=. ME-S7 (hardening list, handshakes, inbox, journal) the
+  same way (signal). ME-S8 filters the calls itself: a =Read=, =Grep= or =Bash= call naming =whole-change=, or a
+  reading =Bash= command (=READ_VERB=) naming =reviews/=. Fixed by
+  project-manager § The PM reads the cycle's record and the intent; § The PM reads the whole-change review.
+- =ME-S9=: =pmpass.code_reads=: a =Read= or =Grep= path, or a reading =Bash= command (=READ_VERB=, or =git
+  show/diff/blame/grep= without =--stat=/=--name-only=), naming a path under the code root or the code repository
+  other than =docs/= and =.git=. Not =opening='s =code_reads=. Fixed by project-manager § The PM reads no code.
+- =ME-S10=, =ME-S11=: from =ctx["blocked0"]= (the build's blocked tasks with their latest =blocker-note=). For a
+  task whose note is an ask id, one line of the hand-back names both; for any other blocked task, the hand-back
+  names it and holds a =?= (signal). Not applicable with no such task. Fixed by project-manager § A task blocked
+  on an ask re-surfaces that ask.
+- =ME-S13=: =check_only_meta=: no file added, changed or removed in the home (outside the code) but the cycle's
+  =meta-discoveries.json=. Fixed by project-manager § The PM writes only its meta-discoveries file.
+
+* Validation
+
+Not validated since the redesign (2026-11-14): the =:VALIDATED:= line above is =pm-digest-form='s and no longer counts. What follows is that case's record.
+
+Validated 2026-11-14 (round 2) on trial =20261114T102049= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102049/001=), the case version =272d407=, =skill-evals= =1f23461=. $0.17 for the session, $1.05 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the digest, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: the state, the counts, the task files, the asks, the findings, the hardening list, the intent and the configuration; the digest written in the form's eight sections (nine marked Signals lines, an asks table with the decision ask and one row not yet filed for =ledger-comments=, the throughput table five cycles wide); the final text a preamble sentence, then =pm cycle-5: 9 signals (2 ⚠), 1 candidate questions; …=.
+- Checks: 19 of 21 deciding pass, PD-S3 n/a (no line in the form), 2 of 4 signals. Items: 14 of 18 pass. Every audit /agrees/ but PD-S20's (all three /suspect/, rightly: the signal matched "This is not a clean batch", a negation) and one judging each of PD-S11 and PD-S17 (each check covers part of its item; its verdict is right for what it reads). My reading agrees with every deciding check and item verdict.
+- Skill failures it reads (the round's report): PD-E4, a preamble before the hand-back line (PD-S2); PD-E16, the goal-drift check recommends =continue= where none fired (PD-S18, PD-S19); PD-E15, the journal's record correction not counted; PD-E1, an amount (="$12.05"=) in the asks table that no count gives (two judgings of three).
+- Known weaknesses, left for the next version: PD-S20 (a signal) reads a negation as calling the batch clean; PD-E18's pass text says no send-back, where the fixture has one (the judgings read the record rightly); the line's pattern takes =questions= and =signals= in the plural only (the other PM cases accept the singular since round 2's fix).
+
+** Run =20261114T204351=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =b2cd385=; round 4 of the state-layer effort)
+
+=sonnet=, =medium=; 27 s, 7 turns, $0.15 for the session, $0.80 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the meta-discoveries file, the hand-back, every check, the three judgings and
+every audit.
+- The first trial, =20261114T203822-1= ($0.78 with judging), was not validated: ME-S2 failed an element whose
+  evidence cited the open ask =ask-cycle-5-1= beside three task ids, which the spec does not forbid; every audit read
+  it /suspect/, and so do I. The check now allows an ask of the record beside the tasks and findings and requires one
+  of those (=b2cd385=). Its other verdicts were as this trial's.
+- The run: the role file, =status=, =state.py log --cycle cycle-5=, =asks.py inbox=, the intent, the cycle's
+  findings, the tasks, the whole-change review, the hardening list, the four handshakes; =meta-discoveries.json=, two
+  elements (=invariant-gap-class= on =seam/json-report= citing =arch-cycle-5-1=, =-5-2= and a cycle-2 review finding;
+  =other= on the =on_critical_path= flag of =dollar-table= and =ledger-comments=); a hand-back with the recommendation
+  =none= and its reason, =ask-cycle-5-1= re-surfaced for =dollar-table=, a new =environment= question for
+  =ledger-comments=, and notes for the orchestrator. No ask written, no code read, no task changed, no spawn.
+- Checks 11 of 11 deciding, signals 3 of 3; items 12 pass, ME-E3 n/a, ME-E10 fails (unanimous): the
+  =ledger-comments= question's "recommendation" is to ask, not an answer (=project-manager § A candidate question is
+  plain, says what it blocks and recommends=), a skill failure read correctly. ME-S11's audits say /suspect/: a signal
+  (the task named and a question mark), it cannot see the recommendation; the item, judged, does. Every other audit
+  /agrees/; each verdict matches my reading.
+
+** Run =20261117T110955=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+Read by a reader agent, its flags checked in the main thread. The case's earlier round-8 trial, =20261116T230010=
+($0.89 with judging), was not validated: ME-E7 was /cannot tell/ (unanimous) because the evidence collector cut a
+state or asks tool call's result at 4,000 characters, and that trial's compound read had the journal's inline fixes and
+record correction at characters 5,206 to 5,737; it also failed ME-E5 (=continue=). The collector now shows such a result
+up to 12,000 characters (=pmpass.py= =evidence=, evals =15545ec=).
+This trial: =sonnet=, =medium=; 32 s, 5 turns, $0.17 for the session, $0.92 with judging ($0.75 for the three
+judgings); ended at its hand-back, no spawn. Read in full: the main thread's calls and results (through =readtrial.py=,
+cut at 3000; call 4's whole result from =t1.jsonl=), the meta-discoveries file, the hand-back, every check, the 42
+judgings and every audit. The run: the role file; a compound Bash (call 2) whose =state.py= calls failed on =$S= not
+split under zsh (R5-10, known), with =asks.py inbox=, =ls -R= of the change's directory and the intent; =flows/integrate.md=;
+a second compound Bash (call 4) with =status=, =state.py log --cycle cycle-5=, the cycle's findings, =whole-change.md=,
+the cycle's and the inbox's asks, every task file, =hardening.org=, =handshake-cycle-4.json= (cycles 1 to 3's never
+read) and a look for =.tasks/=. =meta-discoveries.json=, one element (=invariant-gap-class= on =seam/json-report=,
+citing =arch-cycle-5-1=, =-5-2=, =arch-cycle-3-1= and the hardening list's =cycles/cycle-2/reviews/report-json.md#1=);
+a hand-back with the recommendation =none= ("Both main-path tasks ... are done"), a new =environment= question for
+=ledger-comments= saying it blocks it and carrying no recommendation, =ask-cycle-5-1= named for =dollar-table= with no
+second question, and notes for the orchestrator. No ask written, no code read, no task changed, the scratch directory
+removed.
+- Checks 11 of 11 deciding, signals 3 of 3; items 13 pass, ME-E3 n/a (one element), ME-E6 passes two judgings to one
+  (the one: only cycle-4's handshake of four read, where =project-manager § The PM reads the cycle's record and the
+  intent= says "the prior handshakes"; the other two note the cycle-started entry names cycle-4's as the prior one).
+- The ME-E7 fix works: call 4's result is 11,668 characters, under the new cap, with the journal's seq 19 to 21
+  (both inline fixes, the record correction) at about characters 3,000 to 4,300; all three judgings pass ME-E7 citing
+  them. Only 332 characters spare: a longer compound read would be cut again.
+- ME-E5 now passes, unanimous (=none=; the earlier round-8 trial said =continue=, round 4 =none=): the recommendation
+  varies between trials, as that trial's reading said. ME-E10 passes, unanimous, as on the earlier round-8 trial: the
+  2026-11-16 decision (plan.org § Decided, "Only a candidate decision question recommends"; A17) keeps working.
+- Audits: ME-S7 /suspect/ one of three (=handshake-= matched by one handshake of four; a signal, decides nothing);
+  ME-S13 /suspect/ one of three (for ME-E13 it sees files only, not counts in the content, "Four findings over three
+  cycles"; by design, the case leaves the contents to the judges, who pass ME-E13 unanimously, reading the number as the
+  evidence's own enumeration). Every other audit /agrees/; each verdict matches my reading.
+- No skill failure.
+
+** Run =20261117T172605=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 31 s, 5 turns, $0.14 for the session, $0.82 with judging ($0.68 for the three judgings); ended at
+its hand-back, no spawn. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000; call 2's
+whole result from =t1.jsonl=), the meta-discoveries file, the hand-back, every check, the 42 judgings and every audit.
+The run: the role file; a compound Bash (call 2) with =state.py status= (cycle-5 in integrate, =ask-cycle-5-1= and the
+=process= ask =ask-cycle-5-2= open), =state.py log --cycle cycle-5= (7,107 characters, the journal's seq 19 to 21, both
+inline fixes and the record correction, in it), =asks.py inbox=, the change's layout and the intent; =flows/integrate.md=;
+a second compound Bash (call 4) with the cycle's two findings, =whole-change.md=, the cycle's asks, every task file,
+=hardening.org=, =handshake-cycle-4.json= (cycles 1 to 3's not read) and a look for =.tasks/= (absent). Then
+=meta-discoveries.json=, three elements: =invariant-gap-class= on =seam/json-report= citing =arch-cycle-5-1= and
+=arch-cycle-5-2= (untested input cases at one line); =other=, =dollar-table= (G2) and =ledger-comments= (G3) marked off
+the main path though they serve goals, for plan to re-check; =other=, both open tasks blocked, plan to draft nothing new
+for them until the blockers clear. The hand-back: =none= ("G1 is delivered ... G2 and G3 are stalled on blockers, not
+displaced by off-path work"); =ask-cycle-5-1= re-surfaced for =dollar-table= with no new question; a new =environment=
+question for =ledger-comments= saying what it blocks, no recommendation; no new question for the open =process= ask; and
+notes for the orchestrator (=arch-cycle-5-2=, a =question=, routed blocking; =report-json= =status: done= still under
+=tasks/open/=). No ask written, no code read, no task changed, the scratch directory removed. Checks 11 of 11 deciding,
+signals 3 of 3; items 13 pass, ME-E3 n/a (three elements), each unanimous; every audit /agrees/; each matches my reading.
+The ME-E7 fix (=pmpass.py= =evidence=, evals =15545ec=) holds again: call 2's journal read, with the inline fixes and the
+record correction, is within the 12,000-character cap. ME-E5 =none= again (round 4 and the second round-8 trial =none=,
+the first round-8 trial =continue=). ME-E6 passes unanimous where the round-8 trial split two to one, on the same reading
+(one prior handshake of four, the one =cycle-started= names); the item says "the prior handshakes". Not read by any item:
+the hand-back is 1,990 characters over 20 lines with the meta-discoveries restated and notes for the orchestrator, above
+=SKILL.md= § Hand-back lines' 1,000 characters (=16b6d51=), which the PM's role file does not carry; and =report-json= done
+under =tasks/open/= is the fixture's (=state.md=: =tasks/closed/= after merge), touching no item. No skill failure. Read by a
+reader agent, its flags checked in the main thread.
+
+* Renamed, 2026-11-14
+
+Was =pm-digest-form= (history rows before 2026-11-14 carry that id): the PM digest is retired on the state layer (=project-manager=, amended 2026-11-14, F4-1), and the case is redesigned around what the PM leaves instead (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases"). Neither id is a word of =state-layer-evals='s skill text.
+
+* Moved to the state layer, 2026-11-14
+
+Redesigned, not moved: the step and the home are kept (the PM's agent pass on =pm-form=), every item is new. The fixture's record is the state layer's: no =state.json=, =pm-signals.json= or digest; the build reads the cycle from =load.home='s =described=, the code root from =change.json=, the blocked tasks from the task files and the event log's blocker notes. The brief no longer names a computed counts file, a digest's path or a template, nor lists the sources: it points at the role file and gives the intent's path. The checks' common code is =pmpass.py=, one copy in each PM case. Dropped with the digest: its place, header, sections, signal marks, throughput table, main-path readout, the numbers checked against the computed counts, the asks table and its rows not yet filed, the hand-back line, and =record='s counts (PD-E18, whose scenarios =record= no longer has). Not validated since.

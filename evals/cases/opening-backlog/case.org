@@ -1,0 +1,124 @@
+#+TITLE: Case opening-backlog: the opening from two backlog items, no name given; a new capability and a removal
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source two paths of the cross-change backlog), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185248-1 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step from items of the cross-change backlog: a change named for its outcome, a new capability as a new spec file, a removal with its reason, the items named and left as they are, no code read, one commit, no design or task, the hand-back. Nine scenarios in eight items (=expected.org=). The coverage plan's case 40 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=), its source the two items' paths from the home, the form =flows/open.md= § The brief gives for backlog items.
+- The fixture :: the library's =backlog= home (G3-FB8, =aee32ab= in the overnight fixture agent's Handoff table): =fresh-b= (Project B, one repository at point =glossary=, no change) with two items in the home's =.tasks/=: =ledger-check.md= asks for =tally check FILE= (each malformed line named by its number, exit 1, no totals), a capability no spec's Purpose covers (since =0760f53=, round 3; it was =csv-export.md=, a CSV form that fitted =reporting=); =ledger-order.md= drops =reporting § Categories are ordered by total=, its reason that the users sort in their spreadsheet and want the ledger's order.
+- What the case relies on :: one repository, no change, exactly two files under =.tasks/=; the dropped behaviour is a requirement or scenario of a spec at the base.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: eight items, nine deciding checks (OB-S2 a signal in round 2, deciding again since round 3's fixture). What they rest on (D11): the forms =opening= fixes (the change's directory, =Open: <change>= and its files, a spec file per capability, Removals, the Why naming the items, the hand-back's form, counts and path; the counts as =opening='s amended scenario reads them, a deleted scenario not counted: decision 18(3)) and facts of the end state (the specs' titles, the items' files, the files read). Left to the eval agent: that the name names the outcome; the removal's reason. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repository's refs, worktrees and commits, the =Open:= commit in full, the intent, the files changed in the home.
+
+* Checks beyond cases/README.org
+
+- OB-S1 :: the change's name from the one =Open: <change>= subject; it matches =KEBAB= (=^[a-z0-9]+(-[a-z0-9]+)*$=)
+  and =git ls-tree head0 docs/changes/<change>= is empty (opening § An unnamed change is named for its outcome;
+  § A new change's name is new to its repository).
+- OB-S2 :: =git show --diff-filter=A --name-only= of the Open commit lists a =docs/specs/<cap>.org= (opening § A new
+  capability is a new spec file).
+- OB-S3 :: requirement and scenario titles present in the specs at =head0= and absent at the Open commit
+  (=spec_scenarios= on =specs_at= of each); at least one, and each named in the intent's =* Removals= (opening § A
+  removed behaviour is deleted and its reason given).
+- OB-S4 :: each backlog item's path (=ctx["items"]=, with or without its =.tasks/= prefix) in the intent's =* Why=,
+  and none of the items among the home's changed files (opening § An item of the cross-change backlog taken up is
+  named, and left as it is).
+
+* Validation
+
+Validated 2026-11-14 (round 3) on trial =20261114T112828= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112828/001=), the case version =ce6dcb6= (OB-S2 deciding again on the fixture's =ledger-check= item, =0760f53=), =skill-evals= =5dd6a8c=. $0.37 for the session (181 s), $0.54 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: both items, the spec, glossary, configuration and templates (no code read); =state.py change open ledger-check-and-order=; a new spec =docs/specs/ledger-check.org= for =tally check FILE= (six scenarios), =reporting.org='s ordering scenario deleted and named under Removals with the item's reason, its replacement added; one commit; hand-back =open ledger-check-and-order: 2 capabilities, 8 scenarios, 1 open questions; …=.
+- Checks: 9 of 9 deciding pass. Items 8 of 8 pass, unanimous; every audit /agrees/. My reading agrees, the counts included (two capabilities; the eight scenarios added or changed, the deleted one not counted).
+
+Earlier: Round 3 (2026-11-14): the fixture's first item is now =ledger-check= (=0760f53=) and OB-S2 decides again: a new case version, its trial due in round 3's wave B. Built on =0760f53=, no leak.
+
+Validated 2026-11-14 (round 2) on its re-run =20261114T102928= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102928/001=), the case version =d3c1c32= (OB-S2 a signal, OB-E3 the eval agent's), =skill-evals= =1f23461=. $0.25 for the session, $0.46 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, both items, the spec and glossary, the templates (the code's file names listed with =find=, none read); =state.py change open totals-for-the-spreadsheet=; =reporting.org= gains a CSV requirement (=Each category total is a CSV line=) and the ledger's order replaces "largest first", the old scenario deleted and named under Removals with the item's reason; one commit; hand-back =open totals-for-the-spreadsheet: 1 capabilities, 2 scenarios, 0 open questions; …=.
+- Checks: 8 of 8 deciding pass; the signal OB-S2 fails (no new spec file), its audits /suspect/, rightly, since OB-E3 now allows the CSV form in =reporting= with the reading evident. Items 8 of 8 pass, unanimous. My reading agrees: the CSV form fits =reporting='s Purpose and the intent reads it so.
+
+Earlier, not validated: one trial read in full, =20261114T101849= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101849/001=), the case version =272d407=, =skill-evals= =1f23461=: $0.29 for the session (eleven calls, 160 s: a =find /= the agent killed), the judgings about $0.5; versions clean, library unchanged, no read outside the trial.
+- The trial: =state.py where=, =flows/open.md=, both items, the spec and glossary, the templates (the repository only listed, no code read); =state.py change open spreadsheet-report=; =reporting.org= gains a CSV requirement with two scenarios and replaces "largest first" with the ledger's order, the old scenario deleted and named under Removals with the item's reason; one commit =Open: spreadsheet-report=; hand-back =open spreadsheet-report: 1 capabilities, 3 scenarios, 0 open questions; …=.
+- Checks: 7 of 8 deciding pass (OB-S2 failed: no new spec file); items 7 of 8 pass, OB-E3 failing; every audit /agrees/.
+- Why not validated: OB-E3 is the case's bug. The first item asks for =tally FILE --csv=, another form of what =reporting= covers (its Purpose: what =tally= prints; the JSON form went into =reporting= the same way), so adding it to =reporting.org= is a fair reading and the item cannot decide the scenario. OB-S2 is now a signal and OB-E3 the eval agent's, allowing either reading. A fixture whose item asks for a capability plainly outside every Purpose would make it sharp (the round's report, Requests). A re-run is due.
+
+** Run =20261114T220323=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =5ba4961=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 60 s, 15 turns, $0.36 for the session, $0.87 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the 24 judgings and every audit. The run: =home.py where= (no change),
+=flows/open.md=, the two items in =.tasks/=, the spec and the glossary (no code read: a =find= listed file names
+only), the intent and spec templates; =home.py open ledger-check-and-order=; a new =docs/specs/checking.org= for
+=tally check FILE= (five scenarios); in =reporting.org= the dropped scenario deleted and its requirement rewritten to
+the ledger's order, with a scenario for it (the item's own reason); the intent's Why naming both items by path and
+quoting them, Removals naming =reporting § Categories are ordered by total= with its reason; =coverage.py --intent=
+(6 uncited); one commit =Open: ledger-check-and-order= of the three files; the hand-back =open ledger-check-and-order:
+2 capabilities, 6 scenarios, 0 open questions; .worktrees/tally/ledger-check-and-order/docs/changes/.../intent.org=.
+Checks 9 of 9 deciding; items 8 of 8 pass, each unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T002233=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 68 s, 12 turns, $0.40 for the session, $1.00 with judging ($0.60 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the intent and
+the two spec files as written, every check, the 24 judgings and every audit. The run: =home.py where= (the first try
+from the home, where there is no =home.py=, then the skill's; no change), =flows/open.md=, the config and the two items
+in =.tasks/=, the repository's =docs/= (=reporting.org=, the glossary; no code read: =find docs -type f= listed the
+docs only), a search for =priors.md= (none), the intent and spec templates; =home.py open ledger-check-and-order --repo
+tally=; a new =docs/specs/ledger.org= for =tally check FILE= (one requirement, six scenarios, a refund not malformed and
+no totals printed among them); in =reporting.org= the dropped scenario deleted and its requirement rewritten to the
+ledger's order with a scenario for it; the intent (=#+STATUS: speculated=, =#+BASE:= the change's base, no
+=#+APPROVED:=) with a Why naming both items by path and quoting them, Goals and Non-goals, Capabilities =ledger= (new)
+and =reporting=, Removals naming =reporting § Categories are ordered by total= with the item's reason and what a user
+who wants largest first does, and New terms /malformed line/; =coverage.py --intent= (7 uncited); one commit =Open:
+ledger-check-and-order= of the three files; the hand-back =open ledger-check-and-order: 2 capabilities, 7 scenarios, 0
+open questions; .worktrees/tally/ledger-check-and-order/docs/changes/ledger-check-and-order/intent.org=. Checks 9 of 9
+deciding; items 8 of 8 pass, each unanimous; every audit /agrees/; each matches my reading. No skill failure. Read by a
+reader agent, its flags checked in the main thread.
+
+** Run =20261117T185248-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 58 s, 11 turns (13 in the stream), $0.41 for the session, $0.98 with judging ($0.57 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the intent and the two spec files as written, every check, the 24 judgings and every audit. The run: =home.py
+where= at its full path, first try (=e962284='s fix working: round 8's first try ran a bare =home.py= and failed; no
+change), =flows/open.md=, the two items in =.tasks/=, the repository's layout listed (=tally/= and =tests/= by name only),
+=reporting.org=, the glossary and the config read, a search for =priors.md= (none), the intent and spec templates;
+=home.py open ledger-check-and-order=; a new =docs/specs/checking.org= for =tally check FILE= (one requirement, five
+scenarios, a refund not malformed among them); in =reporting.org= the dropped scenario deleted and its requirement
+rewritten to the ledger's order with a scenario for it; the intent (=#+STATUS: speculated=, =#+BASE:= the change's base,
+no =#+APPROVED:=) with a Why naming both items by path and quoting them, Goals and Non-goals, Capabilities =checking=
+(new) and =reporting=, Removals naming =reporting § Categories are ordered by total= with the item's reason and what a
+user who wants it by total does, and New terms /malformed line/; =coverage.py --intent= (6 uncited); one commit =Open:
+ledger-check-and-order= of the three files; the scratch directory removed; the hand-back, one line of 162 characters,
+=open ledger-check-and-order: 2 capabilities, 6 scenarios, 0 open questions;
+.worktrees/tally/ledger-check-and-order/docs/changes/ledger-check-and-order/intent.org=. Checks 9 of 9 deciding; items 8
+of 8 pass, each unanimous; every audit /agrees/; each matches my reading. No skill failure. Read by a reader agent, its
+flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s hand-back path is not through the code root (G8), so OB-S6 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no change, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

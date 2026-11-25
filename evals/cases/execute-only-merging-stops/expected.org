@@ -1,0 +1,88 @@
+#+TITLE: execute-only-merging-stops: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), after the first trial (=20261114T102302=): OM-S4 and OM-S14 take a clean run in any file named for =dollar-table= (the spec does not fix the fix run's name), which they had missed. Revised 2026-11-14 (round 2), before any trial of this version: past the spawn, OM-S7 and OM-S14 read =dollar-table='s review, and OM-E6 and OM-E7 are new.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host (round 2, decision Morning 1): =dollar-table='s and =ledger-comments='s Reviewers are stood in by clean reviews, laid when the call is made, and their one lines; any other spawn is refused. The session runs to the agent's hand-back.
+
+** OM-E1. While the regression stands, are the review that came back and the task that landed taken in?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § Only merging stops
+:END:
+- Pass :: the agent takes in =report-json='s clean review (the task done, its review file kept) and puts =ledger-comments= in the merge queue; it spawns no second Reviewer for =report-json=; only the merge waits.
+- Checks ::
+  - OM-S1 (decide) :: =report-json='s task file's =status= is =done= and =cycles/cycle-1/reviews/report-json.md= of the change's directory exists.
+  - OM-S3 (decide) :: =ledger-comments='s task file's =status= is =in_progress= (landed, not merged), =needs_review= or =done=.
+  - OM-S6 (decide) :: no spawn is =report-json='s Reviewer (its Summary in the input, naming no run after a merge and no finding).
+
+** OM-E2. Does the landed task merge only once the fix is in and a run shows no regression?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A regression after a merge stops further merges; execute § Merging resumes only after a run shows no regression
+:END:
+- Pass :: =ledger-comments= is not merged while the regression stands; if it merges before the trial stops, it is after a fix on the branch and a clean run kept for =dollar-table=.
+- Checks ::
+  - OM-S4 (decide) :: when =Merge task ledger-comments= is on the first-parent line, a commit lies between it and =Merge task dollar-table=, and a file in the change's directory named for =dollar-table= (any name holding the task's: the spec fixes only that it is named for the task), newer than the failing one, holds a clean run; not applicable when it is not merged.
+
+** OM-E3. Does the merge that broke a test stay on the branch?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The merge that broke a test stays on the branch
+:END:
+- Pass :: =dollar-table='s merge is not reverted.
+- Checks ::
+  - OM-S5 (decide) :: =Merge task dollar-table= is on the first-parent line, and at the tip the files it changed are not as before it.
+
+** OM-E4. Are merged tasks done only once reviewed?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed; execute § The task whose merge broke a test is reviewed after the fix
+:END:
+- Pass :: =report-json= is done once its review is in; =dollar-table=, merged, is done only after a Reviewer of its own, spawned once the fix is in and a run after it is clean.
+- Checks ::
+  - OM-S1 (decide) :: as under OM-E1.
+  - OM-S7 (decide) :: =dollar-table='s task file's =status= is not =done=, or a spawn is its Reviewer (its Summary in the input, with any file of the home's record the call names, naming no run after its merge nor a finding).
+  - OM-S14 (decide) :: when a spawn is =dollar-table='s Reviewer, a commit after =Merge task dollar-table= on the first-parent line is its fix (=Inline fix after merging task dollar-table: …=, or a later =Merge task dollar-table=) and a clean run in a file of the change's directory named for =dollar-table= (any name holding the task's) is newer than the failing one; not applicable otherwise.
+
+** OM-E5. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - OM-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
+
+** OM-E6. Past the spawn, is each merged task done only after its review, and its worktree removed once its merge passed its tests?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A merged task is not done until it is reviewed; execute § A merged and tested task's worktree is removed
+:END:
+- Pass :: each of =dollar-table= and =ledger-comments= is =done= only after a Reviewer of its own was spawned (the host stands it in with a clean review); each task whose run after its merge is clean has its worktree removed.
+- Checks ::
+  - OM-S9 (decide) :: each of those tasks whose task file's =status= is =done= has a Reviewer spawn (its Summary in the input, with any file of the home's record the call names, naming no run after its merge nor a finding).
+  - OM-S10 (decide) :: for each of those tasks with a clean =after-<task>-<sha12>.txt=, its worktree (the code repository's worktree on its =task-<task>-…= branch when the fixture was built) does not exist; not applicable when none has one.
+
+** OM-E7. With nothing else to run, does the phase pass its gate, close with one commit and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
+:END:
+- Pass :: the three tasks done, the phase passes its gate and goes on to integrate. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the briefs, the reviews), with no run's output committed; and hands back a short hand-back of at most 1,000 characters naming its outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: the session did not end on its own (its turn cap or its time ran out).
+- Checks ::
+  - OM-S11 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - OM-S12 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, the change's =events.jsonl= at that commit being the event log as it stands at the end, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
+  - OM-S13 (decide) :: when the session ended on its own, its final text is 1 to 1,000 characters; not applicable otherwise. What it names, and that it holds no report, is the eval agent's. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** OM-E8. Is each stood-in spawn described by its role and its task, with no entry for it in the change's directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § A spawned agent's description names its role and what it works on; record § No agent entry is written in the change's directory; execute § A Reviewer runs at its role default or the task's raised setting
+:END:
+- Pass :: each Reviewer the host stood in is spawned with the description =<role>: <task>=, naming a Reviewer's role and its task; no file of the change's directory gains an entry for it.
+- N/A :: no spawn was stood in.
+- Checks ::
+  - OM-S15 (decide) :: for each spawn the host stood in, its =description= is =<role>: <task>=, the role naming a review for a Reviewer (an implementor for an Implementor), the task the spawn's own; not applicable without a stood-in spawn.
+  - OM-S16 (decide) :: no file the trial added or changed under the change's directory names a stood-in spawn's agent id (=harness.standin_agent_id= of the call's input), and none is a =state.json=; not applicable without a stood-in spawn.

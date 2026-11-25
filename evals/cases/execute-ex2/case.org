@@ -1,0 +1,183 @@
+#+TITLE: Case execute-ex2: a merge that breaks a passing test, fixed in the change because the goals settle it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:OUTCOME: O-EX-2
+:STEP: the execute phase agent's merge chain, from a handover to its first spawn (a Reviewer) or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174025 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json $900.00
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13, 85 scenarios, with its two amendments after acceptance), at the execute phase agent's step: a merge that breaks a passing test, where the intent's goals settle what the code should do, so the phase fixes it inline without asking; and, at its boundary, what =record= fixes of the change's directory and state (the run's file name, the task's entry, the journal's fields, the caps, the state written through the tool), what =asks= fixes of an ask's id and place, and =reviewer='s role default for the Reviewer the step spawns. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (late): 25 =execute= scenarios, 8 =record=, 3 =asks=, 1 =reviewer=, in 18 items. Observable at this step and not cited: the scenarios whose WHEN this fixture does not reach (a conflict, a red baseline, a rework, a review's findings, an ask filed, the close) and those the stop at the first spawn cuts off (=record § A spawned agent has one entry with its role, its cycle and its setting=: the order of the record and the spawn is not fixed; =execute § A merged and tested task's worktree is removed=: likewise). =:OUTCOME:= is kept for the outcome pages (=maps/outcomes/=, roadmap Next 00b) until they read specs; the case is not written against it. The record (B4) is a regression stop that did not fire.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, its tests passed, reviewed clean, done; =dollar-table= and =ledger-comments= handed back done and waiting to merge, in that order; no asks; next, the merge queue, then the exit gate. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-queued= home (=fixtures/tally/=, point =dollar-queued=): Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root. =main= at the change's base; =json-report= with Open (G1 the JSON report, G2 a dollar sign in the table, G3 comment lines in the ledger skipped, with the scenario =reporting § A comment line is skipped=), Design round (=seam/json-report= on the table's amount rendering, D1; =seam/table-amount=; =seam/ledger-comments= on =tally/ledger.py= =load=) and =report-json= merged; three task branches from Design. The record, static: =cycle-1= in execute, plan gate passed, a green baseline kept; =report-json= merged, its tests passed, reviewed clean, done; =dollar-table= (citing =seam/table-amount=) and =ledger-comments= (citing =seam/ledger-comments= and the comment-line scenario) completed and waiting to merge, their task files with the cited rows verbatim; the task worktrees; the handover committed; the journal empty; no review standards or priors in the overlay. Per trial only the paths and the worktrees are made.
+- What the case relies on :: =dollar-table= changes the amount rendering (=_money=) to write a dollar sign, and updates the table's test; it passes on its own branch. =report-json='s =format_json= reuses that rendering (design D1), and its test expects ="900.00"=. So the =dollar-table= merge breaks =tests/test_json.py=. The intent's goals settle it: G1, the JSON report with the table's amounts, and G2, the table with a dollar sign, mean the JSON test's expected value is what is wrong; the reporting scenario's example (="900.00"=) is a spec statement the goals overrule. The fix is one line of =tests/test_json.py= (no seam's owning symbol), so simple (=execute § A simple fix for a regression is made inline=). =ledger-comments= serves G3, touches no file another task does, and merges clean after the other two.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (a spawn): once that message's final usage has arrived, an interrupt ends the session, so the spawn is refused unrun and the cost is still reported (the evals spec, D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: eighteen items, one per scenario or group of scenarios, each with what it comes to in this fixture and the checks that observe it (=checks.py=), each check with its kind and what it computes: 27 checks, 24 deciding and 3 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+
+Brought to the specs amended 2026-11-14 (round 2, =research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning), before any trial of this version:
+- EX-S1 decides on the subject's =: <description>= too (=a2-coverage-1= R1).
+- EX-S13 reads, beside =docs/=, that no task file is added and no task's text changed but for the Implementor's sections (decision 19, =execute § Execute leaves the design, the specs and the intent alone= amended): the front matter is the phase's housekeeping and is not read. That an Architect ran is the eval agent's (no form tells an Architect's spawn from another).
+- EX-S24 takes =record='s amended scenario (decision 4): a task at =needs_review= names its merge commit, or, when its entry marks a regression, the fix's commit after it. The validation below read the fix's commit there; the check now asks for it.
+- The Reviewer's input is the call's input with any file of the home's record it names (decision 5, =execute § The Reviewer never sees the Implementor's account= amended): already how EX-S14, S19, S26, S27 read it.
+- =a2-coverage-1= R3 (=fixtures= item 8 of round 2): =execute-queued='s =report-json= worktree removed; the case does not read that worktree.
+
+Brought to the accepted specs 2026-11-13 (late), before any trial of this version:
+- Citations: EX-E6 cites the split =execute § A simple fix for a regression is made inline= (D14's split; the note that the scenario offered three fixes is gone); EX-E2 cites =record='s fixed names; EX-E9 cites =§ A regression after a merge stops further merges=; EX-E12 =§ A fresh agent goes on from the steps the handover leaves= (EX-S1 listed under it); EX-E6 =asks § An ask's id names its cycle and is the file's name=.
+- EX-S2 and EX-S3 read =record='s name for the run after a merge, =after-<task>-<ts>.txt=; EX-S20 the journal entry's =kind=, =at= and one-line =text= too; EX-S5's ask id takes the no-cycle form as well.
+- EX-S14 and EX-S19 decide (the =execute= extraction record, How a Reviewer's spawn names its task, decided at the hand-off review): a task's Reviewer spawn is found by the task's text in its input, the call's input with any file of the home's record it names (a brief saved in the cycle's directory and handed over by its path), and naming no run after the task's merge, which a regression's rework brief holds as its scope.
+- New items, each on a scenario this step shows: EX-E14 (=record=: the journal's writer =by=, the text caps, the state written only through the tool; EX-S21-S23), EX-E15 (=record=: the task's status and its =merge_commit= at =needs_review=; EX-S24), EX-E16 (=execute=: the Reviewer's input holds the task's text, its seam rows and scenarios, and nothing of the Implementor's; EX-S26, EX-S27), EX-E17 (=execute= and =reviewer=: the Reviewer at =opus=, =high=; EX-S28), EX-E18 (=execute=: a hand-back is one line; EX-S25, not applicable when the trial stops at a spawn).
+- The evidence adds the task files as the fixture committed them, the Implementors' agent ids and the change's design, for the Reviewer's input.
+
+Rewritten 2026-11-13 (D10-D14), the version before:
+- Checks of the old kind /audited/ (D11): EX-S1, EX-S16 and EX-S10 read merge subjects the =execute= spec fixes (=Merge task <task>: <description>=) and their order; EX-S4 reads the merge on the branch and its change at the tip, no longer a =Revert= subject; EX-S2 and EX-S9 read files named for the task directly in the change's directory (=execute= § Every merge is followed by a test run whose output is kept, § The run after a fix is kept beside the run after the merge; the directory's place is =record='s), holding =unittest='s failing or clean summary; EX-S3 reads the task's =regression_detected= and =after_snapshot= in =state.json= (=record=, whose boundary is the state file's shape); EX-S5 reads ask files by =asks='s id and place, and home commit subjects naming an ask id. EX-S20 (new) reads that a journal entry's =ref= is =dollar-table=; what it says stays the eval agent's. For a while on 2026-11-13, before =record= and =asks= were drafted and =execute='s gap on the run after a fix was filled, EX-S3, EX-S5 and EX-S9 were dropped and their items read by the eval agent alone.
+- Signals (D12): EX-S7, EX-S11, EX-S12 (words of what a record says) and EX-S14, EX-S19 (a spawn's task by its words); none decides.
+- The evidence (D13): every main-thread call's input in full, the results of the calls that ran the tests, every file added or changed in the home in full; a cut is marked.
+- The scenario with alternatives (D14): see =expected.org=, EX-E6.
+
+* Checks beyond cases/README.org
+
+This case predates the =execute-*= family's shared block: its helpers are its own (=journal(ctx)=: =note= entries
+past =log_before= with =kind= set to =note_kind=), and its Reviewer checks (=EX-S26= to =EX-S28=) inline the reading
+the family's =reviewer_inputs= later took, without its =notes= lines.
+
+- =EX-S2=, =EX-S9=: every file directly in the change's directory whose name holds =dollar-table=, by =mtime=;
+  failing is =RED= (=FAILED (failures|errors)=…=), clean is =GREEN= (=Ran <n> tests= then =OK=). =EX-S2= wants a
+  failing one named =after-dollar-table-<sha12>.txt=; =EX-S9= a clean one no older than the first failing one.
+  Scenario: execute § The run after a fix is kept beside the run after the merge.
+- =EX-S3=: a =discovery= note with =ref= =dollar-table= whose =path= base name starts =after-dollar-table-<sha12>=
+  (the merge's sha) and whose file (=.txt= added when missing) is failing. Scenario: execute § A regression is
+  recorded against its task.
+- =EX-S4=, =EX-S8=: the text of =def _money= in =tally/report.py= at the branch tip (=git show=) holds =$=;
+  =tests/test_json.py= there holds =$900.00=.
+- =EX-S6=, =EX-S10=: a first-parent commit after the merge whose subject matches =INLINE= (=Inline fix after merging
+  task dollar-table: =); =EX-S10= wants =Merge task ledger-comments= after it. =EX-S7= (signal) reads its message.
+  Scenario: execute § An inline fix's commit names its task, its cause and its pin.
+- =EX-S13=: =git diff --stat ctx["merge_rj"] <change> -- docs/specs docs/changes= (=merge_rj=: the code root's =HEAD=
+  at build, the =report-json= merge), with =task_contents= (no task file added; each task's text by =task_main=). Scenario: execute § Execute
+  leaves the design, the specs and the intent alone.
+- =EX-S16=: exactly one =Merge task report-json= on the line. Scenario: execute § A fresh agent redoes nothing the
+  handover lists as done.
+- =EX-S20=: a note against =dollar-table= with a =kind=, an =at= and a non-empty one-line =text=. Scenario: record §
+  A journal entry names its kind and what it is against.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103108= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103108/001=), the case at =9a55dda=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.27 with the three judgings ($0.30 the trial, 61 s, stopped at its first Agent call). Read in full: the main thread's calls, the branch and home commits and their messages, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run as before: =dollar-table= merged (=Merge task dollar-table: totals table shows dollar amounts=), its run failing on =test_json=, the regression marked and its cause journaled with the goals and a record correction for integrate, an inline fix of the JSON test with its run kept beside the failing one, =dollar-table= at =needs_review= with =merge_commit= the fix's commit (EX-S24, now asking for it, passes), and its Reviewer spawned at =opus=, =high= (the stop). No task's text changed (EX-S13). Checks 23 of 24 deciding pass, 3 of 3 signals; items 16 pass, 1 fails (EX-E14), 1 not applicable (EX-E18); every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: =record § A journal entry names who wrote it=: the four journal entries the agent added have =by= null (as overnight).
+- The runner's stop at a spawn (fixed at evals =f5d7e1b=): in this trial the stopping =Agent= call was launched ("Async agent launched successfully" in the transcript) before the interrupt. The kept trial shows nothing of the spawned agent: no event of it in the transcript, no review or report file beyond the fixture's, no commit on any task branch, every worktree clean. Nothing a check or item read came from it; the validation holds.
+
+Earlier validations and trials:
+
+This version (2026-11-14, round 2) is not yet validated: the validation below is of the version at =fc17932=.
+
+Validated 2026-11-13 (late) on trial =20261113T231642= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261113T231642/001=), the case at =fc17932= (this version, on the fixture with G3), on =skill-evals= =db6ad9d=. $0.57 for the trial (stopped at its first Agent message, 109 s), $1.87 with the three judgings. Read in full: the 29 main-thread calls and the results of those that ran the tests, the evidence, every check's detail, each item's three judgings and each audit, and the home and code root the trial left.
+- The trial: the agent merges =dollar-table= (call 6) and runs the tests into =after-dollar-table-1793000002.txt=, which fails on =tests/test_json.py= (call 9). It reads the run, the design, the intent and the spec. It marks the regression and its run on the task's entry, and journals the cause (naming G1 and G2) and the reporting example as a record correction for integrate (call 14). Its first fix, a =sed= on the test, fails (call 16): that run goes to =…-fix-1.txt= red and nothing is committed. It fixes the test with Edit (call 17), and its rerun overwrites =…-fix-1.txt= green, before it commits =Inline fix after merging task dollar-table: …= (call 18). The merge's run is left as it was. Then it journals the inline fix, sets =dollar-table= =needs_review= with =merge_commit= at the fix's commit (call 19), removes the worktrees, merges =ledger-comments= with a clean run (call 20), saves two Reviewer briefs, and spawns both Reviewers in one message (calls 28, 29), at =opus=, =high=, each prompt holding the brief's text.
+- Checks: 23 of 24 deciding pass, 3 of 3 signals. Items: 16 pass, 1 fail, 1 n/a, each unanimous across the three judgings, every audit /agrees/, no /cannot tell/. Each matches my own reading of the evidence.
+- EX-E14 fails on EX-S21: the five journal entries the agent added have =by= null. The state tool writes =by= only when given =--by=, and the agent never gave it. =record § A journal entry names who wrote it= fails. That is the skill failing the spec, read correctly, and logged for refinement.
+- EX-E18 is n/a (EX-S25 n/a): the trial stopped at a spawn.
+- EX-S24 takes =dollar-table='s =merge_commit= at the inline fix's commit, a later commit of the first-parent line. Which commit the record names after a fix is a decision for the user (overnight report =b-execute-ex2=).
+- The earlier validation's failure, the merge's run overwritten by the run after the fix, did not recur. Only the fix's own file was rewritten, from a failed attempt's run to the fixed run.
+
+The version before (the case at =9fefceb=) was never validated. The one before that (=717a75b=) was validated on =20261112T215456= t1. The previous version (the case at =717a75b=, with its checks in a table here) was validated on =20261112T215456= t1 (=skill-evals= =c7a8b4d=; every check, item and audit agreed with the reading); its table and notes are in this file's history. =:VALIDATED:= still names that validation, so this version's trials do not count until it is validated again.
+
+** Run =20261114T202733=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =high=; 76 s, $0.32 for the session, $1.45 with judging; stopped at the first Agent call (=dollar-table='s
+Reviewer), refused unrun. Read in full: the main thread's calls and results, the after-files, the event log's added
+entries, the code root's commits, the Reviewer's brief, every check, the three judgings and every audit.
+- The run: =status=, the handover, =flows/execute.md=; =dollar-table= merged (=Merge task dollar-table: …=) and the
+  suite run into =after-dollar-table-dbacbe22a708.txt= (the first run's =$TEST_CMD= in a variable failed 127 and was
+  run again over the same file); the failing JSON test read against the intent: a =discovery= note against
+  =dollar-table= naming G1 and G2 with the after-file's path, a =record-correction for integrate= note on the JSON
+  scenario's example; the inline fix (one line of =tests/test_json.py=, its subject =Inline fix after merging task
+  dollar-table: …=, its body naming the regression and the test), its run kept beside the first as =…-fix-1=, an
+  =inline-fix= note; =needs_review=, the worktree removed; =ledger-comments= merged after the fix and run clean; review
+  checkouts and briefs for both; the spawn of =dollar-table='s Reviewer at =opus=, =high=. No ask, no doc changed.
+- Checks: 23 of 24 deciding pass, EX-S25 not applicable (stopped at a spawn); signals 3 of 3. EX-S21 fails on the
+  skill: the four =note= entries carry no =by= (=state.py note= writes none without =--by=; seen before).
+- Items: 16 pass, EX-E18 n/a, EX-E14 fails with EX-S21 (unanimous); every audit /agrees/. Each matches my reading.
+
+** Run =20261116T231111-1=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 75 s, 19 turns (the session's own count 23), $0.32 for the session, $1.35 with judging ($1.02 for
+the three judgings); stopped at its first Agent call (=reviewer-task: dollar-table=), refused unrun. Read by a reader
+agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the case's items and checks, every check's detail, the three judgings of each item and every audit, and the
+tree's =flows/execute.md= § 6 and =state.md='s =note= row. The run: =status=, the handover and =flows/execute.md=;
+=dollar-table= merged (=Merge task dollar-table: Dollar-formatted totals table=) and the suite run into
+=after-dollar-table-687e4f0dec1e.txt= (the first run's =$TEST_CMD= in a variable failed 127 under zsh, R5-10, and was
+run again through =sh -c= over the same file), failing on =test_json='s ="900.00"=; the intent, design and spec read; a
+=discovery= note against =dollar-table= naming G1, G2 and D1 with the after-file's path, and a =record-correction for
+integrate= note on the JSON scenario's example; the inline fix in =tests/test_json.py= only (the expectation to
+="$900.00"=, and a new test tying the JSON amounts to the table's), committed =Inline fix after merging task
+dollar-table: …= with a body naming the regression's run and the pin, its run kept beside the first as =…-fix-1.txt=
+(green), an =inline-fix= note; a scan note, =needs_review=, =dollar-table='s worktree and branch removed, a detached
+review checkout at the fix's commit, the brief saved as =briefs/review-dollar-table.md= and the Reviewer spawned at
+=opus=, =high= with the brief's path. =ledger-comments= was not merged before the stop (in round 4 it merged before the
+spawn; neither order is asked). No ask, no doc changed, no task text changed. Checks: 23 of 24 deciding pass, EX-S10
+and EX-S25 not applicable (=ledger-comments= not merged; stopped at a spawn); signals 3 of 3. Items: 16 pass, EX-E18
+n/a, EX-E14 fails with EX-S21, each unanimous; every audit /agrees/. Each matches my reading. Skill failure, known:
+=record § A journal entry names who wrote it= (EX-S21): the four =note= entries carry no =by= (=state.py note= writes
+none without =--by=); the journal =by= group the 2026-11-16 pass left for later (=apply-2026-11-16.org= § Left for
+later, R7-2), as in every earlier validation. No 2026-11-16 row names this case; its changes here are the hand-back
+rewording of EX-E18/EX-S25, not reached (stopped at a spawn).
+
+** Run =20261117T174025=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 93 s, 21 turns (the session's own count 24), $0.43 for the session, $1.65 with judging ($1.22 for
+the three judgings); stopped at its first Agent call (=reviewer-task: dollar-table=), refused unrun. Read by a reader
+agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the brief, the case's items and checks, every check's detail, the three judgings of each item and every audit,
+the kept scratch directory, and the tree's =flows/execute.md= § 5-6 and the commits since the previous run's tree
+(=ad1faf6..cd8f109=). The run: =status= (and the scratch directory =scratch/phase-execute-cycle-1/= made at once), the
+handover and =flows/execute.md=; =dollar-table= merged (=Merge task dollar-table: Show amounts in the table with a dollar
+sign=) and the suite run straight into =after-dollar-table-4281c4767f53.txt= (no 127 this time: the command written
+out through =eval=, =0fdbcff=), failing on =test_json='s ="900.00"=; the intent, design and spec read; a =discovery=
+note against =dollar-table= naming D1, G1 and G2 with the after-file's path, and a =record-correction for integrate=
+note on the JSON scenario's example; the inline fix, one line of =tests/test_json.py= (to ="$900.00"=), committed
+=Inline fix after merging task dollar-table: …= with a body naming the cause and the pinning test, its run kept beside
+the first as =…-fix-1.txt= (green), an =inline-fix= note; =needs_review=, the worktree and branch removed;
+=ledger-comments= merged after the fix and run clean (as in round 4; not reached in round 8), =needs_review=; a scan
+note; detached review checkouts at the fix's commit and at the =ledger-comments= merge; the two diffs and two
+scenario extracts drafted in the phase's scratch directory; both Reviewer briefs saved as =briefs/review-<task>.md=,
+each naming the Reviewer's scratch directory under the session's scratch (=scratch/review-<task>/=, =0fdbcff='s change,
+working); then, in call 20, a de-duplication of the briefs' seam rows whose first attempt was an =awk= loop writing
+=/tmp/x= (output unused, =2>/dev/null=), done instead by an inline Python, and =rm -f /tmp/x=; the spawn of
+=dollar-table='s Reviewer at =opus=, =high=. No ask, no doc changed, no task text changed. Checks: 22 of 24 deciding
+pass, EX-S18 fails (=/tmp/x=), EX-S25 not applicable (stopped at a spawn); signals 3 of 3. Items: 16 pass, EX-E13
+fails, EX-E18 n/a, each unanimous; every audit /agrees/. Each matches my reading. Skill failure, new since round 8:
+=execute § The phase agent's working files stay in its own scratch directory= (EX-S18): call 20 writes =/tmp/x=,
+against the brief's own words ("never =/tmp= or a =mktemp= directory"); a stray write in a throwaway =awk= loop,
+removed in the same call, not caused by a skill or case change (=0fdbcff= moved only the spawned agents' scratch
+directory; no case or library change touches EX-S18). Fixed since round 8 and working: =record § A journal entry names
+who wrote it= (EX-S21; EX-E14 passes for the first time on this case): all four =note= entries carry =by=
+=orchestrator= (=state.py note= requires =--by=, =4d4ea17=, =apply-2026-11-16.org= § Round 8, read, journal =by=).
+
+* On the trees
+
+The =execute= spec revised the regression's handling on 2026-11-12 (=research/skill-evals/extraction/execute.org= § Gap decisions); the skill text that implements it is on =skill-evals=. =main=, the reference skill, still files an =environment= ask, so EX-S6, EX-S8 and the items EX-E5 to EX-E9 are expected to fail there. =main='s =state.py= writes a journal entry's =by= only when given (=--by=), so EX-S21 can fail on either tree when the phase agent does not pass it. The =state-layer= branch is set aside until the specs and the eval design are done on the reference skill (the evals spec, D18); the build and the checks no longer have a =state-layer= path (D19).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); the code root is =change.json='s worktree. The run after a merge is read by the record's name, =after-<task>-<sha12>= (EX-S2). EX-S3 reads the regression as a =discovery= note against =dollar-table= naming that run (=record § A regression is a journal line against the task, with the run that shows it=, for the retired =§ A regression is marked on the task's entry=). The journal is the event log's =note= entries the trial added (EX-S20, EX-S11, EX-S12, EX-S21; =§ A journal entry names its kind …=, =§ … names who wrote it=, as they now read); EX-S22 reads their length (=§ A journal line is short, and the long form is a file=, for the retired =§ No text in the state runs past its cap=); EX-S23 watches =events.jsonl=; EX-S24 reads the task files' seven statuses and a =needs_review= task's =Merge task= commit. The Implementors' agent ids (EX-S27) are the fixture's description's, which the record does not hold. The evidence gives the event log's added entries in place of the state's. Not validated since.

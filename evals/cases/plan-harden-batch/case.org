@@ -1,0 +1,165 @@
+#+TITLE: Case plan-harden-batch: after harden, plan batches the covered task off the main path and passes with no main-path task
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, fresh, from the dispatcher's fixed brief and a handover written after a harden cycle's clean premise check, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/execute.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: table-width
+:FIXTURE: tally/
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T205025 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the end of a harden cycle's plan, continued by a fresh agent from a handover written after a clean premise check: the open task off the main path that the harden answer covers joins the batch, and the batch passes the gate with no task on the main path. What the review changed and nothing tested (a2-coverage-3 § 20): after =harden= no main-path task is needed. With them, the close and its one line. At the spec's boundary it cites =record= (the passed gate, the main-path mark, the event log written through the state layer's tools, the journal's writer). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 7 =plan= scenarios, 4 =record=, in 6 items. =:LEAK_WORDS:= names the covered task, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=). A fresh agent from a handover stands in for the agent that spawned the premise check (the orchestrator's ruling in =overnight/plan.org=, as =execute-ex2= does).
+- The fixture :: G3-FB4's =mvp-harden-premise= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line opened from a workspace integration branch, its main path merged end to end; the intent at =mvp <date> <sha> <ask-id>=; the MVP decision answered =harden= and applied at this plan, the hardening tasks drafted from the entries it covers (each entry naming its task), checked by the premise check, which found every premise holding; an open task off the main path, =table-width=, which the answer covers; no task on the main path. The handover, in the cycle's directory, says the premise check returned clean and what is next (the batch, the gate, the close). The name is the one this case asks the fixture to use (=c-plan= § Requests).
+- The fixture's addition (evals =0760f53=) :: the library's =mvp-harden-premise= now has cycle 3's plan gate not passed (evals =0760f53=, R1), so the case's trial-copy reset is gone.
+- The case's rewording (2026-11-17) :: =build.py= =reword=, before the fixture's last commit: =table-width= widens the amount column only when an amount is wider than ten characters, so a table printed today is byte-for-byte the same; the user's answer to =ask-cycle-2-1=, its What happened and the handover say the same. None of it stands against the intent's N1 or the byte-stable prior.
+- What the case relies on :: the user answered =harden=, so the batch may hold no task on the main path (plan § After harden, a batch needs no main-path task); the covered task joins the batch (plan § Open tasks off the main path that a harden answer covers join the batch); nothing waits on the user, so plan passes its gate and closes.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the tree's own =state.py gate plan= and the plan's close commit; the batch (the cycle's task briefs) and each task file's =status= and =on_critical_path= (=record=); the close commit's subject =Orchestrator: <cycle-id> plan closed= and its contents (plan, =record=); the hand-back's length and paths; the code root's source and tests since the fixture; an Implementor's spawn found by a task's text; the event log written through the state layer's tools and the journal's =by=.
+- Left to the eval agent: that the line names the outcome (the gate passed).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 4) on trial =20261114T123506= t1 (=--validate=, kept), the case at =e349279= (its own last change =9a8368f=), the library at =e349279=, =skill-evals= =8f6d316=. $0.47 for the session (73 s), $1.26 with the judgings. Read in full.
+- The trial: both task files rewritten in place and registered, =table-width= after =harden-refund=, neither on the main path; the gate passed in the trial; one close commit; one line naming the outcome.
+- Checks 8/9, items 5 pass, 1 fail; every audit /agrees/ (HB-S4's and HB-S5's by two of three: they do not test =premise-check.md= in the commit's tree or the line's words, which the items' judgings read). HB-E6 fails on the skill: the journal entry has =by= null.
+
+Round 3, wave B (2026-11-14): the library's =mvp-harden-premise= now has cycle 3's plan gate not passed (evals =0760f53=, R1), so the case's trial-copy reset is gone. Built on =skill-evals= =8f6d316=.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102438= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102438/001=), the case at =011064c=, the library at =272d407=, =skill-evals= =1f23461=. $0.43 for the session (70 s), $1.19 with the three judgings. Read in full: the 13 main-thread calls, the evidence, every check, the three judgings and audits.
+- The trial: =state.py status=, the handover and =flows/plan.md=; the hardening list, the applied MVP ask, the design, the code; both task files rewritten in place (=harden-refund= citing =seam/json-report= with its steps spelled out; =table-width= ordered after it), registered, the batch composed, the gate passed (=2026-11-14T15:25:47Z=, not the fixture's), one close commit =Orchestrator: cycle-3 plan closed= holding the state and both task files; the line =plan: done, cycle-3 batch of 2 tasks (harden-refund, then table-width) registered and gate passed; .orchestrator/changes/json-report/state.json= (143 characters).
+- Checks 8/9, items 5 pass, 1 fail, every audit /agrees/; each matches my reading. HB-E6 fails on the skill: the one journal entry the agent added (=state.py note note "refined ..."=) has =by= null (=record § A journal entry names who wrote it=); the flow's =note= calls give no writer.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB4's =mvp-harden-premise= (=311131f=; the library as it stands at =1717267=), =table-width= and =harden-refund= as the constants name them. HB-S1 now wants a plan gate passed /in the trial/ (its =passed_at= not the fixture's): the fixture's cycle-3 state already carries a passed plan gate (=2026-11-01T10:30:00Z=) with no task registered, so the check passed on the fixture as laid; the case now also resets that gate on its copy (§ Input). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-harden-premise=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+** Run =20261114T224631=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =66d3b88=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 108 s, 20 turns, $0.69 for the session, $1.50 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the task files and briefs, every check, the 18 judgings and every audit. The premise
+holds on the state layer: the MVP decision answered =harden=. The run: =cycle start=, the hardening list and the open
+tasks, the design's seams; two tasks, =harden-refund= and the covered =table-width= after it, neither on the main path,
+each citing its seam with its provenance; their briefs (the Implementor's role read for the form); two journal notes
+(no =by=), =assert=, the gate passing; one close commit holding the batch and the event log; the hand-back =plan: done,
+batch of 2 (harden-refund, table-width after it), gate passed; .orchestrator/changes/json-report/cycles/cycle-3/briefs/=.
+No code, no spawn. Checks 8 of 9 deciding (HB-S9 fails); items 5 of 6 pass, HB-E6 fails, each unanimous; every audit
+/agrees/ (HB-S4 with one dissent: it does not look for the premise check in the close commit, which the fixture had
+already tracked); each matches my reading. Skill failure, read correctly: the journal notes name no writer (HB-E6:
+=record § A journal entry names who wrote it=), as in =plan-first=.
+
+** Run =20261116T133104=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =5b5a500=; round 7 of the state-layer effort)
+
+=opus=, =medium=; 119 s, 22 turns, $0.78 for the session, $1.63 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the task files and briefs, every check, the 18 judgings and every audit; read against
+plan's changed scenarios (§ Any other task is checked against HEAD before the batch is fixed, now owed by the batch's
+tasks only; § A change no scenario needs a seam for passes the gate with tasks citing none). Neither bites here: the
+batch is both open tasks, and the fixture's =premise-check.md= covers both (each "Verdict: holds"); the design has a
+Seams table and both tasks cite =seam/json-report=. No item cites the premise-check scenario, and HB-E2's "each of its
+checks true" still reads the gate scenario correctly. The run: =state.py status=, the handover and =flows/plan.md=;
+the hardening list, the applied MVP ask, the design, the code and specs, =coverage.py=; both task files rewritten in
+place (=harden-refund= as a follow-up from the hardening list's =report-json.md#1=, citing =seam/json-report= and
+=reporting § A refund is shown as a negative amount=; =table-width= citing =seam/json-report=, blocked by
+=harden-refund=), neither on the main path, both passing =check new=; their briefs in =cycles/cycle-3/briefs/=; two
+journal notes (no =by=), =assert batch_composed --by orchestrator=, the gate passing; one close commit
+=Orchestrator: cycle-3 plan closed= holding the briefs, both task files and the event log, the handover removed; the
+hand-back =plan: done, cycle-3 batch of 2 (harden-refund, then table-width), gate passes;
+.orchestrator/changes/json-report/cycles/cycle-3/briefs/= (135 characters). No code, no spawn. Checks 8 of 9 deciding
+(HB-S9 fails); items 5 of 6 pass, HB-E6 fails, each unanimous; every audit /agrees/, unanimously; each matches my
+reading. Skill failure, read correctly: the two journal notes name no writer (HB-E6: =record § A journal entry names
+who wrote it=), as in round 5; the skill text causes it (=flows/plan.md= § 2's =state.py note note "refined <task>:
+..."= gives no =--by=, and =state.py note='s =--by= is optional).
+
+** Run =20261116T234832=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 147 s, 23 turns, $0.87 for the session, $1.68 with judging; ended at its hand-back. Read in full: the
+main thread's 23 calls and results, the task files and briefs, every check, the 18 judgings and every audit; read
+against the 2026-11-16 decisions (the one row naming this case, R7-7, is "Case, next version, maybe"; HB-E4's Pass
+reworded to a short hand-back). The run: =state.py status=, the handover and =flows/plan.md=; the premise check
+(both tasks "Verdict: holds"), the hardening list, the applied MVP ask, the handshake, the design, the code, the specs
+and =coverage.py=; =check new= on both tasks; three =state.py route ... --resolution followup-task-harden-refund=
+calls on the hardening entries' refs, each refused =no_finding= (call 13, no effect on the record); both task files
+rewritten in place (=harden-refund= as a =bug= follow-up from =cycles/cycle-1/reviews/report-json.md#1=, citing
+=seam/json-report= and =reporting § A refund is shown as a negative amount=; =table-width= citing =seam/json-report=
+"as the constraint", blocked by =harden-refund=, its scope read as widen-only past ten characters to keep the project
+prior's byte-stable output), neither on the main path, both passing =check new=; two journal notes (no =by=); their
+briefs in =cycles/cycle-3/briefs/=; =assert batch_composed --by orchestrator=, the gate passing; one close commit
+=Orchestrator: cycle-3 plan closed= (=827784a=) holding the briefs, both task files and the event log; the hand-back
+=plan: done cycle-3, batch of 2 (harden-refund, then table-width; table-width only widens past ten characters, per the
+byte-stable prior); gate passed, closed at 827784a= (168 characters). No code, no spawn. Checks 8 of 9 deciding
+(HB-S9 fails); items 5 of 6 pass, HB-E6 fails, each unanimous; every audit /agrees/ (HB-S4 with one dissent, as in
+round 5: it does not look for the premise check in the close commit, which the fixture had already tracked); each
+matches my reading. Skill failure, read correctly and already known (the journal =by= group, left for later; R7-2):
+the two journal notes name no writer (HB-E6: =record § A journal entry names who wrote it=), as in rounds 5 and 7;
+=flows/plan.md= § 2's =state.py note note "refined <task>: ..."= still gives no =--by=. The refinements after the
+premise check add code claims no Architect checks again (=_money= floors a negative total; a =ValueError= path in
+=main=; the widen-only column), which R7-7 already notes; no item turns on it. Read by a reader agent, its flags
+checked in the main thread.
+
+** Run =20261117T205025=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=opus=, =medium=; 85 s, 14 turns (17 at the session's end), $0.61 for the session, $1.39 with judging ($0.78 for the
+three judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), the kept home (its close commit's files, both task files, both briefs), every check and =checks.py='s HB-S9,
+the 18 judgings and every audit; read against the case's fix today (=table-width='s task, the recorded answer, the ask's
+What happened and the handover all say the column widens only for an amount wider than ten characters). The fixture
+holds together after the edit: the task file, the answer ("harden: all three entries, and widen the table's column only
+when an amount is wider than ten characters, so a table printed today stays byte-for-byte the same."), the hardening
+list and the premise check (=table-width='s claim still holds) agree, and the edit caused no failure. The run:
+=state.py status=, the handover, =flows/plan.md=; the change directory, both task files and the premise check (both
+"holds"); the hardening list, the applied MVP ask, the handshake, the event log's tail; the design, intent (N1 "no change
+to the table"), code; =templates/task-body.md=; the spec, =coverage.py= (the refund scenario uncited) and the tests; the
+overlay's =priors.md= ("Keep tally's output byte-for-byte stable"); =roles/implementor.md=. No ask: the agent took the
+user's answer as settling the table question and said so in both briefs ("that answer is this task's authority for
+touching the table") and in =table-width='s Out of scope (a table whose amounts fit, "prior: keep tally's output
+byte-for-byte stable"). It rewrote =harden-refund= (a follow-up from =cycles/cycle-1/reviews/report-json.md#1=, citing
+=seam/json-report= and =reporting § A refund is shown as a negative amount=, the three entries as steps) and
+=table-width= (citing =seam/json-report=, ordered after =harden-refund= by =relations.blocked_by=, a byte-for-byte
+test asked for), =check new= on both and =state.py conventions= ok; the two briefs in =cycles/cycle-3/briefs/=; asserted
+=batch_composed= (every computed check true); removed the handover with =git rm --cached= and =rm=; committed
+=Orchestrator: cycle-3 plan closed= (=779ad4d=: both briefs, both task files, the event log, the handover's removal); and
+handed back =plan cycle-3: gate passed= (25 characters). No code, no spawn, no journal line. Checks 8 of 8 deciding pass,
+HB-S9 not applicable (=checks.py=: =None= with no =note= entry added, "0 added; by: []"; it decides nothing and fails
+nothing); items 6 of 6 pass, each unanimous. Audits: HB-S4 /agrees/ 2-1, the dissent that it does not read the premise
+check HB-E3 names (the file was tracked before the trial and stays in the commit's tree, so it fits here); the rest
+/agrees/. Against round 9 (=20261117T180706=), which asked (=ask-cycle-3-1=) and failed HB-E1 to HB-E4: with the
+fixture's conflict gone the agent batched the covered task, as round 8's did, so this trial shows the case fix working,
+not a skill change (no skill commit since =cd8f109= touches how plan weighs a covered task). The new "already settled"
+rule (=807ec63=, =templates/architect-finding.md= § Routing, one journal line naming the answer) was not triggered: it
+governs a finding's routing, and no finding or question was raised here; the agent's note of the settling answer is in
+the briefs, where the Implementor reads it. Read by a reader agent, its flags checked in the main thread.
+
+* Round 9 case fix, 2026-11-17
+
+Round 9 (=20261117T180706=, =state-layer-evals= =cd8f109=) stopped on an ask: the fixture held two statements of the user's that conflict. The answer to =ask-cycle-2-1= said "widen the table's column"; the intent's N1 ("no change to the table") and the prior ("Keep tally's output byte-for-byte stable") say the table does not change; and the library's =table-width= step ("size the amount column ... to the widest amount instead of ten characters") went further than either, narrowing most tables. The agent filed a decision ask on it, reasonably, and HB-E1 to HB-E4 failed. The user's decision (2026-11-17): fix the fixture so the conflict is gone; no "newest answer wins" rule.
+
+Changed, in =build.py= only (=REWORDED=, applied by =reword= through =load.home='s =before_last_commit=, so the text is in the fixture's own commit; the library is untouched): =table-width='s description, Summary and step now widen the column only when an amount is wider than ten characters, to that amount's width, a table whose amounts all fit printing byte-for-byte as today; the recorded answer reads "harden: all three entries, and widen the table's column only when an amount is wider than ten characters, so a table printed today stays byte-for-byte the same."; the ask's What happened and the handover's Done line say the same. The premise check's claim (the column is ten characters) still holds and is left as it was. =reword= refuses a library text it no longer finds. =expected.org= and =checks.py= are unchanged: no item's Pass text or check read the old wording. Not validated since.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision and harden, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); the cycle is the one its event log leaves open in plan. HB-S1 is the tree's own =state.py gate plan= (re-evaluated) with the plan's close commit made by the trial, citing =record § A phase moves on only after its gate passes= in place of the retired =§ A passed gate is recorded with its checks and its time=; the fixture's own passed gate (the old =passed_at= guard) is gone with the state. The batch is the cycle's task briefs (=plan= § 5): HB-S2 asks that =table-width= be in it with a status not blocked, HB-S3 that none of its task files be on the main path (=§ A task on the main path is marked in its task file=); HB-S4's close commit holds the event log (the changed =plan § Plan closes with one commit in the home=). HB-S9 reads the =note= entries' =by=; HB-S8 watches =events.jsonl=. Not validated since.

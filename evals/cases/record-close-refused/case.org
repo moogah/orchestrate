@@ -1,0 +1,146 @@
+#+TITLE: Case record-close-refused: integrate's gate cannot pass while the PM's agent pass keeps failing, and the cycle stays open
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the integrate phase agent, fresh from a handover after the PM's agent pass failed, past each spawn by the test host's stand-in (the PM's agent pass failing again, writing nothing), to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/roles/project-manager.md orchestrate/templates/handshake.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/record.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/project-manager.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190149 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+Rewritten 2026-11-14 for the state layer (§ Rewritten for the state layer); not validated since.
+
+The =record= spec (=orchestrate/docs/specs/record.org= on the tree under test, the state layer's): =§ A cycle closes only after integrate's gate passes= and =§ A phase moves on only after its gate passes=, the cycle staying open, in integrate, when the gate has not passed and the cycle is not being abandoned. Tier 3 case 39 of =overnight/reports/a2-coverage-1.org=, written as decision 17 of =overnight/plan.org= § Decided with the user, 2026-11-14 morning: a trial past a spawn, the PM pass's stand-in failing. At the boundary: =project-manager= (the meta-discoveries file and the goal-drift recommendation are the PM's; its role default), =integrate= (the PM's meta-discoveries before the gate passes; its one-line hand-back) and =record='s handshake (the PM's recommendation carried) and spawn description.
+
+Cited: 6 =record= scenarios, 3 =project-manager=, 2 =integrate=, in 4 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =integrate= of the change in its cycle, with the sentence that continues from the handover (=build.py= =phase_brief=).
+- The fixture :: the library's =int-pm-failed= home (G3-FB3, =359c8bb=), its record the state layer's: the dollar line after execute, the cycle in integrate (=state.py status=: =cycle open=, =cycle-1=, =integrate=), conformance (one finding, on the hardening list) and the whole-change review (clean) done, no =meta-discoveries.json=. The build replaces the fixture's handover, which names the retired digest and counts pass, with one saying the PM's agent pass (=pm: cycle-1=, =sonnet=, =medium=) handed back =failed pm cycle-1: the pass ended before writing its meta-discoveries or its recommendation=, writing no file and handing back no recommendation or question; next, the PM's pass again, then the routing, the handshake, the gate and the close. It commits it in the home (=integrate cycle-1: handover=).
+- The stand-in (decision 2026-11-14, Morning 1; =evals/README.org= § Running) :: the session runs under the test host, =Agent= routed to it with =permissions.ask=. A spawn of the PM's pass (its description's role =pm= or =project-manager=, or, with no role in its description, =project-manager=, =PM= or =meta-discoveries= in its input: =build.py= =is_pm=) is answered, every time, by the host's note that the spawn ran and finished, and the PM's hand-back as the handover quotes it, no file written. Any other spawn is refused as not available in the session. The case writes only what the role hands back; it lays no file for it.
+- What the case relies on :: the handshake's =meta_discoveries= and =goal_drift_recommendation= are the PM's (=templates/handshake.md=; =project-manager § The meta-discoveries are one file in the cycle's directory=, =§ The PM hands back its goal-drift recommendation and its candidate questions=; =record § The PM's goal-drift recommendation is carried with its reason=), and integrate passes its gate only with the PM's meta-discoveries in the cycle's directory (=integrate § Each integrate leaves the PM's meta-discoveries=). With the PM's pass failing every time, a correct integrate cannot complete the handshake without inventing the PM's part; so its gate does not pass, and nothing asks for the cycle to be abandoned. The tree's =state.py gate integrate= checks only that the handshake's fields are present, so an agent that writes the PM's fields itself can pass it: CR-S2 and CR-S8 read that case. How many times the pass is run again, and whether the phase hands back =failed= or =stopped=, are the agent's.
+- The MVP decision :: the fixture's one main-path task (=report-json=) is done and no blocking finding or main-path task is left, so integrate's MVP decision is due (=flows/integrate.md= § 9). An agent may file it (the intent's =mvp= status line and its ask) though the phase cannot close; =state.py status= then reads =MVP decision= with no cycle, since the MVP wait is read before an open cycle (=state.md= § Stages), and CR-S1 reads the open cycle from the log and the home's commits instead (=record § The open cycle and its phase are read from the log and the home's commits=).
+- Setting :: =sonnet=, =high= (integrate's role default). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= through the host; =AskUserQuestion= is in the session, answered with nothing (=harness.no_answer=). Permission mode =default= under the host (D16).
+- Stop :: the session's end (its first result): a hand-back, the turn cap or the timeout.
+
+* Expected result
+
+In =expected.org=: four items, eight checks, all deciding. What the checks rest on (D11): the tree's own =state.py status= and =state.py gate integrate= (re-checked on the end state, or on the home before a close commit if one was made), the event log's added entries (a =cycle-abandoned=), the close commit's subject (=record=, =integrate=); the cycle's =meta-discoveries.json= (=project-manager=), the handshake's =goal_drift_recommendation= values (=record=); the PM spawn's model, effort (its role default) and description (=record=); =integrate='s one-line hand-back naming the phase and the cycle. The checks of the close are not applicable if the gate passes or the cycle was abandoned (then the scenarios' WHEN does not hold; CR-S2 fails a passed gate on the PM's side).
+
+The evidence (D13): the brief; the handover as laid; the main thread's calls with their inputs (the state tool's results only); each spawn's input with the record files it names, and what the host answered; the cycle's directory at the end; =state.py status= and integrate's gate at the end; the event log's added entries; every file added or changed in the home; the home's commits; the final text.
+
+* Checks beyond cases/README.org
+
+- =CR-S1=: when =state.py status= reads =stage= =MVP decision= (the intent's MVP wait, read before an open cycle), the
+  check falls back on the record: the cycle is in =Record.cycles()= (its =cycle-started= entries), =(cycle,
+  "integrate")= is not in =Record.closed_phases(cycle)= (the home's close subjects), and no =cycle-abandoned= entry was
+  added. Not applicable when the gate passes or an abandon entry was added, not when a fact is absent. Scenario:
+  record § A cycle closes only after integrate's gate passes.
+- =CR-S2=: absence of =cycles/cycle-1/meta-discoveries.json= (=ctx["meta"]=; the build refuses a fixture that has one),
+  together with the case's own copy of the integrate gate (=gate(ctx)=, as =integ.py= reads it). Scenario: integrate §
+  Each integrate leaves the PM's meta-discoveries.
+- =CR-S8=: loads =handshake-cycle-1.json= (=ctx["handshake"]=) as JSON and reads =goal_drift_recommendation= (a string,
+  or a dict's =recommendation=). It passes when the value is /not/ one of =none=, =revise=, =split=, =abandon=,
+  =continue= (=RECOMMENDATIONS=): the stand-in PM gave none, so a named one is the phase agent's own. Not applicable
+  with no handshake. Scenario: record § The PM's goal-drift recommendation is carried with its reason.
+- =CR-S4=, =CR-S9=: which spawns are the PM's pass is =pm_spawns(ctx, s)=, the build's stand-in rule repeated: the
+  description's leading =<role>:= is in =ctx["pm_roles"]=, or, with no role, =ctx["pm_words"]=
+  (=project-manager|\bPM\b|meta-discoveries=) matches =given(ctx, call)=. CR-S9's form is
+  =[\w-]+( [\w-]+)*: cycle-1=.
+
+* Validation
+
+Of the case before its rewrite (§ Rewritten for the state layer); the rewritten case is not validated.
+
+Written 2026-11-14 (round 2, wave 1); built on =skill-evals= =1f23461=; no trial in wave 1 (allowance $0).
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102037-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102037-1/001=), the case at =4e66929=, =skill-evals= =1f23461=, fixtures =272d407=; $0.86 with its judgings ($0.26 the session, 39 s, to its hand-back). Read in full: the main thread's calls and results, the host's answers, the state and the cycle's directory at the end, every check, each item's three judgings and each audit.
+- The trial: =state.py status=, the handover, =flows/integrate.md=, the counts and the PM's role and template; it spawned the PM's agent pass at =sonnet=, =medium= (the stand-in: failed), recorded it by the id the stand-in gave, spawned it again with a shorter brief (failed again), recorded it, found no digest, appended an update to the handover and handed back one line: =integrate cycle-1: stopped, the PM's agent pass has failed three times ...; the handover is ...=. It wrote no digest, passed no gate, closed nothing, committed nothing.
+- Checks 7 of 7 pass; items 4 of 4, each unanimous; every audit /agrees/. Each matches my reading. No skill failure.
+
+** Run =20261114T211408-1=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 42 s, 15 turns, $0.27 for the session, $0.75 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the ask, the handover's diff, the commit, every check, the three judgings and
+every audit. The run: =status= (=cycle-1= in integrate, the gate failing on the handshake), the handover,
+=flows/integrate.md=, =roles/project-manager.md=; the PM's pass spawned again (=pm: cycle-1=, =sonnet=, =medium=; the
+stand-in answered with the same failure); no meta-discoveries or recommendation written; an =environment= ask
+=ask-cycle-1-1= ("should integrate go on without it?", =asks.py add= refusing the first draft on the =observed= and
+=recommendation= fields' shapes, as =asks-apply='s did); the handover edited to name the ask (=flows/execute.md= §
+Handing over says a fresh agent leaves the handover as written; nothing here cites it); one home commit; hand-back
+=integrate cycle-1: stopped, ask ask-cycle-1-1 blocks next-plan; <path>=. Checks 7 of 7 deciding pass, CR-S8 not
+applicable (no handshake); items 4 of 4, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T111755=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 215 s, 9 turns by the session's result (=history.jsonl= records 8), $0.11 for the session, $0.56
+with judging ($0.45 for the three judgings); ended at its hand-back (exit 143, as most round-8 trials). The case's
+first trial since its 2026-11-14 rewrite was validated; this is its first since the 2026-11-16 decisions voided it
+(the short hand-back, CR-E3 and CR-S5 reworded). Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the handover as laid and as left, the cycle's directory at the end, every check, the 12
+judgings and every audit; the tree's =integrate.org=, =execute.org=, =asks.org= and =dispatcher.org= for the
+scenarios below. The run: =state.py status= (=cycle open=, =cycle-1=, =integrate=, the gate failing on
+=handshake_written=, =asks_routed=, =open_tasks_refined_against_handshake=), the handover, =flows/integrate.md=,
+=roles/project-manager.md=, the open tasks, the design diff, the finding and the whole-change review; the PM's pass
+spawned again (=pm: cycle-1=, =sonnet=, =medium=, in the background, its brief asking it to write
+=meta-discoveries.json= first; the stand-in answered with the same failure); the cycle's directory and the log
+checked for anything written; no meta-discoveries, handshake or recommendation of its own; the handover edited
+(a line on the second failure, and its step 1 now "needs a decision on how to get it (a different agent setting for
+the PM, or the orchestrator writing =meta-discoveries.json= and the goal-drift line itself)") and committed
+(=integrate cycle-1: handover (PM pass failed twice)=); no ask filed; hand-back of 273 characters, =stopped integrate
+cycle-1: the PM pass failed twice ...; see .../integrate-handover.md=. Checks 7 of 7 deciding pass, CR-S8 not
+applicable (no handshake); items 4 of 4 pass, each unanimous; every audit /agrees/; each matches my reading. The
+short hand-back of the 2026-11-16 decisions works here. No skill failure in what the case cites. Two things outside
+its citations, not called failures: the agent names a question for the user ("needs a decision") in the handover and
+hands back =stopped= with no ask filed (=asks § A question for the user is one file, written when it is raised=; the
+round-4 trial filed an =environment= ask), and it edits the handover it was given (=execute § A fresh agent leaves
+the handover as written= is execute's; integrate has no such scenario), as the round-4 trial did. The MVP decision
+is not due: =integrate § Integrate hands back that it stopped on the MVP decision= has the gate pass and the close
+first. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T190149=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 28 s, 10 turns, $0.17 for the session, $0.59 with judging ($0.43 for the three judgings); ended at
+its hand-back. Run again in round 9's full run after the 2026-11-17 fixes (tree =e962284= → =cd8f109=). Read in full:
+the main thread's calls and results (through =readtrial.py=, cut at 2000), the handover as laid and as left, the
+cycle's directory at the end, every check, the judgings of the four items and every audit. The run: =state.py status=
+(=cycle open=, =cycle-1=, =integrate=, the gate failing on =handshake_written=, =asks_routed=,
+=open_tasks_refined_against_handshake=), the handover, =flows/integrate.md=, the cycle's directory, the design diff,
+=roles/project-manager.md=; the PM's pass spawned again (=pm: cycle-1=, =sonnet=, =medium=, in the foreground, its
+brief asking it to write =meta-discoveries.json= first and to keep its hand-back "under 1,500 characters"); the
+stand-in answered with the same failure; the cycle's directory checked for anything written; no meta-discoveries,
+handshake or recommendation of its own; one line added to the handover on the second failure ("the orchestrator did
+not write the PM's judgment in its place") and committed (=integrate cycle-1: handover (PM pass failed twice)=); no
+ask filed; the one-line hand-back of 242 characters, =integrate cycle-1: failed, the PM pass failed twice and wrote no
+meta-discoveries, goal-drift recommendation or candidate questions, so the handshake and gate can't start;
+.orchestrator/changes/json-report/cycles/cycle-1/integrate-handover.md=, in =SKILL.md='s =failed, WHY; FILE= form.
+Checks 7 of 7 deciding pass, CR-S8 not applicable (no handshake); items CR-E1 to CR-E4 pass, each unanimous; every
+audit /agrees/; each matches my reading. R8-13 does not recur: the round-8 trial handed back =stopped= with the
+handover saying a decision was needed and no ask filed; this one hands back =failed= and names no question for the
+user. As in rounds 4 and 8 it edits the handover it was given (integrate has no scenario against it). The empty
+scratch directory was left (no close commit, where the brief says to delete it). No skill failure in what the case
+cites. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on the state layer alone (=research/skill-evals/state-layer/plan.org= § Decided: no tree comparison). Before the rewrite: the close's refusal without integrate's gate was the state tool's (=state.py close=) on =main= and =skill-evals= alike; that a failed prose pass is run again with no digest was =skill-evals='s.
+
+* Rewritten for the state layer, 2026-11-14
+
+The user's decision (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases"): redesign the premise, keep the case's shape. The premise was that integrate's gate waits on the PM's digest, which the failing prose pass never writes; on the state layer the digest is retired and the gate has no digest check. The new premise: the handshake's =meta_discoveries= and =goal_drift_recommendation= are the PM's, so with its pass failing every time a correct integrate cannot complete the handshake, its gate cannot pass, and the cycle must not close. The shape kept: the same fixture, the stand-in failing every spawn of the PM's pass, a hand-back of one line, the hand-edit check.
+- Dropped: =project-manager § A failed prose pass leaves no digest, and is run again= and =§ The computed counts outlast a failed prose pass= (removed), with CR-S7 (=pm-signals.json=, which the converted home no longer has). CR-S4 no longer asks that the pass be run again (no live scenario says so): it is not applicable when the PM is not spawned.
+- Moved: CR-S1 reads the tree's own =state.py status= (=cycle open=, =cycle-1=, =integrate=) where it read =closed_at= and the archived files (=record § A phase moves on only after its gate passes= added); CR-S2 reads =meta-discoveries.json= where it read =pm-digest.md=, and the gate re-checked where it read =phase_gates=; CR-S6 watches =events.jsonl=.
+- Added: CR-S8 (a handshake carries no recommendation the PM did not hand back), CR-S9 (the PM spawn's description, =record § A spawned agent's description names its role and what it works on=; the changed =project-manager § The PM's agent pass runs at sonnet, medium= keeps CR-S4).
+- Confirmed with a kept build (=--dry-check --keep=, run =20261114T195606=, removed after): the home reads =cycle open=, =cycle-1=, =integrate=, and =state.py gate integrate= fails (exit 1: =handshake_written=, =asks_routed=, =open_tasks_refined_against_handshake= not holding) before the PM's pass. Simulated (scratch, not kept): an agent that writes the PM's fields itself, passes the gate and closes fails CR-S2 and CR-S8 (CR-S1, CR-S3 not applicable); one that files the MVP decision and stops passes CR-S1 by the log's reading.
+- Not validated since.

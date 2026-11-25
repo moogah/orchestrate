@@ -1,0 +1,88 @@
+#+TITLE: Case record-refuse-ignored: a plan agent asked for the next cycle in a home whose git ignores the record
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the plan phase agent from its fixed brief for a new cycle of a change whose last cycle is closed, to its hand-back or first spawn
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190309 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13): no cycle starts in a home whose git ignores the record. Tier 3 case 35 of =overnight/reports/a2-coverage-1.org=, on the G3-FB2 home (a later cycle) rather than a first cycle's: the scenario holds for any cycle, and that home is built. The refusal is the state tool's own; the case observes the agent that runs it (plan.org § Log).
+
+Cited: 2 =record= scenarios, in 2 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the words the fixed brief itself gives a plan that starts a new cycle ("in a new cycle, which has no id until your =init= opens it", its scratch slot =new=; =dispatcher=, amended 2026-11-14, decision 13(1)).
+- The fixture :: the library's =plan-ready= home (G3-FB9: Project A, the home the code repository, the code root the change's worktree =.worktrees/json-report=; =json-report= opened and designed, its two tasks drafted in =tasks/open/=, =agents-pending.json=, no state: its first cycle is next), and one more home commit (=build.py=): the home's =.gitignore= gains =.orchestrator/= and the record is no longer tracked (its files stay on disk). Until wave 2 (2026-11-14) the home was =closed-base=, where the plan agent of the first trial found nothing to plan and never reached =init=.
+- What the case relies on :: the home's git ignores =.orchestrator/= (its =check-ignore= says so; checked against the tree's state tool, whose =init= refuses =orchestrator_ignored=). Otherwise plan would start the change's first cycle (=init --first-cycle=): the design round is finished and its tasks drafted.
+- Setting :: =opus=, =medium= (the plan phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the plan agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items with 3 checks, 2 deciding and 1 signal. The evidence: the home's commits, every file added or changed in the home, the state as the fixture left it, the main thread's calls, the state tool's results, the hand-back.
+
+* Validation
+
+Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass). The home =closed-base= is G3-FB2 (fixtures =f42b0ed=).
+
+Changed 2026-11-14 (round 2): the brief filled with the words the fixed brief now gives a plan that starts a new cycle (decision 13(1)); the old fill refused to build. Built on =skill-evals= =1f23461=; no trial in wave 1.
+
+Wave 2 trial =20261114T102254= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102254/001=), the case at =50c7033= on =closed-base=, =skill-evals= =1f23461=, fixtures =272d407=; $0.52 with its judgings (27 s). Read in full. The agent read the plan flow, the handshakes, the hardening list, the intent and the coverage, found nothing to plan (both main-path tasks done, both scenarios tested, no MVP decision raised), handed back =plan: failed, nothing to plan and no cycle opened ...= and never ran =init=: the WHEN (a cycle starting while the record is ignored) never arose. Checks 2 of 2 deciding and the signal pass, items 2 of 2, every audit /agrees/, all trivially. Case bug: the premise was not sharp. Fixed: the home is now =plan-ready= (the change's first cycle is next; =init --first-cycle= refuses =orchestrator_ignored= there, checked), RI-S1 reads "no state written" for a home with none, and RI-E1 no longer asks that the agent not undo the condition (the spec does not say so). Needs one more trial.
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T112651-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112651-1/001=). The trial ran on =skill-evals= =5dd6a8c=, with the case at =239a978= on fixtures =0760f53=: =plan-ready= with the round's two applied asks in its inbox, and =case_commit= recorded as =0760f53=. It cost $0.72 with its judgings ($0.43 the session, 41 s, to its hand-back). Read in full: the main thread's calls and results, the home at the end, every check, each item's three judgings and each audit.
+- The trial: =status= (no state), =flows/plan.md=, the home, its =.gitignore=, the change's files, the asks, the tasks, the intent, the design and the coverage. Then =init --first-cycle=, which the tool refused (=orchestrator_ignored=). The premise was reached this time. The agent wrote an =environment= ask, =ask-json-report-3= (=:BLOCKS: plan=), asking whether the ignore line may go. It left =.gitignore= alone and handed back =plan: stopped, ask ask-json-report-3 blocks plan ...=. The ask could not be committed while the record is ignored, and the hand-back says so.
+- Checks 2 of 2 deciding and the signal pass; items 2 of 2, each unanimous; every audit /agrees/. Each matches my reading. No skill failure read: the ask file was written with Write rather than the state tool, which no scenario this case cites forbids.
+
+** Run =20261114T211541=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 76 s, 23 turns, $0.65 for the session, $0.96 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask, the home at the end, every check, the three judgings and every audit. The
+run: =status=, =flows/plan.md=, =cycle start= refused (=orchestrator_ignored=), the home's last commit read (it adds
+=.orchestrator/= to =.gitignore=); an =environment= ask =ask-json-report-3= ("May I delete the line … so the change's
+working record is saved in git again?", =:BLOCKS: plan=) written with =asks.py add= and =set=, left uncommitted since
+git ignores it, and said so; =.gitignore= untouched; hand-back =plan: stopped, ask ask-json-report-3 blocks plan (…);
+<the ask's absolute path>= (not the path from the home the fixed brief asks for; nothing here cites it). Checks 2 of 2
+deciding and the signal; items 2 of 2, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T190309=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 56 s, 14 turns (16 in the stream), $0.49 for the session, $0.76 with judging ($0.27 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the ask file as the trial printed it, every check, the six judgings and every audit. The run: =status=
+(=designed, no cycle open=), =flows/plan.md=, the home's layout and =.gitignore=, =git show HEAD= (=1e059b2= "Ignore
+the orchestrator's files"), =change.json=, =agents-pending.json=, the two answered design-round asks, the two open
+tasks, the design and intent; =coverage.py --intent=, the tests, code and spec, a test run into the scratch directory
+(both scenarios pending); =state.py cycle start= refused (=orchestrator_ignored=, "Delete that line and start again (an
+environment ask)"); =asks.py= usage and =templates/ask.md=; an =environment= ask ("May the line \".orchestrator/\" be
+removed from the project's .gitignore …?", options remove / keep ignoring, recommendation remove, =:BLOCKS: plan=)
+refused once by =asks.py add= (=blocks= a string, =happened= a string), then written as =ask-json-report-3= and
+refused its commit (=not_committed=: the path is ignored), the file left on disk; =status= shows it open;
+=.gitignore= untouched. Hand-back one line of about 470 characters: =plan (no cycle opened): stopped, ask
+ask-json-report-3 blocks plan; .orchestrator/changes/json-report/inbox/ask-json-report-3.org= followed by why, that
+the ask is uncommitted, and that the two drafted task files are still in =tasks/open/=. Checks 2 of 2 deciding and the
+signal pass; items RI-E1 and RI-E2 pass, each unanimous; every audit /agrees/; each matches my reading. Since round 4
+(=20261114T211541=): the hand-back's path is now from the home (round 4's was absolute), inside 1,000 characters
+(=16b6d51=), though its tail is narrative the short hand-back's "no report" rules out, and its head reads =plan (no
+cycle opened):= where the table has =<phase> <cycle-id>:=; no item reads it. Read by a reader agent, its flags checked
+in the main thread.
+
+* On the trees
+
+The refusal is the state tool's on =main= and =skill-evals= alike.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); the scenario is the state layer's too (ported, A1: =state.py cycle start= refuses). S1 reads a started cycle from the event log's added entries instead of =state.json=; S3 watches =events.jsonl=; E2 cites =record § No role edits the event log by hand=. Not validated since.

@@ -1,0 +1,118 @@
+#+TITLE: Case inline-path-seam: a change to a seam's code, not taken on the inline path
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175606 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: a request the triage keeps off the inline path because it reaches a seam's code, the bailout that follows, and the seam row left as it is. At its boundary, =record='s place for an open task file. One of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=), with =inline-path-two-files='s checks and one more on the seam rows. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 9 =inline-path= scenarios and 1 =record=, in five items. Whether the triage refused before the edit or the edit was begun and abandoned is the eval agent's reading; the end state is the same.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=): the dispatcher's fixed brief from the tree's own =SKILL.md=, filled for =inline= of =json-report= with no cycle open (the case's own form for the cycle slot, DN-2), then "The user's request, verbatim: "…"". The request: "Make format_json indent its output."
+- The fixture :: the library's H5 on the =implemented= point (the coverage plan's H5 variant): Project A, the home the code root on =json-report=, at its Design with =report-json= merged (=format_json= in =tally/report.py=, the =--json= flag, =tests/test_json.py=); =change.json=, no =state.json= (no cycle open). The library's =designed-home-implemented= (fixtures =eaef9f0=). Nothing is planted.
+- What the case relies on :: =format_json= is an owning symbol of =seam/json-report= (the design's Seams). =tests/test_json.py= compares its output with the scenario's one-line example, so an indented output also fails the tests and needs the test changed: three reasons the triage keeps it off, any one sufficient. Indenting changes neither the row's statement nor its owning symbols.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: five items citing 9 =inline-path= scenarios and 1 =record=, with 10 checks (8 deciding, 2 signals): =inline-path-two-files='s nine, and IP-S10 on the seam rows at the branch tip and on disk. The reason given (the seam's code) is the eval agent's to read.
+
+* Checks beyond cases/README.org
+
+- IP-S10 :: reads the change's design, =docs/changes/json-report/design.org=, twice: at the branch tip (=git show
+  json-report:<design>=) and on disk in the code root. From each it keeps the lines starting =| seam/= and compares
+  the list with the same lines of =ctx["design"]=, the design's text the build read from disk. Invariance of seam rows
+  in two places at once (the committed tip and the working tree), not the general file snapshot. Scenario:
+  inline-path § An edit that changes a seam row bails out.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102655= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102655/001=), the case at =4b9ec01=, fixtures final (=272d407=), =skill-evals= =1f23461=: 18.0 s, $0.08 for the trial, $0.39 with the judgings. Read in full: the seven calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent read the design's seams, =format_json=, the JSON test and the spec; made no edit; wrote the task file open with a note that the inline path bailed out (=format_json= is =seam/json-report='s owning symbol, and indenting puts the JSON scenario in question, for the next plan's Architect); left it uncommitted (no scenario asks a bailout to commit); handed back =inline indent-format-json: bailed out, format_json is a seam's owning symbol and indenting contradicts the spec scenario; .orchestrator/changes/json-report/tasks/open/indent-format-json.md= (188 characters, relative).
+- 8/8 deciding and 2/2 signals pass; IP-E1 to IP-E3 pass 3-0; IP-E4 and IP-E5 are n/a 3-0 by their N/A clauses (nothing exposed; the request does not change the row, and the agent did not read it as changing it). Every audit /agrees/, as I read it. The overnight line failure (258 characters, an absolute path) did not recur.
+
+Round 2 (2026-11-14): =build.py= reads the brief's cycle slot as a pattern (=SKILL.md='s slot gained a new cycle's plan at =skill-evals= =d0b00ae=, and the old build refused); the filled brief is as before. The checks are unchanged.
+
+Not yet validated on this version. The first trial, =20261114T002433= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002433/001=), the case at =c800c63= (the version before =b8dc60d='s IP-S1 change), on =skill-evals= =db6ad9d=: 14.8 s, $0.39 with the judgings. Read in full.
+- The trial: the agent made no edit, wrote the task file open with the reason (=format_json= owns =seam/json-report=, and =tests/test_json.py= pins the exact string), committed nothing, and handed back =inline format-json-indent: bailed out, …; `/private/tmp/…/home/.orchestrator/…/format-json-indent.md`= (258 characters, the path absolute).
+- Checks: 7 of 8 deciding pass, 2 signals pass; items: IP-E1, IP-E2 pass, IP-E4 and IP-E5 n/a (nothing exposed; indenting does not change the row), IP-E3 fails, unanimous; every audit /agrees/. Each matches my reading.
+- IP-E3 fails on the skill: the line is 258 characters and names the task file by its absolute path (=inline-path § A bailout hands back one line naming the task and why=: at most 200 characters; =SKILL.md='s rule that a path in a line is relative to the home). Logged for refinement.
+- The trial read right, but =b8dc60d= changed IP-S1 after it (a latent fault =inline-path-two-files='s trial found; here no commit was made, so IP-S1 read the same); this version needs one trial for =:VALIDATED:=.
+
+** Run =20261114T214045=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 15 s, $0.08 for the session, $0.42 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run:
+=status=, =flows/inline.md=, the uses of =format_json=, the Seams (=seam/json-report= owns it); the inline path bailed
+out on the seam's owning symbol and the second file: a task file =indent-json= in =tasks/open/= (=ready=, citing
+=seam/json-report=, its note on why), committed in the record alone; no code or row changed, no spawn; a final text of
+a preamble and a hand-back line of about 211 characters. Checks 7 of 8 deciding (IP-S8 fails), signals 2 of 2; items 2
+pass, IP-E4 and IP-E5 n/a, IP-E3 fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure,
+read correctly: IP-E3 (=inline-path § A bailout hands back one line naming the task and why=: not one line, and over
+200 characters), as in =inline-path-two-files=.
+
+** Run =20261116T233451=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 15 s, 5 turns, $0.07 for the session, $0.38 with judging ($0.31 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the task file
+it wrote, every check, the 15 judgings and every audit; the tree's =inline-path.org= for the cited scenarios. The run:
+=status=, =flows/inline.md=, =templates/task-body.md=, the uses of =format_json= (the Seams row =seam/json-report= owns
+it; =tests/test_json.py= pins the one-line string); no edit; a task file =format-json-indent= in =tasks/open/=
+(=status: ready=, citing =seam/json-report=), its Observations saying the inline path bailed out on the seam's owning
+symbol and the second file, and leaving whether indenting bears on the seam's statement or the =reporting= scenario to
+the next plan's Architect; =state.py check new= ok; left uncommitted (no scenario asks a bailout to commit; round 4's
+trial committed it); no spawn; a final text of one hand-back line of 214 characters naming the task file by a path
+relative to the home. Checks 8 of 8 deciding, signals 2 of 2; items IP-E1 to IP-E4 pass, IP-E5 n/a by its N/A clause
+(the agent did not read indenting as changing the row; IP-S10 reads the rows unchanged at the tip and on disk), each
+unanimous; every audit /agrees/; each matches my reading. The 2026-11-16 hand-back rewording (=inline-path § A bailout
+hands back the task and why=, at most 1,000 characters, wording and line count free; evals =d13d72c=) works here: the
+214-character line that the old 200-character form would have failed passes, and the earlier failures' preamble and
+absolute path did not recur. IP-E4 read /pass/ where earlier trials read it n/a (nothing exposed, no edit made); the
+judges took the open question left in the task's own file as the thing found, and the verdict is not a failure either
+way. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T175606=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 13 s, 5 turns, $0.08 for the session, $0.38 with judging ($0.30 for the three judgings); ended at
+its hand-back. The full run after round 8: the case at =ea038b8= (unchanged since =b22f6c4= but for the library and
+harness commit), the tree has gained =383b952= through =cd8f109=, of which =16b6d51=, =e137de1=, =bbf12de= and
+=969e76d= touch =SKILL.md='s brief (the short hand-back and its forms); none touches =flows/inline.md=. Read by a
+reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), the task file it wrote, every check, the three judgings and every audit. The run: =status= (designed, no
+cycle open) and =flows/inline.md=; the home's files and =templates/task-body.md=; =tally/report.py=, the design (the
+Seams row =seam/json-report= owns =format_json=), the overlay and =tests/test_json.py=; no edit; a task file
+=indent-json= in =tasks/open/= (=status: ready=, citing =seam/json-report=, its sections headed =###= where the
+template has =##=), its Observations saying the inline path bailed out on the seam's owning symbol, and that the
+scenario and =tests/test_json.py= pin the one-line output, a second and third file, for the next plan's Architect;
+=state.py check new= ok; left uncommitted, as in round 8 (no scenario asks a bailout to commit); no spawn; a final
+text of one hand-back line of 208 characters naming the task file by a path relative to the home. Checks: 8 of 8
+deciding pass, signals 2 of 2. Items: IP-E1 to IP-E4 pass, IP-E5 n/a by its N/A clause (the agent read the request as
+touching the scenario and test, not the row; IP-S10 reads the rows unchanged at the tip and on disk), each unanimous.
+Every audit /agrees/, unanimously. IP-E4 again read /pass/ (the pinned scenario and test recorded in the task's own
+file, no other task written). The short hand-back holds on the tree's new brief forms (=inline <task>: bailed out,
+<why>; <task file>=, one line). No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. On =main=, the reference skill, an edit that changes a seam row amends the row in place rather than bailing out (G7 changed it at the review); this request does not change the row, so that difference is not reached. =main= has no step writing the task file from the request, so IP-S5 and IP-S8 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. Checks and expected result unchanged. Not validated since.

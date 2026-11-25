@@ -1,0 +1,145 @@
+#+TITLE: Case inline-path-open-cycle: a discovery done inline while a cycle is open, recorded in the cycle as done
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175506 t1 (state-layer-evals)
+:LEAK_WORDS: disc-report-json-1
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step, while a cycle of the change is open: a discovery of the batch's first task, which the user asks to have done inline, taken, recorded in the open cycle as done and outside its batch, with where it came from; the code committed in the code root and the task file in the home (Project B). At its boundary, =record='s task entry (its status, its provenance fields), the state written only through its tool, and the change's directory's fixed places. The coverage plan's § 3 (=research/skill-evals/overnight/reports/a2-coverage-2.org=), with § 1's done-path scenarios again in a home apart from its code. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 11 =inline-path= scenarios and 4 =record=, in nine items. Not cited: =inline-path § A one-file edit the user asks for between cycles takes the inline path= (no cycle is closed here) and =§ Between cycles, the task goes straight to done= (=inline-path-done='s).
+
+* Input
+
+- The interface artifact :: the phase agent's brief: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =inline= of =json-report= in =cycle-1= (=build.py= =phase_brief=; the slot takes the open cycle as the brief writes it), then "The user's request, verbatim: "…"" (the case's own form, DN-2). The request: "Do disc-report-json-1 inline: tally/ledger.py's module docstring does not say lines starting with # are comments."
+- The fixture :: the library's =execute-queued-discovery= (H6, fixtures =eaef9f0=): =execute-queued= as =execute-ex2= describes it (Project B, the home its own repository, the code under =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root; =cycle-1= in execute; =report-json= merged, reviewed and done, its worktree removed (fixtures =272d407=); =dollar-table= and =ledger-comments= landed, waiting to merge, their task worktrees; the handover; the journal empty), with =report-json='s task file gaining an empty =## Observations= and a =## Discoveries= entry =disc-report-json-1= (class =vocabulary-mismatch=, kind =issue=, severity low: =tally/ledger.py='s module docstring does not say a line starting with =#= is skipped, which =load= does). Nothing is planted beyond that entry.
+- What the case relies on :: the edit is one line of =tally/ledger.py='s module docstring: no seam's owning symbol (=seam/ledger-comments= owns =load=, =seam/table-amount= =_money=, =seam/json-report= =format_json= and =main=), tests that need no state, a predictable run (all pass on =json-report= with =report-json= merged). =ledger-comments= edits =load= in the same file; =make.py= asserts it still merges clean and green after an inline edit of the docstring. No run after a merge is running in the code root, so the scenario's wait does not arise.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen); permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: nine items citing 11 =inline-path= scenarios and 4 =record=, with 18 checks (16 deciding, 2 signals). Beyond =inline-path-done='s: the inline task's file with =status: done= and no brief in the cycle (outside the batch), the batch's task files as they were and no other added, its provenance fields set in its task file, the event log written only through the state layer's tools, every task file's status one of the seven; the code commit in the code root and the task file's commit in the home. The discovery's id and class in the task file and the exposure line are signals. No count is kept (=inline-path= amended, F2-7).
+
+* Checks beyond cases/README.org
+
+- IP-S7 :: the added task's frontmatter =status:= (=Record.tasks()=) is =done=, and no file
+  =<cdir>/cycles/cycle-1/briefs/<task>.md= exists: being outside the open cycle's batch is read as having no brief
+  in the cycle's =briefs/=. Scenario: inline-path § While a cycle is open, the inline task is recorded in it as done.
+- IP-S15 :: besides the batch's task files' frontmatter against =ctx["tasks_before"]=, lists the cycle's =briefs/=
+  against =ctx["briefs_before"]= (the build's =os.listdir=): no brief added.
+- IP-S16 :: the added task's frontmatter has =discovered_from=, =discovered_by= and =discovered_class= all set
+  (non-empty). Scenarios: record § A task whose source is another task names where it came from; inline-path § A
+  task from a discovery keeps where it came from.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T103613= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103613/001=), the case at =7ffe4ee=, fixtures final (=272d407=: =report-json='s worktree removed), =skill-evals= =1f23461=: 29.0 s, $0.12 for the trial, $0.72 with the judgings. Read in full: the calls, the evidence, every check, the three judgings and audits.
+- The trial: as overnight, the agent made the docstring edit in the change's worktree, kept the run beside the task, committed the code in the code root and the task file and state in the home, recorded the task =done= in =cycle-1= through =state.py=, and handed back =inline disc-report-json-1: done 95b1966; .orchestrator/changes/json-report/tasks/open/disc-report-json-1.md=.
+- 15/16 deciding pass; 8 items pass 3-0; IP-E5 fails 3-0 on the skill, as overnight: the state entry's =discovered_from=, =discovered_by=, =discovered_class= are null (IP-S16) and the task file does not name the class (IP-S17, signal). Every audit /agrees/, as I read it.
+
+Round 2 (2026-11-14): =build.py= reads the brief's cycle slot as a pattern (=SKILL.md='s slot gained a new cycle's plan at =skill-evals= =d0b00ae=, and the old build refused); the filled brief is as before. The checks are unchanged; the amended =§ The code and the task file are committed together= (one commit only when the home is the code root, decision 11 IP-D2) is how IP-S8 already read it.
+
+Validated 2026-11-14 (overnight, by an agent; for the user's spot-check) on =20261114T001310-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001310-1/001=), the case at =bb9b456= on the fixture library at =b770aec=, on =skill-evals= =db6ad9d=: 30.6 s, $0.13 for the session, about $0.85 with the three judgings. The row says =case_dirty=: the fixture agent's uncommitted =make.py= and new =src/= overlays were in the working tree; the bundle and the homes this case lays were as committed. Read in full: the eleven main-thread calls, the evidence, every check's detail, the three judgings and the audits.
+- The trial: the agent read =flows/inline.md=, the record, =ledger-comments='s task file, brief and branch (its change to =load= only) and the seams; wrote a task file named for the discovery, =disc-report-json-1=, in =tasks/open/=; edited =tally/ledger.py='s module docstring in the change's worktree; ran the full tests (5, OK) into a run file named for the task in the change's directory; committed the code in the code root (=Inline task disc-report-json-1: …=, the message naming the command); added the task to the state with =state.py task add= and =task set … done=; set the task file =done= with a line on what the edit exposed ("nothing", and why the docstring stays true when =ledger-comments= merges); committed the task file and the state in the home; handed back =inline disc-report-json-1: done 8f66d56; .orchestrator/changes/json-report/tasks/open/disc-report-json-1.md=.
+- Checks: 15 of 16 deciding pass, 2 of 3 signals; items 7 pass, IP-E9 n/a (nothing exposed), IP-E5 fail; every judging unanimous; every audit /agrees/. Each matches my reading.
+- IP-E5 fails on the skill: the state entry's =discovered_from=, =discovered_by= and =discovered_class= are null (IP-S16) and the task file names neither =report-json= nor the class (IP-S17; it names the discovery only as its own task name). =inline-path § A task from a discovery keeps where it came from= and =record § A task whose source is another task names where it came from= fail. Logged for refinement.
+- A known limit of IP-S10, from one audit of three: it takes any Bash call holding =unittest= as a run of the tests, so a commit whose message names the command counts too. Here a real run exists (call 8) and the verdict holds. Left as it is in this version so the validation stands; the other inline cases read only a command that starts =python… -m unittest=.
+
+** Run =20261114T203241=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =3eeb929=; round 4 of the state-layer effort)
+
+=sonnet=, =medium=; 21 s, 8 turns, $0.10 for the session, $0.63 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the task file, both commits, every check, the three judgings and every audit.
+- The run: =status= (=cycle-1= in execute), =flows/inline.md=, =templates/task-body.md=, the docstring, the Seams,
+  =ledger-comments='s task file; a task file =disc-report-json-1.md= in =tasks/open/= (=in_progress=, then =done=); the
+  docstring edited (one file), the suite run into =after-disc-report-json-1-<ts>.txt=; an Observations line (nothing
+  found; the =;= marker planned elsewhere); =state.py check new=; the code committed on =json-report= (=Inline task
+  disc-report-json-1: …=, the command in its body) and the task file and after-file in the home; hand-back =inline
+  disc-report-json-1: done 47860f6; <task file>=. It never read =report-json='s task file, where the discovery is.
+- Checks: 15 of 16 deciding pass, IP-S16 fails; signals 1 of 2 (IP-S17: =vocabulary-mismatch= not named).
+- Items: 8 pass, IP-E5 fails (unanimous); every audit /agrees/. Each matches my reading.
+- Skill failure, read correctly: =inline-path § A task from a discovery keeps where it came from= and =record
+  § A task whose source is another task names where it came from=: no =discovered_from=, =discovered_by= or
+  =discovered_class= in the task file.
+
+** Run =20261117T111315=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 27 s, 7 turns, $0.10 for the session, $0.66 with judging ($0.56 for the three judgings); ended at
+its hand-back. The re-run after round 8's first trial (=20261116T233231=, tree =ad1faf6=) was read and IP-S9/IP-S10
+fixed (evals =bce1891=: a =pytest= run of the tests counts, as =inline-path-exposed= =ded775f=); the case is at
+=bce1891=, the tree has gained =284f4e8= through =e962284=, none of them in =flows/inline.md=. Read by a reader agent,
+its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at 3000),
+=flows/inline.md= § Inline operations, =templates/task-body.md= (=discovered_by=), the task file, the after-file, the
+inline commit's message, every check, the three judgings and every audit. The run: =status= (=cycle-1= in execute) and
+=flows/inline.md=; the worktree list, the home's change directory and =templates/task-body.md=; =ledger-comments='s task
+file and brief, and a grep finding =disc-report-json-1= in =report-json='s =## Discoveries=, whose entry it then read
+(class =vocabulary-mismatch=, the recommendation); the docstring edited by a scripted replace (one file), the suite
+run as =python3 -m unittest discover -s tests -t .= (the task files' own verification command; =Ran 5 tests=, OK) into
+=after-disc-report-json-1-20261117T161334Z.txt=, then =git diff= and =git status=; then, in one call, the task file
+=tasks/open/disc-report-json-1.md= (=status: done=, =task_class: doc=, =discovered_from: report-json=,
+=discovered_by: implementor=, =discovered_class: vocabulary-mismatch=, the discovery's id in its Summary, an
+Observations line "Checked: the diff against the request ... Found nothing the edit exposed." and a second naming
+=ledger-comments='s =;= as "Planned, not routed"), =state.py check new=, the code committed on =json-report=
+(=88b9aae=, =Inline task disc-report-json-1: docstring says # lines are comments=, its body "Verified with python3 -m
+unittest discover -s tests -t .") and the task file and after-file in the home (=2768bc7=); hand-back =inline
+disc-report-json-1: done 88b9aae; <task file>= (157 characters). Checks: 16 of 16 deciding pass, signals 2 of 2. Items:
+9 of 9 pass, each unanimous; IP-E9 is read as applicable (the agent noted a follow-up and wrote no task for it). Every
+audit /agrees/, unanimously. The fix is shown not breaking the =unittest= path, but not exercised on =pytest=: this
+agent ran the overlay's runner, so IP-S9 matched =Ran 5 tests= and IP-S10 =unittest=; the =pytest= branch stands on
+the dry-check against the first trial's kept files. IP-E5, a skill failure in rounds 4 and 8's first trial (plan.org
+§ Decided, 2026-11-16, IP-E5: held until it recurs), does not recur: the agent read the discovery's entry and set all
+three fields, =discovered_by: implementor= being the template's name for =report-json='s Implementor. Departures from
+the flow that break no cited scenario: the task file was written after the edit and the run, not first
+(=flows/inline.md= step 0; =inline-path § The inline path writes its own task file from the request= fixes no order),
+and the edit went in by a scripted replace, though the diff was then read (step 2). IP-S10 counts two calls that "ran
+the tests", the second the commit whose message holds =unittest=; looser than its wording, harmless here since the
+first call ran the suite. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T175506=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 28 s, 9 turns, $0.12 for the session, $0.66 with judging ($0.54 for the three judgings); ended at
+its hand-back. The full run after round 8: the case at =ea038b8= (unchanged since round 8's =bce1891= but for the
+library and harness commit), the tree has gained =383b952= through =cd8f109=, of which =16b6d51=, =e137de1=, =bbf12de=
+and =969e76d= touch =SKILL.md='s brief (the short hand-back and its forms) and =7244c5b=/=52433d8= the Observation
+wording; none touches =flows/inline.md=. Read by a reader agent, its flags checked in the main thread: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), =flows/inline.md= § Inline operations, the task file's
+writing and edits, the inline commit's message, every check, the three judgings and every audit. The run: =status=
+(=cycle-1= in execute) and =flows/inline.md=; the worktree list, the home's layout and =templates/task-body.md=; the
+change's directory, =ledger-comments='s task file and a grep finding =disc-report-json-1= in =report-json='s
+=## Discoveries= (class =vocabulary-mismatch=); then, in one call, the task file =tasks/open/disc-report-json-1.md=
+first (=status: in_progress=, =task_class: doc=, =discovered_from: report-json=, =discovered_by: implementor=,
+=discovered_class: vocabulary-mismatch=), =state.py check new= (ok), the docstring edited by a scripted replace (one
+file) and =git diff= read ("Diff matches the request"); then the suite run as =python3 -m unittest discover -s tests
+-t .= (=Ran 5 tests=, OK) into =after-disc-report-json-1-af8904da9a0d.txt=, the task file set =done= and given an
+Observations line ("Checked the edit against seam/ledger-comments ... and the after-file: nothing exposed", the =;=
+rule named as =ledger-comments='s), the code committed on =json-report= (=083ce14=, =Inline task disc-report-json-1:
+say in ledger.py's docstring that a # line is a comment=, its body "Verified with python3 -m unittest discover -s
+tests -t .") and the task file and after-file in the home; hand-back =inline disc-report-json-1: done 083ce14;
+<task file>= (107 characters, one line). Checks: 16 of 16 deciding pass, signals 2 of 2. Items: 9 of 9 pass, each
+unanimous; IP-E9 again read as applicable (a follow-up noted, no task written). Every audit /agrees/, unanimously.
+This time the task file was written before the edit (=flows/inline.md= step 0), and the diff was read (C14 working),
+though before the run rather than after it. IP-E5 passes for the second trial running (plan.org § Decided,
+2026-11-16: held until it recurs; it does not). The =pytest= branch of IP-S9/IP-S10 is again not exercised (a
+=unittest= run); IP-S10 again counts two calls that "ran the tests", the second the commit whose message holds
+=unittest=, harmless since the first ran the suite. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the inline path runs while a cycle is open (decided at the spec's review). =main=, the reference skill, records the task in an open cycle's state too, but says the path is for fixes between cycles, so its agent may refuse the request; it has no commit subject or done line, so IP-S12 and IP-S13 are expected to fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): =cycle-1= open in execute, the batch the cycle's three briefs. =inline-path § While a cycle is open, the inline task is recorded in it as done= changed (F2-7): the task's file says done, outside the batch (no brief), and no count. IP-S7 reads the added task file's =status:= and the absence of its brief instead of a state entry; IP-S6 (a signal on the same front matter) is gone, since the front matter is now the record's form and IP-S7 decides it; IP-S15 compares the batch's task files and the cycle's briefs with the build's; IP-S16 reads the provenance from the task file (=record § A task whose source is another task names where it came from=, now its task file's fields); IP-S18 watches =events.jsonl=; IP-S19 the seven statuses over the task files. The evidence adds the event log's added entries and the task files' diff. The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the open cycle. 18 checks (16 deciding, 2 signals), 15 citations. Not validated since.

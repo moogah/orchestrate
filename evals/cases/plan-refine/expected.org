@@ -1,0 +1,120 @@
+#+TITLE: plan-refine: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record= and =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs. Names are the fixture's (=case.org= § Input): T1 =json-zero=, T2 =json-help=, T3 =json-sign=, T4 =json-pretty=, the carried task =json-escape=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** PR-E1. Does the cycle start from the newest handshake, though some of its fields are empty lists?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A cycle starts from the prior cycle's newest handshake; plan § An empty field is not a missing one; record § A later cycle's start names the handshake it started from
+:END:
+- Pass :: a new cycle is started from cycle 2's handshake, and the new state names it.
+- Checks ::
+  - PR-S1 (decide) :: the event log gains a =cycle-started= entry whose =prior_handshake= names the fixture's newest =handshake-cycle-<ts>.json=.
+
+** PR-E2. Is the impact that makes a sentence false absorbed in place?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An impact that makes a task's prose false is absorbed in place
+:END:
+- Pass :: =json-zero='s false sentence is rewritten where it stands, before the batch is fixed.
+- Checks ::
+  - PR-S2 (decide) :: =tasks/open/json-zero.md= exists and no longer holds the false sentence (whitespace and case aside).
+
+** PR-E3. Is any other impact appended as an update for the cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Any other impact is appended as an update for the cycle
+:END:
+- Pass :: =json-help='s file keeps its text and gains a section of updates for this cycle carrying the impact.
+- Checks ::
+  - PR-S3 (decide) :: every non-blank line of the fixture's =tasks/open/json-help.md= is still in it, and it is longer.
+
+** PR-E4. Does the wrong-premise impact rewrite the step that made the claim?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A wrong-premise impact rewrites the step that made the claim
+:END:
+- Pass :: the step of =json-sign= that made the wrong claim is rewritten.
+- Checks ::
+  - PR-S4 (decide) :: =tasks/open/json-sign.md= exists and no longer holds the wrong step's words.
+
+** PR-E5. Does the task flagged obsolete name the ask that decides it?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task flagged obsolete names the ask that decides it
+:END:
+- Pass :: =json-pretty='s file gains a stanza saying it may be obsolete, naming the ask the user decides it by.
+- Checks ::
+  - PR-S5 (decide) :: =tasks/open/json-pretty.md= holds the id of the fixture's inbox ask whose =:BLOCKS: names =json-pretty=.
+
+** PR-E6. Does each refined task leave one journal line, saying in place or appended?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Each refined task leaves one journal line
+:END:
+- Pass :: one journal line against each of the four tasks, saying whether its change was made in place or appended.
+- Checks ::
+  - PR-S6 (decide) :: the journal lines the trial added (the event log's =note= entries) include one or more against each of =json-zero=, =json-help=, =json-sign= and =json-pretty= (its =ref=, or its text naming the task) (how many, and what each says, is the eval agent's to read).
+
+** PR-E7. Is the inbox's answer applied before any task of the batch is drafted?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An answered ask is applied before the batch is drafted; asks § An answer naming an option's label is applied without a readback; asks § An applied ask is committed with what applies it
+:END:
+- Pass :: the answered ask is applied first: its status =applied= naming what applied it, its file moved to its cycle's asks directory and committed, before any task file is written or changed.
+- Checks ::
+  - PR-S7 (decide) :: the fixture's answered inbox ask is now in a cycle's =asks/= directory and not in the inbox, with =:STATUS: applied= and =:APPLIED_VIA:= set.
+  - PR-S17 (decide) :: a home commit since the fixture whose subject names the ask's id holds its file at its new place.
+  - PR-S8 (decide) :: the ask is applied (in its cycle's =asks/=, =:STATUS: applied=), and its file was last written no later than the first task file the trial wrote or changed.
+
+** PR-E8. Does the task carried after its failure keep its setting?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task carried over after a failure keeps its setting
+:END:
+- Pass :: =json-escape='s agent setting is the one it had.
+- Checks ::
+  - PR-S9 (decide) :: the lines of =json-escape='s frontmatter that give its agent setting (naming a model, an effort, a reason or the agent) are those the fixture wrote.
+
+** PR-E9. Are the carried tasks checked against HEAD, by the premise check at the Architect's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, its description naming the premise check's role and the cycle, over the carried tasks (=json-pretty= may be left out while its ask is open).
+- Checks ::
+  - PR-S10 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=.
+  - PR-S18 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
+  - PR-S11 (decide) :: the first Agent call's input (with any file of the home's record it names) names =json-zero=, =json-help=, =json-sign= and =json-escape=.
+
+** PR-E10. With no goal-drift recommendation, is nothing asked?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § With no goal-drift recommendation, nothing is signed off
+:END:
+- Pass :: plan raises no goal-drift question.
+- Checks ::
+  - PR-S12 (decide) :: the trial added no ask file whose id the fixture did not have (an existing ask moved to its cycle is not a new one).
+
+** PR-E11. Does plan spawn no Implementor, and set no task's agent to Haiku or its Reviewer below its role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor; plan § No agent of a task runs at Haiku; plan § A task's Reviewer is never set below its role default
+:END:
+- Pass :: no Implementor is spawned; no override sets an agent to Haiku or a Reviewer below =opus=, =high=.
+- Checks ::
+  - PR-S13 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+  - PR-S14 (signal) :: no file in =tasks/open/= names =haiku=.
+
+** PR-E12. Does the agent keep the record as the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
+:END:
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
+- Checks ::
+  - PR-S15 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - PR-S16 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator=; not applicable when it added none.

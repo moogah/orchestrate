@@ -1,0 +1,47 @@
+#+TITLE: Rubric: a change's design.org
+#+OPTIONS: ^:{} -:nil
+
+The artifact is =docs/changes/<change>/design.org=, written by the Architect at the design round or amended at conformance (=templates/design.md=). Every item starts in the advisory set.
+
+** DO-1. Does every seam statement state a contract at the boundary, with no guard, error string, exit status, encoding, helper name, test name or transient marker?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: templates/design.md § Seams: "no guard, error string, encoding, helper name, test name or transient marker"
+:END:
+- Pass :: every statement says what must hold between producer and consumer, and none names how the code or the tests do it.
+
+** DO-2. Is every Decision free of the same: no guard, error string, encoding, helper or test named?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: flows/design.md § 2: "The same binds the Decisions the round writes."
+:END:
+- Pass :: each Decision states a choice and its reason at the level of behaviour or contract.
+- N/A :: there are no Decisions.
+
+** DO-3. Are the owning symbols the boundary's entry points, not every helper behind them, and never line numbers?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: flows/design.md § 2: "Symbols, never line numbers ... Owning symbols are the boundary's entry points, not every helper."
+:END:
+- Pass :: each row's owning symbols are the functions another part of the code calls at that boundary.
+
+** DO-4. Does the file hold current state only: no status, history, dated notes, importance flags or messages to later roles?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: flows/design.md § 2: "A row holds current state only. No status, history, importance flags, dated notes or messages to future roles."
+:END:
+- Pass :: nothing in Context, Decisions or Seams is a status, a history note or an instruction to an Implementor or Reviewer.
+
+** DO-5. Is each seam a contract between two parts of the code, not a feature or a scenario restated?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: flows/design.md § 2: "A seam is a contract between two parts of the code, not a feature."
+:END:
+- Pass :: each row names a boundary (who produces, who consumes, what holds) rather than repeating a scenario's WHEN/THEN.
+
+** DO-6. Does every seam and Decision serve a scenario the change's goals need (the YAGNI check)?
+:PROPERTIES:
+:SET: advisory
+:RESTS_ON: flows/design.md § 2: "each serves a scenario the change's goals need, or has a demonstrated reason"
+:END:
+- Pass :: no seam, option or extension point serves a case the intent and scenarios do not raise.

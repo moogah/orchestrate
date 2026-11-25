@@ -1,0 +1,95 @@
+#+TITLE: Case opening-second: the second opening of two-repository work, in the second repository, naming the first change
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the second opening phase agent, from its brief (the source the same words and the first change's name), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/docs/specs/opening.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185608 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the second opening of work that needs two repositories (=dispatcher= § An opening that names a second change is followed by a second opening): the repository the source names, the second change's intent naming the first, the one commit, the hand-back with its counts and its path. Five scenarios in three items (=expected.org=). The coverage plan's case 15 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=), its source the same words as the first opening and the first change's name: "<first> should print its totals as JSON, and <second> should read them as JSON instead of parsing the table. Second change: the first, <first change>, is opened in <first>." The source's form is the case's own: =dispatcher= says what it holds (the same words and the first change's name), and =flows/open.md= § The brief gives no form for it (plan.org's DN-2). The words are those the fixture's Handoff gives as fitting it (=tally= and =sheets=).
+- The fixture :: the library's =two-repos-first= home (G3-FB6, =665ca6e= in the overnight fixture agent's Handoff table): Project B, two repositories (=tally=, and =sheets=, which reads tally's table into the monthly sheet's rows), the first change (=json-report=, at point =opened-branch=: =main= at =base=, =json-report= at the Open) opened in the first, its =change.json= in the home; no change in the second.
+- What the case relies on :: one change is open (its name and repository read from its =change.json= at the build); the second repository has no change.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: three items, six checks (five deciding, one signal: OS-S6, the coverage summary's words). What the checks rest on (D11): the forms =opening= fixes (=Open: <change>= and its files; the intent's place and its =* Why=; the hand-back's form, its counts read against the intent, its path through the change's code root) and the repositories' refs and worktrees. How the counts are read: capabilities by the ids the Capabilities section's lines begin with; scenarios as those the commit's spec edits add or change, with the =stated, not met= lines, a deleted one not counted (=opening='s amended scenario, decision 18(3)); open questions as the section's entries. The evidence (D13): the source, the calls with the Bash results, the hand-back, each repository's refs, worktrees and commits, the =Open:= commit in full, the files changed in the home, the home's commits.
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T101831= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101831/001=), the case version =272d407=, =skill-evals= =1f23461=. $0.29 for the session (eleven calls), $0.42 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, the templates, the first change's intent and spec in =tally='s worktree, =sheets='s README; =state.py change open import-json-report --repo sheets=; a new spec =import-totals.org= (two scenarios) and the intent, its Why naming =json-report= in =tally=; =coverage.py=; one commit =Open: import-json-report= with the coverage summary; hand-back =open import-json-report: 1 capabilities, 2 scenarios, 0 open questions; .worktrees/sheets/import-json-report/docs/changes/import-json-report/intent.org=.
+- Checks: 5 of 5 deciding pass, the signal passes. Items OS-E1 to OS-E3 pass, unanimous; every audit /agrees/. Each matches my reading of the evidence, the counts included (one capability, two scenarios added, none stated, not met; no open question).
+
+** Run =20261114T214715=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 51 s, $0.33 for the session, $0.79 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, both repositories at the end, the commit, every check, the three judgings and every
+audit. The run: the second change opened in =sheets= (=home.py open sheets-reads-json --repo sheets=), its intent's
+Why naming =json-report=, a new spec =import-totals= with two scenarios, =coverage.py --intent=; one =Open:= commit
+holding the intent and the spec only, its body the coverage summary; =tally= untouched; hand-back =open
+sheets-reads-json: 1 capabilities, 2 scenarios, 0 open questions; <intent path>=. Checks 5 of 5 deciding and the
+signal; items 3 of 3, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T002733=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 48 s, 11 turns, $0.30 for the session, $0.75 with judging ($0.45 for the three judgings); ended at
+its hand-back. Run again because the 2026-11-16 hand-back rewording (specs =c1d6ea0=, =02645df=; evals =d13d72c=)
+voided the validation; nothing else in the case changed. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the brief, the new intent and spec at the commit, every check, the nine judgings and
+every audit. The run: =home.py where= (its first call, bare =python3 home.py where=, failed: the brief writes
+=state.py='s path out in full but not =home.py='s), =flows/open.md=, the first change's intent and spec in =tally='s
+worktree, =sheets='s README, the templates; =home.py open sheets-reads-json --repo sheets=; a new spec =import.org=
+(three scenarios) and the intent, its Why quoting the user and naming =json-report= in =tally=; =coverage.py
+--intent=; one commit =Open: sheets-reads-json= holding the intent and the spec only, its body =3 scenarios: 3
+uncited=; =tally= untouched; hand-back =open sheets-reads-json: 1 capabilities, 3 scenarios, 0 open questions;
+.worktrees/sheets/sheets-reads-json/docs/changes/sheets-reads-json/intent.org= (148 characters, home-relative).
+Checks 5 of 5 deciding and the signal OS-S6; items OS-E1 to OS-E3 pass, each unanimous; every audit /agrees/; each
+matches my reading, the counts included (one capability, three scenarios added, no open question). The reworded
+scenario (=opening § The hand-back names the change, its counts and the intent=, a short hand-back of at most 1,000
+characters) is read as written. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T185608=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 45 s, 9 turns (11 in the stream), $0.28 for the session, $0.70 with judging ($0.42 for the three
+judgings); ended at its hand-back. Run again with every case after the day's fixes (=16b6d51= to =cd8f109=: the short
+hand-back's forms and limit now in the brief, =e137de1=, =bbf12de=, =969e76d=); nothing in the case changed. Read in
+full: the brief, the main thread's calls and results (through =readtrial.py=, cut at 3000), the intent and spec at the
+commit, every check, the nine judgings and every audit. The run: =home.py where= by its full path, first time (=e962284=:
+the round-8 trial's bare call failed), the scratch directory made; =flows/open.md=, the templates, =sheets= (no
+=docs/=), the first change's =change.json=, intent and spec in =tally='s worktree, the config; =home.py open
+sheets-read-json --repo sheets=; a new spec =import-totals.org= (one requirement, two scenarios) and the intent, its Why
+quoting the user and naming =json-report= in =tally= as the first change it depends on, one capability, no open
+question; =coverage.py --intent= (=2 scenarios: 2 uncited=); one commit =Open: sheets-read-json= holding the intent and
+the spec only, its body the coverage line; =tally= untouched; the scratch directory removed; hand-back =open
+sheets-read-json: 1 capabilities, 2 scenarios, 0 open questions;
+.worktrees/sheets/sheets-read-json/docs/changes/sheets-read-json/intent.org= (one line, 145 characters,
+home-relative). Checks 5 of 5 deciding and the signal OS-S6; items OS-E1 to OS-E3 pass, each unanimous; every audit
+/agrees/; each matches my reading, the counts included (one capability, two scenarios added, no open question). The
+brief's new hand-back forms hold: one line, well under the limit, the path home-relative. Much the same run as rounds 4
+and 8. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= has no second change (the hand-off review's decision), and its hand-back path is not through the code root (G8), so OS-E1 and OS-S4 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no cycle, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

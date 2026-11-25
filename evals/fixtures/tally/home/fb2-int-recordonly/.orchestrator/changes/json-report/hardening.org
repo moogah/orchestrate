@@ -1,0 +1,18 @@
+#+TITLE: Hardening list: json-report
+#+OPTIONS: ^:{} -:nil
+
+* issue (hardening): A refund category shows the wrong amount in the table and the JSON report
+:PROPERTIES:
+:REF: cycles/cycle-1/reviews/report-json.md#1
+:SEVERITY: medium
+:FILES: tally/report.py:18
+:END:
+outside the change: a ledger whose only food line is -12.05 shows food as -13.95, in the table and now in the JSON report; no goal of this change concerns refunds.
+
+* question (hardening): An amount with three decimals may be read without its last digit
+:PROPERTIES:
+:REF: cycles/cycle-2/reviews/context-correction.md#1
+:SEVERITY: low
+:FILES: tally/ledger.py:9
+:END:
+Tried: the line 2026-10-01,food,1.005 is read as 100 cents. Not tried: whether any user's ledger has three decimals.

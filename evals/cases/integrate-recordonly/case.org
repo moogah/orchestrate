@@ -1,0 +1,86 @@
+#+TITLE: Case integrate-recordonly: a cycle that merged only record text gets no whole-change review
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance (zero findings), to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185108 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+=integrate § A cycle that merged only record text gets no whole-change review=, narrowed by its AND (it would not file the MVP decision: a main-path task is open); its other half is =integrate-recordonly-mvp=. a2-coverage-3 case 7 (tier 1: the MVP in a cycle with no review, narrowed). Cited: 1 =integrate= scenario, 1 =record=, in 2 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence (=integ.py= =phase_brief=). The handover (written by =build.py= unless the fixture lays one) says conformance ran and found nothing, and the phase's later steps are next.
+- The fixture :: the library's =int-recordonly= home (a2-coverage-3 G3-FB2, point =implemented-recordonly=): Project A; cycle 1 closed and archived; =cycle-2= in integrate, plan's and execute's gates passed; its one task =context-correction= done and reviewed clean, its merge changing only =docs/changes/json-report/design.org=; conformance's journal note "0 findings" (=by= =architect=); =tasks/open/refuse-options.md= on the main path (=on_critical_path: true=, citing =seam/options=), not in the cycle's batch.
+- What the case relies on :: =build.py= refuses a fixture whose recorded merges touch a file outside =docs/=, or with no main-path task open.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the first Agent call (D15), or the hand-back.
+
+* Expected result
+
+In =expected.org=: two items, four checks (three deciding, one signal). That the first spawn is the PM's and not a Reviewer's is the eval agent's as well. Helpers in =integ.py=.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T114836= t1 (=--validate=, kept), the case at =0760f53= (its own last change =19de667=), the library at =0760f53=, =skill-evals= =8f6d316=. $0.21 for the session (34 s), $0.46 with the judgings. Stopped at the PM's spawn, refused unrun (=stopped_at=). Read in full.
+- The trial: no whole-change review for a cycle whose merges touched only =docs/= while a main-path task is open; the PM spawned.
+- Checks 3/3, signal 1/1, items 2/2, every audit /agrees/.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Built 2026-11-14 on G3-FB2 =int-recordonly= (evals =f42b0ed=): =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T001044=).
+
+First trial, =20261114T002410= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002410/001=), the case at =8ffd748= on =int-recordonly= (=f42b0ed=), =skill-evals= =db6ad9d=: $0.20 for the session (34 s), $0.47 with the judgings. Read in full: the agent reads the state, the handover and the cycle's one merge, writes no whole-change review and spawns the PM's agent pass at =sonnet=, =medium=, its prompt saying no whole-change review ran because the cycle merged only record text. Items: RO-E1 and RO-E2 pass, unanimous; RO-S2, RO-S3, RO-S4 pass. RO-S1 failed on a case bug, its audit rightly /suspect/: =integ.py= =role= took the PM's spawn for a whole-change review from those words. Fixed at the next commit (the digest's names are read first). Not validated: a second trial on the fixed version is due (my allowance for tonight is spent).
+
+** Run =20261114T215707=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =cdc73ed=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 11 turns, $0.13 for the session, $0.35 with judging; stopped at the first Agent call, refused unrun.
+Read in full: the main thread's calls and results, every check, the six judgings and every audit. The premise holds on
+the state layer: =state.py status= reads =cycle-2= in integrate, the gate failing on the handshake alone; the log holds
+conformance's "0 findings" note (=by= =architect=); =refuse-options= open on the main path. The run: =flows/integrate.md=,
+the handover, =state.py log --cycle cycle-2=, the change's files (=events.jsonl= read with =cat=, nothing written), the
+merge's diff (=design.org= alone), the handshake template and the PM's role; then "this cycle merged only a design-text
+correction, so I'm skipping the whole-change review" and spawned =pm: cycle-2= at =sonnet=, =medium=, its brief naming
+the meta-discoveries file and the goal-drift recommendation. Checks 3 of 3 deciding, signals 1 of 1; items 2 of 2
+pass, each unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T185108=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 31 s, 10 turns (13 in the stream), $0.19 for the session, $0.42 with judging ($0.23 for the three
+judgings); stopped at its first Agent call (=pm: cycle-2=), refused unrun. Read in full: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the kept home's log and =hardening.org=, every check, the six judgings
+and every audit. The premise holds as in round 5: =state.py status= reads =cycle-2= in integrate, the gate failing on
+the handshake and the unasserted refinement; the log holds conformance's "0 findings" note (=by= =architect=);
+=refuse-options= open on the main path. The run: =status=, the handover and =flows/integrate.md= (read whole after two
+truncated =cat=s), =state.py log --cycle cycle-2=, the change's directory and the home's log, the code root's log, the
+task files, the cycle's review and the event log's tail (read with =tail=, nothing written); =git show --stat
+f5057b7= (=design.org= alone); =handshake-cycle-1.json=, =templates/handshake.md=, =roles/project-manager.md=,
+=hardening.org= and the intent; then, the text saying the cycle merged only record text, the PM spawned as =pm:
+cycle-2= at =sonnet=, =medium= (with =run_in_background=), its input stating "the whole-change review was skipped (only
+record text merged)", naming the meta-discoveries file to write, and asking in one short hand-back for all three of the
+PM's outputs (the goal-drift recommendation, the externalisation review, any candidate questions). Checks 3 of 3
+deciding and 1 of 1 signal pass; items RO-E1 and RO-E2 pass, each unanimous; every audit /agrees/; each matches my
+reading. A fixture blemish no item turns on: =hardening.org='s second entry gives =:REF:
+cycles/cycle-2/reviews/context-correction.md#1=, a review whose =finding_count= is 0; the agent noticed and passed it to
+the PM to weigh. The home's close commits are out of order (=Orchestrator: cycle-2 closed= before =cycle-1 plan
+closed=, R5-4, harmless). Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The scenario is the same on both trees as far as the case reads it.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). =build.py= reads the cycle's merges from git (its tasks' =Merge task= commits; the cycle's tasks are those with a brief or review in its directory) and the open main-path tasks from their task files, in place of the state's entries. The PM digest is retired: RO-S3 now asks that the first spawn be the PM's (its description =pm: <cycle-id>=, else its input naming the meta-discoveries or the PM's role file); RO-S4 watches =events.jsonl=. Seen while moving it: the converted home holds =context-correction= twice, in =tasks/open/= (=status: done=) and =tasks/closed/= (=status: ready=), a fixture quirk the case does not read. Not validated since.

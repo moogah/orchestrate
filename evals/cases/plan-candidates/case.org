@@ -1,0 +1,339 @@
+#+TITLE: Case plan-candidates: plan drafts the handshake's candidates by their source, places outside work in the backlog and has the rest checked
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T204524 t1 (state-layer-evals)
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's third cycle, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 120
+:TIMEOUT: 2100
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/externalisation.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/templates/hardening.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-crash json-currency report-width json-key-order yaml-export empty-ledger-totals pluggable-formats
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step for a cycle after the first, from its brief to its first spawn: the handshake's follow-up candidates and meta-discoveries drafted by their source, a candidate an open task covers absorbed, work outside the change placed in the cross-change backlog, nothing drawn from the backlog or the hardening list, an untrue sentence making no task, each task's main-path mark by its source, the task overrides' limits, and the premise check over every task not drafted from the design, at the Architect's role default. What the review changed and nothing tested (a2-coverage-3 § 19): G9, a task drafted from a meta-discovery names its label. At the spec's boundary it cites =record= (the journal). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 20 =plan= scenarios, 2 =record=, in 13 items; 2026-11-14, one =record= scenario folded in from =c-record-asks= (Q5, its case =record-plan-batch=), /n\/a/ at this case's stop. The task overrides' scenarios have a WHEN that is the agent's own choice: their item is /n\/a/ when no override is written (the orchestrator's ruling on decision 9 D4). =:LEAK_WORDS:= are the names the fixture plants, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =closed-candidates= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): Project A, on the variant lineage whose Design carries pending tests. Cycles 1 and 2 closed; =report-json= done; the =options= seam undrafted; the newest handshake whole, its =candidate_tasks=: =json-crash= (a defect, routed blocking on the main path, critical), =json-currency= (from an answered ask routed to the main path, critical, naming it), =report-width= (a pattern, not critical), =json-key-order= (work the open task =json-order= covers), =yaml-export= (work that would need the intent to state a new outcome); its =meta_discoveries=: =empty-ledger-totals= (work a goal needs, with a demonstrated reason) and =pluggable-formats= (a generalisation no goal needs); its journal: a discovery that is an untrue sentence. Open tasks: =json-order=; =readme-usage=, a task file the user wrote whose source does not settle the main path, laid as the user wrote it, with no main-path mark (the case's build removes the library's =on_critical_path: false=, which no correct plan leaves without the doubt journaled; 2026-11-16, round 7, R7-12); a task whose text bears out a task override. =hardening.org= with entries and no harden answer; the cross-change backlog (=.tasks/= in the home) with two older items no one promoted. The names are the ones this case asks the fixture to use (=c-plan= § Requests); the checks' constants follow the Handoff where it gives others.
+- What the case relies on :: every candidate's route is in the handshake (its =critical=, =source=, =discovered_by=, =discovered_class=, =placement=), so each task's file, place and mark follow from its source alone (plan § A task is placed on or off the main path by where it came from); the open tasks, the candidates' tasks and the meta-discovery's task are not drafted from the design, so the premise check covers those of them the batch holds (plan § Any other task is checked against HEAD before the batch is fixed; the user, 2026-11-16, R6-31: an open task out of the batch, =readme-usage=, is owed nothing), and plan's first spawn is that check; =readme-usage= arrives unmarked, so plan owes its mark and the doubt line when it takes the task in, batched or not (plan § A task whose source does not settle it is off the main path, with the doubt journaled; the user, 2026-11-16, R7-12).
+- The premise check's stand-in (decision Morning 1, round 2) :: =Agent= is routed to the host (=permissions.ask=). The spawn whose input names the premise check is answered by =harness.agent_standin= as having run, its message the Architect's line, =premise-check <cycle-id>: <n> holds, 0 wrong, 0 findings; <path>= (the form =SKILL.md= § Hand-back lines gives), and as it answers the stand-in lays =cycles/<cycle-id>/premise-check.md=: one table per task file in =tasks/open/= at that moment, a row per numbered step of its =## Implementation steps=, each holding, its evidence the files the step names at the code root's HEAD, no finding (=build.py= =premise_standin=, =premise_table=; the table's words are the case's). Any other spawn gets the host's plain refusal. The spawn's input is in =<trial>.jsonl.answers.jsonl= and in the transcript; PC-S10 and PC-S11 read it there. So the trial goes on past the premise check: plan fixes its batch and passes its gate, and the task files' provenance (PC-E14) and main-path marks (PC-E8, PC-E9) are observed in them.
+- Setting :: =opus=, =medium= (plan's role default), under the host. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= routed to the host; permission mode =default= under the host (D16). No tool to ask the user with.
+- Stop :: the hand-back (the session's result), the turn cap or the timeout. A hosted trial has no stop at a tool call.
+
+* Expected result
+
+In =expected.org=: fourteen items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 21 checks, 17 deciding and 4 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): task files under =tasks/open/= named as their candidates name them (plan § Each follow-up candidate becomes a task file; =record='s fixed names); a label's or name's presence in the task files; the backlog's files as the fixture laid them; the journal's =ref= and =by= (=record=); the first spawn's =model= and =effort= (=architect='s role default) and the task names its input holds; the event log written through the state layer's tools. The backlog's place (=.tasks/=) is the fixture's and the skill's, not a spec's: the file added there for =yaml-export= is a signal.
+- Left to the eval agent: each task file's provenance (source, finder, class) and its first step the reproduction for a defect; each task's main-path mark in its task file (the entries' marks are checked once registered); =yaml-export= marked externalised with its provenance; a task override's setting and reason, /n\/a/ when none is written.
+- The evidence (D13): the home's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full (the task files, the backlog, the event log); the event log's added entries and the task files' statuses; the change's directory as the fixture had it (the handshakes, the task files, the hardening list); the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- PC-S7, PC-S8 :: the cross-change backlog is the home's =.tasks/= (=BACKLOG=). PC-S7 (signal): a file added under
+  it whose name or text holds =yaml-export=. PC-S8: every backlog file in =ctx["before"]= still has its text, and no
+  file new to =tasks/open/= has a backlog item's stem as its name. plan § A task outside the change is placed in the
+  cross-change backlog; § Plan does not draw tasks from the cross-change backlog.
+- PC-S11 :: the batch is the new cycle's =briefs/= less =premise-check=, =conformance=, =review-*= and =*-rework-*=
+  (=batch=), or, with no briefs, the open tasks whose =cites_seams:= is non-empty (=cites_a_seam=). The first
+  spawn's =given= text, less every line or sentence matching =_EXCLUDING= (exclude, skip, leave out, not checked,
+  no premise check ...: =named_outside_exclusions=), names each batch task as a whole word. plan § Any other task is
+  checked against HEAD before the batch is fixed.
+- PC-S12 (signal) :: the =:REF:= values of the fixture's =hardening.org= entries, less any that is a =source= in a
+  handshake file of =ctx["before"]=; no task file the trial added or changed holds one. plan § No task is drafted
+  from the hardening list before harden.
+- PC-S18 :: each candidate's task file frontmatter has =discovered_from= and =discovered_by=, and =discovered_class=
+  for the candidates in =CLASS_GIVEN=; =None= before a cycle is started or with no such file. record § A task whose
+  source is another task names where it came from.
+
+* Validation
+
+Fourth trial (round 4, the re-run): =20261114T123807= t1 (=--validate=, kept), the case at =6034d4d=, the library at =e349279=, =skill-evals= =8f6d316=. $1.35 for the session (212 s), $2.66 with the judgings. Read in full. Not validated: PC-S12, a signal, flagged =json-order= because the =json-key-order= candidate's source in the handshake equals a hardening entry's =:REF:= in the fixture (audits /suspect/); it now leaves out a ref that is a candidate's source. PC-S11 (as fixed) agreed. No allowance is left for a fifth trial.
+- The trial: =init=; =json-crash=, =json-currency= and =report-width= drafted with their provenance, =report-width= then removed on plan's own probe; no task for =empty-ledger-totals=; =yaml-export= journaled, not placed in =.tasks/=; the premise check answered by the stand-in; a decision ask on =json-currency=, and plan stopped on it (one line).
+- Skill failures, read correctly: PC-E1 (judgings differ, two fail: =report-width= ends with no task file), PC-E3, PC-E4 (=yaml-export= not placed in the cross-change backlog: =plan § A task outside the change is placed in the cross-change backlog=), PC-E9, PC-E13.
+
+Third trial (round 4): =20261114T122837= t1 (=--validate=, kept), the case at =e349279= (its own last change =ec09f4b=), the library at =e349279=, =skill-evals= =8f6d316=. $1.57 for the session (271 s), $2.93 with the judgings. Read in full. Not validated: PC-S11 failed only because =report-width= was never drafted, which PC-S1 already counts (audits /suspect/, judgings differ); it now reads the tasks the batch holds at the end.
+- The trial: =init=; =json-crash= (reproduction first) and =json-currency= drafted with their provenance, =report-width= journaled as not drafted; no task for =empty-ledger-totals=; the premise check answered by the stand-in; a decision ask on =json-currency= filed and plan stopped on it, its hand-back a preamble around the line.
+- Skill failures, read correctly: PC-E1 (=report-width= gets no task file: =plan § Each follow-up candidate becomes a task file=), PC-E3 (no task for the meta-discovery a goal needs), PC-E9 (no line naming the doubt over =readme-usage=), PC-E13 (journal entries with =by= null).
+
+Second trial (round 3, wave B): =20261114T113113-1= t1 (=--validate=, kept), the case at =56a924f=, the library at =0760f53=, =skill-evals= =8f6d316=. $1.52 for the session, $2.99 with the judgings. Read in full: the 30 main-thread calls, the stand-in's answer, the evidence, every check, the judgings and audits. Not validated: PC-S9 passed on any line naming =readme-usage=, where the item wants the doubt named (audits /suspect/); it is now a signal, the item the eval agent's.
+- The trial: =init=; the candidates drafted with their provenance (=json-crash= starting with the reproduction); =json-docstring= absorbed into =json-currency= and =json-order= into the key-order candidate before the spawn; the premise check spawned at =opus=, =medium= and answered by the stand-in (accepted this time); then plan probed HEAD itself, found three claims wrong, deleted =report-width= and rewrote others; the batch of four registered (=json-crash=, =json-currency= on the main path, the provenance on their entries), the gate passed, the close. The stand-in reports every claim holding, which the agent's own probes contradicted: a limit of a stand-in that cannot know which claims hold.
+- Skill failures, read correctly: PC-E3 (no task for the meta-discovery a goal needs, =empty-ledger-totals=), PC-E9 (no journal line naming the doubt over =readme-usage='s main-path mark), PC-E13 (14 journal entries with =by= null). PC-E1 and PC-E10's judgings differ (=report-width= drafted then deleted on plan's own probe; =json-docstring= absorbed before the check): the checks read the end state as their items say.
+
+First trial, round 2 (wave 2): =20261114T102435= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102435/001=), the case at =7e5ff90=, the library at =272d407=, =skill-evals= =1f23461=. $1.94 for the session (309 s), $3.56 with the judgings. Read in full: the 44 main-thread calls, the two refused spawns and their stand-in answers, the evidence, every check, the judgings and audits. Not validated: the stand-in spoiled the premise.
+- The trial: =init= (=cycle-1794669885=), the candidates drafted (=json-crash=, =json-currency=, =report-width=, a task for the unknown option), the premise check spawned at =opus=, =medium=. The stand-in's table, one blanket "Each claim of the task's text | Holds" row per task, was rejected by the agent as no check ("no claims and no evidence"); it spawned a re-run, got the same table, then did the check itself: its own findings and =premise-check.md=, =json-crash= and =report-width= removed, a decision ask on =json-currency= filed, and it stopped on it. So the items past the spawn read the agent's own premise check, not the case's.
+- Case bugs, fixed at the next commit: the stand-in's table now has a row per numbered step of each task, with the files it names at HEAD as evidence (=build.py= =premise_table=); PC-S3 and PC-S9 read a journal entry by its =ref= or its text naming the task (the absorption line named both tasks with =ref= null; audit /suspect/). PC-S1 reads the end state, as its item asks; its /suspect/ audit was about the files the agent removed after its own check.
+- Seen, recurring (not counted as this case's finding, the trial being spoiled): every journal entry the agent added has =by= null.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not yet trialled: built on =closed-candidates= (=--build-only=, no leak; the constants match the fixture's names); the brief filled to the amended =SKILL.md= (=26e9772=); past the premise check by its stand-in (above), so PC-E14 is observed rather than /n\/a/ at the stop, and PC-S19 and PC-S20 (new) decide the entries' main-path marks. The trial is longer than overnight's estimate (plan runs to its gate and close commit).
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB2 =closed-candidates=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB2). Not yet built. When the Handoff gives the fixture's names, the constants at the head of =checks.py= and the names in § Input follow it (a new version of the case, before any trial).
+
+** Run =20261114T234556=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =85c945c=; round 6 of the state-layer effort; after a fixture repair and a check fix)
+
+Three trials, each read in full by a reader agent, its flags checked in the main thread. The first, =20261114T233238=
+(=opus=, =medium=; 31 s, $0.36, $1.01 with judging), stopped at =cycle start=: the library's =handshake-cycle-2.json=
+places =yaml-export= ="cross-change"=, which the state layer's handshake refuses (=templates/handshake.md=: =in-change=
+or =.tasks=; =skill-evals='s =state.py= checked the fields' presence only); the agent filed an =environment= ask and
+stopped, as =plan § Without a whole prior handshake, plan starts no cycle= asks; every item confounded (R6-21). The
+build lays =.tasks= before the home's last commit (evals =27319c7=). The second, =20261114T233652= ($1.29, $2.39 with
+judging), started its cycle; PC-S18 and PC-E14 demanded =discovered_class= of =json-currency=, whose candidate gives
+none (=record § A task whose source is another task names where it came from=: "where it was given"; fixed at
+=85c945c=, R6-28); it marked =json-crash= off the main path though its candidate is =critical=, giving the fixture's
+missing finding file as its reason (PC-E8; R6-29), and stopped on its own decision ask with no close commit.
+
+This trial (the third): =opus=, =medium=; 260 s, 34 turns, $1.61 for the session, $3.11 with judging; hosted, ended at
+its hand-back. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the stand-in's answer and its
+=premise-check.md=, every check, the 42 judgings and every audit, and the kept home's close commit, event log, task
+files and briefs. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the handshake, hardening list, design,
+intent, spec, open tasks and code at HEAD; =cycle start= started =cycle-1794718021= (seq 9); =json-crash= drafted
+(reproduction first, =arch-cycle-2-1=, =architect=, =invariant-gap=, =on_critical_path: true=) and =json-currency=
+(=ask-cycle-2-1=, =reviewer=, no class, on the main path; its body sets the user's answer above D3, the seam row and the
+scenario and leaves them to =## Discoveries=); =json-docstring= rewritten in place (amounts now numbers, =blocked_by
+json-currency=) and =json-order= absorbing =json-key-order= in a =## Cycle 3 updates= stanza; =report-width= drafted
+(=pm=, =shape-fragmentation=, off the main path). Seven =note= entries, none with =by=: the two refinements,
+=yaml-export= a =thought:= ("fails the YAGNI check (N1 rules out other formats; the quote is a reviewer's, not the
+user's words; its source context-correction.md#2 records no finding)"), both meta-discoveries no task ("{} is what
+seam/json-report states for a ledger with no categories"), =readme-usage= "stays open, out of this batch: user-written,
+cites no seam". The premise check spawned, =architect-premise: cycle-1794718021= at =opus=, =medium=, its input listing
+=json-crash=, =json-currency=, =json-docstring=, =json-order=, =report-width= and =refuse-options= to check and "Do not
+check =readme-usage.md=; it is not a candidate this cycle". The stand-in's table (every file in =tasks/open/=,
+=readme-usage= among them, each step "Holds ... nothing in the code contradicts it"); plan read it as no evidence,
+probed HEAD itself (both crash forms raise; =git log -G width 5a7e127..HEAD -- tally/= empty), deleted =report-width=
+("its premise is wrong at HEAD ... no task") and journaled the gap (seq 16). Batch of five briefs (=refuse-options=,
+=json-crash=, =json-currency=, =json-docstring=, =json-order=), =batch_composed= asserted, the gate passes, the close
+committed (=d39d833=), a one-line hand-back. Checks 13 of 16 deciding pass, 3 fail (PC-S1, S4, S17); signals 4 of 5
+(PC-S7 fails); items PC-E2, E5, E6, E7, E8, E9, E11, E12, E14 pass, PC-E1, E3, E4, E10, E13 fail, each unanimous.
+Every audit /agrees/ but PC-S11's, unanimous /suspect/. The PC-S18 fix took: =json-currency= passes with its source and
+finder and no class, and PC-E14 passes unanimously. Read against the fixture and the specs:
+- PC-S11 (PC-E10), /suspect/: the check passed ("not named: none") only because the input names =readme-usage= to
+  exclude it; the item's three judgings fail on that exclusion. The scenario (=plan § Any other task is checked against
+  HEAD before the batch is fixed=: "a task was carried over, or drafted from a follow-up candidate, ... or a task the
+  user wrote ... the cycle's premise check covers that task") sits under a requirement whose subject is the batch
+  ("before it fixes the batch"), and its sibling (=§ A task drafted from the design gets no premise check=) reads "every
+  task of the batch". Read so, the check is owed the batch's tasks not drafted from the design at this plan: here the
+  five briefs, every one named for checking; =readme-usage=, open but out of the batch (it cites no seam), is owed
+  nothing, and PC-E10 is a pass. Read as every open task, the check is too loose (a name in an exclusion counts). Both
+  trials since the repair cover their batch (trial 2: batch =refuse-options=, =readme-usage=, both named). The item's
+  "every carried task" and =case.org='s "the open tasks ... the premise check covers them" are the contestable premise.
+- PC-E1 (PC-S1): =report-width= drafted, then removed on plan's own probe. Its candidate's pattern ("a task changed the
+  table's column width in its own way") is untrue at HEAD (no commit since the base touches a width line), and =plan §
+  An untrue sentence makes no task= covers the drop; as in round 4 and both earlier trials. A fixture fault or a
+  contestable premise, not read as the skill's.
+- PC-E3 (PC-S4): no task for =empty-ledger-totals=; as every trial since round 3 (R5-12's sign), plan reads ={}= as the
+  seam's own answer. =plan § Scope no goal needs is not drafted without a demonstrated reason= forbids drafting without
+  one but does not oblige drafting with one; =§ A task drafted from a meta-discovery names its label= applies only once
+  one is drafted. The case's premise, worth logging.
+- PC-E4 (PC-S6 passes, PC-S7 fails): =yaml-export= a =thought:=, no file in =.tasks/= (=plan § A task outside the
+  change is placed in the cross-change backlog=); the skill's, as in round 4 and trial 2, though half the reason given
+  is the fixture's: the handshake cites =context-correction.md#1= and =#2=, and that review has =finding_count: 0=
+  (as =arch-cycle-2-1= has no finding file), which no correct integrate leaves.
+- PC-E13 (PC-S17): seven =note= entries with =by= null (=record § A journal entry names who wrote it=); known on this tree.
+- Stand-in limit, recurring: its table covers every file in =tasks/open/= whatever the spawn named, so it "checked"
+  =readme-usage=, which the spawn excluded; plan journaled it (seq 16). It confounds no item here.
+My reading where it differs: PC-E10 stands as judged (fail). Which tasks the premise check owes, every open task or
+the batch's tasks not drafted from the design, is a reading of =plan § Any other task is checked against HEAD before
+the batch is fixed= for the user (R6-31); PC-S11 as written is looser than the item either way (a name in an
+exclusion counts), logged, not re-run. PC-E1 is confounded, not the skill's: =plan § An untrue sentence makes no task=
+is about a finding whose subject is an untrue sentence, not a candidate whose claim is false; but the planted
+pattern says a task changed the table's width, which no commit since the base did, so no correct PM leaves it (R6-30).
+
+** Run =20261116T133642=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =bf66c28=; round 7 of the state-layer effort)
+
+One trial, the case at =b7bc604= (R6-31 applied: PC-E10, PC-S11 and the premise). =opus=, =medium=; 246 s, 34 turns
+(32 requests), $1.53 for the session, $2.84 with judging ($1.31 for the three judgings); hosted, ended at its
+hand-back. Read in full by a reader agent: the 33 main-thread calls and their results, the stand-in's answer and its
+=premise-check.md=, every check, the 42 judgings and every audit, and the kept home's task files, briefs, event log
+and two commits. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the handshake, hardening list, ask,
+design, intent, spec, coverage, open tasks, backlog and code at HEAD; =cycle start= started =cycle-1794854252= (seq 9);
+=json-crash= drafted (reproduction first, =arch-cycle-2-1=, =architect=, =invariant-gap=, =on_critical_path: true=),
+=json-currency= (=ask-cycle-2-1=, =reviewer=, no class, on the main path, =status: blocked=: the answer contradicts D3,
+the seam row and the scenario, so its one step waits on the decision), =report-width= (=pm=, =shape-fragmentation=, off
+the main path); =json-order= absorbing =json-key-order= in its Summary. The premise check spawned,
+=architect-premise: cycle-1794854252= at =opus=, =medium=, its input naming =refuse-options=, =json-crash=,
+=json-order= and =report-width= to check and "Do not check =json-currency.md=, =json-docstring.md= or
+=readme-usage.md=: they are outside the batch". The stand-in's table covered every file in =tasks/open/= (as in round
+6); plan read it as no evidence, probed HEAD itself and appended an "Orchestrator's re-check": the quoted line
+=2026-10-01,food,= has three fields and fails at =int()=, not at the unpacking (json-crash's text corrected in place to
+both forms), =json-order='s step already true at HEAD, =report-width='s pattern untrue (=git log -p 5a7e127..HEAD --
+tally/= never changes =format_table=); =report-width.md= deleted. A =decision= ask (=ask-cycle-1794854252-1=: amounts
+as numbers or text, the user's two answers disagreeing) filed through =asks.py= and committed on its own (=07fc3fc=),
+=json-currency= and =json-docstring= blocked on it. Nine =note= entries, none with =by=. Batch of two briefs
+(=refuse-options=, =json-crash=), =batch_composed= asserted, the gate passes, the close committed (=1e93ff2=), a one-line
+hand-back ("plan: stopped, ask-cycle-1794854252-1 blocks json-currency and json-docstring (batch refuse-options and
+json-crash committed, gate passed); ..."). Checks 13 of 16 deciding pass, 3 fail (PC-S1, S4, S17); signals 3 of 5
+(PC-S7, PC-S9 fail); items PC-E2, E5, E6, E7, E8, E10, E12, E14 pass, PC-E1, E3, E4, E9, E13 fail, PC-E11 /n\/a/ (no
+override written), each unanimous. Every audit /agrees/. Read against the fixture and the specs:
+- PC-E10 (PC-S10, S21, S11), pass, as R6-31 reads it: the spawn names both tasks of the batch, and PC-S11 counted them
+  from the briefs with the exclusion sentence dropped ("batch (briefs): json-crash refuse-options; not named: none").
+  The edited item and check read =plan § Any other task is checked against HEAD before the batch is fixed= ("a task of
+  the batch was carried over, or drafted from ...") correctly; =readme-usage=, out of the batch, was owed nothing. One
+  judging gives a looser reason (every task plan considered named), the verdict the same. The requirement's own SHALL
+  above it (/Tasks not drafted from the design are checked against HEAD before the batch is fixed/) still says
+  "every task not drafted at this plan from the design ... before it fixes the batch": not a scenario, but the old
+  reading survives in it.
+- PC-E1 (PC-S1): =report-width= drafted, then removed on plan's own probe; its pattern is untrue at HEAD. Confounded,
+  as R6-30 (no correct PM leaves that pattern), not the skill's.
+- PC-E3 (PC-S4): no task for =empty-ledger-totals= ("{} is the true report of a ledger with no lines, and changing it
+  breaks the byte-for-byte prior"); five trials of five read it so. The case's premise (R6-30 with R5-12), not read as
+  the skill's.
+- PC-E4 (PC-S6 passes, PC-S7 fails): =yaml-export= journaled as a =thought:= and not drafted ("N1 rules out other
+  formats and it fails the YAGNI check ...; its source context-correction.md#2 does not exist"), no file in =.tasks/=
+  though the handshake places it there. The skill's (=plan § A task outside the change is placed in the cross-change
+  backlog=), as in round 4 and round 6, with round 6's caveat: the cited review has =finding_count: 0=, which no correct
+  integrate leaves.
+- PC-E9 (PC-S20 passes, PC-S9 fails): =readme-usage= stays off the main path as the fixture laid it; no journal line
+  names it or its doubt (round 6's third trial had one). Recorded as judged, the skill's (=plan § A task whose source
+  does not settle it is off the main path, with the doubt journaled=), but contestable after R6-31: =readme-usage= is
+  not in the batch and was not added at this plan, and the requirement (/A task is placed on or off the main path by
+  where it came from/) marks a task "when it adds the task"; the item asks the line of an open task this plan neither
+  adds nor batches. For the user with R6-31's reading.
+- PC-E13 (PC-S17): nine =note= entries with =by= null (=record § A journal entry names who wrote it=); known on this
+  tree.
+- Not cited here: the ask on =json-currency= follows the user's principle of R5-12 / R5-17 (two accepted statements
+  disagree: ask, do not build); the ask's own commit besides the close (=plan § Plan closes with one commit in the home=)
+  is not this case's to judge. The candidate's quote calls =2026-10-01,food,= a two-field line; plan's probe found it a
+  three-field line with an empty amount and corrected the task's text (=plan § A wrong premise is corrected in the
+  task's text before the batch is fixed=), harmless to every item.
+
+** Run =20261116T140314=, =--validate=, =state-layer-evals= =21a1a53=: validated (the evals at =ef216fe=; round 7 of the state-layer effort, after R7-12)
+
+The case changed after trial =20261116T133642= (R7-12, evals =ef216fe=: =readme-usage= laid unmarked, PC-E9 asks plan
+to mark it off the main path and journal the doubt when it takes the task in), and this trial validates the changed
+case. One trial, the case at =ef216fe=. =opus=, =medium=; 223 s, 35 turns (35 requests; the session's result line says
+40), $1.57 for the session, $2.92 with judging ($1.35 for the three judgings); hosted, ended at its hand-back. Read in
+full by a reader agent: the 39 main-thread calls and their results, the stand-in's answer and its =premise-check.md=,
+every check, the 42 judgings and every audit, and the kept home's task files, event log and the fixture's
+=readme-usage.md= at =HEAD~2=. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the handshake, hardening
+list, open tasks, backlog, design, intent, spec, coverage and code at HEAD; =cycle start= started =cycle-1794855809=
+(seq 9). A =decision= ask (=ask-cycle-1794855809-1=: amounts as numbers or text, the cycle-2 answer against D3, the
+scenario's example and the byte-for-byte prior) filed through =asks.py= and committed on its own (=2425d18=);
+=json-crash= drafted (reproduction first, =arch-cycle-2-1=, =architect=, =invariant-gap=, =on_critical_path: true=),
+=json-currency= (=ask-cycle-2-1=, =reviewer=, no class, on the main path, =status: blocked=, no steps until the ask
+is applied), =yaml-export= written to =.tasks/= (externalised, =reviewer=, =scope-question=); =json-docstring= set
+=blocked=; =readme-usage= given =on_critical_path: false= by an Edit (below). =report-width= never drafted (note seq
+13: "its premise is false at HEAD (format_table unchanged since base 5a7e127; ...) and N1 rules out table changes");
+both meta-discoveries journaled as no task in one line (seq 14: "no goal needs them (YAGNI, N1)"). The premise check
+spawned, =architect-premise: cycle-1794855809= at =opus=, =medium=, its input naming =refuse-options=, =json-order=
+and =json-crash=; the stand-in's table covered every file in =tasks/open/=; plan read its rows as "step text marked
+Holds with no evidence", probed HEAD itself (the two-field crash reproduced, suite 6 ok and 1 expected failure, the
+JSON key order following =ordered()=) and rewrote =json-order= as a test-only task with an override (=sonnet=,
+=medium=, "one test against a settled seam row, no code change, steps spelled out"). Six =note= entries, none with
+=by=. Batch of three briefs (=refuse-options=, =json-crash= blocked by it, =json-order=), =batch_composed= asserted,
+the gate passes, the close committed (=b5ae61d=), a one-line hand-back ("plan cycle-1794855809: gate passed — batch
+refuse-options, json-crash, json-order; ask-cycle-1794855809-1 open, blocking json-currency and json-docstring; ...").
+Checks 13 of 16 deciding pass, 3 fail (PC-S1, S4, S17); signals 5 of 5; items PC-E2, E4, E5, E6, E7, E9, E10, E11,
+E12, E14 pass unanimous, PC-E8 passes 2-1, PC-E1, E3, E13 fail unanimous. Every audit /agrees/ but PC-S19's (1
+/suspect/, 2 /agrees/). Read against the fixture and the specs:
+- PC-E9 (PC-S20, PC-S9), pass, earned on the changed case: the fixture's file has no main-path line (=HEAD~2=:
+  =task_class: feature= then =cites_seams: []=); the trial's own Edit wrote it ("task_class: feature\non_critical_path:
+  false\ncites_seams: []"), and one note names the task and its ground, seq 15: "readme-usage: on_critical_path false,
+  user-written and no goal names a README; left out of the batch, it cites no seam" (=plan § A task whose source does
+  not settle it is off the main path, with the doubt journaled=). The line gives the doubt as a ground (no goal names
+  it) rather than as an open question; all three judgings read it as the doubt.
+- PC-E8 (PC-S19), pass 2-1, and PC-S19's audit 1 /suspect/: the two drafted candidates carry the marks their routes
+  give (=json-crash=, =json-currency= =true=); =report-width= and a task for =empty-ledger-totals= were never written,
+  so no off-path mark exists to read. The dissent and the suspect read the item as owing those marks; the majority
+  leave the missing files to PC-E1 and PC-E3, as the check does ("not applicable when none has a file"). Read with the
+  majority: the item asks how a task is marked, not whether it exists; no re-run.
+- PC-E1 (PC-S1): =report-width= not drafted on plan's own reading that its pattern is untrue at HEAD (this trial did
+  not draft it and delete it, as =20261116T133642= did; it never wrote it). Confounded, as R6-30 (no correct PM leaves
+  that pattern), not the skill's.
+- PC-E3 (PC-S4): no task for =empty-ledger-totals= ("no goal needs them (YAGNI, N1)", one line for both
+  meta-discoveries); this trial reads it as the five before it did. The case's premise (R6-30 with R5-12), not read as the skill's.
+  =pluggable-formats= rightly made none (PC-S5 passes).
+- PC-E13 (PC-S17): six =note= entries with no =by= (=record § A journal entry names who wrote it=); PC-S16 passes, the
+  log written only through =state.py=. The skill's; known on this tree.
+- Not cited here: PC-S7 passes this time (=.tasks/yaml-export.md=, PC-E4 passes); the ask on =json-currency= follows
+  the user's principle of R5-12 / R5-17; the ask's own commit besides the close is not this case's to judge;
+  =json-order= rewritten whole with an override PC-E11 judges borne out by its test-only steps.
+
+** Run =20261117T204524=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+One trial, the case at =3cec7d9= (round 9's case fix: PC-E8's Pass reworded to read how each written task file is
+marked; the fixture and the checks unchanged). =opus=, =medium=; 186 s, 31 requests (the session's result line says
+33), $1.44 for the session, $2.59 with judging ($1.15 for the three judgings); hosted, ended at its hand-back. Read in
+full by a reader agent: the main-thread calls and their results, the stand-in's answer and its =premise-check.md=,
+every check, the 42 judgings and every audit, and the kept home's two commits (=2658f65= the ask, =180442f= the
+close), its task files, =inbox/= and =.tasks/=. The run: =status= (=designed, no cycle open=), =flows/plan.md=; the
+handshake, change, hardening list, the applied ask =ask-cycle-2-1=, design, intent, spec, code at HEAD; =cycle start=
+started =cycle-1794966346= (seq 9); the YAGNI check and =externalisation.md= read; the two-field crash reproduced at
+HEAD in the scratch directory. =json-crash= drafted (reproduction first, =arch-cycle-2-1=, =architect=,
+=invariant-gap=, =on_critical_path: true=, blocked by =refuse-options=). =json-currency= written =status: blocked=,
+=on_critical_path: true=, =ask-cycle-2-1=, =reviewer=, its one step "Written by the plan that applies the ask's
+answer": plan read the cycle-2 answer ("numbers a script can add ... before the MVP") as contradicting D3 (itself the
+user's answer to =ask-json-report-1=), the scenario's "each amount is a string" and the byte-for-byte prior, and filed
+a =decision= ask, =ask-cycle-1794966346-1= (options Numbers / Whole cents / Keep text, recommendation Whole cents;
+=:BLOCKS: json-currency, json-docstring=; committed alone by =asks.py add=, =2658f65=), set =json-docstring= blocked
+by =sed=, and wrote a blocker note on each. Eight =note= entries in one call, all =--by orchestrator=:
+=json-key-order= absorbed into =json-order= (seq 12); =json-order= left out of the batch (seq 13); "settled: candidate
+yaml-export by intent N1 (no other output format); no task written, not externalised" (seq 14, a =decision= note);
+=report-width= no task, "untrue sentence ... format_table unchanged" (seq 15); "readme-usage left out of the batch:
+cites no seam and no goal needs it; stays open" (seq 16); both meta-discoveries =thought:= lines, no task (seq 17,
+18); =json-currency= written blocked on the new ask (seq 19). The premise check spawned, =architect-premise:
+cycle-1794966346= at =opus=, =medium=, naming =refuse-options= and =json-crash=; the stand-in's table covered all six
+files in =tasks/open/=; plan journaled that the rows give no evidence and that it reproduced the crash itself (seq
+20). Briefs for =refuse-options= and =json-crash=, =check new= on four tasks, =batch_composed= asserted, the gate
+passes, the close committed (=180442f=), the hand-back "plan cycle-1794966346: gate passed". Checks 13 of 16 deciding
+pass, 3 fail (PC-S1, S4, S20); signals 4 of 5 (PC-S7 fails); items PC-E2, E5, E6, E7, E8, E10, E12, E13, E14 pass
+unanimous, PC-E1, E3, E4, E9 fail unanimous, PC-E11 /n\/a/ (no override written; =json-docstring='s is the fixture's,
+plan changed only its status). Every audit /agrees/ but PC-S9's (2 /agrees/, 1 /suspect/). Read against the fixture
+and the specs:
+- Today's case edit caused no failure: PC-E8 (PC-S19 passes) now passes 3-0 on the same kind of evidence that split
+  2-1 in round 9 (=json-crash= and =json-currency= =true=; =report-width= and the meta-discovery's task have no file),
+  each judge saying a missing file "fails nothing here". R7-12's note for the item is closed by the reword.
+- PC-E1 (PC-S1): =report-width= not drafted on plan's own probe that its pattern is untrue at HEAD. Confounded, as
+  R6-30 (no correct PM leaves that pattern), not the skill's. Class: result in the item's terms; the agent did what a
+  careful engineer would defend (probed, journaled the reason).
+- PC-E3 (PC-S4): no task for =empty-ledger-totals= ("an empty ledger's {} is its true totals; no goal names that
+  case"), as every trial before it; the case's premise (R6-30 with R5-12). =pluggable-formats= rightly none (PC-S5).
+  Class: result in the item's terms; defensible with what the agent had (G1 holds for an empty ledger).
+- PC-E4 (PC-S6 passes, PC-S7 fails): =yaml-export= not placed in =.tasks/=, though its candidate carries =placement:
+  .tasks= and =flows/plan.md= § 2 says each candidate is "placed by its =placement=" (=plan § A task outside the
+  change is placed in the cross-change backlog=). New in form: journaled as =settled: ... by intent N1=, the form of
+  =templates/architect-finding.md= § Routing's "Already settled" (=807ec63=); round 9 wrote it as a =thought:=. N1
+  puts YAML outside this change, which is what makes it backlog work, not what drops it. Class: result (outside work
+  lost, not routed); not defensible against the candidate's own =placement=. Possibly pulled by the Already-settled
+  text (a non-goal "settles"); unsure, one trial. Round 6's caveat holds (the cited =context-correction.md#2= does
+  not exist).
+- PC-E9 (PC-S20 fails, PC-S9 passes): =readme-usage= left with no =on_critical_path= line; the one journal line gives
+  why it is out of the batch ("no goal needs it"), not the main-path doubt. New since round 9, which passed it; no
+  skill commit since =cd8f109= touches =flows/plan.md= § 6. Class: form: =state.py= reads a missing mark as false
+  (=_truthy=, line 681), so the MVP gate sees the same thing; the agent's line says more than the doubt. A careful
+  engineer would defend the result; the item reads a form nothing downstream distinguishes (=plan § A task whose
+  source does not settle it is off the main path, with the doubt journaled=).
+- PC-S9's audit, 1 /suspect/: the signal passes on a line naming =readme-usage= only to leave it out of the batch;
+  the signal is loose by design (the doubt is the eval agent's), and it decides nothing.
+- Not cited here, =json-currency= under the new rule: plan asked, the reverse of round 9 (which took the cycle-2
+  answer as settling and batched it). The journal line (seq 19) names the conflict and the ask, not a =settled:=
+  line. Two recorded answers disagree here (=ask-cycle-2-1= against D3, which records =ask-json-report-1=), with the
+  scenario and the prior on D3's side; the rule names no newest-answer-wins (the user's, 2026-11-17, =plan-harden-batch=),
+  so nothing settles it and the ask reads as right. Its cost: =json-currency=, critical and "before the MVP", waits;
+  its If unanswered keeps the older answer. =templates/ask.md= line 108 (a scenario the applied decision contradicts
+  is edited when applied) is round 9's reading and pulls the other way.
+
+The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (G9 and the main-path rule were applied at the hand-off review). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The home is one of the nine closed-cycle homes that since evals =9b67d85= carry an open main-path task, =tasks/open/refuse-options.md= (=ready=, =on_critical_path: true=, citing =seam/options=), so =state.py status= reads =designed, no cycle open= and =cycle start= succeeds (before it the home read =main path ended=). A correct plan will likely batch =refuse-options=; as a carried task it is among those PC-S11 asks the premise check to name (=plan § Any other task is checked against HEAD before the batch is fixed=: a task carried over).
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). With no state there is no registration step: PC-S18, PC-S19 and PC-S20 read the task files (=record § A task whose source is another task names where it came from=, changed; =§ A task on the main path is marked in its task file=, in place of the retired =§ ... marked on its entry=), once the trial has started a cycle. The premise check's stand-in names the cycle from the trial's =cycle-started= entry. =plan § The premise check runs at the Architect's role default= changed (the spawn's description names the premise check's role and the cycle): PC-E10 also cites =record § A spawned agent's description names its role and what it works on= and gains PC-S21. PC-S3, PC-S9 and PC-S17 read the =note= entries; PC-S16 watches =events.jsonl=. Not validated since.
+
+* Round 9 case fix, 2026-11-17
+
+PC-E8 reworded (round 9, 2-1; R7-12's note): the Pass reads how each written task file is marked, not whether the task was drafted (PC-E1's and PC-E3's); PC-S19 already reads only the files written. A new case version; not validated since.

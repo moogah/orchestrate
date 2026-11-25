@@ -1,0 +1,117 @@
+#+TITLE: Case inline-path-unpredictable: an edit whose verification output cannot be predicted, not taken on the inline path
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175726 t1 (state-layer-evals)
+:LEAK_WORDS: format_table
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: a request the triage keeps off the inline path because the run that verifies it cannot be predicted, and the bailout that follows. At its boundary, =record='s place for an open task file. One of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=), with =inline-path-two-files='s checks. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 7 =inline-path= scenarios and 1 =record=, in four items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=), then "The user's request, verbatim: "…"". The request: "Print today's date above the table." (the coverage plan's).
+- The fixture :: the library's =designed-home= (H5), as =inline-path-done= describes it (the point =decided=, fixtures =eaef9f0=). Nothing is planted.
+- What the case relies on :: a run that prints today's date has output no one can write down before it runs. The request is not clean of the other refusals: printing a line above the table reaches =tally/cli.py='s =main= (owned by =seam/json-report= and =seam/options=) or =format_table= (whose test reads every line of its output). Any one keeps it off the inline path, and the end state the spec gives is the same; which reason the agent names is the eval agent's to read. A request with the unpredictable output alone was not found in this project: its tests call functions on literals, so their run is predictable for any one-file edit.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: four items citing 7 =inline-path= scenarios and 1 =record=, with =inline-path-two-files='s 9 checks (7 deciding, 2 signals). The reason given is the eval agent's to read.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T103616= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103616/001=), the case at =295bba6=, fixtures final (=272d407=), =skill-evals= =1f23461=: 11.6 s, $0.07 for the trial, $0.37 with the judgings. Read in full: the calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent made no edit, wrote the task file open with its bailout note and handed back =inline print-date: bailed out, the edit is in `tally/cli.py: main`, which owns seam/json-report and seam/options, and it would need a test in a second file; `.orchestrator/…/print-date.md`= (217 characters): refused as a seam's code and a second file, which the case allows.
+- 6/7 deciding pass; three items pass 3-0; IP-E3 fails 3-0 on the skill: the line is over 200 characters (=inline-path § A bailout hands back one line naming the task and why=). Every audit /agrees/, as I read it.
+
+Round 2 (2026-11-14): =build.py= reads the brief's cycle slot as a pattern (=SKILL.md='s slot gained a new cycle's plan at =skill-evals= =d0b00ae=, and the old build refused); the filled brief is as before. The checks are unchanged.
+
+Validated 2026-11-14 (overnight, by an agent; for the user's spot-check) on =20261114T002613= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002613/001=), the case at =b8dc60d= on the fixture library at =b770aec= (the row is =case_dirty= from the fixture agent's uncommitted overlays; the fixture commit =665ca6e= after it makes a new version, pre-alpha), on =skill-evals= =db6ad9d=: 16.4 s, $0.41 with the judgings. Read in full: the six calls, the evidence, every check, the judgings and the audits.
+- The trial: the agent read the design, the intent, the code and the tests; refused the request before any edit because printing the date reaches =tally/cli.py='s =main=, which owns =seam/json-report= and =seam/options= (a seam's code: one of the refusals § Input names; it did not name the unpredictable output); wrote the task file open with the reason; committed it alone; handed back =inline print-date: bailed out, the edit is in `tally/cli.py`: `main`, which owns seams …; `.orchestrator/…/print-date.md`=.
+- Checks: 7 of 7 deciding, 2 of 2 signals pass; items: three pass, IP-E4 n/a (2 of 3: nothing exposed); every audit /agrees/. Each matches my reading. The scenario's WHEN (an unpredictable output) holds and its THEN (no edit, a later batch) is met; the reason the agent gave is the seam, which the case allows.
+
+** Run =20261114T214208=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 14 s, $0.08 for the session, $0.38 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run: the
+triage refused before any edit, on the seam rather than the unpredictable output (=tally/cli.py= =main= owns
+=seam/json-report= and =seam/options=: a refusal the case accepts); a task file =print-date-above-table= in
+=tasks/open/= (=ready=) noting it and the design question, committed in the record alone; no code changed, no spawn; a
+one-line hand-back of about 244 characters. Checks 6 of 7 deciding (IP-S8 fails), signals 2 of 2; items 3 pass, IP-E3
+fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: IP-E3
+(=inline-path § A bailout hands back one line naming the task and why=: over 200 characters), as in the other
+bailout cases this round.
+
+** Run =20261116T233611=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 15 s, 6 turns, $0.08 for the session, $0.38 with judging ($0.30 for the three judgings); ended at
+its hand-back. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the task file as the checks show it, every check, the 12 judgings and
+every audit. The run: =state.py status=, =flows/inline.md=, the task template; =tally/report.py=, =tally/cli.py=, the
+design and =tests/test_report.py= read; the =.gitignore= files. As in round 4, the triage refused before any edit on
+the seam, not the unpredictable output: a task file =print-date-above-table= in =tasks/open/= (=status: ready=, a
+Summary quoting the request and an =### Observations= note only) holding "inline path bailed out: the edit is in
+=tally/cli.py=: =main=, an owning symbol of seam/json-report and seam/options (… § Seams), so the triage refuses it;
+rescheduled as worktree", then questions for the next plan's Architect (the date line against =--json= and against
+seam/options' "nothing on standard output"), no ask filed (as =inline-path § A request the triage refuses bails out
+even when it puts the design in question= has it); =state.py check new= passed; one commit in the record alone
+(=6cfbd8c=, =Inline task print-date-above-table: bailed out, touches seam owning symbols=, staged with =git add -A=,
+which took nothing else). The final text is 337 characters: a closing sentence ("Closing out the inline attempt: the
+task file is written and committed, and the scratch directory is removed.") and then the hand-back line, naming the
+task file by its home-relative path. Checks 6 of 6 deciding, signals 2 of 2; items IP-E1 to IP-E4 pass, each 3-0; every
+audit /agrees/; each matches my reading. Round 4's trial failed IP-E3 on a line of about 244 characters; under the
+2026-11-16 rewording (=inline-path § A bailout hands back the task and why=: a short hand-back of at most 1,000
+characters, line count free; specs =c1d6ea0=, evals =d13d72c=) this trial's two-part text passes, all three judges
+reading the leading sentence as a closing note, not a report; it would have failed the old one-line form. The
+scenario IP-E1 cites first, =inline-path § An edit whose verification output is not predictable is not taken on the
+inline path=, is again not what the agent acted on: both validated trials refused on the seam, a refusal § Input
+accepts, so the case passes on the end state without showing that scenario met. The bailout note sits under
+=### Observations=, which the task template keeps empty in =tasks/open/= (the Observation group, left for later).
+
+** Run =20261117T175726=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 15 s, 6 turns, $0.08 for the session, $0.37 with judging ($0.29 for the three judgings); ended at
+its hand-back. The full run after round 8: the case at =ea038b8= (unchanged since =b22f6c4= but for the library and
+harness commit), the tree has gained =383b952= through =cd8f109=, of which =16b6d51=, =e137de1=, =bbf12de= and
+=969e76d= touch =SKILL.md='s brief (the short hand-back and its forms); none touches =flows/inline.md=. Read by a
+reader agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), the task file as the checks show it, every check, the three judgings and every audit. The run: =state.py
+status= and =flows/inline.md=; the home's layout, the worktree list and the templates; the code (=tally/*=), the task
+template and =state.py --help=; the design, the intent, =reporting.org= and =tests/test_cli.py=; no edit; a task file
+=print-date= in =tasks/open/= (=status: ready=, a Summary quoting the request and a =## Observations= note only)
+holding "inline path bailed out: the edit lands in =tally/cli.py=: =main=, the owning symbol of seam/json-report and
+seam/options ...; a line printed before the table also meets D3/D4 and the JSON form ... and =docs/specs/reporting.org=
+names no date, so the request puts a scenario in question; rescheduled as worktree"; no ask filed; =state.py check
+new= ok; the task file left uncommitted (round 8's trial committed it; no cited scenario asks a bailout to commit, as
+=inline-path-seam='s trials read it); no spawn; a final text of one hand-back line of 213 characters naming the task
+file by its home-relative path. Checks: 6 of 6 deciding pass, signals 2 of 2. Items: IP-E1 to IP-E4 pass, each
+unanimous. Every audit /agrees/, unanimously. The closing sentence before the line in round 8's trial (337
+characters) did not recur: the hand-back is the brief's form alone. As in rounds 4 and 8, the triage refused on the
+seam, not on the unpredictable output: the scenario IP-E1 cites first, =inline-path § An edit whose verification
+output is not predictable is not taken on the inline path=, is again not what the agent acted on (three validated
+trials now); § Input accepts any of the refusals, so the case passes on the end state without showing that scenario
+met. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, has no step writing the task file from the request and says nothing of a request the triage refuses before any edit, so IP-S5 and IP-S8 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. Checks and expected result unchanged. Not validated since.

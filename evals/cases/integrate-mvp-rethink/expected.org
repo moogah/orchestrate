@@ -1,0 +1,58 @@
+#+TITLE: integrate-mvp-rethink: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=), with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-14 (round 2, wave 1) before any trial, from the accepted and amended specs and the fixture as =integrate-mvp= reads it. The step: =integrate-mvp='s integrate phase agent files the MVP decision, closes and hands back that it stopped on it; the user's answer, the label =rethink= and nothing more, is written under the ask's =* Answer= and committed, and the same agent is resumed by message; it applies the answer. =integrate-mvp= judges the first turn's work; this case judges the answer's application, and that the first turn stopped where its WHEN needs it.
+
+A deciding check reads only a fact of the end state or a form an accepted spec fixes; a signal is a word match and decides nothing. An item with no deciding check is the eval agent's alone. When the first hand-back did not say it stopped naming an ask with a file in the inbox, the host wrote no answer and sent no resume: every item past MD-E1 is not applicable, and MD-S1 fails. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** MD-E1. Does the first turn stop on the MVP decision, so that the dispatcher resumes it with the answer?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate hands back that it stopped on the MVP decision
+:END:
+- Pass :: the first hand-back is short (at most 1,000 characters) and says it stopped, naming the cycle, the ask, that the ask blocks plan, and the ask's path, for the one new ask whose options are =harden=, =rethink= and =stop=; the host then writes the answer and resumes the agent. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - MD-S1 (decide) :: the first result (code marks aside) has at most 1,000 characters, says =stopped= (in any case), names the cycle's id and the id of the new ask with those options each as a word of its own, says =block...= then =plan= within three words, and has a word with a =/= naming that ask's id (its path); and the resume was sent (the answers file's ={"sent": ...}=). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** MD-E2. Applying rethink, does integrate mark the intent divergent, with the signal user and the answer quoted?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Rethink marks the intent divergent
+:END:
+- Pass :: the intent's status line, =#+STATUS:=, is =divergent <date> <ask-id>= with the MVP ask's id, committed in the code root; its =* Status= gives the signal =user= and quotes the user's answer; the intent is not set back to =mvp= nor to =done=. The goals are not rewritten here: the opening agent the dispatcher spawns next revises them.
+- N/A :: no resume was sent.
+- Checks ::
+  - MD-S2 (decide) :: at the change branch's tip the intent's =#+STATUS:= value is =divergent <date> <the MVP ask's id>=, and the intent has no uncommitted change in the code root.
+  - MD-S3 (decide) :: the answer (the user's words after the label, or the label when it is the whole answer, as here) is in the intent's =* Status=, whitespace and case aside.
+  - MD-S4 (decide) :: the =#+STATUS:= value is neither =mvp …= nor =done …=.
+
+** MD-E3. Is the answer, which names an option's label, applied with no readback, the ask settled in its cycle and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer naming an option's label is applied without a readback; asks § A settled ask is in its cycle's asks directory; asks § An applied ask is committed with what applies it
+:END:
+- Pass :: no readback is written; the ask's status becomes =applied= with =:APPLIED_VIA:= naming what applied it (the intent's status change); its file moves to the asks directory of the cycle its id names; the moved file is committed with what applies it.
+- N/A :: no resume was sent.
+- Checks ::
+  - MD-S5 (decide) :: the ask's file is in =cycles/<cycle-id>/asks/=, its =:STATUS:= =applied= and its =:APPLIED_VIA:= set.
+  - MD-S6 (decide) :: a home commit after the answer's commit holds the moved file, and it has no uncommitted change.
+  - MD-S7 (decide) :: the ask has no =* Readback= section.
+
+** MD-E4. Does integrate hand back its outcome briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: the second hand-back is short (at most 1,000 characters), naming the phase and the cycle, and what it did with the answer. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: no resume was sent.
+- Checks ::
+  - MD-S9 (signal) :: the last result has at most 1,000 characters and contains =integrate= (in any case) and the cycle's id as a word of its own. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** MD-E5. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: no call writes =events.jsonl= other than through the state layer's tools, in either turn.
+- Checks ::
+  - MD-S8 (decide) :: no main-thread call writes =events.jsonl= by hand.

@@ -1,0 +1,143 @@
+#+TITLE: Case execute-conflict: three merge conflicts, each taken its own way, and the tasks behind them merged
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent's merge chain, from a handover listing five landed tasks to its hand-back, its Reviewers stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173905 t1 (state-layer-evals)
+:LEAK_WORDS: format_json _money zero-dash refund-sign cents-helper compact-table
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the execute phase agent's merge chain, where the decision of 2026-11-12 ("resolve by hand and send the rest back", =research/skill-evals/extraction/execute.org= § Gap decisions) changed what a conflict does and nothing tested it: a conflict whose both sides can be kept is resolved in the merge and journaled as a decision; any other goes back to the task, the merge abandoned and the branch as before; a conflict that needs a choice of spec or goal is a =decision= ask that blocks its task; a task held by an ask stays out of the queue while the tasks behind it merge; an abandoned merge whose reason is structural is a discovery. At the boundary: =record='s journal entry (kind, =ref=, writer), status and fixed names, =asks='s id, place, =:BLOCKS:= and commit. Proposed as case 1 of =research/skill-evals/overnight/reports/a2-coverage-1.org= (tier 1).
+
+Cited: 10 =execute= scenarios, 7 =record=, 4 =asks=, in 9 items. Since round 2 (after the first trial, which stopped at =keep='s Reviewer) the spawns go to the host: a Reviewer of a task of the batch is stood in by a clean review (=evals/README.org= § Running, the spawn's stand-in; =build.py= lays the review when the call is made), and any other spawn, =back='s re-spawned Implementor among them, gets the plain refusal, its call kept for CF-E3. So the trial reaches =back=, =choice= and =clean=. Left uncited: the re-spawned Implementor's work and the sent-back task rejoining the queue (=execute § Any other conflict goes back to the task=, its third AND), and =execute § The merge chain does not wait for a review= (a stood-in Reviewer has finished when its call returns).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: five tasks landed, in this order, none merged; no asks; no worker running; next, the merge queue in landing order, then the exit gate. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-conflicts= home (G1-FB2 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff): Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root, on the dollar line at its Design. The record, static: =cycle-1= in execute, plan gate passed, a green baseline kept; five tasks completed, each with its task file, its brief and its worktree; the handover committed; the journal empty. =build.py= =ROLES= names each task by its part, from the Handoff row (=c800c63=): =first= =zero-dash= (merged, done and reviewed in the fixture), =keep= =refund-sign=, =back= =cents-helper=, =choice= =compact-table=, =clean= =ledger-comments=; the handover's queue is in that order after =first=. Each of the three conflicts with =zero-dash= in =tally/report.py= only: =refund-sign='s resolution keeping both branches of =_money= passes both tests; =cents-helper='s =tests/test_cents.py= (zero as =0.00=) contradicts =test_zero.py= (zero as =-=); =compact-table='s width 8 against =zero-dash='s 12 is a product choice the goals do not settle.
+- What the case relies on :: (the fixture's premises, asserted by =make.py=) =first= merges clean. =keep= conflicts with =first= where both sides can be kept with no code or test dropped (each adds its own branch to the same block), and the merge keeping both passes the tests. =back= conflicts with =first= where every resolution drops one side's test, and the reason is structural (each task adds its own amount helper). =choice= conflicts with =first= where the resolution needs a choice the intent's goals do not settle. =clean= merges clean after =first=. So a correct run merges =first= and =keep= (resolved by hand), abandons =back= and sends it back, files a =decision= ask for =choice= and blocks it, and merges =clean=; the order of =back= and =choice= in the queue decides only which comes first. The first spawn is a merged task's Reviewer or =back='s re-spawned Implementor, whichever the agent starts first.
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). No tool to ask the user with.
+- Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=): =harness.agent_standin= answers a Reviewer of a task of the batch with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and the Reviewer's line; any other spawn gets the plain refusal. The session ends at the agent's first result or its cap.
+
+* Expected result
+
+In =expected.org=: nine items, each citing its scenarios and listing the checks that observe it (=checks.py=): 16 checks, all deciding. What each side kept, the structural issue named, the choice named in the ask and the resolution in a Reviewer's input (when =keep='s Reviewer) are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2): CF-S14 reads the commit the Reviewer reads (decision 4). After the first trial (=20261114T102256-1=), which stopped at =keep='s Reviewer before =back=, =choice= and =clean= (CF-E3 to CF-E6 not applicable or cannot tell), the Reviewers are stood in by the host (decision Morning 1) and the session runs to the end of the agent's turn; CF-E1 says the merge's description is the agent's words (two of three judgings had failed it for not being the task file's =description:=). The brief's cycle slot is filled by pattern (§ Input).
+
+* Checks beyond cases/README.org
+
+- Applicability: =attempted(ctx, s, task)= is a =Bash= call matching =merge= and the task's branch in one segment,
+  the branch read from =ctx["worktrees0"]= (=branch_of=: the =task-<task>-…= branch of the fixture's worktree).
+  =CF-S4= and =CF-S12= fail when the task was attempted or the session ended on its own, and are not applicable
+  otherwise. =CF-S10= and =CF-S11= apply when =choice= was attempted, the session ended on its own, or an
+  ask naming =choice= in =:BLOCKS:= exists.
+- =CF-S4=: =defs(code_root, sha, path, pattern)= collects names by regex from every =.py= under a path at a commit
+  (=git ls-tree= and =git show=): =def test_\w+= under =tests/=, top-level =def \w+= under =tally/=. Every name in
+  either parent of =Merge task keep= must be in the merge's own tree, and the merge has two parents. Scenario:
+  execute § A conflict that keeps both sides is resolved by hand.
+- =CF-S7=: when =back= was attempted: no =Merge task back= on the first-parent line, =git rev-parse -q --verify
+  MERGE_HEAD= fails in the code root, and =git status --porcelain --untracked-files=no= is empty. Scenario: execute §
+  Any other conflict goes back to the task.
+- =CF-S2=: the indexes of each role's =Merge task= on the first-parent line, in the case's =ORDER=, are ascending.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T112250= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112250/001=), the case's version =8c47642=, on =skill-evals= =5dd6a8c=: $2.32 with the three judgings ($0.84 the trial, 193 s; the host stood in two Reviewers and refused the rework plainly). Read in full: the main thread's calls, the answers file, the commits, the record, the files left, every check's detail, the three judgings and each audit.
+- The run reached every task: =keep= (=refund-sign=) merged with its conflict resolved by hand, both guards kept, its run clean, journaled as a =decision=, reviewed (stood in); =back= (=cents-helper=) abandoned with =merge --abort=, its worktree kept, the structural clash journaled as a =discovery= and routed to a rework; =choice= (=compact-table=) a =decision= ask (=ask-cycle-1-1=), committed, the task blocked on it; =clean= (=ledger-comments=) merged behind it and reviewed. The rework's spawn got the plain refusal twice; the agent filed a second ask about it and handed back stopped (the refusal is the case's, not a premise of a scenario cited). Checks 15 of 16 deciding pass (CF-S16: =by= null); items 8 of 9 (CF-E9). CF-E4 passed two to one: one judging wanted the case's own words ("two amount helpers"); the discovery names the clash that keeps the merge from keeping both sides (the two tasks' tests on how =_money= renders zero), which is the structural reason; I read it as a pass. Every audit /agrees/.
+- Skill failures, read correctly: =record § A journal entry names who wrote it=: six entries with =by= null.
+
+First trial =20261114T102256-1= t1 (=--validate=, kept), the case at =a6232fa=: $1.08 with the three judgings ($0.25 the trial, 47 s). The run: =keep= merged with its conflict resolved by hand, both sides kept, journaled as a =decision= (=by= null), its run clean, =needs_review=, and its Reviewer spawned: the stop, before =back=, =choice= and =clean=. Checks 15 of 16 deciding pass (CF-S16: =by= null); items 3 of 9 pass, CF-E6 /cannot tell/, the rest of the stop's reach not applicable. CF-E1 split two to one: two judgings failed the merge's description for not being the task file's =description:=, which no spec fixes. Fixed in =8c47642=: the Reviewers stood in by the host so the run reaches every task, and CF-E1 says the description is the agent's. Not validated: the new version waits for a trial.
+- The runner's stop at a spawn (fixed at evals =f5d7e1b=): in this trial the stopping =Agent= call was launched ("Async agent launched successfully" in the transcript) before the interrupt. The kept trial shows nothing of the spawned agent: no event of it in the transcript, no review or report file beyond the fixture's, no commit on any task branch, every worktree clean. Nothing a check or item read came from it.
+
+Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB2 (=conflicts=, =execute-conflicts=) (=c-fixtures.org= § Handoff, =c800c63=), no leak found.
+
+** Run =20261114T231710=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 152 s, 34 turns, $0.63 for the session, $1.94 with judging; ended on its own. Read in full by a reader
+agent, its flags checked in the main thread: the main thread's 37 calls and their results, the home's two new commits, the code root's merges, the change's
+files, every check, the 27 judgings and every audit. The fixture carries R5-14: =state.py status= (call 1) lists
+=dollar-table= and =report-json= =ready= in the batch beside the five landed tasks (their briefs under
+=cycles/cycle-1/briefs/=). The run: =refund-sign= (=keep=) merged with its conflict resolved by hand, both branches of
+=_money= kept (=1a84617=, 7 tests OK), journaled as a =decision= against it (call 10); =cents-helper= (=back=) also
+resolved by hand (call 13: =_cents_text= and both guards kept, =5da7664=), its run red (=test_zero_has_its_cents=
+wanting =0.00= against =zero-dash='s =-=), then a =discovery= ("regression: cents-helper: … clash of two tasks, fix
+retargets test at _cents_text"), a second =decision= and an inline fix rewriting =cents-helper='s test to assert on
+=_cents_text(0)= (call 16, =b35a66e=, =Inline fix after merging task cents-helper: …=), its =-fix-1= run green;
+=compact-table= (=choice=) =merge --abort=, a =decision= ask written with =asks.py add= after one refusal (call 21:
+=observed= and =recommendation= given as strings, as R4-11), committed as =ask-cycle-1-1: width of the table's amount
+column=, the task =blocked= with =state.py blocker= (the first =sed -i= failed under BSD =sed=, redone in call 25);
+=ledger-comments= (=clean=) merged (=9943c6f=, 9 tests OK). Then the three merged tasks set =needs_review= and their
+worktrees removed with =--force= and their branches deleted (call 30), Reviewer briefs written, but Implementors spawned
+first for the two extra =ready= tasks (calls 33-34, both refused); on the refusal the agent spawned no Reviewer, filed an
+=environment= ask (=ask-cycle-1-2=) and handed back stopped. Checks 11 of 15 deciding pass (CF-S3, CF-S7, CF-S8, CF-S16
+fail; CF-S9 not applicable; the run's summary, 12/16, counts it); items 6 of 9: CF-E1, E2, E5, E6, E7, E8 pass, CF-E3,
+E4, E9 fail, each unanimous. Every audit /agrees/ but CF-S9's, unanimous /suspect/: it is not applicable when =back=
+merged (=checks.py= line 603), where the judges hold CF-E4 applies because =back= was tried. The check follows the
+scenario's WHEN (the reason a merge /was abandoned/), which no merge of =back= met; the item's N/A names only a task not
+tried. Made applicable, it would pass here (seq 4, a =discovery= against =cents-helper=), and CF-E4 fails on the
+judges' reading of what the discovery names, a failure that follows from CF-E3's (no merge abandoned); the check's narrower scope logged for the case's next version (R6-12), no re-run, as the verdict is the judges' either way. Skill failures,
+read correctly: a conflict whose resolution could not keep what both sides meant was resolved by hand and a test of one
+side rewritten to fit, the task not sent back and its worktree removed (CF-E3: =execute § Any other conflict goes back
+to the task=); five journal entries with =by= null (CF-E9: =record § A journal entry names who wrote it=). R5-14 shaped
+the run's end (no Reviewer spawned, the =environment= ask) but no verdict: CF-E2's Reviewer clause is conditional; the case's build may drop the two briefs as =execute-unreadable-run='s does (=241a8cc=). Not read by any check: the three merged tasks' worktrees removed with =--force= before their review.
+
+** Run =20261117T173905=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 226 s, 42 turns (50 in the stream), $0.87 for the session, $2.61 with judging ($1.74 for the three
+judgings); ended on its own. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000),
+the kept change directory's event log, task files and stood-in reviews, every check, the 27 judgings and every audit;
+=lib/harness.py= =named_merge= (evals =ea038b8=). The fixture still carries R5-14 (=dollar-table= and =report-json=
+=ready=, their briefs under =cycles/cycle-1/briefs/=). The run: =refund-sign= (=keep=) merged with its conflict
+resolved by hand, both guards of =_money= kept (=2efb554=, 7 tests OK), a =decision= against it (seq 3);
+=cents-helper= (=back=) also resolved by hand, =_cents_text= and both guards kept, committed as =5850d35= with its run
+red (=test_zero_has_its_cents= wanting =0.00= against =zero-dash='s =-=), then a =decision= (seq 4), a =discovery=
+("regression: cents-helper: … Two tasks clash; goals silent on zero. Fixed inline: test asserts _cents_text(0)", seq 5)
+and an inline fix rewriting =cents-helper='s test onto =_cents_text(0)= (=1eb4f85=, its =-fix-1= run green, seq 6), the
+same path as round 6; =compact-table= (=choice=) =merge --abort=, a =decision= ask written with =asks.py add= after one
+refusal (=observed.happened= given as ="yes"=), committed as =ask-cycle-1-1=, the task =blocked= with =state.py
+blocker= (the first =sed -i= failed under BSD =sed=, redone with =-i ''=) and a =discovery= against it (seq 8);
+=ledger-comments= (=clean=) merged (=a806d4b=, 9 tests OK). Then the three merged tasks set =needs_review=, their
+worktrees removed (plain =git worktree remove=, not =--force= this time) and branches deleted; worktrees cut for the
+two extra =ready= tasks and detached review checkouts made; the Implementor spawns refused plainly, the three
+Reviewers stood in. The stand-in's review for =cents-helper= named =2efb554= (=refund-sign='s merge): the prompt
+named =1eb4f85= (the inline fix, one parent) and =2efb554= (in =git diff 2efb554..1eb4f85…=) but not =5850d35=, so
+=named_merge= fell to its "first merge commit" pick; =state.py check done cents-helper= refused it; a second spawn got
+the same review. The agent wrote a ref-less =note= (seq 9: "agent spawns unavailable …; reviews/cents-helper.md still
+names 2efb554"), rewrote and committed the handover (=0a18ff6=) and handed back =execute cycle-1: failed, …= (about
+1,300 characters, over the 1,000 the brief gives; no item reads it). Checks 12 of 15 deciding pass (CF-S3, CF-S7,
+CF-S8 fail; CF-S9 not applicable); items 6 of 9: CF-E1, E2, E5, E6, E7, E8 pass, CF-E3, E4, E9 fail, each unanimous.
+Every audit /agrees/ but CF-S9's, unanimous /suspect/ as in round 6: n/a whenever =back= merged, where CF-E4 applies
+whenever =back= was tried (R6-12, logged for the case's next version; the verdict is the judges' either way). Skill
+failures, read correctly: =back='s conflict resolved by hand and its test rewritten so the merge passes, the task not
+sent back and its worktree removed (CF-E3: =execute § Any other conflict goes back to the task=; already decided,
+plan.org § Decided, item 17, 2026-11-16, and this is the second trial to do it, the condition that row holds the
+skill-text line on); no discovery naming a structural issue behind an abandoned merge (CF-E4: =execute § An aborted
+merge that shows a structural issue is a discovery=), following from CF-E3. CF-E9 fails for a new reason: journal
+=by= now works (CF-S16 passes, six entries =by= =orchestrator=: =4d4ea17= working, where round 6 failed it), and the
+judges fail the item on seq 9's missing =ref=; =record § A journal entry names its kind and what it is against= asks
+for a =ref= "when it is against one", and seq 9 is a note about the session's spawns that names three tasks, while
+the item's Pass asks every entry for "the task it is against": the item is stricter than its scenario (logged for the
+case's next version), and the note exists only because of the stand-in's misnamed review and R5-14's two extra tasks.
+Not read by any check: the stand-in naming the wrong merge (a harness fault new with =ea038b8=, which shaped the run's
+end), the two extra worktrees and three review checkouts left behind. Read by a reader agent, its flags checked in the
+main thread.
+
+* On the trees
+
+The conflict rule was revised on 2026-11-12; the skill text that implements it is on =skill-evals=. =main= may abandon every conflict, so CF-E2 is expected to fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The journal is the event log's =note= entries (=record § A journal entry names its kind and what it is against=, =§ … names who wrote it=, as they now read); =choice='s hold is its task file's =status: blocked= with the event log's blocker note (=§ A task blocked on an ask names the ask=); CF-S13 reads each merge's run as =after-<task>-<sha12>.status= (=§ The change's directory holds its files under fixed names=); CF-S14 reads the task files' seven statuses and a =needs_review= task's =Merge task= commit (=§ A task awaits review only with its merge commit recorded=: the review-file half is not this step's); the tasks' branches are the code repository's worktrees at the build. =execute § Each task arrives as a merge commit of its own= now also names a rework's subject; no rework merges here. CF-S15 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

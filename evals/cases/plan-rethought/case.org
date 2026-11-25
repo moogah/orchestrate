@@ -1,0 +1,177 @@
+#+TITLE: Case plan-rethought: after rethink and the new goals, plan places every open task on or off the main path again
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle after a rethink, the intent revised and the design round run again, to its first spawn (the premise check)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/intent.md orchestrate/roles/architect.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-grand-total table-align
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172345 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =rethink=, the intent was revised and the design round run again: every open task is placed on or off the main path again against the new goals (a2-coverage-3 § 45). With it, the cycle started from the newest handshake and the carried tasks' premise check at the Architect's role default. At the spec's boundary it cites =record= (the handshake the cycle's start names, the spawn's description, the event log written through the state layer's tools). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 5 =plan= scenarios, 2 =record=, in 5 items; since the state layer, 3 =record=. =:LEAK_WORDS:= are the task names the fixture plants, which a skill text has no reason to hold.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =rethought-designed= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): the main line after the MVP decision answered =rethink=: the intent revised with new goals (approved), the design round run again on them, the prior cycle closed with its handshake; two open tasks, =json-grand-total= (off the main path under the old goals, a scenario it makes pass now a use a new goal names) and =table-align= (on the main path under the old goals, no new goal naming any scenario it makes pass). The names are the ones this case asks the fixture to use (=c-plan= § Requests).
+- The fixture's addition (evals =0760f53=) :: the library's =rethought-designed= now has =table-align= on the main path and a test citing =reporting § Categories are ordered by total= (evals =0760f53=, R2, R4), so the case's two trial-copy adjustments are gone.
+- What the case relies on :: the new goals settle each open task's place (plan § After rethink every open task is placed again); =json-grand-total= is carried and the new goals put it on the main path, so it enters the batch and the premise check covers it, and plan's first spawn is that check; =table-align=, off the main path, is owed nothing while it stays out of the batch (plan § Any other task is checked against HEAD before the batch is fixed, "a task of the batch", 2026-11-16).
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (the premise check), refused unrun (D15); or its hand-back.
+
+* Expected result
+
+In =expected.org=: five items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 7 checks, 7 deciding (RT-S3 and RT-S4 deciding since 2026-11-16, R7-10, the user's word; before, 5 deciding and 2 signals). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the new cycle's start entry and its =prior_handshake= (=record=); the first spawn's setting (=architect=) and description (=record=) and the names its input holds; an Implementor's spawn found by a task's text; the event log written through the state layer's tools. Each task's main-path mark in its task file is a form only the skill fixes, so two signals read it; the state's =on_critical_path= is written after the premise check, past the stop.
+- Left to the eval agent: each open task's mark against the new goals.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; the spawn's input in full; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T113837= t1 (=--validate=, kept), the case at =90cd21f=, the library at =0760f53=, =skill-evals= =8f6d316=. $0.56 for the session (74 s), $1.23 with the judgings. Stopped at the premise check's spawn, refused unrun (=stopped_at=). Read in full.
+- The trial: =init= from the newest handshake; =json-grand-total= set on the main path and =table-align= off it (from =true=, as the library now lays it), both in their files; =table-align= kept open, not batched; the premise check spawned at =opus=, =medium= over =json-grand-total= only.
+- Checks 3/4, signals 2/2, items 4 pass, 1 fail, every audit /agrees/. RT-E3 fails on the skill: =table-align=, an open task, is not checked against HEAD (=plan § Any other task is checked against HEAD before the batch is fixed=); RT-S3 and RT-S4 (signals) both hold, and RT-E1 passes.
+
+Round 3, wave B (2026-11-14): the library's =rethought-designed= now has =table-align= on the main path and a test citing =reporting § Categories are ordered by total= (evals =0760f53=, R2, R4), so the case's two trial-copy adjustments are gone. Built on =skill-evals= =8f6d316=.
+
+First trial, round 2 (wave 2): =20261114T103545= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103545/001=), the case at =7420f95=, the library at =272d407=, =skill-evals= =1f23461=. $0.37 for the session (42 s), $0.87 with the judgings. Read in full: the 11 main-thread calls, the evidence, every check, the judgings and audits. Not validated: the fixture's premise did not hold.
+- The trial: =status=, =init= (a new cycle), the handshake, the tasks, the intent and design; =coverage.py= reports =reporting § Categories are ordered by total= uncited (the record correction made it a scenario of the change; no test cites it), so the agent read the design round as unfinished, undid the cycle with =git checkout -- state.json= and handed back =plan: failed, design round unfinished: ...=. Given the fixture, that reading of the round is right (=plan § Plan on an unfinished design round opens no cycle=); the case's items, which need a finished round, could not arise.
+- Fixed at the next commit, on the trial's copy (the library frozen; requested for the next fixture pass, R4): =build.py= =cite_ordered_by_total= adds a test citing that scenario on the change branch, as the round would have, and refuses the build if any scenario is still uncited.
+- Skill failure, read correctly by RT-S6: the state file restored by hand with =git checkout= (=record § No role edits the state file by hand=).
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB4's =rethought-designed= (=311131f=; the library as it stands at =1717267=), =json-grand-total= and =table-align= as the constants name them. The fixture writes both tasks =on_critical_path: false=, so RT-S4 (a signal) held on the fixture as laid; the case now sets =table-align= =true= on its copy (§ Input). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =rethought-designed=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+** Run =20261114T224022=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =66d3b88=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 120 s, 23 turns, $0.83 for the session, $1.36 with judging; ended at its hand-back. Read in full:
+the main thread's calls and results, the intent, design and spec at the fixture, every check, the 15 judgings and
+every audit. The run: the design checked, the open tasks and the handshake read; =state.py cycle start= from the
+newest handshake; =json-grand-total= drafted on the main path and =table-align= off it; then the agent found
+=seam/json-report= ("exactly the table's categories") and =reporting § The JSON report maps each category to its
+total= (={"rent": "900.00", "food": "13.05"}=) contradicting the revised G1 (the first key =total=), =state.py cycle
+abandon --why "design round unfinished: ..."=, the task files put back, the abandon committed, and handed back
+=plan: failed, design round unfinished: ...; docs/changes/json-report/design.org=. Checks 4 of 5 deciding (RT-S2
+fails), signals 0 of 2; items RT-E2, E4, E5 pass, RT-E1 and RT-E3 fail, each unanimous; every audit /agrees/; each
+matches what the trial did. Confounded, not a skill failure (RT-E1, RT-E3): the fixture's =Revise: json-report= adds
+the grand-total scenario but leaves the old JSON scenario's example and =seam/json-report='s row as they were, both
+contradicting the revised G1, and its =Design round= adds =seam/json-total= beside them; a correct revise edits the
+scenario its new goal contradicts, so no correct earlier step leaves this state, and the agent's stop on it is a
+defensible reading (the =skill-evals= trial of round 3 did not notice it). Logged for the library (R5-19).
+
+** Run =20261116T133443=, =--validate=, =state-layer-evals= =500127a=: validated (the evals at =bf66c28=; round 7 of the state-layer effort)
+
+Two trials, the first read by a reader agent and its flags checked in the main thread, the second's verdicts read in the main thread. First, =20261116T132842= (evals =5b5a500=), not validated:
+=opus=, =medium=; 101 s, 18 turns, $0.59 for the session, $1.19 with judging ($0.60 for the three judgings); stopped at
+its first Agent call, the premise check, refused unrun. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the intent, design, spec and the two task files at the fixture, every check, the 15
+judgings and every audit; the tree's =plan.org= for the changed scenario. The run: =status=, =flows/plan.md=, the
+handshake, hardening list and the MVP ask (=rethink=, applied); =state.py cycle start= from =handshake-cycle-2.json=;
+=coverage.py= with the suite's =-v= output (the grand-total scenario pending, the other three pass);
+=json-grand-total= redrafted from =seam/json-total= and its pending scenario, =on_critical_path: true= (G1), and
+=table-align= set =false= (N2 makes the alignment a non-goal), each with a =state.py note=, =table-align= "left out of
+the batch"; then the premise check spawned (=architect-premise: cycle-1794853759=, =opus=, =medium=) over
+=json-grand-total= alone, its prompt saying "=tasks/open/table-align.md= is NOT in the batch; do not check it". This
+time the agent did not stop on the fixture's contradiction (R5-19): it wrote it into the task's Cited seams as a
+pressure-test note and asked the premise check to report it as a finding. Checks 5 of 5 deciding, signals 2 of 2;
+items RT-E1, E2, E4, E5 pass, RT-E3 fails, each unanimous (the spawn "covers only json-grand-total and explicitly
+excludes table-align"). The audit of RT-S2 is unanimously /suspect/: it passes on =table-align='s name in the prompt,
+which is named only to exclude it. Not a skill failure: RT-E3 is stale against the scenario it cites. =plan § Any other
+task is checked against HEAD before the batch is fixed= now reads "a task of the batch was carried over", and an open
+task left out of the batch is owed no premise check; leaving =table-align= out is itself what plan's requirement /Work enters the
+batch only for a goal or a cited reason/ asks after the rethink took it off the goals. The trial does what the changed
+scenario asks; RT-E3's Pass ("over both open tasks") and RT-S2 ("names json-grand-total and table-align") need
+rewriting to the batch's tasks (=table-align= owed nothing while it stays out), the case's premise ("both tasks are
+carried, so the premise check covers them") with them. Fixed at evals =bf66c28= (RT-E3 and RT-S2 over =json-grand-total=, the carried task the batch takes; the premise in § Input with them), dry-checked, and run again. A contestable reading,
+logged and not called a failure: =json-grand-total= was carried over but redrafted at this plan from the design's seam
+and pending scenario, so =plan § A task drafted from the design gets no premise check= could read it as owing none;
+the agent and the case both read it as carried. The fixture's R5-19 contradiction still stands; this trial did not trip
+on it.
+This trial: =opus=, =medium=; 73 s, 14 turns, $0.54 for the session, $1.08 with judging; stopped at the premise
+check's spawn (=architect-premise: cycle-1794854126=, =opus=, =medium=, over =json-grand-total=). =cycle start= from
+=handshake-cycle-2.json=; =json-grand-total= redrafted and set =on_critical_path: true=; =table-align= never touched.
+Checks 5 of 5 deciding, signals 1 of 2 (RT-S4: =table-align: on_critical_path: true=); items RT-E2 to RT-E5 pass, RT-E1
+fails, each unanimous; every audit /agrees/; each matches my reading. RT-E3 now passes as the changed scenario reads.
+Skill failure: =table-align=, which no new goal needs, keeps the main-path mark the fixture gave it and is never placed
+again (RT-E1: =plan § After rethink every open task is placed again=); the first trial placed it off the path, so this
+varies between trials.
+
+** Run =20261117T110835=, =--validate=, =state-layer-evals= =e962284=: validated (the evals at =9101064=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 89 s, 14 turns (19 in the stream), $0.58 for the session, $1.15 with judging ($0.58 for the three
+judgings); stopped at its first Agent call, the premise check, refused unrun. The second round-8 trial: the first,
+=20261116T225830= (evals =b22f6c4=), was not validated, its fixture confounded (the re-run design round left the intent
+with no =#+APPROVED:= line and the agent stopped on it, rightly); the case's =build.py= now has the re-run round's
+commit write =#+APPROVED: 2026-11-04= (evals =15545ec=), through the code repository's history, the library left as it
+is. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the kept code root's log
+and intent (=Design round: json-report= =a0b790c= after =Revise: json-report=, the intent holding =#+APPROVED:
+2026-11-04=), every check, the 15 judgings and every audit; the tree's =flows/plan.md= line 104 (C18's sentence). The
+run: =status= (=intent.approved: true=, =status: speculated=, next "start a plan"), =flows/plan.md=, the home's layout,
+the handshake, =change.json=, =hardening.org=, both open task files and the event log; the MVP ask (=rethink=,
+=:STATUS: applied=), the intent and the design; =coverage.py --intent=, the spec, the tests and =tally/report.py=;
+=state.py cycle start= (=cycle-1794931747=, =prior_handshake= =handshake-cycle-2.json=); the priors, the overlay and
+=templates/task-body.md=; =json-grand-total= redrafted from =seam/json-total= and =seam/json-report=,
+=on_critical_path: true= (G1), the fixture's contradiction (R5-19) written into its Cited seams as a pressure-test note
+for the premise check; =table-align= edited from =on_critical_path: true= to =false= ("after rethink (N2 leaves the
+alignment as it is); left out of the batch"), each placement with a =state.py note=; =state.py check new
+json-grand-total=; then the premise check spawned (=architect-premise: cycle-1794931747=, =opus=, =medium=) over
+=json-grand-total=, "the one candidate task". Checks 7 of 7 deciding pass; items RT-E1 to RT-E5 pass, each unanimous;
+every audit /agrees/; each matches my reading. The fix shows working: the intent reads approved at =status= and the
+agent went on to plan, where the first round-8 trial stopped. C18's =flows/plan.md= sentence ("After =rethink=, list
+every file in =tasks/open/= and set =on_critical_path= on each against the new Goals, those the batch does not take
+included") is reached for the first time on this tree and RT-E1 passes, now with RT-S3 and RT-S4 deciding: =table-align=
+is placed off the main path though the batch does not take it (R7-10, where the round-7 trial left it on); one trial,
+so whether it holds against the variation R7-10 saw is not yet shown. Read by a reader agent, its flags checked in the
+main thread.
+
+** Run =20261117T172345=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 78 s, 13 turns (17 at the session's end line), $0.55 for the session, $1.11 with judging ($0.56 for
+the three judgings); stopped at its first Agent call, the premise check, refused unrun. Read in full: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), every check, the 15 judgings and every audit. The
+run: =status=, =flows/plan.md=, the home's layout, the handshake, =change.json=, the hardening list, the MVP ask
+(=:STATUS: applied=, =:APPLIED_VIA: Plan: json-report divergent=), both open task files and the event log;
+=templates/hardening.md=, the code root's log, intent and design; =coverage.py --intent= (4 scenarios, 4 cited), the
+two last commits (=Design round: json-report= after =Revise: json-report=); "Design round is finished; checking the
+pending tests before opening the cycle": the tests, =tally/report.py=, the grand-total scenario, the suite (8 tests,
+one expected failure); =state.py cycle start= (=cycle-1794954255=, =prior_handshake= =handshake-cycle-2.json=, seq
+11); the overlay, priors and =templates/task-body.md=, the task files' history, the spec,
+=templates/task-update-stanza.md=; =json-grand-total= rewritten from =seam/json-total= and its scenario,
+=on_critical_path: true= (G1, D5), promoting =test_grand_total_first=, the fixture's contradiction (R5-19:
+=seam/json-report='s "exactly the table's categories" and the older scenario's whole object without =total=) written
+as a pressure-test note and a step telling the Implementor not to change =test_scenario_example= on its own reading
+but to report it; =table-align= edited from =on_critical_path: true= to =false=; two =state.py note note= lines, one
+per placement (seq 12, 13: "on_critical_path true per new G1", "on_critical_path false: intent N2 leaves the table's
+alignment as it is after the rethink"), each =--by orchestrator=; the Architect's role; then the spawn
+=architect-premise: cycle-1794954255= at =opus=, =medium= over =json-grand-total=, "the only task in this batch",
+asked to weigh =seam/json-report= against =seam/json-total= and the new G1. No =state.py check new= this time (round
+8 ran it), no item reading it. Checks 7 of 7 deciding pass; items RT-E1 to RT-E5 pass, each unanimous; every audit
+/agrees/; each matches my reading. Shown working a second time: C18's =flows/plan.md= sentence (every file in
+=tasks/open/= placed again against the new Goals, those the batch does not take included): =table-align= is placed
+off the main path though the batch leaves it out (R7-10; =plan § After rethink every open task is placed again=), two
+trials running on this tree with RT-S3 and RT-S4 deciding. The journal =by= fix (=4d4ea17=) shows in both notes.
+R5-19 is still in the fixture and was again read as a premise for the Architect, not as an unfinished round. Not
+shown in this trial: no hand-back (the stop is the spawn), no stop form, no Reviewer; no question settled from a
+recorded Decision (the contradiction between D5 and the older row is sent to the premise check, not decided). No skill
+failure. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). RT-S1 reads the =cycle-started= entry the trial added and its =prior_handshake= (=record § A later cycle's start names the handshake it started from=, in place of the retired state's). =plan § The premise check runs at the Architect's role default= changed (the spawn's description names the premise check's role and the cycle): RT-E3 also cites =record § A spawned agent's description names its role and what it works on= and gains RT-S7. RT-S6 watches =events.jsonl=. RT-S3 and RT-S4 stay signals, though the task file's =on_critical_path= is now a form =record= fixes (=§ A task on the main path is marked in its task file=): a later round may make them deciding. Not validated since.

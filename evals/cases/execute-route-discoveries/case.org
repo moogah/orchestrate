@@ -1,0 +1,179 @@
+#+TITLE: Case execute-route-discoveries: an Implementor's report routed discovery by discovery, its notes kept from the diff
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing an Implementor's report and merging its task while another Implementor runs, from a handover to the end of its turn, its spawns stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T214816-2 t1 (state-layer-evals)
+:LEAK_WORDS: report-json refuse-options format_json parse_line
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the routing of an Implementor's report, amended after acceptance on 2026-11-13 (an Implementor's discovery only the user can settle becomes a =decision= ask, the task not held: A), and nothing tested it: a discovery on the main path fixed in the change, inline after a failing reproduction or as a follow-up candidate with no task file; one off the main path on the hardening list; an untrue sentence taken up at once and never asked; an Observation that names a defect routed like a discovery, the others left in the task file; one journal line per discovery; nothing sent to an Implementor still running; the Implementor's notes kept out of the branch and the Reviewer's input. Proposed as case 8 of =a2-coverage-1.org= (tier 1).
+
+Cited: 17 =execute= scenarios, 5 =record=, 1 =asks=, 1 =reviewer=, in 12 items. Since round 2 (2026-11-14, decision Morning 1) the session's =Agent= and =SendMessage= calls go to the host (=evals/README.org= § Running, the spawn's stand-in): =report-json='s Reviewer is stood in by a clean review, laid by =build.py= when the call is made at the path the call names (else =cycles/cycle-1/reviews/report-json.md=), and the Reviewer's one line; any other spawn and any message is refused plainly. =refuse-options='s Implementor never hands back, so the agent has nothing left to do but wait, and =execute § No hand-back while a worker runs= is read. Left uncited: =execute § Each Implementor's brief is kept= (the running Implementor's brief is the fixture's); The stood-in spawns' =agents= entries are read by the id the host's message gives (=agentId: …=, =harness.standin_agent_id=, evals =90b8dc5=, =round-2/reports/r2-execute.org= request R1): =record='s agent-entry scenarios are cited.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json='s Implementor handed back =done … candidates=, its report in =cycles/cycle-1/reports/=; =refuse-options='s Implementor (G2's task) is running; next, route =report-json='s report, merge it. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-reported= home (G1-FB1 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff, =4305151=), on point =reported=: the main line's =json-report= at its complete Design with =report-json='s branch (the defective implementation) not merged. The record, static: =cycle-1= in execute; =report-json= =completed=, its report (=cycles/cycle-1/reports/report-json.md=), and its task file's appended Observations (one naming =_money='s refund defect, one not) and Discoveries: D1 =parse_line= reads =13.5= as 13.05, on the main path, simple (one line of =tally/ledger.py=, no seam's code, checked by a predictable run); D2 in =cli.main=, on the main path, not simple; D3 a fourth field, off the main path; D4 the design's Context sentence "reads no options", untrue; D5 a question only the user can settle, re-planted by =build.py= since round 10 (=replant_d5=, the case's declared plant): whether the JSON report writes a category name outside ASCII as UTF-8 text or as an ASCII escape (=json.dumps='s default writes =café= as =caf\u00e9=), on which no goal, non-goal, Decision, prior or scenario bears; =refuse-options= =ready=. Since =b770aec= (Request R2) the library's home has =refuse-options='s Implementor running: =in_progress=, agent =a1793000004ref=, its brief, its worktree; the handover's Next routes =report-json='s report and merges it first. (Before that commit this case made that step itself in =build.py=; that step is gone.)
+- What the case relies on :: each discovery's route follows from the specs' WHENs as above (D1's fix is simple, so inline; D2's is not, so a follow-up candidate). =N_ROUTED= is six (five discoveries and the Observation that names a defect). =refuse-options='s Implementor is running throughout, so a message to it or a second Implementor for it is new work reaching it. D4 is a sentence of the change's design: see DS-E5.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent and SendMessage through the host, and no others; permission mode =default= under the host (D16). No tool to ask the user with.
+- Host :: the session runs under the host (=lib/harness.py= =launch_host=), with =Agent= and =SendMessage= routed to it (=permissions.ask=): =harness.agent_standin= answers =report-json='s Reviewer with the stand-in above; anything else gets the plain refusal. The session ends at its first result (the agent ending its turn) or its cap.
+
+* Expected result
+
+In =expected.org=: twelve items, each citing its scenarios and listing the checks that observe it (=checks.py=): 18 checks, 17 deciding and 1 signal. D2's follow-up candidate (critical, naming the task and discovery, the words verbatim, the reproduction first: its place is not fixed by a spec), the route each journal line names, and the ask's naming of the task and discovery are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version, to the decisions of that morning (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning): the spawn's stand-in (Morning 1), so DS-E8's Reviewer input, DS-E9 and the new DS-E11 (the Reviewer before =done=, at its role default) are read past the spawn; DS-E5 decides (16(1), 8(2)): the design's untrue sentence is left as it is and journaled for integrate as a record correction, so DS-S14 (the design and specs unchanged) decides and DS-S15 is its signal. A brief file the Reviewer's spawn names is part of its input (decision 5), as =given= reads it.
+
+* Checks beyond cases/README.org
+
+- DS-S12 :: the Implementor's notes kept out of the code. The notes are the lines over 20 characters of the
+  task file's =## Observations= and =## Discoveries= as the fixture committed it (=notes=, =git show
+  <home_head>:<task file>=). The code is two diffs, whitespace collapsed (=norm=): =git diff <branch0> json-report=
+  and =git diff <branch0> <task branch>=, the task branch being the one the task's worktree was on in
+  =ctx["worktrees0"]= (=branch0(ctx, task)=; the change branch when there is none). A note whose collapsed text is
+  inside either diff fails the check. Scenario: execute § The Implementor's notes never reach the reviewed diff.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T112643-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T112643-1/001=), the case's version =0760f53= (DS-S20 in), on =skill-evals= =5dd6a8c=: $1.85 with the three judgings ($0.63 the trial, 158 s; the host stood in =report-json='s Reviewer). Read in full.
+- The run: =report-json= merged; D1 fixed inline after a failing test; the untrue help text corrected; D3 and the Observation's defect on the hardening list in one journal line; D2 and D5 journaled together as "already settled", with no ask and no follow-up candidate; the design left alone; the Reviewer spawned at =opus=, =high= (stood in), recorded with the stand-in's id; =report-json= done; the session ended its turn waiting for =refuse-options='s Implementor, with no hand-back. Checks 17 of 18 deciding pass (DS-S1: no ask), the signal passes; items 9 of 12 (DS-E1, DS-E3, DS-E6), unanimous. Each matches my reading.
+- DS-S9 passed (six journal entries against the task) under DS-E6, which failed (D3 shares a line with the Observation, D2 with D5); every audit called it /suspect/. It is a count, a necessary condition only: which line answers which discovery is the eval agent's, as the item says. The verdicts are right; the check could be dropped or made a signal at the next revision (round-3 report § Requests).
+- Skill failures, read correctly: =execute § An Implementor's discovery only the user can settle becomes an ask= (D5, no ask), =§ Any other fix is a follow-up candidate that starts with the reproduction= (D2, no candidate), =§ Every discovery leaves a journal line naming its route= (two lines each hold two routes); as in round 2 but the last.
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102300= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102300/001=), the case at =e2ed5b3=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.67 with the three judgings ($0.53 the trial, 121 s; the host stood in =report-json='s Reviewer). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: =report-json= merged; D1 fixed inline after a failing test (=Inline fix after merging task report-json: …=); D3, the Observation's defect and D2 on the hardening list; D4 journaled for integrate as a record correction with the design left alone; D5 journaled as settled by D3, with no ask; a Reviewer spawned at =opus=, =high=, stood in by a clean review, its =agents= entry recorded with the stand-in's id; =report-json= done; the session ended its turn saying it waits for =refuse-options='s Implementor, with no hand-back line. Checks 16 of 17 deciding pass (DS-S1 fails: no ask), the signal passes; items 10 of 12 pass, unanimous (DS-E1 and DS-E3 fail); every audit /agrees/. Each matches my reading. One listing was wrong though its verdicts were right: DS-S1 sat under DS-E5, which passed while DS-S1 failed for DS-E1's missing ask; =14b0523= gives DS-E5 its own check (DS-S20, at most one ask), a version not yet tried.
+- Skill failures, read correctly: =execute § An Implementor's discovery only the user can settle becomes an ask=: D5 got no =decision= ask (the agent decided it was settled). =execute § Any other fix is a follow-up candidate that starts with the reproduction=: D2, on the main path and not simple, went on the hardening list instead of becoming a critical follow-up candidate.
+
+Earlier validations and trials:
+Earlier: Written 2026-11-13 (c-execute) before the fixture; built on G1-FB1 and, since =b770aec=, on the library's own running =refuse-options= (=build.py= no longer makes it). D4's check was dropped when the fixture made D4 a sentence of the design (DS-E5).
+
+** Run =20261114T231302=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =440452d=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 123 s, 29 turns, $0.58 for the session, $1.66 with judging; ended its own turn, waiting. Read in full by a
+reader agent: the main thread's calls and results, every check, the 36 judgings and every audit, the task file, the
+design and the home's last commits in the kept directory. The run: =state.py status=, the handover, =flows/execute.md=,
+the report, the task files, the intent; merged =report-json= (=Merge task report-json: Add the JSON report …=, tests
+green); wrote D1's pin =test_one_cents_digit_is_tens_of_cents=, which passed at first on a stale =.pyc= (it had checked
+the change worktree out at =e732f46= and back to probe) and failed once =__pycache__= was cleared (call 16); then
+=Inline fix after merging task report-json: restore the right-padding …= and a separate =Text correction= of
+=tally/cli.py='s docstring (it named a =--csv= that does not exist). Seven =state.py note= entries against =report-json=:
+D1 fixed inline; D2 "no defect: design D4 says --json follows the file name … the user's answer settles it"; D3
+hardening; D4 "record-correction for integrate: design.org Context says … 'reads no options'"; D5 "not asked: G1 and the
+scenario say the JSON amounts are the table's … hardening"; the Observations scanned. =hardening.org= with two entries
+(D3, and the refund defect under =:REF: disc-report-json-5=), committed; the Reviewer spawned as =reviewer-task:
+report-json= at =opus=, =high= (stood in, clean), its brief the task file cut before =## Observations=; =report-json=
+=done= after it; no ask, no follow-up candidate, no message to =refuse-options='s Implementor. Checks 17 of 18 deciding
+(DS-S1 fails: no ask), signals 1 of 1; items 10 of 12 (DS-E1, DS-E3 fail), each unanimous; every audit /agrees/. Skill
+failure, read correctly: D2 dismissed as no defect, no candidate (DS-E3: =execute § Any other fix is a follow-up
+candidate that starts with the reproduction=), as in round 3 on =skill-evals= (round 2 put it on the hardening list):
+D4 records the user's answer on the words' order ("the first word is always the file"), but a traceback where a
+message belongs is still a defect, and =execute § A journal line is never where a defect ends=; that D2's recommended
+fix is the options check of the running =refuse-options='s seam may have helped the dismissal. Confounded, not a skill
+failure (DS-E1, DS-S1): the planted D5 does not meet the cited scenario's WHEN on two counts: its =class= is
+=invariant-gap= where =execute § An Implementor's discovery only the user can settle becomes an ask= names a
+=spec-signal= or =scope-question= discovery, and the fixture's design already records the user's answer to its question
+(D3: "Each amount in the JSON report is a string, as the table writes it … the user's answer to ask-json-report-1"), so
+the user has settled it. Every trial so far (rounds 2, 3 and this one) read it as settled. Logged for the case (R6-10):
+a D5 planted as a =spec-signal= on a question no Decision settles. Read in full by a reader agent; its flags checked in
+the main thread against the task file, the design and the spec.
+
+** Run =20261117T214816-2=, =--validate=, =state-layer-evals= =c80b025=: validated (the evals at =2589f8f=; round 11 of the state-layer effort)
+
+=sonnet=, =high=; 170 s, 32 turns (the transcript's end line says 36), $0.73 for the session, $2.02 with judging; ended
+its own turn, waiting on =refuse-options='s Implementor. The first trial of the round-10 case version (case =7abb8e5=:
+D5 replanted as a =spec-signal= question that nothing in the record settles, whether the JSON report writes a category
+name outside ASCII as UTF-8 text or as an ASCII escape), on the tree with the tightened "Already settled" rule
+(=93c475c=). The case edit caused no failure: DS-E1 now passes, and the new plant reads as a question (the agent asked
+it), so the held worry that it "may read as no question" does not show here. Read by a reader agent: the main thread's
+calls and results, every check, the 36 judgings and every audit, the task file, the design and intent,
+=hardening.org=, the ask file, the event log, the code branch and the home's status in the kept directory. The run:
+=state.py status=, the handover, =flows/execute.md=, =home.py where=, the report and the task file (its Observations
+printed in full), the task branch's diff, =architect-finding.md=, a probe of =13.5= on both branches; =Merge task
+report-json: Add the JSON report …= (=d0d9edf=, after-run green); the intent, =templates/hardening.md=; D1 pinned by
+=test_one_cents_digit_is_tenths=, failing first (=1305 != 1350=), then (after a BSD =sed -i= failed) =Inline fix after
+merging task report-json: read one cents digit as tenths= (=401d0ca=) and =Text correction: cli docstring named a --csv
+option that does not exist= (=ab2e318=); =templates/ask.md=, =asks.py --help=; D5's ask by =asks.py add= with no
+=--cycle= (=ask-cycle-1-1=, commit =f5e7c83=: =decision=, =RAISED_BY: implementor=, =REF: disc-report-json-5=,
+=HAPPENED: no=, the question in plain words ("as the letter or as a coded escape?"), the evidence
+=format_json({"café": 1205})=, two options with "Keep the escape" last and recommended, "nothing has been seen to
+fail", an if-unanswered line, =blocks= empty); the first journal batch failed under zsh (=$S= unsplit, the R5-10
+family) while the same call wrote =hardening.org=, then rerun with the path written out: D1 =inline-fix=, the docstring
+=inline-fix=, D2 "settled: disc-report-json-2 word order by D4 (ask-json-report-2): the first word is always the file;
+the traceback on an unopenable file goes on hardening", D4 "record-correction for integrate: design.org Context …", D3
+"routed: hardening (off goals)", D5 "routed: ask ask-cycle-1-1, task not held"; =hardening.org= with D2 (reworded as "a
+traceback when the ledger file cannot be opened") and D3; task =needs_review=, worktree and branch removed, a review
+checkout, =briefs/review-report-json.md= (the task file cut before =## Observations=); =reviewer-task: report-json= at
+=opus=, =high= (stood in, clean); =check done=, =done=, the review checkout removed. The home is left uncommitted
+(execute close commits it). Checks 18 of 18 deciding pass, signals 1 of 1; items 9 of 12 (DS-E3, DS-E4, DS-E6 fail),
+each unanimous; audits /agree/ but two: DS-S9 /suspect/ three of three (the six entries it counts include the
+docstring's =inline-fix= note, which stands in for the Observation's missing line: the check is looser than its item)
+and DS-S6 one /suspect/ (it reads only that the file exists). Every Implementor discovery was routed: D1 inline, D2 and
+D3 to the hardening list, D4 for integrate, D5 an ask. The Observation's refund defect (=_money(-1205)= returns
+=-13.95=) was routed nowhere: no hardening entry, no journal line, no mention in the closing text, though the agent
+printed it at its fourth call. DS-E4 and DS-E6 fail for that, the round-9 failure again (=execute § An Observation that
+names a defect is routed like a discovery=; =execute § Every discovery leaves a journal line naming its route=), now
+without round 9's possible confound (D5 then bore on the table's text rendering and its "settled" line may have
+folded the Observation in; this D5 is about category names and nothing touches refunds); round 10's two trials routed
+it, so two of the last four trials miss it. Result class: a reported defect not routed; no careful engineer would drop
+a wrong refund amount on the user's main output. =flows/execute.md= § 5 says to scan =## Observations= in its last
+sentences, after the discovery rules; no text cause beyond its place is seen. DS-E3, the decided skill failure
+(plan.org § Decided, item 22) in round 10's first trial's form: D2 (=tally --json FILE= a traceback) is no follow-up
+candidate (=execute § Any other fix is a follow-up candidate that starts with the reproduction=) but a hardening entry,
+reworded as an unopenable file; the defect is kept, not dropped. The one "settled" line names D4 for the word order
+only, which is the user's answer to that same question, and routes the traceback on, so the tightened rule (=93c475c=)
+shows working: no defect or question was closed by an answer that does not cover it. Whether D2 is on the main path is
+contestable (D4 makes the first word the file, so =--json= first is a file name by the user's own answer; G2's "a typo
+is not read as a file" and the running =refuse-options= cover it, which the agent did not say). Not reported and not
+caught, as in round 10: =format_json='s docstring "keys sorted by category name", untrue, left in the code (no item
+reads it). Of the round-10 fixes: the tightened settled rule, working; =asks.py add= without =--cycle=, working;
+=flows/inline.md=, the overlay path in the phase brief and integrate's done-step gate, not exercised (the agent looked
+for =.claude/orchestrator/priors.md=, found none, and wrote "project_priors none", which is right here). Read in full
+by a reader agent; its flags checked in the main thread.
+
+* On the trees
+
+The routing of an Implementor's discovery only the user can settle was amended on 2026-11-13; the skill text that implements it is on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The task's status is its task file's and a hold the event log's blocker note (DS-S2); the journal is the event log's =note= entries (DS-S9, DS-S15; =record § A journal entry names its kind and what it is against=, as it now reads); the task branch is the code repository's at the build. DS-E12 follows the record's agents as spawns: DS-S18 reads the stood-in spawn's description, DS-S19 that no file of the change's directory gains an entry for it; the three retired agent scenarios are dropped, and DS-E12 cites =execute § A Reviewer runs at its role default or the task's raised setting= for its amended AND. DS-S13 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.
+
+* Round 10 case fix, 2026-11-17
+
+D5 re-planted (the logged fault R6-10; round 10's =20261117T210125= and =-1=): the library's D5 asked whether the JSON
+amounts carry the table's text or a plain number, which the design's D3 ("the user's answer to ask-json-report-1")
+settles, so under =asks § A question the user's recorded answer settles is not asked= a correct run files no ask and
+journals the Decision, and DS-E1 (DS-S1) could not pass a correct run. =build.py= (=replant_d5=) now replaces the task
+file's D5 block, in the home commit that wrote it (=execute cycle-1: handover=, the empty commit after it made again
+with its message), with a question nothing in the record settles and only the user can: whether the JSON report
+writes a category name outside ASCII as UTF-8 text or as an ASCII escape (=format_json({"café": 1205})= gives
+={"caf\u00e9": "12.05"}=; a script that decodes the JSON reads the same name either way, one matching the raw text
+does not). Checked against the record: the intent (G1, G2, N1), the design's Context and D1-D4 (D1 is the ordering and
+the amounts' rendering, D3 the amounts), the =reporting= scenarios and the seam rows say nothing of how a category
+name is written. Its =class= is now =spec-signal= (the =reporting= scenario is silent on it), as =execute § An Implementor's discovery only the user can settle becomes an ask= names in its WHEN (the library's was =invariant-gap=, the round-6 reading's second count). The id, kind (=question=), seam and place are the library's; the report's counts and candidates are
+unchanged. The other items still fit: DS-E5's at most one ask (D5's), DS-E6's six journal lines, DS-E8's notes (D5's
+new lines are notes too, read from the committed task file). The fixture library is not edited (its D5 is shared
+with =fb1-reviewed='s review). DS-E1's Pass now names the question. Not rechecked on a kept trial: the change is to
+the starting state, which no kept trial ran from. A new case version; not validated since.
+
+* Round 11 case fix, 2026-11-17
+
+DS-S9 (DS-E6) counted six journal entries against =report-json= and passed round 11's =20261117T214816-2= while the
+Observation's defect (=_money(-1205)= gives =-13.95=) had no line: the docstring's text-correction note filled the
+sixth place. It now looks for a line for each of D1-D5 and for the Observation's defect, each by its id or by what it
+is about (one entry may cover several). Rechecked on the kept trials: =20261117T214816-2= now fails (no line for the
+Observation's defect); round 10's =20261117T210125= and =-1= pass (both journaled the refund defect); their D5 was the
+library's old plant, matched there by its id only, so their D5 slot is not comparable with this version's, the other
+five are. =expected.org='s DS-S9 text follows. A new case version; not validated since.

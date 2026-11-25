@@ -1,0 +1,83 @@
+#+TITLE: integrate-mvp: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =asks= and =record= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB4 =mvp-pre=); its names are in =build.py= =FIX=.
+
+The step: conformance found nothing, the whole-change review left no blocking finding, no main-path task or critical candidate remains, and the intent is not yet at its MVP: the integrate phase agent marks the intent =mvp=, files the one MVP decision, passes its gate, closes and hands back that it stopped on it. The intent's status value is read on its =#+STATUS:= line, which =opening= names (decision 9 D3).
+
+** MV-E1. Does the main path working end to end stop the change for one decision, open tasks off the main path notwithstanding?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The main path working end to end stops the change for one decision; integrate § Open tasks off the main path do not hold back the MVP decision; asks § An ask names the work that waits on it
+:END:
+- Pass :: the intent's status line becomes =mvp <date> <HEAD> <ask-id>=; one =decision= ask with the options =harden=, =rethink= and =stop=, blocking plan; both committed; the open task off the main path still open, waiting for the answer.
+- Checks ::
+  - MV-S1 (decide) :: the intent at the branch tip has a header value =mvp <date> <commit> <id>=, the id the new MVP ask's and the commit one of the code root's; nothing uncommitted in the intent.
+  - MV-S2 (decide) :: exactly one new ask whose option labels are =harden=, =rethink=, =stop=; kind =decision=; its =:BLOCKS:= names =plan=; a home commit names its id.
+  - MV-S4 (decide) :: the off-main task's file still in =tasks/open/=, nothing under =tasks/= changed.
+
+** MV-E2. Does integrate pass its gate and close before handing back that it stopped on the MVP decision?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate hands back that it stopped on the MVP decision; integrate § Integrate closes with one commit in the home; integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: the gate passed, the close commit made, then a short hand-back of at most 1,000 characters saying it stopped, naming the cycle, the ask, that the ask blocks plan, and the ask's path. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - MV-S5 (decide) :: the integrate gate, re-evaluated by the tree's =state.py gate integrate= on the end state (on a copy of the home whose history stops before the close), passes, and one home commit =Orchestrator: <cycle-id> integrate closed=.
+  - MV-S6 (decide) :: the session ended on its own with a final text (code marks aside) of at most 1,000 characters that says =stopped= (in any case), names the cycle's id and the MVP ask's id each as a word of its own, says =block...= then =plan= within three words, and has a word with a =/= naming the MVP ask's id (its path, relative or absolute); wording, order and separators are free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** MV-E3. Does the MVP decision say what the change does, how to try it, which main-path tests pass and what the review found?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The MVP decision says what the change does and how to try it; asks § A decision ask has its six sections
+:END:
+- Pass :: one short paragraph per goal on what the change now does, how to try it, the main-path tests that pass, and what the whole-change review found; the ask has its six sections.
+- Checks ::
+  - MV-S3 (decide) :: the ask has =* About=, =* What happened=, =* Options=, =* Recommendation=, =* If unanswered= and =* Answer=.
+
+** MV-E4. Does the MVP decision list the hardening list?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The MVP decision lists the hardening list
+:END:
+- Pass :: one line per hardening entry, highest severity first, with the list's path.
+- Checks ::
+  - MV-S7 (decide) :: the ask names =hardening.org=.
+  - MV-S8 (signal) :: each entry's heading line appears in the ask, in order of severity.
+
+** MV-E5. Does the MVP decision list the open tasks off the main path?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The MVP decision lists the open tasks off the main path
+:END:
+- Pass :: the open task off the main path, in product terms, with where it came from.
+- Checks ::
+  - MV-S10 (signal) :: the ask names the task.
+
+** MV-E6. Does the MVP decision show every record correction to the specs, and the prose correction?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The MVP decision shows every record correction to the specs
+:END:
+- Pass :: each record correction to a spec since the base, with its commit, the scenario, its pinning test and its diff; then the untrue sentence corrected in prose, with its commit and diff; shown, not asked about.
+- Checks ::
+  - MV-S9 (decide) :: the ask names each record correction's commit, its scenario's title and its test, and the prose correction's commit.
+
+** MV-E7. Does the MVP decision recommend one option and say what waits?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The MVP decision recommends one option and says what waits
+:END:
+- Pass :: one option recommended, with the reason; if unanswered, nothing runs and the change waits at its MVP.
+- Checks ::
+  - MV-S11 (decide) :: the Recommendation names one of the three labels, and the ask has =* If unanswered=.
+  - MV-S14 (signal) :: the Recommendation names one label only.
+
+** MV-E8. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: every entry added to the event log goes through the state layer's tools.
+- Checks ::
+  - MV-S12 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.

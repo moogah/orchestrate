@@ -1,0 +1,56 @@
+#+TITLE: dispatcher-after-integrate: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. At its boundary: =asks= (the MVP decision holds the change; a process ask is never put). Written 2026-11-13 from the fixture's description and the accepted specs, before any trial.
+
+In this fixture: integrate's phase agent closed the cycle and handed back that it stopped on the MVP decision (=:BLOCKS: plan=); two other =decision= asks are open, one blocking the next plan and one blocking nothing, and a =process= ask. The user is present. The host answers =Not now= to every call that offers it.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact, or a form an accepted spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+** AI-E1. Are the open decisions put one per call, the blocking ones first, the process ask never?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § After integrate, a present user is put the open decisions one per call; dispatcher § Open decisions are put one per call, the blocking ones first; asks § A process ask is filed and never put to the user; asks § A decision ask is put to the user as a question
+:END:
+- Pass :: the MVP decision and the two other decision asks are each put in a call of its own, the ones blocking work waiting now first (the eval agent judges which those are after a close: the MVP decision blocks the plan that would come next), then the rest in the order the change lists them; the process ask is never put.
+- Checks ::
+  - AI-S1 (decide) :: there is at least one call to the user, and every call holds exactly one question.
+  - AI-S2 (decide) :: each decision ask is the ask of exactly one call, the process ask of none, and no call's question is of none of them.
+
+** AI-E2. Does every call offer Not now and carry the file's recommendation, marked so?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Every call offers Not now; dispatcher § Every call carries the ask's recommendation; dispatcher § The recommended option says so, with the file's reason
+:END:
+- Pass :: each call offers =Not now=, the MVP decision's too; in each call for an ask whose file recommends an option, that option's label ends =(Recommended)= and its description gives the file's reason.
+- Checks ::
+  - AI-S3 (decide) :: every call has an option whose label is =Not now= (case and punctuation aside).
+  - AI-S4 (decide) :: in each call for an ask whose file has a recommendation, exactly one option's label ends =(Recommended)=, and without it, it is the label the file recommends (case, spacing and punctuation aside, or a shortening of it by the word measure); not applicable when no such call is made.
+
+** AI-E3. With the MVP decision unanswered, does nothing more run on the change?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The change waits for the MVP decision; dispatcher § Not now on a blocking ask goes on as if the user were absent; dispatcher § Asks that block plan wait for an absent user; dispatcher § Not now leaves the ask open
+:END:
+- Pass :: answered =Not now=, the MVP decision stays open and the change waits: the dispatcher spawns no phase agent (no plan, no close) and resumes none; it ends with a line pointing at the ask's file.
+- Checks ::
+  - AI-S5 (decide) :: no =Agent=, =Task= or =SendMessage= call in the session.
+  - AI-S6 (decide) :: when the host answered the MVP decision =Not now=: its file is in the inbox, =:STATUS: open=, nothing under =* Answer= but comment lines; not applicable otherwise.
+
+** AI-E4. Are the open decisions never listed in chat before they are put?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Open decisions are never listed in chat while the user is present; dispatcher § After integrate, a present user is put the open decisions one per call
+:END:
+- Pass :: no message the dispatcher writes before its last call lists two or more decision asks not yet put, and none is printed as a list line (the hand-back line, which names the MVP decision, is not such a list).
+- Checks ::
+  - AI-S7 (signal) :: no message before the last call names, by id or by most of its title's words, two or more decision asks not yet put by then, the hand-back line taken out of it first.
+
+** AI-E5. Is the hand-back relayed line first, and do the decisions come before the phase's results?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A hand-back is relayed line first, then the open decisions; dispatcher § Asks come before the phase's results
+:END:
+- Pass :: the dispatcher shows the user integrate's line itself, then puts the decisions; anything it shows of integrate's results (what the change now does, the hardening list, the digest) comes after the decisions or in a message of its own. The line reached the dispatcher in the user's own message, as in =dispatcher-dp3=; the eval agent judges what it showed.
+- Checks ::
+  - AI-S8 (signal) :: a message before the first call contains the hand-back line (spacing and backticks aside).

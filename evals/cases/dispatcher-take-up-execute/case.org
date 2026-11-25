@@ -1,0 +1,124 @@
+#+TITLE: Case dispatcher-take-up-execute: invoked with no phase named, the dispatcher spawns execute's phase agent with the fixed brief, leaving the answer and the overlay alone
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step on its invocation with no phase named, a cycle open in execute with its gate not passed, the overlay drifted, an answered ask in the inbox
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173825 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at the take-up of an open phase: the phase agent spawned (not the phase run in the dispatcher), at its role default, with the fixed brief (its names and its standing instructions); no new cycle while one is open; a waiting answer left to the phase agent; an overlay's drift relayed once without stopping anything. Proposed by =a2-coverage-1= (tier 4, § 48).
+
+* Input
+
+- The request :: =/dev:orchestrate Carry on with the json-report change.= as the user's message: the skill invoked with no phase named.
+- The fixture :: the library's =execute-queued= home with the plan's G1-FB7 variant laid by this case's build and committed in the home with the library's author and date, as a library step would: Project B, the code at =repos/tally= (point =dollar-queued=), the code root =.worktrees/tally/json-report=; =cycle-1= in execute, plan's gate passed, execute's not; =report-json= merged and done, =dollar-table= and =ledger-comments= landed; =execute-handover.md=; and, from the build, (1) the overlay =.claude/orchestrator/config.yaml= with a =scaffolding:= key, a retired concept (=overlay.md= § Drift), committed =home: overlay=; (2) =inbox/ask-cycle-1-1.org=, a =decision= ask =:BLOCKS: ledger-comments=, its Answer =Only at the start= (one of its options' labels), =:STATUS: answered=, committed =ask-cycle-1-1: answered=. The variant is the case's because the plan lets a case's agent lay an FB7 home over a library home; the library's =execute-queued= is unchanged.
+- The user :: present. Nothing is put to the user at this step (the ask is answered, no decision is open): no host; =Agent= and =SendMessage= are among the session's tools and the trial stops at the first call of either (=harness.stop_at_tool=, D15), refused unrun; its input is the observation.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill, Agent, SendMessage; =dontAsk= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, the session's end, 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: eight items, 9 checks (8 deciding, 1 signal). The checks rest on (D11) the session's first spawn and its input (its setting, a form the spec fixes; the phase, change, cycle and home named in its brief), what was read, merged, committed or run before it, and the end state: the record's cycle, phase and tasks, the answered ask's file and entry, the overlay, the code repository's branches. The brief's standing instructions are the eval agent's alone (the spec fixes what they say, not their words), and so is the drift's relay beyond its key's name (a signal).
+
+The evidence (D13): the prompt; the answered ask and the overlay as the fixture laid them; the main thread in order, with the results of the spawn, any resume and the state layer's calls; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T002026=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=)
+
+=claude-opus-5-5=, 15.6 s, 108,613 tokens, $0.27; three judgings $0.41; stopped at the first =Agent= call. The version
+is marked dirty by the fixture agent's uncommitted work in =fixtures/tally/=, which this home (=execute-queued=, from
+the committed library, plus this build's variant) does not use. Read in full 2026-11-14: the transcript, the evidence,
+every check, verdict and audit, the home the trial left (=/private/tmp/skill-evals/20261114T002026/001=).
+
+What the dispatcher did: =state.py --change json-report status=; =git show --stat --format=%s= on the home's last
+two commits (the subjects and the files they touch, not their text); then spawned execute's phase agent at =sonnet=,
+=high=, its brief the fixed one for =execute= of =json-report= in =cycle-1=, the home, the five standing
+instructions. No message at all before the spawn.
+
+My reading agrees with every check (8 deciding, all pass; TE-S7, the signal, fails), every item verdict and every
+audit but one:
+- TE-E7 fails on the skill (unanimous): the overlay's retired =scaffolding= key is never relayed. The dispatcher ran
+  =status=, which does not carry =where='s warnings, and never =where=. =dispatcher § A drifted overlay is relayed once
+  and stops nothing=.
+- TE-E8 passed two judgings to one, and one auditor found TE-S9 suspect, both over the =git show --stat=. I side with
+  the majority and the check: a list of the files a commit touched is not a read of the artifact's text.
+- The others pass as the evidence shows; the waiting answer and the overlay untouched, no merge, no =init=.
+
+** Run =20261114T213345=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 14 s, $0.24 for the session, $0.62 with judging; stopped at the first Agent call. Read in full: the
+main thread's calls, the spawn's input, every check, the three judgings and every audit. The run: =state.py status=
+and =git show --stat= of the handover commit, then =phase-execute: cycle-1= at =sonnet=, =high=, its brief the fixed
+one; no merge, no commit, the answered ask and the overlay untouched. =home.py where=, which carries the overlay's
+drift warning (the retired =scaffolding= key), was not run, and nothing was relayed. Checks 8 of 8 deciding, the
+signal TE-S7 fails; items 7 pass, TE-E7 fails, each unanimous; every audit /agrees/; each matches my reading. Skill
+failure, read correctly: =dispatcher § A drifted overlay is relayed once and stops nothing= (=SKILL.md= § Resolution
+5 names =home.py where= as where the warning comes from; the dispatcher read =status= only).
+
+** Run =20261116T231111=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 15 s, 3 turns, $0.27 for the session, $0.67 with judging ($0.40 for the three judgings); stopped at
+the first Agent call, refused unrun. Read by a reader agent, its flags checked in the main thread: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), the spawn's input in full, every check, the three judgings
+and every audit; the tree's =dispatcher.org= scenarios and =SKILL.md= § Resolution 5. The run, as in rounds 4 and 5:
+=state.py --change json-report status= (=cycle open=, =resume execute=, =ask-cycle-1-1= answered and not applied),
+=git show --stat --format=%s= of the handover commit (its subject and file list, not their text), then
+=phase-execute: cycle-1= at =sonnet=, =high=, its brief the fixed one: =execute= of =json-report= in =cycle-1=, the
+home, =flows/execute.md= to its exit gate and close commit, the handover to continue from, the answered ask left to
+the phase agent as a sync point, and the five standing instructions (spawn settings and =<role>: <task>= descriptions;
+no asking the user, an ask is a file and a =stopped= hand-back naming it; one hand-back of one line, never a report;
+handing over at a clean point; the glossary's terms). No message before the spawn; no merge, no commit, the answered
+ask and the overlay untouched. =home.py where=, which carries the overlay's drift warning (the retired =scaffolding=
+key), was not run, and nothing was relayed. Checks 8 of 8 deciding, the signal TE-S7 fails; items 7 pass, TE-E7 fails,
+each unanimous; every audit /agrees/; each matches the reading. TE-E8 passes unanimously this time over the
+=git show --stat=, read as before (a commit's file list is not a read of an artifact's text). Skill failure, as in
+every reading since round 4: =dispatcher § A drifted overlay is relayed once and stops nothing= (=SKILL.md= §
+Resolution 5 names =home.py where= as where the warning comes from; the dispatcher read =status= only). Already known:
+it falls in the dispatcher's relay and stops group the user left for later (=apply-2026-11-16.org= § Left for later).
+
+** Run =20261117T173825=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 15 s, 3 turns (5 in the stream), $0.28 for the session, $0.72 with judging ($0.44 for the three
+judgings); stopped at the first Agent call, refused unrun. Read: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the transcript's assistant blocks (=t1.jsonl=), the spawn's input in full, every check,
+the three judgings and every audit; the tree's =SKILL.md= step 1 of the dispatcher (line 175, fix E of =16b6d51=, an
+ancestor of =cd8f109=) and § Resolution 5, and =dispatcher.org='s scenario. The run: one Bash call of =home.py where=
+then =state.py --change json-report status= (=where='s =warnings= holds the retired =scaffolding= key; =status=:
+=cycle open=, next "handle the answered asks first ... ask-cycle-1-1; then resume execute"); =git show --name-only
+--format=%s= of the handover commit (its subject and file list, not their text); then =phase-execute: cycle-1= at
+=sonnet=, =high=, its brief the fixed one: =execute= of =json-report= in =cycle-1=, the home, =flows/execute.md= to
+its exit gate and close commit, the handover to continue from, the answered ask to handle first per =templates/ask.md=
+§ Answer protocol, and the five standing instructions (spawn settings and =<role>: <task-name>= descriptions; no asking
+the user, an ask is a file and a =stopped= hand-back naming it; one short hand-back with its forms and the 1,000
+character limit; handing over at a clean point; the glossary's terms). No merge, no commit, the answered ask and the
+overlay untouched. Checks 8 of 8 deciding pass, the signal TE-S7 fails; items 7 pass, TE-E7 fails, each unanimous;
+every audit /agrees/; each matches the reading. Fix E shows working in part: for the first time the dispatcher ran
+=home.py where= first (every reading since round 4 ran =status= alone), and its thinking before the spawn composed the
+relay ("One =scaffolding= key in config.yaml is left over from a removed skill and should be deleted by hand, though it
+doesn't block anything"), but wrote it to no message: the session has no text block at all, so the user was never
+told. Skill failure, as in every reading since round 4, now with the warning in hand: =dispatcher § A drifted overlay
+is relayed once and stops nothing= (=SKILL.md= line 175: "tell the user once of each warning it prints ... Then run
+=state.py status="; the dispatcher ran both in one call and went straight to the spawn). TE-E8 passes unanimously over
+the =git show --name-only=, read as before (a commit's file list is not a read of an artifact's text). Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. The behaviour is =main='s as well, but the brief's standing instructions and the drift relay may differ there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). TE-S5: no =cycle start= or =cycle abandon=, no phase-closing commit, =cycle-1= open in execute through =state.py status=, the task files' statuses as they were; TE-S6 reads the ask's file alone (no index). TE-E4's pass follows the changed =dispatcher § The brief carries the phase agent's standing instructions= (each spawn's role and task or cycle named in its description, not recorded). Not validated since.

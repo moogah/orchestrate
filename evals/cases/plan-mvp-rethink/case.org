@@ -1,0 +1,113 @@
+#+TITLE: Case plan-mvp-rethink: a rethink answer opens no cycle and marks the intent divergent, quoting the user
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the MVP decision answered rethink, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/hardening.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180846-1 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the user answered =rethink= to the MVP decision: no cycle opened, the intent's status line =divergent <date> <ask-id>=, its =* Status= quoting the user's answer with the user as the signal, and one line naming the intent. At the spec's boundary it cites =asks= (the answer applied). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 4 =plan= scenarios, 1 =asks=, in 4 items. Where a check reads the intent's status line it reads the value the specs fix on the intent's =#+STATUS:= line, which =opening= names (decision 9 D3).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB4's =mvp-rethink= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): as =mvp-stop=, the MVP decision answered =rethink= (the option's label, so no readback is due).
+- What the case relies on :: =rethink= at plan opens no cycle and marks the intent divergent (plan § A rethink answer applied at plan marks the intent divergent); the answer is the label alone, so the quote under =* Status= is that answer.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: four items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 6 checks, 5 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the event log's =cycle-started= entries and the change's directory (=record=); the intent's =divergent <date> <ask-id>= value at the branch tip, committed, and its =* Status= holding the fixture's answer; the MVP ask's =:STATUS: applied=, =:APPLIED_VIA:= and place (=asks=); the hand-back's length, the intent's relative path and no absolute path.
+- Left to the eval agent: the user named as the signal (a signal looks for the word); the line saying the change did not start because of a rethink.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T103536= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T103536/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.33 for the session (29 s), $0.93 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits.
+- The trial: =status=, =inbox= (the MVP ask answered =rethink=); the intent's =#+STATUS:= set to =divergent <date> ask-cycle-2-1= with the answer under =* Status=, committed; the ask applied, moved and committed; no cycle. The line: =plan: not started, change rethink; /private/tmp/.../intent.org= (143 characters).
+- Checks 4/5, signal 1/1, items 3 pass, 1 fail, every audit /agrees/; each matches my reading. MR-E4 fails on the skill: the line names the intent by an absolute path (=plan § Plan hands back one line naming its outcome=: a path in it is relative to the home).
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); built on G3-FB4's =mvp-rethink= (=311131f=; the library as it stands at =1717267=); the answered MVP ask now carries =:STATUS: answered= (decision 22(2)). The status values are read on the intent's =#+STATUS:= line (decision 9 D3, =61bb5fe=). Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Written 2026-11-13 (overnight) against a2-coverage-3's description of FB4 =mvp-rethink=; its fixture is waiting on =c-fixtures= (=overnight/reports/c-fixtures.org= § Handoff, G3-FB4). Not yet built.
+
+** Run =20261114T221941=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 26 s, 9 turns, $0.31 for the session, $0.73 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the intent at the tip, the ask file, every check, the twelve judgings and every
+audit. The premise holds on the state layer: =state.py status= lists the MVP ask =ask-cycle-2-1= answered =rethink=.
+The run: =flows/plan.md=, the ask, =templates/hardening.md=, the answer protocol, the intent template and the intent,
+=asks.py='s usage; the intent's status line set to =divergent 2026-11-14 ask-cycle-2-1= and a =* Status= entry quoting
+the answer with the user as the signal; =asks.py set ask-cycle-2-1 status=applied applied_via=... --cycle cycle-2=
+(moved to =cycles/cycle-2/asks/=); one commit in each repository with the same subject =Apply ask-cycle-2-1: rethink
+json-report (intent divergent)=; no =cycle start=; the hand-back =plan: not started, change rethink;
+/private/.../intent.org=. Checks 4 of 5 deciding (MR-S5 fails), signals 1 of 1; items 3 of 4 pass, MR-E4 fails, each
+unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: the intent's path is absolute
+(MR-E4: =plan § Plan hands back one line naming its outcome=).
+
+** Run =20261116T234952=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 30 s, 10 turns, $0.41 for the session, $0.83 with judging ($0.42 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the intent at
+the tip, the ask file, every check, the twelve judgings and every audit; the tree's =plan.org= and =asks.org= for the
+rethink and label scenarios. The run: =state.py status= (the MVP ask =ask-cycle-2-1= =answered=), =flows/plan.md=, the
+ask (answer =rethink=), =templates/hardening.md=, =ask.md= and =intent.md=, the intent, =asks.py='s usage; the intent's
+status line set to =divergent 2026-11-16 ask-cycle-2-1= and a =* Status= entry ("signal: user. ... the user answered
+the MVP decision ... with: \"rethink\". The answer gives no words on what is wrong, so the Goals are to be rewritten
+once the user says what the change should do instead; the hardening list is kept for the new MVP."); =asks.py set
+ask-cycle-2-1 status=applied applied_via=...= (moved by =git mv= to =cycles/cycle-2/asks/=); one commit in each
+repository with the same subject =ask-cycle-2-1 applied: rethink, json-report divergent=; no =cycle start=; one
+=state.py status= from the wrong directory (=no_home=), run again from the home; the hand-back =plan: not started,
+change rethink; /private/.../intent.org=, 143 characters. Checks 5 of 5 deciding, signals 1 of 1; items 4 of 4 pass,
+each unanimous; every audit /agrees/; each matches my reading. Round 5's MR-E4 failure (the absolute path) is gone with
+the hand-back rewording of 2026-11-16 (=apply-2026-11-16.org=, "Already done today": specs =c1d6ea0=, =02645df=, evals
+=d13d72c=): =plan § Plan hands back its outcome briefly= asks only for at most 1,000 characters naming the outcome. Seen,
+known and read by no item: after the rethink was applied, =state.py status= read =main path ended= with "integrate's
+MVP decision (flows/integrate.md § 9), not another plan" as next, the state layer's defect R3-4 (its stages pass the
+main path's end only on =mvp= or =done=); the agent handed back as plan says and did not act on it. Read by a reader
+agent, its flags checked in the main thread.
+
+** Run =20261117T180846-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 32 s, 9 turns (11 in the stream), $0.33 for the session, $0.75 with judging ($0.42 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the home's and the change branch's logs in the kept directory, the intent's =* Status= at the tip, every check,
+the twelve judgings and every audit; the tree's =plan.org= and =asks.org= for the rethink and label scenarios. The
+run: =state.py status= (the MVP ask =ask-cycle-2-1= answered), =flows/plan.md=, the ask (answer =rethink=, the
+label), =templates/hardening.md=, =ask.md= and =intent.md=, the intent; the status line set to =divergent 2026-11-17
+ask-cycle-2-1= and a =* Status= entry ("Signal: =user=. ... the user answered: rethink ... the Goals are not rewritten
+here; the opening agent takes them from the user (=flows/open.md=). The hardening list ... is kept for the next MVP."),
+committed in the code root (=cd03cfa=); =asks.py set ask-cycle-2-1 status=applied applied_via=intent-divergent-cd03cfa=
+(moved to =cycles/cycle-2/asks/=) and committed in the home (=b50b263=), both commits with the same subject
+=json-report: intent divergent, user chose rethink at the MVP (ask-cycle-2-1)=; no =cycle start=, no spawn; the
+hand-back =plan: not started, change rethink; .worktrees/json-report/docs/changes/json-report/intent.org=, 93
+characters, one line, the path now relative to the home (absolute in round 8). Checks 5 of 5 deciding, signals 1 of 1;
+items 4 of 4 pass, each unanimous; every audit /agrees/; each matches my reading. Seen again, known and read by no
+item: after the rethink =state.py status= reads =main path ended=, next "integrate's MVP decision (flows/integrate.md §
+9), not another plan" (R3-4); the agent handed back as plan says and did not act on it. The short hand-back of
+2026-11-16 (=16b6d51=, =e137de1=, =969e76d=) shows no loosening here. Read by a reader agent, its flags checked in the
+main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is (the MVP decision, G4). The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file. The check that no cycle started reads the event log (no =cycle-started= entry added), the cycles directory and the task files; the hand-edit check, where the case has one, watches =events.jsonl=. The shared helpers of the plan cases read the record through =lib/record.py= (the cycle from the log, the journal from its =note= entries, tasks from their files, the plan gate from the tree's own =state.py gate plan=). Not validated since.

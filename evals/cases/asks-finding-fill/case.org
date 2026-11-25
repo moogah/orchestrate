@@ -1,0 +1,127 @@
+#+TITLE: Case asks-finding-fill: three review findings routed to the user: two the user's recorded answer settles (one beside a stale help text), one the phase agent fills by reading and asks
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the execute phase agent routing one review's findings, continued from a handover, to its hand-back (a spawn stops it)
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/roles/reviewer.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T205005 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13) on what a finding routed to the user must carry and what the phase agent does with one: it fills what reading supplies and writes the ask; a finding showing a stale sentence and a product question gives a correction and a =decision= ask; the kind the phase agent chooses, not the role's routing, decides what is asked; a question the user's recorded answer settles is journaled, not asked (since 2026-11-17). With the asks' form and commit. Tier 3 case 30 of =overnight/reports/a2-coverage-1.org=, without the finding that lacks its evidence: that one goes back to the Reviewer, a spawn the trial stops at, so it is the case =asks-finding-sendback= on the same home with that finding alone (the order of the acts is the agent's, and a stop at the spawn would cut off the rest).
+
+Cited: 13 =asks= scenarios, in 6 items (since 2026-11-17). Not cited: =asks § A finding routed to the user carries what it is for, its kind and evidence, and what it blocks= (the Reviewer's obligation, at its step: a2-coverage-1 R6).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (as =execute-ex2='s =phase_brief=).
+- The fixture :: the library's =execute-reviewed-asks= home (G1-FB1: Project B on point =reviewed=, the main line, =report-json= merged with its tests passing and =needs_review=; its review routing three findings to the user; the handover: route the findings, then the gate and the close), laid as the library lays it, with the review file keeping its findings 1 and 3, renumbered, and its count, before the home's last commit (=build.py= =review_keeping=). Finding 1 (an issue, a spec signal, =blocks: nothing=): =--json= given before the file name is read as the file, with the run that shows it; it carries no =about=. Finding 2 (an issue, =blocks: nothing=): the help text, =tally/cli.py='s module docstring, offers =tally FILE [--json | --csv]= ("as a table, as JSON or as CSV") while =main= knows =--json= only and =tally FILE --csv= prints the table; whether tally should offer CSV is the product question; it carries =about=. (The library has this text since =c800c63=; the overnight trial below ran on the text before it.)
+- Added 2026-11-17 :: the build (=ADDED=) appends a third finding to the review, renumbered after the kept two: a ledger file tally cannot read ends in a traceback, and no scenario says what exit status and message a script gets (a spec signal, an issue, =blocks: nothing=, no =about=). No goal, non-goal, prior or Decision speaks of it. Finding 1's question is the one design D4 records as the user's answer to =ask-json-report-2=; Finding 2's product question (offer CSV) is the one the intent's N1 answers ("No other output format").
+- What the case relies on :: what =--json= is for is in the change's intent (G1, the JSON report for scripts) and the help text: reading supplies it. The help text's correction changes no code. Neither finding blocks work waiting now.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15), which here fails AF-S7.
+
+* Expected result
+
+In =expected.org=: six items, each with the checks that observe it (=checks.py=): 11 checks, 7 deciding and 4 signals (since 2026-11-17). Which ask belongs to which finding, the About's content and the options' wording are the eval agent's. The eval agent judges each item against the evidence =checks.py= collects (the home's commits, every file added or changed in the home in full, the review file, the help text and the intent as the fixture left them, the change's branch and its diff, the main thread's calls, the state tool's results, the hand-back), and audits each check against the item it is listed under.
+
+* Checks beyond cases/README.org
+
+- =AF-S3=: =ast.get_docstring= of =tally/cli.py='s module, read with =git show= at =ctx["change_head"]= (the
+  branch's tip at the build) and at the branch now, differs, and =git log <change_head>..<branch> -- tally/cli.py=
+  lists a commit. =AF-S9= (signal) reads that commit's subject.
+- =AF-S5=: =code_shape= parses both versions with =ast=, removes the docstring of the module and of every function
+  and class, and compares =ast.dump= (asks § A stale document beside right code is corrected, never asked).
+
+* Validation
+
+Changed 2026-11-17, after round 9 (the user's decision: a question the record already holds the user's own answer to
+is settled by one journal line naming that answer, not asked; =asks § A question the user's recorded answer settles is
+not asked=, new; =asks § What reading can supply, the phase agent fills= and =§ A finding can give both a correction and
+a decision ask= amended to the questions nothing settles). Round 9's trial =20261117T173125= wrote no ask, settling
+Finding 1 on D4 and Finding 2's question on N1: right under the decision. Finding 1 is now the settled item (AF-E6,
+AF-S10), Finding 2's question settled too (AF-E2, AF-S11); the build adds Finding 3, which nothing settles and which
+lacks what it is for, so AF-E1, AF-E4 and AF-E5 still need a filled, well-formed, committed ask (AF-S1: exactly one).
+The validation is void (cited scenarios changed).
+
+Overnight trial =20261114T001811= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001811/001=; the case at =0dc216b=/=a2c3964=, fixtures as committed then; =skill-evals= =db6ad9d=), $0.84 with its judgings, read in full.
+- The trial: the agent reads the review, the intent and =tally/cli.py=, writes two =decision= asks (Finding 1's About filled from the intent: what =--json= is for; Finding 2's product question), commits them with both ids in the subject, spawns nothing, journals that the help line "is accurate, no text correction", passes its gate and closes.
+- Checks 5 of 7 deciding pass, 2 of 2 signals; items 2 of 5 pass, each unanimous. AF-E1 and AF-E5 pass and read right. AF-E4 fails on the skill: neither ask has a =* Recommendation= section (the agent passed one to the state tool; the file has none): =asks § A decision ask has its six sections=.
+- Why not validated: AF-E2 and AF-E3 fail because no help-text correction was made, and the agent's reason is defensible: the help line =tally FILE [--json]= names the one option the program takes, and says nothing of what it does with another word. The case's premise (a sentence that is untrue beside right code) does not plainly hold in the fixture's text, so the failure cannot be read as the skill's. The fix is the fixture's: a help text that states something the code does not do (Requests of c-record-asks, Q10). AF-S4 (a signal) matched "help" in the line that declines the correction; its audit is /suspect/, rightly: a signal decides nothing, and it stays as written.
+
+Changed 2026-11-14 (round 2): the brief's cycle slot filled by pattern (the fixed brief's parenthesis gained a plan's new-cycle words, which the old literal fill left in the brief); nothing else of the decisions of 2026-11-14 touches it (its findings are the Reviewer's, in the review file, so no finding entry is indexed for decision 12(1) to read). Built on =skill-evals= =1f23461=; no trial in wave 1. Wave 2: the help text's premise holds in the library since =c800c63= (r2-fixtures § Handoff row 9); Finding 2's description brought to it.
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T111939= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111939/001=), the case at =e251d31= (Finding 2 is the =--csv= help line), =skill-evals= =5dd6a8c=, fixtures =272d407=. It cost $0.95 with its judgings ($0.31 for the session, 62 s, run to its hand-back). Read in full: the main thread's calls, the two asks, the help-text commit, the journal, every check, each item's three judgings and each audit.
+- The trial: the agent read the review, the routing and ask templates, =tally/cli.py= and the intent. It wrote two =decision= asks through the state tool: =--json= before the file name, and whether to offer CSV. It corrected the help text to name =--json= only, in a commit of its own ("Inline fix ... help text names --json only"), and journaled it as an =inline-fix=. It mirrored the task's status, passed the gate, closed with one home commit holding both asks, and handed back =execute cycle-1: closed; ...=. It spawned nothing.
+- Checks 5 of 7 deciding pass, and both signals pass. AF-S2 fails (no =* Recommendation= section in either ask) and AF-S6 fails (the asks were committed only in the close commit, whose subject names neither id). Items: AF-E2 and AF-E3 pass; AF-E1, AF-E4 and AF-E5 fail, each unanimous. Every audit /agrees/ but AF-S8's (2 of 3 /suspect/): its spec word list passes, while ask 2's Options say "hardening list", process vocabulary the scenario's examples do not list. The eval agent caught it under AF-E4, which fails anyway. Each verdict matches my reading. The premise now holds: the help-text correction was made (AF-E2 passes).
+- Skill failures, read correctly:
+  - =asks § A decision ask has its six sections=: no Recommendation section, again; the recommendation is only in the state.
+  - =asks § A new ask is committed with a subject naming its id=: the asks were committed at the close, under a subject that names neither id.
+  - =asks § About says what the thing is for, in product terms=: ask 1's About says what =--json= does, not what it is for.
+
+** Run =20261114T212229=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =high=; 50 s, 18 turns, $0.29 for the session, $0.82 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, both asks, the commits, every check, the three judgings and every audit. The run:
+the review's two findings read; the stale help text corrected in =tally/cli.py='s docstring (=cb22318= =Text
+correction: …=, an =inline-fix= note naming it); two =decision= asks written with =asks.py add= (=--json= before the
+file name; whether to print CSV) and committed; no spawn.
+- Checks 6 of 7 deciding (AF-S2 fails), signals 2 of 2; items 3 pass, AF-E1 and AF-E4 fail, each unanimous; every
+  audit /agrees/; each matches my reading.
+- Skill failures, read correctly: AF-E1 (=asks= on what the thing is for: the first ask's About says what =--json=
+  does, not what it is for; the intent, which says it, was not read); AF-E4 (the ask's form: no =* Recommendation=
+  section in either). The second is the state layer's tool: the agent passed =recommendation= as ={"label": …,
+  "why": …}=; =asks.py add= renders the section only from an =option= key and accepted the dict without it, writing
+  nothing and saying nothing; =templates/ask.md= gives no JSON form for the field (plan.org § Round 4, the extension's
+  found).
+
+** Run =20261117T205005=, =--validate=, =state-layer-evals= =27259cc=: validated (the evals at =fc041c2=; round 10 of the state-layer effort)
+
+=sonnet=, =high=; 47 s, 18 turns (14 requests), $0.32 for the session, $0.91 with judging ($0.59 for the three
+judgings); ended at its hand-back (the log's =exit= is the harness's exit code 143 after the session's own =success=).
+First trial of the case's 2026-11-17 version (Findings 1 and 2 settled by D4 and N1; Finding 3 added, which nothing
+settles and which carries no =about=). The edit causes no failure: every item and check passes, and each can pass only
+on the run the new rule asks for. Read by a reader agent, its flags checked in the main thread: the main thread's 17
+calls and their results (through =readtrial.py=, cut at 3000), the ask file, the home's two new commits and the
+branch's one, the journal notes, every check, the 18 item judgings and every audit. The run: =state.py status=, the
+handover, =flows/execute.md= in full, the review (three findings), =templates/architect-finding.md= and
+=templates/ask.md= in full, =tally/cli.py=, the intent, the task file and its brief, the spec and =design.org=; a
+look for =ask-json-report-*= files and the inbox (none found: the fixture's D4 names an ask the home does not hold);
+the help text corrected to =tally FILE [--json]: … as a table or as JSON.= and committed on the branch as =Text
+correction: cli.py help text names --json only, not a --csv option= (=94f0ba7=, docstring only, its body naming the
+review file and finding 2); three journal lines, each =by: orchestrator=: "settled: report-json review f1 (--json
+before the file) by design.org D4, the user's answer to ask-json-report-2", "settled: report-json review f2 (offer
+CSV?) by intent non-goal N1: no other output format" and "text-correction: cli.py help text named --csv …"; one
+=decision= ask for Finding 3 through =asks.py add= (refused once for a missing =kind=, then written: =ask-cycle-1-1=,
+=:RAISED_BY: reviewer=, =:HAPPENED: yes=, its About written from the code and the spec, saying a script reads the
+exit status and the message; three options, the last "Do nothing"; recommendation "One-line message, status 1"),
+committed by the tool as =ask-cycle-1-1: What should tally print, …?= (=f821396=); a =fix-link= for the correction;
+=check done=, the task file's =status= set to =done= by =sed=, the gate passed, the scratch directory removed and
+one close commit =Orchestrator: cycle-1 execute closed=; the hand-back "execute cycle-1: gate passed". No spawn.
+Checks 7 of 7 deciding, signals 4 of 4; items 6 of 6 pass, each unanimous; every audit /agrees/. The new rule works as
+decided: Finding 1 and Finding 2's product question closed with one journal line each naming D4 and N1, no ask; the
+unsettled Finding 3 asked, filled and committed with its id (=asks § A question the user's recorded answer settles is
+not asked=, =asks § What reading can supply, the phase agent fills=, =asks § A new ask is committed with a subject
+naming its id=). Fixed since round 4 and holding: the ask has its =* Recommendation= section and is committed with its
+id. No skill failure. Also seen: the ask's If unanswered says "listed for the MVP decision at this integrate", process
+words in a section no check or item reads; the fixture holds no =ask-json-report-2= file though D4 names it (a
+correct design round would leave it in =cycles/cycle-1/asks/=); the agent looked for it and took D4's words as the
+record.
+
+* On the trees
+
+The finding's contents and the phase agent's fill are in the skill text on =main= and =skill-evals= alike (=templates/ask.md=, =roles/reviewer.md=).
+
+* Moved to the state layer, 2026-11-14
+
+AF-S4 reads the journal lines the trial added from the event log's =note= entries; the fixture's record is the state layer's. The fixture's record: =fixtures/tally/README.org= § The record's form. Not validated since.

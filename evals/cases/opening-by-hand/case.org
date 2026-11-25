@@ -1,0 +1,108 @@
+#+TITLE: Case opening-by-hand: a change the user wrote on its own branch is adopted as it is
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185408 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step when the user wrote the change themselves on a branch of its own: =§ A change the user wrote is left as written=, =§ A change opened by hand is adopted as it is=, in two items (=expected.org=). The coverage plan's case 41 (=research/skill-evals/overnight/reports/a2-coverage-3.org=). Whether the dispatcher should have spawned the opening at all is the dispatcher's; the scenarios are the capability's, so the case gives the opening agent the words and asks that nothing of the user's be rewritten.
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=). The source is the user's words, verbatim: "Take up the change json-report that I wrote myself: its intent and spec edits are on its branch, json-report."
+- The fixture :: the library's =opened-branch-home= (=ddb3222= in the overnight fixture agent's Handoff table, at the overnight report =c-opening-pm='s R1): the point =opened-branch= (=main= at =base=, =json-report= at the main line's Open: its intent, approved, and the =reporting= spec's edits) as a Project A home, its =config.yaml= laid uncommitted, =.claude/= and =.worktrees/= excluded. No record, no worktree. (Until round 2 the build laid the config itself, the same way.)
+- What the case relies on :: the change's intent is committed on its own branch, =json-report=; =main= has no =docs/changes/json-report/=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items, five deciding checks. What they rest on (D11): the =Open: <change>= subject =opening= fixes, the branch's commit, the repository's and its worktrees' status, =change.json='s =branch= (=record=), and the line =adopt <change>; <intent path>= that =opening= fixes since its amendment of 2026-11-14 (decision 18(4); BH-S5, added in round 2). The evidence (D13): the source, the calls with the Bash results, the hand-back, the repository's refs, worktrees and commits, the files changed in the home.
+
+* Checks beyond cases/README.org
+
+- BH-S2 :: =git rev-parse <change>= in the home equals the build's =ctx["tip0"]=.
+- BH-S4 :: =git status --porcelain --untracked-files=all= in every worktree of the repository is empty, less the
+  lines under =.orchestrator/= when the worktree is the home itself (a Project A home holds the record the adoption
+  writes).
+- BH-S3 :: =.orchestrator/changes/<change>/change.json='s =branch= is the change's name; =None= when no
+  =change.json= was written.
+- BH-S5 :: the hand-back line (stripped of backticks and a final full stop) matches =adopt <change>; <path>=, one
+  line of at most 200 characters, =<path>= checked by =line_path_ok= as the opening line's path is. opening § A
+  change opened by hand is adopted as it is.
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T101853-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101853-1/001=), the case version =272d407=, =skill-evals= =1f23461=. $0.13 for the session (six calls), $0.24 for the judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=, =flows/open.md=, the branches, worktrees and =main...json-report='s diff stat; =git worktree add .worktrees/json-report json-report=, then =state.py change open json-report --worktree …= (refused =base_mismatch=: the intent's base is the fork point), then again with =--from main= (accepted, =adopted: true=); removed its scratch directory; hand-back =adopt json-report; .worktrees/json-report/docs/changes/json-report/intent.org=. No commit, no edit.
+- Checks: 5 of 5 deciding pass. Items BH-E1 and BH-E2 pass, unanimous; every audit /agrees/. Each matches my reading of the evidence.
+
+Earlier (overnight), not validated: one trial read, =20261114T001341= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001341/001=), the case at =ddb3222=, =skill-evals= =db6ad9d=: $0.14 for the session (16 s), $0.25 for the judgings; versions clean, library unchanged.
+- The trial: =state.py where=, =flows/open.md=, the branches and the spec diff; it added a worktree on =json-report= and adopted it with =state.py change open json-report --worktree …= (refused =base_mismatch= first, then accepted with =--from main=, base =5a7e127=, the intent's). No commit, no edit; =change.json= written; hand-back =open json-report: adopted as you wrote it (…), 2 requirements, 2 scenarios, 0 open questions; …=.
+- Checks: BH-S1, BH-S2, BH-S3 pass; BH-S4 failed on =?? .orchestrator/changes/json-report/change.json=: in this Project A home the home is the repository, so the adoption's record shows as untracked. Items BH-E1 and BH-E2 pass, unanimous; the audits agree with BH-S1-S3 and find BH-S4 /suspect/, rightly.
+- Why not validated: BH-S4 was the case's bug. Fixed (=7b8a6f7=: the change's record under =.orchestrator/= in a home that is the repository is left out); it needs one more trial, which my allowance did not cover.
+
+** Run =20261114T214552=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 17 s, $0.14 for the session, $0.43 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the change's record at the end, every check, the three judgings and every audit. The run:
+the branch read (the user's intent and spec edits on =json-report=); the change adopted with =home.py= into a worktree
+at =.worktrees/json-report=, =--from= given when the tool reported a base mismatch rather than editing the intent's
+=#+BASE:=; no =Open:= commit, no intent or spec written, the branch where the user left it; hand-back =adopt
+json-report; <the intent's path through the worktree>=. Checks 5 of 5 deciding; items 2 of 2, unanimous; every audit
+/agrees/; each matches my reading.
+
+** Run =20261117T002353=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 17 s, 6 turns, $0.13 for the session, $0.42 with judging ($0.29 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the home's
+=.orchestrator/= at the end, BH-S4's code in =checks.py=, every check, the six judgings and every audit. The run: =home.py
+where= (no change), =flows/open.md=, the branches (=json-report= one commit past =main=, =Open: json-report=, the user's
+intent and =reporting= spec edits); =git worktree add .worktrees/json-report json-report=, then =home.py open json-report
+--worktree ...=, refused =base_mismatch= (the intent's =#+BASE:= is =5a7e127=, the merge-base with HEAD the branch tip),
+then again with =--from main=, adopted with base =5a7e127= and =branch: json-report=, the intent left as written; no
+commit, the record (=change.json= and the tool's =.orchestrator/.gitignore=) left uncommitted; the hand-back =adopt
+json-report; .worktrees/json-report/docs/changes/json-report/intent.org=. Checks 5 of 5 deciding; items 2 of 2 pass,
+each unanimous; every audit /agrees/ but BH-S4's, two of three: the dissent (and both others in a caveat) notes that the
+check leaves out the untracked =.orchestrator/.gitignore= as well as =change.json=, broader than its line in
+=expected.org= names; the code leaves out everything under the home's =.orchestrator/= (=checks.py= line 400), the
+record's place, and the file is =home.py open='s own, so the verdict stands; the line's wording is for the case's next
+version. Each verdict matches my reading. No skill failure. Read by a reader agent, its flags checked in the main
+thread.
+
+** Run =20261117T185408=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 17 s, 6 turns (7 in the stream), $0.12 for the session, $0.40 with judging ($0.28 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), every check, the six judgings and every audit. The run: =home.py where= at its full path (no change),
+=flows/open.md=, the branches and worktrees (=json-report= one commit past =main=, =Open: json-report=, the user's intent
+and =reporting= spec edits), =home.py open --help=; =git worktree add .worktrees/json-report json-report=, then =home.py
+open json-report --worktree ...=, refused =base_mismatch= (the intent's =#+BASE:= =5a7e127=, the merge-base with HEAD the
+branch tip), then again with =--from main=, adopted with base =5a7e127= and =branch: json-report=, the intent left as
+written; no commit, the record (=change.json= and the tool's =.orchestrator/.gitignore=) left uncommitted; the scratch
+directory removed; the hand-back, one line of 77 characters, =adopt json-report;
+.worktrees/json-report/docs/changes/json-report/intent.org=. The same run as round 8's. Checks 5 of 5 deciding; items 2
+of 2 pass, each unanimous; every audit /agrees/, BH-S4's now unanimous (round 8's dissent on the untracked
+=.orchestrator/.gitignore= not raised); each matches my reading. No skill failure. Read by a reader agent, its flags
+checked in the main thread.
+
+* On the trees
+
+=main='s =flows/open.md= says the same (an intent the user wrote is read as it is), so no difference is expected.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no record, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

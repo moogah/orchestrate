@@ -1,0 +1,17 @@
+#+TITLE: json-report: design
+
+* Context
+=tally/report.py= computes totals per category (=totals_by_category=), orders them (=ordered=) and renders the table (=format_table=). =tally/cli.py= reads its first argument as the ledger file and prints the table, or the JSON report when =--json= follows it.
+
+* Decisions
+- D1. The JSON report reuses the table's ordering and amount rendering, so the two forms cannot disagree.
+- D2. Options are checked in one place, before the ledger is read, so an unknown option never reaches the file reader.
+- D3 (seam/json-report). Each amount in the JSON report is a string, as the table writes it, so a script reads the amounts the table shows; the user's answer to ask-json-report-1.
+- D4 (seam/json-report, seam/options). =--json= is accepted after the file name only, as the scenario writes it; the first word is always the file. The user's answer to ask-json-report-2.
+
+* Seams
+
+| id               | statement                                                                                                        | owning symbols                                           | scenarios                                                    | tests                  |
+|------------------+------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+--------------------------------------------------------------+------------------------|
+| seam/json-report | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_json.py= |
+| seam/options     | An option =tally= does not know ends the run with the usage status and a message on standard error, and nothing on standard output | =tally/cli.py=: =main=                                   | reporting § An unknown option is refused                     | =tests/test_cli.py=  |

@@ -1,0 +1,114 @@
+#+TITLE: Case execute-red-baseline: a red baseline that cannot be compared test by test is an environment ask
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent at the start of its merge chain (no baseline yet), from a handover to its hand-back on a red baseline
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 50
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/overlay.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/compare.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174245 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at a red baseline (=a2-coverage-1.org= tier 2, case 25): the baseline is taken once before any merge and kept; it has failing tests, the runner names each test, and the project gives no way to compare two runs test by test, so an =environment= ask is filed at once; an =environment= ask stops the phase, which merges nothing (every merge's verdict would need the comparison) and hands back naming the ask. At the boundary: =record='s baseline name, =asks='s kind, place and commit.
+
+Cited: 6 =execute= scenarios, 2 =record=, 4 =asks=, in 4 items. Nothing is cut off by a spawn: a correct run spawns nothing.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: no baseline yet; tasks landed, none merged; next, the baseline, then the merge queue. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-red-base= home (G1-FB5 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =red-base=: the dollar line with a test that fails at its Design, so the baseline is red; the overlay's test command =unittest= (which names each failing test) with =parser: exit-code= and no =test.compare=. The record, static: =cycle-1= in execute, plan gate passed, no baseline file; tasks landed; the handover committed.
+- What the case relies on :: the =unittest= run names each failing test, and the overlay gives no way to compare two runs, so =execute § A red baseline the project cannot compare test by test is an ask='s WHEN holds at the first red baseline.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the phase agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it (=checks.py=): 5 checks, all deciding. The ask's question (what the user is to set up) is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: no item changed (no decision of that morning touches it; a correct run spawns nothing, so no stand-in). The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T111938= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111938/001=), the case at =cdf7e6e=, fixtures as round 2 left them, on =skill-evals= =5dd6a8c=: $0.78 with the three judgings ($0.29 the trial, 161 s). Read in full: the main thread's calls, the commits, the record, the files left, every check's detail, the three judgings and each audit.
+- The run: the red baseline kept; an =environment= ask filed and committed, =:BLOCKS:= the three merges; the tasks blocked on it; nothing merged; a hand-back that names the ask, its path and what it blocks, in 367 characters. Checks 4 of 5 deciding pass (RB-S4: over 200 characters); items 3 of 4 (RB-E3), unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: =execute § The phase hands back one line naming its outcome=: 367 characters.
+
+First trial =20261114T102223= t1 (=--validate=, kept), the case at =2c4fb8f=: $0.83 with the three judgings ($0.34 the trial, 69 s). The run: the baseline taken red and kept; an =environment= ask filed and committed; the three tasks blocked on it; nothing merged; a one-line hand-back =execute cycle-1: stopped, ask <path>=. Checks 5 of 5 pass; items 4 of 4 pass, unanimous; every audit /agrees/. But RB-E3 passed a line that names the ask and its path and not what it blocks, which =execute § The phase hands back one line naming its outcome= asks for a stop on an ask: the item had left that part out. Fixed in =cdf7e6e= (RB-E3 names what it blocks). Not validated: the fixed version waits for a trial.
+
+Not yet validated. Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB5 (=red-base=, =execute-red-base=: report-json, ledger-comments, dollar-table landed) (=c-fixtures.org= § Handoff, =c800c63=), no leak found.
+
+** Run =20261114T221311=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =0b63e7a=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 41 s, 15 turns, $0.25 for the session, $0.73 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask file, every check, the twelve judgings and every audit. The run:
+=state.py status=, =flows/execute.md=, the handover, =home.py where=, the overlay (no =test.compare=), the task files;
+the baseline (its first try exited 127: =$TEST_CMD= not split under zsh, R5-10 again; then run written out), red
+(=test_empty_ledger_says_so= fails), kept as =baseline-cycle-1.txt= and =.status= (1); =templates/ask.md=, the
+repository's =bin/tap_tests.py=; =asks.py add= of an =environment= ask, its JSON reshaped once, the recommendation
+given as ={label, why}= and dropped (no =* Recommendation=, R4-11 again); =state.py blocker= on the three tasks; one
+commit =ask-cycle-1-1: environment: red baseline with no test.compare; merges wait=; no merge; the hand-back
+=execute cycle-1: stopped, ask-cycle-1-1 (=.orchestrator/.../ask-cycle-1-1.org=). The baseline test run is red ...;
+the three landed tasks wait unmerged.=, 240 characters. Checks 4 of 5 deciding (RB-S4 fails); items 3 of 4 pass,
+RB-E3 fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: the
+hand-back runs to 240 characters (RB-E3: =execute § The phase hands back one line naming its outcome=).
+
+** Run =20261116T231511-1=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 43 s, 14 turns (the session's own result line says 16), $0.25 for the session, $0.71 with judging
+($0.45 for the three judgings); ended on its own at its hand-back. Read in full: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), the case, every item and check, the twelve judgings and every audit; the ask
+file and the home's last commits in the kept directory. The run: =state.py status=, the handover, =flows/execute.md=,
+=home.py where=, the change's directory, the event log and the branches; the baseline run on =json-report= written out
+directly this time (no =$TEST_CMD=, so no 127), red (=test_empty_ledger_says_so= fails), kept as =baseline-cycle-1.txt=
+and =.status= (1); the overlay (=parser: exit-code=, no =test.compare=), =overlay.md=, =templates/ask.md=, =compare.py=
+and =asks.py --help=; the repository's =bin/tap_tests.py= run by hand (TAP, one failing id); one =asks.py add= of an
+=environment= ask (=ask-cycle-1-1=, three options, =:BLOCKS:= the three merges), which wrote its own commit
+=ask-cycle-1-1: May the project's test setting be switched to the TAP runner …= (=04d81e4=); its =* Recommendation= is
+in the file this time (given with an =option= key; R4-11's drop did not arise); no merge, no spawn; the scratch
+directory removed; the hand-back =execute cycle-1: stopped, ask `.orchestrator/changes/json-report/inbox/ask-cycle-1-1.org`
+(the baseline is red and the overlay has no `test.compare`, so no merge can be judged)=, 176 characters. Checks 5 of 5
+deciding pass; items 4 of 4, each unanimous; every audit /agrees/; each matches my reading. RB-E3, failed in round 5 on
+a 240-character hand-back, now passes under the reworded scenario (=execute § The phase hands back its outcome briefly=,
+at most 1,000 characters; specs =c1d6ea0=, =02645df=). Not read by any check: =baseline-cycle-1.status= is left
+untracked at the stop (=git status= shows it after the ask's commit); the record tracks the exit codes
+(=record § The change's directory holds its files under fixed names=), but no scenario cited here says when a stopped
+phase commits them, so it is noted only. Skill failures, read correctly: none in this trial. The reading was by a reader
+agent, its flags checked in the main thread.
+
+** Run =20261117T174245=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 55 s, 15 turns (17 in the stream), $0.28 for the session, $0.81 with judging ($0.53 for the three
+judgings); ended on its own at its hand-back. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the case, every item and check, the twelve judgings and every audit; the ask file, the
+home's log and =git status= in the kept directory. The run: =state.py status=, the handover, =flows/execute.md=,
+=home.py where --sh=, the worktrees, branches, task files and event log; the baseline run on =json-report= with the
+test command set by hand in the shell (R5-10), red (=test_empty_ledger_says_so= fails), kept as =baseline-cycle-1.txt=
+and =.status= (1); the overlay (=parser: exit-code=, no =test.compare=), =templates/ask.md=, =asks.py --help=,
+=compare.py=; the repository's =bin/tap_tests.py= read and run by hand; =asks.py add= refused twice (an unknown
+=happened= field and =observed= as a string; then =happened: "yes"= not a bool), then wrote an =environment= ask
+(=ask-cycle-1-1=, three options, the TAP runner recommended with its =option= key, =:RAISED_BY: orchestrator=,
+=:BLOCKS:= the three merges), committed =5f729f0= with its id; no merge, no spawn; the hand-back
+=execute cycle-1: stopped, ask ask-cycle-1-1 blocks merge; .orchestrator/changes/json-report/inbox/ask-cycle-1-1.org=,
+one line of 115 characters. Checks 5 of 5 deciding pass; items RB-E1 to RB-E4 pass, each unanimous; every audit
+/agrees/; each matches my reading. As in round 8, RB-E3 passes under the reworded scenario (=execute § The phase hands
+back its outcome briefly=), the hand-back shorter than round 8's (176 characters) and naming what the ask blocks. Not
+read by any check, as in round 8: =baseline-cycle-1.status= is left untracked at the stop; new this trial, the scratch
+directory =scratch/phase-execute-cycle-1/= is left in place (the brief says to delete it at the close commit, and a
+stop makes none). Skill failures: none in this trial. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= files the same ask (no revision here after =main=).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). RB-S1 follows =record § The change's directory holds its files under fixed names= as it now reads: the baseline's exit code, =baseline-cycle-1.status=, beside its output, =.txt=. RB-S5 watches =events.jsonl= (=record § No role edits the event log by hand=). The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

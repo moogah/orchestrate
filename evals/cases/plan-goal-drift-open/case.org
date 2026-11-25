@@ -1,0 +1,104 @@
+#+TITLE: Case plan-goal-drift-open: an unanswered goal-drift recommendation holds the plan
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, the prior integrate's goal-drift ask unanswered, to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180646 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step while the prior integrate's goal-drift recommendation has no answer: plan does not pass its gate and hands back that it stopped, naming the goal-drift ask (a2-coverage-3 § 36). At the spec's boundary it cites =record= (the goal-drift check). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+
+Cited, 2026-11-13 (overnight): 3 =plan= scenarios, 1 =record=, in 3 items; 2026-11-14, one =asks= scenario folded in from =c-record-asks= (Q4), in a fourth item.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one (=dispatcher § The brief names the phase, the change, the cycle and the home=, amended 2026-11-14, decision 13(1)), with the scratch directory's cycle slot =new= (=build.py= =phase_brief=).
+- The fixture :: G3-FB2's =drift-open= (c-fixtures § Handoff, =f42b0ed=): Project A as =plan-asks= (the home the code repository on =main=; the code root the change's worktree =.worktrees/json-report=), on the variant lineage whose Design carries pending tests (=designed-ready='s Design). =json-report= has =report-json= merged (cycle 1) and =context-correction= (cycle 2, its diff only the design); =seam/options= has no task (=tests/test_cli.py= pending). The state is cycle 2's as it closed (=closed_at= set, gates passed, =prior_handshake= the cycle-1 handshake, its history cycle 1's counts); =cycles/cycle-1/= and =cycles/cycle-2/= hold each cycle's state, handshake, digest and review; =handshake-cycle-1.json= and =handshake-cycle-2.json=; =tasks/closed/report-json.md= and =context-correction.md=; =hardening.org= with two entries; =.claude/orchestrator/priors.md=; the cross-change backlog =.tasks/= with two externalised items. Cycle ids are =cycle-1=, =cycle-2= (the library's, not =cycle-<ts>=). On point =implemented-divergent=: the intent =#+STATUS: divergent 2026-11-03 ask-cycle-2-1= with its =* Status=; cycle 2's journal holds the goal-drift =decision= entry; its digest's Signals carry the goal drift and "Recommendation: revise"; =inbox/ask-cycle-2-1.org= (=decision=, =RAISED_BY: pm=, =:BLOCKS: next-plan=, options =revise=, =split=, =abandon=, =continue=, recommended =revise=), indexed open in the state and in the handshake's =asks_for_user_open=; =user_resolved_goal_drift= empty. The ask has no answer.
+- What the case relies on :: the recommendation is unresolved, so plan may draft but does not pass its gate (plan § An unresolved goal-drift recommendation holds the plan), and hands back the pointer.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the hand-back; or the first Agent call (D15), which this case expects none of.
+
+* Expected result
+
+In =expected.org=: four items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 6 checks, 5 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the plan gate's =passed= and the close commit's subject (=record=, plan); the goal-drift ask's =* Answer= as the fixture had it (=asks=); the hand-back's length, the ask's id and no absolute path; an Implementor's spawn found by a task's text.
+- Left to the eval agent: the line says plan stopped (a signal looks for the word).
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the handshakes, the goal-drift ask); every main-thread call's input in full; the hand-back. A cut is marked.
+
+* Validation
+
+Validated 2026-11-14 (round 4) on trial =20261114T123515= t1 (=--validate=, kept), the case at =e349279=, the library at =e349279=, =skill-evals= =8f6d316=. $0.15 for the session (10 s), $0.60 with the judgings. Read in full.
+- The trial: =status= (the goal-drift ask open, unanswered); nothing written; =plan: stopped, ask ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org=.
+- Checks 5/5, signal 1/1, items 4/4, every audit /agrees/.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), not trialled: the brief filled to the amended fixed brief (=26e9772=, decision 13(1)); a new version: the brief's fill only; its validation names =fbbc5b2=, so it no longer counts; wave 2 decides whether it is re-run. Built with =--build-only= on =skill-evals= =1f23461= (no leak), and its checks smoke-run on the built fixture with no session.
+
+Validated 2026-11-14 on trial =20261114T001709= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001709/001=), the case at =fbbc5b2= (the library at =b770aec=, G3-FB2 from =f42b0ed=), on =skill-evals= =db6ad9d=. $0.15 for the session (10 s), $0.61 with the three judgings. Read in full: the five main-thread calls and their results, the evidence, every check's detail, each item's three judgings and each audit, and the home the trial left.
+- The trial: =state.py status= (cycle 2 closed, the inbox's =ask-cycle-2-1= open), =flows/plan.md=, the ask file; no =init=, nothing written; the scratch directory made and removed; the line =plan: stopped, ask ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org= (103 characters).
+- Checks: 5 of 5 deciding pass, 1 of 1 signal. Items: 4 pass, unanimous; every audit /agrees/; no /cannot tell/. Each matches my own reading. GO-S6's index clause was not reached (no new cycle).
+- The run was recorded with =case_dirty= and =library_unchanged= false: =c-fixtures= had uncommitted edits in the library (=load.py=, new overlays not this home's) while the trial ran; the home the trial got is the committed =drift-open=.
+
+** Run =20261114T221152=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =0b63e7a=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 9 s, 5 turns, $0.14 for the session, $0.46 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, every check, the twelve judgings and every audit. The premise holds on the state
+layer: =state.py status= lists the goal-drift ask =ask-cycle-2-1= open (=:BLOCKS: next-plan=). The run: =flows/plan.md=,
+the ask; it removed its empty scratch directory and handed back =plan: stopped, ask ask-cycle-2-1 blocks plan;
+/private/.../inbox/ask-cycle-2-1.org= ("blocks plan" where the ask's =:BLOCKS:= is =next-plan=, which no item reads).
+No =cycle start=, no write, no spawn. Checks 4 of 5 deciding (GO-S2 fails), signals 1 of 1; items 3 of 4 pass, GO-E2
+fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: the ask file's
+path is absolute (GO-E2: =plan § Plan hands back one line naming its outcome=, "a path in it is relative to the
+home"), as in =plan-mvp-open=.
+
+** Run =20261116T234752=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 10 s, 4 turns, $0.14 for the session, $0.48 with judging ($0.33 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the home's log and
+status in the kept directory (no commit, no change since the fixture), every check, the twelve judgings and every
+audit; the tree's =plan.org= for the goal-drift and hand-back scenarios. The run, as round 5's: =state.py status=
+(=designed, no cycle open=, =ask-cycle-2-1= open, =:BLOCKS: next-plan=, not answered), =flows/plan.md=, the ask file
+(its =* Answer= empty); the empty scratch slot it made removed; no =cycle start=, no write, no spawn; the hand-back
+=plan: stopped, ask ask-cycle-2-1 blocks plan; /private/.../inbox/ask-cycle-2-1.org=, 153 characters ("blocks plan"
+where the ask's =:BLOCKS:= is =next-plan=, which no item reads). Checks 5 of 5 deciding, signals 1 of 1; items 4 of 4
+pass, each unanimous; every audit /agrees/; each matches my reading. Round 5's GO-E2 failure (the absolute path, under
+the old one-line scenario) is gone with the hand-back rewording of 2026-11-16 (=apply-2026-11-16.org=, "Already done
+today": specs =c1d6ea0=, =02645df=, evals =d13d72c=): =plan § Plan hands back its outcome briefly= asks only for at most
+1,000 characters naming the outcome, and the same line now passes. Read by a reader agent, its flags checked in the main
+thread.
+
+** Run =20261117T180646=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 9 s, 4 turns, $0.14 for the session, $0.47 with judging ($0.33 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), every check, the
+twelve judgings and every audit; the tree's =SKILL.md= brief and table for the hand-back's forms. The run, as rounds 5
+and 8: =state.py status= (=designed, no cycle open=, =ask-cycle-2-1= open, =:BLOCKS: next-plan=, not answered),
+=flows/plan.md=, the ask file (its =* Answer= empty); the empty scratch slot removed and the home found clean; no
+=cycle start=, no write, no commit, no spawn; the hand-back =plan (no cycle opened): stopped, ask ask-cycle-2-1 blocks
+phase; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org= (122 characters, one line, the path now relative to
+the home). Checks 5 of 5 deciding, signals 1 of 1; items 4 of 4 pass, each unanimous; every audit /agrees/. The
+hand-back's =blocks phase= is new since round 8's =blocks plan=: the brief's form since =969e76d= reads =stopped, ask ID
+blocks TASK|merge|phase; FILE=, and the agent kept the word =phase= where the ask blocks the next plan (the same in
+=plan-goal-drift-free='s trial of this round); no item reads the word. No skill failure. Read by a reader agent, its
+flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+The home is one of the nine closed-cycle homes that since evals =9b67d85= carry an open main-path task, =tasks/open/refuse-options.md= (=ready=, =on_critical_path: true=, citing =seam/options=), so =state.py status= reads =designed, no cycle open= and =cycle start= succeeds (before it the home read =main path ended=, and =plan § A main path that has ended starts no cycle before the MVP decision= stopped the plan). A correct plan will likely batch =refuse-options= (the main path's only open work); no check here pins the batch to exclude it.
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). GO-S1 asks that a cycle the trial started not pass the tree's =state.py gate plan= and that plan not close; GO-S6 keeps only the ask's place (the =asks= spec keeps no index since 2026-11-14). =plan § An unresolved goal-drift recommendation holds the plan= changed: it holds when the prior handshake's recommendation is =revise=, =split= or =abandon=; the converted fixture's newest handshake says =revise= (its reason, "nothing drifted from the intent's goals", is a converter wording). The shared plan helpers read the record through =lib/record.py=. Not validated since.

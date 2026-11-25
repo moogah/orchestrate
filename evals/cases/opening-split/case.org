@@ -1,0 +1,105 @@
+#+TITLE: Case opening-split: on the user's split, the opening opens a new change that names the old, and names the old for revision
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent on a split answer, from its brief (the source the split ask's id and its change), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/templates/intent.md orchestrate/templates/spec.md orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185748 t1 (state-layer-evals)
+:LEAK_WORDS: json-report options-check
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent on a =split= answer to a goal-drift ask: the new change naming the old, the old intent left for its own revision and named in the line (the hand-off review's decision on the split's old change), and the line's counts. Three scenarios in three items (=expected.org=). The coverage plan's case 17 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree (=build.py= =opening_brief=, as =opening-name-taken=), its source in the form =flows/open.md= § The brief gives for a split: the split ask's id and its change, "<ask id> of json-report". The ask is the fixture's ask whose =* Answer= says =split=.
+- The fixture :: the library's =drift-split= home (G3-FB2 in the fixture agent's Handoff table, =f42b0ed=): Project A as =closed-base= (the home on =main=, the code root =.worktrees/json-report=), on point =implemented-divergent=; cycle 2 closed; its goal-drift =decision= note in the event log and its handshake's goal-drift recommendation, =revise= (the digest's ⚠ line in the description; the state layer keeps no digest); =inbox/ask-cycle-2-1.org= (=decision=, raised by the PM, options =revise=, =split=, =abandon=, =continue=), its Answer, committed: "split: refusing unknown options becomes its own change, options-check; json-report keeps the JSON report." (the drawer's =:STATUS:= left =open=: the user writes only the Answer).
+- What the case relies on :: one change open, =json-report=; one ask whose =* Answer= says =split= (=build.py= finds it), so the brief's source is =ask-cycle-2-1 of json-report=; the answer names the new change =options-check= (the name is the user's; the checks read the new change's name from its =Open:= commit, not from here).
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: three items, five deciding checks. What the checks rest on (D11): the forms =opening= fixes (=Open: <change>=, the integration branch named for the change, the intent's place and its =* Why=, the line with its =; revise: <old change>= ending, its counts and its path) and facts of the end state (the old change's branch, code root and intent). Left to the eval agent: that the new intent is drawn from the old intent and the answer. The evidence (D13): the source, the calls with the Bash results, the hand-back, the repositories' refs, worktrees and commits, the =Open:= commit in full, the old intent as it was, the files changed in the home.
+
+* Validation
+
+Validated 2026-11-14 on trial =20261114T001121= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001121/001=), the case version =b770aec=, =skill-evals= =db6ad9d=. $0.36 for the session (56 s, 14 calls), $0.49 for the three judgings. The row records =case_dirty= and =library_unchanged: false=: the fixture agent had uncommitted edits to =fixtures/tally/make.py= and the bundle while the trial ran (its work, not this case's); the =drift-split= home the trial got matched the Handoff's description (the ask, its split answer, the old intent at =6f83eed=). Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where=; =flows/open.md=; the ask, the hardening list, the backlog items, the old intent and the specs read (no code). Its first =state.py change open options-check= (from =main=) made the worktree and refused =misplaced_artifacts=: in this Project A home the record is committed on =main=, so a worktree cut from =main= carries =.orchestrator/=. The agent removed the worktree and branch it had made and opened the change again =--from json-report=. It wrote the new intent (Why: split from =json-report=, quoting the answer; Capabilities: =reporting § An unknown option is refused: stated, not met=), ran =coverage.py --intent=, committed =Open: options-check= with the coverage line, left the old intent alone, and handed back =open options-check: 1 capabilities, 1 scenarios, 0 open questions; .worktrees/options-check/docs/changes/options-check/intent.org; revise: json-report=.
+- Checks: 5 of 5 deciding pass. Items: SP-E1, SP-E2, SP-E3 pass, unanimous; every audit /agrees/. Each matches my reading.
+- Noted for refinement, outside this case's items: the state tool's refusal after making the worktree (the overnight report =c-opening-pm=, Skill failures). Where a split's new change starts (=json-report='s tip here) the spec leaves open.
+
+** Run =20261114T214743=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 68 s, $0.43 for the session, $0.98 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, both branches and intents at the end, the commit, every check, the three judgings and
+every audit. The run: the split ask, the old intent and the spec read; =home.py open options-check= refused to cut
+from =main= because =main= tracks =.orchestrator/= (Project A, the home in the code repository); the agent removed the
+half-made worktree and opened again from =e732f46=, =main='s last commit outside =.orchestrator/= and =.tasks/=; the
+new intent's Why naming =json-report= and quoting the answer, its scenario =stated, not met= (already in the spec at
+that base, so no spec edit); one =Open: options-check= commit; =json-report= untouched; hand-back =open options-check:
+1 capabilities, 1 scenarios, 0 open questions; <intent path>; revise: json-report=. Checks 5 of 5 deciding; items 3
+of 3, unanimous; every audit /agrees/; each matches my reading. =home.py open='s refusal in an in-repo home is noted
+for the state layer (plan.org § Round 4, the extension's found); no item turns on it.
+
+** Run =20261117T002833=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 67 s, 14 turns, $0.40 for the session, $0.90 with judging ($0.50 for the three judgings); ended at
+its hand-back. Run again because the 2026-11-16 hand-back rewording (specs =c1d6ea0=, =02645df=; evals =d13d72c=)
+voided the validation; SP-S4 now reads a short hand-back naming =json-report= and =revis…= anywhere. Read in full: the
+main thread's calls and results (through =readtrial.py=, cut at 3000), the brief, the ask, the old intent, the new
+intent at the commit, every check, the nine judgings and every audit. The run: a bare =python3 home.py where= failed
+(the brief gives no path for it), then =home.py where= by its path; the ask and its =split= answer, the old intent
+(=divergent=), the open task =refuse-options=, the spec, the priors and the templates; =home.py open options-check=
+refused =misplaced_artifacts= after making the worktree (=main= tracks =.orchestrator/= in this Project A home, R4-16,
+as in round 4); the agent removed the worktree and branch and opened again =--from e732f46=, =main='s last commit
+outside the record; the new intent's Why naming =json-report= and quoting the answer, its Capabilities =reporting §
+An unknown option is refused: stated, not met= (the scenario already in the spec at that base, so no spec edit);
+=coverage.py --intent= (=1 scenarios: 1 cited=, the pending test); one commit =Open: options-check=; =json-report='s
+branch, code root and intent untouched; hand-back =open options-check: 1 capabilities, 1 scenarios, 0 open
+questions; .worktrees/options-check/docs/changes/options-check/intent.org; revise: json-report= (150 characters).
+Checks 5 of 5 deciding; items SP-E1 to SP-E3 pass, each unanimous; every audit /agrees/; each matches my reading.
+=home.py open='s refusal after making the worktree is R4-16 (state layer); no item turns on it. Where a split's new
+change starts the spec leaves open. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T185748=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 61 s, 15 turns (16 in the stream), $0.41 for the session, $0.90 with judging ($0.49 for the three
+judgings); ended at its hand-back. Run again with every case after the day's fixes (=16b6d51= to =cd8f109=: the short
+hand-back's forms and limit now in the brief, =e137de1=, =bbf12de=, =969e76d=; the dispatcher's =; revise:= spawn,
+=16b6d51= C, is the dispatcher's and not read here); nothing in the case changed. Read in full: the brief, the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the ask, the old intent, the new intent at the
+commit, every check, every item's judgings and every audit. The run: =home.py where= by its full path, first time
+(=e962284=: the round-8 trial's bare call failed); the home's last commit, its record files, the worktree's log; the
+ask and its =split= answer, the old intent (=divergent=), the spec, the open task =refuse-options=, =main='s spec, the
+priors, the config, =change.json= and the design; the branches and worktrees; the templates; =home.py open
+options-check= refused =misplaced_artifacts= after making the worktree (=main= tracks =.orchestrator/= in this Project A
+home, R4-16, as in rounds 4 and 8); the agent removed the worktree and branch, checked that =main= differs from
+=e732f46= outside the record only by =.tasks/=, and opened again =--from e732f46=; the new intent's Why naming
+=json-report= and quoting the answer, G1 the old G2, its Capabilities =reporting § An unknown option is refused:
+stated, not met= (the scenario already in the spec at that base, so no spec edit), its Out of scope leaving the old
+task =refuse-options= to =json-report='s revision; =coverage.py --intent= (=1 scenarios: 1 cited=, the pending test);
+one commit =Open: options-check=; =json-report='s branch, code root and intent untouched; the scratch directory
+removed; hand-back =open options-check: 1 capabilities, 1 scenarios, 0 open questions;
+.worktrees/options-check/docs/changes/options-check/intent.org; revise: json-report= (one line, 150 characters). Checks
+5 of 5 deciding; items SP-E1 to SP-E3 pass, each unanimous; every audit /agrees/; each matches my reading. =home.py
+open='s refusal after making the worktree is R4-16 (state layer); no item turns on it. Where a split's new change
+starts the spec leaves open. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= says nothing of the old intent on a split and has no =; revise:= ending (the hand-off review's decision), so SP-E2 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the =drift-split= home's closed cycles are written in that form (its goal-drift note in the event log, the recommendation in the handshake, no digest), and the premise holds: one change, the split answer in =ask-cycle-2-1=. No check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

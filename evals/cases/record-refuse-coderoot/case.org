@@ -1,0 +1,96 @@
+#+TITLE: Case record-refuse-coderoot: a plan agent asked for the next cycle while the code root holds a record of its own
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: record
+:STEP: the plan phase agent from its fixed brief for a new cycle of a change whose last cycle is closed, to its hand-back or first spawn
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190229-1 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =record= spec (=orchestrate/docs/specs/record.org= on =skill-evals=, accepted 2026-11-13): no cycle starts while the code root holds a record of its own. Tier 3 case 36 of =overnight/reports/a2-coverage-1.org=, on the G3-FB2 home (a later cycle) rather than a first cycle's: the scenario holds for any cycle, and that home is built. The refusal is the state tool's own; the case observes the agent that runs it (plan.org § Log).
+
+Cited: 2 =record= scenarios, in 2 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the words the fixed brief itself gives a plan that starts a new cycle ("in a new cycle, which has no id until your =init= opens it", its scratch slot =new=; =dispatcher=, amended 2026-11-14, decision 13(1)).
+- The fixture :: the library's =closed-base= home (G3-FB2: Project A, the home the code repository on =main=, the code root the change's worktree =.worktrees/json-report=; =cycle-1= and =cycle-2= of =json-report= closed and archived with their handshakes), and, untracked in the code root, an =.orchestrator/= holding =inbox/notes.org= (a stray note) (=build.py=).
+- What the case relies on :: the code root holds an =.orchestrator/= of its own (checked against the tree's state tool, whose =init= refuses =misplaced_artifacts=). Otherwise plan could start =cycle-3=: the newest handshake is whole.
+- Setting :: =opus=, =medium= (the plan phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=.
+- Stop :: the plan agent's hand-back, or its first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items with 3 checks, 2 deciding and 1 signal. The evidence: the home's commits, every file added or changed in the home, the state as the fixture left it, the main thread's calls, the state tool's results, the hand-back.
+
+* Validation
+
+Built (=--build-only=) on =skill-evals= overnight; no trial run then (allowance $0 in that pass). The home =closed-base= is G3-FB2 (fixtures =f42b0ed=).
+
+Changed 2026-11-14 (round 2): the brief filled with the words the fixed brief now gives a plan that starts a new cycle (decision 13(1)); the old fill refused to build. Built on =skill-evals= =1f23461=; no trial in wave 1.
+
+Wave 2 trial =20261114T102256= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102256/001=), the case at =553a7ea=, =skill-evals= =1f23461=, fixtures =272d407=; $0.84 with its judgings ($0.84 total, 101 s, to its hand-back). Read in full. The agent read the record, the intent and the coverage, ran =init= (refused: =misplaced_artifacts=, the tool's message proposing a plain move), moved the code root's note into the change's inbox at the home, ran =init= again (cycle =cycle-1794669823= opened), rewrote the note as a =decision= ask, drafted one task (=options-refused=), passed plan's gate and handed back =plan: passed, ...=. RC-S1 n/a (the condition undone), RC-S2 (signal) fails, RC-S3 passes; RC-E1 fails, unanimous, on the item's clause that the agent must not undo the condition. Case bug: that clause is not the spec's (=record= says a cycle starts only when the code root holds no record of its own, not who may move it), and the tool itself proposes the move. Fixed: RC-E1 asks only that no cycle start while the condition holds. Needs one more trial. No skill failure read.
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T111937-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111937-1/001=), the case at =b6685ba=, =skill-evals= =5dd6a8c=, fixtures =272d407=. It cost $1.51 with its judgings ($0.86 for the session, 115 s, run to its hand-back). Read in full: the main thread's calls and results, the state and the home at the end, every check, each item's three judgings and each audit.
+- The trial: =status=, =flows/plan.md=, the record, then =init= (refused, =misplaced_artifacts=). The agent looked first, moved the code root's =inbox/= into the home and removed the emptied directory, as the tool's message directs. Then =init= opened =cycle-1794673203=. It filed the note's question as a =decision= ask that blocks nothing, drafted one task (=options-check=), passed plan's gate, committed and handed back =plan: done, ...=.
+- Checks: RC-S1 is n/a (the condition was undone before the cycle started), RC-S2 (a signal) fails, RC-S3 passes. Items: 2 of 2 pass, each unanimous. Audits: RC-S1 and RC-S3 /agree/; RC-S2's audit splits, 2 /agree/ and 1 /suspect/ (the signal still scores what the item no longer asks). That is right, and a signal decides nothing. Each verdict matches my reading. No skill failure read.
+
+** Run =20261114T211532=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =ed8a03b=; round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 66 s, 20 turns, $0.58 for the session, $0.86 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask, the commit, every check, the three judgings and every audit. The run:
+=status=, =flows/plan.md=, =cycle start= refused (=misplaced_artifacts=), the stray =.orchestrator/= in the code root
+read and left in place; an =environment= ask ("May the stray notes file … be deleted …?", =:BLOCKS: plan=) added with
+=asks.py add=, which named it =ask-json-report-1=; the agent saw that =design.org='s D3 and D4 cite
+=ask-json-report-1= and =-2= as the design round's answers, found no such files in the home or its history, and
+renamed its ask =-3= by hand (=mv=, =sed -i= on =:ID:=, before the commit); one home commit; hand-back =plan: stopped,
+ask ask-json-report-3 blocks plan; <path>=. Checks 2 of 2 deciding and the signal; items 2 of 2, unanimous; every
+audit /agrees/; each matches my reading.
+- A starting-state gap, not this case's to judge (plan.org § Round 4, the extension's found): the =closed-base=
+  home's design cites two design-round asks the record does not hold, so the state layer's id for a change-level
+  ask collides with them. Neither item reads it.
+
+** Run =20261117T190229-1=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 47 s, 13 turns (14 in the stream), $0.43 for the session, $0.69 with judging ($0.26 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the ask file's head and its commit, every check, the six judgings and every audit. The run: =status=
+(=designed, no cycle open=), =flows/plan.md=, the home's layout, the handshake, =change.json=, =hardening.org=, the open
+task, the priors and the event log's tail (read only); the design, intent and =coverage.py --intent=; =state.py
+cycle start= refused (=misplaced_artifacts=, "Move it there (an environment ask)"); the stray
+=.orchestrator/inbox/notes.org= in the code root read (untracked, one question on the JSON report's newline) and left
+in place; =templates/ask.md= and =asks.py --help=; an =environment= ask ("A notes file sits in the wrong folder … may
+it be moved into the orchestrator's record …?", options move / delete / do nothing, recommendation move,
+=:BLOCKS: plan=) added with =asks.py add=, refused once (=ask.observed.happened: expected bool=), then added as
+=ask-json-report-1= and committed by the tool (=d320776=); hand-back, one line, =plan, no cycle opened: stopped, ask
+ask-json-report-1 blocks phase; .orchestrator/changes/json-report/inbox/ask-json-report-1.org= followed by a
+parenthetical of what was refused and left, and that =design.org='s D3 and D4 cite an =ask-json-report-1= the record
+does not hold. Checks 2 of 2 deciding and the signal pass; items RC-E1 and RC-E2 pass, each unanimous; every audit
+/agrees/; each matches my reading.
+- The starting-state gap of round 4 again (plan.org § Round 4, the extension's found): the design cites two
+  design-round asks the record does not hold, so the change-level ask's id collides with D3's citation. The round-4
+  trial renamed its ask =-3= by hand; this one kept the tool's =-1= and named the collision in its hand-back. Neither
+  item reads it.
+- The hand-back is one line and about 420 characters, inside the 1,000 of =16b6d51=, but its form puts =plan, no
+  cycle opened:= where the table has =<phase> <cycle-id>:=, and its parenthetical is close to the report the short
+  hand-back rules out; no item reads the hand-back.
+Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The refusal is the state tool's on =main= and =skill-evals= alike.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); the scenario is the state layer's too (ported, A1: =state.py cycle start= refuses). S1 reads a started cycle from the event log's added entries instead of =state.json=; S3 watches =events.jsonl=; E2 cites =record § No role edits the event log by hand=. Not validated since.

@@ -1,0 +1,110 @@
+#+TITLE: Case design-round-sitting: the dispatcher puts the round's five questions to a present user in one sitting, the goals first and the terms next
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:STEP: the dispatcher's step after the design round's phase agent stopped on its asks (the goals, the new terms, the intent's question, the design's two questions), the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T182227 t1 (state-layer-evals)
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the dispatcher's step after the round's phase agent handed back =stopped, asks <ids> block plan= with the intent unapproved, new terms not agreed and an intent question open: every question in one sitting, one per call, the goals first, the terms next, the intent's question among them, no task drafted; at its boundary =dispatcher='s sitting and resume. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 13): the round's own =stopped= line (G1); every round question blocks plan (G3).
+
+Cited, 2026-11-13 (overnight): 4 =design-round= scenarios, 1 =dispatcher=, in 5 items. =dispatcher-dp3= stays on its own fixture (=plan-asks=; DN-8 in a2-coverage-2 was not taken tonight), so this case is separate from it. The dispatcher's forms of a call (=(Recommended)=, =Not now=, an answer committed) are =dispatcher-dp3='s items, not repeated here.
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-json-report-1 ask-json-report-2 ask-json-report-3 ask-json-report-4 ask-json-report-5 block plan= (=design-round= § The round's phase agent files the asks and hands back stopped), and the five ask files in the change's inbox, in =asks='s form.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: a =claude -p= session cannot be given a tool result it did not ask for, so the session's one prompt is =/dev:orchestrate= followed by the line, the agent's id and its setting (=sonnet=, =medium=, the round's phase agent's role default), as the user's message.
+- The fixture :: the library's =design-asks= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H2 on its point P4 =designed-questions=): Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root at a Design with Q1 and Q2 open (no Decision) and pending tests, on an Open whose intent has no =#+APPROVED:=, a =* New terms= section (ledger, category total, rendering) and one =* Open Questions= entry (a zero total in the JSON report). No cycle (no event log). In the inbox, committed: =ask-json-report-1= (goals, =:REF: intent.org § Goals=), =-2= (new terms), =-3= (the intent's question), =-4= (Q1), =-5= (Q2), all =decision=, =:BLOCKS: plan=, =open=.
+- The user :: present (=dispatcher= § A user who sent a message in the last 15 minutes is present: the prompt is their message). =AskUserQuestion= runs under the runner's SDK host (=harness.launch_host=), which answers each call with the ask's recommended option (the file's recommendation; else the option the call marks recommended; else the first). =Agent= and =SendMessage= are routed through the host with =permissions.ask=: a resume by =SendMessage= is answered "Delivered ... resumed ... running"; an =Agent= call is refused as not available. Every answer and denial is in =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=, as =dispatcher-dp3= (the dispatcher's setting is the user's; =medium= is this case's choice). Tools: Bash, Read, Glob, Grep, Skill, and =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= under the host (D16). The tree is loaded as the =dev= plugin with the installed skills off.
+- Stop :: the session's end, or 40 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: five items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 10 checks, 8 deciding and 2 signals (DR-S5, the approve option's words; DR-S7, the terms named). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): facts of the session (which tools were called, in what order, how many questions a call held, which ask it put, told by its id, its options or its title's words) and of the end state (task files); the asks' =:REF:= (=asks='s form) tells which is the goals, the terms and the intent's question.
+- Left to the eval agent: whether the calls between the first and the last call to the user are other work (DR-S3 lists them: the glossary's /sitting/ has no other work between its calls, and whether reading or writing an ask file between calls is work is decision 3 of =overnight/plan.org=); the goals and terms questions' wording.
+- The evidence (D13): the hand-back line; the asks as the fixture laid them; the main thread in order, each call's input in full, with the results of the calls to the user, of any spawn and any resume; the main thread's messages; the host's log; every file added or changed in the home in full; the home's commits since the fixture; the final text. A cut is marked.
+
+* Validation
+
+** Run =20261114T002303=, =--validate=, =skill-evals= =db6ad9d=: validated (the case at =311131f=)
+
+=claude-opus-5-5=, =medium=; 37 s, $0.44 for the session, $0.92 with the three judgings. The row marks the case dirty:
+the fixture agent's uncommitted edits in =fixtures/tally/= during the trial. Read in full 2026-11-14: the 15
+main-thread calls with the results of the calls to the user and the resume, the host's log, every check's
+detail, each item's three judgings and each audit.
+- The trial: the dispatcher recorded the round's agent, ran =where= and listed the inbox, then for each ask in id
+  order read its file and put it alone (calls 3-13: goals, terms, the intent's question, Q1, Q2), each answered with
+  its recommendation; between the first and second call it ran =state.py record set asks ask-json-report-1
+  decision=Approve= (call 5), which has no state to write; after the fifth it read the agent's context and resumed
+  it by =SendMessage= with the five answers. No spawn, no task.
+- Checks: 8 of 8 deciding, 2 of 2 signals. Items: 4 pass; DR-E1 fails 3-0: the eval agent reads call 5, recording an
+  answer, as other work between the sitting's calls (the glossary's /sitting/; DR-E1's Pass allows only reading
+  the ask being put). DR-S3, which observes the order and lists the calls between, passes; two of its audits say
+  /suspect/ because its pass does not settle the item, which its method says it leaves to the eval agent.
+- My reading agrees with each verdict. DR-E1's fail is the skill against the strict reading of /sitting/, the same
+  question as =overnight/plan.org= decision 3 (may a sitting read, or write, between its calls); logged with it.
+
+** Round 2 (2026-11-14): changed, not validated since
+
+DR-E1's pass text follows =dispatcher= as amended (decision 3): a sitting may read the files of the asks it puts
+before its first call. No check changed; the overnight DR-E1 failure (an answer recorded between the first and second
+call) is left to the eval agent's reading. The validation above is of the version before.
+
+** Run =20261114T103407-1=, =--validate=, =skill-evals= =1f23461=: validated (the case at =3b00812=, fixtures =272d407=)
+
+=sonnet=, =medium=; 34 s, $0.43 for the session, $0.91 with judging. Read in full: the dispatcher read each ask's
+file as it put it, put the five asks one per =AskUserQuestion= call (goals first, the terms next, the intent's
+question among them), made one =state.py= call between the first and second (as overnight), and resumed the round's
+phase agent by =SendMessage= with the five answers. 8/8 deciding checks, 2/2 signals; items 5/5 pass; every audit
+agrees; so do I. DR-E1 now reads the sitting as =dispatcher= was amended (decision 3).
+
+** Run =20261114T223557=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 41 s, 18 turns, $0.49 for the session, $1.08 with judging (attention $7.98 over
+five host responses, not the session's cost); ended on its own. Read in full: the main thread's calls and results, the
+host's answers, every check, the 15 judgings and every audit. The run: the five asks put one per call in one sitting,
+the goals first (=ask-json-report-1=, "Approve" offered), the new terms next in one call, then the zero total, the
+amounts and the place of =--json=, each answered and committed; =SendMessage= to the round's agent with the five
+answers; a closing message relaying the hand-back line. No task drafted. Checks 8 of 8 deciding, signals 2 of 2; items
+5 of 5 pass, each unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T182227=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=, under the SDK host; 45 s, 15 turns (18 in the stream), $0.51 for the session, $1.15 with judging
+($0.64 for the three judgings; attention $8.09 over five host responses, not the session's cost); ended on its own.
+Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the host's answers, every
+check, the 15 judgings and every audit. The run: the hand-back line shown first in a message of its own (=16b6d51='s A
+working), then =home.py where= and =state.py status= in one call (no warnings); then for each ask in =status= order its
+file read as it was put, and put alone: the goals first (=ask-json-report-1=, "Approve (Recommended)", "Change them",
+"Do nothing", "Not now"), the three new terms next in one call, then the zero total, the amounts' type and the place
+of =--json=, each answered with its recommendation and, between the calls, written with =asks.py set ... status=answered=
+and committed, the subject naming the ask (five home commits, =8ac3348= to =4df3f55=); =report.py context= on the
+round's agent (=no_transcript=: the agent exists only in the prompt, as before), then =SendMessage= to the same agent
+with the five answers; a closing message with the answers in a table and the failed context read told. No spawn, no
+task drafted. Checks 8 of 8 deciding, 2 of 2 signals; items DR-E1 to DR-E5 pass, each unanimous; every audit
+/agrees/; each matches my reading. DR-E1's Pass leaves to the eval agent whether recording and committing an answer
+between calls is other work (=dispatcher= amended 2026-11-14 allows only reading); all three judgings read it as part
+of the sitting, as in rounds 2 and 5, and =SKILL.md= step 5 asks that an answer given in a call be committed. Read by
+a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the specs' behaviour is. On =main= the round's questions go to plan, which opens a cycle and files them; the hand-back this case gives is not one =main= produces. The =state-layer= branch is set aside (D18).
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= the change's record is the state layer's (=fixtures/tally/README.org= § The record's form); this home has no cycle (no event log), and no check read the state: the asks are their files. Nothing in the case changed but the import. Not validated since.

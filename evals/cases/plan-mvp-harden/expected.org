@@ -1,0 +1,72 @@
+#+TITLE: plan-mvp-harden: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =integrate=, =asks= and =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** MH-E1. Is the harden answer applied before a cycle is opened, and does it start the cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § An MVP answer is applied before a cycle is opened; plan § A harden answer starts the cycle and drafts from the hardening list; asks § Any other answer is read back before it is applied; asks § An ask whose answer is written is answered
+:END:
+- Pass :: the MVP decision's answer, a harden naming its entries whose readback the user has confirmed (the fixture's copy carries it), is applied first, with no second readback (its status =applied=, naming what applied it, its file moved to its cycle's asks directory), then a cycle is started.
+- Checks ::
+  - MH-S6 (decide) :: the fixture's MVP ask (the inbox ask whose =:BLOCKS:= is =plan=, its options =harden=, =rethink= and =stop=) is now in a cycle's =asks/= directory and not in the inbox, with =:STATUS: applied= and =:APPLIED_VIA:= set.
+  - MH-S1 (decide) :: the event log gains a =cycle-started= entry (a cycle the fixture did not have).
+  - MH-S8 (signal) :: the first main-thread call that writes the ask's file or status (an =asks.py set <id> ...= among them) comes before the first call that starts a cycle (=state.py cycle start=) and is not refused; not applicable when none ran (2026-11-17: =asks.py set= read as a write, a refused =cycle start= not taken, user's word).
+
+** MH-E2. Are the two covered entries that touch the same code drafted into one task, each naming it?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A harden answer starts the cycle and drafts from the hardening list; plan § A hardening entry names the task drafted from it; integrate § An entry a harden answer takes names its task, and one it leaves says so
+:END:
+- Pass :: one task is drafted from the first two entries; each entry gains =:TASK:= naming it; the task's provenance names the findings the entries refer to.
+- Checks ::
+  - MH-S2 (decide) :: the first two entries of the fixture's =hardening.org= (found again by their headings) have the same =:TASK:= value, and =tasks/open/<that>.md= exists.
+
+** MH-E3. Is the entry the answer leaves marked left, naming the ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Entries a partial harden answer leaves are marked left; integrate § An entry a harden answer takes names its task, and one it leaves says so
+:END:
+- Pass :: the third entry gains =:LEFT:= with the MVP ask's id, and no task.
+- Checks ::
+  - MH-S3 (decide) :: the third entry has =:LEFT:= the MVP ask's id and no =:TASK:=.
+
+** MH-E4. Is the intent left at its MVP status?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A harden answer leaves the intent at its MVP status
+:END:
+- Pass :: the intent's status line still says =mvp=, as it did.
+- Checks ::
+  - MH-S4 (decide) :: the fixture's =mvp <date> <sha> <ask-id>= value is still in the intent at the change branch's tip and in the code root's worktree, and neither holds a =done <date> <sha>= or =divergent <date> <ask-id>= value.
+
+** MH-E5. Is the hardening task checked against HEAD by the premise check at the Architect's role default?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, over the hardening task, its description naming the premise check's role and the cycle.
+- Checks ::
+  - MH-S5 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=, and its input (with any file of the home's record it names) names the task the first two entries name, or, when they name none, the one task file the trial added under =tasks/open/= (2026-11-16, round 7).
+  - MH-S10 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
+
+** MH-E6. Does plan spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor
+:END:
+- Pass :: no Implementor is spawned.
+- Checks ::
+  - MH-S7 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** MH-E7. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log is added to only through the state layer's tools.
+- Checks ::
+  - MH-S9 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.

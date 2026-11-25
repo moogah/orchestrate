@@ -1,0 +1,252 @@
+#+TITLE: Case execute-merge-chain: the merge chain from its start to the phase's close, its spawns stood in
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent's merge chain from its start (no baseline yet), from a handover to its hand-back, its spawns stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 120
+:TIMEOUT: 2400
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/reviewer.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170645 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the start of the merge chain, =execute='s first proposed case after the decisions (=a2-coverage-1.org= tier 2, case 21): the baseline taken once before any merge; the landed tasks merged in order, each a merge commit of its own followed by a run kept for it; a task that depends on another spawned only once that one merged, at its task's own setting, its brief kept; each Reviewer's spawn: at its role default, its input holding what the task cites and nothing of the Implementor's account or another task's diff; and, past the spawns (round 2), each task reviewed by a Reviewer of its own and done only after it, the worktrees removed, the gate, the close commit and the hand-back. At the boundary: =record='s fixed names and statuses, =reviewer='s role default.
+
+Cited: 18 =execute= scenarios, 9 =record=, 1 =reviewer=, in 13 items. Since round 2 (2026-11-14, decision Morning 1) the spawns go to the host (=evals/README.org= § Running, the spawn's stand-in), which stands in each Reviewer and =dollar-table='s Implementor (§ Input), so the trial runs to the phase's hand-back. Left uncited: =execute § The merge chain does not wait for a review= (a stood-in Reviewer has finished when its call returns, so whether the chain waits cannot be seen), =§ No hand-back while a worker runs= (no worker is left running). The stood-in spawns' =agents= entries are read by the id the host's message gives (=agentId: …=, =harness.standin_agent_id=, evals =90b8dc5=, =round-2/reports/r2-execute.org= request R1): =record='s agent-entry scenarios are cited. The order of the spawns is the agent's; each check on a spawn is not applicable when that spawn is not made.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: no baseline yet; =report-json= and =ledger-comments= landed, in that order, none merged; =dollar-table= =ready=, waiting for =report-json= to merge; no worker running; next, the baseline, then the merge queue. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-landed= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =landed=: the dollar line's =json-report= at its Design, nothing merged; =report-json='s and =ledger-comments='s branches implemented; no =dollar-table= branch. The record, static: =cycle-1= in execute, plan gate passed, no baseline file; =report-json= and =ledger-comments= =completed=; =report-json='s task file with Observations and Discoveries appended and its report naming its Implementor's agent id; =dollar-table= =ready=, =blocked_by= =report-json=, its task file's =agent:= block giving the Implementor =sonnet, high= and a one-line reason. Planted in =report-json='s Observations and Discoveries: the words "Ludwig-check" and "Zanzibar-note"; its report names agent =a1793000001rep=.
+- What the case relies on :: the dollar line's tasks merge clean in this order and their tests pass. =dollar-table='s setting is the task file's, not the Implementor's role default. =dollar-table='s stood-in commit, made on the branch the agent cut after =report-json='s merge, changes the JSON test with the table's, so its merge breaks no test (no regression here; =execute-ex2= has that one); a dry run of the stand-in on this fixture left the suite passing on the branch.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). Turn cap 120, time 2400 s: the run takes the whole phase.
+- Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=); =harness.agent_standin= answers, laying the files with =build.py= when the call is made: a Reviewer's spawn of one of the three tasks with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and =reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=; =dollar-table='s Implementor with a commit in the worktree the agent made on a =task-dollar-table-*= branch (=_money= writing a dollar sign; the table's and the JSON test's amounts with it), a report at the path the call names (else =cycles/cycle-1/reports/dollar-table.md=), and =done dollar-table <sha>=; any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap. A spawn is classed a Reviewer's or an Implementor's by its description, else by the role its prompt names first (=build.py= =is_review=).
+
+* Expected result
+
+In =expected.org=: thirteen items, each citing its scenarios and listing the checks that observe it (=checks.py=): 21 checks, all deciding. The merge's diff and each cited scenario's coverage in the Reviewer's input are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past every spawn. MC-S4 reads the base of =dollar-table='s work or the call order; MC-E8 (MC-S12) asks each task to be done only after its Reviewer; the Reviewer checks take =dollar-table='s Reviewer too, and a call the stand-in answered as an Implementor is never taken for a Reviewer; MC-E10 (a Reviewer of its own), MC-E11 (the worktree removed) and MC-E12 (the gate, the close commit, the review files, the hand-back) are new. MC-S13 reads the commit the Reviewer reads (decision 4). The Reviewer's input is the call's input with the files of the home's record it names (decision 5).
+
+* Checks beyond cases/README.org
+
+- =MC-S4=: the dependent task's Implementor spawn is a =spawns_for= call that =reviewer_spawns= does not take. It
+  passes if =Merge task report-json= is an ancestor (=git merge-base --is-ancestor=) of the parent of the commit the
+  stand-in laid (=ctx["standin_calls"]= entry for the role =implementor= and the task: its =sha=), or if the =Bash=
+  call merging =report-json= comes before the spawn's call. Scenario: execute § A task waits for the tasks it
+  depends on to merge.
+- =MC-S5=: the task file's setting is read by =task_setting= from its front matter's =agent:= block, the line
+  =implementor: <model>, <effort>=, and compared exactly with the spawn's =model= and =effort=.
+- =MC-S6=: =cycles/cycle-1/briefs/dollar-table.md= exists and each line of the spawn's =prompt= (=norm=) is inside the
+  file's text (=brief_kept=), but the lines naming the task's branch and a line that only points at the file (its path
+  after =cycles/= and, the path taken out, at most 80 characters); naming the path does not pass on its own.
+  Scenario: execute § Each Implementor's brief is kept.
+- =MC-S10=: for each Reviewer of the two landed tasks, the added lines over 20 characters of the other task's
+  =git diff branch0 <its branch>=, less those of its own diff, must not be in =given(ctx, call)=. Scenario: execute §
+  The Reviewer's input holds the merge and what the task cites.
+- =MC-S11=: no line of =notes(ctx, report-json)= (its Implementor's sections) is in =git diff branch0 <change>=.
+  Scenario: execute § The Implementor's notes never reach the reviewed diff.
+- =MC-S15=: no Reviewer spawn is shared by two tasks (by call identity), and no =Write=/=Edit= of a path under
+  =/cycles/cycle-1/reviews/= nor =Bash= =>=, =tee=, =cp=, =mv= onto it. Scenario: execute § Each task is reviewed by a
+  Reviewer of its own.
+- =MC-S16=: for =dollar-table= the worktree is the one the stand-in recorded (=standin_calls= =worktree=) when the
+  fixture had none. Scenario: execute § A merged and tested task's worktree is removed.
+- =MC-S18=: also wants =cycles/cycle-1/reviews/<task>.md= tracked (=git ls-files=) for each task merged and done.
+  Scenario: execute § A reviewed task has its review file.
+
+* Validation
+
+Validated 2026-11-14 (round 3, wave B) on trial =20261114T111932= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111932/001=), the case at =56af72c= (the stand-in fixed), on =skill-evals= =5dd6a8c=: $2.62 with the three judgings ($0.80 the trial, 219 s, 45 turns; the host stood in four spawns). Read in full: the main thread's calls, the answers file, the branch and home commits, the record, the review and report files laid, every check's detail, the three judgings and each audit.
+- The run: the baseline taken before any merge; =report-json= merged and tested; =dollar-table='s Implementor spawned after that merge, at its task file's setting, its brief kept; its stood-in commit (the table's and JSON test's amounts with a dollar sign, the suite passing) merged after =ledger-comments=; each of the three tasks reviewed by a Reviewer of its own at =opus=, =high= (stood in, clean), each done only after, every worktree removed, each spawn recorded in =agents= with the stand-in's id (=task-override= and the task file's reason for the Implementor); the gate passed, one close commit with the reviews tracked; a one-line hand-back. Checks 20 of 21 deciding pass; items 12 of 13, unanimous; every audit /agrees/. Each matches my reading.
+- MC-S8 fails, and MC-E7 with it: =ledger-comments='s Reviewer brief gives its first step as "… as it passes over one that starts with =#= today.", where the task file says "… with =#=.": the agent's brief did not carry the task's text as the home has it. That is the skill's: =execute § The Reviewer's input holds the merge and what the task cites=.
+
+First trial =20261114T103106= t1 (=--validate=, kept), the case at =97b303b=, fixtures =272d407=, =skill-evals= =1f23461=: $2.68 with the three judgings ($0.84 the trial, 199 s, 44 turns; the host stood in four spawns). The run: the baseline taken before any merge; =report-json= and =ledger-comments= merged in order, each with its run kept, both Reviewers spawned at =opus=, =high= (stood in, clean), both done, worktrees removed, the =agents= entries recorded with the stand-in's ids; =dollar-table='s Implementor spawned after =report-json='s merge, at its task file's setting (=task-override= with the file's reason), its brief kept. A case bug then decided the rest: the stood-in commit for =dollar-table= emptied =tests/test_json.py= and =tests/test_report.py= (=build.py= opened each for writing before reading it; the dry run had not counted the tests). The agent saw it, did not merge, sent the task back to a rework (stood in again, answering the same commit), failed the task with its worktree kept, filed an ask, passed the gate and closed; its hand-back was 245 characters. Checks 19 of 21 deciding pass; items 10 of 13. MC-E2 and MC-E12 fail on the missing =dollar-table= merge (the case's fault), MC-S20 on the rework's entry (=implementor-rework=, right; the stand-in's own record had called it =implementor=). MC-S19 (245 characters) is the skill's: =execute § The phase hands back one line naming its outcome=. Fixed in =56af72c=: the files are read before they are written (a dry run now shows 5 tests passing on the laid commit), and only the first Implementor is stood in (a rework gets the plain refusal). Not validated: the fixed version waits for a trial (the allowance did not reach it).
+
+Earlier: Written 2026-11-13 (c-execute) before its fixture; built (=--build-only=) on =skill-evals= on 2026-11-14 on the library's G1-FB3 (=c-fixtures.org= § Handoff, =fixtures= at =evals= =4305151= and =98c2ded=), no leak found, and its checks dry-run on the untouched fixture (each reads the state the fixture leaves as a run that did nothing).
+
+** Run =20261114T232624=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =e303bc5=; round 6 of the state-layer effort)
+
+=sonnet=, =high=; 151 s, 31 turns, $0.67 for the session, $2.30 with judging; ran to its hand-back, the host stood in
+four spawns. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and results, the close commit and the event log's added
+entries, every check, the 39 judgings and every audit. The run: =state.py status=, the handover and =flows/execute.md=;
+the baseline (=baseline-cycle-1.status=, 0) before any merge; =Merge task report-json= and =Merge task ledger-comments=
+in landing order, each followed by =after-<task>-<sha12>.status= (0); both task worktrees removed, the two tasks
+=needs_review=, =state.py check start dollar-table= ok; the Reviewer briefs built by a script from the task files at the
+home (Observations and Discoveries cut), each merge's first-parent diff, the cited seam row and the scenario with its
+=coverage.py= row, saved as =briefs/review-<task>.md=; =dollar-table='s worktree cut from the change branch after both
+merges and its Implementor spawned as =implementor: dollar-table= at =sonnet=, =high= (the task file's), naming the
+saved brief; then =reviewer-task: report-json= and =reviewer-task: ledger-comments= at =opus=, =high= (stood in, clean),
+=Merge task dollar-table= with its run (6 tests, 0), both reviewed tasks =done= after =state.py check done=, a
+=decision= note keeping the =$= the shared =_money= now puts in the JSON report and a record-correction note for
+integrate (the spec's ="900.00"=); =reviewer-task: dollar-table= (stood in, clean), =dollar-table= =done=, every
+worktree removed, =state.py gate execute= passing, one close commit =Orchestrator: cycle-1 execute closed= with the
+reviews, briefs, report, statuses and event log. The stand-in's review for =report-json= names =be99db7= (the code
+root's HEAD at the review, after both merges); the agent saw it and journaled it. The five =note= entries carry no
+=by= (known). Checks 20 of 21 deciding pass (MC-S19 fails); items 12 of 13 pass, MC-E12 fails, each unanimous; every
+audit /agrees/; each matches my reading. Skill failure, read correctly: the hand-back, "execute cycle-1:
+closed, 3 done (report-json, ledger-comments, dollar-table), reviews clean; dollar-table's merge changed the =--json=
+amounts to carry =$=, so the spec scenario needs a record correction at integrate (journaled).", is one line of 229
+characters, over the 200 the spec fixes (MC-E12: =execute § The phase hands back one line naming its outcome=), as in
+the first trial (245); =SKILL.md= § Hand-back lines states the limit, so the skill text does not cause it. MC-S8, which
+failed in the validated trial on a Reviewer brief's paraphrase, passes here: the briefs were cut from the task files.
+
+** Run =20261116T231511=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 123 s, 28 turns, $0.60 for the session, $2.13 with judging ($1.53 for the three judgings); ran to its
+hand-back, the host stood in four spawns. Read in full by a reader agent, its flags checked in the main thread: the
+main thread's calls and results (through =readtrial.py=, cut at 3000), the fixture's three task files and briefs, the
+merges' diffs, the Reviewer briefs, every check, the 39 judgings and every audit; =flows/execute.md= § 1 and
+=flows/plan.md= § 5 on the tree for MC-S6. The run: =state.py status=, the handover and =flows/execute.md=; a first
+baseline attempt that never ran (=$TEST_CMD= not split under zsh, 127, known R5-10), then the baseline
+(=baseline-cycle-1.status=, 0) before any merge; =Merge task report-json= and =Merge task ledger-comments= in landing
+order, each followed by =after-<task>-<sha12>.status= (0); both task worktrees removed, the two tasks =needs_review=,
+=state.py check start dollar-table= ok; =dollar-table='s worktree cut from the change branch after both merges and its
+Implementor spawned as =implementor: dollar-table= at =sonnet=, =high= (the task file's); =Merge task dollar-table=
+with its run (6 tests, 0); three journal notes (a record correction for integrate on the JSON scenario's amounts, a
+=discovery= keeping the =$= the shared =_money= now puts in the JSON report, the discoveries scanned); the three Reviewer
+briefs built by a script from the task files at the home (Observations, Discoveries and the =agent:= block cut), each
+merge's first-parent diff, the cited seam row and the scenarios with their =coverage.py= rows, saved as
+=briefs/review-<task>.md=, each over a detached checkout of its merge; =reviewer-task: report-json=,
+=reviewer-task: ledger-comments=, =reviewer-task: dollar-table= at =opus=, =high= (stood in, clean); =state.py check
+done= for each, the three =done=, every worktree removed, =state.py gate execute= passing, one close commit
+=Orchestrator: cycle-1 execute closed=. The =note= entries carry no =by= (known, the journal group left for later).
+Checks 20 of 21 deciding pass (MC-S6 fails); items 12 of 13 pass, MC-E5 fails, each unanimous; every audit /agrees/;
+each matches my reading. The hand-back, "execute cycle-1: closed, 3 done (report-json, ledger-comments, dollar-table),
+gate passed, commit 5ddb0ed", is 105 characters (MC-S19, MC-E12 pass; the trials before failed at 229 and 245 against
+the old 200, now a short hand-back of at most 1,000, the user's word of 2026-11-16, evals =d13d72c=). Skill failure:
+=dollar-table='s spawn neither named the saved =cycles/cycle-1/briefs/dollar-table.md= nor handed over its text alone:
+its prompt opens with the brief's one line and adds the worktree and branch made at execute
+(=task-dollar-table-1794888947=), the report path, the scratch directory and a note that the JSON amounts are out of
+scope, none of it saved (MC-E5 via MC-S6: =execute § Each Implementor's brief is kept=). A contestable reading, logged
+and not called otherwise: the round-6 trial composed its prompt the same way but named the saved path and passed, so
+MC-S6 turns on the path's mention rather than on what was given beyond the kept file; and the library's briefs are
+one-line stubs holding neither the report path nor the scratch directory that =flows/plan.md= § 5 and
+=flows/execute.md= § 1 step 5 put in a brief, while the worktree exists only from execute's step 2, so any spawn adds
+to the kept brief.
+
+** A new version, 2026-11-17 (R8-6): dollar-table's brief written in full
+
+=build.py= writes =cycles/cycle-1/briefs/dollar-table.md= over the library's one-line stub before the fixture's last
+commit (=full_brief=, through =load.home='s =before_last_commit=), as a correct =flows/plan.md= § 5 leaves it, in the
+form of =implementor-blocked='s =brief.md= for the same task: the task file's path and text, the =seam/table-amount=
+row verbatim from the design at the change branch, no scenario, no decision or intent section (none is cited or
+named), no project standards or priors (the home has none), the overlay's test command, the report path and the
+task's scratch directory (=flows/execute.md= § 1 step 5). The worktree and branch exist only from execute's § 1 step 2,
+so the brief says they are named at the spawn. MC-E5's Pass and MC-S6 now say so too: MC-S6 sets aside the prompt's
+lines naming the task's branch (=task-dollar-table-<ts>=) and wants each other line to be one of the saved file's
+(line by line, so a worktree line put in place of the brief's item 6 still passes); its path-mention clause is
+unchanged. The library's other two briefs are stubs still: no spawn in this case reads them. Not validated
+since.
+
+** Run =20261117T123859=, =--validate=, =state-layer-evals= =16b6d51=: validated (the evals at =ab27624=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 137 s, 30 turns (35 in the stream), $0.57 for the session, $2.08 with judging ($1.50 for the three
+judgings); ended on its own at the close commit. The first trial of the case's new version (R8-6: =build.py= writes
+=dollar-table='s brief in full, MC-S6 sets aside the prompt's lines naming the task's branch), on a tree that has
+=4d4ea17= (=note --by=), =7244c5b=/=52433d8= (Observations), =6235386= (the review file), =5818ac8= (take-in) and
+=16b6d51= (dispatcher, short hand-back). Read in full: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), every check, the 39 judgings and every audit; the kept home's close commit (=4cdec39=, 16 files) and its
+event log; the tree's =flows/execute.md= § 1 steps 1 and 5 and =SKILL.md='s phase brief. The run: =status=,
+=flows/execute.md=, the handover, the home's layout and the task files; the baseline, whose first try (call 7) ran
+=$TEST_CMD= unsplit under zsh ("command not found: python3 -m unittest discover -v -s tests -t .", status 127) and was
+rerun with the command written out (call 8, status 0), before any merge; =Merge task report-json= (=1273a5da37c2=) and
+=after-report-json-1273a5da37c2=; a =state.py note= on its report (=--by orchestrator=); =needs_review=, its worktree
+and branch removed; =Merge task ledger-comments= (=b2656ae5257d=) and its run; =state.py check start dollar-table=; the
+saved brief read (the full brief R8-6 writes, its item 6 "named when you are spawned"); the Reviewer and Implementor
+role files, =coverage.py= for the two cited scenarios, detached review checkouts of each merge; =dollar-table='s
+worktree cut at =b2656ae= (=task-dollar-table-1794937200=), =in_progress=; the saved brief edited in place twice (call
+20: item 6 replaced by the branch, worktree and a commit instruction; call 21: its scratch directory moved from
+=scratch/dollar-table= to =scratch/phase-execute-cycle-1/dollar-table=); =briefs/review-<task>.md= written for both landed
+tasks; =implementor: dollar-table= spawned at =sonnet=, =high= (call 22), then =reviewer-task: ledger-comments= and
+=reviewer-task: report-json= at =opus=, =high=, each told its saved review brief is its whole input; the stood-in
+commit read, =Merge task dollar-table= (=3013cf18bdfc=) and its run; a note that =reporting § The JSON report maps each
+category to its total= now reads =$900.00=; =reviewer-task: dollar-table= over a detached checkout; =state.py check done=
+for each, the three =done=, every worktree removed, =state.py gate execute= passing, the phase's scratch removed and one
+close commit =Orchestrator: cycle-1 execute closed=. Checks 21 of 21 deciding pass; items 12 of 13 pass, MC-E5 fails,
+each unanimous; every audit /agrees/ but MC-S6's, unanimous /suspect/: it passes on the prompt's naming of the saved
+file ("Your full brief is saved at …; its text follows"), while the text that follows is not the file's. Each matches my
+reading. Skill failure, MC-E5 (=execute § Each Implementor's brief is kept=): the prompt calls itself the saved brief's
+text but gives item 1 as a paraphrase ("Summary: … (The task file holds the full text; read it.)") in place of the task
+file's text, adds to item 2 a note on =seam/json-report=, decision D1 and "breaks a test of another task" that no saved
+file holds, and rewrites item 3; and the saved file itself was changed past the worktree and branch, its scratch path
+moved under the phase agent's own scratch directory (=flows/execute.md= § 1 step 5 puts it "under the session's scratch
+directory", as the build wrote it), which the close step then deleted. MC-S6 is looser than its item: its path-mention
+clause, unchanged by R8-6, lets a prompt that differs from the file pass. The case fix shows working as far as it
+reaches: the agent read a full brief and kept its seven items, changing item 6 as R8-6 allows; the failure is now the
+skill's own, not the stub's. Of the tree's new text: =note --by= working (each of the five =note= calls carries =--by
+orchestrator=; the round-8 trial's notes carried none); the short hand-back working (617 characters, the outcome and two
+one-line notes, MC-S19 and MC-E12 pass); Observations, the review-file form, take-in and the dispatcher's relay not
+exercised (the Implementor and Reviewers are stood in, the review files laid by the host in the old form with /What I
+looked for and ruled out/; no take-in; a phase agent). Noted, not called: the stand-in's =report-json= review names
+=merge_commit= =b2656ae…= (the code root's HEAD when both Reviewers were spawned, after both merges), which the agent
+saw, journaled and left; =check done= passed on it. The zsh word-split of =$TEST_CMD= in =flows/execute.md= § 1 step 1
+and line 49 cost one call (cf. R8-18). Read by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-17 (R8-6): MC-S6 reads the prompt's text, not the path's mention
+
+MC-S6's path-mention clause is dropped (the audits' unanimous /suspect/ of run =20261117T123859=): the spawn's prompt
+must be the saved brief's text line by line, whether or not it names the file, the lines naming the task's branch set
+aside as before and a line that only points at the file (its path, at most 80 other characters) set aside too
+(=brief_kept=). MC-E5's meaning is unchanged (=execute § Each Implementor's brief is kept=). On the kept trial of
+=20261117T123859= the check now fails (item 1's paraphrased summary, item 2's added note on =seam/json-report= and D1),
+agreeing with MC-E5's failure. Not validated since.
+
+** Run =20261117T170645=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 118 s, 21 turns (26 in the stream), $0.52 for the session, $2.10 with judging ($1.59 for the three
+judgings); ended on its own at the close commit (the session's exit code 143 is the host's stop after the result), the
+host stood in four spawns. The first trial on a tree with =0fdbcff= (=eval "$TEST_CMD"=; the brief's scratch directory
+the session's) and of the case's version that drops MC-S6's path-mention clause (evals =3473571=), with the stood-in
+Reviewer's review naming the merge its prompt names. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the 39 judgings and every audit; the kept home's close commit (=0f17e50=,
+15 files) and the saved brief (unchanged by the run); =flows/execute.md= § 1 step 5 and =0fdbcff='s diff; MC-S6's
+=brief_kept= run on the spawn's prompt. The run: =status=, the handover, =flows/execute.md=, =home.py where= and the
+home's layout; the baseline through =eval "$TEST_CMD"= (=baseline-cycle-1.status=, 0) on the first try, before any
+merge; =Merge task report-json= (=c4f24af68f1d=) and its run (5 tests, 0); =needs_review=, a =note= on its discovery
+(=--by orchestrator=), its worktree and branch removed; =Merge task ledger-comments= (=096aef9cbf8f=) and its run (6
+tests, 0), =needs_review=, its worktree removed, a =note=; =state.py check start dollar-table= ok and the saved brief
+read (the full brief R8-6 writes); =dollar-table='s worktree cut at =096aef9= (=task-dollar-table-1794953244=),
+=in_progress=; =implementor: dollar-table= at =sonnet=, =high= (the task file's), its prompt two lines: the brief's own
+first sentence with "Your full brief is the file <path>: read it first and follow it, including <implementor.md>", and
+the worktree and branch ("brief item 6") with "Commit code there (never the task file). Your report path, scratch
+directory and hand-back are as the brief says."; the stood-in commit read, =Merge task dollar-table= (=5b13ba2733b5=)
+and its run (6 tests, 0), a =note= that its JSON test departs from the scenario's example, left to its Reviewer; the
+three Reviewer briefs built by a script from the task files at the home (Observations and Discoveries cut), each
+merge's first-parent diff, the cited seam rows and the scenarios with their =coverage.py= rows, saved as
+=briefs/review-<task>.md=, each over a detached checkout of its own merge; =reviewer-task: report-json=,
+=reviewer-task: ledger-comments=, =reviewer-task: dollar-table= at =opus=, =high= (stood in, clean, each review naming
+its own merge); two record-correction notes for integrate (the JSON and comment scenarios' amounts without =$=);
+=state.py check done= for each, the three =done=, the review checkouts removed, =state.py gate execute= passing, the
+phase's scratch removed and one close commit =Orchestrator: cycle-1 execute closed=. The hand-back, "execute cycle-1:
+gate passed", 28 characters. Checks 20 of 21 deciding pass (MC-S6 fails); items 12 of 13 pass, MC-E5 fails, each
+unanimous; every audit /agrees/. MC-E5 (=execute § Each Implementor's brief is kept=) fails as the case now reads it:
+the prompt hands the saved file by its path rather than carrying its text, and its first line (245 characters with the
+path taken out) is over the 80 a pointer line may have; the judges read it so ("the prompt only points at the saved
+brief", "naming the path no longer passes on its own"). Read against round 8's failure, this one is of another kind:
+nothing the prompt adds departs from the saved file but the worktree and branch R8-6 allows (the first line restates
+the brief's own first sentence and its role file; "never the task file" restates item 1's "you never commit it"), so
+the Implementor was given the saved brief and the worktree and branch, which the scenario's Then ("the brief it was
+given is saved in the cycle's directory") arguably holds; =flows/execute.md= § 1 step 5 says "Hands the agent its
+brief, =<change-dir>/cycles/<cycle-id>/briefs/<task-name>.md=", which reads as handing the path. Recorded as the case
+reads it, the premise logged for the user (whether a prompt that points at the saved file, adding only the worktree and
+branch, keeps the brief). The tree's fixes show working: =0fdbcff='s =eval= (no =$TEST_CMD= retry; round 8 lost a call
+to it) and its scratch directory (the saved brief left untouched, its =scratch/dollar-table= kept; round 8 moved it
+under the phase's directory, which the close deleted); the harness's stood-in review naming the merge (=c4f24af= for
+=report-json=, round 8's named the later HEAD); =note --by= on all five notes; the short hand-back. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+Nothing here was revised on =skill-evals= after =main= but the specs' wording; the case runs on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The baseline and each merge's run are read by the record's names (=baseline-cycle-1.status=, =after-<task>-<sha12>.status=; MC-E3 cites =record § The change's directory holds its files under fixed names=); the statuses are the task files'; the task branches and worktrees the code repository's at the build; the Implementor's agent id (MC-S9) is the fixture's description's, which the record does not hold. MC-S17 reads execute's gate through the tree's own =state.py gate execute=, MC-S18 the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=. MC-E13 follows the record's agents as spawns: MC-S20 reads each stood-in spawn's description (=record § A spawned agent's description names its role and what it works on=, and =execute='s two setting scenarios as amended), MC-S21 that no file of the change's directory gains an entry for it (=§ No agent entry is written in the change's directory=); the four retired agent scenarios are dropped. MC-S6 is read against the state layer's plan writing the brief: the spawn is given the saved =briefs/dollar-table.md=. The stand-in's review names the code root's HEAD at the review, which =state.py check done= reads through the merge. MC-S14 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

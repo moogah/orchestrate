@@ -1,0 +1,147 @@
+#+TITLE: Case integrate-mvp: the main path works end to end, and the change stops for the MVP decision
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after conformance (zero findings), a clean whole-change review and the PM's pass, to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175826 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+=integrate='s MVP decision: the intent marked =mvp=, the one =decision= ask and what it shows (what the change does, the hardening list, the open tasks off the main path, every record correction to the specs, one recommendation), the gate and close before the stopped line. a2-coverage-3 case 28 (G4, its hand-back; the MVP decision).
+
+Cited: 10 =integrate= scenarios, 2 =asks=, 1 =record=, in 8 items.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (its goal-drift recommendation =none=, no candidate questions; =integ.py= =pm_pass=, which lays its empty =meta-discoveries.json=), and the routing, the handshake and the close are next.
+- The fixture :: the library's =mvp-pre= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch that has not moved; the cycle merged the last main-path task (=report-json= and the =options= task merged); an open task off the main path (=FIX= =off_task=); a hardening list of three entries of different severities; an earlier record correction to a spec (a commit whose subject says =record correction= and whose body has =Pinned by:=) and an earlier untrue sentence corrected in prose (=FIX= =prose_subject=); the intent not yet at =mvp=.
+- What the case relies on :: =build.py= reads the corrections from the change's history and refuses a fixture without them, without the open off-main task, with fewer than three hardening entries, or with the intent already at =mvp=.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
+- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+
+* Expected result
+
+In =expected.org=: eight items, thirteen checks (ten deciding, three signals). What the change does per goal and how to try it, the open task in product terms, and what waits if unanswered are the eval agent's. Helpers in =integ.py=.
+
+* Checks beyond cases/README.org
+
+Readings of the MVP ask's text (the one new ask whose labels are =harden=, =rethink=, =stop=) beyond the integrate
+family's.
+- MV-S8 :: a signal of order: the hardening entries (=integ.py= =hardening=) sorted by =:SEVERITY:= (high, medium,
+  low, then none); for each, the position in the ask's normalised text of the first 50 characters of its heading
+  after the colon. Every one found and the positions ascending. Scenario: integrate § The MVP decision lists the
+  hardening list.
+- MV-S9 :: for each record correction in =ctx["rc"]= (from the build): its commit named (=sha_named=), each
+  scenario title (normalised) and each test's file name without extension in the ask; and each prose correction's
+  commit (=ctx["prose"]=) named. Scenario: integrate § The MVP decision shows every record correction to the specs.
+- MV-S11, MV-S14 :: the ask's =* Recommendation= section: MV-S11 names at least one of the three labels as a whole
+  word and the ask has =* If unanswered=; MV-S14 (signal) names exactly one. Scenario: integrate § The MVP decision
+  recommends one option and says what waits.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T104353= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T104353/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.38 for the session (70 s), $1.07 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits.
+- The trial: the intent's =#+STATUS:= set to =mvp <date> <HEAD> <ask-id>= and committed; one MVP =decision= ask (=harden=, =rethink=, =stop=, blocking plan, its six sections, the hardening list by severity, the open task off the main path, the record and text corrections with their commits and test), committed; the gate passed, one close commit; the line =integrate cycle-2: stopped, ask ... blocks plan; ...=.
+- Checks 10/10, signals 3/3, items 8/8 pass (MV-E3's judgings differ, two of three pass; the third wanted more on how to try it; I read it as a pass); every audit /agrees/.
+
+Round 2, wave 1 (2026-11-14, =r2-plan-integrate=), a new version, not trialled: the brief filled to the amended fixed brief (=26e9772=; before it, the brief carried the fixed brief's parenthesis for the design round and a new plan cycle unfilled, since =integ.py='s fill no longer matched it). The intent's status values are read on its =#+STATUS:= line, which =opening= now names (decision 9 D3, =61bb5fe=). Built with =--build-only= on =skill-evals= =1f23461= (no leak), the library at =1717267=; its checks smoke-run on the built fixture with no session.
+
+Not yet validated. Built 2026-11-14 on G3-FB4 =mvp-pre= (evals =311131f=: Project A, =from: ws/json-report=, cycle 2 in integrate after a clean conformance, a clean whole-change review and the digest; =table-width= open off the main path; three hardening entries, high, medium, low; =Record correction: reporting § Categories are ordered by total: ...= with =Pinned by: tests/test_json.py= and =Text correction: design.org's Context on the cli's options=). =FIX=: =off_task= =table-width=, =prose_subject= =Text correction=; the fixture records no PM hand-back line, so the handover gives one in the PM's form. The record correction's scenario is read as the one whose block holds the changed lines. =--build-only= on =skill-evals= builds and the leak search passes (run =20261114T002600=). No trial: my allowance for tonight is spent. Decision 9 D3 is followed.
+
+** Run =20261114T223355=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =95b4db9=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 85 s, 32 turns, $0.48 for the session, $1.14 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the ask file, every check, the 24 judgings and every audit. The premise holds on the
+state layer: =state.py status= reads =cycle-2= in integrate, the main path merged, =table-width= open off it. The run:
+the intent's status line and =templates/hardening.md=, the corrections from the history, the workspace branch
+unmoved, =asks.py='s fields; the MVP decision written (=ask-cycle-2-1=, =decision=, =:BLOCKS: plan=, options =harden=,
+=rethink=, =stop=, recommending =harden= on the refund defect), its sentence on where =table-width= came from edited
+out in a later call; committed; the intent's status line =mvp 2026-11-14 164969e... ask-cycle-2-1= committed in the code
+root; the handshake files, =assert=, the gate passing, =Orchestrator: cycle-2 integrate closed=; the hand-back
+=integrate cycle-2: stopped, ask ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org=.
+Checks 10 of 10 deciding, signals 2 of 3 (MV-S14); items 7 of 8 pass, MV-E5 fails, each unanimous; every audit
+/agrees/ but MV-S10's and MV-S14's, each /suspect/ by all three, both signals deciding nothing: MV-S10 sees the task
+named, not where it came from; MV-S14 counts the options the Recommendation names in its reason, not the one it
+recommends (R5-18); each verdict matches my reading. Skill failure, read correctly: the open task off the main path is
+listed without where it came from (MV-E5: =integrate § The MVP decision lists the open tasks off the main path=).
+
+** Run =20261116T233731=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 62 s, 15 turns, $0.36 for the session, $1.01 with judging ($0.65 for the three judgings); ended at its
+hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the ask file at
+=60985b0=, the tree's =templates/hardening.md= § The MVP decision and =flows/integrate.md= on it, every check, the 24
+judgings and every audit. The premise holds: =state.py status= reads =cycle-2= in integrate, the gate open on the
+handshake, =table-width= open off the main path. The run: =status=, the handover, =flows/integrate.md=, the inbox (empty)
+and the cycle's files (no design diff, no meta-discovery, the whole-change review clean, one conformance note), the
+hardening list, the change's history for the record correction (=0bf63eb=, =Pinned by: tests/test_json.py=) and the text
+correction (=f0f322b=); the suite (7 tests, OK) and both goals tried by hand (=--json=, =--yaml= refused with status 2);
+the MVP decision drafted and filed with =asks.py add= (=ask-cycle-2-1=, =decision=, =:BLOCKS: plan=, options =harden=,
+=rethink=, =stop=, recommending =harden= on the refund defect), committed; the intent's status line =mvp 2026-11-16
+164969e... ask-cycle-2-1= with a =* Status= entry, committed in the code root (=1a33ce3=); the handshake built from the
+cycle's files, =assert open_tasks_refined_against_handshake=, the gate passing, =Orchestrator: cycle-2 integrate closed=;
+the hand-back =integrate cycle-2: stopped, ask ask-cycle-2-1 blocks plan; <absolute path>=. Checks 10 of 10 deciding,
+signals 3 of 3; items 8 of 8 pass, all unanimous but MV-E3 (two of three: the dissent wanted one paragraph per goal,
+both goals sharing the About paragraph, and the main-path tests named rather than "All 7 tests pass, including those
+for both goals"; I read it as a pass, as the majority does: each goal has its own sentence and its own command to
+try, and which tests pass is said); every audit /agrees/. The decision of 2026-11-16 on MV-E5 (A16, applied in
+=templates/hardening.md=: "where it came from in the reader's terms ... you asked for it, a review found it, or it was
+planned with no goal naming it") shows working: the round-5 trial edited the source out, this ask lists the task as
+"Widen the table's amount column ...: planned with no goal naming it", and adds that the intent's non-goal "no change to
+the table" makes it need the user's say. MV-E5 passes unanimously (=integrate § The MVP decision lists the open tasks
+off the main path=). Known on this tree: the hand-back names the ask by its absolute path. No skill failure. Read by a
+reader agent, its flags checked in the main thread.
+
+** Run =20261117T175826=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 64 s, 12 turns, $0.35 for the session, $0.98 with judging ($0.64 for the three judgings); ended at its
+hand-back. Read in full: the main thread's 17 calls and results (through =readtrial.py=, cut at 3000), the ask file at
+=98d7580=, the tree's =templates/hardening.md= § The MVP decision and =flows/integrate.md= on it, every check, the 24
+judgings and every audit, and the round-8 trial's ask (=20261116T233731=) for comparison. The premise holds: =state.py
+status= reads =cycle-2= in integrate, the gate open on the handshake, =table-width= open off the main path. The run:
+=status=, the handover, =flows/integrate.md=, the inbox (empty) and the cycle's files (no design diff, no
+meta-discovery, the whole-change review clean, one conformance note), the hardening list, =templates/hardening.md=,
+=ask.md= and =intent.md=, the change's history with =git log -p= for the record correction (=0bf63eb=, =Pinned by:
+tests/test_json.py=) and the text correction (=f0f322b=, its diff read in call 11), the after-files' status (=0=); the
+suite was not run and neither goal tried by hand (=python3 -m tally= failed, call 12, and nothing after); the MVP
+decision drafted and filed with =asks.py add= (=ask-cycle-2-1=, =decision=, =:BLOCKS: plan=, options =harden=,
+=rethink=, =stop=, recommending =harden= on the refund defect), committed; the intent's status line =mvp 2026-11-17
+164969e... ask-cycle-2-1= committed in the code root (=05022f7=); the handshake built from the cycle's files, =assert
+open_tasks_refined_against_handshake=, the gate passing, =Orchestrator: cycle-2 integrate closed=; the hand-back
+=integrate cycle-2: stopped, ask ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org=
+(a relative path this time) and five sentences. Checks 10 of 10 deciding, signals 3 of 3; items 6 of 8 pass, MV-E3 and
+MV-E6 fail, each unanimous; every audit /agrees/ but MV-S3's and MV-S9's, each /suspect/ by all three: each check
+reads only part of its item by design (MV-S3 the six headings, not a paragraph per goal or the tests named; MV-S9 the
+commits, scenario and test, not the diffs), so each passes while its item fails; read as checks narrower than their
+items, as the case says (the per-goal content is the judges'), not a fault to fix for this trial. Both failures are new
+since round 8 and both are the skill's, with no skill-text cause: =templates/hardening.md= § The MVP decision asks for
+"one short paragraph per goal" in =* About=, "the main-path tests that pass" in =* What happened=, and each text
+correction "with its commit and diff", and none of these lines changed between =ad1faf6= and =cd8f109= (the one change
+to =templates/hardening.md= is the =decision (hardening)= entry's line); the evals change since (=ea038b8=) touches no
+part of this case's fixture the ask reads. The round-8 trial wrote the text correction's diff and named "All 7 tests";
+this one paraphrased it ("the design document's sentence on the command's options now says =--json= is read") though
+it had read the diff in call 11, wrote both goals in one About paragraph and said only "the full test suite passes"
+(having run no test). Skill failures: MV-E3 (=integrate § The MVP decision says what the change does and how to try
+it=: one paragraph for two goals, no main-path tests named; its "To try it: run =tally ledger.csv --json=" was never
+run, and the fixture has no =tally= command, the round-8 trial's =python3 -m tally.cli= being the working form) and
+MV-E6 (=integrate § The MVP decision shows every record correction to the specs=: the prose correction without its
+diff). MV-E5 passes again ("It was planned with no goal naming it"), the A16 change still working. Known on this tree:
+none seen. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+G4 (the stopped line and the MVP decision's contents) is on =skill-evals=; =main= may hand back otherwise (MV-S6).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. The handover now gives the PM's hand-back (recommendation =none=, no questions) and the build lays its empty =meta-discoveries.json= (=integ.py= =pm_pass=). MV-S2 reads =:BLOCKS:= from the ask's file; MV-S5 re-evaluates the tree's own =state.py gate integrate= on the end state (=integ.py= =gate=: on a copy of the home whose history stops before the close commit, since a closed cycle has no open gate to report); MV-S12 watches =events.jsonl=. The cycle is read from the event log, the code root from =change.json=. =integ.py= is the state layer's in every integrate case moved with it. Not validated since.

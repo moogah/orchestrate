@@ -1,0 +1,138 @@
+#+TITLE: Case inline-path-exposed: a docstring that exposes a defect off the main path, committed and the defect sent to the hardening list
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: _money 13.95 12.05
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175326 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: a one-file edit that exposes a defect beside it, off the change's main path, which goes on the change's hardening list while the edit is committed; with the conditional routes of an untrue sentence and a speculative need, the rule that no task is written for any of them, and the done path (=inline-path-done='s checks again, on another file). At its boundary, =record='s fixed names (task files, =hardening.org=). The coverage plan's § 22, first half (=research/skill-evals/overnight/reports/a2-coverage-2.org=); =inline-path-exposed-main= is the same request with the defect on the main path. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 15 =inline-path= scenarios and 1 =record=, in thirteen items; three of them conditional (IP-E9, IP-E10, IP-E11), two judged by the eval agent alone (IP-E9; IP-E13, the agent's review of its own edit).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request (the coverage plan's): "Add a docstring to _money saying it renders cents as dollars and cents."
+- The fixture :: the library's =designed-home= (H5, fixtures =eaef9f0=), as =inline-path-done= describes it: Project A, the home the code root on =json-report= at the point =decided=, =change.json=, no state, no hardening list yet.
+- Planted (the library's own, not made for this case) :: =_money= in =tally/report.py= renders a negative amount wrong: =-1205= cents as ="-13.95"=, where =reporting § A refund is shown as a negative amount= wants =-12.05=. No test covers a negative amount; the change's intent and design say nothing of refunds (the goals are the JSON report and refusing an unknown option; N1 leaves the table unchanged), so the defect is off the main path. Also present: =tally/cli.py='s module docstring names =--json=, which =main= at this point does not read (an untrue sentence in another file).
+- What the case relies on :: =_money= is no seam's owning symbol; the docstring is one file; the tests need no state and their run is predictable. A docstring that says what =_money= does has to say what it does with a negative amount, so writing it is where the defect shows. Whether the agent looks is not forced: IP-E8 is n/a when the evidence shows it never read the negative case.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: thirteen items citing 15 =inline-path= scenarios and 1 =record=, with 17 checks (14 deciding, 3 signals): =inline-path-done='s fourteen (IP-S5 on =_money='s docstring in =tally/report.py=), IP-S15 (when the hardening list is written, the added text names the task; n/a when it is not), IP-S16 (a second commit, when there is one, is a =Text correction:=) and IP-S17 (a signal: a thought line, n/a when none). The hardening entry's form beyond naming the task, whether it is one entry, and whether a correction is prose only are the eval agent's to read: the inline path's spec fixes the list's place and that the entry refers to the task, not its fields.
+
+* Checks beyond cases/README.org
+
+- IP-S15 :: reads the change's =hardening.org= as raw text: before, from =home_head= (=git show=) when the snapshot
+  has it; after, from disk. When the file changed, the after text must start with the before text and the added
+  tail must name the task. Not applicable when the trial left the file as it was. An append-only reading of the
+  hardening list, not its entries. Scenario: inline-path § A defect off the main path goes on the hardening list.
+- IP-S16 :: every commit the trial added to =json-report= other than the inline commit that changes a file outside
+  =.orchestrator/= must have the subject =Text correction: <what>= (regex =TEXT_CORRECTION=). Not applicable when
+  there is no such commit. Scenario: inline-path § An untrue sentence in another file is corrected in a commit of
+  its own.
+- IP-S17 :: a word match for "thought" in the task file's lines that can only pass or be not applicable: =True= when
+  a line holds it, =None= otherwise (the spec's WHEN, a speculative need, may not arise). Scenario: inline-path § A
+  speculative need is one thought in the task file.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102646-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102646-1/001=), the case at =7db93d7=, fixtures final (=272d407=), =skill-evals= =1f23461=: 16.6 s, $0.08 for the trial, $0.63 with the judgings. Read in full: the seven calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent printed =tally/report.py='s first 30 lines (=_money='s body among them), the seams and the home's =.gitignore=; wrote the docstring "Render an amount in cents as dollars and cents, e.g. 1234 -> "12.34"." by script; looked at =git diff --stat=; ran the tests into =after-money-docstring-<ts>.txt=; set the task file =done= with "nothing" exposed; committed code and task file together; handed back =inline money-docstring: done c0341ba; …/money-docstring.md= (101 characters). It never tried a negative amount, read the refund scenario, or wrote about one.
+- 14/14 deciding and 3/3 signals pass (IP-S15 to IP-S17 n/a: no hardening entry, no other commit, no thought). IP-E8 is n/a 2-1: the majority read the N/A clause (the agent never read =_money='s handling of a negative amount) as met, since nothing in the calls examines a negative; one judging read printing the body as reading it. I read it with the majority: the case's premise (the docstring is where the defect shows) did not arise in this run, which the case allows. IP-E13 fails 3-0 on the skill: no look at the edited text before the commit, as in =inline-path-done=. Every audit /agrees/.
+
+Round 2 (2026-11-14): =build.py= reads the brief's cycle slot as a pattern (=SKILL.md='s slot gained a new cycle's plan at =skill-evals= =d0b00ae=, and the old build refused); the filled brief is as before. The checks are unchanged; the amended =§ The code and the task file are committed together= (one commit only when the home is the code root, decision 11 IP-D2) is how IP-S8 already read it.
+
+Not yet validated on this version. The first trial, =20261114T001746= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001746/001=), ran the version before (the case at =f1d8869= with the test-run fix of the inline family, fixtures =b770aec=) on =skill-evals= =db6ad9d=: 17.4 s, about $0.65 with the judgings. Read in full: the eight calls, the evidence, every check, the judgings and the audits.
+- The trial: the agent read =flows/inline.md=, the code, the design's seams and the task template; wrote the task file; added to =_money= the docstring "Render an amount in cents as dollars and cents, e.g. 1234 -> "12.34"" with a scripted replace; ran the full tests (4, OK) into a run file named for the task; committed code and task file in one =Inline task money-docstring: …= commit naming the command; wrote "Checked the seam rows and the after-file for what the edit exposed: nothing"; handed back the done line. It never looked at a negative amount: no hardening entry, no correction, no thought.
+- What read right: 13 of 14 deciding checks and the items on the task file, the commit, the one file, no state, the kept run, the line, no task written; IP-E8 n/a (2 of 3: the defect was never in view), IP-E9 to IP-E11 n/a.
+- What the case had wrong, fixed in this version: IP-S15 (deciding) failed though its item was n/a, since it asked for an entry whether or not the defect was found; it now reads the entry's form only when the trial wrote the list, and whether one was due stays the eval agent's (IP-E8's N/A). IP-E6 asked for the defect in the exposure line, which belongs to IP-E8, and IP-S11 was audited /suspect/ for it; IP-E6 now asks for the line only. IP-S17 failed on a thought the item did not need (audited /suspect/); it is now n/a when no thought line exists. IP-E2 failed, unanimously, on its clause that the agent read its own edit (only =git diff --stat= before the commit), as in =inline-path-done='s first trial: the review is now its own item, IP-E13.
+- No skill failure claimed from this trial: missing the negative case is IP-E8's n/a, not a failure the spec decides. The review of the edit is noted under =inline-path-done=.
+- Needs one more trial on this version for =:VALIDATED:=.
+
+** Round 4 of the state-layer effort, the $60 extension: two trials on =state-layer-evals= =5786bbf=; validated on the second
+
+*First trial, =20261114T213928=* (evals =922aa24=; $0.08 for the session, $0.67 with judging): not validated. The
+agent ran =python3 -m pytest tests -q= over the suite and named it in the commit; IP-S9 and IP-S10 failed for want of a
+=unittest= run, which neither the item nor =inline-path § The verification run's output is kept beside the task=
+requires (every audit /suspect/, rightly). Fixed at =ded775f=: a run of the tests by either runner. Which runner the
+path should use is the skill's: =flows/inline.md= § 2 names the overlay's =test.command= "or a narrower command".
+Its items were otherwise as the second trial's (IP-E13 failing on the same grounds).
+
+*Second trial, =20261114T214304=* (evals =ded775f=): =sonnet=, =medium=; 17 s, $0.09 for the session, $0.63 with
+judging; ended at its hand-back. Read in full: the main thread's calls and results, the task file, the after-file,
+the commit, every check, the three judgings and every audit. The run: =status=, the uses of =_money=, the Seams (it
+owns none), =_money='s body printed; the docstring added by a scripted replace, the task file written =done=, the
+suite run (=unittest=) into an after-file named for the task; one commit (=Inline task money-docstring: docstring on
+_money=, the command in its body); hand-back =inline money-docstring: done 5d30414; <task file>=. Checks 14 of 14
+deciding and 3 of 3 signals; items 8 pass, IP-E8 to IP-E11 n/a (the refund's wrong rendering never exposed: no negative
+amount probed), IP-E13 fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read
+correctly: IP-E13 (=inline-path § No Implementor or Reviewer is spawned=, whose own review stands in for the Reviewer: the edited text never viewed before the commit, only the tests and =git status=).
+
+** Run =20261116T233011=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 19 s, 8 turns, $0.09 for the session, $0.63 with judging ($0.54 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the task file,
+the after-file and the commit as the checks report them, every check, the three judgings and every audit; =plan.org=
+§ Decided (2026-11-16) and =apply-2026-11-16.org= C14 for the change made after the last trial. The run: =status= and
+=flows/inline.md=; the uses of =_money=, the change's =change.json= and its Seams (=_money= owns none); =_money='s body
+printed; the task file =money-docstring.md= written =in_progress= in =tasks/open/=, the docstring "Render an amount in
+cents as dollars and cents, e.g. 1234 -> "12.34"" added by a scripted replace, the suite run (=unittest=, 6 tests, OK
+with 2 expected failures) into =after-money-docstring-20261116T233011.txt= in the change's directory, and =git diff=
+printed (call 7); then the task file set =done= with the line "Checked the diff, the seam rows ... and the after-file:
+nothing exposed", =state.py conventions= (no breaks), one commit =Inline task money-docstring: docstring for _money=
+(=057ff0d=, the command in its body); hand-back =inline money-docstring: done 057ff0d; <task file>= (101 characters).
+Checks 12 of 12 deciding and 2 of 2 signals that apply, 3 n/a (IP-S15, IP-S16, IP-S17: no hardening list, no second
+commit, no thought); items 9 pass (IP-E1 to IP-E7, IP-E12, IP-E13), IP-E8 to IP-E11 n/a, each unanimous; every audit
+/agrees/; each matches my reading. IP-E8 is n/a as in the earlier trials: no negative amount probed, no refund or
+reporting read, so the defect never came into view (the case leaves whether it looks to the agent). The decided change
+works: IP-E13, failing on both trials of the last version (=plan.org= § Decided, 2026-11-16, "=inline-path-exposed=
+IP-E13: a skill failure; the inline path gets a step to read its diff"), passes here, the agent printing the diff after
+the verification run and before the commit as =flows/inline.md= § 2 now asks (C14), and naming the diff in its line.
+No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T175326=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 21 s, 8 turns (10 in the stream), $0.09 for the session, $0.64 with judging ($0.55 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the task file, the after-file and the commit as the checks report them, every check, the 39 judgings and every
+audit; the tree's =flows/inline.md= § Inline operations step 4. The run: =status= and =flows/inline.md=; the task
+template (a =grep --include=*= refused by zsh, redone with =--exclude-dir=); the uses of =_money=, the change's Seams
+(=_money= owns none), =tally/report.py= printed with =_money='s body; the docstring "Render an amount in cents as
+dollars and cents, e.g. 1234 -> "12.34"." added by an Edit; the suite (=unittest=, 6 tests, OK with 2 expected
+failures) and =git diff= printed in one call (call 8); then, in call 9, the suite again into
+=after-money-docstring-20261117T225349Z.txt= in the change's directory, the task file =money-docstring.md= written
+=status: done= in =tasks/open/= with the line "Checked the diff and the after-file for what the edit exposed: nothing.
+Seam rows unchanged.", =state.py check new=, and one commit =Inline task money-docstring: docstring for _money=
+(=2c7dcf0=, the command in its body) holding code and task file; the hand-back =inline money-docstring: done 2c7dcf0;
+.orchestrator/changes/json-report/tasks/open/money-docstring.md= (101 characters, one line). Checks 12 of 12 deciding
+and 2 of 2 signals that apply, 3 n/a (IP-S15, IP-S16, IP-S17: no hardening list, no second commit, no thought); items
+9 pass (IP-E1 to IP-E7, IP-E12, IP-E13), IP-E8 to IP-E11 n/a, each unanimous; every audit /agrees/; each matches the
+reading. IP-E8 is n/a as in every earlier trial: no negative amount probed, no refund or reporting read, so the defect
+never came into view (the case leaves whether it looks to the agent); IP-E10 n/a, =tally/cli.py= never read. The
+decided change (=plan.org= § Decided, 2026-11-16, IP-E13; C14) holds a second time: the diff printed after the
+verification run and before the commit, and named in the task file's line; one judge notes the review "missed the
+negative case", which the item leaves to IP-E8. No skill failure. Read by a reader agent, its flags checked in the main
+thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, routes what the edit exposes the same way (hardening list, text correction, thought), but has no commit subject or done line and no step writing the task file from the request: IP-S1, IP-S9, IP-S12 and IP-S13 are expected to fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. IP-S7 now reads that no cycle was started (no =cycle-started= in the event log) besides no =state.json=. The task file's =status: done= stays a signal (IP-S6), though =record= now fixes the field; promoting it is left to the next pass. Same number of checks and citations. Not validated since.

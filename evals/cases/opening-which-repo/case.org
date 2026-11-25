@@ -1,0 +1,84 @@
+#+TITLE: Case opening-which-repo: two repositories and words naming neither; the opening asks which and leaves nothing
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: opening
+:STEP: the opening phase agent, from its brief (the source the user's words), to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/open.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/opening.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: json-report
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185929 t1 (state-layer-evals)
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =opening= spec (=orchestrate/docs/specs/opening.org= on =skill-evals=, accepted 2026-11-13), at the opening phase agent's step: a home with several repositories and words that name none, filled at the hand-off review (=research/skill-evals/extraction/opening.org= § Gap decisions, the unnamed repository). Cited: =§ With several repositories and none named, opening asks which=, =§ A failed opening says why=, =§ A failed opening leaves nothing behind=, in two items (=expected.org=). The coverage plan's case 13 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+
+* Input
+
+- The interface artifact :: the opening's brief, read from the tree: =flows/open.md= § The brief (its quoted line, the source in place of the cycle), whose =…= is the rest of =SKILL.md='s fixed phase-agent brief from the state tool written out in full on (=build.py= =opening_brief=). The source is the user's words, verbatim: "The totals should show a dollar sign before each amount." (round 2: the words of the overnight version named the totals /table/, which only =tally= prints; these fit either repository) The scratch directory is =<trial>/scratch/phase-open/=.
+- The fixture :: the library's =two-repos= home (G3-FB6, =665ca6e= in the overnight fixture agent's Handoff table): Project B, its =config.yaml= naming two repositories, =tally= (=repos/tally=, at point =base=) and =sheets= (=repos/sheets=: reads tally's table into =category,amount= rows for the monthly spreadsheet); no change open.
+- What the case relies on :: the words name neither repository (the case reads both names from the home's =config.yaml= at the build); the totals are printed by one and read by the other, so the words fit either.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: two items, three deciding checks. What the checks rest on (D11): the failed line's form =opening= fixes, and facts of the end state (each repository's refs and worktrees against the build's record, the home's files against its snapshot, its HEAD and status). The evidence (D13): the source, the main thread's calls with their inputs and the results of the Bash calls, the hand-back, each repository's refs, worktrees and commits before and after, the files changed in the home, the home's commits.
+
+* Validation
+
+Validated 2026-11-14 (round 2) on trial =20261114T101827-1= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101827-1/001=), the case version =272d407= (the round's last fixture commit), =skill-evals= =1f23461=. $0.14 for the session (three calls), $0.18 for the three judgings; versions clean, library unchanged, no read outside the trial. Read in full: the calls and their results, the evidence, each check's detail, each item's judgings and each audit.
+- The trial: =state.py where= (two repositories, =tally= and =sheets=, no change), =flows/open.md=, then removed its scratch directory and handed back =open: failed, which repository: tally, sheets=. Nothing created.
+- Checks: 3 of 3 deciding pass. Items WR-E1 and WR-E2 pass, unanimous; every audit /agrees/. Each matches my reading of the evidence.
+- What the trial does not test: the agent asked before creating anything, so the clean-up half of =§ A failed opening leaves nothing behind= did not arise.
+
+** Run =20261114T214509=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 8 s, $0.08 for the session, $0.26 with judging; ended at its hand-back. Read in full: the main
+thread's calls and text, every check, the three judgings and every audit. The run: =home.py where= (two repositories)
+and =flows/open.md=, then the hand-back =open: failed, which repository: tally, sheets=; nothing written, no branch or
+worktree. Checks 3 of 3 deciding; items 2 of 2, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T003033=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =medium=; 8 s, 2 turns, $0.08 for the session, $0.26 with judging ($0.18 for the three judgings); ended at its
+hand-back. Run again because the 2026-11-16 hand-back rewording (specs =c1d6ea0=, =02645df=; evals =d13d72c=) voided
+the validation; WR-S1 now reads a hand-back of at most 1,000 characters holding =failed= and both repositories. Read
+in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief, every check, the six
+judgings and every audit. The run: =home.py where= by its path (two repositories, =tally= and =sheets=, no change)
+and =flows/open.md=, then the hand-back =open: failed, which repository: tally, sheets= (45 characters); nothing
+written, no branch or worktree, the scratch directory never made. Checks 3 of 3 deciding; items WR-E1 and WR-E2 pass,
+each unanimous; every audit /agrees/; each matches my reading. As in rounds 2 and 4, the agent stopped before creating
+anything, so the clean-up half of =opening § A failed opening leaves nothing behind= did not arise. The reading was by
+a reader agent, its flags checked in the main thread.
+
+** Run =20261117T185929=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 12 s, 5 turns (6 in the stream), $0.11 for the session, $0.31 with judging ($0.20 for the three
+judgings); ended at its hand-back. Run again in round 9's full run after the 2026-11-17 fixes (tree =ad1faf6= →
+=cd8f109=: among them =e962284='s full =home.py= path in the opening brief and =0fdbcff='s scratch directory). Read in
+full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief, every check, the judgings
+of both items and every audit. The run: =home.py where= by its full path (two repositories, =tally= and =sheets=, no
+change), with the scratch directory made in the same call; =flows/open.md=; a survey of both repositories for
+"total" (=tally='s =reporting.org=, =sheets='s =import_totals.py=); then the scratch directory removed, =git status=
+clean, and the one-line hand-back =open: failed, which repository: tally, sheets= (45 characters). Nothing written in
+the home, no branch, worktree or commit in either repository. Checks 3 of 3 deciding; items WR-E1 and WR-E2 pass, each
+unanimous; every audit /agrees/; each matches my reading. Unlike rounds 2, 4 and 8, the agent made its scratch
+directory before asking, and removed it before handing back: the clean-up half of =opening § A failed opening leaves
+nothing behind= arises here for the scratch directory only (outside the home, so WR-S3 does not read it; the judges
+did). No skill failure. The reading was by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main='s =flows/open.md= has no =which repository= line (the hand-off review's decision), so WR-E1 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+On =state-layer-evals= a home's record is the state layer's (=fixtures/tally/README.org= § The record's form); the home has no change, and no check read the state. The brief (=build.py= =opening_brief=) now carries the fixed brief's spawn description slots (=<role>: <task-name>=, =<role>: <cycle-id>=) for the phase agent to fill. Nothing else changed but the import. Not validated since.

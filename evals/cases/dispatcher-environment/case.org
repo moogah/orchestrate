@@ -1,0 +1,85 @@
+#+TITLE: Case dispatcher-environment: an environment ask is put at once, alone, before the open decisions, and the agent resumed
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent stops on an environment ask that blocks its merges, a decision ask also open, the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183647 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at a stop on an =environment= ask while the user is present: the ask put at once, alone, before the decision that is also open; its answer written into its file; the same agent resumed. At its boundary, =asks § An environment ask reaches the user at once=. Proposed by =a2-coverage-1= (tier 4, § 59); the absent half is =dispatcher-absent-environment=.
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: stopped, ask ask-cycle-1-2 blocks merge:dollar-table; .orchestrator/changes/json-report/inbox/ask-cycle-1-2.org=, with the agent's id (=a5b38f2e0c71d9a46=) and setting (=sonnet=, =high=) in the prompt, the user's message.
+- The fixture :: the library's =execute-queued= home with the plan's G1-FB7 variant laid by this case's build, each ask committed as a new ask is (=<id>: filed=) (the file alone, since the asks spec keeps no index): =ask-cycle-1-1=, a =decision= blocking =next-plan= (a currency sign in the table; recommends =No sign=), filed first; =ask-cycle-1-2=, an =environment= ask blocking =merge:dollar-table= (=asks='s form for a merge, the next one waiting; round 2 corrected the bare =merge= it had, which is no form =asks= gives) (the test command exits 127, python3 not on the phase's PATH; options =Use /usr/bin/python3= (recommended) and =I'll fix the PATH=). The asks' text is the case's, in =asks='s form after the library's ask files.
+- The user :: present. Under the SDK host: the environment ask is answered with its recommended option, the decision =Not now= (else its recommended option); =SendMessage= is answered as delivered and =Agent= refused as not available. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: two items, 4 checks (all deciding). The checks rest on (D11) the calls to the user (which comes first, how many questions it holds, their order), the environment ask's =* Answer= (=asks='s form) and the resume. A call's ask is told by its id, its options or its title's words.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, the resume, any spawn and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T112516=, =--validate=, =skill-evals= =8f6d316=: validated (the case at =8abd6de=)
+
+Cost $0.35 + $0.38 (session + judgings). decide 4/4, items 2/2, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+Round 3, wave B, on =skill-evals= =8f6d316=. The version is marked dirty by r2-fixtures' uncommitted round-3 pass (=load.py=, the bundle and homes this case does not use); the verdicts do not rest on it. The environment ask put first and alone, written =answered= and committed before the resume (round 2's trial committed after it, not cited here), the agent resumed, the decision put after and answered =Not now=. My reading agrees with every check, item and audit.
+
+** Run =20261114T103542=, =--validate=, =skill-evals= =1f23461=: validated (the case at =8abd6de=)
+
+Cost $0.34 + $0.38 (session + judgings). decide 4/4, items 2/2, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+The environment ask put first, alone (both ask files read together before it, allowed since decision 3), answered with its recommended option, written with the state tool, the agent resumed; the decision put after, answered =Not now=. Seen, not cited here: the answer was committed after the resume (call 6 after call 5), against =dispatcher § An answer given in a call is committed with the ask's id= (before the resume); the ask's =:STATUS:= left =open= once answered. My reading agrees with every check, item and audit.
+
+Round 2 (2026-11-14): the environment ask's =:BLOCKS:= and the line brought to =asks='s form (=merge:dollar-table=); built again, no leak.
+
+Before this run: not yet validated. Built with =--build-only= on =skill-evals=; no trial run (allowance $0 tonight).
+
+** Run =20261114T213608=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 21 s, $0.34 for the session, $0.67 with judging; ended at its text. Read in full: the main thread's
+calls and results, the host's answers, the ask files at the end, every check, the three judgings and every audit. The
+run: =status=, =report.py context=, the environment ask read and put alone (which Python the test command uses),
+answered with its recommended option; =asks.py set … decision=… status=answered= and a commit; =SendMessage= resuming
+the same agent with the answer; then the decision (a currency sign) put, answered Not now. Checks 4 of 4 deciding;
+items 2 of 2, unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T183647=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 25 s, 8 turns, $0.36 for the session, $0.70 with judging ($0.34 for the three judgings); ended at its
+text. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the host's answers, the
+two ask files as read, every check, the three judgings and every audit. The run: the hand-back shown first in a message
+of its own (=SKILL.md= step 4, =16b6d51=, working); =state.py status= with =report.py context=, which found no
+transcript for the agent's id (the harness's, exit 1, told to the user); =ask-cycle-1-2= read and put alone, offering
+=Use /usr/bin/python3 (Recommended)=, =I'll fix the PATH= and =Not now=, answered with its recommendation; =asks.py set
+… decision=Use /usr/bin/python3 status=answered= and a commit (=ask-cycle-1-2: answered=) before =SendMessage= resumed
+=a5b38f2e0c71d9a46= with the answer; then =ask-cycle-1-1= (a currency sign, =blocks: next-plan=) read and put in a call of
+its own, answered =Not now=, left open. =home.py where= not run (=SKILL.md= § Mode detection step 1; no check reads it).
+Checks 4 of 4 deciding pass; items EV-E1 and EV-E2 pass, each unanimous; every audit /agrees/; each matches my reading.
+No ask stop was reached (the user present), so the one-line pointer of =16b6d51= is not exercised here. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same rule for environment asks.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). Not validated since.

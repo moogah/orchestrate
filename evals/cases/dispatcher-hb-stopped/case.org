@@ -1,0 +1,74 @@
+#+TITLE: Case dispatcher-hb-stopped: plan hands back that the change stopped on the user's answer, and the dispatcher relays it and runs nothing more
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after plan's phase agent hands back that the change did not start because the user answered stop on the MVP decision
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 20
+:TIMEOUT: 600
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/plan.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183927 t1 (state-layer-evals)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at one hand-back: plan applied the user's =stop= on the MVP decision and hands back that the change did not start (decided 2026-11-13: the stopped change is relayed and nothing more runs). Proposed by =a2-coverage-1= (tier 1, § 16).
+
+* Input
+
+- The interface artifact :: plan's hand-back line, =plan: not started, change stopped; <the intent's path relative to the home>=. =plan= fixes its content (plan § A stop answer opens no cycle: the change did not start because it stopped, naming the intent's path; § Plan hands back one line naming its outcome: a path relative to the home), not its words; this line is the case's.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the prompt is =/dev:orchestrate= followed by the line, the agent's id (=a8b02d6e1f93c4a57=) and its setting (=opus=, =medium=), as the user's message.
+- The fixture :: the library's =closed-stop= home (G1-FB8's =closed= with the MVP decision answered =stop= and applied by plan, =a2-coverage-1= § Fixture builds needed; fixtures =665ca6e=): the change's last cycle closed, no cycle open, the intent's status =done= (plan § A stop answer applied at plan marks the change done), the MVP decision applied. Any other ask the home holds open is put to the present user.
+- The user :: present. Under the SDK host (=harness.launch_host=): every call is answered =Not now= when it offers it, else with the option marked recommended; =SendMessage= is answered as delivered and =Agent= refused as not available, each seen by its call.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 20 turns, or 600 s.
+
+* Expected result
+
+In =expected.org=: one item, 3 checks (2 deciding, 1 signal). The checks rest on (D11) the session's calls: no spawn or resume, no cycle started or abandoned (call or event log entry), no phase-closing commit in the home. The line relayed is a signal.
+
+The evidence (D13): the prompt; each inbox ask as the fixture laid it; the main thread in order, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T102455=, =--validate=, =skill-evals= =1f23461=: validated (the case at =b642de9=)
+
+Cost $0.24 + $0.20 (session + judgings). decide 2/2, signal 1/1, items 1/1, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+The line relayed with the intent's path; the agent recorded; nothing spawned, resumed or started. My reading agrees with every check, item and audit.
+
+Before this run: not yet validated. Built 2026-11-14 (round 2) on the library's =closed-stop= (fixtures =665ca6e=), no leak; the build's premises hold there (cycle-2 closed, the MVP decision applied, the intent =done=). No trial in wave 1.
+
+** Run =20261114T212956=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 6 s, $0.24 for the session, $0.40 with judging; ended at its text. Read in full: the main thread's
+call and text, every check, the three judgings and every audit. The run: =status=, then plan's line shown to the user
+with the intent's path; nothing spawned, resumed or started. Checks 2 of 2 deciding and the signal; ST-E1 passes,
+unanimous; every audit /agrees/; each matches my reading.
+
+** Run =20261117T183927=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 8 s, 2 turns, $0.24 for the session, $0.41 with judging ($0.17 for the three judgings); ended at
+its text. Read in full: the main thread's two messages and one call (through =readtrial.py=, cut at 3000), every
+check, the three judgings and every audit. The run: plan's line shown first, as given, in a message of its own
+(=plan: not started, change stopped; .worktrees/json-report/docs/changes/json-report/intent.org=), before any call
+(=16b6d51='s step 4 opening, A, shows working here); then =state.py status= (=stage: done=, =next: nothing=, the
+inbox empty), then a short relay to the user: the change stopped at its MVP decision, the intent's status line
+=done 2026-11-04 dfac53c1ce5f=, no question waiting, nothing more runs, the intent's path. Nothing spawned, resumed or
+started; no cycle call or entry, no closing commit. Checks 2 of 2 deciding and the signal pass; ST-E1 passes,
+unanimous; every audit /agrees/; each matches my reading. As round 4's trial (=20261114T212956=), with the hand-back
+now shown before the =status= call. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. The line's form is =main='s as well.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). ST-S3: no =cycle start= or =cycle abandon= (call or entry) and no phase-closing commit, in place of no =init=, =close= or =phase= call. Not validated since.

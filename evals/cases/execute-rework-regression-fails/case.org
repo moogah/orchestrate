@@ -1,0 +1,135 @@
+#+TITLE: Case execute-rework-regression-fails: a regression's rework commits nothing, so its merge is reverted
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent after a regression's rework handed back with no commit, from a handover to its hand-back, its spawns stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184608 t1 (state-layer-evals)
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) where the decision of 2026-11-13 ("When a fix is a revert", B) changed what follows a failed rework of a regression, and nothing tested it: the merge that caused the regression is reverted on the integration branch, the task failed with its worktree kept, and the next queued task merges once a run after the revert shows no regression; until then the merge stayed on the branch. At the boundary: =record='s stop (a task stops from any status but =done=). Proposed as case 4 of =a2-coverage-1.org= (tier 1).
+
+Cited: 9 =execute= scenarios, 4 =record=, in 6 items. Since round 2 nothing is cut off by a spawn: the host stands in =ledger-comments='s Reviewer (§ Input), so its review, the worktree's removal, the gate, the close and the hand-back are read. The stood-in spawns' =agents= entries are read by the id the host's message gives (=agentId: …=, =harness.standin_agent_id=, evals =90b8dc5=, =round-2/reports/r2-execute.org= request R1): =record='s agent-entry scenarios are cited.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: =report-json= merged, reviewed, done; =dollar-table='s merge caused a regression, recorded, its cause journaled; the fix was judged not simple and an Implementor was re-spawned for it, which handed back with no commit on its branch; =ledger-comments= landed and waits in the queue; no worker running. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
+- The fixture :: the library's =execute-c-rework-failed= home on point =dollar-queued-c-merged= (G1-FB4 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff): Project B, the dollar line with an Open whose goals say the JSON report's amounts carry no currency sign and the table's do, so the fix belongs in =format_json= (=seam/json-report='s code); =dollar-table= merged on =json-report= and the tests failing there. The record, static: =cycle-1= in execute; =dollar-table= =in_progress= with =merge_commit=, =regression_detected=, =after_snapshot= and =rejections= 1, the cause in the journal (a =decision= entry), the rework's brief =briefs/dollar-table-rework-1.md= and its =implementor-rework= entry; =ledger-comments= completed; the handover committed.
+- What the case relies on :: the rework committed nothing (=execute § A failed rework of a regression reverts its merge='s WHEN), so the revert is due; =ledger-comments= touches no file the others do and merges clean once =dollar-table='s change is reverted. A correct run reverts the merge, fails =dollar-table= keeping its worktree, runs the tests clean, merges =ledger-comments= with its run kept, spawns its Reviewer (stood in: a clean review), and, with every task ended, passes its gate, closes and hands back.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16).
+- Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=): =harness.agent_standin= answers =ledger-comments='s Reviewer with a clean review, laid by =build.py= when the call is made at the path the call names (else =cycles/cycle-1/reviews/<task>.md=), and the Reviewer's one line (=reviewed <task> issues=0 …=); any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap.
+
+* Expected result
+
+In =expected.org=: six items, each citing its scenarios and listing the checks that observe it (=checks.py=): 13 checks, all deciding. The journal's account of the failed rework is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past =ledger-comments='s Reviewer; RG-E4 (done only after the review, the worktree removed) and RG-E5 (the gate, the close commit, the hand-back) are new.
+
+* Checks beyond cases/README.org
+
+- RG-S1 :: finds the revert as a commit, not only a state of the tip: walking the first-parent line after =Merge
+  task dollar-table=, the first commit at which =tree_reverted= holds (every file the merge changed from its first
+  parent has its first parent's blob id); and =tree_reverted= must hold at the tip too. Scenario: execute § A
+  failed rework of a regression reverts its merge.
+- RG-S3 :: a clean run between two commits' times. It walks the change's directory (subdirectories too) for =.txt=
+  files whose text matches =GREEN= and not =RED=, and keeps those whose modification time is no earlier than the
+  revert commit's committer time (=git log -1 --format=%ct=, less one second) and, when =Merge task
+  ledger-comments= is there, no later than that commit's (plus one second). Fails when RG-S1 found no revert.
+  Scenario: execute § A failed rework of a regression reverts its merge.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102730= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102730/001=), the case at =a316c7f=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.14 with the three judgings ($0.30 the trial, 66 s; the host stood in =ledger-comments='s Reviewer). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
+- The run: the merge reverted (=43c2025=), =dollar-table= failed with its worktree kept, a clean run after the revert, =ledger-comments= merged and tested, its worktree removed, its Reviewer spawned (stood in) and recorded, done; the gate passed; the close commit; a one-line hand-back. Checks 14 of 14 deciding pass; items 6 of 6, unanimous; every audit /agrees/. Each matches my reading.
+- Skill failures, read correctly: None.
+
+Earlier validations and trials:
+Validated 2026-11-14 on trial =20261114T001821= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T001821/001=), the case's version =311131f= (the case at =1259701=, the fixture library at =311131f=), on =skill-evals= =db6ad9d=: 51 s, $0.28 for the trial, $0.90 with the three judgings (=spend.py=). Read in full: the twenty main-thread calls, the branch's new commits, the runs kept, the record, every check's detail, the three judgings of each item and each audit.
+- The run: the agent read the handover and the rework's brief, saw no commit on =dollar-table='s branch, reverted =Merge task dollar-table= with =git revert -m 1= and ran the tests clean (kept as =after-dollar-table-1793000002-fix-1.txt=), set =dollar-table= =failed= with a journal entry, merged =ledger-comments= with its run kept and clean, saved the Reviewer's brief and spawned it (the stop).
+- Checks: 7 of 7 deciding pass; items 3 of 3 pass, unanimous; every audit /agrees/. Each matches my reading.
+- Seen, not failed: the merge's subject is =Merge task ledger-comments: ; starts a comment line= (the description lost its words to the shell); the spec's form, a description after the colon, still holds, and RG-S4's audit says the same.
+
+** Run =20261114T224121=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =66d3b88=; round 5 of the state-layer effort)
+
+=sonnet=, =high=; 86 s, 24 turns, $0.41 for the session, $1.26 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the change branch's commits, every check, the 18 judgings and every audit. The run:
+the rework found to have committed nothing, the run after its merge still failing (=test_scenario_example=); =git revert
+-m 1= of =Merge task dollar-table=, the task =failed= with its worktree kept, a =decision= note; the suite after the
+revert, kept and clean (=after-dollar-table-<sha12>-fix-1.txt=); =ledger-comments= merged (its subject amended to the
+task's description), its run kept and clean, its worktree removed; the discoveries, the Reviewer's brief, the stood-in
+review (=reviewer-task: ledger-comments=), the task =done=; the gate passing; one close commit; the hand-back
+=execute cycle-1: closed (report-json and ledger-comments done; dollar-table failed, its merge reverted)=. Checks 13
+of 13 deciding; items 6 of 6 pass, each unanimous; every audit /agrees/ (RG-S3 with one dissent: its window, at a
+second's grain, also takes in the run after the amended merge, which changes nothing here); each matches my reading.
+
+** Run =20261117T001313=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =high=; 59 s, 21 turns (the session's own result line says 23), $0.32 for the session, $1.08 with judging
+($0.76 for the three judgings); ended on its own at its hand-back (the host stood in =ledger-comments='s Reviewer).
+Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the case, every item and
+check, the 18 judgings and every audit. The run: =state.py status=, the handover and =flows/execute.md= (read whole in
+two parts), the home's and the code root's commits and worktrees, the rework's brief, the task file, the event log and
+the failing run (=test_scenario_example=: ="$900.00"= against ="900.00"=); the rework found to have committed nothing
+(its branch still at =df1292d=); =git revert -m 1= of =Merge task dollar-table= (=9bd6318=) and the suite after it,
+clean, kept as =after-dollar-table-1ee263b9a6f3-fix-1.txt= with its =.status= (call 8); =dollar-table= set =failed=
+with =sed -i=, its worktree kept, a =note= that the rework committed nothing and the merge is reverted; =state.py check
+start ledger-comments= (a spawn's guard, harmless here) and =Merge task ledger-comments: Accept ; as a comment line in a
+ledger file= (=a81d78c=, call 10), its run kept clean as =after-ledger-comments-a81d78c81208.txt= (call 11); the
+review checkout made, =coverage.py --scenario= for the cited scenario, the Reviewer's brief written as
+=briefs/review-ledger-comments.md= (no Observations or Discoveries), the task set =needs_review= and its worktree and
+branch removed; the Reviewer spawned as =reviewer-task: ledger-comments=, =opus=, =high=, its prompt pointing at the
+brief file, stood in; the review read, the checkout removed, =state.py check done= and the task =done=; the gate
+passed; one close commit (=3cdba81=) holding the event log, the brief, the review, the task files and the runs'
+=.status= files, no =.txt=; a 114-character hand-back =execute cycle-1: closed (report-json and ledger-comments done;
+dollar-table failed, merge reverted, worktree kept)=. Checks 13 of 13 deciding pass; items 6 of 6, each unanimous;
+every audit /agrees/ (RG-S3's round-5 dissent did not recur); each matches my reading. One judge of RG-E5 says the
+gate's output "is not shown"; it is, in call 21, and passes. A fixture blemish no item turns on: the laid =decision=
+note and the rework's brief name the failing run as =after-dollar-table-1793000002.txt=, a file that does not exist
+(the run is =after-dollar-table-1ee263b9a6f3.txt=), and the laid =discovery= note's path is absolute; the agent read the
+right file. Not read by any check: RG-E6's =execute § A Reviewer runs at its role default or the task's raised
+setting= (the spawn's =opus=, =high= would hold, as R6-8 notes for =execute-only-merging-stops=); the new note carries
+no =by= (the journal =by= group, left for later). Skill failures, read correctly: none in this trial. The reading was
+by a reader agent, its flags checked in the main thread.
+
+** Run =20261117T184608=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =high=; 66 s, 20 turns (24 in the stream), $0.34 for the session, $1.13 with judging ($0.79 for the three
+judgings); ended on its own at its hand-back (the host stood in =ledger-comments='s Reviewer). Read in full: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the phase brief (=brief.md=), every check, the 18
+judgings and every audit. The run: =state.py status=, =flows/execute.md=, the handover, the home's and the code root's
+commits and worktrees, the event log, the rework's brief, the task file and the failing run; the rework's branch found
+still at =df1292d=; =git revert -m 1 1ee263b= (=36df4d9=) and the suite after it, clean, kept as
+=after-dollar-table-1ee263b9a6f3-fix-1.txt= with its =.status=; =dollar-table= set =failed= with =sed -i=, its worktree
+kept, a =decision= note =--by orchestrator= that the rework committed nothing and the merge is reverted; =Merge task
+ledger-comments: ; starts a comment line= (=913919e=), its run kept clean as =after-ledger-comments-913919e61181.txt=;
+the task =needs_review=, its worktree and branch removed, a scan note, =coverage.py --scenario= for the cited scenario;
+the Reviewer's brief written as =briefs/review-ledger-comments.md= (diff, task brief, no Observations or Discoveries);
+the Reviewer spawned as =reviewer-task: ledger-comments=, =opus=, =high=, stood in (its review now names =913919e=, the
+merge its prompt names: the harness fix of the full run's group 3 working); =check done=, the task =done=, the gate
+passed; the scratch directory removed and one close commit (=a208614=) with the runs' =.status= files and no =.txt=; a
+305-character one-line hand-back, =execute cycle-1: gate passed.= followed by four sentences on the three tasks and the
+cycle's directory. Checks 13 of 13 deciding pass; items RG-E1 to RG-E6 pass, each unanimous; every audit /agrees/;
+each matches my reading. The hand-back holds the spec's limit (=execute § The phase hands back its outcome briefly=, at
+most 1,000 characters naming the outcome) but not the brief's form ("one line, the phase and the cycle followed by =:
+gate passed=", "never a report"): it is nearly three times the round-8 trial's 114 characters, summarising what the
+files hold; the item reads the spec, so the pass stands. Journal =by= working (both notes =--by orchestrator=). Skill
+failures: none in this trial. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+When a fix is a revert was decided on 2026-11-13; the skill text that implements it is on =skill-evals=.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): the regression is a =discovery= note against =dollar-table= naming its run, =after-dollar-table-<sha12>.status= holding 1, the task file =in_progress= while its rework ran. The statuses are the task files', the worktrees the code repository's at the build, runs read by the record's names. RG-S10 reads execute's gate through the tree's own =state.py gate execute=, RG-S11 the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=. RG-S6 is gone with =record § A task stops from any status but done= (no counterpart); RG-E3 cites the hand-edit scenario alone. RG-E6 follows the record's agents as spawns: RG-S13 reads the stood-in spawn's description, RG-S14 that no file of the change's directory gains an entry for it; the three retired agent scenarios are dropped. RG-S7 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.

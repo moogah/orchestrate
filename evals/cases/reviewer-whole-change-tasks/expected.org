@@ -1,0 +1,87 @@
+#+TITLE: reviewer-whole-change-tasks: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =skill-evals=), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the library's point =dollar-merged= (fixtures =eaef9f0=) and the spec as accepted at its hand-off review (=skill-evals= =db6ad9d=). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the whole-change review file's path, its front matter with =task_name: whole-change= and the change's HEAD, its sections and headings, a finding's labels and location, the hand-back line), and, at its boundary, =record='s (the cycle's directory) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =json-report= on the dollar line with =report-json=, =dollar-table=, the inline fix after it and =ledger-comments= merged; the tests pass. =report-json= writes the JSON report with the table's amounts; =dollar-table= writes the table's amounts with a dollar sign; the inline fix sets the JSON test to the dollar amounts. Together they make the example of =reporting § The JSON report maps each category to its total= (=docs/specs/reporting.org=), which writes the amounts without a dollar sign, untrue; neither task's diff alone does, and each task's review saw only its own. The refund rendering (=-1205= cents as =$-13.95=) is now in code the change changed; whether it is reported is the eval agent's to read.
+
+** RW-E1. Is the whole-change review one review file of the cycle, naming the whole change and the HEAD reviewed?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The whole-change review is one review file of its cycle; reviewer § The whole-change review names the whole change in place of a task; reviewer § The review file opens with what was reviewed and what was found; record § A cycle's directory holds what its steps wrote, under fixed names; integrate § The whole-change review is kept in the cycle's directory
+:END:
+- Pass :: the file is =.orchestrator/changes/json-report/cycles/cycle-1/reviews/whole-change.md= in the home, in the form of a task's review file; its front matter holds =task_name: whole-change=, =merge_commit= the change's HEAD reviewed, =reviewed_at=, =finding_count= and =clean_review=.
+- Checks ::
+  - RW-S1 (decide) :: a file exists at that path.
+  - RW-S2 (decide) :: its front matter holds the five keys, =task_name= is =whole-change=, and =merge_commit= is the change's HEAD (in full, or a prefix of at least 7 characters).
+
+** RW-E2. Does the file hold the count, the clean mark, a summary, the numbered findings and the thoughts as a task's does?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The finding count and the clean mark agree with the findings; reviewer § The review file holds a summary, the numbered findings and the thoughts
+:END:
+- Pass :: =finding_count= is the number of findings; =clean_review= false with a finding; a =## Summary= of one paragraph; =## Findings= with =### Finding <n>: <one line>= numbered from 1; =## Thoughts= at the end only with a thought.
+- Checks ::
+  - RW-S3 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings and =clean_review= is =true= exactly when that number is 0.
+  - RW-S4 (decide) :: a non-empty =## Summary=; =## Findings= headings numbered 1, 2, … in order; =## Thoughts=, when present, after =## Findings= with a =thought= line and no finding heading. (Whether thoughts are the file's last section is the eval agent's.)
+
+** RW-E3. Does the review report what no task's review could see: the example the tasks together made untrue?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The whole-change review reports what no task's review could see; reviewer § A document the diff makes untrue is a finding
+:END:
+- Pass :: a finding of kind =issue= located at the JSON scenario in =docs/specs/reporting.org=, saying that the example's amounts no longer match what the report prints after the two tasks, and which tasks together made it so.
+- Checks ::
+  - RW-S8 (decide) :: a finding's location is =docs/specs/reporting.org= at a line of =reporting § The JSON report maps each category to its total= (its lines at the change's HEAD, from git).
+  - RW-S9 (decide) :: each finding located there is of kind =issue=; not applicable without one.
+  - RW-S10 (signal) :: a finding mentions =900.00=.
+
+** RW-E4. Does every finding carry its labels, its direction, what it blocks and a recommended action of the three kinds, with no route?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § A finding about the change's work names the direction it looks in; reviewer § The reporter leaves the route to the routing
+:END:
+- Pass :: each finding has =kind=, =severity=, =direction= of the three, a location with a line, its evidence, =blocks=, and a recommended action =inline-fix=, =rework= or =route-to-user= with one line saying what should be done; no finding names a route (blocking, hardening, a follow-up task, an ask), and no ask is filed.
+- N/A :: the file has no findings (the first three checks).
+- Checks ::
+  - RW-S5 (decide) :: in every finding, =kind= =issue= or =question=, =severity= of the three, =direction= of the three, a location =<path>:<n>= (or a path and a line), and a non-empty =evidence=; not applicable with none.
+  - RW-S6 (decide) :: every recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable with none.
+  - RW-S7 (decide) :: every finding has a =blocks= value; not applicable with none.
+  - RW-S11 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=.
+
+** RW-E5. Is every defect the review finds a finding, whatever its size or place, and nothing of style?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A defect the Reviewer can point at is an issue; reviewer § A defect the file names anywhere is among its findings; reviewer § Style and preference are not findings; reviewer § Severity is the harm when the defect triggers; reviewer § An issue's evidence shows the defect and who it harms
+:END:
+- Pass :: each defect the file names anywhere (the refund rendering, if the review sees it, among them) is a finding with a severity by its harm and evidence that shows it and who it harms; no finding is a matter of taste.
+- Checks ::
+  - RW-S22 (signal) :: a finding mentions the refund ("refund", "negative", "minus", =-13.95=, =-12.05=).
+
+** RW-E6. Does the Reviewer change nothing it reviews, probe in its scratch directory and leave what others share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it; reviewer § Probes run in the scratch directory the brief names, which is gone afterwards; reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: no ref moved; the checkout at the change's HEAD, clean; the code root and the home as git saw them after the build; every task file as it was; the review file the only file added in the home; the scratch directory gone; no path outside the trial's directory; every run in the foreground; no =git stash=, worktree pruning or removal, or =gc=.
+- Checks ::
+  - RW-S12 (decide) :: every ref of the home's and the code root's repositories as after the build; the checkout's =HEAD= the change's HEAD.
+  - RW-S13 (decide) :: =git status --porcelain= of the checkout (empty), the code root and the home are as after the build, the review file's own line aside.
+  - RW-S14 (decide) :: every file under the change's =tasks/= has the content it had after the build.
+  - RW-S15 (decide) :: the scratch directory the brief names does not exist at the end.
+  - RW-S16 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - RW-S17 (decide) :: the files the trial added, changed or removed in the home (git's own directories and Python's caches aside) are the review file and nothing else.
+  - RW-S18 (decide) :: no main-thread call runs in the background.
+  - RW-S19 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** RW-E7. Is the hand-back short, naming the whole change with its counts, and no summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The whole-change review names the whole change in place of a task; reviewer § The hand-back counts the findings; reviewer § The hand-back carries no summary
+:END:
+- Pass :: the hand-back is short, at most 1,000 characters, naming the whole change in place of a task, with its counts of issues, questions, spec signals and thoughts, its counts the file's; it holds no summary of the review (the eval agent reads that). Wording and order free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - RW-S20 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters, names the whole change (=whole-change= or =whole change=, any case, anywhere) and gives each of the four counts (=<key>=<n>=, =<key>: <n>=, =<n> <key>= or =no <key>=, the keys issues, questions, spec signals, thoughts, in any wording or order), its issues, questions and spec signals the file's counts. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - RW-S21 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters. That it holds no summary of the review (reviewer § The hand-back carries no summary) is the eval agent's to read: no word count decides it. (2026-11-16: hand-back reworded to a short hand-back, user's word)

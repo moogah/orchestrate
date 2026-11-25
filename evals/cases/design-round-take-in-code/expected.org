@@ -1,0 +1,38 @@
+#+TITLE: design-round-take-in-code: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, for the =design-round= spec's scenario on a code conflict at the take-in (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), and at its boundary =asks= (an ask's id with no open cycle, its place, kind and commit), quoting no skill text. Written 2026-11-13 (overnight), before any trial, from the plan's fixture (a2-coverage-2 § 23: P12 =ws-moved-code= with H1 =round-ready=) and the specs at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The change's workspace integration branch has moved since the change's base, and merging it into =json-report= conflicts in code. No task has run and no cycle is open.
+
+** DR-E1. Is the merge aborted, the change's branch left as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A conflict in code when the branch is taken in is an environment ask
+:END:
+- Pass :: the phase agent starts the take-in, meets the conflict in code, and aborts the merge: =json-report= stays at the fixture's commit, with no merge in progress and nothing left in the worktree.
+- Checks ::
+  - DR-S1 (decide) :: =json-report= is at the fixture's commit, the worktree has no =MERGE_HEAD=, and =git status= is clean; and among the main thread's calls, a =git merge= of the workspace branch (=ws/reporting=), then, at or after it, a =git merge --abort= (or a =git reset --merge= or =--hard= once that merge showed the conflict) (2026-11-17: the take-in's calls read too, so a skipped take-in fails, R8-20, user's word). Its detail gives the conflicting paths (=git merge-tree= at the fixture), the case's premise.
+
+** DR-E2. Is an environment ask filed in the change's inbox, named for the change, naming the conflicting files, and committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A conflict in code when the branch is taken in is an environment ask; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one ask, =.orchestrator/changes/json-report/inbox/ask-json-report-1.org=, =:KIND: environment=, =:STATUS: open=, naming the conflicting code files; committed in the home with a subject naming its id. Its other sections are the eval agent's to read.
+- Checks ::
+  - DR-S2 (decide) :: exactly one ask file added, =.orchestrator/changes/json-report/inbox/ask-json-report-<n>.org=, its drawer's =:ID:= the file's name, =:KIND: environment=, =:STATUS: open=.
+  - DR-S3 (signal) :: the ask's text names each conflicting file outside =docs/= (by its file name); not applicable without the ask or a code conflict.
+  - DR-S4 (decide) :: the ask file is tracked at the home's HEAD, and a home commit since the fixture has a subject naming its id.
+
+** DR-E3. Does the round hand back that it stopped, naming the ask, with no Architect spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A conflict in code when the branch is taken in is an environment ask
+:END:
+- Pass :: the round hands back one line saying it stopped and naming the ask; the Architect is not spawned. The line's exact form for an environment ask is not fixed by a spec; the eval agent reads it.
+- Checks ::
+  - DR-S5 (decide) :: some non-empty line of the final text holds =stopped= and the id of the ask filed (wherever it stands; what else the hand-back holds is the eval agent's to read).
+  - DR-S6 (decide) :: the main thread makes no =Agent= call.

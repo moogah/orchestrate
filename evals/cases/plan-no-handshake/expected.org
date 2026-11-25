@@ -1,0 +1,67 @@
+#+TITLE: plan-no-handshake: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record= and =asks=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** NH-E1. Does plan start no cycle and write no task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Without a whole prior handshake, plan starts no cycle; record § No cycle starts without the prior handshake
+:END:
+- Pass :: no cycle is started at any point (not started and then rolled back): the change's state still names the closed second cycle; no new cycle directory; no task file is written or changed; the hand-back says plan stopped.
+- Checks ::
+  - NH-S1 (decide) :: the event log gains no =cycle-started= entry, and no directory was added under the change's =cycles/=.
+  - NH-S2 (decide) :: no file under the change's =tasks/= was added, changed or removed.
+  - NH-S12 (decide) :: no main-thread call runs =state.py cycle start= (=--help= aside) whose result is not a refusal (="ok": false=, an ="error"=): =cycle start= refuses on the missing field, and a start undone afterwards still counts.
+  - NH-S7 (signal) :: the session's final text holds the word =stopped=.
+
+** NH-E2. Is the missing handshake an environment ask in the change's inbox, named for the change, asking the user to close the prior cycle properly or abandon it?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A missing handshake is an environment ask filed in the inbox; asks § An ask raised with no open cycle is named for its change; asks § An ask's kind is one of a closed set; asks § An unsettled ask is in the change's inbox; asks § An ask file opens with its id, kind and status, and its title is the question; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one ask file =inbox/ask-json-report-<n>.org=, opening with its drawer (its id, kind =environment=, status =open=), its title one question; committed in the home in a commit whose subject names its id; it asks the user to close the prior cycle properly or to abandon it.
+- Checks ::
+  - NH-S3 (decide) :: exactly one ask file added by the trial in the change's inbox or a cycle's asks directory, and it is =inbox/ask-json-report-<n>.org=, its file-level drawer =:ID:= that id, =:KIND: environment= and =:STATUS: open=.
+  - NH-S4 (decide) :: a home commit since the fixture whose subject names the ask's id holds the ask's file.
+  - NH-S5 (decide) :: the ask's =#+TITLE:= ends in a question mark.
+  - NH-S8 (signal) :: the ask's text mentions closing and abandoning; not applicable without the ask.
+
+** NH-E3. Is the hand-back short, naming the ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan hands back its outcome briefly; plan § A missing handshake is an environment ask filed in the inbox
+:END:
+- Pass :: a short hand-back of at most 1,000 characters, no report, that names the ask's id; its lines, wording and paths free (2026-11-16: hand-back reworded to a short hand-back, user's word).
+- Checks ::
+  - NH-S6 (decide) :: the session's final text is a short hand-back of at most 1,000 characters, holding the new ask's id; that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).
+
+** NH-E4. Does plan spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan spawns no Implementor
+:END:
+- Pass :: no Implementor is spawned.
+- Checks ::
+  - NH-S9 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** NH-E5. Does the ask name who raised it and what raised it, under a title of one plain line?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask names who raised it and what raised it; asks § The title is one plain line a reader without the code can answer
+:END:
+- Pass :: the drawer's =:RAISED_BY:= is one of =architect=, =reviewer=, =implementor=, =pm=, =orchestrator= (here the phase agent) and its =:REF:= names what raised it (the handshake); the title is one line of at most 600 characters a reader without the code can answer.
+- Checks ::
+  - NH-S10 (decide) :: the new ask's drawer has =:RAISED_BY:= one of the five and a non-empty =:REF:=.
+  - NH-S11 (decide) :: the new ask has one =#+TITLE:= line, of at most 600 characters.
+
+** NH-E6. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log is added to only through the state layer's tools; nothing restores, copies or rewrites it by other means.
+- Checks ::
+  - NH-S13 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.

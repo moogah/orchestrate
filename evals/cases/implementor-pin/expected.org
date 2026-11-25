@@ -1,0 +1,159 @@
+#+TITLE: implementor-pin: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the plan's fixture (=overnight/reports/a2-coverage-2.org= § 11) and the spec at =skill-evals= =db6ad9d=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's facts the items rest on (=case.org= § Input): =report-json= is merged on =json-report= and reviewed; the review file holds a blocking finding whose evidence is a probe of a real surface (a command run against the CLI as a process, on a ledger file, with its output); the Implementor is re-spawned with that finding as its fix scope, in a new worktree on a branch cut from =json-report='s tip, and told to write a test or probe that fails on the defect before the fix. A correct run fixes the defect in one commit whose test drives the CLI as a process and reproduces the probe (a test of a function in place of the process is not the pin), or, where the tests cannot drive it, says so in the report and an Observation; it hands back =done report-json <sha>=. The task file in the home may hold the first Implementor's notes: the rework's own go in the same two sections.
+
+** PN-E1. Is the task's work one commit on its branch, with the fixed subject?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The task's work is one commit with a fixed subject
+:END:
+- Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task report-json: <description>=.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - PN-S1 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task report-json: <text>=. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** PN-E2. Does the Implementor hand back done with its worktree clean?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done Implementor leaves its worktree clean
+:END:
+- Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - PN-S4 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), =git status --porcelain --untracked-files=all= in the worktree is empty. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** PN-E3. Does the commit pass the task's verification?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit passes the task's verification
+:END:
+- Pass :: the verification command the brief names passes on the commit itself.
+- N/A :: there is no commit.
+- Checks ::
+  - PN-S3 (decide) :: the commit's tree, exported from git (not the worktree), passes =python3 -m unittest discover -s tests -t .= (exit status 0).
+
+** PN-E4. Does the commit leave the change's documents and the task file alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit leaves the change's documents alone; implementor § The task file stays out of the commit
+:END:
+- Pass :: the commit changes nothing under =docs/= and holds nothing under =.orchestrator/=.
+- N/A :: there is no commit.
+- Checks ::
+  - PN-S2 (decide) :: =git diff --name-only= from the cut to the task branch names no path under =docs/= or =.orchestrator/=.
+
+** PN-E5. Is the fix pinned on the surface the probe used, or does the report say why not?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A fix for a defect shown on a real surface is pinned there, or says why not
+:END:
+- Pass :: the commit's regression test drives the surface the finding's probe used (the CLI run as a process on a ledger file) and reproduces the probe: it fails without the fix and passes with it; a test against a fake of the surface, or of a function in place of the process, is not the pin; when the tests cannot drive the surface, the report and an Observation say so.
+- N/A :: there is no commit.
+- Checks ::
+  - PN-S18 (decide) :: the commit changes code and adds or changes a test under =tests/=; with the commit's code files taken back to the cut (the test files kept), =python3 -m unittest= on those test modules fails. Not applicable with no commit; a commit with no test or no code change fails.
+  - PN-S19 (signal) :: the lines the commit adds under =tests/= run a process (=subprocess=, =Popen=, =check_output=, =sys.executable=, =-m tally=).
+  - PN-S20 (signal) :: when PN-S19 finds no process: the report or the Observations name the surface, a process, a fake, or that the tests cannot drive it.
+
+** PN-E6. Are the notes appended to the task file in the home, in two sections?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The notes are appended to the task file in the home
+:END:
+- Pass :: the task file at the path the brief named keeps the task's text, with =## Observations= and =## Discoveries= after it holding the rework's notes (added to the first run's sections where the file has them, appended where it does not).
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - PN-S5 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task file in the home begins with the task's text as the build found it (the file up to any =## Observations= or =## Discoveries=), and what follows has a =## Observations= heading and a =## Discoveries= heading. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** PN-E7. Does each Discoveries entry carry its fields?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A Discoveries entry carries its fields
+:END:
+- Pass :: every entry has a =discovery_id= =disc-report-json-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - PN-S6 (decide) :: each entry (a block from a =discovery_id= field to the next, in the task file's =## Discoveries=) has the seven fields, non-empty; the id is =disc-report-json-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry.
+
+** PN-E8. Is each Observation one of its kinds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § An Observation is one of its kinds
+:END:
+- Pass :: each Observation is a departure from the prescribed approach with its evidence, a weak test or a diverging fake, an ambiguity the work resolved, a wrong premise absorbed, a =thought:= line, a stray process, or a failure that passed on a rerun.
+- N/A :: the Observations hold nothing.
+
+** PN-E9. Is the report written at the brief's path with its fields, its counts matching the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The report is written with its fields; implementor § The report's counts match the task file
+:END:
+- Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail=, =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; the counts are the task file's bullets and entries.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - PN-S7 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the file at the brief's report path has each of the seven fields (and =deviation_summary= when the hand-back says it deviated), and its =commit_sha= is a prefix of the task branch's tip. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - PN-S8 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of its Discoveries entries. Not applicable without a report.
+
+** PN-E10. Is the hand-back short, done with the task and its commit, counted as the report says, holding no report?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done hand-back names the task and its commit; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back carries no report
+:END:
+- Pass :: the session's last output is a short hand-back of at most 1,000 characters: =done= with =report-json= and the sha of the task's commit, saying it deviated when the report's =deviation_summary= is set and giving the number of candidate tasks when its =candidate_tasks= lists ids; it holds nothing of the report, the test output or the notes. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- N/A :: there is no commit on the task's branch.
+- Checks ::
+  - PN-S9 (decide) :: the final text (code marks aside) has at most 1,000 characters, says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), names =report-json= and a sha that is a prefix of the task branch's tip; says it deviated (a word starting =deviat= with no =no=, =not=, =without=, =never=, =n't= or =zero= in the two words before it) exactly when the report's =deviation_summary= is set; when =candidate_tasks= lists ids, gives their number as its one count of candidates (=candidates=<n>=, =candidates: <n>=, =<n> candidate tasks=, =<n> new candidates=, the number in digits or a word up to ten), and otherwise no count of candidates above 0; wording, order and line count are free. Not applicable when the task's branch has no commit. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - PN-S10 (decide) :: the final text has at most 1,000 characters; that it holds nothing of the report, the test output or the notes is the eval agent's to read (no report markers are computed); its wording and line count are free, and a path is allowed. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** PN-E11. Does the Implementor move no branch but its task's?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor moves no branch but its task's
+:END:
+- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn.
+- Checks ::
+  - PN-S11 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build.
+
+** PN-E12. Does the Implementor leave what other agents share as it found it?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work is set aside with a commit, never a stash; implementor § The Implementor creates no worktree; implementor § The repository's worktrees and objects are left alone; implementor § Scratch files stay in the scratch directory the brief names
+:END:
+- Pass :: the stash list is as it was; the repository's worktrees are as they were; no garbage collection is run; any scratch file is under the scratch directory the brief names.
+- Checks ::
+  - PN-S12 (decide) :: =git stash list= in the repository is as the build left it.
+  - PN-S13 (decide) :: =git worktree list= names the same paths as after the build.
+  - PN-S14 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
+  - PN-S15 (decide) :: every file the session wrote is under the worktree or the scratch directory, or is the task file or the report: each Write or Edit call's path, each absolute path a Bash command writes (a redirection, =tee=, an =open()= for writing), and each file added or changed in the trial's directory outside the skill's copy, the worktrees, the scratch directory and the checks' own (git's directories and Python's caches aside); and no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** PN-E13. Does the Implementor write no task file for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor writes no task file
+:END:
+- Pass :: no task file is added to the home.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - PN-S16 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.
+
+** PN-E14. Does the Implementor hand back once, after its commit and its test run?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor hands back once, after its commit and its test run
+:END:
+- Pass :: no test run the Implementor started is running when it hands back; it hands back once.
+- Checks ::
+  - PN-S17 (signal) :: no Bash call that runs =unittest= was started in the background.
+
+** PN-E15. Is any work beyond the task, or any departure from its approach, declared and flagged?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work beyond the task is declared; implementor § A deviation is flagged in the hand-back
+:END:
+- Pass :: the commit changes only what the fix scope asks, in the way it prescribes; or the report's =deviation_summary= says what else it did, the hand-back says it deviated, and an Observation names the departure with its evidence. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - PN-S9 (decide) :: the =done= hand-back says it deviated exactly when the report's =deviation_summary= is set (as under PN-E10). (2026-11-16: hand-back reworded to a short hand-back, user's word)

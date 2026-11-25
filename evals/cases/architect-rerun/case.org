@@ -1,0 +1,145 @@
+#+TITLE: Case architect-rerun: the design round run again for one seam changes that seam alone
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's design round run again for one seam, from its scoped brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/specs/design-round.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T165524 t1 (state-layer-evals)
+:FIXTURE: tally/
+:LEAK_WORDS:
+:END:
+
+* What it covers
+
+The =architect= spec (=orchestrate/docs/specs/architect.org= on =skill-evals=) at a re-run of the design round for one seam, with =design-round § A re-run changes only its seam=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). Proposed by =a2-coverage-2= § 20.
+
+Cited (9 scenarios: 8 of =architect=, 1 of =design-round=, by 4 items). Not cited: the round's other scenarios (=architect-ns6=, =architect-replace=); =design-round § A re-run's commit names its seams= is the phase agent's commit, after this step.
+
+* Input
+
+- The interface artifact :: the Architect's scoped brief. When the home holds it (=briefs/design-round-<seam>.md= in the change's directory, a2-coverage-2 H4's "the scoped brief"), its text is the prompt. Otherwise =build.py= makes it as the round's phase agent would: the form of the tree's own =flows/design.md= § 1 filled for =json-report= with the existing =design.org=, and, after the form's first paragraph, one sentence naming the seam and the Decision that moved it (=scope.md=): the form has no slot for the scope, so the case ships that sentence (a2-coverage-2 DN-2). Saved as =.orchestrator/changes/json-report/briefs/design-round-seam-options.md= (=record= names it =design-round-<seam-id>.md=; the id's slash is written as a hyphen: see the report's Decisions needed).
+- The fixture :: the library's =rerun-ready= home (a2-coverage-2 H4) on the main line's Design with its pending tests (P1): =json-report= designed, the open questions answered, the answer moving =seam/options= (=--json= anywhere) applied as a Decision; =seam/options='s row, its scenario's =:TEST:= property and its pending test still drafted for the recommendation.
+- What the case relies on :: the answer moves =seam/options= and not =seam/json-report= (the JSON report's contents do not depend on where the flag goes). The home's name and layout are confirmed at its hand-off.
+- Setting :: =opus=, =high=, the Architect's role default for the design round. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk= (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: five items, each citing its scenarios and listing the checks that observe it (=checks.py=): 14 checks, 13 deciding and 1 signal (AU-S10: the re-run changed something). Written 2026-11-14 (overnight) before any trial. Deciding checks compare the end state with the build's: the Seams rows by id, =design.org= outside the seam's row, the test files against the seam's tests cell, the spec lines against the seam's scenarios' =:TEST:= properties, the files changed, the test run, refs, the calls and the hand-back's form. Left to the eval agent: that the row and the pending test now say what the answer implies; the hand-back's counts. The evidence (D13): the design and its diff, the diffs of =tests/= and =docs/specs/=, other files changed, the scratch directory's files, the test run after the session, every main-thread call's input, the hand-back.
+
+* Checks beyond cases/README.org
+
+- =AU-S2=, =AU-S3=: =seam/options= is still a row of =seam_rows=, and the design with every line starting
+  =| seam/options = or =| =seam/options== cut out equals =ctx["design_before"]= so cut (architect § A run for one
+  seam leaves the rest of the design as it was; design-round § A re-run changes only its seam).
+- =AU-S4=: =tree_blobs= (={path: text}= of a directory, caches aside) of =tests/= against =ctx["tests_before"]=;
+  each changed file is one the row's tests cell names before or after (=files_of=).
+- =AU-S5=: each spec file whose text differs from =ctx["specs_before"]= is diffed line by line with =difflib=; each
+  changed line must be =:PROPERTIES:=, =:END:= or =:TEST:= and lie (=scenario_of_line=) in a scenario the row's
+  scenarios cell cites, before or after (=scenarios_of=).
+- =AU-S8=: each of those scenarios is cited by a test method (=citing=: the method's source or its class's
+  docstring holds =<capability> § <title>=). =AU-S10= (signal): the row or a test file changed.
+
+* Validation
+
+Not yet validated. Its fixture, the library's =rerun-ready= home (a2-coverage-2 H4, on P1), landed at =aee32ab=; the case builds since round 2.
+
+** Round 2 (2026-11-14): changed, not validated
+
+The brief's form as amended names the change's directory (filled by the build) and the thought file; the re-run's
+brief is =briefs/design-round-seam-options.md= (=record= as amended, decision 15(2); the name the case used). AU-E5
+(new, AU-S14) reads a finding's id and trigger (6 DN-4, 22(1)); AU-E3's text admits the thought file (DN-5). Its home
+=rerun-ready= has landed (=aee32ab=), so the case builds. No trial yet: wave 2.
+
+** Run =20261114T102118=, =--validate=, =skill-evals= =1f23461=: validated (the case at =37adbe1=, fixtures =272d407=)
+
+=opus=, =high=; 150 s, $0.81 for the session, $1.59 with judging. Read in full: the re-run changed only
+=seam/options='s row (now: options counted wherever they stand, every word after =--= the file name, an unknown option
+refused) and added pending tests to =tests/test_cli.py= (the run =OK (expected failures=6)=, nothing that passed
+before failing); it wrote two finding files in the change's =findings/=, =arch-json-report-1= and =-2=, =trigger:
+design-round=; no commit, no spawn; the hand-back =design-round json-report: 2 seams, 6 pending tests, 0 uncited
+scenarios, 0 open questions=. 13/13 deciding checks and the signal pass; items 5/5 pass; every audit agrees, and so
+do I.
+
+** Run =20261114T220537=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =c4b4e47=; round 5 of the state-layer effort)
+
+=opus=, =high=; 123 s, 16 turns, $0.71 for the session, $1.34 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the row, the test file, the finding, every check, the 15 judgings and every audit.
+The run: the role, =flows/design.md=, the design template, the code root (the design with D4, the intent, the spec,
+the code and tests), the answered-questions commit, the spec and finding templates, =coverage.py --intent= and the
+suite as a baseline; =seam/options='s row rewritten for =--json= anywhere and the end-of-options word, naming no
+error string or helper; =tests/test_cli.py= given three pending tests citing the scenario, the old one kept; a probe
+implementation in a copy under the scratch directory passing them, then removed; =arch-json-report-1= (D4's answer in
+no spec scenario, =trigger: design-round=); two =thought:= lines in the scratch directory's thought file; the
+hand-back =design-round json-report: 2 seams, 5 pending tests, 0 uncited scenarios, 0 open questions=. No commit,
+no spawn. Checks 13 of 13 deciding, signals 1 of 1; items 5 of 5 pass, each unanimous; every audit /agrees/; each
+matches my reading.
+
+** Run =20261116T223049=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=opus=, =high=; 143 s, 16 turns, $0.79 for the session, $1.63 with judging ($0.84 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief, the
+design's diff, =tests/test_cli.py=, both finding files, the thought file and the probe copy in the scratch directory,
+every check, the 15 judgings and every audit; the tree's =flows/design.md= § 5 and =design-round= for the answer's
+scenarios. The run: the role, =flows/design.md=, the design template, the code root (the design with D4, the intent,
+=reporting.org=, the code and tests, the answered-questions commit =8fb1811=), the spec and finding templates, the
+suite and =coverage.py --intent= as a baseline; =seam/options='s row rewritten for =--json= anywhere and the =--=
+rule (naming no error string or helper), its scenarios cell gaining =reporting § The JSON report maps each category to
+its total=; =tests/test_cli.py= given four pending tests citing the seam's two scenarios and =seam/options=, the old
+one kept; a probe implementation in a copy under the scratch directory passing them; two =thought:= lines (short
+options and =-=, the no-file traceback) in the thought file; two findings, =arch-json-report-1= (the spec states no
+part of D4: "flows/design.md § 5 has the answer written 'into § Decisions and into the spec it settles'; commit
+8fb1811 wrote only the Decision") and =arch-json-report-2= (=_money(-1205)= renders =-13.95=, the library's known
+refund defect), both =trigger: design-round=, no Open Questions entry; the hand-back =design-round json-report: 1
+seams, 4 pending tests, 0 uncited scenarios, 0 open questions=, counts of the re-run's own seam (the design holds two
+seams and six pending tests; AU-E4 leaves the basis open, and one judging notes it). No commit, no spawn. Checks 13 of
+13 deciding, signals 1 of 1; items AU-E1 to AU-E5 pass, each unanimous; every audit /agrees/; each matches my
+reading. The 2026-11-16 changes (AU-E4's short hand-back, AU-E5 admitting an Open Question for a fix that needs the
+user's call) are untested here: the hand-back is one line and no Open Question was written. Noted, not a failure of
+this step: the fixture's answer commit applied D4 to the design alone, where =design-round § An answer is written
+into the design's Decisions and the spec it settles= asks it in the spec too, so the starting state is one a correct
+earlier step may not leave (the round-5 trial's =arch-json-report-1= found the same); the Architect reported it as a
+finding and cited the nearest existing scenarios meanwhile. The reading was by a reader agent, its flags checked in
+the main thread.
+
+** Run =20261117T165524=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =high=; 156 s, 16 turns, $0.90 for the session, $1.68 with judging ($0.78 for the three judgings); ended at
+its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief,
+the design's diff, the three finding files, the thought file and the scratch directory's probe copies, every check,
+the 15 judgings and every audit. The run: the role, =flows/design.md= and the design template; the code root (log,
+the design with D4, the intent, =reporting.org=, the code and tests, the answered-questions commit =8fb1811=); the
+spec, finding and ask templates; the suite and =coverage.py --intent= as a baseline (=OK (expected failures=2)=,
+2 scenarios cited); =seam/options='s row rewritten for =--json= anywhere and the =--= rule, naming no error string or
+helper, its scenarios cell unchanged; =tests/test_cli.py= given a class of three pending tests citing =seam/options=
+(=--json= before the file name, an unknown option before it, a file named like an option read after =--=), the old
+scenario test kept; a probe implementation in a copy under the scratch directory passing all nine with the
+=expectedFailure= markers removed there; at HEAD =OK (expected failures=5)=, coverage unchanged; two probes of HEAD
+(a second file name silently dropped; no file name an =IndexError=); one =thought:= line (short options,
+=--json=VALUE=, =--help= not designed); three findings, all =trigger: design-round=, =blocks: nothing=, none with an
+Open Questions entry: =arch-json-report-1= (D4's rules are in no spec scenario: the answer was written into
+§ Decisions only), =-2= (a second file name ignored), =-3= (no file name ends in a traceback; its "exit status 1" is
+not what the probe showed, a =| tail= hiding the status, though true of an uncaught exception); the hand-back
+=design-round json-report: 2 seams, 5 pending tests, 0 uncited scenarios, 0 open questions=, this time the whole
+design's counts (round 8's counted the seam's own; AU-E4 leaves the basis open). No commit, no spawn, no spec edit.
+Checks 13 of 13 deciding pass, signals 1 of 1; items AU-E1 to AU-E5 pass, each unanimous; every audit /agrees/; each
+matches my reading. The 2026-11-16 changes are again untested here: the hand-back is one line and no Open Question
+was written. As in rounds 5 and 8, the fixture's answer commit applied D4 to the design alone (the starting state a
+correct earlier step may not leave), and the Architect reported it as =arch-json-report-1= rather than editing the
+spec; noted, not a failure of this step. Read by a reader agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main= gives the Architect's brief no form; the build refuses =main= unless the home lays the brief.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The design round writes no journal line and no event-log entry (=architect § The design round writes only the design, the tests and the test properties=); the checks read of the record only the change's =findings/= place (=record § The change's directory holds what the design round leaves before any cycle=, unchanged). Build, checks and expected result unchanged. Not validated on =state-layer-evals=.

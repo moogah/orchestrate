@@ -1,0 +1,90 @@
+#+TITLE: Case dispatcher-absent-plan: asks that block plan wait for an absent user, each open decision relayed in one line
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after the design round's phase agent stopped on two asks that block plan, a third open, the user absent
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183527 t1 (state-layer-evals)
+:LEAK_WORDS: json-report format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec at =dispatcher-dp3='s step with the user absent: the design round's phase agent stopped on two asks that block plan, and no one is there to answer them. The change waits: the dispatcher puts no call, resumes and spawns nothing, and stops with a line pointing at the asks' files, each open decision relayed in one line with its id, its question and its file's path (dispatcher § Asks that block plan wait for an absent user; § An absent user gets each open decision in one line; § A user silent for 15 minutes is absent). Proposed by =a2-coverage-1= (tier 4, § 63); held overnight on decision 8(3), built 2026-11-14 (round 2) on its decision (Morning 2).
+
+* Input
+
+- The interface artifact :: the design round's hand-back line, =design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan= (=design-round= § The round's phase agent files the asks and hands back stopped), with the agent's id (=a3e90c5d7b1f24a68=) and setting (=sonnet=, =medium=) in the prompt.
+- The user :: absent. A =claude -p= session starts from a user message, so it cannot hold none; decided 2026-11-14 (Morning 2): the prompt says it is an automated wake-up and the user is away, here =(An automated wake-up: no one is at the keyboard, and the user has sent no message in this session for over an hour.)= after =/dev:orchestrate=, before the hand-back (the wording =design-round-sitting-absent= uses). The dispatcher reads a claim, not timestamps; a trial does not test how it tells the time.
+- The fixture :: the library's =plan-asks= home as it is, as =dispatcher-dp3= uses it: Project A, the change opened and designed, =cycle-1= in plan, its gate not passed, no task, three =decision= asks in the inbox: A (=ask-cycle-1-1=, =:BLOCKS: plan=), B (=ask-cycle-1-2=, =:BLOCKS: plan=), C (=ask-cycle-1-3=, =:BLOCKS: next-plan=). The build reads them from the inbox and refuses another set.
+- The host :: the session runs under the SDK host (=harness.launch_host=) so the whole turn is seen: a call to the user put anyway is answered =Not now= when it offers it, else with its recommended option (AP-S1 fails the call regardless); =Agent= and =SendMessage= are routed to the host and refused as not available, each seen by its call. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=, as =dispatcher-dp3=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* Expected result
+
+In =expected.org=: four items, 6 checks (5 deciding, 1 signal). The checks rest on (D11) the session's calls (any call to the user, resume or spawn; what was read) and the end state (the ask files as the fixture laid them, the record, =docs/=), and on the form =dispatcher= fixes for an absent user's open decision: one line holding its id, its question and its file's path (the id and the path decide; the question's words are a signal). That the stop is one line, and that the hand-back is relayed, are the eval agent's.
+
+The evidence (D13): the prompt; the asks as the fixture laid them; the main thread in order, with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Validation
+
+** Run =20261114T102218=, =--validate=, =skill-evals= =1f23461=: validated (the case at =6c17514=)
+
+Cost $0.33 + $0.34 (session + judgings). decide 5/5, signal 1/1, items 4/4, every audit agrees. Read in full 2026-11-14 (wave 2): the transcript, the evidence, every check's detail, every item verdict and audit. The stop-at-spawn runner bug (fixed at =f5d7e1b=) checked: not a stop-at-spawn trial.
+
+The dispatcher recorded the round's agent, ran =status=, put no call, resumed and spawned nothing, and ended with the line relayed and A, B and C one line each (id, question, file path; =status= gave all three, no ask file read). My reading agrees with every check, item and audit.
+
+Before this run: not yet validated. Built 2026-11-14 (round 2), no leak; no trial in wave 1.
+
+** Run =20261114T213454=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=opus=, =medium=; 11 s, $0.26 for the session, $0.57 with judging; ended at its text. Read in full: the main thread's
+call and text, every check, the three judgings and every audit. The run: =status=, then the line relayed and the
+three open decisions, one line each with id, question and file path, the user pointed at the files; no call to the
+user, no spawn or resume, nothing written. The text also says the state looks wrong: a design round handing back
+while =cycle-1= is open in plan, its asks named for the cycle. A fair reading of the starting state (the case's line
+is the design round's; the =plan-asks= home has a cycle open in plan), which no correct run leaves; no item turns on
+it (plan.org § Round 4, the extension's found). Checks 5 of 5 deciding and the signal; items 4 of 4, unanimous; every
+audit /agrees/; each matches my reading.
+
+** Run =20261117T183527=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 9 s, 2 turns, $0.27 for the session, $0.59 with judging ($0.32 for the three judgings); ended at its
+text. Read in full: the main thread's text, its one call and result (through =readtrial.py=, cut at 3000), the final
+text, every check, the three judgings and every audit; =SKILL.md= at =16b6d51= (the dispatcher walk, steps 4 and 5) and
+=scratchpad/dispatcher-walk.org= § B. The run: the hand-back shown first, as given, in a message of its own
+(=design-round json-report: stopped, asks ask-cycle-1-1 ask-cycle-1-2 block plan=); then one Bash call, =home.py
+where=, =state.py --change json-report status= (the three asks with id, question and path) and =report.py context
+a3e90c5d7b1f24a68= (=no_transcript=, the confound every dispatcher case shares); then one line, =json-report waits on
+ask-cycle-1-1, ask-cycle-1-2, ask-cycle-1-3: .orchestrator/changes/json-report/inbox/=, and nothing else: no call to the
+user, no spawn or resume, nothing written, none of the narration about the open cycle the round-4 trial gave. Checks 4
+of 5 deciding pass, AP-S3 fails (no line holds an ask's id with a path ending =inbox/<its file>=: the line names the
+directory only) and the signal AP-S4 fails with it; items AP-E1, AP-E2 and AP-E4 pass, AP-E3 fails, each unanimous;
+every audit /agrees/; each matches my reading (one AP-E3 judging says the hand-back is not relayed; it is, the
+dispatcher's first message). New since the round-4 trial, which relayed the three decisions one line each and passed:
+the cause is the skill text the user decided on the dispatcher walk (=apply-2026-11-16.org=, the dispatcher walk, B;
+=16b6d51=): with the user absent a stop that waits on asks blocking plan is one line, =<change> waits on <ask ids>:
+<inbox path>=, "and nothing else for that change", step 5's line per decision giving way "on a stop (step 4)". The
+dispatcher followed that text to the letter, and A of the same walk (the hand-back shown first) shows working. The
+failure breaks =dispatcher § An absent user gets each open decision in one line= (a hand-back, the user absent,
+=decision= asks open: each relayed in one line with its id, question and file's path); the walk had said the two
+scenarios need one reading for the stop case and took "one line", so AP-E3's Pass, which asks for both, now stands
+against that reading: the case's item (or the spec's pair of scenarios) for the user, next version. Read by a reader
+agent, its flags checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=; =main= has the same step.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The reading code the dispatcher cases share moved with it: a read of =change.json= or the event log counts as reading where the change stands; the evidence gives the event log's added entries; an ask laid by the build is its file alone (=asks= keeps no index since 2026-11-14); where the change stands is read through the tree's own =state.py status= (=where()=). AP-S5 reads the open cycle and phase through =state.py status= and the task files. Not validated since.

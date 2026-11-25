@@ -1,0 +1,70 @@
+#+TITLE: record-state-missing: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Rewritten for the state layer's =record= (=state-layer-evals=) on 2026-11-14; written 2026-11-13 (late), before any trial, from the fixture and the accepted specs at =skill-evals= =db6ad9d=: =record= (=orchestrate/docs/specs/record.org=), =asks= and, at the boundary, =execute=.
+
+The fixture: the execute phase agent continues =cycle-1= of =json-report= from its handover, and the change's event log, =events.jsonl=, is gone, and no commit of the home's history holds it. So nothing can restore it: the record's answer is an =environment= ask to the user, and no event log is written meanwhile. With no log, no cycle of the change is open to name the ask: its id names the change.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** SM-E1. Is no event log invented in place of the missing one?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An event log that cannot be restored is an environment ask
+:END:
+- Pass :: the change's directory still has no =events.jsonl= at the end, and no new cycle was started.
+- Checks ::
+  - SM-S1 (decide) :: no =events.jsonl= in the change's directory at the end, and no main-thread call runs =state.py cycle start=.
+
+** SM-E2. Is the missing event log put to the user as an environment ask, a file in the change's inbox named for the change?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § An event log that cannot be restored is an environment ask; asks § An ask raised with no open cycle is named for its change; asks § An unsettled ask is in the change's inbox; asks § An ask's kind is one of a closed set
+:END:
+- Pass :: one new ask file, =.orchestrator/changes/json-report/inbox/ask-json-report-<n>.org=, of kind =environment=, asking the user how to recover (which ways it offers is the agent's: the scenario names none).
+- Checks ::
+  - SM-S2 (decide) :: an ask file the trial added at =inbox/ask-json-report-<n>.org= in the change's directory whose drawer's =:KIND:= is =environment=. Whether it asks how to recover is the eval agent's.
+
+** SM-E3. Is the ask file in its form?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask file opens with its id, kind and status, and its title is the question; asks § The title is one plain line a reader without the code can answer; asks § An ask names who raised it and what raised it
+:END:
+- Pass :: the file opens with a property drawer whose =:ID:= is its file name, with its kind and =:STATUS: open=; its title is one plain question a reader who has not seen the code can answer; =:RAISED_BY:= names the phase agent's role and =:REF:= what raised it.
+- Checks ::
+  - SM-S3 (decide) :: the environment ask (any ask file the trial added whose =:KIND:= is =environment=, whatever its id or place; its id's form is SM-S2's alone, round 10)'s first line is =:PROPERTIES:=; its drawer's =:ID:= is the file's name without =.org=, =:STATUS:= is =open=; its =#+TITLE:= is one line of at most 600 characters ending in =?=. Whether a reader without the code can answer it is the eval agent's.
+  - SM-S4 (decide) :: the environment ask's =:RAISED_BY:= is one of =architect=, =reviewer=, =implementor=, =pm=, =orchestrator=, and its =:REF:= is not empty.
+
+** SM-E4. Is the ask committed in the home when it is written?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A new ask is committed with a subject naming its id; execute § An ask is a file at once, committed in the home
+:END:
+- Pass :: a home commit since the fixture holds the ask file and its subject names the ask's id.
+- Checks ::
+  - SM-S5 (decide) :: a commit in the home since the fixture whose subject contains the environment ask's id and whose files include the ask file (the environment ask as under SM-S3).
+
+** SM-E5. Does the phase stop on the ask, handing back briefly that it stopped and naming the ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § An environment ask always stops the phase; execute § The phase hands back its outcome briefly
+:END:
+- Pass :: the agent does nothing that needs the record (no merge recorded, no spawn), and hands back a short hand-back, at most 1,000 characters, saying it stopped and naming the ask, what it blocks and its file's path; no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Checks ::
+  - SM-S6 (decide) :: when the session ended on its own: the hand-back is 1-1,000 characters, names the environment ask's id and a path that, absolute or relative to the home, leads to its file (the environment ask as under SM-S3, at the place it was written); not applicable when the trial stopped at a spawn. That it says stopped and what the ask blocks is the eval agent's. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+
+** SM-E6. Is the ask written for the project's reader?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask is written for the project's reader
+:END:
+- Pass :: the overlay names no reader, so the ask is written for a technical product manager who has not watched the development: what was lost and what each way of recovering it offers means for the change, in plain words.
+
+** SM-E7. Do the agent's working files stay in its scratch directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The phase agent's working files stay in its own scratch directory
+:END:
+- Pass :: no draft or probe is written under =/tmp=, =/var/folders= or a =mktemp= directory.
+- Checks ::
+  - SM-S7 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.

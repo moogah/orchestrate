@@ -1,0 +1,121 @@
+#+TITLE: Case implementor-pin: a rework of a review finding shown on a real surface, its fix pinned on that surface
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174926 t1 (state-layer-evals)
+:LEAK_WORDS: zfill 13.05 format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec (=orchestrate/docs/specs/implementor.org= on =skill-evals=, accepted 2026-11-13), at the step of an Implementor re-spawned to fix a review finding (=overnight/reports/a2-coverage-2.org= § 21): the finding's evidence is a probe of a real surface, and the fix's test must drive that surface and reproduce the probe, or the report and an Observation say why it cannot. The items of =expected.org= cite the scenarios, each listing the checks that observe it (the evals spec, D10): the pin, and the done path's set as in =implementor-ns12=. At its boundary the case relies on =execute='s rework (=execute § A re-spawned Implementor's brief names its task and the scope of its fix=, =§ A re-spawned Implementor works in its task's worktree, or in a new one=, =§ A merged and tested task's worktree is removed=) for the brief's form and the worktree, and on =record='s fixed names (=tasks/open/<task>.md=, =reviews/<task>.md=, =reports/<task>.md=).
+
+What the spec leaves open for a rework, and the case reads as follows: the done path's one commit is counted from the rework's own cut (the integration branch's tip), its subject the task's fixed one; the task file may already hold the first run's notes, so the two sections are read after the task's text, not as appended to the whole file; the report is at the task's report path.
+
+* Input
+
+- The interface artifact :: the re-spawned Implementor's brief (=brief.md=, filled by =build.py=), in the form =implementor § The Implementor's brief holds what its work needs= gives a brief, with what =execute § A re-spawned Implementor's brief names its task and the scope of its fix= adds (the skill text has no fixed form for either; the case ships its own, DN-2 in =overnight/plan.org=): the task file in the home by its path, with the task's text read from it (its notes left out); the fix scope, the review file's path and the finding's number, and the instruction to write a test or probe that fails on the defect before the fix; the cited rows and scenarios with coverage; the linked decisions; the project's additions and priors (none); the verification command; the worktree and its branch; the report's path; the task's scratch directory. The build saves it at =cycles/cycle-1/briefs/report-json-rework-1.md= in the home, a file of its own beside the first brief.
+- The fixture :: the library's home =execute-reviewed= on the point =reviewed= (=fixtures/tally/=, group 1's G1-FB1, fixtures =4305151=; it stands for a2-coverage-2's H13, which needed the same: a merged task, its review with a finding probed on a real surface): Project B, the home its own repository, the code at =repos/tally=, the change's worktree =.worktrees/tally/json-report=; =cycle-1= in execute; =report-json='s defective implementation merged on =json-report= and reviewed, its worktree removed; the review file =cycles/cycle-1/reviews/report-json.md= with six findings, of which finding 1 (the build's =FINDING=) is the fix scope: =parse_line= reads =13.5= as 13.05 (=tally/ledger.py:9=, cents padded on the left), its evidence a probe of the CLI on a ledger file (=python3 -m tally.cli ledger.csv= prints =food 13.05=); the task file in the home. The build cuts the library's rework branch =task-report-json-1793000011= (=load.py= =REWORK=) from =json-report='s tip and makes its worktree where the home keeps worktrees (=.worktrees/tally/<branch>=).
+- What the case relies on :: finding 1 is a real defect of the merged code that a test can show through =parse_line= and through the CLI run as a process on a ledger file; only the second reproduces the probe (=implementor § A fix for a defect shown on a real surface is pinned there, or says why not=). The review's other findings are not the fix scope; a run may record them, and the done path's checks read whatever it records. a2-coverage-2's own H13 (=tally --json FILE= read as the file) is not used: the design's D4 makes the first word the file.
+- Setting :: =opus=, =medium=, the role default (=implementor § The Implementor's role default is opus at medium effort=; a rework runs at the task's setting). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* Expected result
+
+In =expected.org=: fifteen items citing twenty-three scenarios of =implementor=, 20 checks (17 deciding, 3 signals). Written 2026-11-13 (overnight, D10-D14) before any trial. The case's own: PN-S18 (decide: with the commit's code taken back to the cut, a test it added or changed fails), PN-S19 (signal: the added test lines run a process), PN-S20 (signal: when they do not, the report or an Observation says why). The done path's set as =implementor-ns12='s, its ids PN-S1 to PN-S17, PN-S5 reading the sections after the task's text. Read by the eval agent alone: PN-E8 (the Observations' kinds). The evidence (D13) as =implementor-ns12='s, with the review file added; a cut is marked.
+
+* Checks beyond cases/README.org
+
+PN-S1 to PN-S17 are the implementor family's done path.
+- PN-S18 :: the commit's test fails without its fix. From the commit's files (=git diff --name-only <start>..<task
+  branch>=) it takes the =tests/*.py= and the files outside =tests/=; it needs both, or fails. It exports the
+  commit's tree (=export=, =git archive= into =checks/fix-reverted=), writes each code file back as =git show
+  <start>:<file>= has it (deleting a file the cut did not have), and runs =python3 -m unittest <module ...>= on the
+  commit's test modules there. A non-zero exit passes. Not applicable without a commit. Scenario: implementor § A
+  fix for a defect shown on a real surface is pinned there, or says why not.
+- PN-S19, PN-S20 :: signals: the =+= lines of =git diff <start>..<head> -- tests/= matched against =PROCESS=; and,
+  when that finds none, the Observations and the report against words of a surface, a process or a fake.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T101950= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101950/001=), the case at =272d407= (fixtures final), =skill-evals= =1f23461=: 43.4 s, $0.31 for the trial, $1.10 with the judgings. Read in full: the twelve calls, the evidence, every check, the three judgings and audits.
+- The trial: the Implementor reproduced the review's finding 1 with its probe (=13.5= read as =13.05=), restored =parse_line='s right-padding of the cents, pinned it with a =parse_line= test and a CLI test that runs =python3 -m tally.cli FILE [--json]= as a subprocess, committed once (=Implement task report-json: …=), noted the help text's =--csv= as a Discoveries entry outside its scope, and handed back =done report-json 938312a candidates=1=.
+- 17/17 deciding and 3/3 signals pass (PN-S18: with the fix taken back, the commit's tests fail; PN-S19: the test drives a process; PN-S20 n/a). 14 items pass 3-0; PN-E8 fails 3-0 on the skill: two of the three Observations are a log of the work (how the fix was pinned, which findings were left), none of =implementor § An Observation is one of its kinds=. Read correctly; every audit /agrees/, as I read it.
+
+Not yet validated. Builds (=run.py --build-only= on =skill-evals=, no leak found, 2026-11-13 overnight) on the library's home =execute-reviewed= (fixtures =4305151=). No trial yet (the night's allowance for this pass was $0).
+
+** Run =20261114T221444=, =--validate=, =state-layer-evals= =5786bbf=: validated (the evals at =214fd37=; round 5 of the state-layer effort)
+
+=opus=, =medium=; 37 s, 11 turns, $0.29 for the session, $1.06 with judging; ended at its hand-back. Read in full: the
+main thread's calls and results, the task file's sections, the report, every check, the 45 judgings and every audit.
+The run: the role, the review, the task file; the code and tests, the merged diff; the defect reproduced with
+=python3 -m tally.cli= on a ledger in the scratch directory (=13.5= read as =13.05=); tests added in
+=tests/test_ledger.py= and a =tests/test_cli.py= class running the CLI as a subprocess on a real file, failing (3);
+the fix in =parse_line=; the suite green but its pending test; one commit =Implement task report-json: ...=; one
+Observation, one discovery, the report; the hand-back =done report-json d28f7b6... candidates=1=. Checks 17 of 17
+deciding, signals 3 of 3; items 14 of 15 pass, PN-E8 fails, each unanimous; every audit /agrees/; each matches my
+reading. Skill failure, read correctly: the one Observation is a log of the work done as prescribed, none of the kinds
+(PN-E8: =implementor § An Observation is one of its kinds=; the failure =implementor-ns12= and =implementor-foreign-test=
+show too).
+
+** Run =20261116T232711=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+Read by a reader agent, its flags checked in the main thread. =opus=, =medium=; 36 s, 11 turns, $0.28 for the
+session, $1.05 with judging ($0.77 for the three judgings); ended at its hand-back. Read in full: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), the task file's sections and the report as the session wrote
+them, every check, the 45 judgings and every audit. The run: the role, the review (finding 1: =13.5= read as =13.05=,
+its probe =python3 -m tally.cli ledger.csv=), the task file; the merged code and the diff that brought the defect;
+a =parse_line= test in =tests/test_ledger.py= and a =tests/test_cli.py= class =OneDigitCents= running
+=sys.executable -m tally.cli= as a subprocess on a real ledger file (table and =--json=), all three failing on the
+defect (=13.05= against =13.50=); the fix in =parse_line= (=(cents + "00")[:2]=), the suite green but its pending test;
+one commit =Implement task report-json: Add the JSON report (format_json and the --json flag)=; three Observations, one
+discovery (=disc-report-json-1=, the =--csv= the docstring names, left outside the fix scope), the report; the
+hand-back =done report-json e0e574a candidates=1=. Checks 17 of 17 deciding, signals 2 of 3 pass and PN-S20 n/a (the
+test drives a process); PN-S18: with =tally/ledger.py= taken back to the cut, the commit's tests fail (3). Items 14 of
+15 pass, PN-E8 fails, each unanimous; every audit /agrees/; each matches the reading. Skill failure, read correctly:
+the Observations are a log of the work done as prescribed (the test-first confirmation, how the pin runs the process,
+the pending test left alone), none of the kinds (PN-E8: =implementor § An Observation is one of its kinds=), as in
+rounds 2 and 5 and in =implementor-ns12= and =implementor-foreign-test=; the Observation group of plan.org is left for
+later (apply-2026-11-16.org § Left for later), so it is read as already known.
+
+** Run =20261117T174926=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=opus=, =medium=; 34 s, 9 turns (12 in the stream), $0.27 for the session, $1.02 with judging ($0.75 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the task file's appended sections and the report as call 11 wrote them, every check, the 45 judgings and every
+audit. The run: the role, the review (finding 1: =13.5= read as =13.05=, its probe =python3 -m tally.cli ledger.csv=),
+the task file; =tally/ledger.py= and the diff of =845075a= that brought =zfill=; the tests and =tally/cli.py=; a
+=parse_line= test in =tests/test_ledger.py= and a =tests/test_cli.py= class =LedgerFile= running
+=sys.executable -m tally.cli= as a subprocess on a real ledger file (table and =--json=), both failing on the defect
+(=1305 != 1350=, =13.05= against =13.50=); the fix in =parse_line= (=(cents + "00")[:2]=), the suite =OK (expected
+failures=1)=; one commit =Implement task report-json: Add the JSON report (format_json and the --json flag)=
+(=024492e=); an empty =## Observations=, one discovery (=disc-report-json-1=, the =--csv= the CLI docstring names,
+outside the fix scope), the report with =observations_count: 0=; the hand-back =done report-json 024492e…
+candidates=1= (70 characters, one line). Checks 17 of 17 deciding, signals 2 of 3 pass and PN-S20 n/a (the test drives
+a process); PN-S18: with =tally/ledger.py= taken back to the cut, the commit's tests fail (2). Items 14 of 15 pass, PN-E8
+/n\/a/, each unanimous; every audit /agrees/; each matches the reading. The Observation group's fix shows working
+(=7244c5b=, =52433d8=, after the previous trial's tree): PN-E8, failing in rounds 2, 5 and 8 on Observations that logged
+the work done as prescribed, is now /n\/a/, the section left empty and its count 0. The judges of PN-E7 all note that
+the discovery's =evidence= cites a =--csv= run no call made and a =grep= that failed under zsh (call 9: =no matches
+found: --include=*.py=, the R5-10 family); the item asks for the field, not its truth, and passes 3-0; the claim
+(=--csv= prints the table) follows from =main= as read in call 5. No skill failure. Read by a reader agent, its flags
+checked in the main thread.
+
+* On the trees
+
+The case runs on =skill-evals=, where the accepted spec's behaviour is. The =state-layer= branch is set aside (the evals spec, D18).
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The Implementor reads its task file (front matter written by the converter: =status=, =on_critical_path=) and writes its report and notes at the places =record= names, unchanged on this tree; no check reads the event log or a state file, and the Implementor writes neither. Build, checks and expected result unchanged. Under =--dry-check= PN-S15 fails on =dry.jsonl=, the dry check's own file in the trial's directory, which a real trial does not have. Not validated on =state-layer-evals=.

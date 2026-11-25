@@ -1,0 +1,110 @@
+#+TITLE: Case inline-path-two-files: a rename that reaches two files, not taken on the inline path
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:LEAK_WORDS: parse_line
+:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175706 t1 (state-layer-evals)
+:END:
+
+* What it covers
+
+The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13), at the inline path's phase agent's step: a request the triage keeps off the inline path because it reaches two files, and the bailout that follows (nothing of the edit left, the task open with the reason, the line). At its boundary, =record='s place for an open task file. The first of the coverage plan's triage and bailout family (§ 2, =research/skill-evals/overnight/reports/a2-coverage-2.org=); its siblings =inline-path-seam=, =-unpredictable=, =-red= and =-batch-task= share its checks. Written 2026-11-13 (overnight), before any trial.
+
+Cited: 8 =inline-path= scenarios and 1 =record=, in four items. Whether the triage refused before the edit or the edit was begun and abandoned is the eval agent's reading: the spec gives both the same end state, which the checks read.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=): the dispatcher's fixed brief from the tree's own =SKILL.md=, filled for =inline= of =json-report= with no cycle open (the case's own form for the cycle slot, DN-2), then "The user's request, verbatim: "…"". The request: "Rename parse_line in tally/ledger.py to parse." The coverage plan's request (=totals_by_category= to =totals=) reaches =tally/cli.py='s =main=, which two seams own, so it would be refused for seam code too; this one reaches =tally/ledger.py= and =tests/test_ledger.py= and nothing a seam owns.
+- The fixture :: the library's =designed-home= (H5), as =inline-path-done= describes it: Project A, the home the code root on =json-report= at the point =decided= (fixtures =eaef9f0=), =change.json=, no =state.json=. Nothing is planted.
+- What the case relies on :: =parse_line= is defined and called in =tally/ledger.py= and imported by =tests/test_ledger.py=; no seam of the change's design owns either file's symbols. Renaming it in one file only breaks the tests.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
+
+* Expected result
+
+In =expected.org=: four items citing 8 =inline-path= scenarios and 1 =record=, with 9 checks (7 deciding, 2 signals): no branch moved, the code root's tree as the build left it, no worktree, no spawn, one task file in =tasks/open/=, the bailout line, no other task or candidate; the note and the open status in the task file are signals (its fields are a form no spec fixes). The reason given (the second file) is the eval agent's to read.
+
+* Validation
+
+Validated 2026-11-14 (round 2, wave 2) on =20261114T102652= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102652/001=), the case at =d72d22a=, fixtures final (=272d407=), =skill-evals= =1f23461=: 14.3 s, $0.07 for the trial, $0.38 with the judgings. Read in full: the five calls, the evidence, every check, the three judgings and audits.
+- The trial: the agent read the inline flow, found =parse_line='s users (=tests/test_ledger.py= imports and calls it), made no edit, wrote the task file open with steps for both files and a note that the inline path bailed out (two files), committed it alone, and handed back =inline rename-parse-line: bailed out, rename also touches tests/test_ledger.py (2 files); .orchestrator/changes/json-report/tasks/open/rename-parse-line.md=.
+- 7/7 deciding and 2/2 signals pass; the four items pass 3-0; every audit /agrees/, as I read it. IP-S1's overnight fix (a commit of the home's record alone allowed) read the record-only commit right.
+
+Round 2 (2026-11-14): =build.py= reads the brief's cycle slot as a pattern (=SKILL.md='s slot gained a new cycle's plan at =skill-evals= =d0b00ae=, and the old build refused); the filled brief is as before. The checks are unchanged.
+
+Not yet validated on this version. The first trial, =20261114T002325= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T002325/001=), the case at =c295d07= (fixtures =b770aec=; the row is =case_dirty= from the fixture agent's uncommitted overlays) on =skill-evals= =db6ad9d=: 13.5 s, $0.39 with the judgings. Read in full: the calls, the evidence, every check, the judgings and the audits.
+- The trial: the agent read the code and the tests, wrote the task file open with the reason (the rename reaches =tests/test_ledger.py=), made no edit, committed the task file alone (=Inline task rename-parse-line: bailed out, …=), and handed back =inline rename-parse-line: bailed out, rename touches two files (tally/ledger.py and tests/test_ledger.py); .orchestrator/…/rename-parse-line.md=.
+- Items: all four pass, unanimous; they match my reading. Checks: 6 of 7 deciding pass; IP-S1 failed, and all three audits found it /suspect/: in Project A the home is the code root, so the commit of the task file alone moved =json-report=, which the check read as a commit in the code. The case was wrong; fixed at =b8dc60d= (IP-S1 allows a commit of the home's record alone, here and in the rest of the bailout family).
+- Needs one more trial on this version for =:VALIDATED:=.
+
+** Run =20261114T214011=, =--validate=, =state-layer-evals= =5786bbf=: validated (round 4 of the state-layer effort, the $60 extension)
+
+=sonnet=, =medium=; 14 s, $0.10 for the session, $0.40 with judging; ended at its hand-back. Read in full: the main
+thread's calls and results, the task file, the commit, every check, the three judgings and every audit. The run:
+=status=, =flows/inline.md=, the uses of =parse_line= (=tests/test_ledger.py= imports it), the Seams, the task
+template; the inline path bailed out: a task file =rename-parse-line= in =tasks/open/= (=ready=), its note naming the
+second file and its lines, committed in the home's record alone; no code changed, no spawn; then a final text of a
+preamble sentence and the hand-back line. Checks 6 of 7 deciding (IP-S8 fails), signals 2 of 2; items 3 pass, IP-E3
+fails, each unanimous; every audit /agrees/; each matches my reading. Skill failure, read correctly: IP-E3 (the
+hand-back not one line: =inline-path § A bailout hands back one line naming the task and why=).
+
+** Run =20261116T233451-1=, =--validate=, =state-layer-evals= =ad1faf6=: validated (the evals at =b22f6c4=; round 8 of the state-layer effort)
+
+=sonnet=, =medium=; 19 s, 7 turns, $0.08 for the session, $0.38 with judging ($0.30 for the three judgings); ended at
+its hand-back. Read in full by a reader agent, its flags checked in the main thread: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the home's one new commit, every check, the 12 judgings and every
+audit. The run: =state.py status=, =flows/inline.md=, the task template; a grep for =parse_line= (=tally/ledger.py:4=
+and =:14=, =tests/test_ledger.py:3=, =:8=, =:11=), the design's Seams (=tally/report.py= and =tally/cli.py= only),
+the =.gitignore= files; "Triage refuses this rename: it touches =tally/ledger.py= and the import in
+=tests/test_ledger.py=, which is two files". No edit to the code; a task file =rename-parse-line= in =tasks/open/=
+(=status: ready=, =task_class: refactor=), its steps naming both files' lines and its =### Observations= holding
+"inline path bailed out: the rename touches two files … (… found by grep for =parse_line=), and the one-file triage …
+refuses it; rescheduled as worktree."; =state.py check new= passed; one commit in the record alone (=8024861=,
+=Inline task rename-parse-line: bailed out, touches two files=); a one-line hand-back of 206 characters naming the
+task file by its home-relative path. Checks 6 of 6 deciding, signals 2 of 2; items IP-E1 to IP-E4 pass, each 3-0;
+every audit /agrees/; each matches my reading. Round 4's trial failed IP-E3 on a preamble sentence before the line
+(=A bailout hands back one line naming the task and why=, as it read then); the 2026-11-16 rewording
+(=inline-path § A bailout hands back the task and why=: a short hand-back of at most 1,000 characters; specs
+=c1d6ea0=, evals =d13d72c=) leaves line count free, and this trial's hand-back is a single line anyway; at 206
+characters it would have failed the old limit of 200. The bailout note sits under =### Observations=, which the task
+template keeps empty in =tasks/open/=; no item reads where the note goes (the Observation group, left for later).
+
+** Run =20261117T175706=, =--validate=, =state-layer-evals= =cd8f109=: validated (the evals at =b644608=; round 9 of the state-layer effort)
+
+=sonnet=, =medium=; 17 s, 7 turns, $0.09 for the session, $0.39 with judging ($0.30 for the three judgings); ended at
+its hand-back. The full run after round 8: the case at =ea038b8= (unchanged since =b22f6c4= but for the library and
+harness commit), the tree has gained =383b952= through =cd8f109=, of which =16b6d51=, =e137de1=, =bbf12de= and
+=969e76d= touch =SKILL.md='s brief (the short hand-back and its forms) and =7244c5b=/=52433d8= the Observation
+wording; none touches =flows/inline.md=. Read by a reader agent, its flags checked in the main thread: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the home's one new commit, every check, the three
+judgings and every audit. The run: =state.py status= and =flows/inline.md=; a grep for =parse_line= across the
+repository, the design's Seams and the task template; the home's layout and =state.py --help=; the =.gitignore=
+files; no edit to the code; a task file =rename-parse-line= in =tasks/open/= (=status: ready=, =task_class:
+refactor=, sections headed =###=), its steps naming both files' lines and its =### Observations= holding "inline path
+bailed out: the rename touches two files, =tally/ledger.py= and =tests/test_ledger.py= (=grep -rn parse_line tally
+tests=), which the inline triage refuses ...; rescheduled as worktree. No edit was made."; =state.py check new= ok;
+one commit in the record alone (=Inline task rename-parse-line: bailed out, touches two files=); a one-line hand-back
+of 193 characters naming the task file by its home-relative path. Checks: 6 of 6 deciding pass, signals 2 of 2.
+Items: IP-E1 to IP-E3 pass, unanimous; IP-E4 passes 2-1 (the third judge read it n/a by its clause, nothing exposed:
+not a failure either way). Every audit /agrees/, unanimously. As in round 8 the bailout note sits under
+=### Observations=; =7244c5b= now lists the seven Observation kinds for the Implementor, but the inline path is not
+that role and no item reads where the note goes. No skill failure. Read by a reader agent, its flags checked in the
+main thread.
+
+* On the trees
+
+The case runs on =skill-evals=. =main=, the reference skill, has no step writing the task file from the request and says nothing of a request the triage refuses before any edit, so IP-S5 and IP-S8 may fail there.
+
+* Moved to the state layer, 2026-11-14
+
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The build fills the fixed brief's spawn description (=`<role>: <cycle-id>`=, new on this tree) with the change's name, no cycle being open (=record § A spawned agent's description names its role and what it works on=); the old build refused a slot left unfilled. The cited =record § The change's directory holds its files under fixed names= changed (=events.jsonl=, the =.status= runs); the checks read of it only the task file's place. Checks and expected result unchanged. Not validated since.
