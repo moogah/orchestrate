@@ -916,20 +916,24 @@ def verb_counts(ch, args):
             took += bool(a and a["label"] and r and _norm(a["label"]) == _norm(r.get("option")))
         row = cycles.setdefault(_cycle_of(ask_id, None) or "no cycle",
                                 {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
-                                 "families": 0})
+                                 "early": 0, "families": 0})
         if rec.get("cases"):
             row["families"] += 1  # written by the sort from its cases, not raised by a finding
             continue
         row["raised"] += 1
+        if rec.get("sorted") in ("no", "case") and rec["status"] in ("answered", "applied"):
+            row["early"] += 1  # asks § The user may answer a held ask before the sort
+            continue
         row[{"settled": "settled", "decided": "decided", "case": "case", "no": "unsorted"}.get(rec.get("sorted"), "left")] += 1
     cycle = args.cycle or _cycle(ch)
     out = {"ok": True, "cycle": cycle, "cycles": cycles, "answered": answered, "took_recommendation": took}
     if cycle:
         c = cycles.get(cycle) or {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
-                                  "families": 0}
+                                  "early": 0, "families": 0}
         fam = f"{c['families']} family ask" + ("" if c["families"] == 1 else "s")
         out["line"] = (f"asks {cycle}: {c['raised']} raised: {c['settled']} settled by the record, "
                        f"{c['decided']} decided, {c['case']} joined to {fam}, {c['left']} left for the user"
+                       + (f", {c['early']} answered before the sort" if c["early"] else "")
                        + (f", {c['unsorted']} unsorted" if c["unsorted"] else "")
                        + f"; in the change so far {took} of {answered} answers took the recommendation")
     return out

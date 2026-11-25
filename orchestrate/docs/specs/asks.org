@@ -182,9 +182,11 @@ SHALL NOT pass its gate while an unsettled ask names something the record no lon
 :GOAL:     G7, G10 (inferred, O-XC-2)
 :END:
 An ask SHALL name the work that waits on it. A =decision= ask raised by plan, execute or integrate
-SHALL be put to no one until that cycle's integrate has sorted it (§ Each unsorted ask ends its
-cycle's integrate sorted): until then it SHALL hold only the tasks it names and SHALL never stop the
-phase that raised it, whether the user is present or not. The session SHALL wait for an answer only
+SHALL NOT be put to the user of the dispatcher's own accord until that cycle's integrate has sorted
+it (§ Each unsorted ask ends its cycle's integrate sorted): until then it SHALL hold only the tasks
+it names and SHALL never stop the phase that raised it, whether the user is present or not. The
+user MAY ask about such an ask and answer it before the sort; the answer SHALL be applied like any
+other, and the ask SHALL still be read at integrate. The session SHALL wait for an answer only
 for an =environment= ask, for the design round's questions and the MVP decision, for an ask of the
 inline path, and for an ask a phase cannot pass its gate without. Whether the user is present is the
 dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispatcher's.
@@ -198,6 +200,13 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 - *WHEN* plan or execute writes a =decision= ask, or integrate writes one before its asks pass
 - *THEN* its =:SORTED:= is =no=
 - *AND* it is put to no one while its =:SORTED:= is =no=
+
+*** Scenario: The user may answer a held ask before the sort
+- *WHEN* the user asks to answer an unsorted ask or a case of a family
+- *THEN* the ask is put to them and their answer is written into its file as any answer is; § A decision ask raised in a cycle is written unsorted and § A case waits on its family ask say what happens when the user has not asked
+- *AND* the answer is applied at the next sync point like any other, and the tasks the ask blocked are released
+- *AND* when the ask was a case, what it alone blocked is no longer among its family ask's =:BLOCKS:=
+- *AND* integrate's asks pass still reads the ask, with its answer, among the change's =decision= asks
 
 *** Scenario: An ask integrate writes after its asks pass is the user's
 - *WHEN* integrate writes the MVP decision, or an ask on a task that may be obsolete, after its asks pass

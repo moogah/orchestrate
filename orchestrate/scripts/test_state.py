@@ -525,6 +525,8 @@ def test_an_unsorted_ask_and_a_case_are_held_out_of_status(home):
     out = home.ok("status")
     assert [a["id"] for a in out["asks"]] == ["ask-chg-1", "ask-cycle-1-3", "ask-cycle-1-4"]
     assert out["inbox"]["held"] == ["ask-cycle-1-1", "ask-cycle-1-2"] and out["inbox"]["open"] == 3
+    assert [(a["id"], a["sorted"], a["question"]) for a in out["held"]] == [
+        ("ask-cycle-1-1", "no", "Which way?"), ("ask-cycle-1-2", "case", "Which way?")]
 
 
 def test_integrate_does_not_pass_its_gate_while_an_ask_is_unsorted(home):

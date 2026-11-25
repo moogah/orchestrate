@@ -450,7 +450,15 @@ def test_counts_reads_how_each_cycles_asks_were_sorted(run, repo):
     code, out, err = run("counts")
     assert code == 0, err
     assert out["cycles"]["cycle-1"] == {"raised": 6, "settled": 1, "decided": 1, "case": 2, "left": 1,
-                                        "unsorted": 1, "families": 1}
+                                        "unsorted": 1, "early": 0, "families": 1}
+    # asks § The user may answer a held ask before the sort: an answer to the unsorted one, and to a case
+    run("set", "ask-cycle-1-6", "status=answered", "decision=Do it")
+    run("set", "ask-cycle-1-3", "status=answered", "decision=Do nothing")
+    early = run("counts")[1]
+    assert early["cycles"]["cycle-1"] == {"raised": 6, "settled": 1, "decided": 1, "case": 1, "left": 1,
+                                          "unsorted": 0, "early": 2, "families": 1}
+    assert (early["answered"], early["took_recommendation"]) == (3, 2)
+    assert "2 answered before the sort" in early["line"] and len(early["line"]) <= 280
     assert (out["answered"], out["took_recommendation"]) == (1, 1)
     assert out["line"] == ("asks cycle-1: 6 raised: 1 settled by the record, 1 decided, 2 joined to 1 family ask, "
                            "1 left for the user, 1 unsorted; in the change so far 1 of 1 answers took the "

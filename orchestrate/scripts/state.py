@@ -1076,6 +1076,9 @@ def where(ch):
     # An unsorted ask and a case of a family are held: counted above, listed nowhere, put to no one.
     out["asks"] = [a.summary() for a in sorted((a for a in inbox if a.status in ("open", "answered") and not a.held),
                                                key=lambda a: not a.blocks)]
+    # The held asks, apart: the dispatcher may say what they ask and take the user's answer to one, puts none of
+    # its own accord and holds the change for none (dispatcher § A held ask never holds the change).
+    out["held"] = [a.summary() for a in inbox if a.held]
     status = intent["status"]
     cycle, phase = ch.open_cycle()
     if not intent["exists"]:
