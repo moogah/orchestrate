@@ -341,6 +341,19 @@ def test_intent_selects_touched_and_named_scenarios(tree, capsys):
     assert out["unmatched_names"] == ["ws § Gone away"]
 
 
+def test_intent_with_no_scenario_prints_a_whole_summary_line(tree, capsys):
+    """item 15 (R5-8): design-round § The round's commit message carries the coverage summary; a change
+    with no scenario gets `0 scenarios`, not `0 scenarios: `."""
+    _git(tree, "init", "-q")
+    _git(tree, "-c", "user.email=t@t", "-c", "user.name=t", "add", ".")
+    _git(tree, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "base")
+    base = subprocess.run(["git", "-C", str(tree), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    (tree / "intent.org").write_text(f"#+TITLE: c\n#+BASE: {base}\n\n* Capabilities\n- none\n")
+    assert cov.main(["--root", str(tree), "--intent", str(tree / "intent.org")]) == 0
+    lines = capsys.readouterr().out.split("\n")
+    assert "0 scenarios" in lines and not any(l.startswith("0 scenarios:") for l in lines)
+
+
 def test_intent_without_base_is_refused(tree, capsys):
     (tree / "intent.org").write_text("#+TITLE: c\n* Capabilities\n")
     assert cov.main(["--root", str(tree), "--intent", str(tree / "intent.org")]) == 1
@@ -426,10 +439,49 @@ def test_pytest_statuses(pytree):
         cov.compute(str(pytree), str(pytree / "docs/specs"), output=str(pytree / "run.txt"))
 
 
+UT_RUN = """test_saved_items (tests.test_cli.TestTop.test_saved_items) ... ok
+test_wrapped (tests.test_cli.TestDownload.test_wrapped)
+Scenario: ws § Wrapped title that goes. ... ok
+test_param (tests.test_cli.TestDownload) ... FAIL
+test_later (tests.test_cli.TestDownload.test_later) ... skipped 'later'
+
+======================================================================
+FAIL: test_param (tests.test_cli.TestDownload.test_param)
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+FAILED (failures=1, skipped=1)
+"""
+
+
+def test_unittest_verbose_output(pytree):
+    """R5-16: a unittest -v run is read by its dotted ids, a docstring's line carrying the status."""
+    run = cov.parse_output(UT_RUN)
+    assert run.py == {("tests/test_cli.py", "TestTop::test_saved_items"): {"pass"},
+                      ("tests/test_cli.py", "TestDownload::test_wrapped"): {"pass"},
+                      ("tests/test_cli.py", "TestDownload::test_param"): {"failed"},
+                      ("tests/test_cli.py", "TestDownload::test_later"): {"pending"}}
+    (pytree / "run.txt").write_text(UT_RUN)
+    rows, _, _ = cov.compute(str(pytree), str(pytree / "docs/specs"), output=str(pytree / "run.txt"))
+    st = {t: r["status"] for t, r in rows_by_title(rows).items()}
+    assert (st["Wrapped title that goes"], st["Failing one"]) == ("pass", "failed")
+    # unittest without -v names no passing test: refused
+    (pytree / "run.txt").write_text("..F.\n" + UT_RUN[UT_RUN.index("Ran 4"):])
+    with pytest.raises(cov.Refusal, match="unittest without -v"):
+        cov.compute(str(pytree), str(pytree / "docs/specs"), output=str(pytree / "run.txt"))
+
+
+def test_output_no_reader_finds_is_refused(pytree):
+    """R5-16: an output in which no reader finds a run is refused, not read as every test not run."""
+    (pytree / "run.txt").write_text("something went wrong before the tests ran\n")
+    with pytest.raises(cov.Refusal, match="no test run any reader finds"):
+        cov.compute(str(pytree), str(pytree / "docs/specs"), output=str(pytree / "run.txt"))
+
+
 # ---------------------------------------------------------------- run from the home
 
 def test_run_from_a_home_finds_the_code_root(tmp_path, monkeypatch, capsys):
-    import state
+    import home as home_py
     home, code = tmp_path / "home", tmp_path / "home" / "code"
     (home / ".claude" / "orchestrator").mkdir(parents=True)
     (home / ".claude" / "orchestrator" / "config.yaml").write_text("overlay-version: 1\nproject: scratch\ncode-root: code\n")
@@ -437,7 +489,7 @@ def test_run_from_a_home_finds_the_code_root(tmp_path, monkeypatch, capsys):
     (code / "docs" / "specs").mkdir(parents=True)
     (code / "docs" / "specs" / "ws.org").write_text(SPEC)
     _git(code, "init", "-q")
-    assert state.main(["--home", str(home), "change", "open", "chg", "--worktree", str(code)]) == 0
+    assert home_py.main(["--home", str(home), "open", "chg", "--worktree", str(code)]) == 0
     capsys.readouterr()
     monkeypatch.delenv("ORCH_CHANGE", raising=False)
     monkeypatch.chdir(home)

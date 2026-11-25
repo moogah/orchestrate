@@ -6,12 +6,12 @@ Reporting and routing are separate steps, done by different agents. The agent th
 
 ## Form
 
-Architect findings go in `<change-dir>/cycles/<cycle-id>/findings/<finding-id>.md`; the state file's `architect_findings` array carries the index fields in JSON form (`state.md`).
+Architect findings go in `<change-dir>/cycles/<cycle-id>/findings/<finding-id>.md` (a design-round finding, made before any cycle, in `<change-dir>/findings/<finding-id>.md`), written by the Architect; the file is the finding's record. Its routing is not in the file: the orchestrator records it in the change's event log with `state.py route` (§ Routing).
 
 ```yaml
 ---
-finding_id: arch-<cycle-id>-<seq>
-trigger: premise-check | conformance
+finding_id: arch-<cycle-id>-<seq>   # at the design round, before any cycle: arch-<change>-<seq>
+trigger: premise-check | conformance | design-round
 kind: issue | question                      # § Kind
 severity: high | medium | low               # § Kind
 class: shape-fragmentation | vocabulary-mismatch | responsibility-leakage
@@ -22,7 +22,7 @@ discovered_by: architect
 discovered_at: <iso-ts>
 seam: <seam/<name> this finding is about, if any>
 evidence: <the line, the run, the output or the shipped sentence; for a question, the reasoning and the reproduction to try>
-decoration: blocking | hardening            # written by the orchestrator's routing (§ Routing), not by the Architect
+blocks: <task <name> | merge | next-plan | done | nothing>   # what waits on it; the premise check settles before batch_composed one that names a batch task
 ---
 
 ## Locations
@@ -87,11 +87,15 @@ The one statement of when a piece of **scope** earns work: a feature, an option,
 
 Otherwise it is not built and not asked about. An agent that thinks it matters writes it as one `thought` line, and it stays that line. Cleanup is scope: a project prior that asks for it ("removing leftovers") makes a dead-code or duplication thought into work without an ask.
 
+The check shapes the recommendation, never whether a finding is asked: a Design in question, a `spec-signal`, a promise the user's own words conflict with, and the product question beside a corrected stale sentence are `decision` asks, unless already settled (§ Routing), whether or not every test passes both ways; the check shapes only the ask's recommendation (on scope, the do-nothing option, `templates/ask.md`).
+
 The check applies to scope, not to defects. A defect in code or text that exists is reported and routed by § Routing whether or not anyone has seen it fail. Its fix stays inside the defect: the change that makes the wrong case right. An option, a generalisation or a new behaviour proposed along with the fix is scope and takes the check.
 
 ## Routing
 
 The orchestrator routes each `issue` and `question`, at the step the flow names (`flows/execute.md` § 5 and § 8, `flows/integrate.md` § 1 and § 7, `flows/plan.md` § 3). The reporter does not route. Routing writes the **decoration**, in Conventional Comments' sense: `blocking` (fixed in the change, before the MVP decision) or `hardening` (on the change's hardening list).
+
+**Already settled.** A question is not asked, by any route below, when the record holds the user's own answer to that same question: an intent goal or non-goal, a `priors.md` line, or a `design.org` Decision recording an answered ask (not one the Architect made alone). An answer that only bears on the question does not settle it, and the question is asked. Settling closes a question, never a defect or work outside the change, which is still routed. One journal line names the answer, so the user can object: `state.py note decision "settled: <finding> by <answer>" --by orchestrator`; never a step in a task, which no one would review.
 
 First, the two routes that do not depend on the main path:
 
@@ -115,19 +119,19 @@ When the goals do not settle whether a defect is on the main path, it goes on th
 
 The reason for the line: an MVP has to work, so a defect on its main path cannot wait; every other defect waits until the user has seen the MVP, which may show that the wrong thing is being built and the hardening would be wasted.
 
-Where the routing is recorded: an Architect finding with `state.py record set findings <id> decoration=<blocking|hardening> resolution=<…>`; a Reviewer finding or an Implementor discovery, which have no state entry, by the inline-fix journal line, the follow-up task's `discovered_from`, or the hardening-list entry's `:REF:`. A finding that reaches no fix, task, ask or hardening-list entry has been dropped, which is a process bug.
+Where the routing is recorded: an Architect finding with `state.py route <id> --decoration <blocking|hardening> --resolution <…>`, an entry in the event log (the later `state.py route <id> --resolution <…>` records how it ended); a Reviewer finding or an Implementor discovery, which have no finding file, by the inline-fix journal line, the follow-up task's `discovered_from`, or the hardening-list entry's `:REF:`. A finding that reaches no fix, task, ask or hardening-list entry has been dropped, which is a process bug.
 
 ## Resolution states
 
-The state-file `architect_findings[].resolution` field tracks how each finding was handled:
+The `--resolution` of an Architect finding's latest `state.py route` says how it was handled; `state.py log --kind finding-routed` lists them:
 
-- `pending` — not yet routed (blocks the integrate gate when its decoration is `blocking`)
+- `pending` — routed, not yet resolved (a `blocking` one fails integrate's `blocking_findings_resolved`)
 - `inline-fixed` — the orchestrator applied an inline fix (to code, or to a document other than `design.org`: a README, a usage page, a spec scenario the amended row cites)
 - `design-amended` — the code was right and the Architect amended the seam row (and the Decision or scenario steps that named the same thing); the orchestrator's `record-correction:` journal line and the commit carry the path
-- `candidate-task-<name>` — routed at integrate § 7 to a candidate the next plan writes as a task; `state.py handshake` refuses when `candidate-tasks.json` has no entry of that name
+- `candidate-task-<name>` — routed at integrate § 7 to a candidate the next plan writes as a task; integrate's `handshake_written` fails when the handshake's `candidate_tasks` has no entry of that name
 - `followup-task-<task-name>` — became a task; the field carries the task name
 - `reverted` — the implicated merge was reverted
-- `accepted-with-note` — the user accepted the defect as it is; carries the ask id whose `decision_readback` is the rationale, or the `priors.md` line that already answered it
+- `accepted-with-note` — the user accepted the defect as it is; carries the ask id whose `decision_readback` is the rationale, or the recorded answer that settled it (§ Routing)
 - `hardening-list` — on the change's hardening list, awaiting the MVP decision; it becomes `followup-task-<task-name>` when the user chooses to harden and stays `hardening-list` when they stop
 
 `noted` was retired on 2026-10-14 with the demonstrated-reason rule it served; findings that carry it keep it.

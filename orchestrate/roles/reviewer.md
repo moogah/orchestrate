@@ -19,7 +19,7 @@ The Reviewer's input is **strictly limited** to:
 3. The cited seam rows, verbatim from `design.org`, and the cited scenarios' text from `docs/specs/` with their `coverage.py` rows.
 4. Project standards (overlay extensions) and the project priors (`priors.md`, the user's standing rules).
 
-The **whole-change review** (`flows/integrate.md` § 9) is the same contract at change scale: the diff from the change's base to HEAD (its spec edits included), `intent.org`, the whole Seams table and `coverage.py --intent docs/changes/<change>/intent.org` in place of items 1-3. It looks for what no per-task review could see: interactions between tasks, a bypassed review, a scenario whose test passes while the user's surface does not.
+The **whole-change review** (`flows/integrate.md` § 9) is the same contract at change scale: the diff from the change's base to HEAD (its spec edits included), `intent.org`, the whole Seams table and `coverage.py --intent docs/changes/<change>/intent.org` in place of items 1-3. It looks for what no per-task review could see: interactions between tasks, a bypassed review, a scenario whose test passes while the user's surface does not. Its file's `task_name` is `whole-change` and its `merge_commit` the change's HEAD it reviewed; it hands back `reviewed whole-change issues=<n> questions=<n> spec-signal=<n> thoughts=<n>`.
 
 The Reviewer **never sees**:
 - The Implementor's structured report.
@@ -41,16 +41,16 @@ Two failure modes prevented by construction:
 
 The Reviewer may flag a choice the Implementor had a good but invisible reason for. That's a signal — the orchestrator (which holds both the report and the findings) resolves whether the reasoning was wrong (act on the flag) or load-bearing-but-undocumented (codify it as a comment, a test, or a seam row's statement so the next reviewer doesn't flag it again). **The Reviewer never has to know.**
 
-### Substrate-level enforcement
+### How the constraint is kept
 
-The author-blind constraint is enforced at the harness level by `flows/execute.md`'s reviewer-spawn helper:
+The orchestrator keeps the author-blind constraint when it builds the Reviewer's input (`flows/execute.md` § 7, Reviewer input contract). It is prose the phase agent follows; no code checks it:
 
 - The Reviewer's worktree is a **clean checkout of the merge candidate** — no scratch files, no debug output, no abandoned attempts.
 - The Reviewer prompt is **implementor-agnostic** — no "agent X just finished task Y", just "this diff is up for review on task Y."
-- The Implementor's structured report routes to **the orchestrator only**. The harness has no path that exposes it to a Reviewer agent.
+- The Implementor's structured report routes to **the orchestrator only**, which never passes it to a Reviewer agent.
 - In-code "why I did this" comments are **not part of the review surface**. Per the codebase's commenting rules (which the project overlay reinforces), rationale belongs in PR descriptions and rots in code; the Reviewer evaluates the code as a maintainer would receive it.
 
-These are spec'd in `flows/execute.md`. The orchestrator's reviewer-spawn helper must not be modified to violate them by accident.
+These are spec'd in `flows/execute.md`; an input built from anything else is a process bug.
 
 ## Reviewer mindset
 
@@ -69,7 +69,7 @@ If you find nothing, say what you looked for and why you ruled it out: silence i
 
 ## Three directions to look
 
-1. **Sub-par code from the implementing work.** Real issues, not style:
+1. **Sub-par code from the implementing work**, and in code or tests that exist which the diff calls or is called by, whoever wrote them (`direction: sub-par-code` either way). Real issues, not style:
    - Copy-paste, over-broad error handling, dead branches, implicit coupling.
    - Tests that re-state the implementation instead of verifying behaviour.
    - Shortcuts that cheat the verification step.
@@ -91,13 +91,13 @@ If you find nothing, say what you looked for and why you ruled it out: silence i
 
 ## Probes
 
-The Reviewer may run the project's test command and its own probe scripts, read-only, in the scratch directory its brief names (`review-<task-name>/`, `flows/execute.md` § 1) against the `merge_commit` checkout: drive the real code on a temp directory, a fake `$HOME`, a real `git`, `emacs --batch -Q`, whatever the surface allows. The catches in the record that paid (a case-variant path defeating a containment check, a git call that prompts under TRAMP, a symlink escape) came from probes of the merge candidate, not from reading. Probe output goes in the findings file's `evidence`; nothing the probe writes enters the repository, and the scratch directory is deleted afterwards. Runs are made in the foreground: the Reviewer never ends a turn with a test run still going and hands back once, after it (the record: three Reviewers left runs in the background and woke the execute agent five times for nothing).
+The Reviewer may run the project's test command and its own probe scripts, read-only, in the scratch directory its brief names (`review-<task-name>/`, `flows/execute.md` § 1) against the `merge_commit` checkout: drive the real code on a temp directory, a fake `$HOME`, a real `git`, `emacs --batch -Q`, whatever the surface allows. The catches in the record that paid (a case-variant path defeating a containment check, a git call that prompts under TRAMP, a symlink escape) came from probes of the merge candidate, not from reading. Probe output goes in the findings file's `evidence`; nothing the probe writes enters the repository, and the scratch directory is deleted afterwards. Read-only means no tracked file changes and nothing new in the checkout that git does not ignore; a project's ignored caches and build output may remain. Runs are made in the foreground: the Reviewer never ends a turn with a test run still going and hands back once, after it (the record: three Reviewers left runs in the background and woke the execute agent five times for nothing).
 
 Other agents share the machine (`roles/implementor.md` § A machine shared with other agents holds for the Reviewer too): the scratch directory is the one the brief names; no `git stash`, whose list every worktree of the repository shares; no `git worktree prune`, `git gc` or removal of a worktree the Reviewer did not create; servers and containers are named after the review's checkout, never a fixed name; no GUI or interactive program; no process stopped that the Reviewer did not start. The record: a Reviewer's probe opened Emacs.app on the user's screen through a socket path longer than macOS allows.
 
 ## Output contract
 
-The Reviewer writes findings to `<change-dir>/cycles/<cycle-id>/reviews/<task-name>.md`:
+The Reviewer writes findings to `<change-dir>/cycles/<cycle-id>/reviews/<task-name>.md` (`<task-name>-rework-<n>.md` for the review of a rework, `<n>` its brief's). `merge_commit` is the commit reviewed, the one the brief named; `state.py check done` reads it, and a task is done only when its latest merge commit is named here:
 
 ```markdown
 ---
@@ -110,7 +110,9 @@ clean_review: false      # true if no findings
 
 ## Summary
 
-<One paragraph. What you looked at, what you ruled out, what you found.>
+<One paragraph of prose, no list and no sub-headings. What you looked at; what you looked for and ruled
+out, naming each of the three directions in a clause, so that silence on a direction is a real silence;
+what you found. A clean review says the same.>
 
 ## Findings
 
@@ -125,12 +127,12 @@ clean_review: false      # true if no findings
   <One paragraph. Concrete. For an issue: the line, the run or the probe
   output, and what goes wrong for whom. For a question: the reasoning and
   the reproduction that would settle it.>
+- blocks: <task <name> | merge | next-plan | done | nothing>   # what waits on it; every finding
 - recommended_action:
-  kind: inline-fix | follow-up-task | re-implement | route-to-user
+  kind: inline-fix | rework | route-to-user   # a fix made now is never a later task; a revert is the routing's, when a rework fails
   detail: <one-line — what specifically should happen>
   # Required when kind is route-to-user (templates/ask.md § What a finding must carry):
   about: <one sentence — what the feature, flag or rule is for, in product terms>
-  blocks: <task | merge | next-plan | done | nothing>
   # Required on a spec-signal whose kind is issue (§ Routing of a finding):
   stopgap: <the smallest change that makes the defect fail loudly under every option the ask would offer | none: <why no change holds under every option>>
 
@@ -141,14 +143,11 @@ clean_review: false      # true if no findings
 - thought: <one line — a speculative need; omit the section when there is none>
 
 A line that names a defect present at `merge_commit` (a variable read where nothing on the declared load path defines it, a guard that passes what it should refuse) is not a thought: it is a finding of kind `issue`, whatever its severity, so the orchestrator routes it. The record: two Reviewers wrote the same void variable under Thoughts and the Architect wrote it as a `thought:` journal line; `/code-review` reported it as a bug after the cycle closed.
-
-## What I looked for and ruled out
-
-<Optional but encouraged. One short paragraph per direction. Demonstrates
-that the silence on a direction is a real silence, not a missed pass.>
 ```
 
-Then the Reviewer hands back **one line** and nothing else (`SKILL.md` § Hand-back lines):
+`## Thoughts` is the file's last section when it is there; what was looked for and ruled out goes in the Summary, not in a section after it.
+
+Then the Reviewer hands back **a short hand-back**, this one line and nothing else (`SKILL.md` § Hand-back lines):
 
 ```
 reviewed <task-name> issues=<n> questions=<n> spec-signal=<n> thoughts=<n>
