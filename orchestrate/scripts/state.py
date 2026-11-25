@@ -247,6 +247,15 @@ class Ask:
         self.answer = "\n".join(sections.get("answer", [])).strip() or None
         self.readback = "\n".join(sections.get("readback", [])).strip() or None
         self.applied_via = self.props.get("APPLIED_VIA") or None
+        self.bears_on = self.props.get("BEARS_ON") or None
+        self.sorted = self.props.get("SORTED") or None
+        self.family = self.props.get("FAMILY") or None
+
+    @property
+    def held(self):
+        """asks § A decision ask raised in a cycle waits for that cycle's integrate; § A case waits on its
+        family ask: an open decision ask not yet sorted, or a case, is put to no one."""
+        return self.kind == "decision" and self.status == "open" and self.sorted in ("no", "case")
 
     def answer_label(self):
         """The option the answer names exactly, or None."""
@@ -257,7 +266,7 @@ class Ask:
     def summary(self):
         return {"id": self.id, "kind": self.kind, "status": self.status, "blocks": self.blocks,
                 "question": self.title, "answered": bool(self.answer), "readback": bool(self.readback),
-                "path": self.path}
+                "bears_on": self.bears_on, "sorted": self.sorted, "path": self.path}
 
     def record(self, home):
         """The fields a handshake's ask lists carry (templates/handshake.md)."""
@@ -673,6 +682,40 @@ def provenance_problems(ch, name):
     return [f"follow-up task {name} has no {k}" for k in ("discovered_from", "discovered_by") if not fm.get(k)]
 
 
+def _plain(text):
+    """Text folded for comparison: org emphasis marks dropped, whitespace collapsed, case folded."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def bearing_problem(ch, ask):
+    """Why the ask's :BEARS_ON: names nothing the record holds, or None (asks § A bearing the record no longer
+    holds keeps integrate from its gate). An ask with none, or a change with no code root to read, has no problem."""
+    b = (ask.bears_on or "").strip()
+    if not b or not ch.worktree:
+        return None
+    if b == "intent":
+        return None if ch.intent()["exists"] else "bears on the intent, and the change has none"
+    if m := re.fullmatch(r"term:\s*(\S.*)", b):
+        path = os.path.join(ch.worktree, "docs", "glossary.org")
+        terms = ([_plain(l[2:]) for l in open(path, encoding="utf-8").read().splitlines() if l.startswith("* ")]
+                 if os.path.exists(path) else [])
+        return None if _plain(m.group(1)) in terms else f"docs/glossary.org has no term {m.group(1)!r}"
+    if m := re.fullmatch(r"goal:\s*(\S.*)", b):
+        intent = ch.intent()
+        text = open(intent["path"], encoding="utf-8").read() if intent["exists"] else ""
+        goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", text, re.S | re.M)
+        return (None if goals and _plain(m.group(1)) in _plain(goals.group(1))
+                else f"no goal of the intent holds the words {m.group(1)!r}")
+    if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
+        path = os.path.join(ch.worktree, "docs", "specs", m.group(1) + ".org")
+        if not os.path.exists(path):
+            return f"docs/specs/{m.group(1)}.org does not exist"
+        titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", open(path, encoding="utf-8").read(), re.M)
+        return None if m.group(2).strip() in titles else f"docs/specs/{m.group(1)}.org has no scenario {m.group(2)!r}"
+    return ("BEARS_ON is not one of `<capability> § <scenario title>`, `term: <term>`, `goal: <words>`, `intent`: "
+            f"{b!r}")
+
+
 def main_path_ended(ch, intent=None):
     """No open task on the main path, at least one on it, and no mvp or done status."""
     intent = intent or ch.intent()
@@ -931,6 +974,15 @@ def evaluate_gate(ch, cycle, phase):
                 if a.status == "open" and a.answer and not a.readback:
                     problems.append(f"ask {a.id} has an answer not acted on (apply it, or write the readback)")
             put("asks_routed", problems, "every open ask is in the handshake and no answer waits")
+        put("asks_sorted",
+            [f"decision ask {a.id} is unsorted: run the Architect's asks pass and write its outcome "
+             "(flows/integrate.md § 6a); the MVP decision and an ask on a task that may be obsolete are written "
+             "sorted=left" for a in ch.asks() if a.kind == "decision" and a.status == "open" and a.sorted == "no"],
+            "no decision ask is unsorted")
+        put("bearings_resolve",
+            [f"ask {a.id}: {p}" for a in ch.asks() if a.status in ("open", "answered", "deferred")
+             and (p := bearing_problem(ch, a))],
+            "every unsettled ask's BEARS_ON names something the record holds")
         put("done_step_made", *done_step_problems(ch))
     put("answered_asks_applied", [f"ask {i} is answered and not applied ({p})" for i, p in answered_waiting(ch)],
         "no answered ask waits in the inbox")
@@ -1014,9 +1066,11 @@ def where(ch):
     out["intent"] = {"approved": intent["approved"], "status": " ".join(intent["status"]) or None}
     inbox = ch.asks()
     waiting = [i for i, _ in answered_waiting(ch)]
-    out["inbox"] = {"open": sum(a.status == "open" for a in inbox), "answered": waiting}
+    out["inbox"] = {"open": sum(a.status == "open" for a in inbox), "answered": waiting,
+                    "held": [a.id for a in inbox if a.held]}
     # Every ask still waiting, those that block work first (SKILL.md § The dispatcher puts the rest in this order).
-    out["asks"] = [a.summary() for a in sorted((a for a in inbox if a.status in ("open", "answered")),
+    # An unsorted ask and a case of a family are held: counted above, listed nowhere, put to no one.
+    out["asks"] = [a.summary() for a in sorted((a for a in inbox if a.status in ("open", "answered") and not a.held),
                                                key=lambda a: not a.blocks)]
     status = intent["status"]
     cycle, phase = ch.open_cycle()
