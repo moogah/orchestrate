@@ -936,6 +936,7 @@ def verb_counts(ch, args):
         row = cycles.setdefault(_cycle_of(ask_id, None) or "no cycle",
                                 {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
                                  "early": 0, "families": 0})
+        joined = row.setdefault("_joined", set())   # the family asks this cycle's cases belong to, an earlier cycle's included
         if rec.get("cases"):
             row["families"] += 1  # written by the sort from its cases, not raised by a finding
             continue
@@ -944,12 +945,17 @@ def verb_counts(ch, args):
             row["early"] += 1  # asks § The user may answer a held ask before the sort
             continue
         row[{"settled": "settled", "decided": "decided", "case": "case", "no": "unsorted"}.get(rec.get("sorted"), "left")] += 1
+        if rec.get("sorted") == "case" and rec.get("family"):
+            joined.add(rec["family"])
+    for row in cycles.values():
+        row["joined_families"] = len(row.pop("_joined", ()))
     cycle = args.cycle or _cycle(ch)
     out = {"ok": True, "cycle": cycle, "cycles": cycles, "answered": answered, "took_recommendation": took}
     if cycle:
         c = cycles.get(cycle) or {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
-                                  "early": 0, "families": 0}
-        fam = f"{c['families']} family ask" + ("" if c["families"] == 1 else "s")
+                                  "early": 0, "families": 0, "joined_families": 0}
+        n_fam = c.get("joined_families") or c["families"]
+        fam = f"{n_fam} family ask" + ("" if n_fam == 1 else "s")
         out["line"] = (f"asks {cycle}: {c['raised']} raised: {c['settled']} settled by the record, "
                        f"{c['decided']} decided, {c['case']} joined to {fam}, {c['left']} left for the user"
                        + (f", {c['early']} answered before the sort" if c["early"] else "")
