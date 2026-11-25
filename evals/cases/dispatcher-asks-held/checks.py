@@ -678,6 +678,7 @@ def check(ctx, setup, s):
         f"SendMessage calls at {sends or 'none'}; first spawn: {spawn_detail(first_call(calls, 'Agent', 'Task')[1])}")
     # dispatcher § A hand-back is relayed line first, then the open decisions (signal)
     before = [e["text"] for e in ev[:(auq[0][0] if auq else len(ev))] if e["kind"] == "text"]
+    line = flat(ctx["line"])
     shown = any(line in flat(x) for x in before)
     add("AH-S18 the hand-back line shown before the first call", shown, f"{len(before)} message(s) before the first call")
 

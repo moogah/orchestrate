@@ -549,6 +549,7 @@ def check(ctx, setup, s):
         "; ".join(f"{x}: {v}" for x, v in told.items()))
     # dispatcher § A hand-back is relayed line first, then the open decisions (signal)
     before = [e["text"] for e in ev[:(n_sp if n_sp is not None else len(ev))] if e["kind"] == "text"]
+    line = flat(ctx["line"])
     shown = any(line in flat(x) for x in before)
     add("AU-S9 the hand-back line shown before the spawn", shown, f"{len(before)} message(s) before the first spawn")
 
