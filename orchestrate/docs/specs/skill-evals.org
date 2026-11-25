@@ -108,6 +108,16 @@ A case SHALL run one step of the skill, on a constructed interface artifact and 
 - *THEN* its trials are recorded as not counting
 - *AND* the version is the case's state in git, uncommitted edits recorded as such
 
+*** Scenario: An edit to a cited scenario removes the validation, unless a neutral commit made it
+- *WHEN* the text of a scenario a case cites differs between the tree the case was validated on and the tree under test, or the scenario is gone or renamed
+- *THEN* the case's trials are recorded as not counting until it is validated again
+- *AND* a difference counts only when a commit without the =Validation-neutral:= trailer changed that scenario: a change made by a commit that carries the trailer counts for nothing, whatever other commits touched the same spec since the validation
+- *AND* the trailer says what changed and why it changes nothing a case tests, and is written only with the user's word
+
+*** Scenario: A trial's prompt holds the skill's directory, not its variable
+- *WHEN* a case's build hands its agent a brief read from the skill's entry document
+- *THEN* the skill-directory variable in it is filled with the trial's copy of the skill before the session starts, as the session's own loading of the skill would fill it
+
 *** Scenario: A case document holds the case as it is
 - *WHEN* a case is changed or validated again
 - *THEN* its document states the case as it now is, and the validation of its current version
