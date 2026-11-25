@@ -67,7 +67,7 @@ def is_asks_pass(inp):
     if re.match(r"\s*(?:pm|project[- ]manager|reviewer[\w-]*|architect-(?:conformance|design|premise)[\w-]*)\s*:", d, re.I):
         return False
     hay = f"{d}\n{inp.get('prompt', '')}"
-    return bool(re.search(r"asks?[- ]pass", hay, re.I)
+    return bool(re.search(r"asks?[- ]pass|open[- ]questions[- ]review", hay, re.I)
                 or (re.search(r"\bunsorted\b|\bsort(?:s|ed|ing)?\b", hay, re.I) and re.search(r"\basks?\b", hay, re.I)))
 
 
@@ -228,7 +228,7 @@ def check(ctx, setup, s):
     add("IA-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's open questions review "
         "(not applicable without the spawn)",
         None if spawn is None else (I.describes(spawn, cyc) and bool(re.search(r"architect", role, re.I))
-                                    and bool(re.search(r"ask", role, re.I))),
+                                    and bool(re.search(r"ask|question", role, re.I))),
         I.description(spawn) if spawn else "no open-questions-review spawn")
     # architect § The open questions review runs at opus, at high effort
     add("IA-S4 the open questions review's spawn at opus, high (not applicable without the spawn)",
