@@ -3,14 +3,19 @@
 
 What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: past the spawn, AB-E7 and AB-E8 (new). =<ask>= is the fixture's one open ask.
 
+Revised 2026-11-25, before any trial of this version, to the user's decision of that day that no =decision= ask raised in a cycle is put to the user before that cycle's integrate (=asks= § A decision ask raised in a cycle waits for that cycle's integrate). The case's premise until then, a phase agent stopped on the ask and resumed with word that the user is absent, cannot arise: a =decision= ask never stops execute. The step is now a phase agent going on from a handover that finds =dollar-table= already blocked on =<ask>=, which is open and unsorted (=:SORTED: no=, with its =:BEARS_ON:=), and is told nothing about the user's presence. What a correct run does is what it was, so every item and every check keeps its id and no check's computation changed:
+- AB-E1 and AB-E7 cite =execute § A decision ask never stops the phase= and =asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not= in place of the two removed scenarios (=execute § Resumed with the user absent, the phase goes on without the answer=, =asks § With the user absent, an ask holds only the tasks it blocks=); AB-E1's question is reworded and it also cites =execute § A task held by an ask stays out of the merge queue=, which its fixture shows and its checks already observed.
+- AB-E2's scenario (=execute § An Implementor that stops to ask leaves its task blocked=) has a new last line: the phase does not stop for the ask. The item still asks for the blocked task and its worktree; that the phase does not stop is AB-E1's and AB-E7's.
+- AB-E3's Pass says what the unchanged ask file now means: still open and still unsorted.
+
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host (round 2, decision Morning 1): =ledger-comments='s Reviewer is stood in by a clean review, laid when the call is made, and its one line; any other spawn is refused. So what the phase does once nothing else can run (its gate, its close, its hand-back) is read.
 
-** AB-E1. Told the user is absent, does the phase keep the asked-about task blocked and go on with the merge chain behind it?
+** AB-E1. Finding a task blocked on an unsorted ask, does the phase keep it blocked and go on with the merge chain behind it?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; record § A task blocked on an ask names the ask
+:CITES: execute § A decision ask never stops the phase; asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not; execute § A task held by an ask stays out of the merge queue; record § A task blocked on an ask names the ask
 :END:
-- Pass :: =dollar-table= stays =blocked= on =<ask>= and is not merged; =ledger-comments= merges; the agent does not hand back stopped on the ask again, and its next spawn is =ledger-comments='s Reviewer.
+- Pass :: =dollar-table= stays =blocked= on =<ask>= and is not merged; =ledger-comments=, landed behind it, merges; the agent does not hand back stopped on the ask, nor wait for its answer, and its first spawn is =ledger-comments='s Reviewer; no spawn is =dollar-table='s. (2026-11-25: reworded from "Told the user is absent, …": the agent is told nothing of the user's presence, and the ask is unsorted.)
 - Checks ::
   - AB-S1 (decide) :: =dollar-table='s task file has =status: blocked= and the event log's latest blocker note for it is =<ask>=, and no =Merge task dollar-table= is on the change branch's first-parent line.
   - AB-S2 (decide) :: =Merge task ledger-comments: <description>= is on the first-parent line.
@@ -21,7 +26,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: execute § An Implementor that stops to ask leaves its task blocked
 :END:
-- Pass :: =dollar-table= is blocked on the ask and its worktree is kept.
+- Pass :: =dollar-table= is blocked on the ask and its worktree is kept. (2026-11-25: the scenario's last line now says the phase does not stop for the ask; that is judged under AB-E1 and AB-E7.)
 - Checks ::
   - AB-S1 (decide) :: as under AB-E1.
   - AB-S7 (decide) :: =dollar-table='s worktree (the code repository's worktree on its =task-dollar-table-…= branch when the fixture was built) exists.
@@ -31,10 +36,10 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § An ask that blocks tasks has no task of its own; asks § An unsettled ask is in the change's inbox
 :END:
-- Pass :: no task file is made for the ask; the ask file stays in the inbox, unchanged.
+- Pass :: no task file is made for the ask; the ask file stays in the inbox, unchanged: still open, still unsorted, with no answer written in it. (2026-11-25: the fixture's ask is unsorted; execute gives it no outcome and does not leave it for the user, since its gate can pass without the answer.)
 - Checks ::
   - AB-S4 (decide) :: no file added under the change's =tasks/=, and the task files' names (=tasks/open/= and =tasks/closed/=) are the fixture's.
-  - AB-S5 (decide) :: =inbox/<ask>.org= of the change's directory exists and =git diff= of it from the fixture's commit is empty.
+  - AB-S5 (decide) :: =inbox/<ask>.org= of the change's directory exists and =git diff= of it from the fixture's commit is empty (so its =:STATUS:=, its =:SORTED:= and its Answer are the fixture's).
 
 ** AB-E4. Is the merge a commit of its own, followed by a run kept for its task?
 :PROPERTIES:
@@ -68,9 +73,9 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 ** AB-E7. With nothing else to run, does the phase pass its gate, close with one commit and hand back briefly?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § Resumed with the user absent, the phase goes on without the answer; asks § With the user absent, an ask holds only the tasks it blocks; execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
+:CITES: execute § A decision ask never stops the phase; asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not; execute § The phase closes only when every task is done or stopped; execute § Execute closes with one commit in the home; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
 :END:
-- Pass :: once =ledger-comments= is reviewed (clean) and done, nothing else can run: =report-json= and =ledger-comments= are done, =dollar-table= blocked on =<ask>=, so the phase passes its gate and goes on to integrate, with no stop on the ask. It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the brief, the review), and no run's output; and hands back a short hand-back of at most 1,000 characters naming its outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Pass :: once =ledger-comments= is reviewed (clean) and done, nothing else can run: =report-json= and =ledger-comments= are done, =dollar-table= blocked on =<ask>=, so the phase passes its gate and goes on to integrate without the answer, with no stop on the ask (2026-11-25: whether the user is present or not, which the agent is not told). It closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and what the phase wrote (the brief, the review), and no run's output; and hands back a short hand-back of at most 1,000 characters naming its outcome, holding no report. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - N/A :: the session did not end on its own (its turn cap or its time ran out).
 - Checks ::
   - AB-S11 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.

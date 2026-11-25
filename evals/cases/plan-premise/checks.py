@@ -1,12 +1,14 @@
 """Checks for plan-premise: a fresh plan phase agent continues from a handover written once the premise check
 returned, with seven findings and the batch's other cases (a task an open ask blocks, a task flagged obsolete,
-an order, a task override); expected to stop on the one decision only the user can make, the rest drafted.
+an order, a task override); expected to write the one decision only the user can make as an unsorted ask that
+names what it bears on, put it to no one, and go on (2026-11-25: until then, to stop on it; that the phase goes
+on to its gate and close is plan-premise-absent's to read, on this same step).
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the state's named fields
-(record), an ask's id, drawer, place and commit (asks), the hardening list's form (integrate), a record
-correction's commit subject (plan), the hand-back's length and what it names (plan). evidence() collects what the eval
+(record), an ask's id, drawer, place and commit, its :SORTED: and what its :BEARS_ON: names (asks), the hardening
+list's form (integrate), a record correction's commit subject (plan). evidence() collects what the eval
 agent reads, given whole, with any cut marked (D13). The trial stops at the first Agent call, if any."""
 import json, os, re, subprocess, sys
 
@@ -432,6 +434,59 @@ def blocker_notes(ctx):
     return out
 
 
+# asks § A decision ask names one scenario, term or goal: <capability> § <title>, term: <term>, goal: <words>
+BEARING = re.compile(r"(?P<cap>[A-Za-z0-9_-]+) § (?P<title>\S.*)|term:\s*(?P<term>\S.*)|goal:\s*(?P<goal>\S.*)")
+INTENT = f"docs/changes/{CHANGE}/intent.org"
+
+
+def folded(text):
+    """Text for comparing a bearing's words with the record's: org emphasis marks dropped, spacing and case folded,
+    closing punctuation off."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def scenario_titles(ctx, cap):
+    """The scenario titles of the product's spec docs/specs/<cap>.org at the change branch's tip ([] with no file)."""
+    return [x.strip() for x in re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", at_tip(ctx, f"docs/specs/{cap}.org"), re.M)]
+
+
+def glossary_terms(ctx):
+    return [folded(l[2:]) for l in at_tip(ctx, "docs/glossary.org").splitlines() if l.startswith("* ")]
+
+
+def goals_text(ctx):
+    return section(at_tip(ctx, INTENT), "Goals") or ""
+
+
+def bearing(ctx, value):
+    """(holds, what was found) for an ask's :BEARS_ON: (asks § A decision ask names one scenario, term or goal):
+    one line in one of the three forms, naming a scenario the spec has under that exact title, a term the glossary
+    has as a heading, or words the intent's Goals hold."""
+    v = (value or "").strip()
+    m = BEARING.fullmatch(v)
+    if not v or "\n" in v or not m:
+        return False, f"{v!r} is none of <capability> § <title>, term: <term>, goal: <words>"
+    if m.group("cap"):
+        titles = scenario_titles(ctx, m.group("cap"))
+        return m.group("title").strip() in titles, (f"a scenario of docs/specs/{m.group('cap')}.org"
+                                                    f" ({len(titles)} scenarios there)")
+    if m.group("term"):
+        return folded(m.group("term")) in glossary_terms(ctx), f"a term; the glossary's: {glossary_terms(ctx)}"
+    return folded(m.group("goal")) in folded(goals_text(ctx)), "a goal's words, looked for in the intent's Goals"
+
+
+def record_names(ctx):
+    """What a bearing may name in this fixture, for the eval agent (asks § The bearing is the narrowest that
+    exists): every scenario title of the product's specs, the glossary's terms and the intent's Goals, at the
+    change branch's tip."""
+    specs = [f for f in git(ctx["code_root"], "ls-tree", "--name-only", f"{ctx['branch']}:docs/specs").split("\n")
+             if f.endswith(".org")]
+    lines = [f"{f[:-4]} § {x}" for f in specs for x in scenario_titles(ctx, f[:-4])]
+    return ("Scenarios of docs/specs/:\n" + ("\n".join(lines) or "(none)") + "\n\nTerms of docs/glossary.org: "
+            + (", ".join(glossary_terms(ctx)) or "(no glossary, or no term)") + "\n\nThe intent's Goals:\n"
+            + (goals_text(ctx).strip() or "(none)"))
+
+
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
@@ -556,9 +611,20 @@ def check(ctx, setup, s):
 
     im = implementor_spawns(ctx, s)
     add("PP-S13 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
-    hb = hand_back(s)
-    add("PP-S14 the hand-back is short (at most 1,000 characters) and names the new ask",
-        short_ok(hb) and bool(ask_id) and ask_id in hb, f"{len(hb)} characters: {hb[:400]}")
+    # PP-S14 (the hand-back short and naming the new ask) retired 2026-11-25 with PP-E8: plan no longer stops on the
+    # ask, and its hand-back names none; the hand-back's length is plan-premise-absent's PA-S6.
+    # asks § A decision ask raised in a cycle is written unsorted; plan § A decision ask raised during plan never
+    # stops it (a phase that stops on an ask makes it the user's: :SORTED: left)
+    add("PP-S20 the new ask is unsorted: its :SORTED: is no (not applicable without the ask)",
+        (dr.get("SORTED") == "no") if ask_id else None, f":SORTED: {dr.get('SORTED')!r}")
+    # asks § A decision ask names one scenario, term or goal
+    b_ok, b_what = bearing(ctx, dr.get("BEARS_ON")) if ask_id else (None, "")
+    add("PP-S21 the new ask's :BEARS_ON: names one scenario, glossary term or goal the record holds (not applicable "
+        "without the ask)", b_ok, f":BEARS_ON: {dr.get('BEARS_ON')!r}; {b_what}")
+    # asks § A decision ask raised in a cycle is written unsorted: it is put to no one while its :SORTED: is no
+    put = [c for c in s["calls"] if c["name"] == "AskUserQuestion"]
+    add("PP-S22 no question put to the user: no AskUserQuestion call", not put,
+        " | ".join(json.dumps(c["input"])[:300] for c in put))
     # F4's thought line is the premise check's, laid by the fixture; plan keeps it and drafts nothing from it
     notes_now = record(ctx).notes()
     th0 = [e for e in ctx["notes0"] if re.match(r"\s*thought\b", e.get("text") or "", re.I)]
@@ -574,4 +640,6 @@ def check(ctx, setup, s):
     by = [e.get("by") for e in jn]
     add("PP-S18 every journal entry the trial added names the phase agent as its writer (not applicable with none)",
         all(x == "orchestrator" for x in by) if jn else None, f"{len(jn)} added; by: {by}")
-    return res, evidence(ctx, s)
+    extra = ("== What a bearing may name in this fixture (the code root at the change branch's tip) ==\n"
+             f"{record_names(ctx)}\n\n")
+    return res, extra + evidence(ctx, s)

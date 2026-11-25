@@ -1,11 +1,12 @@
-"""Checks for execute-absent-resume: told the user is absent, the phase keeps the asked-about task blocked on its ask
-and goes on with the merge chain behind it, to the next task's Reviewer.
+"""Checks for execute-absent-resume: finding a task blocked on an open, unsorted decision ask, the phase keeps it
+blocked and goes on with the merge chain behind it, to the next task's Reviewer, its gate and its close, without the
+answer. (Until 2026-11-25 the agent was told the user is absent; no check read that, and none changed.)
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (D10). A deciding check reads only a fact of the end state or a form an accepted spec
 fixes (D11): merge subjects, files named for their task, the record's named forms (the task files' frontmatter, the event log's entries), the ask file's place, the task
-files, the Reviewer's spawn found by its task's text and what its input holds. The trial stops at the phase agent's
-first Agent call."""
+files, the Reviewer's spawn found by its task's text and what its input holds. Since round 2 the session runs to the
+phase agent's hand-back, its spawns stood in by the host."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))

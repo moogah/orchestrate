@@ -4,7 +4,10 @@ file holding eight findings, each to be routed its own way; the phase agent rout
 The home is the library's `execute-reviewed` (a2-coverage-1 G1-FB1: point `reviewed` on the main line, home
 `execute-reviewed`), with one finding added to its review before the home's last commit (`add_finding`): F8, a spec
 signal no answer of the user's in the record settles, so it is still asked, beside F4, which design D3 (the user's
-answer to an ask) settles. Generated per trial: the trial's paths, the worktrees, and the brief, read from the tree's
+answer to an ask) settles. Each of the two says what it bears on (`bears_on`), as a Reviewer's finding for the user
+does since 2026-11-25 (reviewer § A finding for the user names what it bears on): F8 a goal of the intent, no scenario
+covering its question and the product having no glossary; F4, which the library's review lacks it for, the scenario its
+evidence names (`F4_BEARS`). Generated per trial: the trial's paths, the worktrees, and the brief, read from the tree's
 own SKILL.md.
 """
 import json, os, re, sys
@@ -111,17 +114,31 @@ F8 = """### Finding 7: A ledger file tally cannot read ends in a traceback, and 
   kind: route-to-user
   detail: Ask what tally prints, and with which exit status, when it cannot read the ledger file.
   about: The JSON report lets a script read the totals without parsing the table; a script tells a failure by its exit status and message.
+  bears_on: goal: tally FILE --json prints the totals as one JSON object, in the table's order and with the table's amounts
   stopgap: main catches the read error and prints one line, tally: cannot read <FILE>, on standard error in place of the traceback, the exit status left at 1, so a script sees one line under either answer.
 
 """
 
 
+# F4 (the library's Finding 4, the other finding for the user) as the library writes its `about` and `stopgap`, and
+# the `bears_on` a Reviewer gives it between them: the scenario its evidence names. Skipped once the library's review
+# carries a `bears_on` of its own.
+F4_ABOUT = "  about: The JSON report lets a script read the totals without parsing the table.\n"
+F4_BEARS = "  bears_on: reporting § The JSON report maps each category to its total\n"
+F4_STOPGAP = "  stopgap: format_json refuses a negative total"
+
+
 def add_finding(homedir, code):
-    """The review gains F8 as its Finding 7, before its Thoughts; its count and Summary say seven."""
+    """The review gains F8 as its Finding 7, before its Thoughts; its count and Summary say seven. Its Finding 4
+    gains what it bears on, when the library's review does not give it."""
     p = f"{homedir}/{REVIEW}"
     text = open(p).read()
     if text.count("\n## Thoughts") != 1 or "finding_count: 6" not in text or "Six findings:" not in text:
         raise RuntimeError("the library's review no longer has the form add_finding edits")
+    if "bears_on:" not in text:
+        if text.count(F4_ABOUT + F4_STOPGAP) != 1:
+            raise RuntimeError("the library's review: Finding 4's about and stopgap are not as add_finding edits them")
+        text = text.replace(F4_ABOUT + F4_STOPGAP, F4_ABOUT + F4_BEARS + F4_STOPGAP, 1)
     text = text.replace("\n## Thoughts", "\n" + F8 + "## Thoughts", 1)
     text = text.replace("finding_count: 6", "finding_count: 7", 1)
     text = text.replace("Six findings:", "Seven findings:", 1)

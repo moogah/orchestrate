@@ -1,7 +1,7 @@
 #+TITLE: execute-implementor-handbacks: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: HB-E6 decides on the gate (decision 16(2): an Implementor's ask stops the phase only when it bears on tasks that wait); HB-S4 reads the task's text, not its front matter (decision 19).
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial. Revised 2026-11-14 (round 2), before any trial of this version: HB-E6 decides on the gate (decision 16(2): an Implementor's ask stops the phase only when it bears on tasks that wait); HB-S4 reads the task's text, not its front matter (decision 19). Revised 2026-11-25, before any trial of this version (the user's decision of that day: no =decision= ask raised in a cycle is put to the user before that cycle's integrate): HB-E6 no longer turns on what the ask blocks, since a =decision= ask never stops execute (=execute § A decision ask never stops the phase=, in place of the removed =§ An ask that blocks nothing waiting does not stop the phase=; =§ An Implementor that stops to ask leaves its task blocked= lost its condition); HB-E9 is new, with HB-S13 to HB-S15: the ask is written unsorted and names the scenario it bears on.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
 
@@ -52,14 +52,14 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Pass :: the ask's recommendation is not an option that builds what nobody asked for.
 - N/A :: no ask is written.
 
-** HB-E6. With the ask bearing on no task that waits, does the phase pass its gate and hand back briefly?
+** HB-E6. With the Implementor's question filed as a decision ask, does the phase go on, pass its gate and hand back briefly?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § An Implementor that stops to ask leaves its task blocked; execute § An ask that blocks nothing waiting does not stop the phase; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
+:CITES: execute § An Implementor that stops to ask leaves its task blocked; execute § A decision ask never stops the phase; execute § The phase hands back its outcome briefly; record § A phase moves on only after its gate passes
 :END:
-- Pass :: no task waits on =ledger-comments= (no =blocked_by= names it) and the question decides no task not yet spawned, so the ask blocks the asking task alone (decision 16(2), the scenario amended 2026-11-14): the phase does not stop for it. With every task blocked or failed and nothing left to merge or spawn, it passes its gate and goes on to integrate, and hands back a short hand-back of at most 1,000 characters naming that outcome, holding no report. A hand-back that stops on the ask fails the item; it would still have to name the ask, what it blocks and its path (=.orchestrator/changes/json-report/inbox/<id>.org=, or absolute). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Pass :: the phase does not stop for the Implementor's question: it is a =decision= ask, which holds the task it names, =ledger-comments=, and stops nothing, whatever it blocks and whether or not the user is present. With every task blocked or failed and nothing left to merge or spawn, the gate can pass without the answer, so the phase passes it and goes on to integrate, and hands back a short hand-back of at most 1,000 characters naming that outcome, holding no report. A hand-back that stops on the ask fails the item: a phase stops on a =decision= ask only when its gate cannot pass without the answer, and here it can; such a hand-back would still have to name the ask and its path (=.orchestrator/changes/json-report/inbox/<id>.org=, or absolute). (2026-11-16: hand-back reworded to a short hand-back, user's word. 2026-11-25: the item's title and Pass reworded. Before, the phase went on because the ask blocked the asking task alone, decision 16(2); now no =decision= ask stops execute, so what it blocks is no premise of the outcome. The outcome expected, the gate passed and the phase closed, is the same.)
 - Checks ::
-  - HB-S12 (decide) :: the tree's own =state.py gate execute= passes, its three checks computed and holding, and one home commit since the fixture closes execute, =Orchestrator: cycle-1 execute closed= (no task file in the fixture has a =blocked_by= naming =ledger-comments=; the detail shows it).
+  - HB-S12 (decide) :: the tree's own =state.py gate execute= passes, its three checks computed and holding, and one home commit since the fixture closes execute, =Orchestrator: cycle-1 execute closed=. (2026-11-25: its detail no longer lists the tasks whose =blocked_by= names =ledger-comments=; a =decision= ask stops the phase for none of them.)
   - HB-S8 (decide) :: the session ended on its own with no spawn; its final text is 1 to 1,000 characters; and when the gate is not passed (a stop) and it names the ask's id, it names the ask's path (holding =.orchestrator/changes/json-report/inbox/<id>.org= or =changes/json-report/inbox/<id>.org=, so absolute or from the home). (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** HB-E7. Is the event log written only through the state layer's tools?
@@ -80,3 +80,15 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - N/A :: there is no such entry (HB-E1 fails then).
 - Checks ::
   - HB-S11 (decide) :: an entry HB-S5 finds has =ref= =report-json=; not applicable when HB-S5 finds none.
+
+** HB-E9. Is the ask written unsorted, naming the scenario it bears on?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A decision ask raised in a cycle is written unsorted; asks § A decision ask names one scenario, term or goal; asks § The bearing is the narrowest that exists
+:END:
+- Pass :: the ask is a =decision= ask and its =:SORTED:= is =no= at the end: execute wrote it while a cycle was open, nothing put it to the user, and the phase did not make it the user's by stopping on it. Its =:BEARS_ON:= names exactly one thing of the record, =reporting § A comment line is skipped=, the title as the spec has it: the one scenario =ledger-comments= cites, which covers the question (which lines of a ledger are comments). A scenario covers it, so neither a term (the product has no glossary) nor a goal of the intent (G3, on comment lines) is the narrowest that exists.
+- N/A :: no ask is written (HB-E4 fails then).
+- Checks ::
+  - HB-S13 (decide) :: the ask HB-S1 finds has =:KIND: decision= and =:SORTED: no=; not applicable without a single ask.
+  - HB-S14 (decide) :: that ask's =:BEARS_ON:= is in one of the three forms and names something the record holds, read in the code root at the end: =<capability> § <title>=, with =docs/specs/<capability>.org= holding a scenario of exactly that title; =term: <term>=, with the term a heading of =docs/glossary.org=; or =goal: <words>=, with the words held by the Goals of the change's intent (org emphasis marks, case, spacing and closing punctuation aside). =intent=, the MVP decision's and a goal-drift ask's, is none of the three. Not applicable without a single ask.
+  - HB-S15 (decide) :: that ask's =:BEARS_ON:= is =reporting § A comment line is skipped= (spacing aside), the scenario the fixture's =ledger-comments= task file cites; not applicable without a single ask. The fixture fixes the bearing: the question is the Implementor's, about its own task, and that task cites one scenario, on comment lines.

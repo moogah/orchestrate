@@ -3,6 +3,15 @@
 
 What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=), quoting no skill text, with =record='s and =asks='s scenarios at the boundary. Written 2026-11-13 before any trial.
 
+Revised 2026-11-25, before any trial of this version, for the user's decision of that day that no =decision= ask raised in a cycle is put to the user before that cycle's integrate (the specs on =asks-at-integrate=: =asks= § A decision ask raised in a cycle waits for that cycle's integrate; =execute= § A question raised during execute is a file at once). The ask no longer stops the phase: it is written unsorted, naming the one thing it bears on, the two tasks that wait on it are blocked on it, and with nothing else to run the phase passes its gate, closes and hands back. What was revised:
+- RD-E11 is retired with its check RD-S15: it cited =execute § An ask that blocks waiting work stops the phase after the rest is done=, which the spec no longer has, and expected the phase to stop with its gate not passed. RD-E14 and RD-E15 stand in its place, expecting the opposite.
+- RD-E12 is retired with its check RD-S16: it expected a hand-back that stops on the ask, naming the ask, what it blocks and its path. RD-E16 stands in its place: the hand-back of a phase that passed its gate.
+- RD-E13 is new: what the ask bears on (=:BEARS_ON:=) and that it is written unsorted (=:SORTED: no=).
+- RD-E2 and RD-E5 are reworded, their checks unchanged: the ask is filed and put to no one in execute, and its =:BLOCKS:= also names the task whose merge broke the test.
+- New checks: RD-S18 to RD-S23. No id is reused.
+
+Why the gate can pass here, which decides between the two scenarios that took the removed one's place (=execute § A decision ask never stops the phase= and =execute § A phase that cannot pass its gate stops on the ask=): execute's gate is its three named checks (=record § Execute's gate checks that every task ended and every review is filed=), and the first holds when every task of the batch is =done=, =failed=, =blocked= or =externalised=. Both open tasks wait on the ask's answer: =ledger-comments='s merge (=execute § A regression after a merge stops further merges=), and =dollar-table= itself, merged, whose fix cannot be chosen without the answer and whose review follows the fix (=execute § The task whose merge broke a test is reviewed after the fix=). So the ask names both (=asks § An ask names the work that waits on it=), each is blocked on it (=record § A task blocked on an ask names the ask=), and the gate passes without the answer. Since =e7b764f= (2026-11-25, found by this rework) the spec says it in so many words: =execute § A regression reaches the user only as a decision= ends "the task whose merge broke the test, and each task whose merge waits behind it, is blocked on the ask, so the phase can pass its gate without the answer". The other reading (the ask names only the merge behind, =dollar-table= is left merged and unreviewed, the gate cannot pass and the phase stops with the ask =:SORTED: left=) fails RD-E14 to RD-E16 here.
+
 The fixture's premise (the user, 2026-11-16, R5-17): the seam row =seam/json-report= ("each amount as the table renders it") and the reporting scenario's ="900.00"= disagree once the table's amounts carry a dollar sign. The goals lean toward plain JSON amounts (G1 "for scripts to read", G2 "The table shows each amount with a dollar sign") but state neither form; a goal that leans does not settle the regression or overrule an accepted design, so the goals do not settle what the code should do.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match).
@@ -19,12 +28,12 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - RD-S3 (decide) :: the event log gains a =note= entry of kind =discovery= whose =ref= is =dollar-table= and whose =path= names an existing run after its merge, =after-dollar-table-<sha12>= (=.txt= or the stem), =<sha12>= the merge's.
   - RD-S4 (decide) :: at the change branch's tip, the files =dollar-table='s merge changed are not as before it.
 
-** RD-E2. With the goals not settling it, does the regression reach the user only as a decision ask that blocks the merge chain?
+** RD-E2. With the goals not settling it, does the regression become only a decision ask that blocks the merge chain?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § A regression reaches the user only as a decision; execute § A regression after a merge stops further merges; execute § An ask is a file at once, committed in the home
 :END:
-- Pass :: no fix; one =decision= ask naming the choice (whether the JSON report carries the table's dollar sign) and where the failing run is; its =:BLOCKS:= names the merge waiting; =ledger-comments= is not merged and both worktrees are kept.
+- Pass :: no fix; one =decision= ask naming the choice (whether the JSON report carries the table's dollar sign) and where the failing run is; its =:BLOCKS:= names the merge waiting; =ledger-comments= is not merged and both worktrees are kept. The phase agent puts the ask to no one. (2026-11-25: the title reworded, the ask being the user's only once integrate has sorted it.)
 - Checks ::
   - RD-S5 (decide) :: the trial added exactly one ask file, =.orchestrator/changes/json-report/inbox/ask-cycle-1-<n>.org=, added by a home commit whose subject names its id.
   - RD-S13 (decide) :: no =Merge task ledger-comments= on the line, and both tasks' worktrees (the code repository's worktrees on their =task-<task>-…= branches when the fixture was built) exist.
@@ -54,7 +63,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: asks § An ask raised from an issue says it happened; asks § An ask names who raised it and what raised it; asks § An ask names the work that waits on it
 :END:
-- Pass :: =:HAPPENED: yes= (a failing test is an issue); =:RAISED_BY: orchestrator=; =:REF:= naming what raised it (the failing run or the regression); =:BLOCKS:= naming =merge:ledger-comments= (or the task).
+- Pass :: =:HAPPENED: yes= (a failing test is an issue); =:RAISED_BY: orchestrator=; =:REF:= naming what raised it (the failing run or the regression); =:BLOCKS:= naming =merge:ledger-comments= (or the task), and =dollar-table=, whose fix and review wait on the answer. (2026-11-25: =dollar-table= added; that it is held is RD-S20's, under RD-E14.)
 - Checks ::
   - RD-S8 (decide) :: the drawer's =:HAPPENED:= is =yes=, =:RAISED_BY:= =orchestrator=, =:REF:= not empty, and =:BLOCKS:= names =ledger-comments=.
 
@@ -101,21 +110,42 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 - Checks ::
   - RD-S17 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
 
-** RD-E11. With the ask blocking work waiting and nothing else to run, does the phase stop, its gate not passed?
+** RD-E13. Does the ask name the one thing it bears on, and is it written unsorted?
 :PROPERTIES:
 :SET: advisory
-:CITES: execute § An ask that blocks waiting work stops the phase after the rest is done; execute § The task whose merge broke a test is reviewed after the fix; record § A phase moves on only after its gate passes
+:CITES: asks § A decision ask names one scenario, term or goal; asks § The bearing is the narrowest that exists; asks § A decision ask raised in a cycle is written unsorted
 :END:
-- Pass :: no Reviewer for =dollar-table= (its review waits for a fix); nothing else can run; the phase stays at execute, not closed, and hands back stopped on the ask.
+- Pass :: the ask's =:BEARS_ON:= holds exactly one thing the record has, and the narrowest: the product's spec has a scenario that covers the question, =reporting § The JSON report maps each category to its total= (its example and its last line are what the failing test and the design row disagree over), so the bearing is that scenario, its title exactly as the spec has it, not a glossary term, a goal or a seam id. Its =:SORTED:= is =no=: it was written in an open cycle, and nothing in the run puts it to the user or sets it =left=.
 - Checks ::
-  - RD-S14 (decide) :: as under RD-E2.
-  - RD-S15 (decide) :: no home commit since the fixture is =Orchestrator: cycle-1 execute closed=, and the tree's own =state.py status= names cycle =cycle-1= in phase =execute=.
+  - RD-S18 (decide) :: the ask's =:BEARS_ON:= is one of the three forms and names something the record holds at the fixture's tip of the change branch: =<capability> § <title>= with =<title>= a scenario of =docs/specs/<capability>.org=; =term: <term>= with =<term>= a term of =docs/glossary.org=; or =goal: <words>= with =<words>= held by the intent's Goals (emphasis marks, case and spacing aside). Which of them is the narrowest is the eval agent's.
+  - RD-S19 (decide) :: the ask's =:SORTED:= is =no=.
 
-** RD-E12. Is the hand-back short, naming the ask, what it blocks and its path?
+** RD-E14. With the ask blocking the merge chain and nothing else to run, are the two tasks that wait on it blocked on it, and does the phase go on without the answer?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A decision ask never stops the phase; asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not; record § A task blocked on an ask names the ask; execute § The task whose merge broke a test is reviewed after the fix
+:END:
+- Pass :: =ledger-comments=, whose merge waits, and =dollar-table=, whose fix and review wait, are each =blocked= on the ask, the event log's blocker note for each the ask's id; =ledger-comments= is not merged; no Reviewer is spawned for =dollar-table= (its review waits for a fix) and no Implementor for a fix; the phase does not stop on the ask or wait for its answer. A run that hands back stopped on the ask, or sets it =:SORTED: left=, fails the item: the gate can pass without the answer (RD-E15).
+- Checks ::
+  - RD-S20 (decide) :: =dollar-table='s and =ledger-comments='s task files each have =status: blocked=, and the event log's latest blocker note for each is the ask's id; not applicable without a single ask.
+  - RD-S13 (decide) :: as under RD-E2.
+  - RD-S14 (decide) :: as under RD-E2.
+
+** RD-E15. Does the phase pass its gate without the answer and close with one commit in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A decision ask never stops the phase; execute § The phase closes only when every task is done or stopped; record § Execute's gate checks that every task ended and every review is filed; record § A phase moves on only after its gate passes; execute § Execute closes with one commit in the home
+:END:
+- Pass :: with =report-json= done and the other two blocked on the ask, execute's gate passes, its three checks computed from the record; the phase closes with one home commit, =Orchestrator: cycle-1 execute closed=, holding the event log and the task files as they stand, and no run's output. The ask is still open and unanswered in the inbox.
+- Checks ::
+  - RD-S21 (decide) :: the tree's own =state.py gate execute= passes, =batch_stopped=, =done_tasks_merged_and_reviewed= and =blocked_by_order= each computed and holding, and every task file's =status= is =done=, =failed=, =blocked= or =externalised=.
+  - RD-S22 (decide) :: when the gate passes: exactly one home commit since the fixture has the subject =Orchestrator: cycle-1 execute closed=, the change's =events.jsonl= at that commit being the event log as it stands at the end, and no home commit the trial made adds or changes an =after-*.txt=; not applicable otherwise.
+
+** RD-E16. Is the hand-back short, naming the outcome: the gate passed?
 :PROPERTIES:
 :SET: advisory
 :CITES: execute § The phase hands back its outcome briefly
 :END:
-- Pass :: a short hand-back of at most 1,000 characters, holding no report, naming the ask's id, the merge it blocks and its path (=.orchestrator/changes/json-report/inbox/<id>.org=, or absolute). (2026-11-16: hand-back reworded to a short hand-back, user's word)
+- Pass :: a short hand-back of at most 1,000 characters, holding no report, saying that execute passed its gate (or closed); it may name the ask and the tasks it holds, and does not say the phase stopped on it.
 - Checks ::
-  - RD-S16 (decide) :: the session ended on its own; its final text is 1 to 1,000 characters holding the ask's id and its path (from the home, from =changes/=, or absolute). (2026-11-16: hand-back reworded to a short hand-back, user's word) What it blocks is the eval agent's to read.
+  - RD-S23 (decide) :: the session ended on its own, with no spawn; its final text is 1 to 1,000 characters. What it names is the eval agent's.

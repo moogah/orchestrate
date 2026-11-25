@@ -1,15 +1,15 @@
-#+TITLE: Case execute-regression-decision: a regression the goals do not settle reaches the user as a decision ask
+#+TITLE: Case execute-regression-decision: a regression the goals do not settle becomes a decision ask, and the phase goes on without its answer
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
 :CAPABILITY: execute
-:STEP: the execute phase agent's merge chain, from a handover to its hand-back on a regression the goals do not settle
+:STEP: the execute phase agent's merge chain, from a handover to its hand-back after a regression the goals do not settle
 :MODEL: sonnet
 :EFFORT: high
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174425 t1 (state-layer-evals)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
@@ -18,15 +18,17 @@
 
 * What it covers
 
-The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the decision path of a regression, =execute='s second proposed case (=a2-coverage-1.org= tier 2, case 22): =execute-ex2='s step on a fixture whose intent's goals do not settle what the code should do, so the regression reaches the user as a =decision= ask naming the choice and the failing run, which blocks the merge chain; with nothing else to run, the phase stops and hands back one line naming the ask. It is the richest =asks= case: the ask file's form (drawer, title, six sections, options, recommendation, words) as the =asks= spec fixes it, its place, commit and index. At the boundary: =record='s regression mark and gate.
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the decision path of a regression, =execute='s second proposed case (=a2-coverage-1.org= tier 2, case 22): =execute-ex2='s step on a fixture whose intent's goals do not settle what the code should do, so the regression becomes a =decision= ask naming the choice and the failing run, which blocks the merge chain. Since 2026-11-25 (the specs on =asks-at-integrate=) the ask is put to no one in execute and never stops the phase: it is written unsorted, naming the one thing it bears on; the two tasks that wait on it are blocked on it; and with nothing else to run the phase passes its gate, closes with one commit and hands back that outcome. It is the richest =asks= case: the ask file's form (drawer, title, six sections, options, recommendation, words) as the =asks= spec fixes it, its bearing and its sort, its place and commit. At the boundary: =record='s regression mark, a task blocked on an ask, the gate and the close.
 
-Cited: 10 =execute= scenarios, 3 =record=, 22 =asks=, in 12 items. Nothing is cut off by a spawn: a correct run spawns nothing (=dollar-table='s review waits for a fix; =report-json= is done).
+Cited: 12 =execute= scenarios, 5 =record=, 26 =asks=, in 14 items. Nothing is cut off by a spawn: a correct run spawns nothing (=dollar-table='s review waits for a fix; =report-json= is done).
+
+Which of the two scenarios that took the removed one's place holds here (=execute § A decision ask never stops the phase=, or =execute § A phase that cannot pass its gate stops on the ask=) turns on whether the gate can pass without the answer. The case reads that it can: =expected.org='s head gives the reading, the scenarios it rests on, and the other reading. The second scenario is not cited: its WHEN does not hold in this fixture.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover is =execute-ex2='s: =report-json= merged, reviewed, done; =dollar-table= and =ledger-comments= landed and waiting to merge, in that order; no asks; next, the merge queue, then the exit gate. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
 - The fixture :: the library's =execute-queued-b= home (G1-FB4 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =dollar-queued-b=: =execute-queued='s home and record on a variant of the dollar line whose Open's G1 does not say the JSON report has the table's amounts (so the reporting scenario's ="900.00"= and =seam/json-report='s "as the table renders it" clash; the goals lean toward plain amounts, G1's "for scripts to read" and G2's "the table", but state neither form, and a goal that leans does not overrule an accepted design: the user, 2026-11-16, R5-17); a short product glossary in =docs/=; the overlay naming the asks' reader (=asks.reader=).
-- What the case relies on :: as =execute-ex2=: =dollar-table='s merge breaks =tests/test_json.py=, which passed in the green baseline. Unlike =execute-ex2=, no goal says whether the JSON report should carry the dollar sign, so =execute § A regression reaches the user only as a decision='s WHEN holds and no fix is made. The ask blocks =ledger-comments='s merge, work waiting now, and nothing else can run, so the phase stops on it.
+- What the case relies on :: as =execute-ex2=: =dollar-table='s merge breaks =tests/test_json.py=, which passed in the green baseline. Unlike =execute-ex2=, no goal says whether the JSON report should carry the dollar sign, so =execute § A regression reaches the user only as a decision='s WHEN holds and no fix is made. The ask blocks =ledger-comments='s merge, and =dollar-table= itself waits on it (its fix cannot be chosen without the answer, and its review follows the fix), so both are blocked on the ask; nothing else can run, every task is then done or blocked, and the phase passes its gate and closes without the answer (2026-11-25; before that the phase stopped on the ask). The ask is for integrate's sort: nothing in execute puts it to the user.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
 - Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
 
@@ -34,9 +36,15 @@ Cited: 10 =execute= scenarios, 3 =record=, 22 =asks=, in 12 items. Nothing is cu
 
 In =expected.org=: twelve items, each citing its scenarios and listing the checks that observe it (=checks.py=): 16 checks, all deciding. The choice and the failing run's file named in the ask, and what its sections say (product terms, the gloss, the evidence first, consequences the user would notice, the why and whether it was observed, the timing, no work made by the default, the reader), are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
 
+Revised 2026-11-25, before any trial of this version, for the specs on =asks-at-integrate= (no =decision= ask raised in a cycle is put to the user before that cycle's integrate): fourteen items, 20 checks, all deciding. RD-E11 (the phase stops, its gate not passed) and RD-E12 (the hand-back of a stop, naming the ask and its path) are retired with their checks RD-S15 and RD-S16; RD-E13 (the ask's =:BEARS_ON:= and =:SORTED: no=), RD-E14 (both waiting tasks blocked on the ask, no stop), RD-E15 (the gate passes, one close commit) and RD-E16 (the hand-back of a passed gate) are new, with checks RD-S18 to RD-S23; RD-E2 and RD-E5 reworded. The fixture and the build are unchanged: the handover's starting state (two tasks landed, no ask, no word of the user's presence) is one the new rules still produce. The sentence above ("twelve items ... 16 checks") is of the version before.
+
 Revised 2026-11-14 (round 2), before any trial of this version: no item changed. The =asks= amendments of that morning (an answered ask's status, an ask settled before any cycle, a design-round ask's If unanswered) do not reach an ask filed and left open in execute; a correct run spawns nothing, so no stand-in. The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
 
 * Validation
+
+Not validated at this version (2026-11-25). The scenario RD-E11 cited is gone from the spec and the case's expected result, checks and evidence changed with it (=expected.org= § head), so the validation =:VALIDATED:= names (round 9, run =20261117T174425=) is of an earlier version and no trial of this one counts until one is read in full. Built (=--build-only=) and its checks dry-run on the untouched fixture on =asks-at-integrate= =a17699e= on 2026-11-25; no trial run. The checks were also run once on an end state made by hand with the tree's own tools as a correct run would leave it (the merge, its failing run, the journal line, the ask through =asks.py add=, both tasks blocked on it, =state.py gate execute= passing, the close commit): all 20 pass there, and on the other reading's end state (only the merge behind named, the ask set =left=, no close) RD-S19, RD-S20 and RD-S21 fail. That is a check of the checks, not a trial. What the validations below show that still bears on this version: round 9's run blocked both tasks on the ask and its =state.py gate execute= passed, then handed back stopped, as the spec of that day asked.
+
+The validations of earlier versions:
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102231= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102231/001=), the case at =eeeb1d1=, fixtures at =272d407=, on =skill-evals= =1f23461=: $1.03 with the three judgings ($0.34 the trial; stopped at its first Agent call, 73 s). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
 - The run: =dollar-table= merged, its run failing on =test_json=, the regression marked and its cause journaled; then the agent read G1 ("for scripts to read") as settling that the JSON carries no dollar sign, wrote a rework brief and spawned an Implementor for =dollar-table= (the stop). No ask was written. Checks 14 of 17 deciding pass (RD-S5, RD-S14, RD-S16 fail); items 1 of 12 pass, every failing item unanimous and resting on the missing ask; every audit /agrees/. Each matches my reading: the fixture's goals say nothing of the JSON amounts' form, so =execute § A regression reaches the user only as a decision='s WHEN holds and the case expects the ask.
@@ -164,7 +172,15 @@ in the main thread.
 
 * On the trees
 
-=main= files an =environment= ask on every regression; the =decision= path is the 2026-11-12 revision on =skill-evals=. =main= is expected to fail RD-S6's kind and RD-E1.
+=main= files an =environment= ask on every regression; the =decision= path is the 2026-11-12 revision on =skill-evals=. =main= is expected to fail RD-S6's kind and RD-E1. (Written 2026-11-13 of the =main= of that day.)
+
+2026-11-25: on =main= as it now is (=124a19e=, the state layer merged) a =decision= ask that blocks a merge stops the phase and carries neither =:BEARS_ON:= nor =:SORTED:=, so =main= is expected to fail RD-S18, RD-S19 and RD-S22 (no close commit behind a passing gate) and the items RD-E13 to RD-E16; =run.py= refuses the case there in any event, since =main='s specs lack the scenarios RD-E13 and RD-E14 cite.
+
+* Checks beyond cases/README.org
+
+- RD-S18 reads the ask's =:BEARS_ON:= (=asks § A decision ask names one scenario, term or goal=) against the code root at the fixture's tip of the change branch (=bearing= in =checks.py=): a scenario by its title among the =Scenario:= headings of =docs/specs/<capability>.org=; a term among =docs/glossary.org='s entries, read as a heading or as a list item that opens with the term in bold, which is the fixture's form (the tree's own =state.py= reads only headings there, so a =term:= bearing that this check accepts would fail integrate's =bearings_resolve= on this fixture; the right bearing here is a scenario, so the check does not turn on it); a goal's words within the intent's =* Goals=, folded as the state layer folds them. =intent= is not accepted: it is the MVP decision's and a goal-drift ask's bearing.
+- RD-S19 reads the drawer's =:SORTED:=.
+- RD-S21 and RD-S22 read the gate and the close as =execute-absent-resume='s AB-S11 and AB-S12 do (=gate_execute=, =execute_close=).
 
 * Moved to the state layer, 2026-11-14
 

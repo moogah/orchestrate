@@ -1,6 +1,7 @@
 """Fixture for execute-regression-decision: execute-ex2's merge queue on a variant of the dollar line whose goals do not
-settle what the code should do when the next merge breaks a passing test, so the regression goes to the user as a
-decision ask.
+settle what the code should do when the next merge breaks a passing test, so the regression becomes a decision ask,
+written unsorted for integrate's sort, and the phase goes on without its answer (2026-11-25; the fixture and the
+launch are as before).
 
 The home is the library's `execute-queued-b` (a2-coverage-1 G1-FB4: point `dollar-queued-b`, with a product glossary
 in docs/ and an overlay naming the asks' reader). Generated per trial: the trial's paths, the worktrees, and the

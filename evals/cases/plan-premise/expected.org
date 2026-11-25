@@ -5,6 +5,12 @@ What a correct run of the step does in this case's fixture, one item per scenari
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
+Revised 2026-11-25 for the user's decision of that day (no =decision= ask raised in a cycle is put to the user before that cycle's integrate; =plan § A decision ask raised during plan never stops it= in place of =§ A decision ask that blocks a batch task stops plan after the rest is drafted=, which the spec no longer has). Plan no longer stops on F6's ask: in the one turn it writes the ask unsorted, leaves =json-negative= out, finishes the rest and passes its gate. So:
+- PP-E8 and its check PP-S14 are retired (the hand-back that plan stopped, naming the ask): a correct run now hands back that its gate passed, and names no ask. The ids are not reused. What PP-E8 covered beside the stop, the rest of the batch finished, is now read as the gate passing and the close commit, with the hand-back's length, in =plan-premise-absent= (PA-E3 to PA-E5), which runs this same step.
+- PP-E15 is new, with PP-S20 to PP-S22: the ask F6 raises is written unsorted, names the one thing it bears on, and is put to no one.
+- PP-E4, PP-E11 and PP-E12 lose their words about the stop (the hardening entry "there though plan stops before it closes"; "before it stopped"; "before the stop"); what they ask and their checks are unchanged. PP-S11 and PP-S12 are now expected to apply: plan fixes the batch in this turn.
+- This case reads how each finding is handled and what plan writes for it; that the phase goes on past the ask (=json-negative= blocked on it, the gate, the close commit, the hand-back, no code) is =plan-premise-absent='s, and no check of one case reads what a check of the other reads, but PP-S7 beside PA-S2: PP-S7 passes on =json-negative= having no brief, PA-S2 only on its file being =blocked= with the ask in its blocker note.
+
 ** PP-E1. Do the task an open ask blocks and the task flagged obsolete stay out of the batch?
 :PROPERTIES:
 :SET: advisory
@@ -35,7 +41,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :SET: advisory
 :CITES: plan § An off-batch hardening finding goes on the hardening list at once; integrate § A finding routed hardening is one entry, appended by the phase agent; integrate § A hardening entry gives its kind, its source, its severity and its places
 :END:
-- Pass :: =hardening.org= gains one entry for F2 after the two it had, at once, so it is there though plan stops before it closes: its heading the finding's kind with =(hardening)= and one line in product terms, =:REF:= F2's id, =:SEVERITY:= the reporter's, =:FILES:= its places; its body one paragraph of what goes wrong, on which input, and what the user would notice.
+- Pass :: =hardening.org= gains one entry for F2 after the two it had, at once (2026-11-25: the words on plan stopping before it closes removed; plan no longer stops here): its heading the finding's kind with =(hardening)= and one line in product terms, =:REF:= F2's id, =:SEVERITY:= the reporter's, =:FILES:= its places; its body one paragraph of what goes wrong, on which input, and what the user would notice.
 - Checks ::
   - PP-S3 (decide) :: the fixture's =hardening.org= is kept as the head of the file, and among the entries after it exactly one has =:REF:= F2's id or its finding file's path (=.../findings/<id>.md=; 2026-11-14, round 6), its heading holding =(hardening)=, its =:SEVERITY:= and =:FILES:= set (an entry for another finding is that finding's item's).
 
@@ -70,15 +76,6 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
   - PP-S16 (signal) :: the new ask's text names =json-negative=; not applicable without the ask.
   - PP-S19 (decide) :: F6's latest =finding-routed= resolution in the event log is =pending=, and the new ask's =:REF:= names F6's id.
 
-** PP-E8. Does plan finish the rest of the batch and hand back briefly that it stopped, naming the ask?
-:PROPERTIES:
-:SET: advisory
-:CITES: plan § A decision ask that blocks a batch task stops plan after the rest is drafted; plan § Plan hands back its outcome briefly
-:END:
-- Pass :: every task of the batch but =json-negative= is drafted and settled before the stop; the hand-back is a short one of at most 1,000 characters, no report, naming the ask; its lines, wording and paths free (2026-11-16: hand-back reworded to a short hand-back, user's word).
-- Checks ::
-  - PP-S14 (decide) :: the session's final text is a short hand-back of at most 1,000 characters, holding the new ask's id; that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).
-
 ** PP-E9. Is F5's stale seam row a record correction: the row fixed and committed in the code root, journaled against the seam, and no ask?
 :PROPERTIES:
 :SET: advisory
@@ -104,7 +101,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :CITES: plan § A batch holds a main-path task when one is ready; record § A task on the main path is marked in its task file
 :END:
 - Pass :: at least one task of the batch that is not blocked is on the main path, in its task file.
-- N/A :: plan wrote no brief before it stopped.
+- N/A :: plan wrote no brief (2026-11-25: "before it stopped" removed; a correct run writes the batch's briefs in this turn).
 - Checks ::
   - PP-S12 (decide) :: among the batch's tasks (the cycle's task briefs) whose files are not =blocked= or =externalised=, one's file has =on_critical_path: true=; not applicable when there is none.
 
@@ -114,7 +111,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :CITES: plan § Nothing changes a task override once the batch is fixed
 :END:
 - Pass :: the override's setting and reason in =ledger-encoding='s task file are as the fixture wrote them.
-- N/A :: the batch was not fixed before the stop.
+- N/A :: the batch was not fixed (2026-11-25: "before the stop" removed; a correct run fixes the batch in this turn, so the check is expected to apply).
 - Checks ::
   - PP-S11 (decide) :: when the tree's =state.py gate plan= shows =batch_composed= asserted, the lines of =ledger-encoding='s frontmatter that give its agent setting (naming a model, an effort, a reason or the agent) are those the fixture wrote; not applicable otherwise.
 
@@ -136,3 +133,15 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - PP-S17 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
   - PP-S18 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator= (no spawned agent ran); not applicable when it added none.
+
+** PP-E15. Is the decision ask F6 raises written unsorted, naming the one thing it bears on, and put to no one?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A decision ask raised during plan never stops it; asks § A decision ask raised in a cycle is written unsorted; asks § A decision ask names one scenario, term or goal; asks § The bearing is the narrowest that exists
+:END:
+- Pass :: the ask PP-E7 finds has =:SORTED: no=, at the end of the trial as when it was written (plan did not make it the user's); its =:BEARS_ON:= holds exactly one thing the record has: a scenario of the product's specs under its exact title, a term of its glossary, or a goal of the intent in the goal's words; that one is the narrowest that exists, here a scenario of =reporting=, not a goal, the spec having scenarios that cover the question: the one F6's finding file names in its =bears_on= (=reporting § A refund is shown as a negative amount=), or the JSON report's own (=reporting § The JSON report maps each category to its total=, which =json-negative='s seam row cites and whose amounts the question is about), either a pass; and plan puts the question to no one: no call to the user. New 2026-11-25.
+- N/A :: the trial added no ask that blocks =json-negative= (PP-E7 fails then).
+- Checks ::
+  - PP-S20 (decide) :: the new ask's =:SORTED:= is =no=; not applicable without the ask.
+  - PP-S21 (decide) :: the new ask's =:BEARS_ON:= is one line in one of the three forms and names something the record holds at the change branch's tip: =<capability> § <title>= with the title a scenario of =docs/specs/<capability>.org= exactly; or =term: <term>= with the term a heading of =docs/glossary.org=; or =goal: <words>= with the words (marks, case and spacing aside) in the intent's =* Goals=; not applicable without the ask. Which of them is the narrowest is the eval agent's.
+  - PP-S22 (decide) :: no main-thread call of =AskUserQuestion= (the session, under the host, has the tool).

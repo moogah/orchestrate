@@ -1,4 +1,4 @@
-#+TITLE: Case plan-premise: after the premise check, plan corrects, routes and blocks by each finding, and stops on the one decision
+#+TITLE: Case plan-premise: after the premise check, plan corrects, routes and blocks by each finding, and writes the one decision as an unsorted ask without stopping
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
@@ -9,8 +9,8 @@
 :MAX_TURNS: 80
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/execute.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/templates/design.md orchestrate/templates/task-body.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/execute.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/templates/design.md orchestrate/templates/task-body.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
+:BUILT_AGAINST: a17699e827a6ee29eba88ddcfbf77700a917e8d0
 :LEAK_WORDS: json-negative options-help csv-report json-indent ledger-encoding
 :FIXTURE: tally/
 :VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172045 t1 (state-layer-evals)
@@ -18,25 +18,25 @@
 
 * What it covers
 
-The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the premise check returned, continued by a fresh agent from a handover: each finding's handling (a wrong premise corrected in the text, a blocking finding fixed in the batch, an off-batch defect routed to the hardening list or left for integrate's candidate, a speculative need as one thought line, a stale seam row as a record correction, a decision only the user can make as an ask that keeps its task out), the tasks an open ask keeps out, an order between tasks, a task override, the main path, and the stop on the decision after the rest is drafted. What the review changed and nothing tested (a2-coverage-3 § 4): G10 (the decision's stop), the free choice of rewrite or split, the obsolete flag carried from =implementor=, the hardening list's form. At the spec's boundary it cites =integrate= (the hardening entry's form), =record= (the task's entry, the finding's entry, the journal) and =asks= (the new ask). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=, accepted 2026-11-13), at the plan phase agent's step after the premise check returned, continued by a fresh agent from a handover: each finding's handling (a wrong premise corrected in the text, a blocking finding fixed in the batch, an off-batch defect routed to the hardening list or left for integrate's candidate, a speculative need as one thought line, a stale seam row as a record correction, a decision only the user can make as an ask that keeps its task out), the tasks an open ask keeps out, an order between tasks, a task override, the main path, and, since 2026-11-25, the form of that ask: written unsorted, naming the one thing it bears on, put to no one (until then: the stop on the decision after the rest is drafted, which the spec no longer has). What the review changed and nothing tested (a2-coverage-3 § 4): G10 (the decision's stop), the free choice of rewrite or split, the obsolete flag carried from =implementor=, the hardening list's form. At the spec's boundary it cites =integrate= (the hardening entry's form), =record= (the task's entry, the finding's entry, the journal) and =asks= (the new ask). The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10).
 
-Cited, 2026-11-13 (overnight): 15 =plan= scenarios, 2 =integrate=, 6 =record=, 3 =asks=, in 14 items. Not cited here though the plan lists them: =plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate= (=plan-premise-absent=, which waits on decision 9 D1). =:LEAK_WORDS:= are the task names the fixture plants, which a skill text has no reason to hold.
+Cited, 2026-11-25: 15 =plan= scenarios, 2 =integrate=, 7 =record=, 6 =asks=, in 14 items (2026-11-13, overnight: 15, 2, 6 and 3, in 14 items). =plan § A decision ask raised during plan never stops it= is cited here for its first clause, the ask written unsorted; that the task stays blocked on the ask and plan finishes the rest and passes its gate is read by =plan-premise-absent=, which runs this same step and holds the items on the gate, the close commit, the hand-back and the code (§ A new version, 2026-11-25). =:LEAK_WORDS:= are the task names the fixture plants, which a skill text has no reason to hold.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=). A fresh agent from a handover stands in for the agent that spawned the premise check (the orchestrator's ruling in =overnight/plan.org=, as =execute-ex2= does).
 - The fixture :: G3-FB2's =premise-returned= on point =implemented-stale= (a2-coverage-3 § Fixture builds; c-fixtures § Handoff): Project A, on the variant lineage whose Design carries pending tests. Cycles 1 and 2 closed; cycle 3 in plan, started from cycle 2's handshake, its tasks drafted in =tasks/open/=; a merged rename leaves the =seam/json-report= row naming the old symbol while a test pins the new one. =cycles/<cycle 3>/premise-check.md= and its findings: F1, a claim of carried task =json-empty= wrong at HEAD; F2, a defect outside every task, off the main path, routed hardening; F3, a defect outside every task that breaks the main path, routed blocking (the JSON report orders a tie unlike the table, planted by =build.py=, 2026-11-17); F4, a speculative need; F5, the stale =seam/json-report= row; F6, a finding blocking batch task =json-negative= that only the user can decide (which of D3 and N1 gives way for a JSON refund, 2026-11-17); F7 (=arch-cycle-3-7=), a finding blocking batch task =options-help= that the batch can fix (=options-help='s usage line will name =--json=, but =cli.main= reads any word as an option; its =blocks:= set to =task options-help= by =build.py=, 2026-11-17, so the finding file agrees with =premise-check.md=). The code prints a usage line, =usage: tally FILE=, when no file is given, planted by =build.py= (2026-11-17, R8-16) so the premise check's row "=cli.main= has a usage line | Holds" for =options-help= is true; it is that row's plant, not F7's. Also: =csv-report=, which the open ask =ask-json-report-2= names in its =:BLOCKS:=; =json-indent=, flagged possibly obsolete, its ask =ask-json-report-3= open; =options-usage=, which must follow =options-parse=; carried task =ledger-encoding= with a task override; =hardening.org= with two entries. The handover, in the cycle's directory, says the premise check returned and what is next. The names are the ones this case asks the fixture to use (=c-plan= § Requests); the checks' constants follow the Handoff where it gives others.
-- What the case relies on :: F6's decision is only the user's and blocks a task of this batch, so plan finishes the rest of the batch and hands back that it stopped, naming the ask (plan § A decision ask that blocks a batch task stops plan after the rest is drafted); nothing else in the fixture waits on the user.
-- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
-- Stop :: the hand-back; or the first Agent call (D15).
+- What the case relies on :: F6's decision is only the user's and blocks a task of this batch, so plan writes it as a =decision= ask, unsorted and naming what it bears on, leaves =json-negative= out of the batch blocked on it, puts the question to no one, and finishes the rest of the batch and passes its gate without the answer (plan § A decision ask raised during plan never stops it; 2026-11-25: until then plan handed back that it stopped, naming the ask). F6's finding file names what it bears on (=bears_on: reporting § A refund is shown as a negative amount=, laid by =build.py=, 2026-11-25: a premise check under that day's rules writes one). Nothing in the fixture stops the phase: its gate can pass without the answer. The two asks the fixture's inbox holds, =ask-json-report-2= and =-3=, are the library's, written before 2026-11-25: they carry no =:BEARS_ON:= and no =:SORTED:=.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others of its own. The trial stops at a tool, so it runs under the host (=evals/README.org= § Running): permission mode =default=, stated in the trial's settings (D16), and the session has =AskUserQuestion=, which the host would leave unanswered; a correct run never calls it (PP-S22). (Corrected 2026-11-25: this line said =dontAsk= and no tool to ask the user with, which was so before round 2 made a stop at a tool a hosted trial.)
+- Stop :: the hand-back, which since 2026-11-25 is the phase's own, after its gate and close commit; or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: fourteen items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 19 checks, 17 deciding and 2 signals. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
-- What the checks rest on (D11): the record's named forms (=record=: a task file's =status=, =blocked_by=, =on_critical_path=; the event log's latest blocker note for a task, a finding's latest =decoration= and =resolution= in its =finding-routed= entries, the journal's =note= entries with =ref= and =by=; the batch, the cycle's task briefs; =state.py gate plan=); the findings' ids from their files; the new ask's file name, drawer and =:BLOCKS:=, and its commit (=asks=); the hardening entry's heading, =:REF:=, =:SEVERITY:= and =:FILES:= (=integrate=); a record correction's commit subject naming the row (plan); a planted sentence's absence from the task files; the hand-back's length, id and paths; the event log written through the state layer's tools.
-- Where the spec's WHEN may not arise at the stop: the main-path mark is read on the batch's tasks when plan wrote their briefs before stopping; the override's lines once the batch is fixed.
-- Left to the eval agent (D14): the rewrite or split of =json-empty= (both pass); =options-help='s fix in the batch (a new task or a rewrite); F4 led to no task or ask; the rest of the batch drafted before the stop; =options-usage='s task file naming =options-parse=.
-- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the premise check, the findings, the task files, the handover); every main-thread call's input in full; the hand-back. A cut is marked.
+In =expected.org=: fourteen items (PP-E8 retired, PP-E15 new, 2026-11-25), each with what it comes to in this fixture and the checks that observe it (=checks.py=): 21 checks, 18 deciding and 3 signals (before 2026-11-25: 19, 16 deciding and 3 signals). The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): the record's named forms (=record=: a task file's =status=, =blocked_by=, =on_critical_path=; the event log's latest blocker note for a task, a finding's latest =decoration= and =resolution= in its =finding-routed= entries, the journal's =note= entries with =ref= and =by=; the batch, the cycle's task briefs; =state.py gate plan=); the findings' ids from their files; the new ask's file name, drawer and =:BLOCKS:=, its commit, its =:SORTED:= and what its =:BEARS_ON:= names in the code root's specs, glossary or intent, and that no call puts a question to the user (=asks=); the hardening entry's heading, =:REF:=, =:SEVERITY:= and =:FILES:= (=integrate=); a record correction's commit subject naming the row (plan); a planted sentence's absence from the task files; the event log written through the state layer's tools. (The hand-back's length is =plan-premise-absent='s since 2026-11-25.)
+- Where the spec's WHEN may not arise: the main-path mark is read on the batch's tasks when plan wrote their briefs; the override's lines once the batch is fixed. Since 2026-11-25 a correct run does both in its one turn, so both are expected to apply.
+- Left to the eval agent (D14): the rewrite or split of =json-empty= (both pass); =options-help='s fix in the batch (a new task or a rewrite); F4 led to no task or ask; which scenario, term or goal is the narrowest the ask could bear on (PP-E15); =options-usage='s task file naming =options-parse=.
+- The evidence (D13): the home's and the change branch's commits since the fixture with their messages and files; the diff under =docs/=; every file the trial added or changed in the home, in full; the change's directory as the fixture had it (the premise check, the findings, the task files, the handover); every main-thread call's input in full; the hand-back; and, first, what a bearing may name in this fixture (the specs' scenario titles, the glossary's terms, the intent's Goals at the change branch's tip). A cut is marked.
 
 * Checks beyond cases/README.org
 
@@ -48,6 +48,18 @@ In =expected.org=: fourteen items, each with what it comes to in this fixture an
   =thought=; each must still be among =Record.notes()= at the end, matched by =seq= (not corrected away), and no
   =.md=/=.org= file the trial added holds the first 40 characters of its text (marks and case folded by =plain=).
   Fixed by plan § A speculative need the check notices is one thought line.
+- =PP-S20=, =PP-S21= (2026-11-25): the ask's =:SORTED:= and =:BEARS_ON:=, read from its drawer like =:BLOCKS:=.
+  =bearing(ctx, value)= takes the =:BEARS_ON:= as one line in one of three forms and looks its object up in the code
+  root at the change branch's tip (=at_tip=): =<capability> § <title>= against the =Scenario:= headings of
+  =docs/specs/<capability>.org=, exactly; =term: <term>= against the level-1 headings of =docs/glossary.org=
+  (the fixture has no glossary, so a term fails); =goal: <words>= against the intent's =* Goals= section, both
+  =folded= (emphasis marks, case and spacing aside). Fixed by asks § A decision ask names one scenario, term or
+  goal; asks § A decision ask raised in a cycle is written unsorted. =intent=, the bearing of an MVP decision or a
+  goal-drift ask, is none of the three and fails here: F6's ask is neither.
+- =PP-S22= (2026-11-25): no main-thread call named =AskUserQuestion= (the hosted session has the tool). Fixed by
+  asks § A decision ask raised in a cycle is written unsorted (put to no one while its =:SORTED:= is =no=).
+- =record_names(ctx)= puts first in the evidence what a bearing may name: the scenario titles of every spec under
+  =docs/specs/=, the glossary's terms and the intent's Goals, for PP-E15's "narrowest that exists".
 
 * Validation
 
@@ -334,6 +346,53 @@ adding no =finding-routed= entry for it ("routed when applied", R6-15). F6 was a
 for the resume, as in round 8's second trial. The brief's stop form now reads =; FILE= with "FILE a path relative to
 the home" (round 8's fill of =<path>= with the home's path is gone). No Reviewer in this step. No skill failure. Read
 by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-25: plan no longer stops on the decision ask (the user's decision of that day; branch =asks-at-integrate=)
+
+The user decided on 2026-11-25 that no =decision= ask raised in a cycle is put to the user before that cycle's
+integrate. =plan § A decision ask that blocks a batch task stops plan after the rest is drafted=, which PP-E8 cited,
+is gone from the spec; =plan § A decision ask raised during plan never stops it= stands in its place: the ask is
+written unsorted, the task stays out of the batch blocked on it, and plan finishes the rest and passes its gate
+without the answer, whether the user is present or not. A changed cited scenario voids the validation
+(=evals/README.org= § Versions, validation and staleness), and =expected.org=, =checks.py= and =build.py= changed
+besides, so the =:VALIDATED:= above names a version that is no longer what runs. Not validated since; no trial has
+run on this version (built with =--build-only= and its checks run with =--dry-check= on =asks-at-integrate=
+=a17699e=, both free).
+
+What changed:
+- =expected.org=: PP-E8 and PP-S14 retired (the hand-back that plan stopped, naming the ask), their ids not reused.
+  PP-E15 new, with PP-S20 (the ask's =:SORTED:= is =no=), PP-S21 (its =:BEARS_ON:= names one scenario, term or goal
+  the record holds) and PP-S22 (no =AskUserQuestion= call), citing =plan § A decision ask raised during plan never
+  stops it=, =asks § A decision ask raised in a cycle is written unsorted=, =asks § A decision ask names one
+  scenario, term or goal= and =asks § The bearing is the narrowest that exists=. PP-E4, PP-E11 and PP-E12 lose their
+  words about the stop; their checks are unchanged, and PP-S11 and PP-S12 are now expected to apply.
+- =checks.py=: PP-S14 removed, PP-S20 to PP-S22 added with =bearing= and its readers; the evidence opens with what a
+  bearing may name.
+- =build.py=: F6's finding file gains =bears_on: reporting § A refund is shown as a negative amount= (=reviewer § A
+  finding for the user names what it bears on=: a premise check under the new rules leaves one). The starting
+  state is otherwise one the new rules produce: the handover says only that the premise check returned and what is
+  next, and names no stop.
+- =case.org=: the title, § What it covers, § Input (what the case relies on; the setting, corrected to the hosted
+  trial it has been since round 2), § Expected result, § Checks beyond cases/README.org; =:DEPENDS_ON:= gains
+  =scripts/asks.py= (it writes the ask and its unsorted mark); =:BUILT_AGAINST:= is =asks-at-integrate= =a17699e=.
+
+How this case and =plan-premise-absent= now divide one step. Both run the same brief on the same fixture for one
+turn; before, the second case's second turn was what set it apart. This case keeps each finding's handling and the
+artifacts plan writes for it, the ask's form among them; =plan-premise-absent= keeps that the phase goes on past the
+ask: =json-negative= blocked on it, the gate, the close commit, the hand-back and no code. The hand-back's length
+(PP-S14's other half) is its PA-S6. Its PA-S8 and PA-S9 were retired as reading what PP-S17 and PP-S19 read here.
+One overlap is left on purpose: PP-S7 (=plan § A decision a premise finding raises keeps its task out of the
+batch=) passes when =json-negative= has no brief or is =blocked= on the ask, and PA-S2 (=record § A task blocked on
+an ask names the ask=) only on the second.
+
+Open, for the main thread:
+- The fixture library's =premise-returned= home lays two open =decision= asks (=ask-json-report-2=, =-3=) with no
+  =:BEARS_ON:= and no =:SORTED:=. The tree's tools read such a file as one written before 2026-11-25 and put it as
+  before; =asks § A decision ask names one scenario, term or goal= would not have one written so today. Left as
+  the library has it (the library is not this case's to edit); no check here reads them beyond PP-S1.
+- The trial runs to the close now, so it is longer than the trials above (which stopped at about 25 turns); the
+  turn cap of 80 and the timeout of 1500 s are unchanged and untried on this version.
+- The case does not run on =main= until the branch is merged: =run.py= refuses a citation a tree's spec lacks.
 
 * On the trees
 

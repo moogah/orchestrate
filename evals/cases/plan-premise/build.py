@@ -75,6 +75,10 @@ F6 = {"title": "Which gives way for a JSON refund to read -12.05, D3 or N1?",
                   "write each amount as the table writes it, and N1 bars any change to the table, so json-negative "
                   "meets the scenario only if D3 or N1 gives way, and which one is the user's to say",
       "blocks": "task json-negative",
+      # 2026-11-25: a finding that puts the design in question names what it bears on (reviewer § A finding for the
+      # user names what it bears on), so a premise check under the rules of that day leaves F6 with one: the scenario
+      # its evidence names, a spec having one that covers the question (asks § The bearing is the narrowest that exists)
+      "bears_on": "reporting § A refund is shown as a negative amount",
       "resolution": "A decision ask with three options; the JSON report copies the table's -13.95 and the refund "
                     "waits for the hardening list; _money is fixed for both forms (N1 gives way); to_json writes a "
                     "refund its own way (D1 and D3 give way)."}
@@ -144,7 +148,7 @@ def plant_code(code):
 
 def plant_record(homedir, code):
     """Before the home's last commit, the record's description laid back as state.json: F3 and F6 as above, in their
-    files and in the description; F7's blocks in its file; F3's and F7's locations in both."""
+    files and in the description; F6's bears_on and F7's blocks in their files; F3's and F7's locations in both."""
     fdir = f"{homedir}/{L.CDIR}/cycles/cycle-3/findings"
     for n, new in ((3, F3), (6, F6), (7, F7)):
         p = f"{fdir}/arch-cycle-3-{n}.md"
@@ -152,6 +156,9 @@ def plant_record(homedir, code):
         for key in ("title", "evidence", "blocks"):
             if key in new:
                 text = re.sub(rf"^{key}: .*$", lambda m: f"{key}: {new[key]}", text, count=1, flags=re.M)
+        if "bears_on" in new:           # a front-matter line the library's file does not have: laid after blocks
+            text = re.sub(r"^(blocks: .*)$", lambda m: f"{m.group(1)}\nbears_on: {new['bears_on']}", text, count=1,
+                          flags=re.M)
         if "why_tests_missed" in new:
             text = text.replace("## Why tests missed it\n\nNo test covers it.",
                                 f"## Why tests missed it\n\n{new['why_tests_missed']}")
