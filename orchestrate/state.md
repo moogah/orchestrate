@@ -162,7 +162,7 @@ cycles/<cycle-id>/
   findings/<finding-id>.md
   asks/<ask-id>.org       # applied, declined and superseded asks
   design-diff.json        # integrate § 1
-  asks-pass.org           # integrate § 6a: the Architect's asks pass, when the cycle had an unsorted ask
+  open-questions-review.org           # integrate § 6a: the Architect's open questions review, when the cycle had an unsorted ask
   meta-discoveries.json   # integrate § 4
   task-refinements.json   # integrate § 7
   candidate-tasks.json    # execute § 5, § 8 and integrate § 7

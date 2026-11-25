@@ -537,7 +537,7 @@ def test_integrate_does_not_pass_its_gate_while_an_ask_is_unsorted(home):
     home.ask("ask-cycle-1-1", sorted="no")
     home.handshake(cycle, asks_for_user_open=["ask-cycle-1-1"])
     c = check(home.gate("integrate"), "asks_sorted")
-    assert c["ok"] is False and "ask-cycle-1-1" in c["reason"] and "asks pass" in c["reason"]
+    assert c["ok"] is False and "ask-cycle-1-1" in c["reason"] and "open questions review" in c["reason"]
     home.ask("ask-cycle-1-1", sorted="left")
     assert check(home.gate("integrate"), "asks_sorted")["ok"] is True
     home.ask("ask-cycle-1-1", sorted="case", family="ask-cycle-1-2")  # a case waits on its family ask: sorted

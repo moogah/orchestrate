@@ -197,7 +197,7 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 - *AND* an ask with no =:BLOCKS:= is one nothing waits on
 
 *** Scenario: A decision ask raised in a cycle is written unsorted
-- *WHEN* plan or execute writes a =decision= ask, or integrate writes one before its asks pass
+- *WHEN* plan or execute writes a =decision= ask, or integrate writes one before its open questions review
 - *THEN* its =:SORTED:= is =no=
 - *AND* it is put to no one while its =:SORTED:= is =no=
 
@@ -206,10 +206,10 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 - *THEN* the ask is put to them and their answer is written into its file as any answer is; § A decision ask raised in a cycle is written unsorted and § A case waits on its family ask say what happens when the user has not asked
 - *AND* the answer is applied at the next sync point like any other, and the tasks the ask blocked are released
 - *AND* when the ask was a case, what it alone blocked is no longer among its family ask's =:BLOCKS:=
-- *AND* integrate's asks pass still reads the ask, with its answer, among the change's =decision= asks
+- *AND* integrate's open questions review still reads the ask, with its answer, among the change's =decision= asks
 
-*** Scenario: An ask integrate writes after its asks pass is the user's
-- *WHEN* integrate writes the MVP decision, or an ask on a task that may be obsolete, after its asks pass
+*** Scenario: An ask integrate writes after its open questions review is the user's
+- *WHEN* integrate writes the MVP decision, or an ask on a task that may be obsolete, after its open questions review
 - *THEN* its =:SORTED:= is =left=
 
 *** Scenario: An ask that blocks plan is never held for the sort
@@ -250,16 +250,16 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 :GOAL:     G7
 :END:
 At integrate, each unsorted =decision= ask of the change SHALL get one of four outcomes from the
-Architect's asks pass (=integrate= § Every unsorted ask is sorted by an Architect before the cycle
-closes; =architect= § The asks pass sorts each unsorted ask by what the record and the code already
+Architect's open questions review (=integrate= § Every unsorted ask is sorted by an Architect before the cycle
+closes; =architect= § The open questions review sorts each unsorted ask by what the record and the code already
 say): settled by the user's recorded answer, decided as obvious, joined to a family, or left for
 the user. The phase agent SHALL write the outcome into the ask's file, and only an ask left for the
 user SHALL be put to them.
 
 *** Scenario: A sorted ask records its outcome
-- *WHEN* the asks pass has given an unsorted ask its outcome
+- *WHEN* the open questions review has given an unsorted ask its outcome
 - *THEN* the ask's =:SORTED:= is =settled=, =decided=, =case= or =left=
-- *AND* the phase agent wrote it, from the pass's file
+- *AND* the phase agent wrote it, from the questions review's file
 
 *** Scenario: An ask the user's recorded answer settles is declined at the sort
 - *WHEN* the outcome is that the record already holds the user's own answer to the ask (§ A question the user's recorded answer settles is not asked)
@@ -289,7 +289,7 @@ A rule the user adopts SHALL become a prior and settle every case.
 
 *** Scenario: A second ask on the same scenario, term or seam row opens a family
 - *WHEN* an unsorted ask that the sort neither settles nor decides and another =decision= ask of the change, open or already answered by the user, name the same scenario or the same term in their =:BEARS_ON:=, or were raised from work on the same seam row
-- *THEN* the asks pass proposes one rule that would settle both, and the phase agent writes one family ask for it
+- *THEN* the open questions review proposes one rule that would settle both, and the phase agent writes one family ask for it
 - *AND* two asks that share only a goal open no family
 
 *** Scenario: A family ask proposes one rule and lists its cases
@@ -312,7 +312,7 @@ A rule the user adopts SHALL become a prior and settle every case.
 - *AND* no second family ask is written
 
 *** Scenario: Asks no one rule settles are each left for the user
-- *WHEN* two asks bear on the same thing and the asks pass finds no one rule that would settle both
+- *WHEN* two asks bear on the same thing and the open questions review finds no one rule that would settle both
 - *THEN* no family ask is written
 - *AND* each unsorted one is left for the user, on its own
 

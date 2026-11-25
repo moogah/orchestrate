@@ -68,7 +68,7 @@ ASK_STATUSES = ["open", "answered", "applied", "deferred", "declined", "supersed
 ASK_TERMINAL = {"applied", "declined", "superseded"}
 
 
-# asks § Each unsorted ask ends its cycle's integrate sorted: `no` until integrate's asks pass, then its outcome.
+# asks § Each unsorted ask ends its cycle's integrate sorted: `no` until integrate's open questions review, then its outcome.
 ASK_SORTED = ["no", "settled", "decided", "case", "left"]
 
 

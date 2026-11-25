@@ -978,7 +978,7 @@ def evaluate_gate(ch, cycle, phase):
         unsorted = [a.id for a in ch.asks() if a.kind == "decision" and a.status == "open" and a.sorted == "no"]
         put("asks_sorted",
             [f"unsorted decision ask{'s' if len(unsorted) > 1 else ''} {', '.join(unsorted)}: run the Architect's "
-             "asks pass and write each outcome (flows/integrate.md § 6a); an ask written after the pass (on a task "
+             "open questions review and write each outcome (flows/integrate.md § 6a); an ask written after the questions review (on a task "
              "that may be obsolete) is written sorted=left"] if unsorted else [],
             "no decision ask is unsorted")
         put("bearings_resolve",
