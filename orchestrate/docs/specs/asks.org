@@ -203,6 +203,11 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 - *WHEN* integrate writes the MVP decision, or an ask on a task that may be obsolete, after its asks pass
 - *THEN* its =:SORTED:= is =left=
 
+*** Scenario: An ask that blocks plan is never held for the sort
+- *WHEN* a =decision= ask whose =:BLOCKS:= names =plan= is written while a cycle is open: a question of a design round re-run, or the MVP decision
+- *THEN* its =:SORTED:= is =left=
+- *AND* one written with no cycle open has no =:SORTED:=, and is put as the design round's questions are
+
 *** Scenario: An unsorted ask holds only the tasks it blocks, whether the user is present or not
 - *WHEN* an unsorted ask's =:BLOCKS:= names work of the current phase (in execute a merge in the batch or a task not yet spawned, in plan a task of the batch)
 - *THEN* each task it names is blocked on it (=record= § A task blocked on an ask names the ask)
@@ -274,7 +279,7 @@ evidence, and each case SHALL wait on the family ask and never be put to the use
 A rule the user adopts SHALL become a prior and settle every case.
 
 *** Scenario: A second ask on the same scenario, term or seam row opens a family
-- *WHEN* an unsorted ask and another =decision= ask of the change, open or already answered, name the same scenario or the same term in their =:BEARS_ON:=, or were raised from work on the same seam row
+- *WHEN* an unsorted ask that the sort neither settles nor decides and another =decision= ask of the change, open or already answered by the user, name the same scenario or the same term in their =:BEARS_ON:=, or were raised from work on the same seam row
 - *THEN* the asks pass proposes one rule that would settle both, and the phase agent writes one family ask for it
 - *AND* two asks that share only a goal open no family
 

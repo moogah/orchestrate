@@ -378,6 +378,8 @@ def test_a_decision_ask_added_in_a_cycle_is_unsorted(run, repo):
     assert code == 0 and ":SORTED: no\n" in (repo / out["path"]).read_text()
     code, out, _ = run("add", json.dumps({**ASK, "sorted": "left"}))
     assert code == 0 and ":SORTED: left\n" in (repo / out["path"]).read_text()
+    code, out, _ = run("add", json.dumps({**ASK, "blocks": ["plan"]}))  # the MVP decision, a design-round question
+    assert code == 0 and ":SORTED: left\n" in (repo / out["path"]).read_text()
     code, _, err = run("add", json.dumps({**ASK, "sorted": "later"}))
     assert code == 1 and "sorted" in err["errors"][0]
     (repo / CH / "events.jsonl").unlink()

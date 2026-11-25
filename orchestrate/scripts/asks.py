@@ -697,7 +697,9 @@ def verb_add(ch, args):
             raise Refusal("bears_on_required", "a decision ask names the one thing it bears on, the narrowest that "
                           f"exists: bears_on is {BEARS_ON_FORMS} (templates/ask.md § What an ask bears on)")
         if rec.get("sorted") is None and cycle:
-            rec["sorted"] = "no"  # put to no one until this cycle's integrate has sorted it
+            # Put to no one until this cycle's integrate has sorted it; an ask that blocks plan (a design-round
+            # question, the MVP decision) is the user's and is never sorted.
+            rec["sorted"] = "left" if "plan" in (rec.get("blocks") or []) else "no"
     errors = []
     validate_ask_full(rec, "ask", errors)
     if errors:

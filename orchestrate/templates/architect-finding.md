@@ -23,6 +23,7 @@ discovered_at: <iso-ts>
 seam: <seam/<name> this finding is about, if any>
 evidence: <the line, the run, the output or the shipped sentence; for a question, the reasoning and the reproduction to try>
 blocks: <task <name> | merge | next-plan | done | nothing>   # what waits on it; the premise check settles before batch_composed one that names a batch task
+bears_on: <<capability> § <scenario title> | term: <glossary term> | goal: <the goal's words>>   # on a finding that puts the design in question: the one thing the question bears on, the narrowest that exists (templates/ask.md § What an ask bears on)
 ---
 
 ## Locations

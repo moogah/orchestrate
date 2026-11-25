@@ -133,6 +133,7 @@ what you found. A clean review says the same.>
   detail: <one-line — what specifically should happen>
   # Required when kind is route-to-user (templates/ask.md § What a finding must carry):
   about: <one sentence — what the feature, flag or rule is for, in product terms>
+  bears_on: <<capability> § <scenario title> | term: <glossary term> | goal: <the goal's words>>   # one, the narrowest that exists; on a spec-signal too
   # Required on a spec-signal whose kind is issue (§ Routing of a finding):
   stopgap: <the smallest change that makes the defect fail loudly under every option the ask would offer | none: <why no change holds under every option>>
 

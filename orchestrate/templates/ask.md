@@ -18,6 +18,8 @@ The record shows why the unit is a file and not a chat turn: every dropped or re
 :RAISED_BY: architect
 :REF: arch-cycle-1790026644-1
 :HAPPENED: yes
+:BEARS_ON: video-archive § A hand fetch clears the dead mark
+:SORTED: left
 :END:
 #+TITLE: Should a video you fetch by hand with --download-video be added to the archive?
 
@@ -57,7 +59,11 @@ Docs corrected at this integrate; code untouched.
 | `:RAISED_BY:` | `architect | reviewer | implementor | pm | orchestrator`. |
 | `:REF:` | The artifact that raised it: a finding id, a discovery id, a review file path, the premise check, a signal name. Tasks and notes point back with `discovered_from: <id>` or `ask: <id>`; the ask does not list them. |
 | `:HAPPENED:` | `yes` when the finding behind the ask is an `issue` (`templates/architect-finding.md` § Kind: a defect it can point at in code or text that exists, cited by line, or a failure seen); `no` for a `question` or a `thought`. With the first sentence of `* What happened` it is the ask's `observed` (`{"happened": …, "evidence": …}` in the JSON `asks.py add` takes). |
-| `:BLOCKS:` | Task names, `merge:<task>`, `plan` (a design-round question or the MVP decision: plan drafts nothing until it is answered, `flows/design.md` § 5, `templates/hardening.md`), `next-plan`, `done` (the change is not reported done while it is open). Absent means nothing waits on this. Decides the inline rule below and the routing in `flows/execute.md` § 9. |
+| `:BEARS_ON:` | The one thing of the record a `decision` ask bears on: a scenario, a glossary term, a goal, or `intent` (§ What an ask bears on). `asks.py add` refuses a `decision` ask without it. |
+| `:SORTED:` | `no` while the ask waits for its cycle's integrate; then the outcome integrate's asks pass gave it: `settled`, `decided`, `case` or `left` (§ The sort at integrate). Absent on an ask raised with no cycle open, and on files written before 2026-11-25; those are put as their flow says. |
+| `:FAMILY:` | On a case: the id of its family ask (§ Families). |
+| `:CASES:` | On a family ask: the ids of its cases. |
+| `:BLOCKS:` | Task names, `merge:<task>`, `plan` (a design-round question or the MVP decision: plan drafts nothing until it is answered, `flows/design.md` § 5, `templates/hardening.md`), `next-plan`, `done` (the change is not reported done while it is open). Absent means nothing waits on this. Names the tasks the ask holds (§ The inline rule, `flows/execute.md` § 9). |
 | `:APPLIED_VIA:` | Set with `status=applied`: the edit, task or commit that applied the decision. |
 | `:REVISED_FROM:` | On a reversal, the id of the ask whose decision this one replaces; the old file becomes `superseded`. |
 
@@ -82,19 +88,61 @@ No timestamps: git has them.
 | `* Readback` | orchestrator | Exists only when needed (free text or a rule): the answer restated as a consequence, 600 characters at most. |
 | `* Discussion` | anyone | Created when first needed; one `** <date> <who>` subheading per turn; preserved byte for byte by the tool. The orchestrator appends the turns of a discussion held in chat. |
 
-`asks.py add` takes the JSON fields (`question`, `about`, `observed`, `options`, `recommendation`, `default_if_unanswered`, `raised_by`, `blocks`, …) or `@draft.org`, a file in this shape whose prose it keeps; `recommendation` is `{"option": "<label>", "why": "<why>"}` (`label` is taken for `option`), naming one of the options, or `asks.py add` refuses `bad_recommendation`; `asks.py set <id> field=value …` edits one field in place (`about=…`, `status=…`, `applied_via=…`, `decision_readback=…`).
+`asks.py add` takes the JSON fields (`question`, `bears_on`, `about`, `observed`, `options`, `recommendation`, `default_if_unanswered`, `raised_by`, `blocks`, `sorted`, `cases`, …) or `@draft.org`, a file in this shape whose prose it keeps; `recommendation` is `{"option": "<label>", "why": "<why>"}` (`label` is taken for `option`), naming one of the options, or `asks.py add` refuses `bad_recommendation`; `asks.py set <id> field=value …` edits one field in place (`about=…`, `status=…`, `applied_via=…`, `decision_readback=…`).
 
 ## Kinds and routing
 
 | Kind | What it is | What happens |
 |---|---|---|
-| `decision` | Only the user can choose, and the choice changes the product | A file in the inbox. The only kind that becomes a question. The MVP decision is one (`templates/hardening.md`). |
+| `decision` | Only the user can choose, and the choice changes the product | A file in the inbox. The only kind that becomes a question, and one raised in a cycle only once that cycle's integrate has sorted it (§ The sort at integrate). The MVP decision is one (`templates/hardening.md`). |
 | `doc-correction` | Retired 2026-10-13. The code is right and a document is stale | Not an ask. A **record correction**: the orchestrator fixes the text, keeps it at the contract (`templates/design.md` § Seams), commits it with a subject naming the row or sentence and writes one journal line `state.py note note "record-correction: <what>" --ref <seam-id> --by orchestrator`; the handshake's `journal` carries the lines. The record: 47 of 47 such files were titled as questions nobody answered, and 39 would not have existed once rows hold contracts only. Files of this kind already on disk keep it; the tool still reads them. |
-| `confirmation` | A default already applied; a PM action the PM may take alone (a cascade conformance run); a prior recorded from the user's words (`overlay.md` § Priors) | The same: written applied into `cycles/<cycle-id>/asks/`, with `* About` and `* What happened` and no options; its `* Answer` says "Applied without asking: <what>. Object if that is not what you meant." Never a question. |
+| `confirmation` | A default already applied; a PM action the PM may take alone (a cascade conformance run); a prior recorded from the user's words (`overlay.md` § Priors); a `decision` ask integrate's asks pass decided (§ The sort at integrate: `asks.py decide` rewrites the file) | The same: written applied into `cycles/<cycle-id>/asks/`, with `* About` and `* What happened` and no options; its `* Answer` says "Applied without asking: <what>. Object if that is not what you meant." Never a question. |
 | `environment` | A licence, a wedged container, a permission, a missing or unreadable handshake or event log | The blocking call, at once, alone, and always a file, so the next session finds it; with no cycle open, its id names the change (§ The file). |
 | `process` | About the orchestration itself: the design round, the state layer, the skill text | A file in the inbox with no options; never presented; `asks.py inbox` lists them. The `process-improvement` skill, run in the home, reads them in place and turns them into rows of the home's proposals file; nothing is copied (`process-improvement` § Intake). |
 
 Triage happens when the orchestrator writes the file. A finding routed "to the user" by a role brief is a candidate; the kind decides whether it is asked. One finding can yield a record correction and a file: the stale sentence is fixed and journaled now, and the product question it exposed is a separate `decision`. The record shows this pairing is the common case.
+
+## What an ask bears on
+
+Every `decision` ask names, in `:BEARS_ON:` (`bears_on` in the JSON), the one thing of the record it bears on, so the user reads a question placed in what they have already stated, and questions about the same thing are found together. Exactly one, the narrowest that exists:
+
+| Form | When |
+|---|---|
+| `<capability> § <scenario title>` | A scenario in `docs/specs/` covers the question: the title exactly as the spec has it. Look first at the scenarios the task cites (`cites_scenarios`) and at the scenarios cell of its seam rows. |
+| `term: <term>` | No scenario covers it, and the question is what a term of `docs/glossary.org` means or includes. |
+| `goal: <the goal's words>` | Neither: the goal of `intent.org` the question serves, in the goal's own words (its opening words are enough). The usual case where the spec is silent. |
+| `intent` | The MVP decision and a goal-drift ask only: they are about the intent as a whole. |
+
+The finding gives it (`bears_on`, § What a finding must carry); the orchestrator checks it against the files as it writes the ask, and corrects one that names nothing. A seam id is never a bearing: the user never reads one. `state.py gate integrate` refuses (`bearings_resolve`) while an open, answered or deferred ask names a scenario no spec has under that title, a term the glossary lacks, or words no goal holds: a record correction or an applied answer may have renamed what it pointed at, and the fix is `asks.py set <id> bears_on=<what it bears on now>`. The dispatcher's call says what the ask bears on, in the record's words.
+
+## The sort at integrate
+
+No question of a cycle reaches the user straight from the role that raised it. Plan, execute and integrate write each `decision` ask with `:SORTED: no` (`asks.py add` does it whenever a cycle is open), and it is put to no one. At integrate, after the PM's pass, an Architect reads every unsorted ask of the change with the rest of the record and gives each one outcome (`flows/integrate.md` § 6a, `roles/architect.md` § Asks pass). The orchestrator writes the outcome into the file, from the pass's `asks-pass.org` and not from its hand-back, and gives no ask an outcome the pass did not:
+
+| Outcome | `:SORTED:` | What the orchestrator does |
+|---|---|---|
+| **Settled**: the record already holds the user's own answer (a goal or non-goal of the intent, a prior, a Decision that records the user's answer, the answer to an earlier ask) | `settled` | `asks.py set <id> status=declined sorted=settled decision="<the user's recorded words>" decision_readback="Settled by <where the record holds it>"`. Never put. |
+| **Decided**: the option the ask recommends is reversible, is what a scenario, a document or a Decision already states (or what the code already does for the same kind of case elsewhere), and edits no scenario, glossary term or goal | `decided` | `asks.py decide <id> --option <label> --matches "<what it matches>" --applied-via <ref>`: the file becomes a `confirmation`, applied, in `cycles/<cycle-id>/asks/`, with no options; its `* Answer` says what was applied without asking, what it matches, what was not taken, and that the user may object. The option is then applied as an answer naming it would be (§ Answer protocol). `decide` refuses an option the ask does not recommend. |
+| **A case** of a family (§ Families) | `case` | `asks.py set <id> sorted=case family=<family ask id>`. Never put while the family ask is open. |
+| **Left** for the user: anything else | `left` | `asks.py set <id> sorted=left`. The dispatcher puts it once integrate has handed back. |
+
+Three kinds of `decision` ask are not sorted. One whose `blocks` names `plan` is the user's by rule, a design-round question or the MVP decision: `asks.py add` writes it `left` inside a cycle and with no `:SORTED:` outside one, and it is asked as its flow says (`flows/design.md` § 5, `templates/hardening.md`). One integrate writes after its asks pass is given `"sorted": "left"`: an ask on a task that may be obsolete (`flows/integrate.md` § 7). One the inline path files is the user's at once (`flows/inline.md`: `"sorted": "left"` while a cycle is open).
+
+`state.py status` lists only the asks to put; the unsorted ones and the cases are named in `inbox.held`. `state.py gate integrate` refuses while an ask is unsorted (`asks_sorted`). A decided ask the user objects to is reversed like any decision: a new ask with `:REVISED_FROM:`.
+
+The user's decision of 2026-11-25 (the skills workspace's `refinements.org`): "we can't put blocking asks to the user immediatly as that would break a core element of this redesign: not peppering the user with asks about behavior at the edge of the implementation." The cost named then: a task blocked on an ask slips to the next cycle, even when the user is at the keyboard.
+
+## Families
+
+Several asks that one rule could settle are a **family**, and the user is asked about a family once: one **family ask** proposes the rule, with the **case asks** as its evidence, so behaviour is decided from the goals downward and not one edge at a time.
+
+- **When one opens.** At the sort, an unsorted ask and another `decision` ask of the change, open or already answered, name the same scenario or the same term in `:BEARS_ON:`, or were raised from work on the same seam row (the seam row catches a family where the spec is silent and each ask names only a goal). Two asks that share only a goal open no family. The asks pass proposes the rule and says what it decides for each case; when it finds no one rule that settles them, each ask is left for the user on its own.
+- **The family ask** is written by the orchestrator from the pass's file (`asks.py add`): a `decision` ask whose title asks whether the rule should hold, with `"cases": [<case ids>]` and `"sorted": "left"`. Its `* What happened` has one line per case: what happened, and for a case already answered, what the user answered. Its first option is the rule, in what the user would notice; at most two other rules follow; its last option is `Decide each case on its own`, which is this ask's do-nothing option. Its `blocks` names everything its open cases block. Its `bears_on` is the scenario or term the cases share, or, for cases that share only a seam row, the goal that row serves.
+- **A case** keeps its file: `:SORTED: case`, `:FAMILY: <family ask id>`, still `open`, never put while the family ask is open. A later unsorted ask on the same thing joins the open family: `asks.py set <id> sorted=case family=<family ask id>`, and the family ask gains its line and what it blocks (`asks.py set <family ask id> cases=… blocks=… observed=…`). No second family ask is written.
+- **A rule the user adopts** is appended to the overlay's `priors.md` in the words of the option chosen, naming the family ask (`overlay.md` § Priors). Applying the family ask does for each case what the rule says and releases the tasks the cases blocked; each open case is `asks.py set <case id> status=superseded`, which moves it to its cycle's `asks/`. A later question the rule answers is settled by the prior, with no ask.
+- **`Decide each case on its own`**: no rule is recorded; the family ask is `applied`, its `applied_via` naming the cases released; each open case is `asks.py set <case id> sorted=left`, its `:FAMILY:` kept, and is put on its own. A case that carries the `:FAMILY:` of a settled family ask joins no later family.
+
+The record: over cycles 4 to 6 of one change the user was put ten asks raised from one seam row, each one more edge of how grants combine, and answered most of them from principles they had already stated (gptel `agents`, 2026-10-30).
 
 ## Answer protocol
 
@@ -115,7 +163,11 @@ The one list of where the orchestrator reads the inbox; the flows and `SKILL.md`
 
 ## The inline rule
 
-For every phase; this is the one statement of when a question blocks the session, and the flows point here. The blocking call (`AskUserQuestion`) is for an `environment` ask, and for an ask that blocks work waiting now while the user is present: its `:BLOCKS:` names a task or a merge of the current phase (in execute, a merge in this batch or a task not yet spawned; in plan, a task of this batch; on the inline path, its own commit), or `plan` (the design round's open questions, the MVP decision). An ask whose `:BLOCKS:` is `next-plan`, `done` or absent never stops the session for its answer: while the user is present it is put after the blocking ones, one per call, with a `Not now` option that leaves it open. Every call offers `Not now`, a blocking ask's too; on a blocking ask it has the result the user's absence has (`SKILL.md` § The dispatcher's loop, steps 4 and 5); when the user is absent it is the file. Present means the user acted within the last 15 minutes of the session (by the timestamps of their messages; a session with no message from the user at all counts as absent). Otherwise, in every phase including integrate, the ask is the file: each task it blocks is set `status: blocked` with `state.py blocker <task> <ask-id>`, the orchestrator finishes everything that does not wait on it, passes the phase gate if it can (`blocked` counts as stopped) and moves on, and stops with a one-line pointer to the file only when the gate cannot pass. It never waits for the answer, with two exceptions: the design round's open questions are asked in full before plan, and the change waits for them when the user is absent (`flows/design.md` § 5; their `If unanswered` says the change waits, and the record shows the ones built on provisionally were the ones reversed); and the MVP decision, which the change waits for because hardening before the user has seen the MVP may be wasted (`templates/hardening.md`). One question per call, always. The call is the dispatcher's (`SKILL.md` § Two contexts): a phase agent has no user and cannot tell whether one is present, so it writes the file, finishes what does not wait, hands back `stopped` naming the ask, and is resumed once the answer is in the file, or, when the user is absent, resumed with "the user is absent" and carries on with the file as the ask. The record shows the 950-minute call was made at integrate, two hours after the user's last action, about a sentence in a spec that nothing waited on.
+For every phase; this is the one statement of when a question blocks the session, and the flows point here.
+
+**A `decision` ask raised in a cycle never stops the phase that raised it, and is put to no one before that cycle's integrate has sorted it** (§ The sort at integrate), whether the user is present or not. The ask is the file: each task it blocks is set `status: blocked` with `state.py blocker <task> <ask-id>`, the orchestrator finishes everything that does not wait on it, passes the phase gate (`blocked` counts as stopped) and moves on. Only when the gate cannot pass without the answer does the phase stop: it sets `asks.py set <id> sorted=left` and hands back `stopped` naming the ask, with a one-line pointer to the file.
+
+The blocking call (`AskUserQuestion`) is for an `environment` ask; for an ask whose `:BLOCKS:` is `plan` (the design round's open questions, the MVP decision); for the inline path's ask on its own commit; and for an ask a phase stopped on because its gate could not pass. After integrate hands back, the asks its sort left for the user are put while the user is present, one per call, those that block work first, with a `Not now` option that leaves the ask open. Every call offers `Not now`, a blocking ask's too; on an ask that blocks `plan` it has the result the user's absence has (`SKILL.md` § The dispatcher's loop, steps 4 and 5); when the user is absent the ask is the file. Present means the user acted within the last 15 minutes of the session (by the timestamps of their messages; a session with no message from the user at all counts as absent). An ask whose `:BLOCKS:` is `next-plan`, `done` or absent never stops the session for its answer. The session waits for an answer in two cases only: the design round's open questions are asked in full before plan, and the change waits for them when the user is absent (`flows/design.md` § 5; their `If unanswered` says the change waits, and the record shows the ones built on provisionally were the ones reversed); and the MVP decision, which the change waits for because hardening before the user has seen the MVP may be wasted (`templates/hardening.md`). One question per call, always. The call is the dispatcher's (`SKILL.md` § Two contexts): a phase agent has no user and cannot tell whether one is present, so it writes the file and goes on. The record shows the 950-minute call was made at integrate, two hours after the user's last action, about a sentence in a spec that nothing waited on.
 
 ## Commit rule
 
@@ -131,15 +183,16 @@ A new ask is then a new file in `git status`; an answer is a diff of one section
 
 ## Chat
 
-The chat still carries, from the dispatcher: a new inbox file (one line: the id, the question, the path, read from `state.py status` after a hand-back); a readback when one is needed; an `environment` call; a stop with the one-line pointer. Asks come first; phase results follow, or go in a separate message. Narration is unchanged.
+The chat still carries, from the dispatcher: an ask to put (one line: the id, the question, the path, read from `state.py status` after a hand-back; an unsorted ask or a case is not in that list and is not relayed); a readback when one is needed; an `environment` call; a stop with the one-line pointer. Asks come first; phase results follow, or go in a separate message. Narration is unchanged.
 
 ## What a finding must carry
 
-A role that routes a finding to the user (`roles/reviewer.md` `route-to-user`, `roles/architect.md` interface-drift against a stale doc, `roles/implementor.md` stop-and-ask) writes, in the finding, the three things the orchestrator cannot infer from the diff:
+A role that routes a finding to the user (`roles/reviewer.md` `route-to-user`, `roles/architect.md` interface-drift against a stale doc, `roles/implementor.md` stop-and-ask) writes, in the finding, the four things the orchestrator cannot infer from the diff:
 
 - what the feature, flag or rule is for (a sentence; the orchestrator rewrites it for the reader),
 - its kind and evidence (`templates/architect-finding.md` § Kind),
-- what it blocks: a task, a merge, the next plan, the change's done, or nothing.
+- what it blocks: a task, a merge, the next plan, the change's done, or nothing,
+- what it bears on (`bears_on`): one scenario, glossary term or goal, the narrowest that exists (§ What an ask bears on).
 
 A finding routed to the user without these is not asked as it stands. When the gap is a matter of reading (the flag's help text, the doc the finding cites, whether the ledger has entries), the orchestrator fills it; when it is a matter of redoing the analysis, the finding goes back to the role. A PM candidate question in its hand-back is the same: the orchestrator writes its file, since the PM does not read code.
 
@@ -217,6 +270,8 @@ As this template writes it, at `<change-dir>/inbox/ask-cycle-1789935943-3.org`, 
 :RAISED_BY: architect
 :REF: cycles/cycle-1789935943/premise-check.md
 :HAPPENED: no
+:BEARS_ON: term: stamp
+:SORTED: left
 :END:
 #+TITLE: Should each bookmark stamp carry a format version number from the start?
 
@@ -258,7 +313,7 @@ The answer is free text that states a rule, so it gets the readback and the line
 - It does not copy the file into the handshake. The handshake lists the open and resolved asks by id and path (`templates/handshake.md`); plan reads each file.
 - It does not render a per-cycle page. The index is `asks.py inbox`; the applied-without-asking list is the set of files in `cycles/<cycle-id>/asks/`; the decisions are the files' `* Answer` and `* Readback` sections. Restore a page if a live cycle shows the reader wants one.
 - It does not create disposition tasks (see "Blocking without a second artifact").
-- It does not count ask quality. Answers outside the offered options, reversals and clarification requests are visible in the files; counting them is deferred until a cycle shows the need.
+- It does not judge ask quality. `asks.py counts` reads from the files how each cycle's asks were sorted and how many answers took the recommendation, and integrate journals its line (`flows/integrate.md` § 6a); answers outside the offered options, reversals and clarification requests are visible in the files, and counting them is deferred until a cycle shows the need.
 
 ## Measurement
 
