@@ -697,8 +697,9 @@ def bearing_problem(ch, ask):
         return None if ch.intent()["exists"] else "bears on the intent, and the change has none"
     if m := re.fullmatch(r"term:\s*(\S.*)", b):
         path = os.path.join(ch.worktree, "docs", "glossary.org")
-        terms = ([_plain(l[2:]) for l in open(path, encoding="utf-8").read().splitlines() if l.startswith("* ")]
-                 if os.path.exists(path) else [])
+        # A term is a `* <term>` heading (templates/glossary.md) or, as some glossaries list them, a `- *<term>*` item.
+        text = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+        terms = [_plain(a or b) for a, b in re.findall(r"^\* (.+)$|^- \*([^*\n]+)\*", text, re.M)]
         return None if _plain(m.group(1)) in terms else f"docs/glossary.org has no term {m.group(1)!r}"
     if m := re.fullmatch(r"goal:\s*(\S.*)", b):
         intent = ch.intent()
