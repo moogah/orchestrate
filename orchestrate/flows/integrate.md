@@ -101,7 +101,7 @@ The Architect writes that one file and hands back one line (`asks-pass <cycle-id
 
 1. `settled` → `asks.py set <id> status=declined sorted=settled decision="<the recorded words>" decision_readback="Settled by <where>"`.
 2. `decided` → `asks.py decide <id> --option <label> --matches "<what it matches>" --applied-via <ref>`, then apply the option as an answer naming it would be applied (`templates/ask.md` § Answer protocol): work off the main path is a `decision (hardening)` entry, work on it a candidate in § 7, a spec or design sentence it settles a record correction; the tasks the ask blocked return to `ready`.
-3. A family → one family ask written with `asks.py add` from the rule the pass proposes (`"cases"`, `"sorted": "left"`, the union of the cases' `blocks`), then `asks.py set <case id> sorted=case family=<family ask id>` for each open case. A case that joins a family ask already open: that ask's `cases`, `blocks` and `* What happened` gain it.
+3. A family → one family ask written with `asks.py add` from the rule the pass proposes (`"cases"`, `"sorted": "left"`, the union of the cases' `blocks`; three options at most: the rule, one other rule the pass names, `Decide each case on its own`), then `asks.py set <case id> sorted=case family=<family ask id>` for each open case, and `state.py blocker <task> <family ask id>` for each task the cases block. A case that joins a family ask already open: that ask's `cases`, `blocks` and `* What happened` gain it.
 4. `left` → `asks.py set <id> sorted=left`.
 
 Then one journal line with how the cycle's asks were sorted: `asks.py counts` prints it as `line`, and `state.py note note "<line>" --by orchestrator` records it. Nothing in it is judged: the counts are read from the files.

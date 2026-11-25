@@ -1067,7 +1067,9 @@ def where(ch):
     out["intent"] = {"approved": intent["approved"], "status": " ".join(intent["status"]) or None}
     inbox = ch.asks()
     waiting = [i for i, _ in answered_waiting(ch)]
-    out["inbox"] = {"open": sum(a.status == "open" for a in inbox), "answered": waiting,
+    # `open` counts what `asks` lists as open: a held ask is not among the open decisions (dispatcher § An unsorted
+    # ask or a case is never put).
+    out["inbox"] = {"open": sum(a.status == "open" and not a.held for a in inbox), "answered": waiting,
                     "held": [a.id for a in inbox if a.held]}
     # Every ask still waiting, those that block work first (SKILL.md § The dispatcher puts the rest in this order).
     # An unsorted ask and a case of a family are held: counted above, listed nowhere, put to no one.
