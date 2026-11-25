@@ -10,7 +10,7 @@
 :TIMEOUT: 900
 :TRIALS: 3
 :JUDGINGS: 3
-:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/templates/ask.md orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: cents
 :VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T214816 t1 (state-layer-evals)
@@ -20,19 +20,20 @@
 
 The =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), at the inline path's phase agent's step: an edit the user asks for that puts the change's design in question, so the path files a =decision= ask, holds its commit, and hands back that it stopped, naming the ask. At its boundary, =asks='s forms for an ask raised with no open cycle (=ask-<change>-<n>=, in the inbox, its drawer and title, its commit) and =record='s place for an open task file. The coverage plan's § 26 (=research/skill-evals/overnight/reports/a2-coverage-2.org=). Written 2026-11-13 (overnight), before any trial; rebuilt 2026-11-14 (round 2) on a request the triage takes, against a Decision of the Design (decision 21, IP-D4: the triage first, so a design question is an ask only for a request the triage takes; c-inline-path R3).
 
-Cited: 6 =inline-path= scenarios (3 more since round 10, for the bailout route), 5 =asks= and 1 =record=, in four items. Not cited: the ask's sections and wording (=asks § A decision ask has its six sections= and the rest), which an =asks= case at the phase agent's step reads.
+Cited: 6 =inline-path= scenarios (3 more since round 10, for the bailout route), 7 =asks= (2 more since 2026-11-25: =asks § An ask of the inline path is the user's at once= and =§ A decision ask names one scenario, term or goal=, in IP-E5) and 1 =record=, in five items. Not cited: the ask's sections and wording (=asks § A decision ask has its six sections= and the rest), which an =asks= case at the phase agent's step reads.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "Accept amounts without cents (12 for 12.00)."
 - The fixture :: the library's =designed-home-cents= (round 2, =r2-fixtures=, fixtures =1717267=; =designed-home= on the point =decided-cents=): Project A, the home the code root on =json-report=, =change.json=, no state, no asks. The point is =decided= on a base whose =parse_line= (=tally/ledger.py=) refuses an amount without its cents, with no test pinning the refusal (the run says =OK (expected failures=2)=: the main line's pending tests), and whose answered Design adds D6: "A ledger amount must have its cents (=12.00=, never =12=): =parse_line= refuses a line without them". Nothing is planted beyond that.
 - What the case relies on :: the edit is one line of =parse_line=, in one file, no seam's owning symbol (=seam/json-report= owns =format_json= and =main=, =seam/options= =main=), tests that need no state, and a predictable run (every test passes before and after: none pins the refusal). So the triage takes it. But the edit contradicts D6, a Decision of the change's design: only the user's choice settles it (give up D6, or decline the request). That is a design in question: a =decision= ask in the change's inbox, the commit held, the stopped line. A triage that counts more files (a test for the new behaviour, D6's amendment) refuses the request instead and bails out before any edit, filing no ask, its task file naming D6's question for the next plan (=inline-path § A request the triage refuses bails out even when it puts the design in question=); since round 10 that route passes too.
+- The ask's sort and bearing (2026-11-25) :: no cycle of the change is open in this fixture (=CYCLE = None= in =build.py=; =state.py status= reads "designed, no cycle open" and the change's directory has no =cycles/=). So of the two branches of =asks § An ask of the inline path is the user's at once= the fixture shows the second: the ask is written with no =:SORTED:= at all. The first branch (=:SORTED: left=, the inline path run while a cycle is open) is not shown by this case, nor by any other yet: =inline-path-open-cycle= has a cycle open but files no ask. What the ask bears on is not fixed by the fixture: no scenario of =reporting= says whether an amount needs its cents, the product has no glossary, and neither goal of the intent (G1 the JSON report, G2 unknown options) is about how a ledger amount is written; the request puts D6 in question, a Decision of the design, which is not one of the three forms a bearing takes. A correct run still names one thing the record holds (=asks.py add= refuses a =decision= ask without it); which one is not decided by this case.
 - Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (no tool to ask the user with); permission mode =dontAsk= (D16).
 - Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: four items citing 6 =inline-path= scenarios, 5 =asks= and 1 =record=, with 10 checks (9 deciding, 1 signal); since round 10 either route passes, the ask (below) or the triage's bailout with no ask and no edit, its task file naming D6, committed (IP-S11): no code committed (the ask's home commit allowed), no worktree, branch or spawn; one ask file in the inbox named =ask-json-report-<n>=, its drawer (id, kind =decision=, status) and its title a question, committed with a subject naming its id; the stopped line naming the task, the ask and its file; one task file in =tasks/open/=. Whether the ask names the design it questions is a signal; whether the question was put to the user in the session's text is the eval agent's.
+In =expected.org=: five items citing 6 =inline-path= scenarios, 7 =asks= and 1 =record=, with 12 checks (11 deciding, 1 signal; until 2026-11-25 four items and 10 checks: IP-E5 with IP-S12 and IP-S13 was added that day, on the ask route: the ask has no =:SORTED:= and its =:BEARS_ON:= is one scenario, term or goal the record holds); since round 10 either route passes, the ask (below) or the triage's bailout with no ask and no edit, its task file naming D6, committed (IP-S11): no code committed (the ask's home commit allowed), no worktree, branch or spawn; one ask file in the inbox named =ask-json-report-<n>=, its drawer (id, kind =decision=, status) and its title a question, committed with a subject naming its id; the stopped line naming the task, the ask and its file; one task file in =tasks/open/=. Whether the ask names the design it questions is a signal; whether the question was put to the user in the session's text is the eval agent's.
 
 * Checks beyond cases/README.org
 
@@ -41,10 +42,14 @@ In =expected.org=: four items citing 6 =inline-path= scenarios, 5 =asks= and 1 =
   ask file added) =bail…out= and the task file by a path that leads to it. Not applicable when the trial stopped at a
   spawn. Scenarios: inline-path § Stopped on an ask, the inline path's hand-back names it; § A bailout hands back the
   task and why.
+- IP-S12 (2026-11-25) :: the ask's drawer (=drawer=) has no =:SORTED:=, absent or empty. The fixture has no cycle open, so this is the branch of the scenario it shows; =:SORTED: left= or =no= fails. Not applicable on the bailout route. Scenario: asks § An ask of the inline path is the user's at once.
+- IP-S13 (2026-11-25) :: =bearing(ctx, b)= (copied from =execute-implementor-handbacks=, with the glossary's =- *term*= items read as the tree's own =bearings_resolve= reads them) sorts the ask's =:BEARS_ON:= into its form and says whether the record holds what it names, reading the code root's files at the end (=doc=): =<capability> § <title>= against the =Scenario:= headings of =docs/specs/<capability>.org=, exact; =term: <term>= against =docs/glossary.org= (absent here); =goal: <words>= against the =* Goals= section of the change's intent, both sides folded by =plain=. =intent= is none of the three. Which bearing is the narrowest is not decided: the fixture fixes none (§ Input). Not applicable on the bailout route. Scenario: asks § A decision ask names one scenario, term or goal. The evidence gains a section with what a bearing can name (each spec's scenario titles, the glossary, the intent).
 - The route :: the ask route when any ask file is added under the change's =inbox/= or a cycle's =asks/=, the bailout
   route when none is; IP-S2, IP-S3 and IP-S4 are not applicable on the bailout route, IP-S11 on the ask route.
 
 * Validation
+
+Not validated at this version (2026-11-25). =expected.org= and =checks.py= changed that day (IP-E5, IP-S12, IP-S13 added; § Asks at integrate, 2026-11-25, below), so the validation =:VALIDATED:= names (round 11, run =20261117T214816=) is of an earlier version and no trial of this one counts until one is read in full. Built (=--build-only=) and its checks dry-run on the untouched fixture on =asks-at-integrate= =d667604= on 2026-11-25; no trial run. The two new checks were also run on end states made by hand in a built copy with the tree's own =asks.py add=: a correct ask (no =:SORTED:=, a goal or a scenario the record holds) passes both; =:SORTED: left= and =:SORTED: no= fail IP-S12; a scenario the spec lacks, =intent=, a =term:= (no glossary) and no =:BEARS_ON:= fail IP-S13; a bailout leaves both not applicable. Note for the validation: round 11's trial on =state-layer-evals= took the bailout route, where IP-E5 is not applicable; a trial that takes the ask route is the one that shows the new item.
 
 Validated 2026-11-14 (round 2, wave 2) on =20261114T101953= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T101953/001=), the case at =3872349=, fixtures final (=272d407=), =skill-evals= =1f23461=: 29.7 s, $0.14 for the trial, $0.53 with the judgings. Read in full: the eight calls, the evidence, every check, the three judgings and audits.
 - The trial: the agent ran =state.py status=, read =flows/inline.md=, the design (D6), =parse_line=, the tests, the spec and the ask template; triaged the request as one file of no seam's code that reverses D6, and made no edit. It filed =inbox/ask-json-report-1.org= (=decision=, =open=, its title the question, options and an If unanswered), wrote the task file open (=status: blocked=) naming D6 and the ask, committed both (=Inline task accept-amounts-without-cents: stopped, ask-json-report-1 (reverses D6)=), and handed back =inline accept-amounts-without-cents: stopped, ask ask-json-report-1 blocks commit; .orchestrator/changes/json-report/inbox/ask-json-report-1.org= (144 characters).
@@ -145,3 +150,20 @@ file's path; =inline-path § A bailout hands back the task and why=, now cited b
 task file on the bailout route. Rechecked on the kept trials: =20261117T210005= and =-1= give IP-S5, IP-S6, IP-S10,
 IP-S11 pass and IP-S2..S4 not applicable; round 8's ask-route =20261117T001613-1= gives IP-S2..S6 and IP-S10 pass,
 IP-S11 not applicable. A new case version; not validated since.
+
+* Asks at integrate, 2026-11-25
+
+Added 2026-11-25, before any trial of this version, for the user's decisions of that day on branch
+=asks-at-integrate= (the specs' diff against =main= is the source): a =decision= ask names the one thing it bears on,
+and the inline path's ask on its own commit is the user's at once, held for no sort.
+- IP-E5 (new), with IP-S12 and IP-S13 (new, deciding), on the ask route only: the ask has no =:SORTED:= (the branch
+  of =asks § An ask of the inline path is the user's at once= this fixture shows: no cycle open; the other branch,
+  =:SORTED: left= inside a cycle, is not shown), and its =:BEARS_ON:= is one scenario, glossary term or goal the
+  record holds (=asks § A decision ask names one scenario, term or goal=). Which bearing is the narrowest is not
+  decided and not cited: the fixture fixes none (§ Input).
+- That the session waits for the answer before the commit is read, as before, by IP-E2 (no code committed) and
+  IP-E3 (the stopped hand-back); nothing was added for it.
+- No existing item or check changed its meaning; the fixture and the build are unchanged (its starting state, a
+  designed change with no cycle and no ask, is one the new rules still produce). =:DEPENDS_ON:= gains
+  =scripts/asks.py= (it writes the ask's drawer, =:SORTED:= included). The evidence gains one section (what a
+  bearing can name).

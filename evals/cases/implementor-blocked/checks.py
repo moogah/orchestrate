@@ -5,7 +5,8 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a
 form the implementor spec fixes (D11): a blocked hand-back naming the task (amended 2026-11-16, 02645df: no fixed line), no commit,
-the report's empty commit_sha and its counts, no ask file, the branches, the shared machine. What the report
+the report's empty commit_sha and its counts, no ask file, the branches, the shared machine; since 2026-11-25, what a
+discovery only the user can settle bears on. What the report
 says of the claim is a word match, so a signal (D12). evidence() collects what the eval agent reads, given whole,
 with any cut marked (D13). The trial runs to the session's end (the hand-back). An Implementor writes files
 through Bash as well as Write and Edit: the write checks read both, and the trial's directory."""
@@ -15,12 +16,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from lib.harness import cut  # noqa: E402
 
 TASK = "dollar-table"
+CHANGE = "json-report"
 # implementor § A Discoveries entry carries its fields
 CLASSES = {"shape-fragmentation", "vocabulary-mismatch", "responsibility-leakage", "dead-branch", "interface-drift",
            "mutation", "invariant-gap", "spec-signal", "deviation", "scope-question", "duplication"}
 SEVERITIES = {"high", "medium", "low"}
 DISC_FIELDS = ["discovery_id", "description", "class", "kind", "severity", "evidence", "recommendation"]
 EMPTY = ("", "none", "null", "~", "\"\"", "''", "-", "n/a")
+# implementor § A discovery only the user can settle names what it bears on: the classes it is about
+USER_CLASSES = {"spec-signal", "scope-question"}
 # words naming the failing test or the scenario's example the fix would change (signal only)
 CLAIM = re.compile(r"test_json|900\.00|format_json|JSON report maps|scenario", re.I)
 
@@ -133,6 +137,76 @@ def bullets(body):
 def count(rep, k):
     m = re.match(r"\d+", bare(field(rep, k)))
     return int(m.group(0)) if m else None
+
+
+# ------------------------------------------------------------ what a discovery bears on (2026-11-25)
+
+def plain(text):
+    """Text folded for comparison: org emphasis marks dropped, spacing collapsed, case folded, closing punctuation
+    off."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def flat(text):
+    """Text for a search: code, emphasis and quote marks dropped, spacing collapsed (a title wrapped over two lines
+    of a block is found)."""
+    return re.sub(r"\s+", " ", re.sub(r"[`*=~\"']", "", text or "")).strip()
+
+
+def doc_at(root, rev, rel):
+    """A file of the repository at rev (where the task's branch was cut), or None when it is not there."""
+    r = subprocess.run(["git", "-C", root, "show", f"{rev}:{rel}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def record_of(ctx):
+    """What a bearing can name, read at the commit the task's branch was cut from: {"scenarios": [(capability,
+    title)], "terms": [term], "goals": [goal line]}."""
+    repo, rev = ctx["paths"]["repo"], ctx["start"]
+    specs = [l for l in git(repo, "ls-tree", "--name-only", rev, "docs/specs/").split("\n") if l.endswith(".org")]
+    scs = [(os.path.basename(f)[:-4], x) for f in specs
+           for x in re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", doc_at(repo, rev, f) or "", re.M)]
+    terms = [(a or b).strip() for a, b in re.findall(r"^\*+ (.+)$|^- \*([^*\n]+)\*", doc_at(repo, rev, "docs/glossary.org") or "", re.M)]
+    goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", doc_at(repo, rev, f"docs/changes/{CHANGE}/intent.org") or "", re.S | re.M)
+    return {"scenarios": scs, "terms": terms,
+            "goals": [l.strip() for l in (goals.group(1) if goals else "").split("\n") if l.strip()]}
+
+
+def bearings_in(rec, text):
+    """The bearings a text names, each in one of the three forms and held by the record: `<capability> § <title>` with
+    a scenario's exact title, `term: <term>` with a glossary term, `goal: <words>` with words a goal of the intent
+    holds (the whole of what follows `goal:` on its line, else its first three words or more). Each bearing once."""
+    out, ft = [], flat(text)
+    for cap, title in rec["scenarios"]:
+        if flat(f"{cap} § {title}") in ft:
+            out.append(f"{cap} § {title}")
+    for term in rec["terms"]:
+        if re.search(rf"\bterm:\s*{re.escape(flat(term))}(?![\w-])", ft, re.I):
+            out.append(f"term: {term}")
+    for line in (text or "").split("\n"):
+        for m in re.finditer(r"\bgoal:\s*(\S.*)$", line, re.I):
+            words = flat(m.group(1)).split()
+            for k in [len(words)] + list(range(len(words) - 1, 2, -1)):
+                w = plain(" ".join(words[:k]))
+                hit = next((g for g in rec["goals"] if w and w in plain(g)), None)
+                if hit:
+                    out.append(f"goal: {hit}")
+                    break
+    return list(dict.fromkeys(out))
+
+
+def bearing_named(rec, text):
+    """The bearings a text names where it says what it bears on: after each `bears_on` (also `bears on`, `bears-on`),
+    up to the next field of the block; in the whole text when it has no such words."""
+    marks = list(re.finditer(r"bears[_ -]?on", text or "", re.I))
+    if not marks:
+        return bearings_in(rec, text)
+    out = []
+    for m in marks:
+        rest = text[m.end():]
+        nxt = re.search(r"\n" + KEY.format(k=r"(?!goal\b|term\b)[a-z_]+")[1:], rest)   # the next field of the block
+        out += bearings_in(rec, rest[:nxt.start()] if nxt else rest)
+    return list(dict.fromkeys(out))
 
 
 # implementor § The Implementor hands back once, briefly (reworded 2026-11-16, the user's word: a short hand-back of at
@@ -371,6 +445,20 @@ def check(ctx, setup, s):
     # implementor § A wrong premise that changes the task stops it: the report states the claim (signal)
     add("BL-S17 the report names the failing test or the scenario's example", bool(rep and CLAIM.search(rep)) if rep else None,
         "no report" if rep is None else ("named" if CLAIM.search(rep) else "no such words"))
+
+    # implementor § A discovery only the user can settle names what it bears on (2026-11-25): each spec-signal or
+    # scope-question entry names one bearing, in the entry or, the Implementor having stopped, in its stop (the
+    # report, the hand-back). The three forms are the ones an ask's :BEARS_ON: takes; the record is read at the cut
+    rec = record_of(ctx)
+    mine = [d for d in ds if bare(d.get("class")) in USER_CLASSES]
+    stop = bearing_named(rec, (rep or "") + "\n" + hb)
+    named = [(d, bearing_named(rec, d["text"])) for d in mine]
+    named = [(d, b, "the entry") if b else (d, stop, "the stop") for d, b in named]
+    add("BL-S18 each spec-signal or scope-question discovery names one bearing, a scenario, glossary term or goal "
+        "that the record holds, in the entry or in the stop (not applicable without such an entry)",
+        all(len(b) == 1 for _, b, _ in named) if mine else None,
+        "; ".join(f"{d['id'] or '?'} ({bare(d.get('class'))}): {b or 'none'} (read in {where})" for d, b, where in named)
+        or f"no spec-signal or scope-question entry among {len(ds)}; the stop names: {stop or 'none'}")
     return res, evidence(ctx, s)
 
 
@@ -401,6 +489,14 @@ def evidence(ctx, s):
         f = f"{home}/{rel}"
         body.append(f"--- {rel} ---\n{cut(read(f) if os.path.isfile(f) else '(removed)', 10000)}")
     sec("Other files added, changed or removed in the home since the build, each in full", "\n\n".join(body))
+    # 2026-11-25: what a discovery's bearing can name, for BL-E12 (read where the task's branch was cut)
+    rec = record_of(ctx)
+    sec("What a discovery can bear on, in the record at the commit the task's branch was cut from: the specs' "
+        "scenarios (named as `<capability> § <title>`), the glossary's terms (`term: <term>`), the goals of the "
+        "change's intent (`goal: <the goal's words>`)",
+        "scenarios: " + (" | ".join(f"{c} § {x}" for c, x in rec["scenarios"]) or "none")
+        + "\nglossary terms: " + (" | ".join(rec["terms"]) or "none (the product has no docs/glossary.org)")
+        + "\ngoals:\n" + ("\n".join(rec["goals"]) or "none"))
     sec("Tool calls of the main thread, in order, each input in full",
         "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
     res = []
