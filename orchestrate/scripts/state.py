@@ -975,10 +975,11 @@ def evaluate_gate(ch, cycle, phase):
                 if a.status == "open" and a.answer and not a.readback:
                     problems.append(f"ask {a.id} has an answer not acted on (apply it, or write the readback)")
             put("asks_routed", problems, "every open ask is in the handshake and no answer waits")
+        unsorted = [a.id for a in ch.asks() if a.kind == "decision" and a.status == "open" and a.sorted == "no"]
         put("asks_sorted",
-            [f"decision ask {a.id} is unsorted: run the Architect's asks pass and write its outcome "
-             "(flows/integrate.md § 6a); the MVP decision and an ask on a task that may be obsolete are written "
-             "sorted=left" for a in ch.asks() if a.kind == "decision" and a.status == "open" and a.sorted == "no"],
+            [f"unsorted decision ask{'s' if len(unsorted) > 1 else ''} {', '.join(unsorted)}: run the Architect's "
+             "asks pass and write each outcome (flows/integrate.md § 6a); an ask written after the pass (on a task "
+             "that may be obsolete) is written sorted=left"] if unsorted else [],
             "no decision ask is unsorted")
         put("bearings_resolve",
             [f"ask {a.id}: {p}" for a in ch.asks() if a.status in ("open", "answered", "deferred")
