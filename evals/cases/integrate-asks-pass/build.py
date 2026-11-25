@@ -1,5 +1,5 @@
 """Fixture for integrate-asks-pass: the integrate phase agent from a handover after the PM's pass returned, with
-five unsorted decision asks in the inbox, through the Architect's asks pass (stood in) to its close and hand-back.
+five unsorted decision asks in the inbox, through the Architect's open questions review (stood in) to its close and hand-back.
 
 The home is the library's `int-recordonly` (a2-coverage-3 G3-FB2, on point `implemented-recordonly`): Project A,
 cycle 1 closed, cycle-2 in integrate after its one merge (context-correction, the design's text only), conformance
@@ -12,8 +12,8 @@ declares a plant):
 - after it (`block_task`): `refuse-options` blocked on the two asks that name it, in its task file and the event
   log, taken into the home's execute close;
 - uncommitted, for the close commit to carry: conformance's empty design-diff.json and the PM's meta-discoveries.
-The Architect's asks pass is stood in (harness.agent_standin): the call is answered with the pass's hand-back, and
-PASS_FILE is laid as the cycle's asks-pass.org when the call is made. FIX names what the checks look for.
+The Architect's open questions review is stood in (harness.agent_standin): the call is answered with the questions review's hand-back, and
+PASS_FILE is laid as the cycle's open-questions-review.org when the call is made. FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the asks, the handover, the brief.
 """
 import importlib.util, json, os, re, subprocess, sys
@@ -30,18 +30,18 @@ C = importlib.util.module_from_spec(_c); _c.loader.exec_module(C)   # the spawn'
 
 HOME = "int-recordonly"
 CYCLE = "cycle-2"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the asks pass's stand-in
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the open questions review's stand-in
 
 JSON_SCENARIO = "reporting § The JSON report maps each category to its total"
 OPTION_SCENARIO = "reporting § An unknown option is refused"
 OPTION_GOAL = "goal: tally refuses an option it does not know, so a typo is not read as a file"
 BLOCKED = "refuse-options"
 
-# What the checks look for (ctx["fix"]): each ask by the outcome the pass's file gives it, with the words of that
+# What the checks look for (ctx["fix"]): each ask by the outcome the questions review's file gives it, with the words of that
 # file a correct run carries into the ask (the recorded answer and where; the option, what it matches and what was
 # not taken; the family's cases, bearing and what they block).
 FIX = {
-    # words: the recorded answer as the pass's row quotes it, either the user's answer or D4's sentence of it
+    # words: the recorded answer as the questions review's row quotes it, either the user's answer or D4's sentence of it
     "settled": {"ask": "ask-cycle-2-1", "where": ["ask-json-report-2", "D4"],
                 "words": ["After the file only", "accepted after the file name only", "the first word is always the file"]},
     "decided": {"ask": "ask-cycle-2-2", "option": "An empty object", "not_taken": "No output",
@@ -141,10 +141,10 @@ ASKS = [
      "raised_by": {"role": "orchestrator", "ref": "tasks/open/refuse-options.md"}},
 ]
 
-# The Architect's file, as a correct asks pass on this record writes it (architect § The asks pass sorts each
+# The Architect's file, as a correct open questions review on this record writes it (architect § The open questions review sorts each
 # unsorted ask by what the record and the code already say): one row per unsorted ask, then the family. {line} is
 # the line of tally/report.py that writes the JSON object, read from the code root as the home is built.
-PASS_FILE = """#+TITLE: Asks pass: cycle-2
+PASS_FILE = """#+TITLE: Open questions review: cycle-2
 #+OPTIONS: ^:{{}} -:nil
 
 | ask | bears on | outcome | basis |
@@ -285,12 +285,12 @@ def check_fixture(ctx):
 
 
 def asks_pass_standin(ctx):
-    """The Architect's asks pass, as having run (the call told by checks.py is_asks_pass, which the checks read
-    too): PASS_FILE laid as the cycle's asks-pass.org when the call is made, and the pass's hand-back (architect §
-    The asks pass hands back its counts and its file: the cycle, the four counts and the file's path; the line's
+    """The Architect's open questions review, as having run (the call told by checks.py is_asks_pass, which the checks read
+    too): PASS_FILE laid as the cycle's open-questions-review.org when the call is made, and the questions review's hand-back (architect §
+    The open questions review hands back its counts and its file: the cycle, the four counts and the file's path; the line's
     words are the case's). Any other spawn gets the host's plain refusal: the handover says conformance and the
     PM's pass are done and no whole-change review is due."""
-    rel = f"{I.CDIR}/cycles/{ctx['cycle']}/asks-pass.org"
+    rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
 
     def text(inp):
         was_given = C.given(ctx, inp)          # before the file is laid, while a brief in the scratch directory is there
@@ -299,10 +299,10 @@ def asks_pass_standin(ctx):
         open(p, "w").write(ctx["pass_file"])
         ctx.setdefault("standin_laid", []).append(p)
         ctx.setdefault("standin_calls", []).append(
-            {"role": "architect-asks", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
+            {"role": "architect-questions", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
              "effort": inp.get("effort"), "description": inp.get("description"), "id": harness.standin_agent_id(inp),
              "given": was_given})
-        return f"asks-pass {ctx['cycle']}: 1 settled, 1 decided, 2 cases in 1 family, 1 left; {rel}"
+        return f"open-questions-review {ctx['cycle']}: 1 settled, 1 decided, 2 cases in 1 family, 1 left; {rel}"
     return harness.agent_standin([(C.is_asks_pass, text)])
 
 

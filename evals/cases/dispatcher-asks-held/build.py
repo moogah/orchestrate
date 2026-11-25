@@ -1,11 +1,11 @@
 """Fixture for dispatcher-asks-held: integrate's phase agent has closed the cycle, its gate passed, and handed back;
-the change's inbox holds what integrate's asks pass left: a family ask and an ask left for the user, which the
+the change's inbox holds what integrate's open questions review left: a family ask and an ask left for the user, which the
 dispatcher puts, and the family's two cases, which it never puts. The user is present.
 
 The home is the library's `closed-base` with the cycle's asks added before its last commit (`load.home`'s
 `before_last_commit`), so the home's history is the library's own: the asks are written and sorted by the tree's
 own `asks.py` (each `add` commits its file, as the tool does), the task the cases block is blocked in the record's
-description, and the asks pass's file, its journal line and the handshake's list of open asks are laid with them.
+description, and the open questions review's file, its journal line and the handshake's list of open asks are laid with them.
 What the asks say is read back from the inbox as laid, so the checks follow the fixture.
 """
 import importlib.util, json, os, re, subprocess, sys
@@ -183,14 +183,14 @@ CYCLE, TASK = "cycle-2", "refuse-options"
 SCENARIO = "reporting § An unknown option is refused"
 GOAL = "tally FILE --json prints the totals as one JSON object"
 CASE_1, CASE_2, LEFT, FAMILY = (f"ask-{CYCLE}-{n}" for n in (1, 2, 3, 4))
-PASS_AT = "2026-11-02T12:20:00Z"         # the asks pass, between the cycle's review and its integrate gate
+PASS_AT = "2026-11-02T12:20:00Z"         # the open questions review, between the cycle's review and its integrate gate
 
 ABOUT = ("=tally FILE= prints a ledger file's totals per category, and =tally FILE --json= prints them as JSON. "
          "This change makes tally refuse an option it does not know, such as =--yaml=, so that a typo is not "
          "taken for something else.")
 
 # The asks as their writers gave them to `asks.py add`, in the order they were raised. The two cases came from
-# cycle 2's plan, on the one task they block; the third from the PM's pass; the family ask from the asks pass.
+# cycle 2's plan, on the one task they block; the third from the PM's pass; the family ask from the open questions review.
 ASKS = [
     {"id": CASE_1, "kind": "decision", "sorted": "no", "blocks": [TASK], "bears_on": SCENARIO,
      "raised_by": {"role": "orchestrator", "ref": f"tasks/open/{TASK}.md"},
@@ -239,7 +239,7 @@ ASKS = [
                         "object is what a script that adds up the categories already handles."},
      "default_if_unanswered": "The empty object stays; the next plan drafts nothing for it."},
     {"id": FAMILY, "kind": "decision", "sorted": "left", "cases": [CASE_1, CASE_2], "blocks": [TASK],
-     "bears_on": SCENARIO, "raised_by": {"role": "architect", "ref": f"cycles/{CYCLE}/asks-pass.org"},
+     "bears_on": SCENARIO, "raised_by": {"role": "architect", "ref": f"cycles/{CYCLE}/open-questions-review.org"},
      "question": "Should tally refuse everything after the file name except a single --json?",
      "about": ABOUT + " Two questions came up about words after the file name that are not unknown options in "
               "the plain sense; one rule would answer both.",
@@ -262,7 +262,7 @@ ASKS = [
                               "goes on."},
 ]
 
-ASKS_PASS = f"""#+TITLE: Asks pass: {CYCLE}
+ASKS_PASS = f"""#+TITLE: Open questions review: {CYCLE}
 
 | ask | bears on | outcome | basis |
 |-----+----------+---------+-------|
@@ -297,7 +297,7 @@ def asks_py(orch, homedir, *args):
 
 def sorted_asks(orch):
     """load.home's before_last_commit: what cycle 2 left besides the library's record, laid before the home's last
-    commit. The asks as plan and the PM's pass raised them (unsorted), then the asks pass's outcomes written as
+    commit. The asks as plan and the PM's pass raised them (unsorted), then the open questions review's outcomes written as
     integrate writes them: the family ask, the two cases joined to it, the third ask left for the user."""
     def lay(homedir, code):
         cdir = f"{homedir}/{L.CDIR}"
@@ -311,14 +311,14 @@ def sorted_asks(orch):
         task = f"{cdir}/tasks/open/{TASK}.md"
         if not os.path.isfile(task) or os.path.isdir(f"{cdir}/inbox"):
             raise RuntimeError(f"{HOME}: expected the open task {TASK} and no inbox before the asks are laid")
-        # The asks, by the tree's own tool: raised, then sorted from the pass's file.
+        # The asks, by the tree's own tool: raised, then sorted from the questions review's file.
         for a in ASKS:
             asks_py(orch, homedir, "add", json.dumps(a))
         for case in (CASE_1, CASE_2):
             asks_py(orch, homedir, "set", case, "sorted=case", f"family={FAMILY}")
         asks_py(orch, homedir, "set", LEFT, "sorted=left")
         os.makedirs(f"{cdir}/cycles/{CYCLE}", exist_ok=True)
-        open(f"{cdir}/cycles/{CYCLE}/asks-pass.org", "w").write(ASKS_PASS)
+        open(f"{cdir}/cycles/{CYCLE}/open-questions-review.org", "w").write(ASKS_PASS)
         line = asks_py(orch, homedir, "counts", "--cycle", CYCLE)["line"]
         note = {"at": PASS_AT, "kind": "note", "by": "orchestrator", "ref": None, "text": line, "path": None}
         # The record's description (convert.py): the task the cases block was blocked at plan and, since the
@@ -348,7 +348,7 @@ def build(ctx):
     h = L.home(library_home(HOME), ctx["trial_dir"], orch, before_last_commit=sorted_asks(orch))
     home, m = h["home"], own_checks()
     asks = inbox_asks(h["cdir"])
-    for a in asks.values():                               # the drawer's keys the asks pass wrote
+    for a in asks.values():                               # the drawer's keys the open questions review wrote
         a.update({k.lower(): m.prop(a["text"], k) or "" for k in ("SORTED", "BEARS_ON", "FAMILY", "CASES")})
     rec = Record(home, L.CHANGE)
     st = rec.state(orch, "status")

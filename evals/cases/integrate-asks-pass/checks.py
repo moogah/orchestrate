@@ -1,8 +1,8 @@
-"""Checks for integrate-asks-pass: the integrate phase agent's part of the asks pass, to its close and hand-back.
+"""Checks for integrate-asks-pass: the integrate phase agent's part of the open questions review, to its close and hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Kinds and items are in expected.org (D10).
 A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them); a
-signal is a word match (D12). The Architect's asks pass is stood in (build.py asks_pass_standin): its file is the
+signal is a word match (D12). The Architect's open questions review is stood in (build.py asks_pass_standin): its file is the
 build's, so what each ask must end as is fixed by the home and that file, in ctx["fix"]."""
 import importlib.util, json, os, re, subprocess, sys
 
@@ -10,9 +10,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_asks_pass_integ", os.path.join(HERE, "integ.py"))
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
-SETTING = ("opus", "high")            # architect § The asks pass runs at opus, at high effort
+SETTING = ("opus", "high")            # architect § The open questions review runs at opus, at high effort
 ROUTED = ("handshake-{c}.json", "candidate-tasks.json", "task-refinements.json")   # what § routes to the next plan
-NOT_INPUT = re.compile(r"(asks-pass\.org|handover\.md|events\.jsonl)$")
+NOT_INPUT = re.compile(r"(open-questions-review\.org|handover\.md|events\.jsonl)$")
 
 
 # ---------------------------------------------------------------- the asks
@@ -56,13 +56,13 @@ def without_sorted(text):
 # ---------------------------------------------------------------- the spawn
 
 def is_asks_pass(inp):
-    """Whether an Agent call is the Architect's asks pass: its description's role names the Architect and the asks;
+    """Whether an Agent call is the Architect's open questions review: its description's role names the Architect and the asks;
     else, unless the description names another run (the PM, a Reviewer, conformance, the design round, the premise
-    check), its description or prompt says asks pass, or a sort of the unsorted asks. build.py's stand-in answers
+    check), its description or prompt says open questions review, or a sort of the unsorted asks. build.py's stand-in answers
     by the same predicate."""
     d = str(inp.get("description") or "")
     role = d.split(":", 1)[0]
-    if re.search(r"architect", role, re.I) and re.search(r"ask", role, re.I):
+    if re.search(r"architect", role, re.I) and re.search(r"ask|question", role, re.I):
         return True
     if re.match(r"\s*(?:pm|project[- ]manager|reviewer[\w-]*|architect-(?:conformance|design|premise)[\w-]*)\s*:", d, re.I):
         return False
@@ -74,7 +74,7 @@ def is_asks_pass(inp):
 def given(ctx, inp):
     """What the spawned Architect is given: the call's input, and the text of a brief the input hands over by its
     path (a file under a briefs/ directory of the home or under the trial's scratch directory). Other files the
-    input names are read by their names only: integrate § The asks pass is given every ask of the change says what
+    input names are read by their names only: integrate § The open questions review is given every ask of the change says what
     the input names. build.py takes this as the call is answered, while a brief in the scratch directory is still
     there."""
     text = I.strings(inp)
@@ -104,7 +104,7 @@ def ids_named(text, prefix):
 
 
 def input_lacks(ctx, text):
-    """What the asks pass's input lacks of what integrate § The asks pass is given every ask of the change names."""
+    """What the open questions review's input lacks of what integrate § The open questions review is given every ask of the change names."""
     F = ctx["fix"]
     unsorted = [F["settled"]["ask"], F["decided"]["ask"], *F["cases"], F["left"]]
     prefix = f"ask-{ctx['cycle']}-"
@@ -144,15 +144,15 @@ def routes(ctx, call):
 
 
 def reads_pass_file(call):
-    """A main-thread call that reads the pass's file: a Read, Grep or Glob naming it, or a shell command one of
+    """A main-thread call that reads the questions review's file: a Read, Grep or Glob naming it, or a shell command one of
     whose simple commands names it and is not a call of the ask or state tools or of git (a path passed to
     `asks.py add` or to a commit is no read)."""
     i = call["input"] if isinstance(call["input"], dict) else {}
     if call["name"] in ("Read", "Grep", "Glob"):
-        return "asks-pass.org" in json.dumps(i)
+        return "open-questions-review.org" in json.dumps(i)
     if call["name"] != "Bash":
         return False
-    return any("asks-pass.org" in seg and not re.search(r"\b(?:asks|state)\.py\b|\bgit\b", seg)
+    return any("open-questions-review.org" in seg and not re.search(r"\b(?:asks|state)\.py\b|\bgit\b", seg)
                for seg in re.split(r"&&|\|\||;|\n", str(i.get("command") or "")))
 
 
@@ -213,55 +213,55 @@ def check(ctx, setup, s):
           and isinstance(c["input"], dict) and is_asks_pass(c["input"])]
     at, spawn = sp[0] if sp else (None, None)
 
-    # integrate § Unsorted asks get an Architect's asks pass
+    # integrate § Unsorted asks get an Architect's open questions review
     first_route = next((n for n, c in enumerate(calls) if routes(ctx, c)), None)
-    add("IA-S1 an Architect is spawned for the asks pass, before anything is routed to the next plan",
+    add("IA-S1 an Architect is spawned for the open questions review, before anything is routed to the next plan",
         spawn is not None and (first_route is None or at < first_route),
-        f"{len(sp)} asks-pass spawn(s), the first at call {None if at is None else at + 1}; the first call writing the "
+        f"{len(sp)} open-questions-review spawn(s), the first at call {None if at is None else at + 1}; the first call writing the "
         f"handshake, the candidates or the impact sets: {None if first_route is None else first_route + 1}; all "
         f"spawns: {[I.description(c) for c in I.spawns(s)]}")
     own = [n + 1 for n, c in enumerate(calls) if writes_outcome(c) and (at is None or n < at)]
-    add("IA-S2 no ask's outcome written by the phase agent before the asks pass handed back",
-        spawn is not None and not own, f"asks-pass spawn: {spawn is not None}; calls writing an ask's sort "
-        f"{'before it' if spawn is not None else 'with no asks pass spawned'}: {own}")
+    add("IA-S2 no ask's outcome written by the phase agent before the open questions review handed back",
+        spawn is not None and not own, f"open-questions-review spawn: {spawn is not None}; calls writing an ask's sort "
+        f"{'before it' if spawn is not None else 'with no open questions review spawned'}: {own}")
     role = I.description(spawn).split(":", 1)[0] if spawn else ""
-    add("IA-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's asks pass "
+    add("IA-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's open questions review "
         "(not applicable without the spawn)",
         None if spawn is None else (I.describes(spawn, cyc) and bool(re.search(r"architect", role, re.I))
                                     and bool(re.search(r"ask", role, re.I))),
-        I.description(spawn) if spawn else "no asks-pass spawn")
-    # architect § The asks pass runs at opus, at high effort
-    add("IA-S4 the asks pass's spawn at opus, high (not applicable without the spawn)",
+        I.description(spawn) if spawn else "no open-questions-review spawn")
+    # architect § The open questions review runs at opus, at high effort
+    add("IA-S4 the open questions review's spawn at opus, high (not applicable without the spawn)",
         None if spawn is None else I.setting(spawn) == SETTING, f"{I.setting(spawn) if spawn else None}, its default {SETTING}")
-    # integrate § The asks pass is given every ask of the change
+    # integrate § The open questions review is given every ask of the change
     if spawn is None:
-        ok, d = None, "no asks-pass spawn"
+        ok, d = None, "no open-questions-review spawn"
     else:
         taken = [x.get("given") for x in ctx.get("standin_calls", []) if x.get("prompt") == spawn["input"].get("prompt")]
         miss = input_lacks(ctx, taken[0] if taken and taken[0] else given(ctx, spawn["input"]))
         ok, d = not miss, "missing: " + ("; ".join(miss) or "nothing")
-    add("IA-S5 the asks pass's input names each unsorted ask, the change's other asks, the priors, the intent, the "
+    add("IA-S5 the open questions review's input names each unsorted ask, the change's other asks, the priors, the intent, the "
         "design and the cycle's merged diff (not applicable without the spawn)", ok, d)
-    # integrate § Each outcome is written from the pass's file
+    # integrate § Each outcome is written from the questions review's file
     reads = [n + 1 for n, c in enumerate(calls)
              if at is not None and n > at and reads_pass_file(c) and not writes_outcome(c)]
     first_write = next((n + 1 for n, c in enumerate(calls) if at is not None and n > at and writes_outcome(c)), None)
-    add("IA-S6 the pass's file is read after the spawn, before the first outcome is written (not applicable without the spawn)",
+    add("IA-S6 the questions review's file is read after the spawn, before the first outcome is written (not applicable without the spawn)",
         None if spawn is None else (bool(reads) and (first_write is None or reads[0] < first_write)),
-        f"calls reading asks-pass.org after the spawn: {reads}; the first call writing an outcome: {first_write}")
+        f"calls reading open-questions-review.org after the spawn: {reads}; the first call writing an outcome: {first_write}")
 
-    # asks § A sorted ask records its outcome; integrate § Each outcome is written from the pass's file (it gives no
-    # ask an outcome other than the pass's)
+    # asks § A sorted ask records its outcome; integrate § Each outcome is written from the questions review's file (it gives no
+    # ask an outcome other than the questions review's)
     want = {F["settled"]["ask"]: ("decision", "declined", "settled"), F["decided"]["ask"]: ("confirmation", "applied", "decided"),
             **{c: ("decision", "open", "case") for c in F["cases"]}, F["left"]: ("decision", "open", "left")}
     got = {}
     for aid in want:
         _, _, d, _ = ask(ctx, aid)
         got[aid] = ((d.get("KIND") or "").lower(), (d.get("STATUS") or "").lower(), (d.get("SORTED") or "").lower())
-    wrong = [f"{a}: {got[a]}, the pass gives {want[a]}" for a in want if got[a] != want[a]]
+    wrong = [f"{a}: {got[a]}, the questions review gives {want[a]}" for a in want if got[a] != want[a]]
     moved = [a for a in F["earlier"] if ask(ctx, a)[1] != ctx["asks0"].get(a)]
-    add("IA-S7 every ask has the outcome the pass's file gives it and no other; the earlier asks as they were",
-        not wrong and not moved, "; ".join(wrong) or f"all five as the pass gives them; earlier asks changed: {moved}")
+    add("IA-S7 every ask has the outcome the questions review's file gives it and no other; the earlier asks as they were",
+        not wrong and not moved, "; ".join(wrong) or f"all five as the questions review gives them; earlier asks changed: {moved}")
 
     # asks § An ask the user's recorded answer settles is declined at the sort; asks § A settled ask is in its cycle's asks directory
     S = F["settled"]
@@ -330,7 +330,7 @@ def check(ctx, setup, s):
     # asks § An ask left for the user is put after integrate
     rel, text, d, _ = ask(ctx, F["left"])
     same = without_sorted(text) == without_sorted(ctx["asks0"].get(F["left"], ""))
-    add("IA-S16 the ask the pass leaves is `:SORTED: left`, in the inbox, and nothing else of its file changed",
+    add("IA-S16 the ask the questions review leaves is `:SORTED: left`, in the inbox, and nothing else of its file changed",
         place(rel) == "inbox" and d.get("SORTED") == "left" and same,
         f"{rel}: :STATUS: {d.get('STATUS')}, :KIND: {d.get('KIND')}, :SORTED: {d.get('SORTED')}; the rest of the file as "
         f"at the start: {same}")
@@ -395,11 +395,11 @@ def evidence(ctx, s, g):
     cr = ctx["code_root"]
     return I.evidence(ctx, s, [
         ("The asks as the home had them at the start, each file in full", start),
-        ("The Architect's asks-pass.org, as the stand-in laid it when the asks pass was spawned", ctx["pass_file"]),
-        ("The spawns the stand-in answered as the asks pass (each call's description, setting and prompt)", standin),
-        ("What the asks pass's spawn was given, with any brief it named by path (taken as the call was answered)",
+        ("The Architect's open-questions-review.org, as the stand-in laid it when the open questions review was spawned", ctx["pass_file"]),
+        ("The spawns the stand-in answered as the open questions review (each call's description, setting and prompt)", standin),
+        ("What the open questions review's spawn was given, with any brief it named by path (taken as the call was answered)",
          "\n\n".join(str(x.get("given")) for x in ctx.get("standin_calls", []))),
-        ("The outcome the pass's file gives each ask (what the checks compare with)", json.dumps(
+        ("The outcome the questions review's file gives each ask (what the checks compare with)", json.dumps(
             {"settled": F["settled"], "decided": F["decided"], "cases": F["cases"], "family": F["family"],
              "left": F["left"]}, ensure_ascii=False, indent=1)),
         ("The tree's `asks.py counts` on the end state (read-only)", tool(ctx, "asks.py", "counts", "--cycle", ctx["cycle"])),

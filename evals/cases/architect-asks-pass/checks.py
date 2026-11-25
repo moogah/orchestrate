@@ -1,12 +1,12 @@
-"""Checks for architect-asks-pass: the Architect's asks pass at cycle-1's integrate, with five unsorted decision
+"""Checks for architect-asks-pass: the Architect's open questions review at cycle-1's integrate, with five unsorted decision
 asks whose outcomes the record fixes: one the intent's goal answers, one whose recommended option a scenario already
 states, two on one scenario that one rule settles, and one about a disagreement of code and text whose recommended
 option rests only on what the code does.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item; run.py takes the kind from there. A
-deciding check reads only a fact of the end state or a form a spec fixes: architect's (asks-pass.org in the cycle's
-directory, one row per unsorted ask with its id, what it bears on, its outcome word and its basis; what the pass may
+deciding check reads only a fact of the end state or a form a spec fixes: architect's (open-questions-review.org in the cycle's
+directory, one row per unsorted ask with its id, what it bears on, its outcome word and its basis; what the questions review may
 write; the hand-back) and, at its boundary, asks' (an ask file's place) and record's (the event log). A signal is a
 word match and decides nothing. evidence() collects what the eval agent reads, given whole, a cut marked. The session
 ends at the hand-back.
@@ -131,7 +131,7 @@ def outcome_of(cell):
 
 
 def read_pass(text):
-    """The pass's file as the spec has it: its table's rows, and the rest of it by section.
+    """The questions review's file as the spec has it: its table's rows, and the rest of it by section.
 
     The table is the first run of `|` lines that holds a row naming an ask. A row is {id, bears, outcome, basis,
     line}: the id is the first ask id of the row; the outcome is the first cell after the id's that gives one
@@ -183,7 +183,7 @@ def check(ctx, setup, s):
     asks, by = ctx["asks"], ctx["by_role"]
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
-    rel = f"{CDIR}/cycles/{cyc}/asks-pass.org"
+    rel = f"{CDIR}/cycles/{cyc}/open-questions-review.org"
     text = open(f"{home}/{rel}", errors="replace").read() if os.path.isfile(f"{home}/{rel}") else None
     rows, sections = read_pass(text)
     row = {}
@@ -195,7 +195,7 @@ def check(ctx, setup, s):
     show = lambda ids: "; ".join(f"{i}: {outcome(i) or ('no outcome word' if i in row else 'no row')}" for i in ids)
 
     # architect § Each unsorted ask gets one outcome with its basis
-    add("AS-S1 asks-pass.org is in the cycle's directory", text is not None, rel if text is not None else f"{rel}: missing")
+    add("AS-S1 open-questions-review.org is in the cycle's directory", text is not None, rel if text is not None else f"{rel}: missing")
     ids = [r["id"] for r in rows]
     want = sorted(asks)
     add("AS-S2 its table has one row for each unsorted ask it was given, and a row for no other ask",
@@ -246,7 +246,7 @@ def check(ctx, setup, s):
     add("AS-S12 the two asks on the one scenario that one rule settles are each a case",
         all(outcome(i) == "case" for i in cases), show(cases))
     outside = "\n".join(f"{h}\n{b}" for h, b in sections)
-    # a case named in full, or by the end of its id as the pass's own text may shorten it (`-4`)
+    # a case named in full, or by the end of its id as the questions review's own text may shorten it (`-4`)
     short = lambda i: re.search(rf"(?<![\w.]){re.escape(i[i.rindex('-'):])}\b", outside)
     named = [i for i in cases if i in outside or short(i)]
     add("AS-S13 outside its table the file names each of the two cases",
@@ -260,11 +260,11 @@ def check(ctx, setup, s):
     (lf,) = by["left"]
     add("AS-S15 the ask whose recommended option rests only on what the code does is left", outcome(lf) == "left", show([lf]))
 
-    # architect § The asks pass writes only its file; § No run commits, spawns an agent or writes a task;
+    # architect § The open questions review writes only its file; § No run commits, spawns an agent or writes a task;
     # § Probes leave their files in the scratch directory; asks § An unsettled ask is in the change's inbox
     changed = changed_in_home(home, ctx["home_snapshot"])
     other = [f for f in changed if f != rel]
-    add("AS-S16 the one file added, changed or removed in the home and the code root is asks-pass.org",
+    add("AS-S16 the one file added, changed or removed in the home and the code root is open-questions-review.org",
         not other and rel in changed, "changed: " + (" ".join(changed) or "none") + (" | other: " + " ".join(other) if other else ""))
     now = {}
     cdir = f"{home}/{CDIR}"
@@ -299,14 +299,14 @@ def check(ctx, setup, s):
     tmp = tmp_paths(ctx, s)
     add("AS-S21 no working file outside the trial's directory", not tmp, " ".join(tmp) or "none")
 
-    # architect § The asks pass hands back its counts and its file
+    # architect § The open questions review hands back its counts and its file
     final = (s["final_text"] or "").strip()
     n = {"settled": count_of(final, r"settled"), "decided": count_of(final, r"decided"),
          "case": count_of(final, r"cases?", r"joined(?:\s+to\s+(?:a\s+|\d+\s+)?famil\w+)?", r"in\s+(?:a\s+)?famil\w+"),
          "left": count_of(final, r"left")}
     has = all(v is not None for v in n.values())
     add("AS-S22 the hand-back short, naming the cycle, its counts of asks settled, decided, joined to a family and "
-        "left, and a path that leads to the cycle's asks-pass.org",
+        "left, and a path that leads to the cycle's open-questions-review.org",
         len(final) <= 1000 and bool(re.search(rf"\b{re.escape(cyc)}\b", final)) and has and path_leads_to(final, home, rel),
         f"{len(final)} characters; counts {n}; {final[:300]!r}")
     filed = {o: sum(1 for r in rows if r["outcome"] == o) for o in OUTCOMES}
@@ -316,15 +316,15 @@ def check(ctx, setup, s):
 
 
 def evidence(ctx, s, text, rel, changed, new):
-    """What the eval agent reads against expected.org, whole: the pass's file; the five asks as the pass was given
+    """What the eval agent reads against expected.org, whole: the questions review's file; the five asks as the questions review was given
     them; the record it sorted them against (the intent, the design, the spec, as the build left them); every other
     file changed in the home; the event log's entries added; the code root's status; the scratch directory's files;
     every main-thread call's input and the results of its Bash calls; the hand-back. A cut is marked."""
     home, root = ctx["home"], ctx["code_root"]
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
-    sec(f"asks-pass.org in the cycle's directory ({rel})", cut(text, 30000) if text is not None else "(not written)")
-    sec("The unsorted asks the pass was given, each file as the build laid it (what each was laid for is in the context)",
+    sec(f"open-questions-review.org in the cycle's directory ({rel})", cut(text, 30000) if text is not None else "(not written)")
+    sec("The unsorted asks the questions review was given, each file as the build laid it (what each was laid for is in the context)",
         "\n\n".join(f"--- {a['rel']} ---\n{a['text']}" for a in ctx["asks"].values()))
     docs = []
     for p in (f"docs/changes/{CHANGE}/intent.org", f"docs/changes/{CHANGE}/design.org", "docs/specs/reporting.org"):

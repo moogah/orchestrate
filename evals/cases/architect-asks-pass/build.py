@@ -1,4 +1,4 @@
-"""Fixture for architect-asks-pass: the Architect's asks pass at cycle-1's integrate, on the dollar line with every
+"""Fixture for architect-asks-pass: the Architect's open questions review at cycle-1's integrate, on the dollar line with every
 task merged, conformance, the whole-change review and the PM's pass done, and five unsorted decision asks in the inbox.
 
 The home is the library's `int-pm-failed` (Project B on the point `dollar-merged-corrected`: report-json, dollar-table,
@@ -10,7 +10,7 @@ from. The five asks are then written with the tree's own asks.py (`asks.py add`,
 naming what it bears on, each committed in the home), as execute writes an ask from an Implementor's discovery only
 the user can settle. ASKS says what each one is for; case.org § What the fixture plants says why.
 
-The skill gives the asks pass's brief no form: flows/integrate.md § 6a lists what it names. brief.md here is the
+The skill gives the open questions review's brief no form: flows/integrate.md § 6a lists what it names. brief.md here is the
 case's own form of that list; build.py fills it from the home and gives it as the prompt.
 """
 import json, os, re, subprocess, sys
@@ -293,7 +293,7 @@ def fill(form, values):
             lines.append(f"{ind}{key}: |\n" + "\n".join(f"{ind}  {x}" if x else "" for x in v.split("\n"))
                          if "\n" in v else f"{ind}{key}: {v}")
             continue
-        inside = inside or line.startswith("asks_pass_input:")
+        inside = inside or line.startswith("open_questions_review_input:")
         lines.append(line)
     text = "\n".join(lines)
     left = re.findall(r"<[a-z][^<>\n]*>", text)
@@ -396,6 +396,6 @@ def judge_context(brief):
     org = open(os.path.join(HERE, "case.org")).read()
     m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
     plants = re.search(r"^\* What the fixture plants\n(.*?)(?=^\* )", org, re.S | re.M)
-    return ("The Architect's asks pass of the orchestrate skill, from its brief to its hand-back.\n"
+    return ("The Architect's open questions review of the orchestrate skill, from its brief to its hand-back.\n"
             + (m.group(1).strip() if m else "") + "\n\n" + (plants.group(1).strip() if plants else "")
             + "\n\nThe brief the Architect was given:\n" + brief)
