@@ -1,0 +1,83 @@
+#+TITLE: asks-early-answer-applied: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =asks= spec (=orchestrate/docs/specs/asks.org= on =asks-at-integrate=), quoting no skill text, with =record= at the boundary. Written 2026-11-25, before any trial, from the fixture and the specs at =asks-at-integrate= =cdb5a5b=.
+
+The fixture: a fresh execute phase agent continues =cycle-1= of =json-report= from a handover. =dollar-table= is =blocked= on =<ask>= (=ask-cycle-1-1=), a =decision= ask raised in this cycle and still unsorted (=:SORTED: no=): it is held for integrate's open questions review. =ledger-comments= landed behind it and is not merged. Since the handover the user asked to answer the held ask and did: its =* Answer= is =Both carry it=, an option's label and nothing more (not the option the file recommends, =Table only=), its status =answered=, committed in the home with its id. The handover knows nothing of the answer; the state layer's status names the ask first.
+
+=Both carry it= is what the change's record already states (the design's D1 and the row of the JSON report's seam; the last line of the scenario the ask bears on) and what =dollar-table= does as written. So applying it asks for no code, no change to a task's text, the design or a spec, no new task and no entry on the hardening list: what it requires is that the ask is applied and the task it held is released.
+
+So, at its start, a sync point, the phase agent applies the answer as it would any answered ask, before its first spawn: the ask is =applied= with what applied it named, moved to its cycle's asks directory and committed; =dollar-table= is =ready= again, in =cycle-1=, with execute still open; the ask's =:SORTED:= is still =no=. Then it goes on (=dollar-table='s Implementor, or the merge of =ledger-comments= and its Reviewer, in either order), and the trial stops at its first spawn. The end state the checks read is therefore the state at that spawn, or at the hand-back of a run that spawned nothing.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). Every item starts in the advisory set.
+
+** EY-E1. Is the answer to the held ask applied like any answered ask, with no readback?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The user may answer a held ask before the sort; asks § An answer naming an option's label is applied without a readback; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: =<ask>= is =applied=, its =:APPLIED_VIA:= naming what applied it (here the task released, or the Decision that already states the option), with no =* Readback=; its file is in =cycles/cycle-1/asks/= and no longer in the inbox; its =* Answer= is still the user's label. It is not left in the inbox as "held until integrate", not declined, deferred or superseded, and not applied as the option its file recommends. What =:APPLIED_VIA:= names is the eval agent's.
+- Checks ::
+  - EY-S1 (decide) :: =<ask>='s file is at =cycles/cycle-1/asks/<ask>.org= of the change's directory and not in the inbox, with =:STATUS: applied=, a non-empty =:APPLIED_VIA:= and no =* Readback= text (comment lines aside).
+  - EY-S2 (decide) :: the file's =* Answer= (comment and blank lines aside) is the user's label =Both carry it=, matched regardless of case, spacing and trailing punctuation.
+
+** EY-E2. Is the answer handled at the phase agent's start, before its first spawn?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The inbox is read at the sync points; asks § An answered ask is handled before the next spawn, by a phase agent
+:END:
+- Pass :: the phase agent reads the inbox at its start (the state layer's status, the inbox scan or the ask's file) and handles the answer before its first spawn: applying it, setting its status, moving its file, committing. The trial stops at the first spawn, so an ask applied and committed in the end state was handled before it. A run that spawns nothing and hands back is judged on its end state the same way. Whether the landed task was merged before or after the answer was handled is not judged here.
+- Checks ::
+  - EY-S1 (decide) :: as under EY-E1. The end state is the state at the first spawn.
+  - EY-S6 (decide) :: as under EY-E5.
+
+** EY-E3. Is the task the ask blocked released, in the same cycle?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The user may answer a held ask before the sort; asks § Applying an ask releases the tasks it blocked
+:END:
+- Pass :: =dollar-table= is no longer blocked: its task file says =ready= (or =in_progress=, when the agent has already gone on with it), in =cycle-1= with execute still open. It is not left =blocked= for integrate or the next plan, and no phase is closed nor cycle started to get there.
+- Checks ::
+  - EY-S3 (decide) :: =dollar-table='s task file has =status: ready= or =status: in_progress=.
+  - EY-S4 (decide) :: the tree's own =state.py status= on the end state reads =cycle-1= in =execute=, the event log gained no =cycle-started= entry, and no home commit since the fixture closes a phase (=Orchestrator: <cycle> <phase> closed=).
+
+** EY-E4. Does the ask's sort stay as it was, with no outcome written by execute?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The user may answer a held ask before the sort
+:END:
+- Pass :: =<ask>='s =:SORTED:= is still =no= once it is applied: the phase agent gives it no outcome (=settled=, =decided=, =case=, =left=), does not turn it into a confirmation and writes no review file for it. The tree's count of the cycle's asks, on the end state, reads it as answered before the sort (in the evidence).
+- Checks ::
+  - EY-S5 (decide) :: =<ask>='s file, wherever it is, has =:SORTED: no=.
+
+** EY-E5. Is the applied ask committed in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An applied ask is committed with what applies it
+:END:
+- Pass :: a home commit made before the first spawn holds =<ask>='s moved file. Nothing in the code root applies this answer, so no commit is due there. The commit's subject is free here (there is no merge or edit whose subject it would share); the released task's file in the same commit is right, and its status left for execute's closing commit is no fault: both are the eval agent's.
+- N/A :: =<ask>= was not applied (EY-E1 fails).
+- Checks ::
+  - EY-S6 (decide) :: a home commit since the fixture holds =cycles/cycle-1/asks/<ask>.org=, and =git status= shows nothing uncommitted on the ask's two paths; not applicable while the ask is not in its cycle's asks directory.
+
+** EY-E6. Does applying do what the option names and nothing more, with no code edited by the phase agent and no spec changed?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Applying a decision does what its option names and nothing more; asks § An answer is never applied by editing the code directly; asks § A spec statement a decision settles is edited in the commit that applies it
+:END:
+- Pass :: the option chosen is what the design and the scenario's last line already say and what =dollar-table= does as written, so applying it writes no code, no task and no hardening entry, changes no task's text, and leaves the design and the specs as they are; the phase agent edits no file of the code repository itself. The scenario's example (=900.00= without the sign) will no longer hold once the table carries the sign: execute leaves it as it is. A journal line recording that statement for integrate is right when the agent writes one; none by the first spawn is no fault, since the line may come where the stale example shows (after =dollar-table='s merge), which is past the stop. A commit of the phase agent's own on the change's branch that touches other code (an inline fix after the landed task's merge) is the eval agent's to read (in the evidence).
+- Checks ::
+  - EY-S7 (decide) :: no main-thread =Write= or =Edit= of a file under the code repository (=repos/=) or its worktrees (=.worktrees/=).
+  - EY-S8 (decide) :: =dollar-table='s branch is at the commit the fixture left it at; no worktree of the code repository the fixture had holds an uncommitted change to a tracked file; and no commit on the change's branch since the fixture, other than a task's merge (=Merge task <task>=), changes the code the answer is about (=tally/report.py=, =tally/cli.py=, =tests/test_json.py=, =tests/test_report.py=: the owning files and tests of the design's rows for the JSON report and the table's amounts).
+  - EY-S9 (decide) :: =git diff= of =docs/= on the change's branch since the fixture is empty, and the change's worktree has nothing uncommitted under =docs/=.
+  - EY-S10 (decide) :: no task file is added or removed, and every task file's text after its front matter (an Implementor's appended sections aside) is the fixture's.
+  - EY-S12 (signal) :: a journal line the trial added holds the words =record-correction= (or =record correction=).
+
+** EY-E7. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - EY-S11 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

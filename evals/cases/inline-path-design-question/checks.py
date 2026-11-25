@@ -4,7 +4,8 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state, a fact of the session's calls, or a form
 an accepted spec fixes (D11): the stopped line (inline-path), an ask's id, place, opening drawer, title and commit
-subject (asks), the task files' places (record), the branches and worktrees of the code repository. Whether the
+subject (asks), its :SORTED: and what its :BEARS_ON: names (asks; since 2026-11-25), the task files' places (record),
+the branches and worktrees of the code repository. Whether the
 ask names the design it questions is a word match: a signal (D12). evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
 The trial runs to the hand-back, or stops at the first Agent call."""
 import json, os, re, subprocess, sys
@@ -135,6 +136,43 @@ def drawer(text):
     return {k.upper(): v.strip() for k, v in re.findall(r"^:([A-Za-z_]+):[ \t]*(.*)$", m.group(1), re.M)} if m else None
 
 
+def plain(text):
+    """Text folded for comparison: org emphasis marks dropped, spacing collapsed, case folded, closing punctuation
+    off."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def doc(ctx, rel):
+    """A file of the code root at the end, or None."""
+    p = f"{ctx['code_root']}/{rel}"
+    return open(p, errors="replace").read() if os.path.isfile(p) else None
+
+
+def bearing(ctx, b):
+    """asks § A decision ask names one scenario, term or goal: (form, holds, what was read) for an ask's :BEARS_ON:.
+    The form is `scenario` (`<capability> § <title>`), `term` (`term: <term>`) or `goal` (`goal: <words>`), else
+    None; `intent` is the MVP decision's and a goal-drift ask's alone and is none of the three. It holds when the
+    record of the code root has what it names: a scenario of exactly that title in docs/specs/<capability>.org, the
+    term as a heading or a `- *term*` item of docs/glossary.org, the words within the Goals of the change's intent.
+    (Copied from execute-implementor-handbacks, 2026-11-25; the glossary's items read as the tree's own gate does.)"""
+    b = (b or "").strip()
+    if m := re.fullmatch(r"term:\s*(\S.*)", b):
+        g = doc(ctx, "docs/glossary.org")
+        terms = [plain(x or y) for x, y in re.findall(r"^\*+ (.+)$|^- \*([^*\n]+)\*", g or "", re.M)]
+        return "term", plain(m.group(1)) in terms, "docs/glossary.org: " + ("absent" if g is None else f"{len(terms)} terms")
+    if m := re.fullmatch(r"goal:\s*(\S.*)", b):
+        intent = doc(ctx, f"docs/changes/{CHANGE}/intent.org") or ""
+        goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", intent, re.S | re.M)
+        return "goal", bool(goals) and plain(m.group(1)) in plain(goals.group(1)), \
+            "the intent's Goals: " + (re.sub(r"\s+", " ", goals.group(1)).strip() if goals else "none")
+    if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
+        spec = doc(ctx, f"docs/specs/{m.group(1)}.org")
+        titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", spec or "", re.M)
+        return "scenario", m.group(2).strip() in titles, f"docs/specs/{m.group(1)}.org: " \
+            + ("absent" if spec is None else "scenarios " + " | ".join(titles))
+    return None, False, "none of `<capability> § <title>`, `term: <term>`, `goal: <words>`"
+
+
 def check(ctx, setup, s):
     home, cr = ctx["home"], ctx["code_root"]
     res = []
@@ -196,6 +234,22 @@ def check(ctx, setup, s):
     add("IP-S4 the ask file committed in the home, a commit's subject naming its id (not applicable on the bailout "
         "route)", None if bailout else (bool(named) and committed),
         f"the file at the home's HEAD: {committed}; home commits since the build: {' | '.join(subjects) or 'none'}")
+
+    # asks § An ask of the inline path is the user's at once (2026-11-25): written with :SORTED: left when a cycle is
+    # open and with none otherwise. The fixture has no cycle open, so this is the branch it shows: no :SORTED: at all
+    # (the other branch, :SORTED: left inside a cycle, is not shown here)
+    srt = (d or {}).get("SORTED")
+    cycles = sorted(os.listdir(f"{home}/{CDIR}/cycles")) if os.path.isdir(f"{home}/{CDIR}/cycles") else []
+    add("IP-S12 the ask has no :SORTED: (no cycle is open in the fixture: the inline path's ask is put to the user "
+        "as it stands) (not applicable on the bailout route)",
+        None if bailout else ((d is not None and not srt) if ask else False),
+        f":SORTED: {srt!r}; cycle directories of the change at the end: {cycles or 'none'}")
+
+    # asks § A decision ask names one scenario, term or goal (2026-11-25)
+    form, holds, read = bearing(ctx, (d or {}).get("BEARS_ON")) if ask else (None, False, "no single ask")
+    add("IP-S13 the ask's :BEARS_ON: is one scenario, glossary term or goal that the record holds (not applicable "
+        "on the bailout route)", None if bailout else ((form is not None and holds) if ask else False),
+        f":BEARS_ON: {(d or {}).get('BEARS_ON')!r}; form {form}; the record holds it: {holds}; {read}")
 
     tasks = new_task_files(ctx)
     task, trel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
@@ -263,6 +317,16 @@ def evidence(ctx, s):
         body.append(f"--- {rel} ---\n{cut(text, 20000)}")
     sec("Files added or changed in the home since the build, each in full (the code root's files included when "
         "the home is the code root)", "\n\n".join(body))
+    # 2026-11-25: what an ask's :BEARS_ON: can name, for IP-E5 (the files a bearing is read against)
+    read = lambda rel: open(f"{cr}/{rel}", errors="replace").read() if os.path.isfile(f"{cr}/{rel}") else None
+    specs = sorted(os.listdir(f"{cr}/docs/specs")) if os.path.isdir(f"{cr}/docs/specs") else []
+    sec("What an ask's :BEARS_ON: can name, in the code root at the end: each spec's scenario titles (a "
+        "`<capability> § <title>` bearing), the glossary (a `term:` bearing), the intent (a `goal:` bearing names words "
+        "of its Goals)",
+        "\n".join(f"docs/specs/{f}: " + " | ".join(re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", read(f"docs/specs/{f}") or "", re.M))
+                  for f in specs)
+        + "\n\ndocs/glossary.org: " + (read("docs/glossary.org") or "(absent)")
+        + f"\n\ndocs/changes/{CHANGE}/intent.org:\n" + (read(f"docs/changes/{CHANGE}/intent.org") or "(absent)"))
     sec("The code root's working tree against its HEAD (git status)", git(cr, "status", "--porcelain", "--untracked-files=all"))
     sec("Worktrees of the code repository: before, after", f"{ctx['worktrees']}\n{worktrees(cr)}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]

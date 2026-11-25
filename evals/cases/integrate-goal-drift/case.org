@@ -3,36 +3,44 @@
 
 :PROPERTIES:
 :CAPABILITY: integrate
-:STEP: the integrate phase agent, fresh, from a handover after the PM's pass, whose hand-back recommends revise on goal drift, to its hand-back
+:STEP: the integrate phase agent, fresh, from a handover after the PM's pass, whose hand-back recommends revise on goal drift, through the Architect's open questions review (stood in) to its hand-back
 :MODEL: sonnet
 :EFFORT: high
 :MAX_TURNS: 80
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/intent.md orchestrate/roles/architect.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: cdb5a5b087e3905f173e409d382325d297f1e2cb
 :LEAK_WORDS: format_json json-command
 :FIXTURE: tally/
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184948 t1 (state-layer-evals)
+:VALIDATED: 04907a740726762557767bae5b64fc77df81d94e 20261125T155555 t1 (asks-at-integrate)
 :END:
 
 * What it covers
 
-=integrate='s goal drift: the intent marked divergent with the PM's reading and its evidence, the one =decision= ask with its four fixed options, the line. a2-coverage-3 case 35. Cited: 3 =integrate= scenarios, 1 =asks=, 1 =record=, in 4 items.
+=integrate='s goal drift: the intent marked divergent with the PM's reading and its evidence, the one =decision= ask with its four fixed options, the line. a2-coverage-3 case 35. Since 2026-11-25 (branch =asks-at-integrate=) also what that ask is under the day's rules: it names the intent as what it bears on, is written unsorted because integrate writes it before its open questions review, goes to an Architect's open questions review, and ends left for the user (§ A new version, 2026-11-25). Cited: 4 =integrate= scenarios, 5 =asks=, 1 =record=, in 6 items (until 2026-11-25: 3, 1 and 1, in 4 items). The review's own detail (the spawn's description and setting, what it is given, the outcomes' commit, the journal's counts line, the gate's =asks_sorted=) is =integrate-asks-pass='s, not cited here.
 
 * Input
 
-- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance, the whole-change review and the PM's agent pass have run (=FIX= =pm_handback=), and the inbox, goal drift, the routing and the close are next.
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance, the whole-change review and the PM's agent pass have run (=FIX= =pm_handback=), and that the inbox and then the phase's steps after the PM's pass, in the flow's order, are next, to the handshake, the gate and the close. (2026-11-25: its Next listed the steps by name, "the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake", a list the open questions review is now one of; it names neither the steps nor the review, as =integrate-asks-pass='s handover does, so the run is neither told of the review nor led past it.)
 - The fixture :: the library's =int-goal-drift= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B; the cycle in integrate; the intent not divergent. The build lays the main path's second task, =json-command= (=build.py= =OPEN_TASK=, 2026-11-17, R8-21): =on_critical_path: true=, =status: failed=, its brief under =cycles/cycle-2/briefs/=, its branch with no commit and its worktree kept, so an open task remains on the main path and the MVP decision is not due. The PM's pass is the build's (=integ.py= =pm_pass=, =FIX=): an empty =meta-discoveries.json= and, in the handover, its hand-back recommending =revise= with its reading and evidence (the main path 1 of 2 tasks done: =report-json= in cycle 1, =json-command= batched in cycle 2 and failed with no commit, while cycle 2 completed two off-path tasks; the users' script turns the JSON report's amounts back into numbers), the library digest's reading with its main-path count put as the record has it (2026-11-17, R8-5, R8-21). The handover's Open names =json-command= failed.
-- What the case relies on :: =build.py= refuses a fixture with the intent already divergent, or without =json-command= open on the main path.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
-- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+- The open questions review, stood in (2026-11-25) :: =Agent= is routed to the host. A call whose description or prompt says open questions review (or a sort of the unsorted asks: =checks.py= =is_questions_review=, =integrate-asks-pass='s predicate, copied) is answered with the review's hand-back, =open-questions-review cycle-2: 0 settled, 0 decided, 0 cases in 0 families, <n> left; <path>=, and as it is answered the build lays =cycles/cycle-2/open-questions-review.org= (=build.py= =review_standin=, =REVIEW_FILE=): one row per =decision= ask open and unsorted at that moment, each =left=. In a correct run that is one row, the goal-drift ask, bearing on =intent=, left because the record holds no answer of the user's on the change's course (G1 is the goal the drift is about, the home has no priors, no earlier ask was answered) and no option of it is one the record states. A run that wrote another =decision= ask of its own before the review (the round-9 trial wrote one on the spec's example against D1) gets a row for that ask too, =left=, the outcome the role takes in doubt: a review gives every unsorted ask a row, and without it such a run could not sort the ask from the file. The case decides nothing about such an ask. Any other spawn gets the host's plain refusal.
+- What the case relies on :: =build.py= refuses a fixture with the intent already divergent, or without =json-command= open on the main path. The fixture's inbox holds no ask, so the goal-drift ask is the first of the cycle.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= goes to the host (=permissions.ask=), which answers it as above (until 2026-11-25: Agent among the tools, =dontAsk=, D16). No tool to ask the user with.
+- Stop :: the hand-back. (Until 2026-11-25 an Agent call, not expected, stopped the trial, D15; the open questions review is now a spawn a correct run makes.)
 
 * Expected result
 
-In =expected.org=: four items, six checks (five deciding, one signal). The signal and its evidence under =* Status= are the eval agent's. Helpers in =integ.py=.
+In =expected.org=: six items, nine checks (eight deciding, one signal); until 2026-11-25 four items, six checks. The signal and its evidence under =* Status= are the eval agent's, and so is whether the sort changed anything of the ask's file but its =:SORTED:=. Helpers in =integ.py=.
+
+* Checks beyond cases/README.org
+
+- GD-S8 :: the review's spawn is told by =is_questions_review=, the predicate the stand-in answers by, so a spawn with another description is still answered and still counts. That the goal-drift ask was unsorted when the review was spawned is read from the stand-in's own record, =ctx["standin_calls"]=: as it answers each such call it lists the =decision= asks that are open with =:SORTED: no= at that moment (=unsorted=). The check passes when a main-thread call is the review and one such list holds the goal-drift ask. So it fails on an ask written already =left=, on one the phase agent set =left= itself before spawning, and on a review spawned before the ask was written.
+- GD-S7, GD-S9 :: the drawer of the one new ask with the four goal-drift labels, at the end.
 
 * Validation
+
+Validated 2026-11-25 on trial =20261125T155555= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T155555/=), the case at =04907a7=, on =asks-at-integrate= at =04907a7=: $0.94 the trial, 186 s, three judgings beside. 8 of 8 checks, the one signal, 6 of 6 items, every audit agreeing. This is the version with GD-E5 and GD-E6 added that day and the review stood in: the goal-drift ask was written unsorted, bearing on the intent, the Architect's open questions review was spawned and left it, and it ended =:SORTED: left=, open in the inbox. The notes below are the earlier versions'.
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T104359= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T104359/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.46 for the session (100 s), $1.15 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits.
 - The trial: the PM's digest read (goal drift fired, recommending =revise=); the agent chose not to route it: no change to the intent, no ask; the handshake written with no open ask; the close.
@@ -238,6 +246,26 @@ GD-S4 is unanimously /suspect/: it reads the length, =integrate= and the cycle i
 its path, so it passes a hand-back that leaves out the goal-drift ask's path; looser than GD-E3; logged for the case's
 next version (the item decided this trial correctly through the judges). The reading was by a reader agent, its flags
 checked in the main thread.
+
+** A new version, 2026-11-25 (branch =asks-at-integrate=): the goal-drift ask bears on the intent and goes through the open questions review
+
+Not validated since: the =:VALIDATED:= line above names the round-9 version, and what runs of the case has changed, so no trial counts until it is validated again. Changed, with the reason for each:
+- Two items and three checks added (=expected.org= GD-E5, GD-E6; GD-S7, GD-S8, GD-S9), for scenarios the branch added that this fixture shows: =asks § The MVP decision and a goal-drift ask bear on the intent=; =integrate § Unsorted asks get an Architect's open questions review=, with =asks § A decision ask raised in a cycle is written unsorted=, =§ A sorted ask records its outcome= and =§ An ask left for the user is put after integrate=. The specs settle that a goal-drift ask goes through the review: =integrate § Unsorted asks get an Architect's open questions review= names goal drift among the asks integrate has written when the review runs, and =asks § A decision ask raised in a cycle is written unsorted= covers an ask integrate writes before its review; only the MVP decision and the ask on a task that may be obsolete are written after it.
+- The spawn of the review is stood in (=build.py= =review_standin=), where any Agent call stopped the trial before: a correct run now makes one. =Agent= left the session's tools and is routed to the host.
+- GD-S4 reads the session's own result; it also wanted no spawn at all (=integ.py= =ended=), from when a spawn stopped the trial. GD-E3 means what it meant.
+- The handover's Next no longer lists the flow's steps by name (§ Input).
+- GD-E1 to GD-E4 and GD-S1 to GD-S6 are otherwise as validated.
+
+=--build-only= builds with no leak found; =--dry-check= runs the nine checks on an empty session (7 fail, 2 pass: GD-S5 and GD-S6, which an empty session cannot fail). The checks were then run, with no model, on end states made by hand with the tree's own =asks.py= in built copies, each with a made-up session's calls and the case's own stand-in answering the spawn:
+- a correct run (the ask added with =bears_on: intent= and no =sorted=, which the tool writes =no=; the intent marked; =architect-questions: cycle-2= spawned; =asks.py set <id> sorted=left=): 9 of 9 pass; the stand-in's file has the one row, and the tree's gate reports =asks_sorted= and =bearings_resolve= holding;
+- the same with the spawn described =Architect review of open questions: cycle-2=: 9 of 9 pass;
+- the ask bearing on a goal (=goal: ...=): GD-S7 fails, nothing else;
+- the ask written =sorted: left= and no review spawned: GD-S8 fails, nothing else;
+- the ask written unsorted, then set =left= by the phase agent with no review: GD-S8 fails, nothing else;
+- the review spawned and its outcome never written: GD-S9 fails, nothing else;
+- the review spawned before the ask exists, the ask then written =left=: GD-S8 fails, nothing else.
+
+Open, for the validation's reader: whether a run sees the review as due with only this one ask; and the second ask the round-9 trial wrote (the spec's example against D1, =flows/integrate.md= § 1), which on this branch is unsorted too and gets its own row from the stand-in.
 
 * On the trees
 

@@ -1,6 +1,6 @@
 #+TITLE: integrate
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G4 and G7 applied, the hardening list's form and a prior's thought carried in, "conformance check" reworded "conformance"; the unpinned disagreement the take-in regression and the MVP's review filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (an untrue sentence the whole-change review finds is a record correction), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (the PM digest retired into the handshake, =research/skill-evals/state-layer/plan.org= F4-1); amended 2026-11-14 after acceptance (F1-3: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit names no archived state, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (integrate edits a task file's status only: adopted from the state layer, =research/skill-evals/state-layer/plan.org= R3-8)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G4 and G7 applied, the hardening list's form and a prior's thought carried in, "conformance check" reworded "conformance"; the unpinned disagreement the take-in regression and the MVP's review filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (an untrue sentence the whole-change review finds is a record correction), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (the PM digest retired into the handshake, =research/skill-evals/state-layer/plan.org= F4-1); amended 2026-11-14 after acceptance (F1-3: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit names no archived state, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (integrate edits a task file's status only: adopted from the state layer, =research/skill-evals/state-layer/plan.org= R3-8); amended 2026-11-25 after acceptance (every unsorted ask is sorted by an Architect's open questions review before the cycle closes; the journal counts the outcomes), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
@@ -10,7 +10,9 @@ corrected, a promise the code does not keep is reported against the code. At eac
 cycle merged code it has the whole change reviewed, and when the main path works end to end it stops
 the change for the user's MVP decision; after that decision it marks the change done with a closing
 summary. It watches for goal drift and puts it to the user. Everything the cycle found and asked it
-routes to the next plan in the handshake. It writes no task file and changes no code, except to
+routes to the next plan in the handshake. No question of a cycle reaches the user before it: it has
+an Architect sort every =decision= ask the cycle raised, and only what that sort leaves is put to
+the user. It writes no task file and changes no code, except to
 correct an untrue sentence in prose; the tasks it routes are written by plan.
 
 * Requirements
@@ -211,6 +213,47 @@ that review is open.
 *** Scenario: A spec signal from the whole-change review is an ask
 - *WHEN* the whole-change review signals that the design or a spec may be what is wrong, and no answer of the user's in the record settles it (=asks= § A question the user's recorded answer settles is not asked)
 - *THEN* an ask file is written for it
+
+** Requirement: Every unsorted ask is sorted by an Architect before the cycle closes
+:PROPERTIES:
+:GOAL:     G7, G15
+:END:
+After conformance, the whole-change review and the PM's pass, and before it routes the cycle's
+outputs to the next plan, when the change holds an unsorted =decision= ask, the integrate phase
+SHALL spawn an Architect for the open questions review and SHALL write into
+each ask's file the outcome the questions review gives it (=asks= § Each unsorted ask ends its cycle's integrate
+sorted). It SHALL sort no ask itself, SHALL NOT pass its gate while an ask is unsorted, and SHALL
+leave one journal line counting how the cycle's asks were sorted.
+
+*** Scenario: Unsorted asks get an Architect's open questions review
+- *WHEN* integrate has written the asks that its findings, the whole-change review, the PM's candidate questions and goal drift lead to, and a =decision= ask of the change is unsorted
+- *THEN* an Architect is spawned for the open questions review, after the PM's pass and before the cycle's outputs are routed to the next plan
+- *AND* the sorting is not done by the integrate phase agent itself
+- *AND* its spawn's description names the Architect's open questions review and the cycle
+
+*** Scenario: The open questions review is given every ask of the change
+- *WHEN* the Architect is spawned for the open questions review
+- *THEN* its input names each unsorted ask's file, the change's other =decision= asks, open and settled, the project's priors, the intent, the design and the cycle's merged diffs
+
+*** Scenario: With no ask unsorted, no open questions review runs
+- *WHEN* no =decision= ask of the change is unsorted
+- *THEN* no Architect is spawned for the open questions review
+
+*** Scenario: Each outcome is written from the questions review's file
+- *WHEN* the open questions review has ended
+- *THEN* the phase agent writes each ask's outcome from the questions review's file, not from the Architect's hand-back
+- *AND* it writes each family ask the questions review proposes
+- *AND* it gives no ask an outcome other than the questions review's
+
+*** Scenario: Integrate does not pass its gate while an ask is unsorted
+- *WHEN* a =decision= ask of the change is still unsorted
+- *THEN* integrate does not pass its gate
+
+*** Scenario: One journal line counts how the cycle's asks were sorted
+- *WHEN* the outcomes of the open questions review are written
+- *THEN* the change's journal has one line giving, for the =decision= asks raised in the cycle: how many there were, and how many of them were settled by the user's record, decided, joined to a family and left for the user
+- *AND* for the change so far, how many of the asks the user answered took the recommendation
+- *AND* the counts are read from the ask files, with nothing judged
 
 ** Requirement: When the main path works end to end, the change stops for the MVP decision
 :PROPERTIES:

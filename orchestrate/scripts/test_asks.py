@@ -14,8 +14,9 @@ _spec.loader.exec_module(asks)
 
 FIX = HERE / "fixtures" / "asks"
 CH = ".orchestrator/changes/chg"
-# A complete decision ask as templates/ask.md requires one: about, observed, two to four options.
+# A complete decision ask as templates/ask.md requires one: what it bears on, about, observed, two to four options.
 ASK = {"kind": "decision", "raised_by": {"role": "pm", "ref": None}, "question": "Which way?",
+       "bears_on": "goal: the thing is done",
        "about": "A thing the user sees.", "observed": {"happened": True, "evidence": "seen in a run"},
        "options": [{"label": "Do it", "consequence": "it is done"},
                    {"label": "Do nothing", "consequence": "stays as is"}]}
@@ -352,3 +353,133 @@ def test_add_superseding_stages_the_old_files_edit(run, repo):
     assert _g(repo, "diff", "--name-only").stdout.strip() == ""
     old = f"{CH}/cycles/cycle-1/asks/ask-cycle-1-1.org"
     assert ":STATUS: superseded" in _g(repo, "show", f":{old}").stdout
+
+
+# ---------------------------------------------------------------- what an ask bears on, the sort, the family
+
+def test_add_refuses_a_decision_ask_that_names_no_bearing(run, repo):
+    """asks § A decision ask names one scenario, term or goal."""
+    code, _, err = run("add", json.dumps({k: v for k, v in ASK.items() if k != "bears_on"}))
+    assert code == 1 and err["error"] == "bears_on_required" and "§" in err["message"]
+    code, _, err = run("add", json.dumps({**ASK, "bears_on": "the grants code"}))
+    assert code == 1 and err["error"] == "invalid_record" and "bears_on" in err["errors"][0]
+    for b in ("cap § A grant over the cap is refused", "term: grant", "goal: grants only narrow"):
+        code, out, err = run("add", json.dumps({**ASK, "bears_on": b}))
+        assert code == 0, err
+        assert f":BEARS_ON: {b}\n" in (repo / out["path"]).read_text()
+    # `intent` is the MVP decision's and goal drift's; and a bearing is corrected, never emptied
+    code, _, err = run("add", json.dumps({**ASK, "bears_on": "intent"}))
+    assert code == 1 and "intent" in err["errors"][0]
+    mvp = {**ASK, "bears_on": "intent", "blocks": ["plan"], "options": [
+        {"label": l, "consequence": "c"} for l in ("harden", "rethink", "stop")]}
+    code, out, err = run("add", json.dumps(mvp))
+    assert code == 0 and ":BEARS_ON: intent\n" in (repo / out["path"]).read_text(), err
+    code, _, err = run("set", "ask-cycle-1-1", "bears_on=null")
+    assert code == 1 and err["error"] == "bears_on_required"
+    code, _, err = run("set", "ask-cycle-1-1", "bears_on=intent")
+    assert code == 1 and "intent" in err["errors"][0]
+    code, out, err = run("set", "ask-cycle-1-1", "bears_on=term: allowance")
+    assert code == 0, err
+    code, out, err = run("add", json.dumps({"kind": "process", "raised_by": "orchestrator", "question": "Why?"}))
+    assert code == 0, err  # only a decision ask names a bearing
+
+
+def test_a_decision_ask_added_in_a_cycle_is_unsorted(run, repo):
+    """asks § A decision ask raised in a cycle is written unsorted; § An ask integrate writes after its asks
+    pass is the user's; with no cycle open (a design-round question) there is no sort to wait for."""
+    code, out, _ = run("add", json.dumps(ASK))
+    assert code == 0 and ":SORTED: no\n" in (repo / out["path"]).read_text()
+    code, out, _ = run("add", json.dumps({**ASK, "sorted": "left"}))
+    assert code == 0 and ":SORTED: left\n" in (repo / out["path"]).read_text()
+    code, out, _ = run("add", json.dumps({**ASK, "blocks": ["plan"]}))  # the MVP decision, a design-round question
+    assert code == 0 and ":SORTED: left\n" in (repo / out["path"]).read_text()
+    code, _, err = run("add", json.dumps({**ASK, "sorted": "later"}))
+    assert code == 1 and "sorted" in err["errors"][0]
+    (repo / CH / "events.jsonl").unlink()
+    code, out, _ = run("add", json.dumps(ASK))
+    assert code == 0 and ":SORTED:" not in (repo / out["path"]).read_text()
+
+
+def test_set_writes_the_sorts_outcome_and_a_case_names_its_family(run, repo):
+    """asks § A sorted ask records its outcome; § A case waits on its family ask."""
+    run("add", json.dumps(ASK))
+    code, _, err = run("set", "ask-cycle-1-1", "sorted=case")
+    assert code == 1 and "family" in err["errors"][0]
+    code, out, err = run("set", "ask-cycle-1-1", "sorted=case", "family=ask-cycle-1-2")
+    assert code == 0, err
+    text = (repo / out["path"]).read_text()
+    assert ":SORTED: case\n:FAMILY: ask-cycle-1-2\n" in text
+    family = {**ASK, "question": "Should the rule hold?", "sorted": "left", "cases": ["ask-cycle-1-1"],
+              "blocks": ["a"]}
+    code, out, err = run("add", json.dumps(family))
+    assert code == 0, err
+    assert ":SORTED: left\n:CASES: ask-cycle-1-1\n:BLOCKS: a\n" in (repo / out["path"]).read_text()
+    _, inbox, _ = run("inbox")
+    by_id = {a["id"]: a for a in inbox["asks"]}
+    assert by_id["ask-cycle-1-1"]["sorted"] == "case" and by_id["ask-cycle-1-1"]["family"] == "ask-cycle-1-2"
+    assert by_id["ask-cycle-1-2"]["cases"] == ["ask-cycle-1-1"]
+    # asks § A family ask is applied only once its cases are settled or released
+    run("set", "ask-cycle-1-2", "status=answered", "decision=Do it")
+    code, _, err = run("set", "ask-cycle-1-2", "status=applied", "applied_via=priors.md")
+    assert code == 1 and err["error"] == "cases_unsettled" and err["cases"] == ["ask-cycle-1-1"]
+    code, out, err = run("set", "ask-cycle-1-1", "status=superseded")
+    assert code == 0 and out["path"] == f"{CH}/cycles/cycle-1/asks/ask-cycle-1-1.org", err
+    code, out, err = run("set", "ask-cycle-1-2", "status=applied", "applied_via=priors.md")
+    assert code == 0 and out["status"] == "applied", err
+
+
+REC = {**ASK, "recommendation": {"option": "Do nothing", "why": "the scenario already says so"},
+       "default_if_unanswered": "Stays as is at this integrate."}
+
+
+def test_decide_turns_an_open_decision_into_a_confirmation(run, repo):
+    """asks § An ask decided as obvious becomes a confirmation."""
+    run("add", json.dumps(REC))
+    code, _, err = run("decide", "ask-cycle-1-1", "--option", "Do it", "--matches", "x", "--applied-via", "y")
+    assert code == 1 and err["error"] == "not_recommended"
+    code, _, err = run("decide", "ask-cycle-1-1", "--option", "Maybe", "--matches", "x", "--applied-via", "y")
+    assert code == 1 and err["error"] == "no_such_option"
+    code, out, err = run("decide", "ask-cycle-1-1", "--option", "do nothing",
+                         "--matches", "cap § A thing stays as it is", "--applied-via", "no edit")
+    assert code == 0, err
+    assert out["path"] == f"{CH}/cycles/cycle-1/asks/ask-cycle-1-1.org" and not (repo / CH / "inbox" / "ask-cycle-1-1.org").exists()
+    text = (repo / out["path"]).read_text()
+    assert ":KIND: confirmation\n:STATUS: applied\n" in text and ":SORTED: decided\n" in text
+    assert ":BEARS_ON: goal: the thing is done\n" in text and ":APPLIED_VIA: no edit\n" in text
+    assert "* Options" not in text and "* Recommendation" not in text and "* If unanswered" not in text
+    assert "* About" in text and "* What happened" in text
+    assert ("Applied without asking: Do nothing (stays as is). It matches cap § A thing stays as it is. "
+            "Not taken: Do it. Object if that is not what you meant.") in text
+    code, _, err = run("decide", "ask-cycle-1-1", "--option", "Do nothing", "--matches", "x", "--applied-via", "y")
+    assert code == 1 and err["error"] == "not_an_open_decision"
+
+
+def test_counts_reads_how_each_cycles_asks_were_sorted(run, repo):
+    """integrate § One journal line counts how the cycle's asks were sorted."""
+    for _ in range(6):
+        run("add", json.dumps(REC))
+    run("set", "ask-cycle-1-1", "status=declined", "sorted=settled", "decision=only narrow, never widen",
+        "decision_readback=Settled by priors.md line 3")
+    run("decide", "ask-cycle-1-2", "--option", "Do nothing", "--matches", "the docs", "--applied-via", "no edit")
+    run("set", "ask-cycle-1-3", "sorted=case", "family=ask-cycle-1-7")
+    run("set", "ask-cycle-1-4", "sorted=case", "family=ask-cycle-1-7")
+    run("set", "ask-cycle-1-5", "sorted=left")
+    run("add", json.dumps({**REC, "sorted": "left", "cases": ["ask-cycle-1-3", "ask-cycle-1-4"]}))
+    run("set", "ask-cycle-1-5", "status=answered", "decision=Do nothing")
+    code, out, err = run("counts")
+    assert code == 0, err
+    assert out["cycles"]["cycle-1"] == {"raised": 6, "settled": 1, "decided": 1, "case": 2, "left": 1,
+                                        "unsorted": 1, "early": 0, "families": 1, "joined_families": 1}
+    # asks § The user may answer a held ask before the sort: an answer to the unsorted one, and to a case
+    run("set", "ask-cycle-1-6", "status=answered", "decision=Do it")
+    run("set", "ask-cycle-1-3", "status=answered", "decision=Do nothing")
+    early = run("counts")[1]
+    assert early["cycles"]["cycle-1"] == {"raised": 6, "settled": 1, "decided": 1, "case": 1, "left": 1,
+                                          "unsorted": 0, "early": 2, "families": 1, "joined_families": 1}
+    assert (early["answered"], early["took_recommendation"]) == (3, 2)
+    assert "2 answered before the sort" in early["line"] and len(early["line"]) <= 280
+    assert (out["answered"], out["took_recommendation"]) == (1, 1)
+    assert out["line"] == ("asks cycle-1: 6 raised: 1 settled by the record, 1 decided, 2 joined to 1 family ask, "
+                           "1 left for the user, 1 unsorted; in the change so far 1 of 1 answers took the "
+                           "recommendation")
+    assert len(out["line"]) <= 280  # a journal line's cap

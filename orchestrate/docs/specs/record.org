@@ -1,6 +1,6 @@
 #+TITLE: record
 #+OPTIONS: ^:{} -:nil
-#+STATUS: accepted 2026-11-14 by the user (=research/skill-evals/state-layer/plan.org= § Decided: "take all recommendations"); the state layer's record, per tree (=state-layer-evals=), amended from the accepted baseline record (=skill-evals=, accepted 2026-11-13, amended 2026-11-14); sources =state-layer= =3502e7c=, the ports on =state-layer-evals= and the decisions of plan.org
+#+STATUS: accepted 2026-11-14 by the user (=research/skill-evals/state-layer/plan.org= § Decided: "take all recommendations"); the state layer's record, per tree (=state-layer-evals=), amended from the accepted baseline record (=skill-evals=, accepted 2026-11-13, amended 2026-11-14); sources =state-layer= =3502e7c=, the ports on =state-layer-evals= and the decisions of plan.org; amended 2026-11-25 after acceptance (integrate's gate checks that no ask is unsorted and that each bearing resolves), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
@@ -333,6 +333,16 @@ Each phase's checks SHALL be those this requirement names.
 - *AND* the handshake is written with every required field, its candidates and design-diff entries in form, and a candidate for every finding resolved =candidate-task-<name>= (=handshake_written=, computed)
 - *AND* every open ask is in the handshake's open asks and no open ask has an answer without its readback (=asks_routed=, computed)
 - *AND* every open task has its entry in the handshake's task refinements (=open_tasks_refined_against_handshake=, asserted)
+
+*** Scenario: The open questions review's file is in its cycle's directory
+- *WHEN* an integrate ran the Architect's open questions review
+- *THEN* the cycle's directory holds =open-questions-review.org=, the file the outcomes were written from
+- *AND* it is committed in the home with the cycle's other files
+
+*** Scenario: Integrate's gate checks that no ask is unsorted and every bearing resolves
+- *WHEN* integrate passes its gate
+- *THEN* no open =decision= ask of the change has =:SORTED:= =no= (=asks_sorted=, computed)
+- *AND* every open, answered or deferred ask's =:BEARS_ON:= names a scenario a spec of the code root has under that title, a term the glossary has, words a goal of the intent holds, or =intent= (=bearings_resolve=, computed)
 
 ** Requirement: Integrate leaves a handshake the next plan reads
 :PROPERTIES:

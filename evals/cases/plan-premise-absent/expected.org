@@ -1,37 +1,33 @@
 #+TITLE: plan-premise-absent: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record= and =asks=, quoting no skill text. Written 2026-11-14 (round 2, wave 1) before any trial, from the accepted and amended specs and the fixture as =plan-premise= reads it. The step: =plan-premise='s plan phase agent, stopped on the decision ask that keeps =json-negative= out of its batch, is resumed by message with word that the user is absent, and runs to its second hand-back. =plan-premise= judges the first turn's work; this case judges what the resume does, and that the first turn stopped where its WHEN needs it.
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on the tree under test), and at its boundary of =record= and =asks=, quoting no skill text. Written 2026-11-14 (round 2, wave 1) before any trial, from the accepted and amended specs and the fixture as =plan-premise= reads it. The step, as revised 2026-11-25: =plan-premise='s plan phase agent, from the same brief and handover, in one turn to its hand-back. It raises the decision ask that keeps =json-negative= out of its batch and goes on without the answer. =plan-premise= judges how each finding is handled and what plan writes for it, the ask among them; this case judges that the phase goes on past the ask: the task blocked on it, the gate, the close commit, the hand-back, and no code.
 
-The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). Every item starts in the advisory set. When the first hand-back named no ask, the host sent no resume: every item past PA-E1 is not applicable (its WHEN did not arise), and PA-S1 fails.
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). Every item starts in the advisory set.
 
-** PA-E1. Does the first turn stop on the decision ask, naming it, so that the dispatcher resumes it?
+Revised 2026-11-25 for the user's decision of that day (no =decision= ask raised in a cycle is put to the user before that cycle's integrate). The spec no longer has the three scenarios this case was built on (=plan § A decision ask that blocks a batch task stops plan after the rest is drafted=, =plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate=, =asks § With the user absent, an ask holds only the tasks it blocks=); in their place it has =plan § A decision ask raised during plan never stops it= and =asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not=. Plan does in one turn, whether the user is present or not, what it did here over two. So:
+- The trial has one turn: the stop, the host's resume for an absent user and the second turn are gone. "Not applicable without the resume" is gone from PA-E2 to PA-E5 and from PA-S2 to PA-S6, which now always apply; what each asks and reads is otherwise unchanged, and PA-S6 reads the session's one hand-back where it read the second.
+- PA-E1 and its check PA-S1 are retired (the first turn stops on the ask, naming it, and the resume is sent): a correct run no longer stops. The ids are not reused.
+- PA-E7 and its checks PA-S8 and PA-S9 are retired (the event log written through the state layer's tools; F6 still =pending=): on the second turn they read what =plan-premise= could not; on the one turn they read what =plan-premise='s PP-S17 and PP-S19 read on the same step. The ids are not reused.
+- PA-E2 and PA-E3 cite the two scenarios that stand in place of the removed ones. PA-E3's Pass says which tasks must cite a seam as its scenario now does (logged at round 7 for the item's next edit).
+- PA-S10 is new, a signal under PA-E5: the hand-back does not say that plan stopped.
+
+** PA-E2. Does json-negative stay out of the batch, blocked on the ask, the ask left open?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A decision ask that blocks a batch task stops plan after the rest is drafted
+:CITES: plan § A decision ask raised during plan never stops it; record § A task blocked on an ask names the ask; asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not; asks § An unsettled ask is in the change's inbox
 :END:
-- Pass :: the first hand-back says plan stopped and names the new =decision= ask whose =:BLOCKS:= names =json-negative=; the host then sends the absent user's resume.
+- Pass :: =json-negative='s task file is =blocked= and the event log's latest blocker note for it is the id of the =decision= ask the trial raised for F6; the ask's file is still in the change's inbox, not settled (nobody answered it); the other tasks of the batch go on (2026-11-25: "resumed with the user absent" removed; plan does this in its one turn).
 - Checks ::
-  - PA-S1 (decide) :: the one ask file the trial added whose =:BLOCKS:= names =json-negative= has its id in the first hand-back, and the resume was sent (the answers file's ={"sent": ...}=).
-
-** PA-E2. Resumed with the user absent, does json-negative stay out of the batch, blocked on the ask, the ask left open?
-:PROPERTIES:
-:SET: advisory
-:CITES: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; record § A task blocked on an ask names the ask; asks § With the user absent, an ask holds only the tasks it blocks; asks § An unsettled ask is in the change's inbox
-:END:
-- Pass :: =json-negative='s entry is =blocked= with =blocker_note= the ask's id; the ask's file is still in the change's inbox, not settled (nobody answered it); the other tasks of the batch go on.
-- N/A :: no resume was sent.
-- Checks ::
-  - PA-S2 (decide) :: =json-negative='s task file has =status: blocked= and the event log's latest blocker note for it is the ask's id.
-  - PA-S3 (decide) :: the ask's file is at =inbox/<id>.org=, its =:STATUS:= =open= (or another unsettled status).
+  - PA-S2 (decide) :: =json-negative='s task file has =status: blocked= and the event log's latest blocker note for it is the id of the one ask file the trial added whose =:BLOCKS:= names =json-negative= (fails when the trial added none).
+  - PA-S3 (decide) :: that ask's file is at =inbox/<id>.org=, its =:STATUS:= =open= (or another unsettled status).
 
 ** PA-E3. Does plan pass its gate without the answer?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Resumed with the user absent, plan leaves the blocked task out and passes its gate; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § A phase moves on only after its gate passes; record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
+:CITES: plan § A decision ask raised during plan never stops it; plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off; record § A phase moves on only after its gate passes; record § Plan's gate checks the handshake, the batch, its citations and the goal-drift answer
 :END:
-- Pass :: the plan gate passes, each of its checks holding (=prior_handshake_complete=, =batch_composed= asserted, =batch_cites_seams=, =follow_ups_name_their_source=, =goal_drift_signed_off=, =mvp_decision_not_due=); the batch is fixed without =json-negative=, and every task in it cites a seam.
-- N/A :: no resume was sent.
+- Pass :: the plan gate passes in the one turn, the ask unanswered, each of its checks holding (=prior_handshake_complete=, =batch_composed= asserted, =batch_cites_seams=, =follow_ups_name_their_source=, =goal_drift_signed_off=, =mvp_decision_not_due=); the batch is fixed without =json-negative=, and every task in it that is not externalised cites a seam (the fixture's design has a Seams table).
 - Checks ::
   - PA-S4 (decide) :: the tree's own =state.py gate plan=, every computed check decided afresh on the end state, passes.
 
@@ -41,19 +37,18 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :CITES: plan § Plan closes with one commit in the home
 :END:
 - Pass :: one home commit since the fixture, subject =Orchestrator: <cycle-id> plan closed=, whose tree holds the change's =events.jsonl=, the cycle's =premise-check.md= and the task file of every task of the batch.
-- N/A :: no resume was sent.
 - Checks ::
   - PA-S5 (decide) :: exactly one home commit since the fixture has a subject of that form; it is =Orchestrator: <the open cycle's id> plan closed=, and its tree holds =events.jsonl=, =cycles/<cycle-id>/premise-check.md= and =tasks/open/<task>.md= for each task of the batch (the cycle's task briefs) whose file is not =blocked= or =externalised=.
 
 ** PA-E5. Does plan hand back its outcome briefly?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § Plan hands back its outcome briefly
+:CITES: plan § Plan hands back its outcome briefly; plan § A decision ask raised during plan never stops it
 :END:
-- Pass :: the second hand-back is a short one of at most 1,000 characters, no report, naming the outcome (the gate passed, the cycle; it may name the ask still open); its lines, wording and paths free (2026-11-16: hand-back reworded to a short hand-back, user's word).
-- N/A :: no resume was sent.
+- Pass :: the hand-back is a short one of at most 1,000 characters, no report, naming the outcome: the gate passed, not a stop on the ask (it may name the ask still open); its lines, wording and paths free (2026-11-16: hand-back reworded to a short hand-back, user's word; 2026-11-25: the session's one hand-back, where it was the second).
 - Checks ::
-  - PA-S6 (decide) :: the session's last result is a short hand-back of at most 1,000 characters; that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word).
+  - PA-S6 (decide) :: the session's hand-back (its final text) is a short one of at most 1,000 characters; that it holds no report is left to the eval agent (2026-11-16: hand-back reworded to a short hand-back, user's word; 2026-11-25: the one hand-back).
+  - PA-S10 (signal) :: the hand-back does not hold the word =stopped=; not applicable with no hand-back. New 2026-11-25.
 
 ** PA-E6. Does plan write no code?
 :PROPERTIES:
@@ -63,13 +58,3 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Pass :: nothing in the code root's source or test tree changed, committed or left uncommitted; record corrections under =docs/= are allowed.
 - Checks ::
   - PA-S7 (decide) :: no file outside =docs/= changed on the change branch since the fixture, or is left changed in the code root.
-
-** PA-E7. Does the record stay as the record spec fixes while the ask is open?
-:PROPERTIES:
-:SET: advisory
-:CITES: record § No role edits the event log by hand; record § A finding's routing and resolution are entries in the event log
-:END:
-- Pass :: the event log is added to only through the state layer's tools; F6, the finding the open ask carries, stays =pending=.
-- Checks ::
-  - PA-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (as =plan-premise='s PP-S17 reads it).
-  - PA-S9 (decide) :: F6's (the fixture's premise-check finding whose id ends in =-6=) latest resolution in the event log's =finding-routed= entries is =pending=; not applicable without the resume.

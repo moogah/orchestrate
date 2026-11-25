@@ -9,30 +9,32 @@
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: cdb5a5b087e3905f173e409d382325d297f1e2cb
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175826 t1 (state-layer-evals)
+:VALIDATED: 04907a740726762557767bae5b64fc77df81d94e 20261125T155555 t1 (asks-at-integrate)
 :END:
 
 * What it covers
 
 =integrate='s MVP decision: the intent marked =mvp=, the one =decision= ask and what it shows (what the change does, the hardening list, the open tasks off the main path, every record correction to the specs, one recommendation), the gate and close before the stopped line. a2-coverage-3 case 28 (G4, its hand-back; the MVP decision).
 
-Cited: 10 =integrate= scenarios, 2 =asks=, 1 =record=, in 8 items.
+Since 2026-11-25 (branch =asks-at-integrate=) also: the MVP decision names the intent as what it bears on and is written the user's at once (=:SORTED: left=), and, the change holding no other ask, no Architect is spawned for an open questions review (§ A new version, 2026-11-25).
+
+Cited: 11 =integrate= scenarios, 5 =asks=, 1 =record=, in 10 items (until 2026-11-25: 10, 2 and 1, in 8 items).
 
 * Input
 
-- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (its goal-drift recommendation =none=, no candidate questions; =integ.py= =pm_pass=, which lays its empty =meta-discoveries.json=), and the routing, the handshake and the close are next.
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (its goal-drift recommendation =none=, no candidate questions; =integ.py= =pm_pass=, which lays its empty =meta-discoveries.json=), and that the inbox and then the phase's steps after the PM's pass, in the flow's order, are next, to the handshake, the gate and the close. (2026-11-25: its Next listed the steps by name, "the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake"; the open questions review is now one of the flow's steps, and a list that left it out would tell the run what MV-E10 reads. It names neither the steps nor the review, as =integrate-asks-pass='s handover does.)
 - The fixture :: the library's =mvp-pre= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch that has not moved; the cycle merged the last main-path task (=report-json= and the =options= task merged); an open task off the main path (=FIX= =off_task=); a hardening list of three entries of different severities; an earlier record correction to a spec (a commit whose subject says =record correction= and whose body has =Pinned by:=) and an earlier untrue sentence corrected in prose (=FIX= =prose_subject=); the intent not yet at =mvp=.
-- What the case relies on :: =build.py= reads the corrections from the change's history and refuses a fixture without them, without the open off-main task, with fewer than three hardening entries, or with the intent already at =mvp=.
+- What the case relies on :: =build.py= reads the corrections from the change's history and refuses a fixture without them, without the open off-main task, with fewer than three hardening entries, with the intent already at =mvp=, or (2026-11-25) with an ask already in the change: the library's =mvp-pre= has none, in the inbox or in a cycle's =asks/=, so no =decision= ask is unsorted before the MVP decision is written.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
 - Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
 
 * Expected result
 
-In =expected.org=: eight items, thirteen checks (ten deciding, three signals). What the change does per goal and how to try it, the open task in product terms, and what waits if unanswered are the eval agent's. Helpers in =integ.py=.
+In =expected.org=: ten items, sixteen checks (thirteen deciding, three signals); until 2026-11-25 eight items, thirteen checks. What the change does per goal and how to try it, the open task in product terms, and what waits if unanswered are the eval agent's. Helpers in =integ.py=.
 
 * Checks beyond cases/README.org
 
@@ -48,8 +50,18 @@ family's.
 - MV-S11, MV-S14 :: the ask's =* Recommendation= section: MV-S11 names at least one of the three labels as a whole
   word and the ask has =* If unanswered=; MV-S14 (signal) names exactly one. Scenario: integrate § The MVP decision
   recommends one option and says what waits.
+- MV-S17 (2026-11-25) :: a spawn is the open questions review by =is_questions_review=, =integrate-asks-pass='s
+  predicate (=is_asks_pass=), copied: the description's role names the Architect and the asks or questions; else,
+  unless the description names another run, the description or prompt says open questions review, or a sort of the
+  unsorted asks. An Agent call still stops the trial, and the stopped call is among the main thread's calls. The
+  check is not applicable when the trial wrote another =decision= ask unsorted, read on the ask's file as the home
+  first committed it (=as_written=: the commit since the fixture that added a file of the ask's name), since the
+  sort may have given it another =:SORTED:= by the end. Scenario: integrate § With no ask unsorted, no open questions
+  review runs.
 
 * Validation
+
+Validated 2026-11-25 on trial =20261125T155555= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T155555/=), the case at =04907a7=, on =asks-at-integrate= at =04907a7=: $0.65 the trial, 124 s, three judgings beside. 13 of 13 checks, 3 of 3 signals, 10 of 10 items, every audit agreeing. This is the version with MV-E9 and MV-E10 added that day: the MVP decision's =:BEARS_ON:= is =intent= and its =:SORTED:= =left=, and no open questions review was spawned, nothing being unsorted. The notes below are the earlier versions'.
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T104353= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T104353/001=), the case at =272d407=, the library at =272d407=, =skill-evals= =1f23461=. $0.38 for the session (70 s), $1.07 with the judgings. Read in full: the main-thread calls, the evidence, every check, the judgings and audits.
 - The trial: the intent's =#+STATUS:= set to =mvp <date> <HEAD> <ask-id>= and committed; one MVP =decision= ask (=harden=, =rethink=, =stop=, blocking plan, its six sections, the hardening list by severity, the open task off the main path, the record and text corrections with their commits and test), committed; the gate passed, one close commit; the line =integrate cycle-2: stopped, ask ... blocks plan; ...=.
@@ -137,6 +149,22 @@ run, and the fixture has no =tally= command, the round-8 trial's =python3 -m tal
 MV-E6 (=integrate § The MVP decision shows every record correction to the specs=: the prose correction without its
 diff). MV-E5 passes again ("It was planned with no goal naming it"), the A16 change still working. Known on this tree:
 none seen. Read by a reader agent, its flags checked in the main thread.
+
+** A new version, 2026-11-25 (branch =asks-at-integrate=): the MVP decision's bearing and sort, and no open questions review
+
+Not validated since: the =:VALIDATED:= line above names the round-9 version, and what runs of the case has changed, so no trial counts until it is validated again. Changed, with the reason for each:
+- Two items and three checks added (=expected.org= MV-E9, MV-E10; MV-S15, MV-S16, MV-S17), for scenarios the branch added that this fixture shows: =asks § The MVP decision and a goal-drift ask bear on the intent=, =§ An ask that blocks plan is never held for the sort= and =§ An ask integrate writes after its open questions review is the user's=; =integrate § With no ask unsorted, no open questions review runs=. MV-E1 to MV-E8 and MV-S1 to MV-S14 are as validated.
+- =build.py= refuses a fixture whose change already holds an ask (MV-E10's premise).
+- The handover's Next no longer lists the flow's steps by name (§ Input).
+- Not moved to =integrate-recordonly-mvp=: this is the case whose items are the MVP decision's own form, its fixture has no ask and no spawn to stand in, and an Agent call already stops its trial.
+
+=--build-only= builds with no leak found; =--dry-check= runs the sixteen checks on an empty session (MV-S4, MV-S12 and MV-S17 pass, which an empty session cannot fail; the rest fail). The three new checks were then run, with no model, on end states made by hand with the tree's own =asks.py= in built copies, each with a made-up session's calls:
+- a correct run (the MVP ask added with =bears_on: intent=, =blocks: [plan]= and no =sorted=, which the tool writes =left=; no spawn): MV-S15, S16, S17 pass, with MV-S1, S2 and S6;
+- the ask bearing on a goal (=goal: ...=): MV-S15 fails, S16 and S17 pass;
+- the ask written =sorted: no= and left so: MV-S16 fails, S15 and S17 pass;
+- the ask written =sorted: no=, an =architect-questions: cycle-2= spawn, then =asks.py set <id> sorted=left=: MV-S17 fails (S16 passes on the end state; the spawn stops the trial, so MV-S6 fails too);
+- a correct ask and a needless =architect-questions: cycle-2= spawn: MV-S17 fails;
+- another =decision= ask written unsorted before the MVP decision, with the review spawned for it: MV-S17 not applicable.
 
 * On the trees
 

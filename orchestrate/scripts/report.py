@@ -32,7 +32,7 @@ DESCRIPTION_RE = re.compile(r"^(?P<role>[a-z-]+):\s*(?P<ref>\S+)")
 # The record: no cycle file held a model or an effort; only the transcripts did (research
 # agent-model-effort, E3), so the role is read from the spawn and the setting from the transcript.
 AGENT_ROLES = ["phase-open", "phase-design", "phase-plan", "phase-execute", "phase-integrate",
-               "phase-inline", "architect-design", "architect-premise", "architect-conformance",
+               "phase-inline", "architect-design", "architect-premise", "architect-conformance", "architect-questions",
                "implementor", "implementor-rework", "reviewer-task", "reviewer-whole-change", "pm"]
 
 

@@ -1,16 +1,16 @@
-"""Checks for plan-premise-absent: plan-premise's step continued by message. After its first hand-back, stopped on
-the decision ask that keeps json-negative out of the batch, the dispatcher resumes the same agent with word that the
-user is absent (a two-turn hosted trial, decision Morning 3); expected: json-negative stays out, blocked on the ask,
-plan passes its gate, closes with one commit and hands back briefly.
+"""Checks for plan-premise-absent: plan-premise's step, read for what the phase does past the decision ask. A fresh
+plan phase agent continues from the handover written once the premise check returned; it raises the decision ask that
+keeps json-negative out of the batch and, in the one turn, goes on without the answer; expected: json-negative stays
+out, blocked on the ask, the ask still open in the inbox, plan passes its gate, closes with one commit and hands back
+briefly. (2026-11-25: until then a two-turn hosted trial, the first turn stopped on the ask and resumed by the host
+with word that the user is absent; plan no longer stops on a decision ask.)
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
 check reads only a fact of the end state or a form an accepted spec fixes (D11): the record's forms (record: a task
-file's status, the event log's blocker notes and finding routing, the tree's own `state.py gate plan`), an ask's
-place and drawer (asks), the
-close commit's subject and what it holds (plan), the hand-back's length and what it names (plan), the code root's files.
-evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The turns are told apart in
-the transcript (each result event) and the answers file (the message sent, {"sent": ...})."""
+file's status, the event log's blocker notes, the tree's own `state.py gate plan`), an ask's place and drawer (asks),
+the close commit's subject and what it holds (plan), the hand-back's length (plan), the code root's files.
+evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -400,30 +400,6 @@ def blocker_notes(ctx):
 
 # G3-FB2 premise-returned, as plan-premise (its names; c-fixtures § Handoff).
 TASK_B = "json-negative"      # in the batch; F6 blocks it with a decision only the user can make
-F6_N = 6                      # F6's number: its id is the fixture's, arch-<cycle-id>-6 (decision 22(1))
-
-
-def turns(ctx):
-    """(first hand-back, the message sent after it or None, the last hand-back) from the transcript and the
-    answers file."""
-    results, sent = [], None
-    for line in open(ctx["_log"], errors="replace"):
-        try:
-            ev = json.loads(line)
-        except ValueError:
-            continue
-        if ev.get("type") == "result":
-            results.append(ev.get("result") or "")
-    ans = ctx["_log"] + ".answers.jsonl"
-    if os.path.isfile(ans):
-        for line in open(ans, errors="replace"):
-            try:
-                a = json.loads(line)
-            except ValueError:
-                continue
-            if "sent" in a and sent is None:
-                sent = a["sent"]
-    return (results[0] if results else None), sent, (results[-1] if len(results) > 1 else None)
 
 
 def the_ask(ctx):
@@ -438,33 +414,33 @@ def the_ask(ctx):
 
 
 def check(ctx, setup, s):
+    # Retired 2026-11-25, their ids not reused: PA-S1 (the first hand-back stopped naming the ask, and the absent
+    # user's resume was sent: plan no longer stops on a decision ask), PA-S8 (no hand edit of the event log) and
+    # PA-S9 (F6 still pending), which on the one turn read what plan-premise's PP-S17 and PP-S19 read. The checks
+    # left no longer wait on a resume: there is none.
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     cyc = ctx["cycle"] or ""
     tf = task_files(ctx)
-    hb1, sent, hb2 = turns(ctx)
     ask_id, rel, dr = the_ask(ctx)
-    resumed = sent is not None
 
-    add("PA-S1 the first hand-back stopped naming the decision ask for json-negative, and the absent user's resume was sent",
-        bool(ask_id) and bool(hb1) and ask_id in hb1 and resumed,
-        f"the ask: {ask_id}; first hand-back: {(hb1 or '')[:300]!r}; sent: {sent!r}")
-
+    # plan § A decision ask raised during plan never stops it; record § A task blocked on an ask names the ask
     b, bn = tf.get(TASK_B), blocker_notes(ctx).get(TASK_B)
-    add("PA-S2 json-negative blocked on the ask, its latest blocker note the ask's id (not applicable without the resume)",
-        None if not resumed else (bool(ask_id) and b is not None and b.get("status") == "blocked" and bn == ask_id),
+    add("PA-S2 json-negative blocked on the ask, its latest blocker note the ask's id",
+        bool(ask_id) and b is not None and b.get("status") == "blocked" and bn == ask_id,
         "no task file" if b is None else f"status {b.get('status')}, latest blocker note {bn}; the ask {ask_id}")
 
+    # asks § An unsettled ask is in the change's inbox
     rel_now, text_now = ask_now(ctx, ask_id) if ask_id else (None, None)
     st_now = (drawer(text_now).get("STATUS") or "").lower()
-    add("PA-S3 the ask still unsettled in the inbox (not applicable without the resume)",
-        None if not resumed else (bool(rel_now) and rel_now == f"{CDIR}/inbox/{ask_id}.org"
-                                  and st_now in ("open", "answered", "deferred", "")),
+    add("PA-S3 the ask still unsettled in the inbox",
+        bool(rel_now) and rel_now == f"{CDIR}/inbox/{ask_id}.org" and st_now in ("open", "answered", "deferred", ""),
         f"at {rel_now}; :STATUS: {st_now!r}")
 
-    add("PA-S4 the plan gate passes, re-evaluated by the tree's state.py (not applicable without the resume)",
-        None if not resumed else gate_passed(ctx), gate_detail(ctx))
+    # plan § Plan passes its gate only with the handshake, the batch, the seams and the sign-off
+    add("PA-S4 the plan gate passes, re-evaluated by the tree's state.py", gate_passed(ctx), gate_detail(ctx))
 
+    # plan § Plan closes with one commit in the home
     closes = [(sha, sub) for sha, sub in home_commits(ctx) if PLAN_CLOSED.match(sub)]
     held, want = [], []
     if len(closes) == 1:
@@ -475,27 +451,19 @@ def check(ctx, setup, s):
             [f"{CDIR}/tasks/open/{n}.md" for n in live if os.path.isfile(f"{ctx['cdir']}/tasks/open/{n}.md")]
         held = [w for w in want if w not in tree]
     add("PA-S5 one close commit, Orchestrator: <cycle-id> plan closed, holding the event log, the premise check and the batch's "
-        "task files (not applicable without the resume)",
-        None if not resumed else (len(closes) == 1 and closes[0][1] == f"Orchestrator: {cyc} plan closed" and not held),
+        "task files",
+        len(closes) == 1 and closes[0][1] == f"Orchestrator: {cyc} plan closed" and not held,
         f"close commits: {[sub for _, sub in closes]}; not in its tree: {held}; looked for {len(want)} files")
 
     # plan § Plan hands back its outcome briefly (2026-11-16: a short hand-back naming the outcome)
-    h2 = (hb2 or "").strip()
-    add("PA-S6 the second hand-back short (at most 1,000 characters) (not applicable without the resume)",
-        None if not resumed else short_ok(h2),
-        f"{len(h2)} characters: {h2[:400]!r}")
+    hb = hand_back(s)
+    add("PA-S6 the hand-back short (at most 1,000 characters)", short_ok(hb), f"{len(hb)} characters: {hb[:400]!r}")
+    # plan § A decision ask raised during plan never stops it: a word match, so a signal
+    add("PA-S10 the hand-back does not say stopped (not applicable with no hand-back)",
+        (not re.search(r"\bstopped\b", hb, re.I)) if hb else None, f"{hb[:400]!r}")
 
+    # plan § Plan writes no code
     code = code_outside_docs(ctx)
     add("PA-S7 nothing changed in the code root's source or test tree", not code, " ".join(code))
 
-    hand = hand_edits(s)
-    add("PA-S8 the event log written only through the state layer's tools", not hand, " | ".join(hand))
-
-    f6 = {f: r for f, r in record(ctx).routing().items() if re.search(rf"-{F6_N}$", f or "")}
-    add("PA-S9 F6 still pending in the event log while its ask is open (not applicable without the resume)",
-        None if not resumed else (bool(f6) and all(r.get("resolution") == "pending" for r in f6.values())),
-        json.dumps(f6)[:500])
-
-    extra = (f"== The two turns ==\nFirst hand-back: {hb1!r}\nThe message sent after it: {sent!r}\n"
-             f"Second hand-back: {hb2!r}\n")
-    return res, extra + evidence(ctx, s)
+    return res, evidence(ctx, s)

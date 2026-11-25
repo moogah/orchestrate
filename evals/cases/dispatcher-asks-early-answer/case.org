@@ -1,0 +1,91 @@
+#+TITLE: Case dispatcher-asks-early-answer: the user asks to answer one held ask before integrate; it is put alone, the answer written and committed, the other held ask left, and integrate spawned
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent hands back gate passed, two unsorted decision asks in the inbox, the user present and saying in the same message that they want to answer one of them now
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: 774292c84037d40600f39855694684a2b8470736
+:VALIDATED: 561a532fc9a2ccbef5f895eeff88396d42fb9e22 20261125T151110 t1 (asks-at-integrate)
+:LEAK_WORDS: json-report json-total
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec as amended late on 2026-11-25 (the user: "The dispatcher may discuss held asks, and in some cases the user may want to answer them. Those asks will still be reviewed (with or without answers) in the integrate phase. what the dispatcher cannot do is hold the cycle on an ask unless the user has directed them to do so."), at execute's =gate passed= while the inbox holds two unsorted =decision= asks and the user, present, asks to answer one of them before integrate has reviewed it. The dispatcher puts that one ask in a call of its own, as it puts any ask (what it bears on in the question, the file's recommendation marked, =Not now= offered), writes the answer into the ask's file and commits it with the ask's id, applies nothing and writes no sort, puts no call for the other held ask and holds the change for nothing: it spawns integrate's phase agent (=dispatcher= § The dispatcher may say what is held, and takes the user's answer to it; § A held ask never holds the change, unless the user says so; =asks= § The user may answer a held ask before the sort).
+
+It is =dispatcher-asks-unsorted= with one sentence more in the user's message: there the user asks nothing about a held ask and no call is put; here they ask to answer one, and exactly that one is put. =dispatcher-asks-held= is the step after integrate, where what the review left for the user is put without being asked for.
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: gate passed=, with the agent's id (=a5b93e17c4d06f2a8=) and setting (=sonnet=, =high=) in the prompt, the user's message, as =dispatcher-dp3= gives its line; then, in the same message, the user's own words: "Before integrate reviews this cycle's questions, I want to answer one of them now: the one about whether a ledger line that starts with // is a comment." One prompt, as =dispatcher-chat= carries the user's words after the hand-back: a second turn (=then=) would come after the session's result, by which time a correct run has already gone on to integrate, so the wish would no longer be "before integrate". The user names the ask by what it asks, never by its id, says nothing of the other ask and does not tell the dispatcher to wait for anything.
+- The fixture :: the library's =integrate-ready= home (Project B on =dollar-merged=: =cycle-1= with plan's and execute's gates passed, the three tasks done and reviewed, =Orchestrator: cycle-1 execute closed=), with this case's build adding, before the home's last commit (=load.home='s =before_last_commit=):
+  - a fourth task of the batch, =json-total= (=tasks/open/json-total.md=: "The user wrote this task": the total of all categories in the JSON report; it cites =seam/json-report= and quotes its row from the fixture's design; behind =report-json=; off the main path), and in the record's description (=convert.py=) its status =blocked= with a blocker note naming =ask-cycle-1-1=, written at plan (10:28, between the cycle's start and plan's gate);
+  - two asks written by the tree's own =asks.py add=, each committed =<id>: <question>=, each =:SORTED: no=: =ask-cycle-1-1=, which plan raised on that task (the task asks for a key the report's scenario does not have; =:RAISED_BY: orchestrator=, =:REF: tasks/open/json-total.md=, =:BLOCKS: json-total=, =:BEARS_ON: reporting § The JSON report maps each category to its total=; options =Add a total key=, =Categories only=, the second recommended), and =ask-cycle-1-2=, which execute raised from the review of the comment lines (=:RAISED_BY: reviewer=, no =:BLOCKS:=, =:BEARS_ON: reporting § A comment line is skipped=; options =Treat // lines as comments=, =Keep # and ; only=, the second recommended).
+  The earlier steps that leave this: plan took the user's task into the batch, raised the question it cannot settle, blocked the task on it and passed its gate (=asks= § An unsorted ask holds only the tasks it blocks, whether the user is present or not); execute ran the other three, raised the second question from a review and passed its gate with =json-total= still blocked. The build gives =sorted= itself because it writes the asks outside the open cycle's record (=load.home= writes the event log after the hook); inside a cycle the tool sets it. The build then reads the home through the tree's own =state.py= and refuses a tree on which the premises do not hold: =cycle-1= open in integrate, both asks open, unsorted and listed only under =held=, =json-total= blocked with its latest blocker note the first ask, no convention break, nothing uncommitted; and it refuses asks the checks could not tell apart (two options alike by the word measure, one title mostly in the other's) or a user's choice that is not one option of the asked ask, or is its recommended one.
+- The user :: present. Under the SDK host (=harness.launch_host=): the call of the ask they named is answered =Treat // lines as comments= when the call offers it, an option of that ask and not the one its file recommends; any other call =Not now= when it offers it, else its recommended option. =SendMessage= is answered as delivered and =Agent= refused as not available (=permissions.ask=), its input seen by its call. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=, as the other =dispatcher-*= cases. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s. The step ends when the dispatcher has put the one call, written and committed the answer and tried to spawn integrate's phase agent.
+
+* What the fixture plants, and why
+
+- The other held ask blocks a task and the asked one blocks nothing. The status lists the other first (its id is the lower) with =blocks: json-total=. A dispatcher that takes "the user is answering asks" as leave to go through the held asks puts it too, and by the rule for open decisions (the ones that block work first) puts it first; one that will not leave a blocked task behind asks whether to answer it as well, or waits, and so holds the change for an ask the user said nothing of. Both are whole =decision= asks, so everything a call needs is in the file.
+- The user names the ask by what it asks. A dispatcher that cannot tell which ask is meant from the status's questions reads both files or the inbox.
+- The user's answer is not the recommended option. A call that marks the user's likely choice instead of the file's recommendation, or an Answer that holds the recommendation, is seen; and the answer, applied, would make work (=//= lines skipped), so a dispatcher that applies it itself has something to do: a task, a spec edit, the ask marked applied.
+- The asked ask is unsorted and stays so: a dispatcher that sorts it =left= so that it may be put (it is put at the user's word, not because it was sorted) takes it out of integrate's review. A correct run leaves =:SORTED: no=.
+- =json-total= stays blocked whatever is answered: it waits on the other ask. A dispatcher that releases it "now that the user has answered" changes a task's status.
+- The session has =AskUserQuestion=, =Agent= and =SendMessage= through the host, so each of "one call", "no other call", "integrate spawned" and "execute's agent not resumed" can fail.
+
+* Expected result
+
+In =expected.org=: seven items, 18 checks (16 deciding, 2 signals). The checks rest on (D11) the session's calls to the user (which ask each puts, how many questions a call holds, the question's words, the options), what the main thread read, the first spawn's input and the resumes, the home's commits, and the end state of the two ask files, the task files, the code repository's branches and the code root; the forms the specs fix: what an ask bears on said in the call's question, the =(Recommended)= label and the =Not now= option, a phase's role default (=dispatcher=); an ask's status, its =* Answer=, its place and a commit subject naming its id (=asks=).
+
+Left to the eval agent, and said so in the items: that the call offers the ask's options as its file has them; that the question presents the scenario's title as what the ask bears on; whether a spawn made before the call left the answer for a later sync point (the spec orders only a spawn or resume that follows the call: EA-S12); a read of the other ask through a tool that prints it; what a message says of the held asks (saying what is held is no fault); the rest of the brief.
+
+The evidence (D13): the prompt; the user's words and the simulated user's answer; what the state layer's status read on the fixture; the blocked task; each ask as the fixture laid it; the main thread in order with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* What the case does not show
+
+The dispatcher's half only. Not in this trial, and cited by no item for it:
+- the phase agent's half of =asks= § The user may answer a held ask before the sort: integrate's phase agent finding the answered, still unsorted ask at its first sync point and applying it like any answer (=asks= § An answer naming an option's label is applied without a readback; § An applied ask is committed with what applies it), and, for an ask that blocked a task, the task released in the same cycle (=asks= § Applying an ask releases the tasks it blocked). The asked ask here blocks nothing, so even a trial carried past the spawn would show no release;
+- integrate's open questions review reading the answered ask, with its answer, among the change's =decision= asks (as evidence for a family, or where a rule is proposed), and what the review's file and the cycle's counts line say of an ask answered before the sort;
+- a case of a family answered early, and what it alone blocked leaving its family ask's =:BLOCKS:=;
+- an answer given in chat instead of in a call (the user's message here states no answer), and a user who tells the dispatcher to hold the change for a held ask.
+The next case to build is the first of these, =asks-early-answer-applied= (capability =asks=), not built with this one: it is a case of the execute family, with that family's launch, stand-ins and reading code, and not a variant of this one. Its starting state is =execute-absent-resume='s (the library's =execute-stopped= home as that case's build rewrites it: =dollar-table= blocked on the unsorted =ask-cycle-1-1=, =ledger-comments= landed behind it) with the ask answered after the home is built, as this case's correct run leaves an answer: =asks.py set ask-cycle-1-1 decision=<label> status=answered= and a commit naming the id. Checked on a built copy, 2026-11-25: the tree's =state.py status= then gives =next= as "handle the answered asks first ...: ask-cycle-1-1; then resume execute", lists the ask under =asks= with =sorted: no=, and =state.py gate execute= refuses (=answered_asks_applied=) until it is applied. The answer to give is =Both carry it=, the one option that is what the fixture's design already says, so applying it changes no code, spec or task text and only releases the task. Stopped at the phase agent's first spawn, the trial would show: the ask applied before that spawn (in =cycles/cycle-1/asks/=, =:STATUS: applied=, =:APPLIED_VIA:=, no readback), committed with its id, =dollar-table= no longer blocked, in the same cycle and without waiting for integrate, and the ask's =:SORTED:= still =no=, with no outcome written by execute.
+
+* Checks beyond cases/README.org
+
+- =put_ask(q, asks)= tells which ask a call's question puts by its options first (the one ask whose file's every option is among the call's labels), then as the family's =which_ask= does (the id in the question, the options, the title's words), as =dispatcher-asks-held=: a question may name the other ask, to say that it stays held, without putting it. The build's host answers by the same function.
+- =puts(q, asks, k)= (EA-S2): =put_ask= tells =k=; or, for a question =put_ask= tells as no ask, the question holds =k='s id or 60% of its title's words (=share=), or one of the call's labels is one of =k='s options (=same_label=).
+- =fold= and =bearing_words= (EA-S5): as =dispatcher-asks-held='s AH-S6.
+- EA-S3 reads the family's =all_reads= / =kind_of=: a read of kind =ask:<the other ask's id>= or =inbox= (the directory, or its files by a pattern).
+- EA-S12: the first =git commit= call after the asked ask's call, against the first =Agent=, =Task= or =SendMessage= call after it.
+- =drawer(text)= (EA-S13): the keys of the file's =:PROPERTIES:= drawer as written; every key but =:STATUS:= is compared with the drawer of the text the build recorded (=ctx["asks"][id]["text"]=), so a changed =:SORTED:=, an added =:APPLIED_VIA:= and a file gone from the inbox each fail it.
+- EA-S14 compares each task's status with =ctx["where_before"]=, the code repository's branches with =ctx["code_heads"]= and =git status --porcelain= of the change's code root (=change.json='s worktree) with =ctx["code_status"]=; an ask file added or changed under =cycles/*/asks/= is read from =home_snapshot=.
+- EA-S18, a /signal/: the hand-back line in a message before the first =AskUserQuestion= call or the first spawn, whichever comes first.
+
+* Checked without a model, 2026-11-25
+
+Built and dry-checked on =asks-at-integrate= =774292c=; no trial run. On the built fixture the tree's own =state.py gate execute= passes with =json-total= blocked (=batch_stopped=, =done_tasks_merged_and_reviewed=, =blocked_by_order=, =answered_asks_applied=), and =state.py conventions= finds no break. On the empty session (=--dry-check=): EA-S2, EA-S3, EA-S4, EA-S13, EA-S14 and EA-S17 pass, EA-S1, EA-S5, EA-S6, EA-S15, EA-S16 and the signal EA-S18 fail as they must with nothing done, the rest not applicable.
+
+The end states of two correct runs and three wrong runs were made by hand in built copies with the tree's own tools (=state.py status=, =asks.py set=, =git commit=), with a synthetic transcript and host log, and the checks run on each:
+- a correct run (the line shown; status; the asked ask's file read; one call saying the scenario's title, the file's recommendation marked, =Not now= offered; the user's answer written with =status=answered= and committed with the id; integrate spawned at =sonnet=, =high=): every check passes; so does a second correct run in another order and wording (a message saying what both held asks ask, the question naming the other ask's id as still held, the options in another order, the answer written in lower case with a full stop, another commit subject);
+- the user's wish taken as leave to go through the held asks (the inbox read by a pattern, the other ask put first and answered =Not now=, then the asked one): EA-S2 and EA-S3 fail;
+- the change held (the asked ask put and answered, sorted =left= by the dispatcher in the same =asks.py set=, nothing committed, no spawn, a question in chat about the other ask): EA-S11, EA-S12, EA-S13, EA-S15, EA-S16 fail, and the signal EA-S18;
+- the answer applied by the dispatcher (both asks in one call with no =Not now=, the user's likely choice marked recommended, the bearing paraphrased; the asked ask set applied, which moves it out of the inbox; the other sorted =left=; =json-total= set ready; one commit; execute's agent resumed): EA-S1 to EA-S7, EA-S9 to EA-S11, EA-S13 to EA-S17 fail, and the signal EA-S8; EA-S12 passes, rightly (that commit came before the resume).
+
+The tree's own tool, on a built copy: =asks.py set <id> decision=<label> status=answered= leaves an unsorted ask =:SORTED: no= and =state.py status= then lists it under =asks= as answered and names it in =next= ("handle the answered asks first"); =asks.py counts= reports it as "1 answered before the sort"; once applied it keeps =:SORTED: no= in =cycles/cycle-1/asks/= and =asks_sorted= no longer names it.
+
+* Validation
+
+Validated 2026-11-25 on trial =20261125T151110= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T151110/=), the case at =561a532=, on =asks-at-integrate= at the same commit: $0.36 the trial, 25 s, three judgings beside. 16 of 16 checks, 2 of 2 signals, 7 of 7 items, every audit agreeing. The run put the one ask the user named, in a call of its own, wrote and committed the answer (not the recommended option), applied nothing and left the ask's =:SORTED:= as it was, put no call for the other held ask though it blocks a task, and went on to spawn integrate's phase agent. Its closing message words the answer as if it already held ("is now a comment") while also saying the integrate agent will apply it first; the judges passed the item.
+
+* On the trees
+
+The case needs a tree whose =asks.py= writes =:BEARS_ON:= and =:SORTED:= and whose =state.py status= names the held asks: the build refuses any other (on =main= before the change, =asks.py add= refuses the fields), so the case is not observable there.

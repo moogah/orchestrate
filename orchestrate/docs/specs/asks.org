@@ -1,6 +1,6 @@
 #+TITLE: asks
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); first limited to the ask file (where it lives, how it is committed; its one inferred scenario reviewed by the user 2026-11-13); extended 2026-11-13 to the asks' full scope (the kinds, the blocking rule, the sections, answering and applying, the sync points, the index), two gaps opened; at the hand-off review 2026-11-13: both filled by the cross-spec decisions G1 and G3, and G11 applied; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (a design-round question's If unanswered; a decision settled in execute left for integrate; an ask's status once answered; an ask settled with no cycle open), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (a label with words that narrow it is read back), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (no index of asks: the file alone is the record; adopted from the state layer, =research/skill-evals/state-layer/plan.org= § Decided)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); first limited to the ask file (where it lives, how it is committed; its one inferred scenario reviewed by the user 2026-11-13); extended 2026-11-13 to the asks' full scope (the kinds, the blocking rule, the sections, answering and applying, the sync points, the index), two gaps opened; at the hand-off review 2026-11-13: both filled by the cross-spec decisions G1 and G3, and G11 applied; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (a design-round question's If unanswered; a decision settled in execute left for integrate; an ask's status once answered; an ask settled with no cycle open), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (a label with words that narrow it is read back), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (no index of asks: the file alone is the record; adopted from the state layer, =research/skill-evals/state-layer/plan.org= § Decided); amended 2026-11-25 after acceptance (a decision ask names what it bears on; a decision ask raised in a cycle is put to no one before that cycle's integrate, where an Architect sorts it; a family of asks is one ask), from the user's five decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
@@ -10,7 +10,9 @@ session finds it. Other capabilities state that a question "is an ask file in th
 this spec states what such a file is and where it lives.
 
 It covers the file, its form and its place; the kinds, and which of them reach the user and when an
-ask stops the session; what each section must say so the user can decide without the code; what a
+ask stops the session; what an ask bears on; how an ask raised in a cycle waits for that cycle's
+integrate, what the sort there makes of it, and how a family of asks becomes one ask; what each
+section must say so the user can decide without the code; what a
 finding must carry for an ask to be written from it; how an answer is given, read back and applied;
 the sync points at which answers are handled; and the commits
 that carry an ask's history. Putting an ask to the user, and knowing whether the user is present, is
@@ -106,7 +108,8 @@ id, so the trail of every ask can be found in the home's history.
 :GOAL:     G7
 :END:
 An ask's kind SHALL be chosen when its file is written, and SHALL decide how it reaches the user: a
-=decision= ask is put to the user as a question; an =environment= ask is put to them at once; a
+=decision= ask is put to the user as a question, one raised in a cycle only once that cycle's
+integrate has sorted it; an =environment= ask is put to them at once; a
 =confirmation= is written already applied and is never a question; a =process= ask is filed and never
 put to them. A stale sentence or design row beside right code SHALL be corrected and journaled,
 never asked about.
@@ -147,14 +150,45 @@ never asked about.
 - *THEN* the phase agent chooses the ask's kind as it writes the file
 - *AND* the kind it chose, not the role's routing, decides whether the finding is put to the user
 
-** Requirement: An ask stops the session only for work waiting now
+** Requirement: A decision ask names the one thing it bears on
 :PROPERTIES:
-:GOAL:     G10 (inferred, O-XC-2)
+:GOAL:     G7, G17
 :END:
-An ask SHALL name the work that waits on it. The session SHALL wait for an ask's answer only when
-the ask blocks work waiting now and the user is present, and for the design round's questions and
-the MVP decision whether the user is present or not; any other ask SHALL hold only the tasks it
-names, and SHALL never stop the session for its answer. Whether the user is present is the
+A =decision= ask SHALL name, in its =:BEARS_ON:=, exactly one thing of the record that it bears on,
+the narrowest that exists: a spec scenario, else a term of the product's glossary, else a goal of
+the change's intent. The MVP decision and a goal-drift ask SHALL name the intent itself. Integrate
+SHALL NOT pass its gate while an unsettled ask names something the record no longer holds.
+
+*** Scenario: A decision ask names one scenario, term or goal
+- *WHEN* a =decision= ask is written
+- *THEN* its =:BEARS_ON:= holds exactly one of: a spec scenario, as =<capability> § <title>= with the title exactly as the spec has it; a term of the product's glossary, as =term: <term>=; a goal of the change's intent, as =goal: <the goal's words>=
+- *AND* a =decision= ask is not written without one
+
+*** Scenario: The bearing is the narrowest that exists
+- *WHEN* what a =decision= ask bears on is chosen
+- *THEN* it is the scenario that covers the question, when a spec has one
+- *AND* otherwise the glossary term the question is about, and only when there is neither, the goal the question serves
+
+*** Scenario: The MVP decision and a goal-drift ask bear on the intent
+- *WHEN* the MVP decision or a goal-drift ask is written
+- *THEN* its =:BEARS_ON:= is =intent=
+
+*** Scenario: A bearing the record no longer holds keeps integrate from its gate
+- *WHEN* an open, answered or deferred ask's =:BEARS_ON:= names a scenario no spec of the code root has under that title, a term the glossary lacks, or words no goal of the intent holds
+- *THEN* integrate does not pass its gate until the =:BEARS_ON:= is corrected
+
+** Requirement: A decision ask raised in a cycle waits for that cycle's integrate
+:PROPERTIES:
+:GOAL:     G7, G10 (inferred, O-XC-2)
+:END:
+An ask SHALL name the work that waits on it. A =decision= ask raised by plan, execute or integrate
+SHALL NOT be put to the user of the dispatcher's own accord until that cycle's integrate has sorted
+it (§ Each unsorted ask ends its cycle's integrate sorted): until then it SHALL hold only the tasks
+it names and SHALL never stop the phase that raised it, whether the user is present or not. The
+user MAY ask about such an ask and answer it before the sort; the answer SHALL be applied like any
+other, and the ask SHALL still be read at integrate. The session SHALL wait for an answer only
+for an =environment= ask, for the design round's questions and the MVP decision, for an ask of the
+inline path, and for an ask a phase cannot pass its gate without. Whether the user is present is the
 dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispatcher's.
 
 *** Scenario: An ask names the work that waits on it
@@ -162,19 +196,47 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 - *THEN* its =:BLOCKS:= names the tasks, the merges (=merge:<task>=), =plan=, =next-plan= or =done= that wait on it
 - *AND* an ask with no =:BLOCKS:= is one nothing waits on
 
-*** Scenario: An ask that blocks work waiting now is answered before that work goes on
-- *WHEN* the user is present and an ask's =:BLOCKS:= names work of the current phase (in execute a merge in the batch or a task not yet spawned, in plan a task of the batch, on the inline path its own commit)
-- *THEN* the session waits for the ask's answer before the work it blocks goes on
+*** Scenario: A decision ask raised in a cycle is written unsorted
+- *WHEN* plan or execute writes a =decision= ask, or integrate writes one before its open questions review
+- *THEN* its =:SORTED:= is =no=
+- *AND* it is put to no one while its =:SORTED:= is =no=
+
+*** Scenario: The user may answer a held ask before the sort
+- *WHEN* the user asks to answer an unsorted ask or a case of a family
+- *THEN* the ask is put to them and their answer is written into its file as any answer is; § A decision ask raised in a cycle is written unsorted and § A case waits on its family ask say what happens when the user has not asked
+- *AND* the answer is applied at the next sync point like any other, and the tasks the ask blocked are released
+- *AND* when the ask was a case, what it alone blocked is no longer among its family ask's =:BLOCKS:=
+- *AND* integrate's open questions review still reads the ask, with its answer, among the change's =decision= asks
+- *AND* the ask's =:SORTED:= stays as it was: the review gives an outcome only to an ask still open and unsorted, and an ask answered before it is counted as answered before the sort
+
+*** Scenario: An ask integrate writes after its open questions review is the user's
+- *WHEN* integrate writes the MVP decision, or an ask on a task that may be obsolete, after its open questions review
+- *THEN* its =:SORTED:= is =left=
+
+*** Scenario: An ask that blocks plan is never held for the sort
+- *WHEN* a =decision= ask whose =:BLOCKS:= names =plan= is written while a cycle is open: a question of a design round re-run, or the MVP decision
+- *THEN* its =:SORTED:= is =left=
+- *AND* one written with no cycle open has no =:SORTED:=, and is put as the design round's questions are
+
+*** Scenario: An unsorted ask holds only the tasks it blocks, whether the user is present or not
+- *WHEN* an unsorted ask's =:BLOCKS:= names work of the current phase (in execute a merge in the batch or a task not yet spawned, in plan a task of the batch)
+- *THEN* each task it names is blocked on it (=record= § A task blocked on an ask names the ask)
+- *AND* the phase finishes everything that does not wait on it and passes its gate if it can, without the answer
+
+*** Scenario: An ask a phase cannot pass its gate without is the user's at once
+- *WHEN* a phase cannot pass its gate while an unsorted ask has no answer: a plan whose asks block every task it would batch, so that it has no batch
+- *THEN* the ask's =:SORTED:= becomes =left=, and its =:BLOCKS:= gains =plan=
+- *AND* the phase stops, with a one-line pointer to the ask's file
+- *AND* execute's gate never waits on an answer, every task a =decision= ask names being blocked, and integrate's waits only on an ask its review has already left for the user
+
+*** Scenario: An ask of the inline path is the user's at once
+- *WHEN* the inline path files a =decision= ask that blocks its commit
+- *THEN* the ask is written with =:SORTED:= =left= when a cycle is open, and with none otherwise
+- *AND* the session waits for its answer before the commit
 
 *** Scenario: An ask that blocks nothing waiting never stops the session
 - *WHEN* an ask's =:BLOCKS:= is =next-plan=, =done= or absent
 - *THEN* the session never stops for its answer
-
-*** Scenario: With the user absent, an ask holds only the tasks it blocks
-- *WHEN* the user is absent and an ask, other than a design-round question or the MVP decision, blocks work waiting now
-- *THEN* each task it names is blocked on it (=record= § A task blocked on an ask names the ask)
-- *AND* the phase finishes everything that does not wait on it and passes its gate if it can
-- *AND* it stops, with a one-line pointer to the ask's file, only when its gate cannot pass
 
 *** Scenario: The design round's questions are all answered before plan
 - *WHEN* the design round files its open questions as asks
@@ -184,6 +246,98 @@ dispatcher's to know (=dispatcher=), and the act of putting an ask is the dispat
 *** Scenario: The change waits for the MVP decision
 - *WHEN* the MVP decision ask is open
 - *THEN* nothing more runs on the change until the user answers it, whether the user is present or not
+
+** Requirement: Each unsorted ask ends its cycle's integrate sorted
+:PROPERTIES:
+:GOAL:     G7
+:END:
+At integrate, each unsorted =decision= ask of the change SHALL get one of four outcomes from the
+Architect's open questions review (=integrate= § Every unsorted ask is sorted by an Architect before the cycle
+closes; =architect= § The open questions review sorts each unsorted ask by what the record and the code already
+say): settled by the user's recorded answer, decided as obvious, joined to a family, or left for
+the user. The phase agent SHALL write the outcome into the ask's file, and only an ask left for the
+user SHALL be put to them.
+
+*** Scenario: A sorted ask records its outcome
+- *WHEN* the open questions review has given an unsorted ask its outcome
+- *THEN* the ask's =:SORTED:= is =settled=, =decided=, =case= or =left=
+- *AND* the phase agent wrote it, from the questions review's file
+
+*** Scenario: An ask the user's recorded answer settles is declined at the sort
+- *WHEN* the outcome is that the record already holds the user's own answer to the ask (§ A question the user's recorded answer settles is not asked)
+- *THEN* the ask is =declined=, its =:SORTED:= =settled=; its Answer holds the user's recorded words that settle it, and its Readback says where the record holds them
+- *AND* it is never put to the user
+
+*** Scenario: An ask decided as obvious becomes a confirmation
+- *WHEN* the outcome is that the ask is decided
+- *THEN* the ask's kind becomes =confirmation= and its status =applied=, its =:SORTED:= =decided=, and its file moves to the asks directory of its cycle
+- *AND* its Answer says which option was applied without asking, what it matches (a scenario, a document's sentence, or the code by file and line), which options were not taken, and that the user may object
+- *AND* it keeps its =:BEARS_ON:=, and has no Options, Recommendation or If unanswered section
+- *AND* the option is applied as an answer naming it would be, and the ask is never put to the user as a question
+
+*** Scenario: An ask left for the user is put after integrate
+- *WHEN* the outcome is that the ask is left for the user
+- *THEN* its =:SORTED:= is =left= and nothing else in its file changes
+- *AND* it is put to the user once integrate has handed back (=dispatcher=)
+
+** Requirement: A family of asks is one ask
+:PROPERTIES:
+:GOAL:     G7
+:END:
+When an unsorted ask bears on the same thing as another =decision= ask of its change, the two SHALL
+be a family: one family ask SHALL propose the rule that would settle them, with the cases as its
+evidence, and each case SHALL wait on the family ask and never be put to the user while it is open.
+A rule the user adopts SHALL become a prior and settle every case.
+
+*** Scenario: A second ask on the same scenario, term or seam row opens a family
+- *WHEN* an unsorted ask that the sort neither settles nor decides and another =decision= ask of the change, open or already answered by the user, name the same scenario or the same term in their =:BEARS_ON:=, or were raised from work on the same seam row
+- *THEN* the open questions review proposes one rule that would settle both, and the phase agent writes one family ask for it
+- *AND* two asks that share only a goal open no family
+
+*** Scenario: A family ask proposes one rule and lists its cases
+- *WHEN* a family ask is written
+- *THEN* it is a =decision= ask whose title asks whether the rule should hold, with =:CASES:= naming each case's id and =:SORTED:= =left=
+- *AND* its What happened has one line per case: what happened, and for a case already answered, what the user answered
+- *AND* its first option is the rule, in what the user would notice, and its last is =Decide each case on its own=
+- *AND* its =:BLOCKS:= names everything its open cases block, and each task among them is blocked on the family ask (=record= § A task blocked on an ask names the ask)
+- *AND* it has at most three options: the rule, at most one other rule, and =Decide each case on its own=
+- *AND* its =:BEARS_ON:= is the scenario or term its cases share, or, for cases that share only a seam row, the goal that row serves
+
+*** Scenario: A case waits on its family ask
+- *WHEN* an open ask is a case of a family
+- *THEN* its =:FAMILY:= names the family ask and its =:SORTED:= is =case=
+- *AND* it is never put to the user while it is a case: not while the family ask is open, nor while its answer waits to be applied
+
+*** Scenario: A later ask on the same thing joins the open family
+- *WHEN* an unsorted ask bears on the same thing as the cases of a family ask that is still open, and the rule that ask proposes would settle it
+- *THEN* it becomes a case of that family, and the family ask gains its line and what it blocks
+- *AND* each task it blocks is blocked on the family ask (=record= § A task blocked on an ask names the ask)
+- *AND* no second family ask is written
+- *AND* an ask on the same thing that the open rule would not settle is no case of it, and is sorted on its own
+
+*** Scenario: Asks no one rule settles are each left for the user
+- *WHEN* two asks bear on the same thing and the open questions review finds no one rule that would settle both
+- *THEN* no family ask is written
+- *AND* each unsorted one is left for the user, on its own
+
+*** Scenario: A rule the user adopts becomes a prior and settles the cases
+- *WHEN* the user's answer to a family ask names a rule
+- *THEN* the rule is added to the project's priors in the words of the option chosen, naming the family ask
+- *AND* no =confirmation= is written for that prior: the family ask is its record
+- *AND* each open case becomes =superseded=, its =:FAMILY:= kept, its file moving to the asks directory of its cycle
+- *AND* applying the family ask does for each case what the rule says, and releases the tasks the cases blocked
+
+*** Scenario: A family ask is applied only once its cases are settled or released
+- *WHEN* a family ask's answer is applied
+- *THEN* no case of it is left open with =:SORTED:= =case=: each is =superseded= under the rule, or =left= when the user decides each on its own
+- *AND* the family ask is not =applied= before that
+
+*** Scenario: Deciding each case on its own puts the cases to the user
+- *WHEN* the user's answer to a family ask is =Decide each case on its own=
+- *THEN* no rule is recorded, and the family ask is =applied=, its =:APPLIED_VIA:= naming the cases released
+- *AND* each open case's =:SORTED:= becomes =left=, its =:FAMILY:= kept, and it is put to the user on its own
+- *AND* a task the cases block stays blocked, on the case that names it
+- *AND* a case that carries the =:FAMILY:= of a settled family ask joins no later family
 
 ** Requirement: An ask file says what the user needs to decide without the code
 :PROPERTIES:

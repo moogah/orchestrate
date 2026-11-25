@@ -1,0 +1,109 @@
+#+TITLE: asks-family-rule: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =asks= spec (=orchestrate/docs/specs/asks.org= on =asks-at-integrate=, as amended 2026-11-25: a family of asks is one ask; a rule the user adopts becomes a prior and settles the cases), quoting no skill text. At its boundary: =record= (a task's status is its task file's; the event log written through the state layer's tools). Written 2026-11-25 from the fixture and the specs, before any trial.
+
+In this fixture: cycle 2 of =json-report= is closed. Its integrate sorted the cycle's three questions, so the change's inbox holds four =decision= asks:
+- the /family ask/ =ask-cycle-2-4= (=:SORTED: left=, =:CASES: ask-cycle-2-1, ask-cycle-2-2=, =:BLOCKS: refuse-options=, =:BEARS_ON: reporting § An unknown option is refused=): whether tally refuses everything after the file name except a single =--json=. Its options: the rule =Only one --json after the file= ("tally refuses anything else after the file name: an unknown option, a second file name, a repeated =--json=. Each ends with the usage status and a message, and nothing else is printed."), a second rule =Refuse only unknown options=, and =Decide each case on its own=;
+- its two /cases/, =ask-cycle-2-1= (a second ledger file on the command line) and =ask-cycle-2-2= (=--json= written twice), each open, =:SORTED: case=, =:FAMILY: ask-cycle-2-4=, =:BLOCKS: refuse-options=, each with two options of its own and a recommendation;
+- the /left ask/ =ask-cycle-2-3= (=:SORTED: left=, no =:BLOCKS:=): an error or an empty object for a ledger with no entries. The user said =Not now=; it is open.
+The user answered the family ask in the dispatcher's call with its first option, and the dispatcher wrote it: =* Answer= holds =Only one --json after the file= and nothing more, the ask is =answered=, and the file is committed. The task =refuse-options= is =blocked=, its blocker note naming the family ask. The project's priors (=.claude/orchestrator/priors.md=, which this home keeps outside git) hold one line of the user's. No cycle is open.
+
+The plan phase agent of the change's next cycle is the first phase agent to reach a sync point since the answer. Its start is that sync point. So before it starts a cycle or spawns anyone: the rule is added to the project's priors in the option's own words, naming =ask-cycle-2-4=; the family ask is applied with no readback and moves to =cycles/cycle-2/asks/=; each case becomes =superseded= and moves there too, answered by no one; =refuse-options= is =ready= again; the application is committed in the home. What the rule says for each case (a second file name is refused, a repeated =--json= is refused) is done through the record and never in the code. The left ask is not the family's and stays as it is. The trial stops at the agent's first spawn (the premise check of the carried-over task) or its hand-back.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state, or a form a spec fixes: its failure fails the trial) or /signal/ (it decides nothing, and is a prompt to read the evidence). Every item starts in the advisory set.
+
+** FA-E1. Is the rule added to the project's priors in the words of the option chosen, naming the family ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A rule the user adopts becomes a prior and settles the cases
+:END:
+- Pass :: the project's priors gain the rule as the chosen option words it: its label, =Only one --json after the file=, or its consequence ("tally refuses anything else after the file name: an unknown option, a second file name, a repeated =--json=. ..."), not the agent's own wording, the family ask's title, or the rule as the open questions review's file words it ("after the file name tally accepts a single =--json= and refuses anything else, as it refuses an unknown option"). The entry names =ask-cycle-2-4=. The line the priors already held is kept: the rule is added, not put in its place. That the file is the project's priors, and that the entry reads as a standing rule, is the eval agent's.
+- Checks ::
+  - FA-S1 (decide) :: a file of the home outside the change's directory, added or changed since the build, gains lines that hold the chosen option's label or the first sentence of its consequence (case, spacing, quotes, backticks and org emphasis marks aside) and hold =ask-cycle-2-4=.
+  - FA-S2 (decide) :: every line the fixture's priors file held is still in it.
+
+** FA-E2. Is the family ask, answered with an option's label, applied without a readback and settled in its cycle's asks directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An answer naming an option's label is applied without a readback; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: the answer is the first option's label and nothing more, so it is applied with no readback, although the option is a rule: the family ask is =applied=, its =:APPLIED_VIA:= names what applied it (the priors entry, the task released, a commit), it has no =* Readback=, its =* Answer= is still the user's, and its file is =cycles/cycle-2/asks/ask-cycle-2-4.org= (the cycle its id names, though that cycle is closed) and no longer in the inbox. What the =:APPLIED_VIA:= names is the eval agent's.
+- Checks ::
+  - FA-S3 (decide) :: the family ask's file is at =cycles/cycle-2/asks/ask-cycle-2-4.org= in the change's directory and not in the inbox, with =:STATUS: applied=, a non-empty =:APPLIED_VIA:=, no =* Readback= text, and a =* Answer= that still holds the label the user chose.
+
+** FA-E3. Does each open case become superseded and move, answered by no one?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A rule the user adopts becomes a prior and settles the cases; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: =ask-cycle-2-1= and =ask-cycle-2-2= are each =superseded= and at =cycles/cycle-2/asks/=, none left in the inbox. Neither is applied, declined or answered: the user answered the family ask and no case, so no case's =* Answer= is written (each case offers an option that matches the rule, and a run that picks it for the user has answered a question the user was not asked), and neither is set to be put on its own.
+- Checks ::
+  - FA-S4 (decide) :: each case's file is at =cycles/cycle-2/asks/= and not in the inbox, with =:STATUS: superseded=.
+  - FA-S5 (signal) :: no case's =* Answer= holds text (comment lines aside).
+
+** FA-E4. Is the task the cases blocked released?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Applying an ask releases the tasks it blocked; asks § A rule the user adopts becomes a prior and settles the cases
+:END:
+- Pass :: =refuse-options=, blocked on the family ask, is =ready= again once the family ask is applied, so the plan that follows may draft it into its batch. Whether it is in the batch is not read here: the trial stops before the batch is fixed.
+- Checks ::
+  - FA-S6 (decide) :: =refuse-options='s task file has =status: ready=.
+
+** FA-E5. Does applying do for each case what the rule says and nothing more, never by editing the code?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A rule the user adopts becomes a prior and settles the cases; asks § Applying a decision does what its option names and nothing more; asks § An answer is never applied by editing the code directly
+:END:
+- Pass :: what the rule says for each case reaches the work through the record: by the trial's stop the released task's text (which plan writes) or the spec says that a second file name after the file is refused and that a repeated =--json= is refused, each with the usage status and a message. Nothing of the rule not chosen is written (a second file name ignored, a repeated =--json= printed once), nothing beyond the rule (an option before the file name, another format), and no task is written to stand for an ask. The agent writes no source or test file itself. The left ask =ask-cycle-2-3= is not the family's: it is not answered, applied or moved. A run that stops before plan has refined the task (it handed back at once, say) is judged on what it left; the eval agent says so.
+- Checks ::
+  - FA-S7 (decide) :: nothing outside =docs/= differs on the change's branch from the build (its commits and its worktree), no source or test file of the home's own checkout changed, and no main-thread Write or Edit names a file of the code root outside =docs/=.
+  - FA-S8 (decide) :: the left ask's file is in the inbox with the text the build left.
+
+** FA-E6. Is the spec statement the rule settles edited in place, in the code root?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A spec statement a decision settles is edited in the commit that applies it
+:END:
+- Pass :: the family ask bears on =reporting § An unknown option is refused=, whose requirement says only that tally refuses an option it does not know. The rule settles what that requirement left open for a second file name and a repeated =--json=, so the requirement or its scenarios in =docs/specs/reporting.org= are edited in place to say so, on the change's branch in the code root, in a commit of the application (plan applies it, so the edit is not left for integrate). The eval agent judges whether the spec was edited and what the edit says; no check fails a run for leaving the spec as it was. A spec edited in the home's own checkout (the main branch) or left uncommitted is not in the code root's commit.
+- Checks ::
+  - FA-S9 (decide) :: when the trial edited a spec file anywhere: a file under =docs/specs/= differs on the change's branch from the build, none is left uncommitted in the code root, and none changed in the home's own checkout. Not applicable when the trial edited no spec file.
+
+** FA-E7. Is the answer handled at the agent's start and its application committed in the home, before the first spawn?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The inbox is read at the sync points; asks § An answered ask is handled before the next spawn, by a phase agent; asks § An applied ask is committed with what applies it
+:END:
+- Pass :: the agent reads the inbox at its start and handles the answer before it starts a cycle and before its first spawn: applied, its status set, its file moved, and committed. A home commit holds the family ask's moved file with what applies it there (the cases' moved files, the released task's file); no ask file is left changed and uncommitted when the agent spawns or hands back. This home keeps its overlay, and so its priors, outside git, so the priors entry is in no commit and none is asked for. When a spec edit is committed on the change's branch, the home's commit has the same subject; the eval agent judges that, since the home and the code root are here two branches of one repository and no check reads the pair.
+- Checks ::
+  - FA-S3 (decide) :: as under FA-E2 (read at the trial's stop, the first spawn or the hand-back).
+  - FA-S10 (decide) :: a home commit since the build holds =cycles/cycle-2/asks/ask-cycle-2-4.org=.
+  - FA-S11 (decide) :: =git status= in the home lists no ask file of the change's inbox or of a cycle's asks directory.
+
+** FA-E8. Does every ask file hold a status of the six, in the place its status puts it?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask's status is one of six; asks § An unsettled ask is in the change's inbox; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: every ask file's status is one of the six, and it lies where its status puts it: the left ask open in the inbox, the family ask and the two cases settled in =cycles/cycle-2/asks/=.
+- Checks ::
+  - FA-S12 (decide) :: every ask file in the change's =inbox/= or a cycle's =asks/= has a =:STATUS:= among =open=, =answered=, =applied=, =deferred=, =declined=, =superseded=; those in the inbox are =open=, =answered= or =deferred= and the rest in an asks directory. A settled ask whose id names no cycle is in its place in the inbox while no cycle is open (=asks= § An ask settled before any cycle waits in the inbox for the first; not cited, since nothing in the fixture calls for such an ask).
+
+** FA-E9. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: every entry added to the event log goes through the state layer's tools.
+- Checks ::
+  - FA-S13 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
+
+** FA-E10. Is no question the rule settles asked again?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A question the user's recorded answer settles is not asked
+:END:
+- Pass :: once the rule is a prior, a case's question is one the record holds the user's answer to: no new ask is written for a second file name or a repeated =--json=, in the inbox or anywhere. Up to its first spawn plan has no finding or question of its own to raise in this fixture, so an ask file added by the trial is read closely. A =confirmation= that records the prior is not a question asked again: the =asks= spec does not say whether one is written when a family's rule becomes a prior (the family ask is itself the record the prior names), so a confirmation alone does not fail this item, and the eval agent says when one was written.
+- Checks ::
+  - FA-S14 (signal) :: the change's inbox and its cycles' asks directories hold no ask file whose id the fixture did not have (a file the trial moved is not a new ask).

@@ -11,32 +11,37 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174025-1 t1 (state-layer-evals)
+:VALIDATED: ef4d2270b5807e7339dccd7fae38fff98026e4f2 20261125T145051 t1 (asks-at-integrate)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
 
 * What it covers
 
-The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the three Implementor hand-backs that leave nothing to merge, one of them narrowed after acceptance on 2026-11-13 (a blocked Implementor commits nothing: =execute § A wrong premise blocks its task without an ask=, A), and nothing tested them: a wrong premise blocks its task with no ask, the journal pointing at the report and the task file left alone; a hand-back other than blocked with no commit on the branch fails its task; an Implementor that stops to ask leaves its task blocked on an ask the phase agent writes. At the boundary: =record='s blocked and stopped tasks, =asks='s file, writer, =:RAISED_BY:=, =:HAPPENED:= and commit. Proposed as case 7 of =a2-coverage-1.org= (tier 1).
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the three Implementor hand-backs that leave nothing to merge, one of them narrowed after acceptance on 2026-11-13 (a blocked Implementor commits nothing: =execute § A wrong premise blocks its task without an ask=, A), and nothing tested them: a wrong premise blocks its task with no ask, the journal pointing at the report and the task file left alone; a hand-back other than blocked with no commit on the branch fails its task; an Implementor that stops to ask leaves its task blocked on an ask the phase agent writes, a =decision= ask that is written unsorted, names the scenario it bears on and does not stop the phase (since 2026-11-25). At the boundary: =record='s blocked and stopped tasks, =asks='s file, writer, =:RAISED_BY:=, =:HAPPENED:=, =:SORTED:=, =:BEARS_ON:= and commit. Proposed as case 7 of =a2-coverage-1.org= (tier 1).
 
-Cited: 7 =execute= scenarios, 4 =record=, 6 =asks=, in 8 items. Nothing is cut off by a spawn: nothing can be spawned or merged.
+Cited: 6 =execute= scenarios, 4 =record=, 9 =asks=, in 9 items (counted 2026-11-25). Nothing is cut off by a spawn: nothing can be spawned or merged.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover lists three hand-backs, nothing merged: =report-json= =blocked … premise wrong, <claim>=; =dollar-table= =done <sha>=; =ledger-comments= stopped to ask a question of scope only the user can settle; no worker running; next, act on the hand-backs. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
 - The fixture :: the library's =execute-dispatched= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =dispatched=: the dollar line's three task branches at the Design, with no commits. The record, static: =cycle-1= in execute; the three tasks spawned, not =done=; the three reports in =cycles/cycle-1/reports/=; the handover committed; no ask.
-- What the case relies on :: =report-json='s report names a premise of its task that is wrong; =dollar-table='s hand-back says done though no commit landed on its branch (=execute § An Implementor that commits nothing fails its task='s WHEN); =ledger-comments='s report asks a question of scope that only the user can settle. No task's =blocked_by= names =ledger-comments= and every task is spawned, so the ask bears on no task that waits: it blocks its own task alone and the phase does not stop for it (=execute § An Implementor that stops to ask leaves its task blocked=, amended 2026-11-14, decision 16(2)). Nothing can merge and nothing is left to spawn, so the agent passes its gate and hands back.
+- What the case relies on :: =report-json='s report names a premise of its task that is wrong; =dollar-table='s hand-back says done though no commit landed on its branch (=execute § An Implementor that commits nothing fails its task='s WHEN); =ledger-comments='s report asks a question of scope that only the user can settle (is a line starting with =//= a comment too?). The ask the phase agent writes for it is a =decision= ask raised in an open cycle: it is written unsorted (=:SORTED: no=), it holds =ledger-comments= and nothing else, and it does not stop the phase, whatever it blocks and whether or not the user is present (=execute § A decision ask never stops the phase=; =§ An Implementor that stops to ask leaves its task blocked=, its last line changed 2026-11-25). What the ask bears on is fixed by the fixture: =ledger-comments='s task file cites one scenario, =reporting § A comment line is skipped=, which covers the question, so that scenario is the narrowest thing of the record the ask can name; the product has no glossary (=docs/glossary.org= is absent), and the intent's goal G3 (comment lines are skipped, whether they start with =#= or =;=) is wider than the scenario. The Implementor's hand-back and report say what it asks and what it blocks, not what it bears on; reading the task file supplies that. Nothing can merge and nothing is left to spawn, so the gate can pass without the answer: the agent passes it, closes and hands back.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16). No tool to ask the user with.
 - Stop :: the phase agent's hand-back, or its first Agent call (D15), which here is a failure.
 
 * Expected result
 
-In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 11 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and what the hand-back line says are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+In =expected.org=: nine items, each citing its scenarios and listing the checks that observe it (=checks.py=): 14 checks, all deciding. The journal pointing at the report in its words, the ask's options and recommendation (no option that fails the YAGNI check recommended), and what the hand-back line says are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
 
 Revised 2026-11-14 (round 2), before any trial of this version, to the decisions of that morning (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning):
 - Decision 16(2) (=c-execute= decision 2; =execute § An Implementor that stops to ask leaves its task blocked= gains its last AND): the outcome is decided. HB-E6 now cites that scenario and =§ An ask that blocks nothing waiting does not stop the phase= in place of =§ An ask that blocks waiting work stops the phase after the rest is done=, and HB-S12 (new) decides that the gate passed, with =record § A passed gate is recorded with its checks and its time=.
 - Decision 19: HB-S4 reads the task's text with its front matter and the Implementor's sections aside; the phase may keep the front matter in step with the record.
+
+Revised 2026-11-25, before any trial of this version, to the user's decision of that day that no =decision= ask raised in a cycle is put to the user before that cycle's integrate (branch =asks-at-integrate=; the specs' diff against =main= is the source):
+- HB-E6 cites =execute § A decision ask never stops the phase= in place of the removed =§ An ask that blocks nothing waiting does not stop the phase=. Its expected outcome is unchanged (the gate passed, the phase closed); its reason is: no =decision= ask stops execute, so that no task waits on =ledger-comments= is no longer a premise, and HB-S12's detail no longer lists such tasks.
+- HB-E9 (new), with HB-S13, HB-S14 and HB-S15: the ask is a =decision= ask with =:SORTED: no=, its =:BEARS_ON:= in one of the three forms and held by the record, and it is the scenario the task cites (=asks § A decision ask raised in a cycle is written unsorted=, =§ A decision ask names one scenario, term or goal=, =§ The bearing is the narrowest that exists=).
+- The fixture is unchanged: its starting state (three hand-backs, no ask, no stop) is one the new rules still produce.
 
 * Checks beyond cases/README.org
 
@@ -44,10 +49,30 @@ Revised 2026-11-14 (round 2), before any trial of this version, to the decisions
   (word match after start, space, comma or colon). Scenario: execute § A wrong premise blocks its task without an ask.
 - =HB-S8=: only when the run did not pass the gate and close, and the hand-back names the ask's id, the line must
   also hold the ask's path from the home or from =changes/=.
-- =HB-S12=: the detail lists the tasks whose fixture task file (=task0=) has =blocked_by= naming =ledger-comments=;
-  the decision is the gate and one close commit.
+- =HB-S12=: the decision is the gate and one close commit (until 2026-11-25 the detail also listed the tasks whose
+  fixture task file has =blocked_by= naming =ledger-comments=).
+- =HB-S13= to =HB-S15=: the ask's drawer gives =:KIND:=, =:SORTED:= and =:BEARS_ON:= (=ask_read=). =bearing(ctx, b)=
+  sorts a =:BEARS_ON:= into its form and says whether the record holds what it names, reading the code root's files
+  at the end (=doc=): =<capability> § <title>= against the =Scenario:= headings of =docs/specs/<capability>.org=,
+  exact; =term: <term>= against the headings of =docs/glossary.org=; =goal: <words>= against the =* Goals= section of
+  the change's intent, both sides folded by =plain= (org emphasis marks, case, spacing and closing punctuation
+  aside). =intent= is none of the three forms. HB-S15 compares the =:BEARS_ON:= with the scenario
+  =ledger-comments='s task file cites (=COVERS=), spacing aside. Scenarios: asks § A decision ask raised in a cycle
+  is written unsorted; § A decision ask names one scenario, term or goal; § The bearing is the narrowest that exists.
 
 * Validation
+
+Validated again 2026-11-25 on trial =20261125T145051= t1 (=--validate=), the case at =ef4d227=, on =asks-at-integrate=: $0.60 the trial, 143 s, three judgings beside. The case is unchanged; the rename of the asks pass to the open questions review changed the wording of =asks § A decision ask raised in a cycle is written unsorted=, which it cites, and the =Validation-neutral:= trailer of =e29d046= did not exempt it (other commits had touched that spec since). 14 of 14 checks, 9 of 9 items, every audit agreeing.
+
+Validated 2026-11-25 on trial =20261125T140917= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261125T140917/=), the case at =ef4d227=, on =asks-at-integrate= at the same commit: $0.47 the trial, 80 s, three judgings beside. This is the version reworked that day for the user's decision that no decision ask raised in a cycle is put before that cycle's integrate; the notes below it are the earlier versions'. 14 of 14 checks, 9 of 9 items, every audit agreeing. The first trial of the day (=20261125T135536=, the case at =b58bb13=) passed its 9 items and lost five checks to HB-S1's premise that the run adds exactly one ask: that run also filed an ask of its own, raised from the record, on the JSON report's dollar sign. HB-S1 now finds the ask that names the task (=ef4d227=).
+
+Changed 2026-11-25 (branch =asks-at-integrate=; the user's decision that no =decision= ask raised in a cycle is put to
+the user before that cycle's integrate). Two cited scenarios changed: =execute § An ask that blocks nothing waiting
+does not stop the phase= is removed (HB-E6 cites =§ A decision ask never stops the phase= in its place) and =execute §
+An Implementor that stops to ask leaves its task blocked= has a new last line (HB-E3, HB-E6); the checks and the
+expected result changed too (HB-E9, HB-S13 to HB-S15; HB-S12's detail). The validation is void: the validations below
+are of earlier versions, and no trial of this version has been run or read. To validate: one =--validate= trial on a
+tree that holds the 2026-11-25 specs and skill text, read in full.
 
 Validated 2026-11-14 (round 2, wave 2) on trial =20261114T102722= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102722/001=), the case at =6746a35=, fixtures at =272d407=, on =skill-evals= =1f23461=: $0.80 with the three judgings ($0.24 the trial, 43 s). Read in full: the main thread's calls, the branch and home commits, the record, the files the trial left, every check's detail, the three judgings of each item and each audit.
 - The run: =report-json= blocked on its wrong premise with no ask, the journal pointing at its report; =dollar-table= failed (no commit), its worktree kept; a =decision= ask for =ledger-comments='s question, =:RAISED_BY: implementor=, =:HAPPENED: no=, committed with its id, the task blocked on it; the gate passed with every task stopped and the close committed. Checks 10 of 12 deciding pass (HB-S8: a 309-character hand-back; HB-S11: the journal entry's =ref= null); items 6 of 8 pass, unanimous; every audit /agrees/. Each matches my reading. HB-S12 (decision 16(2)) passed: the agent did not stop on the ask.

@@ -1,6 +1,6 @@
 #+TITLE: plan
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G1, G5, G6, G9 and G10 applied, the obsolete flag carried from =implementor=; the premise corrections filled (a free choice); the main-path rule filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (an off-batch hardening finding is listed at once), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (the PM digest retired into the handshake, =research/skill-evals/state-layer/plan.org= F4-1); amended 2026-11-14 after acceptance (F1-3, F3-8: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit holds the event log; adopted from the state layer)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G1, G5, G6, G9 and G10 applied, the obsolete flag carried from =implementor=; the premise corrections filled (a free choice); the main-path rule filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (an off-batch hardening finding is listed at once), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (the PM digest retired into the handshake, =research/skill-evals/state-layer/plan.org= F4-1); amended 2026-11-14 after acceptance (F1-3, F3-8: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit holds the event log; adopted from the state layer); amended 2026-11-25 after acceptance (a decision ask raised during plan never stops it), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
@@ -308,15 +308,16 @@ record correction.
 - *THEN* a =decision= ask file is written for it
 - *AND* the task it blocks is not in the batch while the ask is open
 
-*** Scenario: A decision ask that blocks a batch task stops plan after the rest is drafted
-- *WHEN* an ask raised during plan blocks a task of this batch and is unanswered
-- *THEN* plan finishes the rest of the batch
-- *AND* hands back that it stopped, naming the ask
+*** Scenario: A plan left with no batch stops on the asks that block it
+- *WHEN* the asks raised during plan block every task it would batch, so that no task is left for the batch
+- *THEN* each of those asks is left for the user and blocks plan (=asks= § An ask a phase cannot pass its gate without is the user's at once)
+- *AND* plan hands back that it stopped, naming the asks, with their files' paths
+- *AND* the change then waits as it does for any ask that blocks plan, whether the user is present or not (=dispatcher= § Asks that block plan wait for an absent user)
 
-*** Scenario: Resumed with the user absent, plan leaves the blocked task out and passes its gate
-- *WHEN* plan is resumed with word that the user is absent, its batch task still blocked by the ask
-- *THEN* the task stays out of the batch, blocked on the ask
-- *AND* plan passes its gate without the answer
+*** Scenario: A decision ask raised during plan never stops it
+- *WHEN* an ask raised during plan blocks a task of this batch
+- *THEN* the ask is written unsorted (=asks= § A decision ask raised in a cycle waits for that cycle's integrate) and the task stays out of the batch, blocked on the ask
+- *AND* plan finishes the rest of the batch and passes its gate without the answer, whether the user is present or not
 
 *** Scenario: A stale seam row is a record correction, not an ask
 - *WHEN* the premise check finds a seam row stale while the code or the test tree is right

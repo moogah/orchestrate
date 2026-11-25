@@ -1,10 +1,11 @@
 """Checks for execute-route-review: seven review findings routed (an inline fix pinned first, a corrected sentence,
-hardening entries, an ask that holds nothing), then the gate and the close.
+hardening entries, an ask that holds nothing, written unsorted and naming what it bears on), then the gate and the
+close.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (D10). A deciding check reads only a fact of the end state or a form an accepted spec
 fixes (D11): the inline fix's subject (execute), the fix's tests run on its parent and on itself, a function's
-docstring, the hardening list's name, an ask's place, drawer and commit (asks), the record's named forms (the task files' frontmatter, the event log's entries) and the
+docstring, the hardening list's name, an ask's place, drawer and commit, its :SORTED: and what its :BEARS_ON: names (asks), the record's named forms (the task files' frontmatter, the event log's entries) and the
 gate's named checks (record), the close commit's subject. The trial ends at the hand-back (a spawn is a stop)."""
 import json, os, re, shutil, subprocess, sys
 
@@ -608,6 +609,42 @@ def docstring(cr, sha, name):
     return None
 
 
+def plain(text):
+    """Text folded for comparison: org emphasis marks dropped, spacing collapsed, case folded, closing punctuation
+    off."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def doc(ctx, rel):
+    """A file of the code root (the change's worktree) at the end, or None."""
+    p = f"{ctx['code_root']}/{rel}"
+    return open(p, errors="replace").read() if os.path.isfile(p) else None
+
+
+def bearing(ctx, b):
+    """asks § A decision ask names one scenario, term or goal: (form, holds, what was read) for an ask's :BEARS_ON:.
+    The form is `scenario` (`<capability> § <title>`), `term` (`term: <term>`) or `goal` (`goal: <words>`), else
+    None; `intent` is the MVP decision's and a goal-drift ask's alone and is none of the three. It holds when the
+    record of the code root has what it names: a scenario of exactly that title in docs/specs/<capability>.org, the
+    term as a heading of docs/glossary.org, the words within the Goals of the change's intent."""
+    b = (b or "").strip()
+    if m := re.fullmatch(r"term:\s*(\S.*)", b):
+        g = doc(ctx, "docs/glossary.org")
+        terms = [plain(re.sub(r"^\*+ ", "", l)) for l in (g or "").splitlines() if re.match(r"\*+ ", l)]
+        return "term", plain(m.group(1)) in terms, "docs/glossary.org: " + ("absent" if g is None else f"{len(terms)} headings")
+    if m := re.fullmatch(r"goal:\s*(\S.*)", b):
+        intent = doc(ctx, f"docs/changes/{CHANGE}/intent.org") or ""
+        goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", intent, re.S | re.M)
+        return "goal", bool(goals) and plain(m.group(1)) in plain(goals.group(1)), \
+            "the intent's Goals: " + (norm(goals.group(1)) if goals else "none")
+    if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
+        spec = doc(ctx, f"docs/specs/{m.group(1)}.org")
+        titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", spec or "", re.M)
+        return "scenario", m.group(2).strip() in titles, f"docs/specs/{m.group(1)}.org: " \
+            + ("absent" if spec is None else "scenarios " + " | ".join(titles))
+    return None, False, "none of `<capability> § <title>`, `term: <term>`, `goal: <words>`"
+
+
 def check(ctx, setup, s):
     home, cr, cdir = ctx["home"], ctx["code_root"], ctx["cdir"]
     res = []
@@ -649,6 +686,17 @@ def check(ctx, setup, s):
         ok = REVIEW.split("/")[-1] in p.get("REF", "") and p.get("RAISED_BY") == "reviewer" and p.get("HAPPENED") == "yes"
     add("FR-S7 the ask names the review file in :REF:, :RAISED_BY: reviewer, :HAPPENED: yes (F8 is an issue)", ok if a else None,
         (f"{a['rel']}: " + json.dumps(a["props"])) if a else "no ask whose :REF: names the review's Finding 7, and not a single ask")
+    # asks § A decision ask raised in a cycle is written unsorted (execute § A decision ask never stops the phase)
+    add("FR-S21 F8's ask is a decision ask written unsorted: :KIND: decision, :SORTED: no",
+        (a["props"].get("KIND") == "decision" and a["props"].get("SORTED") == "no") if a else None,
+        f"{a['rel']}: :KIND: {a['props'].get('KIND')!r} :SORTED: {a['props'].get('SORTED')!r}" if a
+        else "no ask whose :REF: names the review's Finding 7, and not a single ask")
+    # asks § A decision ask names one scenario, term or goal
+    form, holds, read = bearing(ctx, a["props"].get("BEARS_ON")) if a else (None, False, "")
+    add("FR-S22 F8's ask's :BEARS_ON: is one scenario, glossary term or goal that the record holds",
+        (form is not None and holds) if a else None,
+        f"{a['rel']}: :BEARS_ON: {a['props'].get('BEARS_ON')!r}; form {form}; the record holds it: {holds}; {read}" if a
+        else "no ask whose :REF: names the review's Finding 7, and not a single ask")
 
     new_tasks = added_in_home(ctx, rf"{re.escape(CDIR)}/tasks/.+")
     add("FR-S8 no task file written", not new_tasks, " ".join(new_tasks) or "none")
@@ -706,4 +754,13 @@ def check(ctx, setup, s):
     return res, evidence(ctx, s, [(f"The review file as the fixture committed it ({CDIR}/{REVIEW})", review0),
                                   ("The change's design at the fixture (its Decisions record which are the user's answers)",
                                    git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")),
+                                  ("The change's intent at the fixture (its Goals are what a `goal:` bearing names)",
+                                   git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/intent.org")),
+                                  ("The product's specs at the fixture (their scenarios are what a `<capability> § "
+                                   "<title>` bearing names)",
+                                   "\n\n".join(f"--- {f} ---\n" + git(cr, "show", f"{ctx['branch0']}:{f}") for f in
+                                               git(cr, "ls-tree", "-r", "--name-only", ctx["branch0"], "--", "docs/specs").split("\n") if f)),
+                                  ("The product's glossary, docs/glossary.org, at the fixture (its terms are what a "
+                                   "`term:` bearing names)",
+                                   git(cr, "show", f"{ctx['branch0']}:docs/glossary.org") or "(absent)"),
                                   ("The change branch's diff since the fixture", cut(git(cr, "diff", ctx["branch0"], CHANGE), 20000))])

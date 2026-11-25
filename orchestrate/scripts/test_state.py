@@ -153,10 +153,13 @@ class Home:
         (d / f"{fid}.md").write_text("---\n" + "\n".join(body) + "\n---\n\n## Locations\n")
 
     def ask(self, ask_id, kind="decision", status="open", blocks=(), options=("yes", "no"), answer=None,
-            readback=None):
+            readback=None, sorted=None, bears_on=None, family=None):
         d = self.dir / "inbox"
         d.mkdir(parents=True, exist_ok=True)
         lines = [":PROPERTIES:", f":ID: {ask_id}", f":KIND: {kind}", f":STATUS: {status}"]
+        for key, value in (("BEARS_ON", bears_on), ("SORTED", sorted), ("FAMILY", family)):
+            if value:
+                lines.append(f":{key}: {value}")
         if blocks:
             lines.append(f":BLOCKS: {', '.join(blocks)}")
         lines += [":END:", "#+TITLE: Which way?", "", "* Options"]
@@ -511,6 +514,57 @@ def test_an_open_ask_not_in_the_handshake_is_not_routed(home):
     assert c["ok"] is False and "ask-cycle-1-1" in c["reason"]
 
 
+def test_an_unsorted_ask_and_a_case_are_held_out_of_status(home):
+    """dispatcher § An unsorted ask or a case is never put; asks § A case waits on its family ask."""
+    started(home)
+    home.ask("ask-cycle-1-1", sorted="no")
+    home.ask("ask-cycle-1-2", sorted="case", family="ask-cycle-1-4")
+    home.ask("ask-cycle-1-3", sorted="left")
+    home.ask("ask-cycle-1-4", sorted="left")
+    home.ask("ask-chg-1")  # a design-round question, or an ask written before the sort existed: put as before
+    out = home.ok("status")
+    assert [a["id"] for a in out["asks"]] == ["ask-chg-1", "ask-cycle-1-3", "ask-cycle-1-4"]
+    assert out["inbox"]["held"] == ["ask-cycle-1-1", "ask-cycle-1-2"] and out["inbox"]["open"] == 3
+    assert [(a["id"], a["sorted"], a["question"]) for a in out["held"]] == [
+        ("ask-cycle-1-1", "no", "Which way?"), ("ask-cycle-1-2", "case", "Which way?")]
+
+
+def test_integrate_does_not_pass_its_gate_while_an_ask_is_unsorted(home):
+    """integrate § Integrate does not pass its gate while an ask is unsorted (asks_sorted)."""
+    cycle = started(home)
+    home.close(cycle, "plan")
+    home.close(cycle, "execute")
+    home.ask("ask-cycle-1-1", sorted="no")
+    home.handshake(cycle, asks_for_user_open=["ask-cycle-1-1"])
+    c = check(home.gate("integrate"), "asks_sorted")
+    assert c["ok"] is False and "ask-cycle-1-1" in c["reason"] and "open questions review" in c["reason"]
+    home.ask("ask-cycle-1-1", sorted="left")
+    assert check(home.gate("integrate"), "asks_sorted")["ok"] is True
+    home.ask("ask-cycle-1-1", sorted="case", family="ask-cycle-1-2")  # a case waits on its family ask: sorted
+    assert check(home.gate("integrate"), "asks_sorted")["ok"] is True
+
+
+@pytest.mark.parametrize("bears_on,ok", [
+    ("cap § A thing happens", True), ("cap § No such scenario", False), ("nocap § A thing happens", False),
+    ("term: Ledger", True), ("term: abacus", False), ("term: category total", True),
+    ("goal: a goal", True), ("goal: another goal entirely", False),
+    ("intent", True), ("something else", False), (None, True)])
+def test_a_bearing_the_record_no_longer_holds_keeps_integrate_from_its_gate(home, bears_on, ok):
+    """asks § A bearing the record no longer holds keeps integrate from its gate (bearings_resolve)."""
+    cycle = started(home)
+    (home.wt / "docs" / "specs").mkdir(parents=True)
+    (home.wt / "docs" / "specs" / "cap.org").write_text(
+        "* Requirements\n** Requirement: R\n*** Scenario: A thing happens\n- *WHEN* x\n")
+    (home.wt / "docs" / "glossary.org").write_text(
+        "#+TITLE: Glossary\n\n* ledger\nThe list of entries.\n\n- *category total*: the sum. Avoid: subtotal.\n")
+    home.close(cycle, "plan")
+    home.close(cycle, "execute")
+    home.ask("ask-cycle-1-1", sorted="left", bears_on=bears_on)
+    home.handshake(cycle, asks_for_user_open=["ask-cycle-1-1"])
+    c = check(home.gate("integrate"), "bearings_resolve")
+    assert c["ok"] is ok and (ok or "ask-cycle-1-1" in c["reason"])
+
+
 def test_a_candidate_routing_needs_its_candidate(home):
     cycle = started(home)
     home.close(cycle, "plan")
@@ -531,7 +585,7 @@ def test_asks_prints_what_the_handshake_carries(home):
     out = home.ok("asks")["asks"][0]
     assert (out["id"], out["blocks"], out["decision"], out["path"]) == \
         ("ask-cycle-1-1", ["a"], "yes", ".orchestrator/changes/chg/inbox/ask-cycle-1-1.org")
-    assert home.ok("status")["inbox"] == {"open": 1, "answered": ["ask-cycle-1-1"]}
+    assert home.ok("status")["inbox"] == {"open": 1, "answered": ["ask-cycle-1-1"], "held": []}
 
 
 def test_status_lists_every_waiting_ask_blocking_first(home):

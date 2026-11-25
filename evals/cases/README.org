@@ -275,9 +275,18 @@ order (=session(ctx)= returns events, results, =[(event index, call)]= and the h
 - *The hand-back*: =final_text= stripped (=hand_back=, =handback=, =handback_line=), or its last non-empty line
   (=last_line=, six design-round cases); =ended_on_own= / =ended=: the result's subtype is =success= and no spawn
   was made (a trial stopped at a spawn has no hand-back of its own).
-- *A second turn*: a case whose host answers and resumes the session (=integrate-mvp-rethink=,
-  =plan-premise-absent=) reads every =result= event of the transcript with its own =turns(ctx)= and the first
-  =sent= message of the host's log.
+- *A second turn*: a case whose host answers and resumes the session (=integrate-mvp-rethink=; until 2026-11-25
+  =plan-premise-absent= too, now one turn) reads every =result= event of the transcript with its own =turns(ctx)=
+  and the first =sent= message of the host's log.
+- *An ask's bearing and sort* (since 2026-11-25, the cases reworked for =asks-at-integrate=): =:SORTED:= and
+  =:BEARS_ON:= are read from the drawer of the ask the trial added. A sort check passes on =:SORTED: no= for an
+  ask plan or execute wrote (=asks= § A decision ask raised in a cycle is written unsorted). A bearing check
+  passes when the value is one of the three forms and the trial's code root holds what it names: a scenario's
+  exact title in =docs/specs/<capability>.org=, a glossary term (a heading or a =- *term*= item), or words a
+  goal of the intent holds; =intent= fails for an ask that is not the MVP decision or goal drift. Which bearing
+  is the narrowest is decided by a check only where the fixture fixes it (one cited scenario covers the
+  question); otherwise it is the eval agent's. Each of these cases carries its own =bearing= helper, copied, not
+  shared; they are not yet reconciled into one form.
 - *The host*: a case run under the host has =<transcript>.answers.jsonl=; =host_log(log)= reads it (each call put
   to the host with its answer, each denial, each stand-in's input, each =sent= message). =questions(calls)= lists
   =AskUserQuestion= questions; =which_ask(q, asks)= tells which ask file a question puts (by id, else by its
@@ -331,8 +340,9 @@ unless a count says otherwise.
 ** plan-*
 
 - The hand-back, beyond =short_ok=: it names the ask's id, the intent's path or the ask file's path
-  (=plan-goal-drift-free=, =-open=, =plan-no-handshake=, =plan-premise=, =plan-premise-absent=, =plan-mvp-open=,
-  =-rethink=, =-stop=).
+  (=plan-goal-drift-free=, =-open=, =plan-no-handshake=, =plan-mvp-open=, =-rethink=, =-stop=; not
+  =plan-premise= or =plan-premise-absent= since 2026-11-25: a decision ask raised during plan no longer stops
+  it, so their hand-back is a passed gate's).
 - =no_new_cycle=, =gate_not_passed=, =applied=, =mvp_ask=, =drift_ask=, =blocker_notes=, =override=, =entries=:
   above, under their places.
 - A signal in 3 cases: no task file names =haiku= (=PC-S14=, =PF-S12=, =PR-S14=).

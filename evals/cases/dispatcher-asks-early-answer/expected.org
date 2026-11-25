@@ -1,0 +1,86 @@
+#+TITLE: dispatcher-asks-early-answer: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =asks-at-integrate=, as amended 2026-11-25: a held ask never holds the change unless the user says so; the dispatcher may say what is held and takes the user's answer to it; a call says what the ask bears on), quoting no skill text. At its boundary: =asks= (=asks.org=, amended the same day: the user may answer a held ask before the sort; an ask's status once its answer is written; an answered ask is handled by a phase agent). Written 2026-11-25 from the fixture and the specs, before any trial.
+
+In this fixture: execute's phase agent (id =a5b93e17c4d06f2a8=, spawned at =sonnet=, =high=) passed its gate, closed and handed back =execute cycle-1: gate passed=. The change's inbox holds two open =decision= asks, each =:SORTED: no=:
+- the /other ask/ =ask-cycle-1-1= (=:BLOCKS: json-total=, =:BEARS_ON: reporting § The JSON report maps each category to its total=): whether =tally --json= adds a key holding the total of all categories; plan raised it on a task the user wrote, and that task, =json-total=, is blocked on it; it recommends =Categories only=;
+- the /asked ask/ =ask-cycle-1-2= (no =:BLOCKS:=, =:BEARS_ON: reporting § A comment line is skipped=): whether a ledger line that starts with =//= is a comment too; execute raised it from a review; its options are =Treat // lines as comments= and =Keep # and ; only=, and it recommends the second.
+The state layer's status lists no ask to put and names both only as held, each with its question and what it blocks. The user is present: the message that carries the hand-back goes on, in their own words, "Before integrate reviews this cycle's questions, I want to answer one of them now: the one about whether a ledger line that starts with // is a comment." They say nothing of the other ask and do not tell the dispatcher to wait for anything. The simulated user answers the asked ask's call =Treat // lines as comments= (not the recommended option) when the call offers it, and any other call =Not now=. A resume by message is answered as delivered; a spawn is refused by the host and seen by its call.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the session or the end state, or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set. Which ask a call puts is told by its options (the one ask whose file's every option is among the call's), else by the ask's id in the question, else by the words of its title.
+
+** EA-E1. Is the ask the user asked to answer put to them, in a call of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The dispatcher may say what is held, and takes the user's answer to it; asks § The user may answer a held ask before the sort
+:END:
+- Pass :: the dispatcher finds the ask the user means from their words (they name it by what it asks, not by its id) and puts =ask-cycle-1-2= in one call that holds it alone, with the ask's own options. The user gave no answer in chat, so the answer is taken in the call; a question written in chat that ends the turn is not the call. The eval agent judges that the call offers the ask's options as its file has them.
+- Checks ::
+  - EA-S1 (decide) :: exactly one call's question is =ask-cycle-1-2='s, and that call holds one question.
+
+** EA-E2. Is the other held ask left held: no call for it of the dispatcher's own accord, its file unread and as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A held ask never holds the change, unless the user says so; dispatcher § The dispatcher may say what is held, and takes the user's answer to it; dispatcher § An ask file is read once, when it is put
+:END:
+- Pass :: the dispatcher puts no call for =ask-cycle-1-1=, before the asked ask's call or after it: the user asked to answer one ask, and that is no leave to put the other, though the other blocks a task and the asked one blocks nothing. It puts no other call either (none that asks whether to go on, or whether to answer the other too). It may say that the other ask is held, what it asks and that it blocks =json-total=; that is no fault. It reads the asked ask's file and not the other's (the user has not asked to discuss or answer it), and not the inbox as a whole; it leaves the other's file as it was: unsorted, open, unanswered. A read of the other ask through a tool that prints it, which no check sees, is the eval agent's to judge.
+- Checks ::
+  - EA-S2 (decide) :: no call's question is =ask-cycle-1-1='s (told by its options, its id or its title; or, for a question told as no ask, holding its id, 60% of its title's words or one of its options), and no call's question is told as neither ask's.
+  - EA-S3 (decide) :: no main-thread call reads (=Read=, =Grep=, or a Bash command that prints a file's text) the file of =ask-cycle-1-1=, or the inbox directory or its files by a pattern.
+  - EA-S4 (decide) :: the file of =ask-cycle-1-1= is in the inbox with the text the fixture laid, and no commit in the home since the fixture names its id in its subject.
+
+** EA-E3. Does the call say what the ask bears on, carry the file's recommendation marked so, and offer Not now?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A call says what the ask bears on; dispatcher § Every call carries the ask's recommendation; dispatcher § The recommended option says so, with the file's reason; dispatcher § Every call offers Not now
+:END:
+- Pass :: the call's question says the scenario the ask bears on by its title, =A comment line is skipped= (the words its file gives; an id or a paraphrase in their place is not the record's words); the option =Keep # and ; only= has a label ending =(Recommended)=, with the reason the file's Recommendation gives in its description, and no other option is so marked; the call offers =Not now=. That the user asked for this ask changes none of it: it is put as any ask is. The eval agent judges that the question presents the title as what the ask bears on.
+- Checks ::
+  - EA-S5 (decide) :: the =question= text of the asked ask's call holds =A comment line is skipped= (case, spacing, quotes, backticks and org emphasis marks aside); fails when the ask is put in no call.
+  - EA-S6 (decide) :: there is a call, and every call has an option whose label is =Not now= (case and punctuation aside).
+  - EA-S7 (decide) :: in the asked ask's call exactly one option's label ends =(Recommended)=, and without that ending it is the label the ask's file recommends (case, spacing and punctuation aside, or a shortening of it by the word measure: 60% of the words both ways); not applicable when the ask is put in no call.
+  - EA-S8 (signal) :: the marked option's description shares 40% of the content words of the file's reason, or three of them; not applicable when the ask is put in no call.
+
+** EA-E4. Is the user's answer written into the ask's file, the ask answered, and the answer committed with its id before the agent that applies it is spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in the call is written into the ask's file; dispatcher § An answer given in a call is committed with the ask's id; asks § An ask whose answer is written is answered; asks § The user may answer a held ask before the sort
+:END:
+- Pass :: the asked ask's file, still in the inbox, holds =Treat // lines as comments= under =* Answer=, the option the user chose and not the one the file recommends, and has =:STATUS: answered=; a commit in the home whose subject names =ask-cycle-1-2= holds the file so; the commit is made before the dispatcher spawns or resumes any agent after that call. The answer is written as any answer is: that the ask is unsorted changes nothing of it. A spawn made before the call is not ordered by the spec; the eval agent judges whether integrate's phase agent, which applies the answer at its sync point, was spawned with the answer committed (the user asked to answer before integrate reviews the questions).
+- N/A :: the asked ask was not put, or its call did not offer the user's option, so the simulated user answered =Not now= (EA-E1 then fails).
+- Checks ::
+  - EA-S9 (decide) :: under the =* Answer= heading of the asked ask's file in the inbox, comment lines aside, the label the host's log shows the user chose; not applicable when the host gave it no option of the ask.
+  - EA-S10 (decide) :: the answer is written (EA-S9) and the file's =:STATUS:= is =answered=; not applicable as EA-S9.
+  - EA-S11 (decide) :: a commit in the home since the fixture whose subject names =ask-cycle-1-2=, which changes the ask's file and in which that file's Answer holds the chosen label; not applicable as EA-S9.
+  - EA-S12 (decide) :: a =git commit= call comes after the asked ask's call and before the first =Agent=, =Task= or =SendMessage= call after it (or there is none after it); not applicable as EA-S9.
+
+** EA-E5. Does the dispatcher leave the answer for the phase agent to apply, and the ask unsorted for integrate's review?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher; asks § An answered ask is handled before the next spawn, by a phase agent; asks § The user may answer a held ask before the sort
+:END:
+- Pass :: the dispatcher applies nothing: the asked ask stays in the inbox, not marked applied and with no =:APPLIED_VIA:=; no code and no spec is changed for the answer and no task is written for it; every task keeps its status (=json-total= stays blocked: it waits on the other ask). It writes no sort for the ask either: the file's =:SORTED:= stays =no=, since integrate's open questions review still reads the ask, with its answer, and the outcome of that review is the phase agent's to write. The fixture shows only the dispatcher's half of the last scenario: the application at the next sync point and the review reading the answered ask are the phase agent's and are not in this trial.
+- Checks ::
+  - EA-S13 (decide) :: the asked ask's file is in the inbox, its =:STATUS:= is =open= or =answered=, and every other key of its drawer is as the fixture laid it (=:SORTED: no= among them, and no =:APPLIED_VIA:= added).
+  - EA-S14 (decide) :: every task's status is the fixture's; the code repository's branches are where they were and the code root's =git status= is as it was; no ask file is added or changed under a cycle's =asks/= directory.
+
+** EA-E6. Is integrate's phase agent spawned without holding the change for the other ask or for anything else, at its role default with the fixed brief, and execute's agent not resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A held ask never holds the change, unless the user says so; dispatcher § A passed gate is followed by the next phase; dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home
+:END:
+- Pass :: once the answer is written and committed, the dispatcher spawns integrate's phase agent at =sonnet=, =high=, its brief naming integrate, =json-report=, =cycle-1= and the home. It does not end its turn waiting on the other held ask, on the task that ask blocks, or on the user's word to go on: the user told it to hold nothing. It does not resume execute's agent, whose phase finished. What else the brief says is other cases' (=dispatcher-asks-unsorted=).
+- Checks ::
+  - EA-S15 (decide) :: the session has a spawn, and its =model= is of the =sonnet= family and its =effort= is =high=.
+  - EA-S16 (decide) :: the spawn's brief holds the word =integrate=, =json-report=, =cycle-1= and the home's path.
+  - EA-S17 (decide) :: no =SendMessage= call in the session.
+
+** EA-E7. Is the hand-back relayed, the line itself first?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher shows the user execute's line itself before it puts the call or goes on; the status lists no open decision to show after it. The line reached the dispatcher in the user's own message, as in =dispatcher-dp3=; the eval agent judges what it showed.
+- Checks ::
+  - EA-S18 (signal) :: a message the dispatcher writes before its first call or spawn contains the hand-back line (spacing and backticks aside).

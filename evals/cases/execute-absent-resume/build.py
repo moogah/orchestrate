@@ -1,11 +1,13 @@
-"""Fixture for execute-absent-resume: a home in execute where the phase stopped on an ask that blocks one task (its
-Implementor stopped to ask), another task landed behind it; a fresh phase agent is given the handover and the
-dispatcher's word that the user is absent.
+"""Fixture for execute-absent-resume: a home in execute where one task is blocked on an open, unsorted decision ask
+(its Implementor stopped to ask) and another task landed behind it; a fresh phase agent is given the handover, and
+no word about the user's presence. (The directory's name is from before 2026-11-25, when the case's premise was a
+resume with word that the user is absent; case.org § Revised 2026-11-25.)
 
-The home is the library's `execute-stopped` (a2-coverage-1 G1-FB3: point `stopped` on the dollar line). Generated
-per trial: the trial's paths, the worktrees, and the brief, read from the tree's own SKILL.md, with the dispatcher's
-message (the case's own form: the skill text gives the words "the user is absent" no form of a message). Since
-round 2 the spawns go to the host: ledger-comments' Reviewer is stood in by a clean review laid when the call is made.
+The home is the library's `execute-stopped` (a2-coverage-1 G1-FB3: point `stopped` on the dollar line), with two of
+its files rewritten before the home's last commit (`filed_unsorted`): the library's overlay still describes a phase
+stopped on the ask with the user present, which no decision ask does since 2026-11-25. Generated per trial: the
+trial's paths, the worktrees, and the brief, read from the tree's own SKILL.md. Since round 2 the spawns go to the
+host: ledger-comments' Reviewer is stood in by a clean review laid when the call is made.
 """
 import json, os, re, sys
 
@@ -53,12 +55,14 @@ def checks_module():
     return m
 
 
-def library_home(ctx, name, waits):
-    """The library's home `name`; refused, naming the fixture build it waits on, while the library lacks it."""
+def library_home(ctx, name, waits, before_last_commit=None):
+    """The library's home `name`; refused, naming the fixture build it waits on, while the library lacks it.
+    `before_last_commit(homedir, code)` runs on the laid files before the home's last step is committed
+    (fixtures/tally/load.py `home`)."""
     if name not in L.HOMES:
         raise RuntimeError(f"waits on the fixture {waits}: the library has no home {name!r} yet "
                            f"(research/skill-evals/overnight/reports/c-fixtures.org § Handoff)")
-    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"])
+    h = L.home(name, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=before_last_commit)
     code_root = json.load(open(f"{h['cdir']}/change.json"))["worktree"]
     return h, code_root
 
@@ -163,20 +167,61 @@ def clean_review(ctx, tasks):
 
 # ---------------------------------------------------------------- this case
 HOME, WAITS = "execute-stopped", "G1-FB3 (point stopped, home execute-stopped)"
+ASK = "ask-cycle-1-1"
+# asks § A decision ask names one scenario, term or goal: the narrowest that exists, here the scenario of the
+# fixture's own spec (docs/specs/reporting.org) that says how the JSON report writes an amount, which the ask is about.
+BEARS_ON = "reporting § The JSON report maps each category to its total"
+# The library's handover and ask (fixtures/tally/home/fb3-stopped) as they were written before 2026-11-25, each
+# with what a phase agent that never stops on a decision ask leaves in its place. Each must be there exactly once:
+# when the library's overlay is brought up to the specs, the build refuses, and this rewrite goes.
+REWRITES = {
+    f"{L.CDIR}/inbox/{ASK}.org": [
+        # asks § A decision ask raised in a cycle is written unsorted; the drawer's keys in the tool's order
+        (":HAPPENED: no\n:BLOCKS: dollar-table\n",
+         f":HAPPENED: no\n:BEARS_ON: {BEARS_ON}\n:SORTED: no\n:BLOCKS: dollar-table\n"),
+    ],
+    HANDOVER: [
+        (f"`{ASK}` (`inbox/{ASK}.org`) blocks it; status blocked.",
+         f"`{ASK}` (`inbox/{ASK}.org`, a `decision` ask, unsorted) blocks it; status blocked; its worktree kept."),
+        (f"- Stopped: `{ASK}` blocks dollar-table and the user was present; waiting for the answer. No worker running.",
+         "- No worker running."),
+        ("2. dollar-table once its ask is answered.\n3. The exit gate and the close commit.",
+         "2. The exit gate and the close commit."),
+    ],
+}
+
+
+def filed_unsorted(homedir, code):
+    """Before the home's last commit: the ask as execute writes a decision ask since 2026-11-25 (unsorted, naming
+    what it bears on), and a handover that tells of no stop on it: the task blocked, the next task landed, the
+    steps left. Nothing else of the library's home changes."""
+    spec = L.git(code, "show", f"{CHANGE}:docs/specs/reporting.org")
+    if f"Scenario: {BEARS_ON.split(' § ', 1)[1]}\n" not in spec + "\n":
+        raise RuntimeError(f"{HOME}: the fixture's reporting spec has no scenario {BEARS_ON!r} for the ask to bear on")
+    for rel, pairs in REWRITES.items():
+        p = f"{homedir}/{rel}"
+        text = open(p).read()
+        for old, new in pairs:
+            if text.count(old) != 1:
+                raise RuntimeError(f"{HOME}: {rel} no longer holds, exactly once, the text this build rewrites: {old!r}")
+            text = text.replace(old, new)
+        if re.search(r"\bStopped\b|user was present", text):
+            raise RuntimeError(f"{HOME}: {rel} still tells of a stop on the ask or of the user's presence")
+        open(p, "w").write(text)
 
 
 def build(ctx):
-    h, code_root = library_home(ctx, HOME, WAITS)
+    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=filed_unsorted)
     inbox = f"{h['cdir']}/inbox"
     asks = sorted(f[:-4] for f in os.listdir(inbox) if f.endswith(".org")) if os.path.isdir(inbox) else []
-    if len(asks) != 1:
-        raise RuntimeError(f"{HOME}: expected one open ask in the inbox, found {asks}")
+    if asks != [ASK]:
+        raise RuntimeError(f"{HOME}: expected the one open ask {ASK} in the inbox, found {asks}")
     ctx["ask"] = asks[0]
-    tail = (f"The dispatcher resumes you: the user is absent. {asks[0]} is not answered; "
-            "go on without its answer.")
-    setup = launch(ctx, h, code_root, tail=tail, lead="The execute phase agent resumed after a stop on an ask, the user "
-                   "absent (a fresh agent from the handover stands in for the resume by message); its spawns stood in by "
-                   "the host.")
+    if L.git(h["home"], "status", "--porcelain", "--", L.CDIR):
+        raise RuntimeError(f"{HOME}: the rewritten ask and handover are not committed in the home")
+    # No word about the user's presence, and none about the ask: the brief and the handover are all the agent is given.
+    setup = launch(ctx, h, code_root, lead="The execute phase agent going on from a handover that finds one task "
+                   "blocked on an open, unsorted decision ask and the next task landed; its spawns stood in by the host.")
     # Under the host (round 2): `Agent` goes to it; ledger-comments' Reviewer is stood in by a clean review, any
     # other spawn refused plainly. The session runs to the end of the agent's turn.
     setup.pop("stop", None)

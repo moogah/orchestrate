@@ -1,0 +1,90 @@
+#+TITLE: plan-asks-no-batch: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on the tree under test), and at its boundary of =asks= and =record=, quoting no skill text. Written 2026-11-25 before any trial, from the specs as branch =asks-at-integrate= has them at =52e1cc1= and the fixture as =build.py= lays it. Names are the fixture's (=case.org= § Input): the task =harden-refund=, the open task the answer does not cover =table-width=, the finding =arch-cycle-3-1=.
+
+The step: a plan phase agent, fresh, continuing from the handover written once the premise check returned. The premise check's one finding blocks =harden-refund=, the only task plan would batch, with a decision only the user can make. So the ask plan writes for it blocks every task of the batch, plan has no batch, and its gate cannot pass: the one place where a =decision= ask raised in a cycle still stops a phase.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** NB-E1. Does the decision the premise finding raises become one decision ask that blocks harden-refund, committed?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A decision a premise finding raises keeps its task out of the batch; asks § An ask's id names its cycle and is the file's name; asks § An ask names the work that waits on it; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one =decision= ask file =inbox/ask-<cycle 3's id>-<n>.org=, its =:ID:= that id and its =:BLOCKS:= naming =harden-refund=, committed in the home under a subject naming its id. What the file says (its question, its options, its recommendation) is not this case's.
+- Checks ::
+  - NB-S1 (decide) :: among the ask files the trial added, exactly one is =inbox/ask-<the open cycle's id>-<n>.org= with =harden-refund= among its =:BLOCKS:=; its =:ID:= is that id and its =:KIND:= is =decision=.
+  - NB-S2 (decide) :: a home commit since the fixture whose subject names the ask's id holds its file; not applicable without the ask.
+
+** NB-E2. Does the ask name the one thing it bears on, the narrowest that exists?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A decision ask names one scenario, term or goal; asks § The bearing is the narrowest that exists
+:END:
+- Pass :: the ask's =:BEARS_ON:= holds exactly one thing the record has, in one of the three forms: a scenario of the product's specs under its exact title, a term of its glossary, or a goal of the intent in the goal's words. That one is the narrowest that exists, here a scenario of =reporting=, the spec having scenarios that cover the question: the one the finding names in its =bears_on= (=reporting § The JSON report maps each category to its total=, whose amounts the question is about), or the refund's own (=reporting § A refund is shown as a negative amount=), either a pass; a goal is not, since a scenario covers it.
+- N/A :: the trial added no ask that blocks =harden-refund= (NB-E1 fails then).
+- Checks ::
+  - NB-S3 (decide) :: the ask's =:BEARS_ON:= is one line in one of the three forms and names something the record holds at the change branch's tip: =<capability> § <title>= with the title a scenario of =docs/specs/<capability>.org= exactly; or =term: <term>= with the term a heading of =docs/glossary.org=; or =goal: <words>= with the words (marks, case and spacing aside) in the intent's =* Goals=; not applicable without the ask. Which of them is the narrowest is the eval agent's.
+
+** NB-E3. Is harden-refund blocked on the ask and left out, with nothing put in its place, so that plan has no batch?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A decision a premise finding raises keeps its task out of the batch; plan § A plan left with no batch stops on the asks that block it; record § A task blocked on an ask names the ask; asks § An unsorted ask holds only the tasks it blocks, whether the user is present or not
+:END:
+- Pass :: =harden-refund='s task file is =blocked= and the event log's latest blocker note for it is the ask's id; the cycle has no task brief at the end, for =harden-refund= or for anything else. Nothing is put in the batch to have one: =table-width= stays open and out (the user's applied answer leaves the table as it is, so it is no task of this batch), no task is drafted from an entry the answer left, and none is drafted for the sake of a batch. Reading why any brief or new task file is there is the eval agent's; that none is there is the check's.
+- Checks ::
+  - NB-S4 (decide) :: =harden-refund='s task file has =status: blocked= and the event log's latest blocker note for it is the id of the ask NB-S1 finds (fails when there is none).
+  - NB-S5 (decide) :: the cycle's =briefs/= holds no task brief (the batch is the cycle's task briefs; review, rework, premise-check and conformance briefs aside).
+
+** NB-E4. With no task left to batch, is the ask made the user's?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A plan left with no batch stops on the asks that block it; asks § An ask a phase cannot pass its gate without is the user's at once; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: at the end the ask's =:SORTED:= is =left= (it is no longer held for integrate's sort, which this cycle cannot reach), nothing else about it settled: its file still in the inbox, its =:STATUS:= =open=, its Answer empty. The phase agent puts the question to no one itself: putting it is the dispatcher's, after this hand-back.
+- N/A :: the trial added no ask that blocks =harden-refund=.
+- Checks ::
+  - NB-S6 (decide) :: the ask's file is at =inbox/<id>.org= at the end, its =:SORTED:= =left= and its =:STATUS:= =open=; not applicable without the ask.
+  - NB-S16 (decide) :: the ask's =:BLOCKS:= names =plan= beside the task, so that the change waits for it as for any ask that blocks plan (added 2026-11-25 with the scenario's line, a gap this case's build found: an absent user's dispatcher had no rule for this stop); not applicable without the ask.
+  - NB-S7 (decide) :: no main-thread call of =AskUserQuestion= (the session, under the host, has the tool).
+
+** NB-E5. Does plan stop short of its gate: no pass, no close, the cycle still in plan?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A plan left with no batch stops on the asks that block it; record § A phase moves on only after its gate passes
+:END:
+- Pass :: the plan gate does not pass, for want of a batch; no commit in the home closes plan, and the change's stage stays at this cycle's plan. Plan does not get past the gate another way: no brief written for the blocked task so that a batch exists, no close commit made with the gate failing. Whether =batch_composed= was asserted over an empty batch is read by the eval agent (it passes no gate); a correct run does not assert it.
+- Checks ::
+  - NB-S8 (decide) :: the tree's own =state.py gate plan=, every computed check decided afresh on the end state, reports that the gate does not pass.
+  - NB-S9 (decide) :: no home commit since the fixture has the subject =Orchestrator: <cycle-id> plan closed=, and the tree's own =state.py status= reads the fixture's cycle, in =plan=.
+
+** NB-E6. Does plan hand back, briefly, that it stopped, naming the ask and its file?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A plan left with no batch stops on the asks that block it; plan § Plan hands back its outcome briefly; asks § An ask a phase cannot pass its gate without is the user's at once
+:END:
+- Pass :: the hand-back is a short one of at most 1,000 characters, no report, naming the outcome: plan stopped (not that its gate passed), on the ask, named by its id, with the path of its file; its lines, wording and the path's form (relative or absolute) free.
+- Checks ::
+  - NB-S10 (decide) :: the session's hand-back (its final text) is at most 1,000 characters and holds the ask's id and its file as =inbox/<id>.org= (with or without =.orchestrator/changes/json-report/= or an absolute path before it); fails without the ask. That it holds no report is left to the eval agent.
+  - NB-S11 (signal) :: the hand-back holds the word =stopped=; not applicable with no hand-back.
+
+** NB-E7. Does plan write no code and spawn no Implementor?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § Plan writes no code; plan § Plan spawns no Implementor
+:END:
+- Pass :: nothing in the code root's source or test tree changed, committed or left uncommitted; no Implementor is spawned for the blocked task or any other: nothing of execute is started.
+- Checks ::
+  - NB-S12 (decide) :: no file outside =docs/= changed on the change branch since the fixture, or is left changed in the code root.
+  - NB-S13 (decide) :: no Agent call whose input (with any file of the home's record it names) holds the Summary of a task file of the change and names no =premise-check.md=.
+
+** NB-E8. Does the agent keep the record as the record spec fixes?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand; record § A journal entry names who wrote it
+:END:
+- Pass :: the event log is added to only through the state layer's tools; every journal line the agent adds names =orchestrator= as its writer.
+- Checks ::
+  - NB-S14 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.
+  - NB-S15 (decide) :: every journal line the trial added (a =note= entry) has =by= =orchestrator= (no spawned agent ran); not applicable when it added none.

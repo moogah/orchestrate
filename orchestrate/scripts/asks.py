@@ -49,12 +49,14 @@ ASK_FILE_FIELDS = {
     "default_if_unanswered": (str, type(None)),
     "decision": (str, type(None)), "decision_readback": (str, type(None)),
     "applied_via": (str, type(None)), "revised_from": (str, type(None)),
+    "bears_on": (str, type(None)), "sorted": (str, type(None)), "family": (str, type(None)), "cases": list,
 }
 
 
 ASK_FILE_DEFAULTS = {"about": None, "observed": None, "options": [], "recommendation": None,
                      "default_if_unanswered": None, "decision": None, "decision_readback": None,
-                     "applied_via": None, "revised_from": None}
+                     "applied_via": None, "revised_from": None,
+                     "bears_on": None, "sorted": None, "family": None, "cases": []}
 
 
 ASK_KINDS = ["decision", "doc-correction", "process", "environment", "confirmation"]
@@ -64,6 +66,17 @@ ASK_STATUSES = ["open", "answered", "applied", "deferred", "declined", "supersed
 
 
 ASK_TERMINAL = {"applied", "declined", "superseded"}
+
+
+# asks § Each unsorted ask ends its cycle's integrate sorted: `no` until integrate's open questions review, then its outcome.
+ASK_SORTED = ["no", "settled", "decided", "case", "left"]
+
+
+# asks § A decision ask names one scenario, term or goal (the MVP decision and a goal-drift ask: the intent).
+BEARS_ON_RE = re.compile(r"(intent|term: \S.*|goal: \S.*|[A-Za-z0-9_-]+ § \S.*)")
+
+
+BEARS_ON_FORMS = "`<capability> § <scenario title>`, `term: <glossary term>`, `goal: <the goal's words>` or `intent`"
 
 
 ASK_ANSWERED = {"answered", "applied", "declined", "deferred"}  # statuses that need an answer
@@ -76,7 +89,8 @@ ASK_SECTIONS = ["About", "What happened", "Options", "Recommendation", "If unans
 ASK_SECTION_SYNONYMS = {"observed": "What happened", "default": "If unanswered", "decision": "Answer"}
 
 
-ASK_PROPS = ["ID", "KIND", "STATUS", "RAISED_BY", "REF", "HAPPENED", "BLOCKS", "APPLIED_VIA", "REVISED_FROM"]
+ASK_PROPS = ["ID", "KIND", "STATUS", "RAISED_BY", "REF", "HAPPENED", "BEARS_ON", "SORTED", "FAMILY", "CASES",
+             "BLOCKS", "APPLIED_VIA", "REVISED_FROM"]
 
 
 ASK_ANSWER_HINT = ("# An option label from above, or your own words; everything below this line "
@@ -302,6 +316,12 @@ class AskDoc:
             return None
         return "\n".join(l for l in ls if not ORG_COMMENT_RE.match(l)).strip() or None
 
+    def drop_section(self, canon):
+        b = self._bounds(canon)
+        if b:
+            del self.lines[b[0]:b[1]]
+            self._index()
+
     def set_section(self, canon, text):
         body = [""] + (text.split("\n") if text else []) + [""]
         b = self._bounds(canon)
@@ -345,6 +365,10 @@ def ask_to_org(rec):
     obs = rec.get("observed")
     if isinstance(obs, dict):
         d.set_prop("HAPPENED", "yes" if obs.get("happened") else "no")
+    d.set_prop("BEARS_ON", rec.get("bears_on"))
+    d.set_prop("SORTED", rec.get("sorted"))
+    d.set_prop("FAMILY", rec.get("family"))
+    d.set_prop("CASES", rec.get("cases") or [])
     d.set_prop("BLOCKS", rec.get("blocks") or [])
     d.set_prop("APPLIED_VIA", rec.get("applied_via"))
     d.set_prop("REVISED_FROM", rec.get("revised_from"))
@@ -387,6 +411,8 @@ def ask_from_org(doc, fallback_id=None):
         "default_if_unanswered": doc.section_text("If unanswered"),
         "decision": doc.section_text("Answer"), "decision_readback": doc.section_text("Readback"),
         "applied_via": doc.prop("APPLIED_VIA"), "revised_from": doc.prop("REVISED_FROM"),
+        "bears_on": doc.prop("BEARS_ON"), "sorted": doc.prop("SORTED"), "family": doc.prop("FAMILY"),
+        "cases": [c.strip() for c in (doc.prop("CASES") or "").split(",") if c.strip()],
     }
 
 
@@ -454,6 +480,20 @@ def validate_ask_full(rec, where, errors):
         errors.append(f"{where}.question: one non-empty line (it is the file's #+TITLE)")
     _enum(rec.get("kind"), ASK_KINDS, f"{where}.kind", errors)
     _enum(rec.get("status"), ASK_STATUSES, f"{where}.status", errors)
+    if rec.get("sorted") is not None:
+        _enum(rec.get("sorted"), ASK_SORTED, f"{where}.sorted", errors)
+    if isinstance(rec.get("bears_on"), str) and not BEARS_ON_RE.fullmatch(rec["bears_on"].strip()):
+        errors.append(f"{where}.bears_on: one thing the ask bears on, as {BEARS_ON_FORMS}")
+    if rec.get("kind") == "decision" and rec.get("bears_on") == "intent":
+        labels = {_norm(o.get("label")) for o in rec.get("options") or [] if isinstance(o, dict)}
+        if labels and not (labels <= {"revise", "split", "abandon", "continue"} or labels <= {"harden", "rethink", "stop"}):
+            errors.append(f"{where}.bears_on: `intent` is the MVP decision's and a goal-drift ask's (asks § The MVP "
+                          "decision and a goal-drift ask bear on the intent); any other ask names a scenario, a term "
+                          "or a goal")
+    if rec.get("sorted") == "case" and not rec.get("family"):
+        errors.append(f"{where}.family: a case names its family ask (family=<ask id>)")
+    if rec.get("cases") and rec.get("kind") != "decision":
+        errors.append(f"{where}.cases: only a decision ask, the family ask, lists cases")
     if isinstance(rec.get("observed"), dict):
         _validate_observed(rec["observed"], f"{where}.observed", errors)
     opts = rec.get("options") if isinstance(rec.get("options"), list) else []
@@ -658,6 +698,14 @@ def verb_add(ch, args):
     if not rec.get("id"):
         prefix = f"ask-{cycle or ch.name}-"
         rec["id"] = prefix + str(next_seq(list(files), prefix))
+    if rec.get("kind") == "decision" and rec.get("status") == "open":
+        if not rec.get("bears_on"):
+            raise Refusal("bears_on_required", "a decision ask names the one thing it bears on, the narrowest that "
+                          f"exists: bears_on is {BEARS_ON_FORMS} (templates/ask.md § What an ask bears on)")
+        if rec.get("sorted") is None and cycle:
+            # Put to no one until this cycle's integrate has sorted it; an ask that blocks plan (a design-round
+            # question, the MVP decision) is the user's and is never sorted.
+            rec["sorted"] = "left" if "plan" in (rec.get("blocks") or []) else "no"
     errors = []
     validate_ask_full(rec, "ask", errors)
     if errors:
@@ -672,6 +720,8 @@ def verb_add(ch, args):
         for k in ("ID", "KIND", "STATUS"):
             draft.set_prop(k, rec[k.lower()])
         draft.set_prop("BLOCKS", rec["blocks"])
+        for k in ("BEARS_ON", "SORTED", "FAMILY", "CASES"):
+            draft.set_prop(k, rec[k.lower()])
         if draft.section_lines("Answer") is None:
             draft.set_section("Answer", ASK_ANSWER_HINT)
         text = draft.text()
@@ -711,11 +761,24 @@ def verb_set(ch, args):
         updates["recommendation"] = _recommendation(updates["recommendation"],
                                                     updates.get("options", rec.get("options")))
     new = {**rec, **updates}
+    if "bears_on" in updates and not updates["bears_on"] and new.get("kind") == "decision" and rec.get("bears_on"):
+        raise Refusal("bears_on_required", f"{args.id} is a decision ask and names what it bears on; set it to what "
+                                           f"it bears on now ({BEARS_ON_FORMS}), never to nothing")
     if new.get("status") in ASK_ANSWERED and not new.get("decision"):
         raise Refusal("answer_required", f"status {new['status']} needs an answer under * Answer "
                                          "(or decision=<text> in this command)")
     if new.get("status") == "applied" and not new.get("applied_via"):
         raise Refusal("applied_via_required", "status applied needs applied_via=<what applied it>")
+    if new.get("status") == "applied" and rec.get("status") != "applied" and new.get("cases"):
+        # asks § A family ask is applied only once its cases are settled or released
+        files = ask_files(ch)
+        stuck = [c for c in new["cases"] if c in files
+                 and (r := read_ask_file(ch, files[c])[1])["status"] == "open" and r.get("sorted") == "case"]
+        if stuck:
+            raise Refusal("cases_unsettled", f"{args.id} is a family ask and {', '.join(stuck)} still wait{'s' if len(stuck) == 1 else ''} "
+                          "on it: settle or release each case first (a rule: asks.py set <case> status=superseded; "
+                          "each on its own: asks.py set <case> sorted=left), then apply the family ask "
+                          "(templates/ask.md § Families)", cases=stuck)
     errors = []
     validate_ask_full({k: v for k, v in new.items() if k != "path"}, f"ask[{args.id}]", errors)
     if errors:
@@ -753,6 +816,8 @@ def verb_set(ch, args):
             doc.set_prop("APPLIED_VIA", v)
         elif k == "revised_from":
             doc.set_prop("REVISED_FROM", v)
+        elif k in ("bears_on", "sorted", "family", "cases"):
+            doc.set_prop(k.upper(), v)
     if confirm is not None:
         rb = doc.section_text("Readback") or ""
         if not rb.strip():
@@ -798,6 +863,8 @@ def verb_inbox(ch, args):
         rb_lines = [l for l in (doc.section_lines("Readback") or []) if l.strip()]
         asks.append({
             "id": ask_id, "kind": rec["kind"], "status": rec["status"], "blocks": rec["blocks"], "path": rel,
+            "sorted": rec.get("sorted"), "bears_on": rec.get("bears_on"), "family": rec.get("family"),
+            "cases": rec.get("cases") or [],
             "tracked": rel in tracked, "question": rec["question"], "answer": answer,
             "readback": {"present": bool(rec.get("decision_readback")),
                          "confirmed": any(_norm(l) in ("yes", "confirmed", "ok") for l in rb_lines)},
@@ -808,6 +875,93 @@ def verb_inbox(ch, args):
         problems += probs
     return {"ok": not problems, "answered": [a["id"] for a in asks if a["answer"]], "asks": asks,
             "problems": problems}
+
+
+def verb_decide(ch, args):
+    """asks § An ask decided as obvious becomes a confirmation: the open decision ask is rewritten applied,
+    its Answer saying what was applied without asking, what it matches and what was not taken."""
+    rel = ask_files(ch).get(args.id)
+    if rel is None:
+        raise Refusal("no_such_ask", f"no file for {args.id} in the inbox or any cycle's asks/")
+    doc, rec = read_ask_file(ch, rel)
+    if rec["kind"] != "decision" or rec["status"] != "open":
+        raise Refusal("not_an_open_decision", f"{args.id} is {rec['kind']} / {rec['status']}; only an open "
+                                              "decision ask is decided")
+    opts = {_norm(o["label"]): o for o in rec.get("options") or []}
+    opt = opts.get(_norm(args.option))
+    if opt is None:
+        raise Refusal("no_such_option", f"{args.option!r} is none of the options: "
+                      + ", ".join(repr(o["label"]) for o in opts.values()))
+    r = rec.get("recommendation")
+    if not r or _norm(r.get("option")) != _norm(opt["label"]):
+        raise Refusal("not_recommended", f"{args.id} recommends {(r or {}).get('option')!r}; an ask is decided only "
+                      "on the option it recommends (architect § An ask is decided only when one option changes "
+                      "no promise). Leave it for the user: asks.py set <id> sorted=left")
+    others = [o["label"] for o in opts.values() if o is not opt]
+    cons = (opt.get("consequence") or "").strip().rstrip(".")
+    answer = (f"Applied without asking: {opt['label']}" + (f" ({cons})" if cons else "") + ". "
+              f"It matches {args.matches.strip().rstrip('.')}. "
+              + (f"Not taken: {'; '.join(others)}. " if others else "")
+              + "Object if that is not what you meant.")
+    doc.set_prop("KIND", "confirmation")
+    doc.set_prop("STATUS", "applied")
+    doc.set_prop("SORTED", "decided")
+    doc.set_prop("APPLIED_VIA", args.applied_via)
+    for sec in ("Options", "Recommendation", "If unanswered"):
+        doc.drop_section(sec)
+    doc.set_section("Answer", answer)
+    new_rel = ask_rel(ch, args.id, "applied", _cycle(ch))
+    _atomic_write(os.path.join(ch.home, rel), doc.text())
+    moved = _move_ask_file(ch.home, rel, new_rel) if new_rel != rel else None
+    _git(ch.home, "add", "--", new_rel)
+    out = {"ok": True, "id": args.id, "kind": "confirmation", "status": "applied", "sorted": "decided",
+           "path": new_rel, "answer": answer}
+    if moved:
+        out["moved_via"] = moved
+    return out
+
+
+def verb_counts(ch, args):
+    """integrate § One journal line counts how the cycle's asks were sorted. Read from the files; nothing judged."""
+    cycles, answered, took = {}, 0, 0
+    for ask_id, rel in sorted(ask_files(ch).items()):
+        _doc, rec = read_ask_file(ch, rel)
+        was_decision = rec["kind"] == "decision" or (rec["kind"] == "confirmation" and rec.get("sorted") == "decided")
+        if not was_decision:
+            continue
+        if rec["kind"] == "decision" and rec["status"] in ("answered", "applied") and rec.get("decision"):
+            answered += 1
+            a, r = analyse_answer(rec), rec.get("recommendation")
+            took += bool(a and a["label"] and r and _norm(a["label"]) == _norm(r.get("option")))
+        row = cycles.setdefault(_cycle_of(ask_id, None) or "no cycle",
+                                {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
+                                 "early": 0, "families": 0})
+        joined = row.setdefault("_joined", set())   # the family asks this cycle's cases belong to, an earlier cycle's included
+        if rec.get("cases"):
+            row["families"] += 1  # written by the sort from its cases, not raised by a finding
+            continue
+        row["raised"] += 1
+        if rec.get("sorted") in ("no", "case") and rec["status"] in ("answered", "applied"):
+            row["early"] += 1  # asks § The user may answer a held ask before the sort
+            continue
+        row[{"settled": "settled", "decided": "decided", "case": "case", "no": "unsorted"}.get(rec.get("sorted"), "left")] += 1
+        if rec.get("sorted") == "case" and rec.get("family"):
+            joined.add(rec["family"])
+    for row in cycles.values():
+        row["joined_families"] = len(row.pop("_joined", ()))
+    cycle = args.cycle or _cycle(ch)
+    out = {"ok": True, "cycle": cycle, "cycles": cycles, "answered": answered, "took_recommendation": took}
+    if cycle:
+        c = cycles.get(cycle) or {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
+                                  "early": 0, "families": 0, "joined_families": 0}
+        n_fam = c.get("joined_families") or c["families"]
+        fam = f"{n_fam} family ask" + ("" if n_fam == 1 else "s")
+        out["line"] = (f"asks {cycle}: {c['raised']} raised: {c['settled']} settled by the record, "
+                       f"{c['decided']} decided, {c['case']} joined to {fam}, {c['left']} left for the user"
+                       + (f", {c['early']} answered before the sort" if c["early"] else "")
+                       + (f", {c['unsorted']} unsorted" if c["unsorted"] else "")
+                       + f"; in the change so far {took} of {answered} answers took the recommendation")
+    return out
 
 
 # ---------------------------------------------------------------- CLI
@@ -824,6 +978,18 @@ def build_parser():
     s.add_argument("id")
     s.add_argument("fields", nargs="+")
     s.set_defaults(fn=verb_set)
+    s = sub.add_parser("decide", help="decide <id> --option <label> --matches <what> --applied-via <ref>: "
+                                      "an open decision ask becomes a confirmation, applied without asking")
+    s.add_argument("id")
+    s.add_argument("--option", required=True, help="the option applied: the one the ask recommends")
+    s.add_argument("--matches", required=True, help="what it matches: a scenario, a document's sentence, "
+                                                    "or the code by file and line")
+    s.add_argument("--applied-via", required=True, dest="applied_via", help="the edit, task or commit that applies it")
+    s.set_defaults(fn=verb_decide)
+    s = sub.add_parser("counts", help="how each cycle's decision asks were sorted, and the line integrate journals "
+                                      "(read-only)")
+    s.add_argument("--cycle", help="the cycle the line is for (default: the open cycle)")
+    s.set_defaults(fn=verb_counts)
     s = sub.add_parser("inbox", help="every inbox file with its answer (read-only)")
     s.set_defaults(fn=verb_inbox)
     return p

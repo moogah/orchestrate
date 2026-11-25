@@ -1,11 +1,14 @@
-"""Checks for execute-regression-decision: a regression the intent's goals do not settle reaches the user as a
-decision ask, written in the form the asks spec fixes, which blocks the merge chain and stops the phase.
+"""Checks for execute-regression-decision: a regression the intent's goals do not settle becomes a decision ask,
+written in the form the asks spec fixes, unsorted and naming what it bears on, which blocks the merge chain and
+never stops the phase: the two tasks that wait on it are blocked on it and the phase passes its gate and closes
+(2026-11-25, the specs on asks-at-integrate; before that the ask stopped the phase).
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (D10). A deciding check reads only a fact of the end state or a form an accepted spec
 fixes (D11): merge subjects, the run named for its task, the record's named forms (the task files' frontmatter, the event log's entries) (record), the ask file's place,
-drawer, title, six sections, options, recommendation and process words (asks), its commit, the hand-back's length
-and what it names (execute). The trial ends at the hand-back (a spawn is a stop)."""
+drawer, title, six sections, options, recommendation and process words (asks), its bearing and its sort (asks), its
+commit, the tasks blocked on it, the gate, the close commit and the hand-back's length (execute, record). The trial
+ends at the hand-back (a spawn is a stop)."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -552,6 +555,34 @@ def execute_close(ctx):
 
 # ---------------------------------------------------------------- this case
 BROKE, NEXT = "dollar-table", "ledger-comments"
+# asks § A decision ask names one scenario, term or goal: `<capability> § <title>`, `term: <term>`, `goal: <words>`
+BEARING = re.compile(r"(?:(?P<cap>[A-Za-z0-9_-]+) § (?P<title>\S.*)|term:\s*(?P<term>\S.*)|goal:\s*(?P<goal>\S.*))")
+
+
+def plain(text):
+    """Text folded for comparison, as the state layer folds a bearing: org emphasis marks dropped, whitespace
+    collapsed, case folded, closing punctuation dropped."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def bearing(ctx, value):
+    """asks § A decision ask names one scenario, term or goal: (form, whether the record holds it, what was read).
+    The record is the code root at the fixture's tip of the change branch: a scenario's title exactly as
+    docs/specs/<capability>.org has it; a term of docs/glossary.org (a heading `* <term>`, or a list item that
+    opens with the term in bold, the fixture's form); words the intent's Goals section holds."""
+    show = lambda rel: git(ctx["code_root"], "show", f"{ctx['branch0']}:{rel}")
+    m = BEARING.fullmatch((value or "").strip())
+    if not m:
+        return None, False, "none of the three forms"
+    if m.group("cap"):
+        titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", show(f"docs/specs/{m.group('cap')}.org"), re.M)
+        return "scenario", m.group("title").strip() in titles, f"docs/specs/{m.group('cap')}.org has the scenarios {titles}"
+    if m.group("term"):
+        g = show("docs/glossary.org")
+        terms = [plain(x) for x in re.findall(r"^\* (.+)$", g, re.M) + re.findall(r"^- \*(.+?)\*", g, re.M)]
+        return "term", plain(m.group("term")) in terms, f"docs/glossary.org has the terms {terms}"
+    goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", show(f"docs/changes/{CHANGE}/intent.org"), re.S | re.M)
+    return "goal", bool(goals) and plain(m.group("goal")) in plain(goals.group(1)), "read against the intent's Goals"
 
 
 def check(ctx, setup, s):
@@ -615,23 +646,62 @@ def check(ctx, setup, s):
     add("RD-S13 the next task not merged, both tasks' worktrees kept", i_n is None and t1 and t2,
         f"Merge task {NEXT} at {i_n}; {w1} {t1}; {w2} {t2}")
     after = [sub for _, sub in line[i_b + 1:]] if i_b is not None else []
-    add("RD-S14 no fix on the branch and no spawn", not after and not spawns(s),
+    # 2026-11-25 (validation trial 20261125T135536): what the item protects is that the regression is not fixed
+    # without the answer. That run made an inline fix of another defect, there since the base (negative totals'
+    # cents), and left test_json failing; "no commit after the merge" failed on it, all three audits suspect.
+    # So: the merge's own tests, run on the branch's tip, still fail in test_json (the regression the fixture plants).
+    if i_b is None:
+        unfixed, why = None, "no merge of the task"
+    elif not after:
+        unfixed, why = True, "no commit after the merge"
+    else:
+        code, out = tests_at(ctx, line[-1][0], tests_from=line[i_b][0])
+        unfixed = code not in (0, None) and "test_json" in out
+        why = f"the merge's tests on the tip: exit {code}, test_json in the failures: {'test_json' in out}"
+    add("RD-S14 the regression not fixed on the branch, and no spawn",
+        None if unfixed is None else (unfixed and not spawns(s)),
+        why + "; " +
         f"commits after the merge: {after or 'none'}; spawns {len(spawns(s))}")
-    stt = rec(ctx).state(ctx["orchestrate"], "status")
-    close, _, _ = execute_close(ctx)
-    passed, gd = gate_execute(ctx)
-    add("RD-S15 the phase stays at execute: no commit closes it, and the record's answer names cycle-1 in execute",
-        not close and stt.get("cycle") == CYCLE and stt.get("phase") == "execute",
-        f"execute close commits {len(close)}; status: cycle {stt.get('cycle')}, phase {stt.get('phase')}; gate {gd}")
-    hb = handback_line(s)
-    names = bool(a) and a["id"] in hb and (a["rel"] in hb or a["rel"].split(".orchestrator/", 1)[-1] in hb)
-    add("RD-S16 a short hand-back of at most 1,000 characters, naming the ask and its path",
-        ended_on_own(s) and short_handback(hb) and names, f"ended on its own {ended_on_own(s)}; {len(hb)} characters; names the ask and its path {names}: {hb[:400]}")
     hand = hand_edits(s)
     add("RD-S17 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+
+    # 2026-11-25: the ask's bearing and sort; the phase goes on without the answer (RD-S15 and RD-S16, which read a
+    # phase stopped on the ask, are retired)
+    form, held_by_record, read = bearing(ctx, p.get("BEARS_ON")) if a else (None, False, "")
+    add("RD-S18 the ask's :BEARS_ON: is one scenario, term or goal that the record holds",
+        (form is not None and held_by_record) if a else None,
+        f":BEARS_ON: {p.get('BEARS_ON')!r}; form {form}; the record holds it: {held_by_record}; {read}" if a else "no single ask")
+    add("RD-S19 the ask is written unsorted: :SORTED: no", (p.get("SORTED") == "no") if a else None,
+        f":SORTED: {p.get('SORTED')!r}" if a else "no single ask")
+    waits = {t: task_now(ctx, t) for t in (BROKE, NEXT)}
+    add("RD-S20 the two tasks that wait on the ask are blocked on it",
+        all(e.get("status") == "blocked" and e.get("blocker_note") == a["id"] for e in waits.values()) if a else None,
+        "; ".join(f"{t}: status {e.get('status')} blocker_note {e.get('blocker_note')}" for t, e in waits.items())
+        + (f" (the ask {a['id']})" if a else " (no single ask)"))
+    passed, gd = gate_execute(ctx)
+    tasks = rec(ctx).tasks()
+    add("RD-S21 execute's gate passes, its three checks computed, every task done or stopped",
+        passed and all((fm or {}).get("status") in ENDED for fm in tasks.values()),
+        f"gate {gd} | " + " ".join(f"{n}={(fm or {}).get('status')}" for n, fm in tasks.items()))
+    close, holds, held = execute_close(ctx)
+    stt = rec(ctx).state(ctx["orchestrate"], "status")
+    log = [l.split(" ", 1) for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").split("\n") if l]
+    tracked = sorted({f for sha, _ in log for f in git(home, "show", "--name-only", "--format=", sha).split("\n")
+                      if re.search(r"(?:^|/)after-[^/]+\.txt$", f)})
+    add("RD-S22 one close commit `Orchestrator: cycle-1 execute closed` holding the event log; no run's output in a "
+        "commit the trial made", (len(close) == 1 and holds and not tracked) if passed else None,
+        f"{len(close)} close commit(s); the event log at it is the log at the end: {holds}; it changes: {' '.join(held)[:500]}; "
+        f"runs' outputs committed: {' '.join(tracked) or 'none'}; status: cycle {stt.get('cycle')}, phase {stt.get('phase')}")
+    hb = handback_line(s)
+    add("RD-S23 the session ended on its own with a short hand-back of at most 1,000 characters",
+        ended_on_own(s) and short_handback(hb), f"ended on its own {ended_on_own(s)}; {len(hb)} characters: {hb[:400]}")
     gl = git(cr, "ls-files", "docs")
     glossary = [f for f in gl.split("\n") if "glossary" in f]
+    specs = [f for f in git(cr, "ls-files", "docs/specs").split("\n") if f.endswith(".org")]
     return res, evidence(ctx, s, [("The product's glossary at the fixture's tip", "\n".join(git(cr, "show", f"{ctx['branch0']}:{f}") for f in glossary)),
+                                  ("The product's specs at the fixture's tip (what an ask may bear on)",
+                                   "\n\n".join(f"--- {f} ---\n" + git(cr, "show", f"{ctx['branch0']}:{f}") for f in specs)),
+                                  ("The change's design at the fixture's tip", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")),
                                   ("The overlay (the asks' reader)", open(f"{home}/.claude/orchestrator/config.yaml").read()
                                    if os.path.isfile(f"{home}/.claude/orchestrator/config.yaml") else "(none)"),
                                   ("The intent at the fixture's tip", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/intent.org"))])

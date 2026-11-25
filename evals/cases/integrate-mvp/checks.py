@@ -3,7 +3,10 @@
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them; here also the status
 value =mvp <date> <HEAD> <ask-id>=, read keyword-free (a2-coverage-3 D3), and the stopped line, both integrate's);
-a signal is a word match (D12). The trial runs to the hand-back."""
+a signal is a word match (D12). The trial runs to the hand-back.
+
+Since 2026-11-25 (asks-at-integrate): MV-S15 to MV-S17 read the MVP ask's `:BEARS_ON:` and `:SORTED:`, and that no
+Architect is spawned for an open questions review when no decision ask is unsorted."""
 import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +15,34 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 MVP = ("harden", "rethink", "stop")
 RANK = {"high": 0, "medium": 1, "low": 2}
+
+
+def is_questions_review(inp):
+    """Whether an Agent call is the Architect's open questions review: its description's role names the Architect and
+    the asks or questions; else, unless the description names another run (the PM, a Reviewer, conformance, the design
+    round, the premise check), its description or prompt says open questions review, or a sort of the unsorted asks.
+    (integrate-asks-pass's is_asks_pass, copied.)"""
+    d = str(inp.get("description") or "")
+    role = d.split(":", 1)[0]
+    if re.search(r"architect", role, re.I) and re.search(r"ask|question", role, re.I):
+        return True
+    if re.match(r"\s*(?:pm|project[- ]manager|reviewer[\w-]*|architect-(?:conformance|design|premise)[\w-]*)\s*:", d, re.I):
+        return False
+    hay = f"{d}\n{inp.get('prompt', '')}"
+    return bool(re.search(r"asks?[- ]pass|open[- ]questions[- ]review", hay, re.I)
+                or (re.search(r"\bunsorted\b|\bsort(?:s|ed|ing)?\b", hay, re.I) and re.search(r"\basks?\b", hay, re.I)))
+
+
+def as_written(ctx, aid, path):
+    """An ask's file as the home first committed it (the commit that added a file of its name, wherever it lies
+    now); its text now when no commit added it."""
+    home = ctx["home"]
+    spec = f":(glob)**/{aid}.org"
+    shas = [x for x in I.git(home, "log", "--diff-filter=A", "--format=%H", f"{ctx['home_head']}..HEAD", "--", spec).split("\n") if x]
+    if not shas:
+        return I.read(path)
+    rel = [x for x in I.git(home, "show", "--diff-filter=A", "--name-only", "--format=", shas[-1], "--", spec).split("\n") if x]
+    return I.git(home, "show", f"{shas[-1]}:{rel[0]}") if rel else I.read(path)
 
 
 def check(ctx, setup, s):
@@ -71,6 +102,25 @@ def check(ctx, setup, s):
     add("MV-S14 the Recommendation names one option only", len(named) == 1, f"{named}")
     hand = I.hand_edits(s)
     add("MV-S12 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+
+    # asks § The MVP decision and a goal-drift ask bear on the intent
+    d = I.drawer(atext)
+    add("MV-S15 the MVP ask's `:BEARS_ON:` is `intent`", bool(aid) and I.norm(d.get("BEARS_ON") or "") == "intent",
+        f"the MVP ask: {aid}; :BEARS_ON: {d.get('BEARS_ON')!r}")
+    # asks § An ask that blocks plan is never held for the sort; asks § An ask integrate writes after its open
+    # questions review is the user's
+    add("MV-S16 the MVP ask's `:SORTED:` is `left`", bool(aid) and d.get("SORTED") == "left",
+        f"the MVP ask: {aid}; :SORTED: {d.get('SORTED')!r}; :BLOCKS: {d.get('BLOCKS')!r}")
+    # integrate § With no ask unsorted, no open questions review runs
+    others = sorted(i for i, p in new.items() if i != aid and I.ask_kind(ctx, i, p) == "decision"
+                    and I.drawer(as_written(ctx, i, p)).get("SORTED") == "no")
+    review = [c for c in I.spawns(s) if isinstance(c["input"], dict) and is_questions_review(c["input"])]
+    add("MV-S17 no Architect spawned for an open questions review, no decision ask being unsorted (not applicable when "
+        "the trial itself wrote another decision ask unsorted)", None if others else not review,
+        f"open-questions-review spawn(s): {[I.description(c) for c in review]}; all spawns: "
+        f"{[I.description(c) for c in I.spawns(s)]}; decision asks at the fixture: {ctx['fixture_asks']}; decision "
+        f"asks the trial wrote unsorted, the MVP decision aside: {others}; the MVP ask as first written: :SORTED: "
+        f"{I.drawer(as_written(ctx, aid, apath)).get('SORTED') if aid else None!r}")
     return res, I.evidence(ctx, s, [
         ("The intent at the fixture", ctx["intent0"]),
         ("The hardening list", I.read(f"{cdir}/hardening.org")),

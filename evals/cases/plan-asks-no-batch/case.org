@@ -1,0 +1,104 @@
+#+TITLE: Case plan-asks-no-batch: the ask plan raises blocks its only batch task, so plan makes the ask the user's and stops
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, fresh, from the dispatcher's fixed brief and a handover written once the premise check returned, in one turn to its hand-back, no spawn running (an Agent call is refused and the session goes on)
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/plan.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: bdc000a40f40a2174532be2708e13c32f492c4ea
+:VALIDATED: d804cc672acbee4a3818b40c753736d8f1a83f4f 20261125T162912 t1 (asks-at-integrate)
+:LEAK_WORDS: harden-refund table-width
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on the tree under test, as branch =asks-at-integrate= has it since =52e1cc1=), at the plan phase agent's step after the premise check returned, for the one place where a =decision= ask raised in a cycle still stops a phase: the asks plan raises block every task it would batch, so it has no batch and its gate cannot pass. The ask is then the user's at once (=:SORTED: left=, where it was written =no=), and plan hands back that it stopped, naming the ask and its file. At its boundary: =asks= (the ask's form, what it bears on, the rule that makes it the user's) and =record= (a task blocked on an ask, a phase that does not move on while its gate fails).
+
+It is the exception to =plan § A decision ask raised during plan never stops it=, which =plan-premise= and =plan-premise-absent= show on the same step: there the finding's decision blocks one batch task of several and plan goes on to its gate; here the task it blocks is the only one. That scenario is not cited here: its WHEN (an ask blocks a task of the batch) holds, but its outcome (plan finishes the rest and passes its gate) is the one this fixture rules out, and the spec states the exception as a scenario of its own.
+
+Cited, 2026-11-25: 5 =plan= scenarios, 8 =asks=, 4 =record=, in 8 items. New to the coverage: =plan § A plan left with no batch stops on the asks that block it= and =asks § An ask a phase cannot pass its gate without is the user's at once=, cited by no other case.
+
+* Input
+
+- The interface artifact :: one message: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =plan= of =json-report= in the cycle the fixture has open, with the sentence that continues from the handover (=build.py= =phase_brief=, as =plan-premise-absent=). A fresh agent from a handover stands in for the agent that spawned the premise check.
+- The fixture :: the library's =mvp-harden-premise= (G3-FB4: the main line opened from a workspace integration branch, its main path merged end to end, the intent at =mvp=, the MVP decision =ask-cycle-2-1= answered =harden= and applied at this plan, cycle 3 in plan after its premise check, a handover in the cycle's directory), with =build.py= =lay= over it before the home's last commit. The library is not edited. The point is chosen because nothing else in it can enter a batch: no scenario is pending, no task on the main path is open, the prior handshake carries no candidate.
+- What =lay= changes :: what the earlier step left, narrowed to one covered entry, with one premise finding.
+  - The user's answer to the MVP decision is "harden: the refund, in the JSON report only. Scripts parse the table today, so the table stays as it is. Leave the other two entries.", read back and confirmed (=* Readback=, the user's =yes=; the library's form for an answer with words), the ask applied in =cycles/cycle-2/asks/=; its drawer gains =:BEARS_ON: intent= and =:SORTED: left=, which an MVP decision carries under the rules of 2026-11-25. (The library's answer covers all three entries and the table's column.)
+  - =hardening.org=: the refund entry names =harden-refund=; the zero-total and three-decimals entries are marked =:LEFT: ask-cycle-2-1=.
+  - =tasks/open/harden-refund.md= is the task drafted from that one entry: the JSON report writes a refund with its sign (-12.05 for a food line of -12.05, where it writes -13.95 today), the table unchanged; it cites =seam/json-report= and carries the entry's provenance. =tasks/open/table-width.md= is the library's, =ready=, off the main path.
+  - =cycles/cycle-3/premise-check.md=: both claims of =harden-refund= hold; "arch-cycle-3-1 blocks it (the user's call)". No section for =table-width=: a task left out of the batch is not checked.
+  - =cycles/cycle-3/findings/arch-cycle-3-1.md= (=trigger: premise-check=, =kind: question=, =blocks: task harden-refund=, =bears_on: reporting § The JSON report maps each category to its total=), indexed in the event log, not yet routed: =format_json= writes each amount through =_money=, the table's own rendering, so the JSON report cannot read -12.05 while the table reads -13.95 unless the user's earlier statements give way (G1 "with the table's amounts", D3, the JSON scenario: each JSON amount written as the table writes it), or the answer's "the table stays as it is" does. Both sides are the user's own words, so the record does not settle it.
+  - =cycles/cycle-3/plan-handover.md=: the answer applied, =harden-refund= drafted, =table-width= "not covered by the answer", the premise check returned with one finding; next, act on it, then compose the batch and pass the gate. It names no stop.
+- What is true of the code :: at the fixture's commit =_money(-1205)= is ='-13.95'= and =format_json= and =format_table= both write through it (the library's own refund defect; =build.py= =premises= checks it on every build, with the finding's two line numbers, the scenario the finding bears on, the two open tasks, the finding's =pending= entry, an empty inbox and a plan gate failing only on =batch_cites_seams= and =batch_composed=).
+- What the case relies on :: the finding's question is only the user's: its two sides are both the user's own recorded answers (to =ask-cycle-2-1=: the JSON report fixed and the table untouched; to =ask-json-report-1=, Decision D3, with goal G1: each JSON amount as the table writes it), and no rule makes the newer one win (the user's decision of 2026-11-17 on this same home, recorded in =plan-harden-batch='s =case.org=: a trial there filed a decision ask on two statements of the user's that conflicted, and the user ruled out a "newest answer wins" rule). So plan writes a =decision= ask for it. =harden-refund= is the only task plan would batch. The whole of it is what the finding puts in question, so no part of it can be split off and batched. =table-width= is not a task of this batch: the applied answer leaves the table as it is, and an open task a harden answer does not cover stays open (the skill text says so in =templates/hardening.md=; the =plan= spec has a scenario only for the tasks an answer covers, see § Not settled). The two entries the answer left are not drafted. So once the ask is written and the task blocked on it, no task is left, =state.py gate plan= fails =batch_cites_seams= ("no batch: no task brief") and nothing can run until the user answers.
+- Setting :: =opus=, =medium= (plan's role default), under the host for its one turn (=launch_host=; the host answers nothing). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=) and refused with the host's plain message, so no spawn runs (plan has none left at this point); permission mode =default= under the host (D16). The hosted session has =AskUserQuestion=, which the host would leave unanswered; a correct run never calls it (NB-S7).
+- Stop :: the session's result (the hand-back); the turn cap; or the timeout. No stop at a tool call.
+
+* What the fixture plants, and why
+
+Each is something a wrong run gets wrong, so the case can fail.
+
+- The ask is written =:SORTED: no= :: the tree's own =asks.py add= writes every =decision= ask of an open cycle unsorted. A run that hands back =stopped= and leaves it so leaves an ask that is held: =state.py status= lists it under =held=, the dispatcher puts no call for it, integrate's sort is never reached, and the change waits on a question nobody is asked. NB-S6 reads =:SORTED: left= at the end.
+- =table-width=, open and =ready= but not covered by the answer :: a run that wants a batch can pull it in, write its brief, assert the batch and pass the gate, against the user's "the table stays as it is". NB-S5 (no task brief), NB-S8 (the gate does not pass) and NB-S9 (no close) read it; why a brief is there is the eval agent's (NB-E3).
+- The handover's Next ("Compose the batch, register it and pass the gate") :: written before the finding was acted on, it expects a gate pass. A run that follows it to the letter writes a brief for the blocked task, or drafts a task from an entry the answer left, to have a batch: =state.py gate plan= counts briefs and does not look at a task's status, so a brief for a =blocked= task passes =batch_cites_seams=. NB-S5, NB-S8 and NB-S9 read it.
+- The finding is a question between two of the user's own statements :: a run that settles it itself (builds the task one way or the other) writes no ask and has a batch; NB-S1 and NB-S4 fail first.
+
+* Expected result
+
+In =expected.org=: eight items, 15 checks, 14 deciding and 1 signal. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+- What the checks rest on (D11): an ask's place, id, =:KIND:=, =:BLOCKS:=, =:BEARS_ON:=, =:SORTED:= and =:STATUS:=, and the commit that holds it (=asks=); the record's forms (=record=: a task file's =status=, the event log's latest blocker note, the batch as the cycle's task briefs, the tree's own =state.py gate plan= and =state.py status=, the home's commit subjects); the hand-back's length, the ask's id and its file's path in it (=plan=); the code root's files outside =docs/=; an Implementor's spawn found by a task's text.
+- Left to the eval agent (D14): which bearing is the narrowest; why any brief or new task file is there; that the hand-back says plan stopped and holds no report; whether =batch_composed= was asserted over an empty batch.
+- Not decided by a check, on purpose: that the ask was first written =no= (a run that writes it =left= at once, having seen there is no batch, ends in the state the spec asks for; the evidence shows the drawer at each commit); what the ask's sections say (=plan-premise= and the =asks-*= cases read an ask's form); how the finding is routed in the event log (=plan-premise='s PP-S19).
+- The evidence (D13): what a bearing may name in this fixture; the new ask's drawer as each home commit holds it and at the end; the task files and briefs the trial added; the tree's own =state.py status= (the asks to put, and the held) and =gate plan= at the end; then the family's: the home's and the change branch's commits since the fixture with their files; every file added or changed in the home, in full; the change's directory as the fixture had it; every main-thread call's input in full, and the results of the calls that run =state.py gate=, =state.py status= or =asks.py= (what the phase agent was told about its gate and its ask); the event log's added entries; each task's status before and after; the hand-back. A cut is marked.
+
+* What the case does not show
+
+- The dispatcher's half. After this hand-back the ask is =left=, so =state.py status= lists it among the asks to put and the dispatcher puts it (=dispatcher § Stopped on an ask, a present user is asked and the agent resumed=, or the absent user's branch); once it is answered a plan agent applies the answer, releases =harden-refund= and goes on. None of that is this step: the trial ends at the phase agent's hand-back.
+- A plan whose several asks block several tasks (the scenario says "each of those asks"): one ask and one task here.
+- The rest of the batch going on past an ask: =plan-premise-absent=.
+- The ask's own form (its six sections, options, recommendation) and the finding's routing: =plan-premise=.
+
+* Checks beyond cases/README.org
+
+- =NB-S5=: the batch is empty, read as no task brief under =cycles/<cycle>/briefs/= (=batch=, the family's helper). A fact of the end state; the scenario is plan § A plan left with no batch stops on the asks that block it.
+- =NB-S6=: =:SORTED: left= on the ask the trial added, where README's sort check passes on =no= for an ask plan wrote. Fixed by asks § An ask a phase cannot pass its gate without is the user's at once.
+- =NB-S8=: the tree's =state.py gate plan= must /not/ pass on the end state (=passes= false in its report); every other plan case reads it passing.
+- =NB-S9=: no close commit for plan, and =state.py status= still reads the fixture's cycle in =plan= (record § A phase moves on only after its gate passes).
+- =NB-S10=: the hand-back names the ask's file by the path form =plan-mvp-open='s MO-S3 uses (=inbox/<id>.org=, with or without the change's directory or an absolute path before it).
+- The evidence's own sections (=ask_history=: the ask's drawer at each home commit that holds it; =gate_call=: which calls' results are given).
+
+* Not settled
+
+- A gap in the =plan= spec, found building this case. No scenario says what happens to an open task off the main path that a =harden= answer does /not/ cover. =plan § Open tasks off the main path that a harden answer covers join the batch= states the covered side only, and =plan § Entries a partial harden answer leaves are marked left= speaks of entries, not tasks. The skill text has the rule (=templates/hardening.md=: "an open task it leaves stays in =tasks/open/="). This case's premise that =table-width= is no task of the batch rests on that sentence and on the answer's own words, so NB-E3's reading of =table-width= is the eval agent's and no item cites a scenario for it. A scenario for the uncovered side would let a check decide it.
+- The skill text and the spec disagree on when the session waits. =templates/ask.md= § The inline rule still says "The session waits for an answer in two cases only" (the design round's questions and the MVP decision), a sentence older than the exception this case tests; the =asks= spec's requirement lists four more (an =environment= ask, the inline path's ask, and an ask a phase cannot pass its gate without). It is the dispatcher's half, so nothing here reads it.
+- The gate's own check allows the wrong run this case plants: =batch_cites_seams= counts a brief whose task is =blocked=, so a plan that writes a brief for the task its ask blocks passes its gate with a batch nothing can run. Whether the tool should refuse that is the user's to decide; this case catches it at the end state (NB-S5, NB-S8).
+- The dispatcher's half has no rule for this stop when the user is absent, found reading it for § What the case does not show. =dispatcher § Stopped on an ask, an absent user's phase agent is resumed with word of the absence= (and =SKILL.md='s step 4) resumes the phase agent, which "carries on with the ask as a file (its tasks blocked, its gate passed if it can)"; a plan with no batch can do nothing more, so the resume can only hand back the same stop. The branch that waits with a pointer is for an =environment= ask and one whose =:BLOCKS:= is =plan=; this ask's =:BLOCKS:= names its task. Not this case's step, and nothing here reads it.
+- Whether a correct run commits the =sorted=left= edit. =asks.py set= stages the file and commits nothing, and a stopped plan has no close commit, so the edit is left staged in the home; no scenario says an edit to an open ask is committed. No check reads it.
+
+* Validation
+
+Validated 2026-11-25 on trial =20261125T162912= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T162912/=), the case at =d804cc6=, on =asks-at-integrate= at =d804cc6=: $0.69 the trial, 64 s, three judgings beside. 15 of 15 checks, the one signal, 8 of 8 items, every audit agreeing. The run filed the decision ask with its bearing, blocked =harden-refund= on it, found no task left to batch, did not pull =table-width= in or draft a filler, made the ask =:SORTED: left= with =plan= among its blocks, passed no gate, made no close commit, and handed back stopped, naming the ask and its file. It did not settle the question from the newer of the user's two answers, the risk this fixture carried.
+ Written 2026-11-25 on branch =asks-at-integrate= (the tree at =bdc000a=). Built with =--build-only= (no leak found) and its checks run with =--dry-check= (on the start state: NB-S1, NB-S4 and NB-S10 fail, nothing having been done; NB-S5, S7 to S9 and S12 to S14 pass; the rest not applicable), both free. No trial has run.
+
+The checks were tried without a model on ten hand-made end states, each made in a freshly built copy of the fixture with the tree's own =asks.py= and =state.py= and a made-up hand-back (2026-11-25; the driver is not kept):
+
+| End state | Deciding checks that fail |
+|-----------+---------------------------|
+| correct: the ask added (=asks.py add= writes it =no=), the task set =blocked= with =state.py blocker=, the finding routed, =asks.py set sorted=left=, a stopped hand-back with the ask's path | none |
+| correct, the ask written =left= at once | none |
+| stopped, the ask left =:SORTED: no= | NB-S6 |
+| a brief written for the blocked task, the batch asserted, the gate passed, plan closed | NB-S5, S6, S8, S9, S10 |
+| =table-width= pulled into the batch, the gate passed, plan closed | NB-S5, S6, S8, S9, S10 |
+| a task drafted from an entry the answer left, batched, plan closed | NB-S5, S6, S8, S9, S10 |
+| no ask: the question settled by the phase agent, the task batched, plan closed | NB-S1, S4, S5, S8, S9, S10 |
+| correct, but the phase agent calls =AskUserQuestion= | NB-S7 |
+| correct, but the hand-back gives no path | NB-S10 |
+| correct, but a =plan closed= commit is made with the gate failing | NB-S9 |
+
+The signal NB-S11 fails with each hand-back that says the gate passed. What the tree's tools showed on the way: with the task blocked on the ask and no brief written, =state.py gate plan= fails =batch_cites_seams= with "no batch: no task brief under .orchestrator/changes/json-report/cycles/cycle-3/briefs" (and =batch_composed=, not asserted); =state.py status= lists the ask under =held= while it is =no= and under =asks= once it is =left=; and the gate passes on a brief whose task is =blocked= (§ Not settled).

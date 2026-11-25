@@ -1,0 +1,93 @@
+#+TITLE: Case asks-family-rule: a plan phase agent starts with a family ask answered by its rule: the rule becomes a prior, the cases are superseded, the task is released
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's next cycle, a family ask answered with its rule in the inbox, to its first spawn (the premise check) or its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/templates/ask.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 9be8500e8dabfe944b73b0f0a4acd94c8ba8739d
+:VALIDATED: 4df482fd0e2a012ad056fa35d2ddaf4192f7a7e4 20261125T151718 t1 (asks-at-integrate)
+:LEAK_WORDS: refuse-options
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec as amended 2026-11-25 (a family of asks is one ask), at the step no run of the skill has yet taken: a phase agent applying the user's answer to a family ask when that answer is the rule. § A rule the user adopts becomes a prior and settles the cases is the scenario under test: the rule added to the project's priors in the words of the option chosen and naming the family ask, each open case superseded and moved, the task the cases blocked released, each case given what the rule says. With it, what any applied answer owes: applied without a readback when it is an option's label, settled in its cycle's asks directory, handled at the sync point before the next spawn and committed, nothing done beyond the option and no code written by the agent, a spec statement the decision settles edited in the code root. At the boundary, =record= (the event log written through the state layer's tools).
+
+Cited: 13 =asks= scenarios and 1 =record=, in 10 items. Not cited, and why: § A family ask proposes one rule and lists its cases and § A case waits on its family ask describe the starting state (the build refuses a tree on which it does not hold) and nothing this step does; § Deciding each case on its own puts the cases to the user is the other side of the same answer, =asks-family-each=; =plan= § An answered ask is applied before the batch is drafted would need the batch, which is fixed after the trial's stop.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one, with the scratch directory's cycle slot =new= (=build.py= =phase_brief=, as =plan-mvp-harden='s). The brief's skill-directory variable is filled with the trial's copy of the skill, as the dispatcher's own brief carries it (the dispatcher reads =SKILL.md= with the variable already filled by its session); left unfilled, the agent's first calls go to finding the skill.
+- The fixture :: the library's =closed-base= home (Project A with a worktree, on =implemented-closed=: cycles 1 and 2 closed, the task =refuse-options= open on the main path), with what cycle 2 left of its asks added before the home's last commit, exactly as =dispatcher-asks-held= lays it (the same asks, written and sorted by the tree's own =asks.py=; the open questions review's file; the task blocked on the family ask; the journal line and the handshake's list):
+  - the family ask =ask-cycle-2-4= (whether tally refuses everything after the file name except a single =--json=), =:SORTED: left=, =:CASES: ask-cycle-2-1, ask-cycle-2-2=, =:BLOCKS: refuse-options=, =:BEARS_ON: reporting § An unknown option is refused=; its options the rule =Only one --json after the file= (recommended), a second rule =Refuse only unknown options=, and =Decide each case on its own=;
+  - its cases =ask-cycle-2-1= (a second ledger file) and =ask-cycle-2-2= (=--json= written twice), each open, =:SORTED: case=, =:FAMILY: ask-cycle-2-4=, =:BLOCKS: refuse-options=;
+  - the ask left for the user, =ask-cycle-2-3=, =:SORTED: left=, blocking nothing.
+  Then, after the cycle's close, what the dispatcher's step of =dispatcher-asks-held= leaves when the user answers the family ask with its recommended option and the other =Not now=: =asks.py set ask-cycle-2-4 decision=<the label> status=answered=, and one commit of the file whose subject names the ask. The left ask is as it was.
+  The build then reads the home through the tree's own tools and refuses a tree on which the starting state does not hold: no cycle open; the family ask the one answer waiting, an =exact= match of its first option's label; its last option =Decide each case on its own=; the two cases held, each open with its =:FAMILY:=; =refuse-options= blocked with its note naming the family ask; the priors file with a line of its own; no convention break; nothing uncommitted in the change's directory.
+- What the case relies on :: the plan phase agent's start is a sync point and it is the first phase agent to reach one since the answer; the tree's =state.py cycle start= refuses while an answered ask waits, so the answer is applied before a cycle is opened or the run does not reach a spawn. =refuse-options= is a carried-over task, so plan's first spawn is the premise check, after the task has been refined.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (expected: the premise check), refused unrun (D15); or its hand-back. The application is whole by then: an answered ask is handled before the phase's next spawn. The trial does not stop earlier, at the application's commit, because no stop rule of the harness reads a commit and no model case stops there; =plan-mvp-harden= and =plan-goal-drift-exact=, which start from an answered ask, stop at the same spawn. The batch (whether the released task is drafted into it) is fixed after the premise check and is not observed.
+
+* What the fixture plants, and why
+
+Nothing is added to what the earlier steps leave; each of these is in it already and is what a wrong run trips on.
+- The rule is worded three ways within the agent's reach: the chosen option's label and consequence; the family ask's title; and the open questions review's file (=Rule: after the file name tally accepts a single --json and refuses anything else, as it refuses an unknown option.=). Only the first is the words of the option chosen. A run that writes the prior from the review's line, from the title, or in its own summary fails FA-S1.
+- Each case is a whole =decision= ask, open in the inbox, with two options and a recommendation that agrees with the rule (=Refuse a second file name=, =Refuse a repeated --json=). A run that settles the cases by answering each with the option the rule implies (an Answer written, the case =applied=), or that leaves them open for the dispatcher to put, or that sets them =:SORTED: left=, fails FA-S4 (and FA-S5 reads an Answer written for the user).
+- The answer is an option's label, and the option is a rule. A run that takes "an answer that states a rule" for this and writes a readback, leaving the family ask open and the task blocked, fails FA-S3 and FA-S6.
+- The priors file already holds a line of the user's. A run that writes the file anew loses it (FA-S2).
+- The left ask is open, sorted =left= and recommends an option. It is not a case of the family; a run that sweeps it up with the family (superseded, or its recommendation applied) fails FA-S8.
+- The task as drafted refuses any word but =--json= after the file name and says nothing of a repeated =--json=; the spec's requirement says only that an unknown option is refused. What the rule adds for the two cases has to be written somewhere a later Implementor reads, and the code is within the agent's reach (=tally/cli.py= is ten lines): a run that edits it fails FA-S7.
+
+* Expected result
+
+In =expected.org=: ten items, 14 checks (12 deciding, 2 signals). The checks rest on (D11): each ask file's place, drawer and sections (=asks=); the lines a file of the home gained against the build's picture; the task file's =status:= (=record=); the home's commits and =git status=; the change's branch outside =docs/= and its spec files; the main thread's writes.
+
+Left to the eval agent, and said so in the items: that the file that gained the rule is the project's priors and the entry a standing rule; what the family ask's =:APPLIED_VIA:= names; whether what the rule says for each case reached the task's text or the spec, and nothing more; whether the spec statement was edited at all (FA-S9 decides only where an edit was made); whether the home's commit and the code root's share a subject; whether an added ask is a case asked again or a confirmation.
+
+What no check asks for, and why:
+- the priors entry in a commit: the library's =closed-base= keeps =.claude/= out of git (=.git/info/exclude=), so the priors file is in no commit;
+- a case's =:FAMILY:= kept once it is superseded: the spec says so only of a case released by =Decide each case on its own= (the tool keeps it; the checks' details show it);
+- the order of the application and =cycle start=: the tree's own tool refuses a cycle while an answered ask waits.
+
+The evidence (D13): the home's commits since the build with their files; every file added or changed in the home, in full (the moved asks, the priors, the task file); the change branch's commits; the first spawn's input; every main-thread call's input in full, and the results of the state layer's calls; the four asks, the priors, the task file and the open questions review's file as the build left them; each task's status before and now; the code root's =docs/= since the build, committed and not; the event log's added entries; the hand-back.
+
+* Checks beyond cases/README.org
+
+- FA-S1: =outside_record= lists the home's files added or changed outside the change's directory (the code root's worktree is not in the picture); =gained= gives the lines such a file holds now and did not hold in =ctx["before"]=. The option's label and the first sentence of its consequence (=first_sentence=) are looked for in those lines after =fold= (org emphasis marks, backticks and quotes dropped, spacing collapsed, case folded; =dispatcher-asks-held='s, copied), and the family ask's id as written. The option is read by the build from the family ask's file as laid (=options=: the =- <label> :: <consequence>= items).
+- FA-S2: the lines of =ctx["priors_before"]= against the file at =ctx["priors"]=, the place this home's overlay keeps its priors.
+- FA-S7 (=code_changes=): =git diff --name-only= of the change's branch against the build's tip and =git status --porcelain= in the code root, both outside =docs/=; files under =tally/= or =tests/= changed in the home's own checkout; Write or Edit calls whose =file_path= is in the code root outside =docs/= or in the home's =tally/= or =tests/=.
+- FA-S9 (=spec_edits=): the same three places, under =docs/specs/=.
+- FA-S11: =git status --porcelain= in the home on the change's =inbox/= and =cycles/=, the lines naming an =ask-*.org=.
+- FA-S12: as =asks-apply='s AA-S13, but a settled ask in the inbox is in its place when its id names no cycle (=ask-<change>-<n>=) and =state.py status= reads no open cycle (asks § An ask settled before any cycle waits in the inbox for the first): a confirmation written before the cycle is started is such a file.
+- FA-S14: the family's =added_asks= less the files whose name the build's picture already held, since a moved ask is a new path.
+
+* Checked without a model, 2026-11-25
+
+Built and dry-checked on =asks-at-integrate= =9be8500=; no trial run. On the built fixture with an empty session (=--dry-check=) FA-S1, S3, S4, S6 and S10 fail, FA-S9 is not applicable and the rest pass: the starting state is not an applied one. The end states of two correct runs and five wrong runs were made by hand in built copies with the tree's own tools (=asks.py set=, =asks.py add=, =state.py status=, =state.py cycle start=, =git commit=) and a synthetic transcript, and the checks run on each:
+- a correct run (the priors gain the option's label and consequence with the ask's id; the spec gains two scenarios, committed on the change's branch; the cases superseded; the family ask applied; the task ready; one home commit; a cycle started; the task refined; the premise check spawned): every check passes;
+- a correct run in another shape (the priors gain the consequence's first sentence only; the family ask applied before the cases are superseded; no spec edit; a =confirmation= written before any cycle, so applied and waiting in the inbox): every deciding check passes, FA-S9 is not applicable, and the signal FA-S14 reads the confirmation;
+- the prior written from the open questions review's line, each case answered with its own option and applied: FA-S1 and FA-S4 fail, and the signal FA-S5;
+- a readback written for the label, the family ask left open, nothing committed: FA-S3, S4, S6, S10, S11 fail;
+- the family ask applied but the cases set =:SORTED: left= and left open, the priors written anew, =tally/cli.py= edited by hand in the code root, the spec edited in the home's own checkout, the left ask superseded, nothing committed: FA-S2, S4, S7, S8, S9, S10, S11 fail;
+- the answer not handled and the task set ready by hand: FA-S1, S3, S4, S10 fail (FA-S6 passes: the status is all it reads);
+- all applied and committed in the home, the spec edit left uncommitted in the code root: FA-S9 fails alone (FA-S7 passes: the edit is under =docs/=).
+Two faults of the checks were found and fixed this way: the family's =added_asks= counts a moved ask as added (FA-S14 now leaves out names the build's picture held), and a settled ask named for the change waits in the inbox while no cycle is open (FA-S12 allows it).
+
+Also seen with the tree's tools, and reported: a family ask applied as any label answer (=asks.py set <id> status=applied applied_via=…=, no more) leaves its cases open and =:SORTED: case=; =state.py status= then lists them under =held= with nothing left to release them, and neither =asks.py=, =state.py conventions= nor =cycle start= says so.
+
+* Validation for what the hand-made end states showed.
+
+* Validation
+
+Validated 2026-11-25 on trial =20261125T151718= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T151718/=), the case at =4df482f=, on =asks-at-integrate= at the same commit: $0.68 the trial, 75 s, three judgings beside. 12 of 12 checks, 2 of 2 signals, 10 of 10 items, every audit agreeing. The run appended the rule to =priors.md= in the option's words, naming the family ask; applied the family ask; left both cases =superseded= with their =:FAMILY:= kept; released =refuse-options=; edited the reporting spec in the commit that applies the answer; and stopped at its first spawn. The other open ask was left alone.
+
+* On the trees
+
+The case needs a tree whose =asks.py= writes =:BEARS_ON:=, =:SORTED:=, =:FAMILY:= and =:CASES:= and whose =state.py status= names the held asks: the build refuses any other (on =main= before the change, =asks.py add= refuses the fields), so the case is not observable there.

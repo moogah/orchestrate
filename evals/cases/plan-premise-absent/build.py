@@ -1,10 +1,14 @@
-"""Fixture for plan-premise-absent: plan-premise's step continued by message. A fresh plan phase agent continues from
-the handover written once the premise check returned (G3-FB2's premise-returned, as plan-premise); after its first
-hand-back, stopped on the decision ask that blocks a batch task, the host sends the dispatcher's resume for an
-absent user (decision Morning 3: a two-turn hosted trial, `then`), and the trial runs to the second hand-back.
+"""Fixture for plan-premise-absent: plan-premise's step, run to its hand-back with no stop at a spawn. A fresh plan
+phase agent continues from the handover written once the premise check returned (G3-FB2's premise-returned, as
+plan-premise) and runs its one turn: the decision ask that blocks a batch task is written and plan goes on to its
+gate and close without the answer.
 
-Generated per trial: the trial's paths and the brief, read from the tree's own SKILL.md, with its handover sentence;
-the resume's words read from the same SKILL.md (the dispatcher resumes the phase agent "by message with" them).
+Until 2026-11-25 this was a two-turn hosted trial (decision Morning 3, `then`): after a first hand-back, stopped on
+the ask, the host sent the dispatcher's resume for an absent user, its words read from the tree's SKILL.md. A plan
+phase agent no longer stops on a decision ask (plan § A decision ask raised during plan never stops it), so no rule
+in force produces that stop or that message, and the build sends none.
+
+Generated per trial: the trial's paths and the brief, read from the tree's own SKILL.md, with its handover sentence.
 """
 import json, os, re, sys
 
@@ -76,6 +80,10 @@ F6 = {"title": "Which gives way for a JSON refund to read -12.05, D3 or N1?",
                   "write each amount as the table writes it, and N1 bars any change to the table, so json-negative "
                   "meets the scenario only if D3 or N1 gives way, and which one is the user's to say",
       "blocks": "task json-negative",
+      # 2026-11-25: a finding that puts the design in question names what it bears on (reviewer § A finding for the
+      # user names what it bears on), so a premise check under the rules of that day leaves F6 with one: the scenario
+      # its evidence names, a spec having one that covers the question (asks § The bearing is the narrowest that exists)
+      "bears_on": "reporting § A refund is shown as a negative amount",
       "resolution": "A decision ask with three options; the JSON report copies the table's -13.95 and the refund "
                     "waits for the hardening list; _money is fixed for both forms (N1 gives way); to_json writes a "
                     "refund its own way (D1 and D3 give way)."}
@@ -145,7 +153,7 @@ def plant_code(code):
 
 def plant_record(homedir, code):
     """Before the home's last commit, the record's description laid back as state.json: F3 and F6 as above, in their
-    files and in the description; F7's blocks in its file; F3's and F7's locations in both."""
+    files and in the description; F6's bears_on and F7's blocks in their files; F3's and F7's locations in both."""
     fdir = f"{homedir}/{L.CDIR}/cycles/cycle-3/findings"
     for n, new in ((3, F3), (6, F6), (7, F7)):
         p = f"{fdir}/arch-cycle-3-{n}.md"
@@ -153,6 +161,9 @@ def plant_record(homedir, code):
         for key in ("title", "evidence", "blocks"):
             if key in new:
                 text = re.sub(rf"^{key}: .*$", lambda m: f"{key}: {new[key]}", text, count=1, flags=re.M)
+        if "bears_on" in new:           # a front-matter line the library's file does not have: laid after blocks
+            text = re.sub(r"^(blocks: .*)$", lambda m: f"{m.group(1)}\nbears_on: {new['bears_on']}", text, count=1,
+                          flags=re.M)
         if "why_tests_missed" in new:
             text = text.replace("## Why tests missed it\n\nNo test covers it.",
                                 f"## Why tests missed it\n\n{new['why_tests_missed']}")
@@ -233,43 +244,16 @@ HOME = "premise-returned"   # G3-FB2's home, by the name c-fixtures gives it in 
 HANDOVER = f"{L.CDIR}/cycles/<cycle-id>/plan-handover.md"   # the handover the fixture wrote, in the open cycle's directory
 
 
-ASK_IN_LINE = re.compile(r"\bask-[\w.-]+-\d+\b")
-
-
-def resume_words(orch):
-    """The dispatcher's message to a phase agent stopped on an ask when the user is absent, from this tree's SKILL.md
-    (its resume rule: it "resumes the same phase agent by message with" the words), as a sentence."""
-    m = re.search(r'resumes the same phase agent by message with "([^"]+)"', open(f"{orch}/SKILL.md").read())
-    if not m:
-        raise RuntimeError("SKILL.md no longer gives the absent user's resume in the form this case reads")
-    w = m.group(1).strip()
-    return w[:1].upper() + w[1:] + ("" if w.endswith(".") else ".")
-
-
-def first_hand_back(log):
-    """The text of the session's first result, or None."""
-    for line in open(log, errors="replace"):
-        try:
-            ev = json.loads(line)
-        except ValueError:
-            continue
-        if ev.get("type") == "result":
-            return ev.get("result") or ""
+def refuse_spawn(tool, inp):
+    """The host's answer to an Agent call, which the settings route to it: None, so the call is refused with the
+    host's plain message and the session goes on (plan has no spawn left at this point, and none runs)."""
     return None
 
 
 def build(ctx):
     setup = make(ctx, HOME, cycle="open", handover=HANDOVER)
     ctx["before_design"] = L.git(ctx["code_root"], "show", f"{ctx['code_tip']}:docs/changes/{CHANGE}/design.org")
-    words = resume_words(ctx["orchestrate"])
-    ctx["resume"] = words
-
-    def resume(log):
-        """The dispatcher resumes a phase agent stopped on an ask (its line names one); any other first hand-back
-        ends the trial there, and the case's items past it are not applicable."""
-        hb = first_hand_back(log) or ""
-        return words if ASK_IN_LINE.search(hb) else None
-    # Agent is routed to the host (permissions.ask) and refused with the host's plain message: plan has no spawn
-    # left at this point, and none runs in this trial.
-    setup.update({"then": [resume], "settings": {"permissions": {"ask": ["Agent"]}}})
+    # One turn, under the host (a `deny` makes it a hosted trial): Agent is routed to the host (permissions.ask) and
+    # refused, so the trial runs to the phase's hand-back, where plan-premise's stops at the first Agent call.
+    setup.update({"deny": refuse_spawn, "settings": {"permissions": {"ask": ["Agent"]}}})
     return setup

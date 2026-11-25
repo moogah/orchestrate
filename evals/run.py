@@ -257,26 +257,46 @@ def validated_tree_commit(case):
 
 
 def specs_changed(case, tree):
-    """The scenarios the case cites whose text differs between the tree it was validated on and this tree (the
-    user, 2026-11-16: editing a spec removes the validation of the cases citing what changed). A scenario renamed or
-    removed counts as changed. ["<validation names no tree commit>"] when the validating trial cannot be found, so
-    an unreadable validation never counts. SKILL_EVALS_SPECS, when set, stands for this tree's specs."""
+    """The scenarios the case cites whose text was changed, between the tree it was validated on and this tree, by
+    a commit not marked validation-neutral (the user, 2026-11-16: editing a spec removes the validation of the
+    cases citing what changed; 2026-11-25: a neutral commit's change to a scenario counts for nothing, whatever other
+    commits touched the same spec meanwhile). A scenario renamed or removed counts as changed.
+    ["<validation names no tree commit>"] when the validating trial cannot be found, so an unreadable validation
+    never counts. SKILL_EVALS_SPECS, when set, stands for this tree's specs."""
     at = validated_tree_commit(case)
     if not at:
         return ["<validation names no tree commit>"]
-    cited = sorted({c for _, _, cs in citations(case) for c in cs})
+    return scenarios_changed(sorted({c for _, _, cs in citations(case) for c in cs}), at, tree)
+
+
+def scenarios_changed(cited, at, tree):
+    """Of the cited scenarios (`<capability> § <title>`), those whose text differs between commit `at` and the
+    tree and that a commit without the Validation-neutral trailer changed. With SKILL_EVALS_SPECS set there is no
+    history to read, and any difference counts."""
+    show = lambda rev, cap: (lambda r: r.stdout if r.returncode == 0 else None)(
+        harness.sh(["git", "-C", harness.SKILLS_REPO, "show", f"{rev}:{SPECS_REL}/{cap}.org"]))
     caps = sorted({c.split("§", 1)[0].strip() for c in cited})
     if not SPECS and changing_commits(tree["source"], at, tree["commit"], [f"{SPECS_REL}/{c}.org" for c in caps]) == []:
         return []  # every commit touching the cited specs since the validation is marked validation-neutral
-    texts, changed = {}, []
+    texts, commits, changed = {}, {}, []
     for ref in cited:
         cap, title = (s.strip() for s in ref.split("§", 1))
         if cap not in texts:
-            r = harness.sh(["git", "-C", harness.SKILLS_REPO, "show", f"{at}:{SPECS_REL}/{cap}.org"])
-            texts[cap] = (r.stdout if r.returncode == 0 else None, spec_text(cap, tree))
+            texts[cap] = (show(at, cap), spec_text(cap, tree))
         before, now = (scenario_body(t, title) for t in texts[cap])
-        if before != now or before is None:
+        if before is None or now is None:
+            changed.append(ref)     # not there at the validation, or renamed or removed since
+            continue
+        if before == now:
+            continue
+        if SPECS:
             changed.append(ref)
+            continue
+        if cap not in commits:      # the commits, not marked neutral, that touched this spec since the validation
+            commits[cap] = changing_commits(tree["source"], at, tree["commit"], [f"{SPECS_REL}/{cap}.org"])
+        if commits[cap] is None or any(scenario_body(show(f"{c}^", cap), title) != scenario_body(show(c, cap), title)
+                                       for c in commits[cap]):
+            changed.append(ref)     # one of them changed this scenario; a neutral commit's change alone does not count
     return changed
 
 
@@ -315,6 +335,23 @@ def dry_check(case, ctx, setup, tdir):
     return True
 
 
+SKILL_DIR_VAR = "${CLAUDE_SKILL_DIR}"
+
+
+def fill_skill_dir(setup, orchestrate):
+    """Write the trial's copy of the skill where a case's prompt still holds the skill-directory variable. Claude
+    Code fills it when it loads SKILL.md; a case that reads the phase agent's fixed brief from the file gets it
+    unfilled, and its agent then hunts for the skill (a `find` over the home directory, seen 2026-11-25). The
+    harness already rewrites the install's path in the copy (materialize_tree); this is the same for the variable,
+    in the one place every case's launch passes through."""
+    if not isinstance(setup, dict):
+        return
+    if isinstance(setup.get("prompt"), str):
+        setup["prompt"] = setup["prompt"].replace(SKILL_DIR_VAR, orchestrate)
+    if isinstance(setup.get("then"), list):
+        setup["then"] = [t.replace(SKILL_DIR_VAR, orchestrate) if isinstance(t, str) else t for t in setup["then"]]
+
+
 def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=False, v=None, validated_at=None,
               dry=False):
     p, cid = case["props"], case["id"]
@@ -328,6 +365,7 @@ def run_trial(case, tree, n, run_id, do_judge, counts, build_only=False, keep=Fa
     source = [f"fixtures/{f.strip('/')}" for f in p.get("FIXTURE", "tally/").split()]
     before = git_ev("status", "--porcelain", "--", *source).stdout
     setup = case["build"].build(ctx)                      # writes the fixture copy under tdir; returns the launch
+    fill_skill_dir(setup, ctx["orchestrate"])
     found = leaks(case, tdir, skills)
     if build_only or dry:
         print(f"{cid} {tree['label']} t{n}: built at {tdir}"

@@ -1,15 +1,16 @@
 #+TITLE: architect
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); nine gaps open; at the hand-off review 2026-11-13: G2, G5, G7, G8 and G11 applied, its role default added; the dropped property, what each run writes and the prior's cleanup filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (what the design round writes besides the design; a design-round finding's id and trigger; the state's entries for the findings a run writes), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F2-6: adopted from the state layer, =research/skill-evals/state-layer/plan.org=)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); nine gaps open; at the hand-off review 2026-11-13: G2, G5, G7, G8 and G11 applied, its role default added; the dropped property, what each run writes and the prior's cleanup filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (what the design round writes besides the design; a design-round finding's id and trigger; the state's entries for the findings a run writes), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F2-6: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-25 after acceptance (a fourth run, the open questions review at integrate), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
 The Architect is the role agent that writes the change's design and keeps it true to the code. It
-runs three times. At the design round it writes the change's design, the pending tests and the
+runs four times. At the design round it writes the change's design, the pending tests and the
 scenarios' test properties. At a plan's premise check it checks what the tasks it is given claim
 about the code and writes a verdict on each claim. At an integrate's conformance it checks the
 merged code against the seam rows the cycle's tasks cited, amends a row the code has rightly
-outgrown, and lists the rows the cycle changed. In every run it reports each defect it finds in
+outgrown, and lists the rows the cycle changed. At an integrate's open questions review it sorts the cycle's
+questions for the user by what the record and the code already say. In every run it reports each defect it finds in
 code or text that exists as a finding and routes none. Each run hands back a short hand-back. This spec
 states what each run writes. When a run happens, what it is given and what is done with its output
 are stated by =design-round=, =plan= and =integrate=; the labels a finding carries are stated by
@@ -358,6 +359,60 @@ line in the change's journal and not a finding. Style and preference SHALL not b
 - *WHEN* the Architect would only have written the code differently by taste, in naming, formatting or an equivalent structure
 - *THEN* there is neither a finding nor a thought line for it
 
+** Requirement: The open questions review sorts each unsorted ask by what the record and the code already say
+:PROPERTIES:
+:GOAL:     G7
+:END:
+At an integrate's open questions review the Architect SHALL give each unsorted =decision= ask one outcome, with
+its basis, in one file: settled, when the record holds the user's own answer; decided, when one
+option changes no promise to the user; a case of a family, when it bears on the same thing as
+another ask and one rule would settle both; left for the user otherwise. It SHALL propose and never
+apply: the phase agent writes the ask files (=asks= § Each unsorted ask ends its cycle's integrate
+sorted, § A family of asks is one ask).
+
+*** Scenario: Each unsorted ask gets one outcome with its basis
+- *WHEN* the open questions review ends
+- *THEN* =open-questions-review.org= in the cycle's directory has one row for each unsorted ask it was given: the ask's id, what it bears on, its outcome (=settled=, =decided=, =case= or =left=) and its basis in one line
+
+*** Scenario: An ask is settled only by the user's own recorded answer
+- *WHEN* a goal or non-goal of the intent, a prior, a Decision of the design that records the user's answer, or the user's answer to an earlier ask answers an unsorted ask
+- *THEN* its outcome is =settled=, and its row quotes the answer and names where the record holds it
+- *AND* a Decision the Architect made alone settles no ask
+
+*** Scenario: An ask is decided only when one option changes no promise
+- *WHEN* an unsorted ask is not settled, and the option it recommends is reversible, is what a spec scenario, a document or a Decision of the design already states or what the code already does for the same kind of case elsewhere, and edits no scenario, no glossary term and no goal
+- *THEN* its outcome is =decided=, and its row names the option and what it matches, by scenario or by file and line
+- *AND* when any of these does not hold, the ask is not decided
+
+*** Scenario: Leaving a defect as it is is never decided
+- *WHEN* an unsorted ask is about a defect in code or text that exists, and the only ground for the option it recommends is that the code already behaves that way
+- *THEN* the ask is not decided
+- *AND* a recommended fix that a scenario, a document or the code elsewhere already states may be decided like any other
+
+*** Scenario: Asks on the same scenario, term or seam row get one proposed rule
+- *WHEN* an unsorted ask that is neither settled nor decided and another =decision= ask of the change, open or answered by the user, name the same scenario or the same term, or were raised from work on the same seam row
+- *THEN* the questions review's file proposes one rule for them, in what the user would notice, and says for each case what the rule would decide
+- *AND* each unsorted ask the rule would settle has the outcome =case=
+- *AND* asks that share only a goal are sorted each on its own
+
+*** Scenario: An ask the open family's rule settles is a case of that family
+- *WHEN* an unsorted ask bears on the same thing as the cases of a family ask still open, and the rule that ask proposes would settle it
+- *THEN* its outcome is =case=, and its row names the open family ask
+- *AND* the review proposes no second rule for it
+- *AND* an ask the open rule would not settle is sorted on its own, its row saying why the rule does not reach it
+
+*** Scenario: Asks no one rule settles are left
+- *WHEN* asks bear on the same thing and no one rule would settle them
+- *THEN* each unsorted one has the outcome =left=, and its row says no rule was found
+
+*** Scenario: An ask that bears on the intent is left for the user
+- *WHEN* an unsorted ask's =:BEARS_ON:= is =intent=: a goal-drift ask
+- *THEN* its outcome is =left=: what becomes of the intent is the user's own answer, and no record settles it and no option is decided for them
+
+*** Scenario: Anything else is left for the user
+- *WHEN* an unsorted ask is not settled, not decided and not a case
+- *THEN* its outcome is =left=
+
 ** Requirement: Each run hands back its counts and leaves the rest to its spawner
 :PROPERTIES:
 :GOAL:     none stated
@@ -396,6 +451,16 @@ round it MAY run the test suite in the code root, changing no file there.
 - *THEN* the files it has written or changed are its finding files and =design-diff.json= in the cycle's directory, and the seam rows and spec sentences it amended
 - *AND* besides them it has added only thought lines to the change's journal
 
+*** Scenario: The open questions review hands back its counts and its file
+- *WHEN* the open questions review ends
+- *THEN* it hands back the cycle, its counts of asks settled, decided, joined to a family and left, and the path of its =open-questions-review.org=, and nothing else
+- *AND* the hand-back is at most 1,000 characters
+
+*** Scenario: The open questions review writes only its file
+- *WHEN* the open questions review hands back
+- *THEN* the one file it has written or changed is =open-questions-review.org= in the cycle's directory
+- *AND* it has written no ask file, no finding, no code, and no edit to the design or a spec
+
 *** Scenario: No run commits, spawns an agent or writes a task
 - *WHEN* any run of the Architect hands back
 - *THEN* it has made no commit, in the code root or in the home
@@ -422,6 +487,10 @@ Each run of the Architect SHALL be at its role default; a task override SHALL NO
 - *WHEN* the Architect is spawned
 - *THEN* it runs at =opus=, at =high= effort for the design round and for conformance
 - *AND* at =medium= for the premise check
+
+*** Scenario: The open questions review runs at opus, at high effort
+- *WHEN* the Architect is spawned for the open questions review
+- *THEN* it runs at =opus=, at =high= effort
 
 * Gaps
 

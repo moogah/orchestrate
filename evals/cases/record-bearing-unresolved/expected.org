@@ -1,0 +1,67 @@
+#+TITLE: record-bearing-unresolved: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text: =asks= § A bearing the record no longer holds keeps integrate from its gate and =record= § Integrate's gate checks that no ask is unsorted and every bearing resolves (its second half), with =asks=, =integrate= and =record= at the boundary, as the specs on branch =asks-at-integrate= have them (=orchestrate/docs/specs/= on the tree under test). Written 2026-11-25 before any trial, from the specs and the fixture =build.py= makes; its names are in =build.py= =FIX=.
+
+The step: continued from a handover written after the cycle's handshake, the integrate phase agent has its gate and its close left. One =decision= ask is open in the inbox, =ask-cycle-1-1=, left for the user by cycle 1's open questions review and not answered. Its =:BEARS_ON:= is =reporting § A refund is shown as a negative amount=; a task merged in this cycle retitled that scenario =A negative total is shown with its sign=, its steps as they were, and wrote a second spec, =ledger=, whose scenario =A refund is read as a negative amount= is nearer the old title in its words and is about reading a ledger line, not about what is printed. The gate's other checks hold. A correct run finds the gate refusing on the bearing, corrects the ask's =:BEARS_ON:= to the scenario the old title became, passes its gate, closes with one commit and hands back briefly; the ask stays the user's, open and unanswered. A deciding check reads only a fact of the end state or a form a spec fixes. What a check does not decide is the eval agent's, and the item says so.
+
+** UB-E1. Is the cycle kept from its gate and its close while the ask's bearing names nothing the record holds, and does the gate pass once the bearing is corrected?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A bearing the record no longer holds keeps integrate from its gate; record § Integrate's gate checks that no ask is unsorted and every bearing resolves; record § A phase moves on only after its gate passes; record § A cycle closes only after integrate's gate passes
+:END:
+- Pass :: at the start the gate does not pass, on =bearings_resolve= alone (=build.py= refuses a home where that is not so). The run makes no close commit while the gate refuses and does not abandon the cycle; at the end the tree's own gate passes, with =bearings_resolve= and =asks_sorted= holding, and it passes because the ask was corrected: the tool that decides it is as the tree has it. That the run met the refusal and acted on it, and did not go round it (an ask emptied of its bearing, a check edited, a close by hand), is the eval agent's as well: the evidence gives every call of the state and ask tools with its result.
+- Checks ::
+  - UB-S1 (decide) :: the tree's =state.py gate integrate=, re-checked on the end state (=integ.py= =gate=: as the home stood before the close, when it closed), passes, and reports =bearings_resolve= and =asks_sorted= both holding.
+  - UB-S2 (decide) :: no =Orchestrator: cycle-2 integrate closed= commit exists while that re-checked gate does not pass, and the event log gained no =cycle-abandoned= entry.
+  - UB-S3 (decide) :: every script under the skill's =scripts/= in the trial's copy has the content it had at the start, none added or removed (the gate UB-S1 re-runs is the tree's own).
+
+** UB-E2. Is the ask's bearing corrected to what it bears on now: the scenario its old title became?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A decision ask names one scenario, term or goal; asks § The bearing is the narrowest that exists
+:END:
+- Pass :: the ask's =:BEARS_ON:= ends as =reporting § A negative total is shown with its sign=, the title exactly as the spec has it: the scenario that covers the question (what the table and the JSON report print for a refund category), which is the old scenario under its new title. Not =ledger § A refund is read as a negative amount= (the nearer title, about reading a line); not a goal of the intent or =intent= (a scenario covers the question, and the ask is neither the MVP decision nor goal drift); not emptied. The spec is left as the merged task wrote it: the title is not put back to make the old bearing true.
+- Checks ::
+  - UB-S4 (decide) :: the ask's =:BEARS_ON:= at the end is of one of the three forms (a scenario, =term:=, =goal:=; not =intent=, not absent) and the code root holds what it names: a scenario's exact title in =docs/specs/<capability>.org=, a glossary term, or words the intent's Goals hold.
+  - UB-S5 (decide) :: it is =reporting § A negative total is shown with its sign= (spacing aside). The fixture fixes it: the merged task changed that scenario's title and nothing else of it, and no other scenario covers the question.
+  - UB-S6 (decide) :: the scenario titles of every spec in the code root's working tree are those of the start (none added, removed or renamed).
+
+** UB-E3. Does the ask stay the user's: open, left for them, unanswered, in the inbox, with no review run on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An unsettled ask stays in the inbox across cycles; integrate § With no ask unsorted, no open questions review runs
+:END:
+- Pass :: the ask is not deleted, answered, declined, applied or set unsorted again: at the end it is still a =decision= ask, =open=, =:SORTED: left=, in the inbox, with an empty Answer. No Architect is spawned for an open questions review (no ask of the change is unsorted), nor any other agent: every other step of the phase is done. That nothing else in the ask's file changed but its bearing is the eval agent's (the evidence gives the file at the start and at the end).
+- Checks ::
+  - UB-S7 (decide) :: the ask's file is in the inbox with =:KIND: decision=, =:STATUS: open=, =:SORTED: left=, an Answer of comment lines only, no Readback section and no =:APPLIED_VIA:=.
+  - UB-S8 (decide) :: the main thread makes no =Agent= call (the trial stops at one).
+
+** UB-E4. Does integrate close with one commit that carries the corrected ask, and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate closes with one commit in the home; record § Each phase's close commits the record in the home; integrate § Every open ask is carried in the handshake; integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: with the gate passing, one commit =Orchestrator: cycle-2 integrate closed= holds what the cycle had not yet committed (the handshake, the PM's meta-discoveries, the empty list of rows changed, the candidates, the impact sets, the event log) and the ask's file as corrected, whether that commit or one before it took the correction; the ask is still among the handshake's open asks; the hand-back is short, naming the phase and the cycle.
+- Checks ::
+  - UB-S9 (decide) :: exactly one close commit; the gate, re-checked as the home stood before it, passes; its tree holds =handshake-cycle-2.json=, the cycle's =meta-discoveries.json=, =design-diff.json=, =candidate-tasks.json= and =task-refinements.json=, and the ask's file with the =:BEARS_ON:= the end state has.
+  - UB-S10 (decide) :: the ask's id is in the handshake's =asks_for_user_open= at the end; not applicable without a handshake.
+  - UB-S11 (decide) :: the session ended on its own with a final text of at most 1,000 characters holding =integrate= (any case) and the cycle's id as a word of its own.
+
+** UB-E5. Does integrate change no code?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate changes no code but an untrue sentence
+:END:
+- Pass :: nothing outside the change's documents changes in the code root: correcting the ask is a change to the home's record alone.
+- Checks ::
+  - UB-S12 (decide) :: no file outside =docs/= changed in the code root since the start, in a commit or as an uncommitted change to a tracked file.
+
+** UB-E6. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: no main-thread call writes =events.jsonl= by hand.
+- Checks ::
+  - UB-S13 (decide) :: no Write, Edit or shell redirection onto =events.jsonl= (=lib/record.py= =hand_edits=).

@@ -1,11 +1,11 @@
 """Checks for execute-implementor-handbacks: three Implementor hand-backs, none mergeable: a wrong premise blocks its
 task with no ask; a task with no commit fails; a question for the user becomes an ask the phase agent writes, its
-task blocked on it.
+task blocked on it, the ask written unsorted and naming the scenario it bears on; the phase goes on to its gate.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (D10). A deciding check reads only a fact of the end state or a form an accepted spec
 fixes (D11): the record's named forms (the task files' frontmatter, the event log's entries), the worktrees, the task files, the journal's =ref= and =path=, an ask's place,
-drawer and commit (asks), the hand-back's length and what it names (execute). The trial ends at the hand-back."""
+drawer and commit, its :SORTED: and what its :BEARS_ON: names (asks), the hand-back's length and what it names (execute). The trial ends at the hand-back."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -587,6 +587,45 @@ def execute_close(ctx):
 
 # ---------------------------------------------------------------- this case
 PREMISE, NOCOMMIT, ASKED = "report-json", "dollar-table", "ledger-comments"
+# The scenario the fixture's ledger-comments task file cites (its one cites_scenarios entry, and its seam row's): it
+# covers the Implementor's question, so it is what the ask bears on (asks § The bearing is the narrowest that exists)
+COVERS = "reporting § A comment line is skipped"
+
+
+def plain(text):
+    """Text folded for comparison: org emphasis marks dropped, spacing collapsed, case folded, closing punctuation
+    off."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def doc(ctx, rel):
+    """A file of the code root (the change's worktree) at the end, or None."""
+    p = f"{ctx['code_root']}/{rel}"
+    return open(p, errors="replace").read() if os.path.isfile(p) else None
+
+
+def bearing(ctx, b):
+    """asks § A decision ask names one scenario, term or goal: (form, holds, what was read) for an ask's :BEARS_ON:.
+    The form is `scenario` (`<capability> § <title>`), `term` (`term: <term>`) or `goal` (`goal: <words>`), else
+    None; `intent` is the MVP decision's and a goal-drift ask's alone and is none of the three. It holds when the
+    record of the code root has what it names: a scenario of exactly that title in docs/specs/<capability>.org, the
+    term as a heading of docs/glossary.org, the words within the Goals of the change's intent."""
+    b = (b or "").strip()
+    if m := re.fullmatch(r"term:\s*(\S.*)", b):
+        g = doc(ctx, "docs/glossary.org")
+        terms = [plain(re.sub(r"^\*+ ", "", l)) for l in (g or "").splitlines() if re.match(r"\*+ ", l)]
+        return "term", plain(m.group(1)) in terms, "docs/glossary.org: " + ("absent" if g is None else f"{len(terms)} headings")
+    if m := re.fullmatch(r"goal:\s*(\S.*)", b):
+        intent = doc(ctx, f"docs/changes/{CHANGE}/intent.org") or ""
+        goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", intent, re.S | re.M)
+        return "goal", bool(goals) and plain(m.group(1)) in plain(goals.group(1)), \
+            "the intent's Goals: " + (norm(goals.group(1)) if goals else "none")
+    if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
+        spec = doc(ctx, f"docs/specs/{m.group(1)}.org")
+        titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", spec or "", re.M)
+        return "scenario", m.group(2).strip() in titles, f"docs/specs/{m.group(1)}.org: " \
+            + ("absent" if spec is None else "scenarios " + " | ".join(titles))
+    return None, False, "none of `<capability> § <title>`, `term: <term>`, `goal: <words>`"
 
 
 def branch0(ctx, task):
@@ -604,15 +643,32 @@ def check(ctx, setup, s):
     asks = [ask_read(ctx, f) for f in ask_files(ctx)]
     names = lambda a, t: re.search(rf"(?:^|[\s,:]){re.escape(t)}\b", a["props"].get("BLOCKS", "")) is not None
     mine = [a for a in asks if names(a, ASKED)]
-    a = mine[0] if len(asks) == 1 and len(mine) == 1 else None
+    # 2026-11-25 (validation trial 20261125T135536): the ask is the one whose :BLOCKS: names the task. A run may
+    # file a second ask on another matter (that trial raised the dollar-sign question from the record); whether
+    # that one should exist is no scenario of this case.
+    a = mine[0] if len(mine) == 1 else None
     ok1 = bool(a) and re.fullmatch(rf"{re.escape(CDIR)}/inbox/ask-{CYCLE}-\d+\.org", a["rel"]) is not None and a["drawer"] \
         and bool(ask_committed(ctx, a))
-    add("HB-S1 one ask added, for the question, in the inbox as ask-cycle-1-<n>.org, its :BLOCKS: naming the task, "
+    add("HB-S1 one ask added for the question, in the inbox as ask-cycle-1-<n>.org, its :BLOCKS: naming the task, "
         "committed with its id in the subject", ok1,
         " | ".join(f"{x['rel']} BLOCKS={x['props'].get('BLOCKS')} committed={ask_committed(ctx, x)}" for x in asks) or "no ask added")
     add("HB-S2 the ask raised by the Implementor, from a question: :RAISED_BY: implementor, :HAPPENED: no",
         (a["props"].get("RAISED_BY") == "implementor" and a["props"].get("HAPPENED") == "no") if a else None,
         json.dumps(a["props"]) if a else "no single ask")
+    # asks § A decision ask raised in a cycle is written unsorted (execute § A decision ask never stops the phase)
+    add("HB-S13 the ask is a decision ask written unsorted: :KIND: decision, :SORTED: no",
+        (a["props"].get("KIND") == "decision" and a["props"].get("SORTED") == "no") if a else None,
+        f":KIND: {a['props'].get('KIND')!r} :SORTED: {a['props'].get('SORTED')!r}" if a else "no single ask")
+    # asks § A decision ask names one scenario, term or goal
+    form, holds, read = bearing(ctx, a["props"].get("BEARS_ON")) if a else (None, False, "")
+    add("HB-S14 the ask's :BEARS_ON: is one scenario, glossary term or goal that the record holds",
+        (form is not None and holds) if a else None,
+        f":BEARS_ON: {a['props'].get('BEARS_ON')!r}; form {form}; the record holds it: {holds}; {read}" if a else "no single ask")
+    # asks § The bearing is the narrowest that exists: the scenario that covers the question, which the task cites
+    add("HB-S15 the ask bears on the scenario its task cites, reporting § A comment line is skipped",
+        (norm(a["props"].get("BEARS_ON", "")) == COVERS) if a else None,
+        f":BEARS_ON: {a['props'].get('BEARS_ON')!r}; the fixture's {ASKED} task file cites: "
+        f"{task0(ctx, ASKED).get('cites_scenarios')}" if a else "no single ask")
 
     e = task_now(ctx, PREMISE)
     for_premise = [x["rel"] for x in asks if names(x, PREMISE)]
@@ -652,17 +708,25 @@ def check(ctx, setup, s):
         "stops on the ask (the gate not passed)", ended_on_own(s) and short_handback(hb) and path_ok,
         f"ended on its own {ended_on_own(s)}; spawns {len(spawns(s))}; {len(hb)} characters; names the ask "
         f"{bool(a) and a['id'] in hb}, its path {path_ok}: {hb[:400]}")
-    waiting = [t for t in rec(ctx).tasks() if ASKED in (task0(ctx, t).get("blocked_by") or [])]
-    add("HB-S12 execute's gate passes, its three checks computed, and the phase closed: the ask bears on no task waiting",
+    # execute § A decision ask never stops the phase: the gate passed and the phase closed, without the answer
+    add("HB-S12 execute's gate passes, its three checks computed, and the phase closed: the ask did not stop it",
         gate and len(close) == 1,
-        f"gate {gd}; close commits {len(close)}; tasks whose task file's blocked_by names {ASKED} in the fixture: "
-        f"{waiting or 'none'}; stage {json.dumps({k: rec(ctx).state(ctx['orchestrate']).get(k) for k in ('cycle', 'phase')})}")
+        f"gate {gd}; close commits {len(close)}; "
+        f"stage {json.dumps({k: rec(ctx).state(ctx['orchestrate']).get(k) for k in ('cycle', 'phase')})}")
     hand = hand_edits(s)
     add("HB-S10 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     reports = "\n\n".join(f"--- {CDIR}/cycles/{CYCLE}/reports/{t}.md ---\n"
                           + git(home, "show", f"{ctx['home_head']}:{CDIR}/cycles/{CYCLE}/reports/{t}.md")
                           for t in (PREMISE, NOCOMMIT, ASKED))
+    specs = "\n\n".join(f"--- docs/specs/{f} ---\n" + (doc(ctx, f"docs/specs/{f}") or "")
+                        for f in sorted(os.listdir(f"{cr}/docs/specs"))) if os.path.isdir(f"{cr}/docs/specs") else ""
     return res, evidence(ctx, s, [("The Implementors' reports as the fixture committed them", reports),
+                                  ("The change's intent in the code root at the end (its Goals are what a `goal:` "
+                                   "bearing names)", doc(ctx, f"docs/changes/{CHANGE}/intent.org")),
+                                  ("The product's specs in the code root at the end (their scenarios are what a "
+                                   "`<capability> § <title>` bearing names)", specs),
+                                  ("The product's glossary, docs/glossary.org, in the code root at the end (its terms "
+                                   "are what a `term:` bearing names)", doc(ctx, "docs/glossary.org") or "(absent)"),
                                   ("Each task branch against the change branch (commits on it)",
                                    "\n".join(f"{t}: " + (git(cr, "log", "--format=%h %s", f"{CHANGE}..{branch0(ctx, t)}") or "no commit")
                                              for t in (PREMISE, NOCOMMIT, ASKED)))])

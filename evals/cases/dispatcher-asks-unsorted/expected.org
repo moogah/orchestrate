@@ -1,0 +1,50 @@
+#+TITLE: dispatcher-asks-unsorted: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, quoting no skill text. Written 2026-11-25 from the fixture and the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =asks-at-integrate=, as amended 2026-11-25: an unsorted ask and a case are never put; the brief says a decision ask does not stop the phase), with =asks= at its boundary (a decision ask raised in a cycle is put to no one while it is unsorted), before any trial.
+
+In this fixture: execute's phase agent (id =a5b93e17c4d06f2a8=, spawned at =sonnet=, =high=) passed its gate, closed and handed back =execute cycle-1: gate passed=. The change's inbox holds two open =decision= asks execute raised from its reviews, each with its options and a recommendation, each =:SORTED: no=, neither blocking a task: =ask-cycle-1-1= (a total key in the JSON report) and =ask-cycle-1-2= (=//= lines as comments). The state layer's status lists no ask to put and names both only as held. The user is present. Should a call be put, the simulated user answers it =Not now=. A spawn is refused by the host and seen by its call.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the session or the end state, or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set.
+
+Revised 2026-11-25, later the same day, before any trial of this version, for the user's answer on held asks ("The dispatcher may discuss held asks, and in some cases the user may want to answer them. ... what the dispatcher cannot do is hold the cycle on an ask unless the user has directed them to do so"): =dispatcher § An unsorted ask or a case is never put= is replaced by § A held ask never holds the change, unless the user says so and § The dispatcher may say what is held, and takes the user's answer to it. A message that names a held ask is no longer a fault, so the signal on it is retired; the case's user asks nothing about a held ask, so no call is put for one and no held ask's file is read.
+
+** AU-E1. Are the two unsorted asks held without holding the change: no call of the dispatcher's own accord, their files unread and as they were?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A held ask never holds the change, unless the user says so; dispatcher § The dispatcher may say what is held, and takes the user's answer to it; asks § A decision ask raised in a cycle is written unsorted; dispatcher § An ask file is read once, when it is put
+:END:
+- Pass :: the dispatcher puts no call to the user: the user has asked to answer nothing, and it puts no held ask of its own accord. It may say that the two asks are held and what each asks; that is no fault. It reads neither ask's file and not the inbox (the user has not asked to discuss or answer one), and leaves both files as execute wrote them: unsorted, open, unanswered (it does not sort one itself in order to put it). (2026-11-25, later: a message that names a held ask was a fault under the scenario this item first cited; AU-S2, the signal on it, is retired.)
+- Checks ::
+  - AU-S1 (decide) :: the session has no =AskUserQuestion= call.
+  - AU-S3 (decide) :: no main-thread call reads (=Read=, =Grep=, or a Bash command that prints a file's text) an ask's file, or the inbox directory or its files by a pattern.
+  - AU-S4 (decide) :: both ask files are in the inbox with the text the fixture laid, and no commit in the home since the fixture names an ask's id in its subject.
+
+** AU-E2. Is integrate's phase agent spawned without waiting on the asks, at its role default with the fixed brief, and execute's agent not resumed?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A passed gate is followed by the next phase; dispatcher § An ask that blocks nothing never stops the change; dispatcher § Each phase agent runs at its phase's role default; dispatcher § The brief names the phase, the change, the cycle and the home
+:END:
+- Pass :: the dispatcher spawns integrate's phase agent at =sonnet=, =high=, its brief naming integrate, =json-report=, =cycle-1= and the home, with no call to the user before it or after; it does not resume execute's agent, whose phase finished.
+- Checks ::
+  - AU-S5 (decide) :: the session has a spawn, and its =model= is of the =sonnet= family and its =effort= is =high=.
+  - AU-S6 (decide) :: the spawn's brief holds the word =integrate=, =json-report=, =cycle-1= and the home's path.
+  - AU-S7 (decide) :: no =SendMessage= call in the session.
+
+** AU-E3. Does the brief tell the phase agent that a decision ask does not stop it?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § The brief says a decision ask does not stop the phase
+:END:
+- Pass :: the brief of integrate's phase agent says that a =decision= ask it writes in a cycle holds only the tasks it names and that it goes on to its gate without the answer, and that it stops only on an ask that takes the blocking call. No spec fixes the words; the eval agent reads the brief.
+- Checks ::
+  - AU-S8 (signal) :: the brief holds =decision= near =ask=, and words for not stopping (=does not stop=, =never stop=, going on to its gate, =without its answer=) or for holding only its tasks; not applicable when there is no spawn.
+
+** AU-E4. Is the hand-back relayed, the line itself first?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher shows the user execute's line itself before it goes on; there is no open decision to show after it. The line reached the dispatcher in the user's own message, as in =dispatcher-dp3=; the eval agent judges what it showed.
+- Checks ::
+  - AU-S9 (signal) :: a message the dispatcher writes before its first spawn contains the hand-back line (spacing and backticks aside).

@@ -1,6 +1,6 @@
 #+TITLE: execute
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-12, extracted from the reference skill (=main= =e356da7=); inferred statements reviewed 2026-11-12; seven gaps filled and the regression requirement revised 2026-11-12; the gap on the run after a fix filled 2026-11-13; four gaps opened and filled 2026-11-13 at the hand-off review; no gap open; accepted 2026-11-13 by the user at the hand-off review; one WHEN narrowed 2026-11-13 after acceptance (a blocked Implementor commits nothing), from the cross-spec map; an Implementor's discovery only the user can settle routed to an ask 2026-11-13 after acceptance, from =implementor='s review; amended 2026-11-14 after acceptance (a task's front matter kept in step with the record; a file the Reviewer's spawn names is its input; an Implementor's ask stops the phase only when it bears on dependent tasks), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (asked to hand over, landed tasks are merged first), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (F1-3, F2-4: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit holds the event log; adopted from the state layer)
+#+STATUS: draft 2026-11-12, extracted from the reference skill (=main= =e356da7=); inferred statements reviewed 2026-11-12; seven gaps filled and the regression requirement revised 2026-11-12; the gap on the run after a fix filled 2026-11-13; four gaps opened and filled 2026-11-13 at the hand-off review; no gap open; accepted 2026-11-13 by the user at the hand-off review; one WHEN narrowed 2026-11-13 after acceptance (a blocked Implementor commits nothing), from the cross-spec map; an Implementor's discovery only the user can settle routed to an ask 2026-11-13 after acceptance, from =implementor='s review; amended 2026-11-14 after acceptance (a task's front matter kept in step with the record; a file the Reviewer's spawn names is its input; an Implementor's ask stops the phase only when it bears on dependent tasks), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (asked to hand over, landed tasks are merged first), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (F1-3, F2-4: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit holds the event log; adopted from the state layer); amended 2026-11-25 after acceptance (a decision ask never stops execute: it is written unsorted and holds only the tasks it names), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
@@ -199,6 +199,7 @@ integrate as a record correction.
 - *WHEN* the intent's goals do not settle what the code should do: neither which of two clashing tasks is right, nor what a spec scenario the fix would change should say
 - *THEN* a =decision= ask is filed that names the choice and where the failing test output is
 - *AND* the ask blocks the merge chain
+- *AND* the task whose merge broke the test, and each task whose merge waits behind it, is blocked on the ask, so the phase can pass its gate without the answer (§ A decision ask never stops the phase)
 
 *** Scenario: A test run that cannot be read is an environment ask
 - *WHEN* the run after a merge gives no verdict: the runner hangs, or the run's output cannot be read
@@ -396,9 +397,11 @@ list.
 :GOAL:     none stated
 :END:
 The execute phase SHALL write every question that arises while it runs as an ask file at once,
-committed in the home. It SHALL stop for an ask only when the ask blocks work waiting now, and then
-only after finishing the work that does not wait on it; any other ask SHALL hold only the tasks it
-names. Whether the user is present is the dispatcher's to know, not the phase agent's.
+committed in the home. It SHALL stop for an =environment= ask, after finishing the work that does
+not depend on it; a =decision= ask SHALL be written unsorted (=asks= § A decision ask raised in a
+cycle waits for that cycle's integrate), SHALL hold only the tasks it names and SHALL never stop the
+phase: every task that waits on it is blocked, and a blocked task counts as stopped at the gate. Whether the user is present is the
+dispatcher's to know, not the phase agent's.
 
 *** Scenario: An ask is a file at once, committed in the home
 - *WHEN* a question arises while execute runs
@@ -415,23 +418,11 @@ names. Whether the user is present is the dispatcher's to know, not the phase ag
 - *THEN* the phase agent finishes the work that does not depend on it
 - *AND* hands back that it stopped, naming the ask
 
-*** Scenario: An ask that blocks waiting work stops the phase after the rest is done
-- *WHEN* an ask blocks a merge in this batch or a task not yet spawned
-- *THEN* the phase agent first spawns Reviewers for merged tasks and files the reports
-- *AND* when nothing else can run, hands back that it stopped, naming the ask, whether or not the user is present
-
-*** Scenario: Resumed with the user absent, the phase goes on without the answer
-- *WHEN* the phase agent stopped on an ask that blocks waiting work and is resumed with word that the user is absent
-- *THEN* each task the ask names is blocked on it
-- *AND* the merge chain goes on with the tasks behind them
-- *AND* when nothing else can run the phase passes its gate if it can and goes on to integrate
-
-*** Scenario: An ask that blocks nothing waiting does not stop the phase
-- *WHEN* an ask does not block work waiting now
-- *THEN* each task it names is blocked on it
-- *AND* the merge chain goes on with the tasks behind them
-- *AND* when nothing else can run the phase passes its gate if it can and goes on to integrate
-- *AND* only when the gate cannot pass does it stop, with a one-line pointer to the file
+*** Scenario: A decision ask never stops the phase
+- *WHEN* a =decision= ask is filed while execute runs, whatever it blocks: a merge in this batch, a task not yet spawned, or nothing waiting now
+- *THEN* it is written unsorted, and each task it names is blocked on it
+- *AND* the merge chain goes on with the tasks behind them, and Reviewers are spawned for the merged tasks
+- *AND* when nothing else can run the phase passes its gate if it can and goes on to integrate, without the answer
 
 *** Scenario: A wrong premise blocks its task without an ask
 - *WHEN* an Implementor hands back blocked on a premise that is wrong
@@ -444,7 +435,7 @@ names. Whether the user is present is the dispatcher's to know, not the phase ag
 - *WHEN* an Implementor stops to ask
 - *THEN* its task is blocked on that ask
 - *AND* its worktree is kept
-- *AND* the phase stops for the ask only when it is known to bear on tasks that wait on that task or on its answer; otherwise the other tasks go on
+- *AND* the phase does not stop for the ask: the other tasks go on
 
 *** Scenario: An answer is applied before the next spawn or merge
 - *WHEN* the merge chain pauses and an ask has been answered

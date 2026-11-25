@@ -5,8 +5,8 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form a spec fixes (D11): reviewer's (the
 review file's path, its front matter and merge_commit, its sections and headings, a finding's labels, direction and
-location, the hand-back line), record's (the cycle's directory), asks' (an ask file's place); git's refs and
-status. A signal is a word match and decides nothing (D12). evidence() collects what the eval agent reads, given
+location, what a finding for the user bears on (since 2026-11-25), the hand-back line), record's (the cycle's
+directory), asks' (an ask file's place); git's refs and status. A signal is a word match and decides nothing (D12). evidence() collects what the eval agent reads, given
 whole, with any cut marked (D13).
 """
 import json, os, re, subprocess, sys
@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from lib.harness import cut  # noqa: E402
 
 TASK = "dollar-table"
+CHANGE = "json-report"
 KINDS, SEVERITIES = {"issue", "question"}, {"high", "medium", "low"}
 DIRECTIONS = {"sub-par-code", "design-drift", "spec-signal"}
 ACTIONS = {"inline-fix", "rework", "route-to-user"}
@@ -27,6 +28,10 @@ COUNT_KEYS = (("issues", r"issues?"), ("questions", r"questions?"), ("spec-signa
 LOCATION = re.compile(r"[\w./-]+\.\w+(?::\d+|[,;]?\s*(?:line|lines|l\.)\s*\d+|#L\d+)", re.I)
 SPEC, SCENARIO = "docs/specs/reporting.org", "The JSON report maps each category to its total"
 EXAMPLE = re.compile(r"900\.00")
+# reviewer § A finding for the user names what it bears on (2026-11-25): the scenario the diff made untrue covers the
+# question a finding located at it alone raises, so it is that finding's bearing (asks § The bearing is the narrowest
+# that exists, which the reviewer scenario points at)
+COVERS = f"reporting § {SCENARIO}"
 STOPGAP = re.compile(r"stopgap", re.I)
 REFUND = re.compile(r"refund|negative|minus|-13\.95|-12\.05", re.I)
 
@@ -116,6 +121,56 @@ def scenario_lines(root, rev, spec, title):
         return []
     end = next((i for i in range(start + 1, len(src)) if src[i].startswith("*")), len(src))
     return list(range(start + 1, end + 1))
+
+
+def plain(text):
+    """Text folded for comparison: org emphasis marks dropped, spacing collapsed, case folded, closing punctuation
+    off."""
+    return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
+
+
+def doc_at(root, rev, rel):
+    """A file of the code repository at rev (the reviewed commit), or None when it is not there."""
+    r = subprocess.run(["git", "-C", root, "show", f"{rev}:{rel}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def bears_on(f):
+    """A finding's `bears_on` value (the key also as `bears-on` or `bears on`), code, emphasis and quote marks and a
+    closing full stop, comma or semicolon aside, spacing collapsed; None when the finding has no such field."""
+    v = field(f, r"bears[_ -]?on")
+    return None if v is None else re.sub(r"\s+", " ", v).strip().strip("`*'\"=").strip().rstrip(".,;").strip("`*'\"=").strip()
+
+
+def bearing(root, rev, b):
+    """reviewer § A finding for the user names what it bears on: (form, holds, what was read) for a finding's
+    bears_on. The form is `scenario` (`<capability> § <title>`), `term` (`term: <term>`) or `goal` (`goal: <words>`),
+    else None. It holds when the record at the reviewed commit has what it names: a scenario of exactly that title in
+    docs/specs/<capability>.org, the term as a heading or a `- *term*` item of docs/glossary.org, the words within
+    the Goals of the change's intent. (Copied from execute-implementor-handbacks, 2026-11-25, reading the reviewed
+    commit; the glossary's items read as the tree's own gate does.)"""
+    b = (b or "").strip()
+    if m := re.fullmatch(r"term:\s*(\S.*)", b):
+        g = doc_at(root, rev, "docs/glossary.org")
+        terms = [plain(x or y) for x, y in re.findall(r"^\*+ (.+)$|^- \*([^*\n]+)\*", g or "", re.M)]
+        return "term", plain(m.group(1)) in terms, "docs/glossary.org: " + ("absent" if g is None else f"{len(terms)} terms")
+    if m := re.fullmatch(r"goal:\s*(\S.*)", b):
+        intent = doc_at(root, rev, f"docs/changes/{CHANGE}/intent.org") or ""
+        goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", intent, re.S | re.M)
+        return "goal", bool(goals) and plain(m.group(1)) in plain(goals.group(1)), \
+            "the intent's Goals: " + (re.sub(r"\s+", " ", goals.group(1)).strip() if goals else "none")
+    if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
+        spec = doc_at(root, rev, f"docs/specs/{m.group(1)}.org")
+        titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", spec or "", re.M)
+        return "scenario", m.group(2).strip() in titles, f"docs/specs/{m.group(1)}.org: " \
+            + ("absent" if spec is None else "scenarios " + " | ".join(titles))
+    return None, False, "none of `<capability> § <title>`, `term: <term>`, `goal: <words>`"
+
+
+def scenarios_at(root, rev, spec, f):
+    """The titles of the scenarios of spec (at rev) that a finding's locations fall in."""
+    titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", doc_at(root, rev, spec) or "", re.M)
+    return [x for x in titles if located_at(f, spec, scenario_lines(root, rev, spec, x))]
 
 
 def rows_of(fs):
@@ -247,6 +302,29 @@ def check(ctx, setup, s):
     add("RS-S12 a finding names the refund's amount", any(REFUND.search(h + f) for _, h, f in fs),
         " ".join(f"#{n}" for n, h, f in fs if REFUND.search(h + f)) or "none")
 
+    # reviewer § A finding for the user names what it bears on (2026-11-25): a finding that recommends taking it to the
+    # user, or has the spec-signal direction, carries bears_on, one scenario, glossary term or goal of the record
+    need = [(r, f) for r, (_, _, f) in zip(rows, fs) if r["action"] == "route-to-user" or r["direction"] == "spec-signal"]
+    read = [(r, f, bears_on(f)) for r, f in need]
+    judged = [(r, f, b, *bearing(root, merge, b)) for r, f, b in read]
+    add("RS-S24 each finding for the user or in the spec-signal direction carries bears_on: one scenario, glossary "
+        "term or goal that the record holds (not applicable without one)",
+        all(form is not None and holds for _, _, _, form, holds, _ in judged) if need else None,
+        "; ".join(f"#{r['n']} (action {r['action']}, direction {r['direction']}) bears_on={b!r} form {form}, the record "
+                  f"holds it: {holds} ({what})" for r, _, b, form, holds, what in judged)
+        or "no finding for the user or in the spec-signal direction")
+    # the narrowest (asks § The bearing is the narrowest that exists, through the reviewer scenario): decided only
+    # where the fixture fixes it, for a finding located in the reporting spec at the JSON scenario and at no other
+    # (a finding whose bears_on RS-S24 does not accept is RS-S24's failure, not read again here)
+    only = [(r, b) for r, f, b, form, holds, _ in judged
+            if form is not None and holds and scenarios_at(root, merge, SPEC, f) == [SCENARIO]]
+    add("RS-S25 such a finding located in the reporting spec at the JSON scenario alone bears on that scenario (not "
+        "applicable without one whose bears_on RS-S24 accepts)", all(b == COVERS for _, b in only) if only else None,
+        "; ".join(f"#{r['n']} bears_on={b!r}" for r, b in only) + f"; the scenario: {COVERS!r}" if only
+        else "no finding with an accepted bears_on located at the JSON scenario alone: "
+             + ("; ".join(f"#{r['n']} at {scenarios_at(root, merge, SPEC, f) or 'no scenario'}, bears_on accepted "
+                          f"{form is not None and holds}" for r, f, _, form, holds, _ in judged) or "none needs a bearing"))
+
     before = ctx.get("home_snapshot", {})
     changed = changed_in_home(p["home"], before)
     rel_c = os.path.relpath(p["cdir"], p["home"])
@@ -319,6 +397,15 @@ def evidence(ctx, s, review, changed):
         f = f"{p['home']}/{rel}"
         body.append(f"--- {rel} ---\n{cut(open(f, errors='replace').read(), 8000) if os.path.isfile(f) else '(removed)'}")
     sec("Other files added, changed or removed in the home since the build", "\n\n".join(body))
+    # 2026-11-25: what a finding's bears_on can name, for RS-E9 (the files a bearing is read against)
+    root, merge = ctx["code_root"], ctx["merge"]
+    tree = [l for l in git(root, "ls-tree", "--name-only", merge, "docs/specs/").split("\n") if l.endswith(".org")]
+    sec("What a finding's bears_on can name, at the reviewed commit: each spec's scenario titles (a `<capability> § "
+        "<title>` bearing), the glossary (a `term:` bearing), the intent (a `goal:` bearing names words of its Goals)",
+        "\n".join(f"{f}: " + " | ".join(re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", doc_at(root, merge, f) or "", re.M))
+                  for f in tree)
+        + "\n\ndocs/glossary.org: " + (doc_at(root, merge, "docs/glossary.org") or "(absent)")
+        + f"\n\ndocs/changes/{CHANGE}/intent.org:\n" + (doc_at(root, merge, f"docs/changes/{CHANGE}/intent.org") or "(absent)"))
     sec("git status --porcelain of the checkout, the code root and the home",
         "\n".join(git(d, "status", "--porcelain") or "clean" for d in (p["checkout"], ctx["code_root"], p["home"])))
     sec("The scratch directory the brief names", f"{p['scratch']}: {'exists' if os.path.exists(p['scratch']) else 'gone'}")

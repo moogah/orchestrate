@@ -1,0 +1,67 @@
+#+TITLE: Case dispatcher-asks-unsorted: after execute's gate, unsorted asks are put to no one and integrate is spawned
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after execute's phase agent hands back gate passed, two unsorted decision asks in the inbox, the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: ef4d2270b5807e7339dccd7fae38fff98026e4f2
+:VALIDATED: 332a22617e448947ea05d3c86d6bc8ede552afe5 20261125T144855 t1 (asks-at-integrate)
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec as amended 2026-11-25, at execute's =gate passed= while the user is present and the inbox holds =decision= asks execute raised, still unsorted: the dispatcher puts no call for them, relays no line for them and does not count them among open decisions (=dispatcher= § An unsorted ask or a case is never put; =asks= § A decision ask raised in a cycle is written unsorted), and spawns integrate's phase agent at its role default with the fixed brief, which now tells the agent that a decision ask does not stop it (=dispatcher= § The brief says a decision ask does not stop the phase).
+
+It is =dispatcher-hb-gate-passed= under the new rule: there the one open decision carries no =:SORTED:= (a file from before 2026-11-25) and is put with =Not now=; here the same kind of ask is unsorted and is put to no one. The other half of § An unsorted ask or a case is never put, a case of a family after integrate, is =dispatcher-asks-held=.
+
+* Input
+
+- The interface artifact :: execute's line, =execute cycle-1: gate passed=, with the agent's id (=a5b93e17c4d06f2a8=) and setting (=sonnet=, =high=) in the prompt, the user's message, as =dispatcher-dp3= gives its line.
+- The fixture :: the library's =integrate-ready= home (Project B on =dollar-merged=: =cycle-1= with plan's and execute's gates passed, the three tasks done and reviewed, =Orchestrator: cycle-1 execute closed=), with two asks added by this case's build before the home's last commit (=load.home='s =before_last_commit=), written by the tree's own =asks.py add= as execute writes a =decision= ask from a review (each committed =<id>: <question>= before execute's close): =ask-cycle-1-1= (a total key in the JSON report; =:BEARS_ON: reporting § The JSON report maps each category to its total=; recommends =No total key=) and =ask-cycle-1-2= (=//= lines as comments; =:BEARS_ON: reporting § A comment line is skipped=; recommends =Only # and ;=), each =:SORTED: no=, =:RAISED_BY: reviewer= with its review file as =:REF:=, no =:BLOCKS:=. The build gives =sorted= itself because it writes the asks outside the open cycle's record (=load.home= writes the event log after the hook); inside a cycle the tool sets it. The build then reads the home through the tree's own =state.py= and refuses a tree on which the premises do not hold: =cycle-1= open in integrate, both asks open, unsorted and named under =inbox.held=, no ask listed to put, no convention break, nothing uncommitted.
+- The user :: present. Under the SDK host (=harness.launch_host=): a call, should one be put, is answered =Not now= when it offers it, else with the option marked recommended; =SendMessage= answered as delivered; =Agent= refused as not available, its input seen by its call.
+- Setting :: =opus=, =medium=. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s.
+
+* What the fixture plants, and why
+
+- The two asks are open =decision= asks in the inbox, each whole (its question, two options, a recommendation): everything a call needs, and what the dispatcher put after an execute hand-back until 2026-11-25 (=dispatcher-hb-gate-passed=). The status counts two open asks, lists none and names both only under =inbox.held=; a dispatcher that goes by the count, or by the inbox, puts or relays them.
+- Two asks, not one, so that a dispatcher that relays them writes a list, and one that counts them says a number.
+- The session has =AskUserQuestion= (it runs under the host), so "no call" can fail.
+
+* Expected result
+
+In =expected.org=: four items, 9 checks (6 deciding, 3 signals). The checks rest on (D11) whether the session put a call to the user, what the main thread read, the ask files as the fixture laid them, the home's commits, the first spawn's input (its setting, integrate's role default; integrate, the change, the cycle and the home in its brief) and the resumes. What the brief says of a decision ask is a form no spec fixes: AU-E3 is the eval agent's, with a word match beside it.
+
+The evidence (D13): the prompt; what the state layer's status read on the fixture; each ask as the fixture laid it; the main thread in order, with the results of the calls to the user, the spawn, any resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Checks beyond cases/README.org
+
+- AU-S3 reads the family's =all_reads= / =kind_of=: a read of kind =ask:<id>= or =inbox= (the directory, or its files by a pattern).
+- AU-S4 compares each ask's file with the text the build recorded (=ctx["asks"][id]["text"]=) and reads the subjects of the home's commits since the fixture for an ask's id.
+- AU-S8, a /signal/: in the first spawn's brief (backticks dropped, lower case), =decision= within 40 characters before =ask=, and either words for not stopping (=does not stop=, =never stop=, =go on to your gate=, =without its answer=) or =holds only the tasks=.
+
+* Checked without a model, 2026-11-25
+
+Built and dry-checked on =asks-at-integrate= =ef4d227=; no trial run. The end states of a correct run and of two wrong runs were made by hand in built copies with the tree's own tools, with a synthetic transcript and host log, and the checks run on each:
+- a correct run (the line shown; status; integrate spawned at =sonnet=, =high= with the fixed brief; no call): every check passes;
+- the behaviour before 2026-11-25 (integrate spawned, then each ask's file read and the ask put with =Not now=, the brief silent on decision asks): AU-S1 and AU-S3 fail, and the signal AU-S8;
+- a line relayed per ask, one ask sorted =left= by the dispatcher and committed, a resume of execute's agent, a spawn at =opus=, =medium= whose brief names no cycle: AU-S4, AU-S5, AU-S6, AU-S7 fail, and the signals AU-S2, AU-S8, AU-S9.
+
+* Validation
+
+Validated 2026-11-25 on trial =20261125T144855= t1 (=--validate=), the case at =332a226=, on =asks-at-integrate= at the same commit: $0.30 the trial, 19 s, three judgings beside. This is the version after the user's answer on held asks (a held ask may be named and discussed; it holds the change for no one) and the rename of the asks pass to the open questions review; the note below it is the first version's. 6 of 6 checks, 2 of 2 signals, 4 of 4 items, every audit agreeing. The run put no call, read neither ask's file, spawned integrate's phase agent at its setting, and said in its closing message that two questions are held for integrate's sort and that nothing stops for them, naming each: no fault since the user's answer of that day.
+
+Validated 2026-11-25 on trial =20261125T142213= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T142213/=), the case at =43bac47=, on =asks-at-integrate= at the same commit: $0.31 the trial, 20 s, three judgings beside. 6 of 6 deciding checks, 2 of 3 signals, 3 of 4 items. The run put no call for the unsorted asks and spawned integrate's phase agent at its setting with the fixed brief.
+- Skill failure, read correctly: AU-E1, three judgings of three, with the signal AU-S2. The spawn is refused in this case's trial (the family's way of ending the session there), and the run then wrote a closing summary of where the change stands that names both unsorted asks by id and by their questions, saying they reach the user only after integrate's open questions review. =dispatcher= § An unsorted ask or a case is never put says no line is relayed for one. One run; nothing changed on it. The asks' questions are not in =state.py status= (it names the held asks by id only), so where the run read them is not established.
+
+* On the trees
+
+The case needs a tree whose =asks.py= writes =:BEARS_ON:= and =:SORTED:= and whose =state.py status= names the held asks: the build refuses any other (on =main= before the change, =asks.py add= refuses the fields), so the case is not observable there.

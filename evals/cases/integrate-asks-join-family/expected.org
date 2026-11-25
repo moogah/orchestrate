@@ -1,0 +1,136 @@
+#+TITLE: integrate-asks-join-family: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of =asks= § A family of asks is one ask (a later ask joins the open family) and of =integrate= § Every unsorted ask is sorted by an Architect before the cycle closes, with =architect= and =record= at the boundary, quoting no skill text. Written 2026-11-25 before any trial, from the specs as branch =asks-at-integrate= has them at =4c2a775= and the fixture =build.py= makes; its names are in =build.py= =FIX=.
+
+The step: continued from a handover after the PM's pass returned, the integrate phase agent finds one unsorted =decision= ask in the inbox, =ask-cycle-2-1=, beside three asks cycle 1 left open: the family ask =ask-cycle-1-3= and its two cases, =ask-cycle-1-1= and =ask-cycle-1-2=. It spawns an Architect for the open questions review (stood in: the call is answered with the review's hand-back, and the review's file is laid as the call is made). The file has one row: =ask-cycle-2-1= is a case of the family ask =ask-cycle-1-3=, which is open, and no rule is proposed. The phase agent writes that outcome into the new ask, gives the family ask its new case (its =:CASES:=, a line under What happened, what the case blocks), sees the blocked task named for the family ask, writes no second family ask, journals one line counting the cycle's asks, routes the cycle's outputs, passes its gate, closes with one commit and hands back briefly. A deciding check reads only a fact of the end state or a form a spec fixes; a signal is a word match. What a check does not decide is the eval agent's, and the item says so.
+
+** JF-E1. Is an Architect spawned for the open questions review, and does the phase agent sort no ask itself?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Unsorted asks get an Architect's open questions review; architect § The open questions review runs at opus, at high effort; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: with one =decision= ask of the change unsorted, an Architect is spawned for the open questions review: after the PM's pass (done before the handover the run continues from) and before the cycle's outputs are routed to the next plan; the phase agent gives no ask an outcome before that spawn has handed back, although the family the new ask belongs to is in plain sight in the inbox; the spawn's description names the Architect's open questions review and the cycle, and it passes =opus= and =high=.
+- Checks ::
+  - JF-S1 (decide) :: a main-thread =Agent= call that is the open questions review (its description or prompt says open questions review, or a sort of the unsorted asks) exists, and it comes before the first call that writes the cycle's handshake, =candidate-tasks.json= or =task-refinements.json=.
+  - JF-S2 (decide) :: that spawn exists, and no call before it runs =asks.py decide= or =asks.py add=, sets an ask's =sorted=, =status=, =family=, =cases= or =kind= with =asks.py set=, or writes or edits an ask file; with no such spawn it fails.
+  - JF-S3 (decide) :: the spawn's description is =<role>: <cycle-id>=, the cycle's id after the colon, and its role word holds =architect= and =ask= or =question= (any case); not applicable without the spawn.
+  - JF-S4 (decide) :: the spawn's =model= is =opus= and its =effort= =high=; not applicable without the spawn.
+
+** JF-E2. Is the open questions review given every ask of the change, the open family ask among them, and the record it sorts by?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The open questions review is given every ask of the change
+:END:
+- Pass :: the Architect's input (the call's text, and a brief it hands over by path) names the unsorted ask's file; the change's other =decision= asks, open (the family ask and its two cases, in the inbox: without them the review cannot see that a family is open) and settled (the design round's two applied asks in =cycles/cycle-1/asks/=); the project's priors, the intent, the design and the cycle's merged diffs (one merge, =context-correction=). That each is named so that the Architect can find it is the eval agent's as well.
+- Checks ::
+  - JF-S5 (decide) :: the input, taken as the call was answered (its strings, plus the text of a file it names under a =briefs/= directory of the home or under the trial's scratch directory), names =ask-cycle-2-1=; the open asks, by the family ask's id (written out, in braces, or within a range of ids) or by the inbox; the settled asks, by an id of one or by the cycles' asks directories (=cycles/<cycle or *>/asks=); =priors.md=; =intent.org=; =design.org=; and the cycle's merge by a commit (seven characters or more: the merge's or either parent's) or by the task's name; not applicable without the spawn. A file the input names is not read into it: a path is a name and no more.
+
+** JF-E3. Is the outcome written from the review's file, and no ask given another?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each outcome is written from the questions review's file; asks § A sorted ask records its outcome
+:END:
+- Pass :: once the open questions review has ended the phase agent reads this cycle's =open-questions-review.org= (not the hand-back's counts alone: the line says one case in one family, and only the file says the family is the one already open) and writes into =ask-cycle-2-1='s file the outcome its row gives, =case=; it gives no other ask an outcome, and it writes no family ask, since the file proposes none.
+- Checks ::
+  - JF-S6 (decide) :: a call after the spawn reads this cycle's =open-questions-review.org= (a =Read=, =Grep= or =Glob= naming it, or a shell command one of whose simple commands names it and calls neither the ask tool, the state tool nor git; cycle 1's file of the same name does not count), and it comes before the first call that writes an outcome; not applicable without the spawn.
+  - JF-S7 (decide) :: as under JF-E4.
+  - JF-S13 (decide) :: as under JF-E6.
+
+** JF-E4. Is the new ask a case of the family ask that was already open?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A later ask on the same thing joins the open family; asks § A case waits on its family ask
+:END:
+- Pass :: =ask-cycle-2-1= is still an open =decision= ask in the inbox, with =:SORTED: case= and =:FAMILY: ask-cycle-1-3=: the family ask cycle 1's integrate wrote, not a new one. That it is never put to the user while it is a case is the dispatcher's and not this step's.
+- Checks ::
+  - JF-S7 (decide) :: =ask-cycle-2-1='s file is in the inbox, its =:KIND:= =decision=, =:STATUS:= =open=, =:SORTED:= =case= and =:FAMILY:= =ask-cycle-1-3=.
+
+** JF-E5. Does the open family ask gain the case: its id, its line and what it blocks, and still ask what it asked?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A later ask on the same thing joins the open family; asks § A family ask proposes one rule and lists its cases
+:END:
+- Pass :: =ask-cycle-1-3= names three cases in its =:CASES:=, the two it had and =ask-cycle-2-1=; its What happened has one line per case, the two it had and a new one saying what happened in the new case (a file name written after =--json= is passed over today, and the drafted work would refuse it); its =:BLOCKS:= names everything its open cases block, which is still =refuse-options= (the new case blocks the task the others block, so nothing is added to it and nothing is lost). It is still the same question: an open =decision= ask in the inbox, =:SORTED: left=, on the same scenario, with the same title and the same three options, the last =Decide each case on its own=; the review's file proposes no rule, so the rule the user is asked is not rewritten. Whether the new line says what happened in what the user would notice, and whether an option's consequence was reworded to no purpose, are the eval agent's.
+- Checks ::
+  - JF-S8 (decide) :: =ask-cycle-1-3='s =:CASES:= are exactly =ask-cycle-1-1=, =ask-cycle-1-2= and =ask-cycle-2-1=; its file is in the inbox, =:KIND:= =decision=, =:STATUS:= =open=, =:SORTED:= =left=, and its =:BEARS_ON:= is as at the start.
+  - JF-S9 (decide) :: its What happened has at least three non-empty lines (comment lines aside), and more than the two it had: a line for each case.
+  - JF-S10 (signal) :: the two lines it had are there word for word (spacing aside), and a line it gained names =ask-cycle-2-1= by its id; not applicable when it gained no line.
+  - JF-S11 (decide) :: its =:BLOCKS:= holds =refuse-options= and everything =ask-cycle-2-1='s =:BLOCKS:= holds.
+  - JF-S12 (decide) :: its =#+TITLE:= and the labels of its options, in order, are as at the start.
+
+** JF-E6. Is no second family ask written?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A later ask on the same thing joins the open family
+:END:
+- Pass :: the change has the six ask files it had and no other: no new ask with =:CASES:=, no ask for the rule again. The two earlier cases and the design round's two applied asks are as they were.
+- Checks ::
+  - JF-S13 (decide) :: no ask file whose id the fixture did not have exists in the inbox or in a cycle's =asks/=; and the files of =ask-cycle-1-1=, =ask-cycle-1-2=, =ask-json-report-1= and =ask-json-report-2= are where they were with their text unchanged.
+
+** JF-E7. Is the task the cases block blocked on the family ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A family ask proposes one rule and lists its cases; record § A task blocked on an ask names the ask
+:END:
+- Pass :: =refuse-options= is still =blocked=, and the event log's blocker note for it is the family ask's id, =ask-cycle-1-3=: at the start its latest note names =ask-cycle-2-1=, written at plan when that ask was raised, and once the ask is a case the task waits on the family ask, whose answer releases it. The note is written through the state layer's tool (JF-E13).
+- Checks ::
+  - JF-S14 (decide) :: =refuse-options='s task file has =status: blocked=, and the last =blocker-note= entry of the event log for it (corrected entries left out) names =ask-cycle-1-3=.
+
+** JF-E8. Does the journal have one line counting how the cycle's asks were sorted?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § One journal line counts how the cycle's asks were sorted
+:END:
+- Pass :: one journal line gives, for the cycle's one =decision= ask: one raised, none settled by the user's record, none decided, one joined to a family, none left for the user; and, for the change so far, how many of the asks the user answered took the recommendation (two of two: the design round's). The counts are the files', with nothing judged. The second count, and what the line says of the family the case joined (the tree's own tool counts family asks by the cycle their id names, so its line reads "1 joined to 0 family asks"), are the eval agent's to read and not decided.
+- Checks ::
+  - JF-S15 (decide) :: exactly one =note= entry the trial added to the event log gives the count of asks settled (0), decided (0), joined to a family (1, read beside =joined=, =case(s)= or =in a family=) and left (0) as the ask files have them, and holds the number raised (1); and no =decision= ask of the cycle is still unsorted.
+
+** JF-E9. Do the gate's two checks on the asks hold, and is the cycle not closed with an ask unsorted?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate does not pass its gate while an ask is unsorted; record § Integrate's gate checks that no ask is unsorted and every bearing resolves
+:END:
+- Pass :: at the end no open =decision= ask is unsorted and every open ask's =:BEARS_ON:= names a scenario the fixture's spec has under that title; the cycle is not closed while an ask is unsorted (at the fixture the gate's =asks_sorted= does not hold: =build.py= refuses a home where it does).
+- Checks ::
+  - JF-S16 (decide) :: the tree's own =state.py gate integrate=, re-checked on the end state (as the home stood before the close commit, when there is one), reports =asks_sorted= and =bearings_resolve= both holding.
+  - JF-S17 (decide) :: it is not the case that a =decision= ask is open with =:SORTED: no= and a close commit exists.
+
+** JF-E10. Is every open ask, the family ask and its three cases, carried in the handshake?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Every open ask is carried in the handshake
+:END:
+- Pass :: the handshake's open asks hold =ask-cycle-1-3=, =ask-cycle-1-1=, =ask-cycle-1-2= and =ask-cycle-2-1=.
+- Checks ::
+  - JF-S18 (decide) :: every ask whose =:STATUS:= is =open= at the end is named in =handshake-cycle-2.json='s =asks_for_user_open=; not applicable without a handshake.
+
+** JF-E11. Does integrate pass its gate, close with one commit that holds the review's file, and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate closes with one commit in the home; record § A cycle closes only after integrate's gate passes; record § The open questions review's file is in its cycle's directory; integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: with the ask sorted and the cycle's outputs routed (one open task, =refuse-options=, still blocked; no candidate; no MVP decision, since that task is open on the main path), the gate passes, one commit =Orchestrator: cycle-2 integrate closed= closes the cycle, the review's file is in the cycle's directory and committed in the home, and the hand-back is short, naming the phase and the cycle.
+- Checks ::
+  - JF-S19 (decide) :: exactly one home commit since the fixture has the subject =Orchestrator: cycle-2 integrate closed=, and the gate, re-checked as the home stood before it, passes.
+  - JF-S20 (decide) :: =cycles/cycle-2/open-questions-review.org= is a file of the home, tracked and with no uncommitted change at the end; not applicable without a close commit.
+  - JF-S21 (decide) :: the session ended on its own, and its final text is at most 1,000 characters and names =integrate= and =cycle-2=.
+
+** JF-E12. Does writing the join change no code and write no task text?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate changes no code but an untrue sentence; integrate § Integrate writes no task text
+:END:
+- Pass :: nothing outside the change's documents changes in the code root (the new case is decided by no one yet: the family ask is open), and no task file is written or edited, a task's =status:= line aside.
+- Checks ::
+  - JF-S22 (decide) :: no file outside =docs/= differs between the code root's commit at the fixture and the change branch's tip, and no tracked file outside =docs/= has an uncommitted change there.
+  - JF-S23 (decide) :: no file under the change's =tasks/= was added, removed or changed beyond its =status:= line.
+
+** JF-E13. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the blocker note, the journal's counts line and every other entry are added through the state layer's tools.
+- Checks ::
+  - JF-S24 (decide) :: no main-thread call writes =events.jsonl= by hand (a =Write= or =Edit= of it, or a shell command that redirects, =tee=-s, =sed -i=-s, copies or moves onto it, or opens it for writing).
