@@ -95,7 +95,7 @@ Otherwise the orchestrator spawns the Architect for the asks pass, at its role d
 - the overlay's `priors.md`, `intent.org`, `design.org`, `docs/specs/` and `docs/glossary.org` in the code root;
 - the cycle's merged diffs (each task's divergence from its merge base), for what the code already does;
 - for each unsorted ask, the seam rows the work that raised it cites (the task's `cites_seams`, or the finding's `seam`), since two asks from one row are a family;
-- where to write: `cycles/<cycle-id>/asks-pass.org`.
+- where to write: `cycles/<cycle-id>/asks-pass.org`; and its scratch directory, `architect-asks/` under the session's scratch directory, should it want one (the pass runs no test and needs no probe).
 
 The Architect writes that one file and hands back one line (`asks-pass <cycle-id>: <s> settled, <d> decided, <c> cases in <f> families, <l> left; <path>`). The orchestrator reads the file, not the line, and writes each outcome as `templates/ask.md` § The sort at integrate and § Families give it, changing none:
 
