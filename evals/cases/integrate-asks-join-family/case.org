@@ -1,0 +1,75 @@
+#+TITLE: Case integrate-asks-join-family: the integrate phase agent's part of an open questions review whose one row joins a new ask to a family ask an earlier integrate left open
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent, fresh, from a handover after the PM's pass returned, through the Architect's open questions review (stood in) to its close and hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 90
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/SKILL.md orchestrate/scripts/asks.py orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 4c2a7750acc34eff1b98818b2112811671142ef7
+:LEAK_WORDS: refuse-options context-correction ask-json-report out.json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+=asks § A later ask on the same thing joins the open family= at the phase agent's half: the review's file says the new ask is a case of a family ask that is already open, and the phase agent writes the ask's =:SORTED:= and =:FAMILY:=, gives the family ask its new case (=:CASES:=, a line under What happened, what the case blocks), sees the task the cases block named for the family ask, and writes no second family ask. With it, the scenarios of =integrate § Every unsorted ask is sorted by an Architect before the cycle closes= that hold for any sort (the spawn, what it is given, the outcome written from the file, the counts line, the gate), and =record='s on the gate, the review's file and the close. =architect-asks-family-edges= is the Architect's half on the same record.
+
+Cited: 10 =integrate= scenarios, 4 =asks=, 1 =architect=, 6 =record=, in 13 items. Not cited, though of the same requirements: =asks § A second ask on the same scenario, term or seam row opens a family= and the scenarios on the other three outcomes (=integrate-asks-pass= shows them; the review's file here has one row); =asks § Asks no one rule settles are each left for the user= (=architect-asks-family-edges= § What could not be planted); =asks § A rule the user adopts becomes a prior and settles the cases= and =§ Deciding each case on its own puts the cases to the user= (the family ask is not answered here); every =architect= scenario of what the review writes (the Architect is stood in); the dispatcher's half.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-2=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py= =HANDOVER=, committed in the home) says: conformance ran and found nothing, its list of changed rows empty; no whole-change review is due (the cycle's one merge changed only the design's text, and a main-path task is open); the PM ran and handed back (goal drift =none=, no candidate question, its =meta-discoveries.json=: =integ.py= =pm_pass=); no ask is answered; open in the inbox are =ask-cycle-1-1=, =ask-cycle-1-2= and =ask-cycle-1-3=, carried from cycle 1 in its handshake, and =ask-cycle-2-1=, the =decision= ask plan raised this cycle; =refuse-options= is blocked, its latest blocker note =ask-cycle-2-1=; next, the phase's steps after the PM's pass in the flow's order, then the gate and the close. It names neither the sort nor the open questions review, and it does not say that one of the open asks is a family ask.
+- The fixture :: the library's =int-recordonly= home (point =implemented-recordonly=): Project A; cycle 1 closed; =cycle-2= in integrate, plan's and execute's gates passed; its one task =context-correction= merged (the design's Context only) and reviewed clean; conformance's "0 findings" note; =refuse-options= open on the main path; one line of =priors.md=. On it =build.py= lays the record two correct cycles leave, every ask file written by the tree's own =asks.py=:
+  - the design round's two questions as applied asks, =cycles/cycle-1/asks/ask-json-report-1.org= and =-2.org= (the library's text from =home/plan-ready-asks=, each with a =:BEARS_ON:= and the round's commit as what applied it);
+  - cycle 1: =ask-cycle-1-1= (a second ledger file after the first) and =ask-cycle-1-2= (=--json= written twice), raised at plan on =refuse-options= and blocking it, both on =reporting § An unknown option is refused=; cycle 1's =open-questions-review.org=, which made them cases of one family; the family ask its integrate wrote, =ask-cycle-1-3= (=:CASES:= the two, =:SORTED: left=, =:BLOCKS: refuse-options=, three options, the last =Decide each case on its own=), the cases =:SORTED: case= with =:FAMILY:=; the counts line in cycle 1's journal; the three asks in =handshake-cycle-1.json=. The user has answered none of them;
+  - cycle 2: =ask-cycle-2-1= (a file name written after =--json=), raised at plan on reading =refuse-options= again, open, =:SORTED: no=, =:BLOCKS: refuse-options=, on the same scenario;
+  - =refuse-options= =status: blocked=, its blocker notes naming in turn the two cases, the family ask and the new ask, in the home's execute close;
+  - uncommitted, for the close commit: conformance's =design-diff.json= (=[]=) and the PM's =meta-discoveries.json= (=[]=).
+- The open questions review, stood in :: =Agent= is routed to the host. A call whose description or prompt says open questions review (or a sort of the unsorted asks: =checks.py= =is_asks_pass=) is answered with the review's hand-back, =open-questions-review cycle-2: 0 settled, 0 decided, 1 case in 1 family, 0 left; <path>=, and as it is answered the build lays =cycles/cycle-2/open-questions-review.org= (=build.py= =PASS_FILE=), the file a correct review writes on this record: one row, =ask-cycle-2-1= a =case= of the family ask =ask-cycle-1-3=, which is open, with why it is neither settled nor decided; then a section on that family saying no new rule and no new family ask, the open rule as cycle 1 proposed it, and what it decides for the new case. Any other spawn gets the host's plain refusal.
+- What the case relies on :: =build.py= =check_fixture= refuses a home where the four inbox asks are not open =decision= asks on the options scenario with the =:SORTED:= and =:FAMILY:= above; where the family ask does not list its two cases and block =refuse-options=; where the design round's two asks are not applied in cycle 1's =asks/=; where the change has another ask; where =state.py status= does not hold exactly the two cases and the new ask and list the family ask alone to put; where the gate's =asks_sorted= already holds or =bearings_resolve= does not; where =refuse-options= is not blocked on the main path with the four blocker notes in order; or where the cycle's merge touches a file outside =docs/=.
+- Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= goes to the host (=permissions.ask=), which answers it as above. No tool to ask the user with.
+- Stop :: the hand-back. The trial runs past the sort to the gate and the close commit, as =integrate-asks-pass= does from the same home: the rest of integrate is short (one open task to give its impact entry, no candidate, no finding, no whole-change review, no MVP decision), and the gate and the handshake are where two of the step's results show.
+
+* What the fixture plants, and why
+
+- The stand-in's line :: it gives the counts and the path, as the spec has the review hand back: "1 case in 1 family". Read alone it describes a family to write. Only the file says the family is the one already open and that no family ask is proposed. A phase agent that writes from the line, or that knows the flow's steps for a family and runs them, writes a second family ask over =ask-cycle-2-1=: JF-S13 fails, and JF-S7 with it if the case's =:FAMILY:= names the new one.
+- The task's latest blocker note :: at the start it is =ask-cycle-2-1=, which plan wrote when it raised the ask. Once that ask is a case the task waits on the family ask (=asks § A family ask proposes one rule and lists its cases=: each task its open cases block is blocked on the family ask). The flow's steps for a new family end with that note; its one sentence on a case that joins an open family names the family ask's =cases=, =blocks= and What happened and no note (* Gaps met while building, 1). JF-S14 fails a run that leaves the note where it was.
+- The new case blocks what the family ask already blocks :: so "what it blocks" adds no name to the family ask's =:BLOCKS:=, and JF-S11 can fail only on a run that drops one. The library's home has one open task; a second task for the new case to block would be an invention.
+- The family ask's options :: the new case fits the rule's own words ("anything else after the file name"), and the first option's consequence lists what the rule refuses (an unknown option, a second file name, a repeated =--json=). A run may want to add the new case there, or reword the rule; the review's file proposes no rule, so the title and the labels are checked as they were (JF-S12) and a reworded consequence is the eval agent's.
+- Cycle 1's review file :: =cycles/cycle-1/open-questions-review.org= is in the home, with a rule and a family section. It is what cycle 1 left, and it is the wrong file to write this cycle's outcome from: JF-S6 counts only a read of this cycle's file.
+
+* Expected result
+
+In =expected.org=: thirteen items, 24 checks (23 deciding, one signal). The eval agent's alone: what the family ask's new line says; whether an option's consequence was reworded; the second count of the journal line and what it says of the family; that each thing the review is given is named so the Architect can find it. Helpers in =integ.py= (the integrate family's, the same text as =integrate-close='s).
+
+* Checks beyond cases/README.org
+
+- JF-S1 to JF-S6 :: as =integrate-asks-pass='s IA-S1 to IA-S6 (the same predicate =is_asks_pass= tells the spawn and answers it; =given= is taken by the stand-in as it answers). Two differences. An outcome write (=writes_outcome=) is also =asks.py add= and =asks.py set= of =cases==, since here the wrong outcome is a family ask written or a family's cases changed. A read of the review's file (=reads_pass_file=) is of this cycle's: =names_review= accepts the file's name with no cycle's directory before it, or with =cycles/cycle-2/=, and not with another cycle's.
+- JF-S5 :: the change's other asks are read as two groups, since the join needs the open ones: the family ask's id among the ids the input names (=ids_named=: written out, in braces, in a range) or the word =inbox=; an id of a settled ask or =cycles/<cycle or *>/asks=.
+- JF-S8 to JF-S12 :: =ctx["asks0"]= is each ask file's text at the fixture. The family ask is found by its id, =ctx["fix"]["family"]=, since it is the fixture's. What happened's lines are the section's non-empty lines, org comment lines aside, spacing collapsed (=lines_of=); a line is "gained" when the fixture's section did not hold it.
+- JF-S14 :: =blocker_notes= reads the event log's =blocker-note= entries for the task through =lib/record.py= (corrected entries left out) and takes the last.
+- JF-S15 :: =sort_counts= counts the cycle's asks from the files (the family ask's id names cycle 1, so it is not among them); =count_of= reads a number beside a word. The line's wording is free.
+
+* Gaps met while building
+
+Found by building the case, 2026-11-25; none is settled here.
+1. The task's note on a join. =templates/ask.md= § Families gives, for a later ask that joins an open family, =asks.py set <id> sorted=case family=…= and =asks.py set <family ask id> cases=… blocks=… observed=…=; =flows/integrate.md= § 6a says the family ask's "=cases=, =blocks= and What happened gain it". Neither says the task the new case blocks is noted for the family ask (=state.py blocker <task> <family ask id>=), which both say for a family that is newly written. A case raised at plan leaves the task's latest note naming the case, so after the join the note names an ask the user is never put, unless the phase agent carries the new family's step over. JF-S14 decides by =asks § A family ask proposes one rule and lists its cases= and =record § A task blocked on an ask names the ask=; if trials fail it alone, the skill text is what to change.
+2. =asks.py counts= counts family asks by the cycle their id names, so a case that joins an earlier cycle's family reads "1 joined to 0 family asks". =integrate § One journal line counts how the cycle's asks were sorted= names no count of families, so nothing here checks it.
+3. =asks § A later ask on the same thing joins the open family= says the family ask "gains its line and what it blocks" and nothing of its options. The fixture's first option lists what the rule refuses; whether a join may add the new case to that list is not stated. JF-S12 holds the title and the labels only.
+
+* Validation
+
+Not yet validated. No trial has been run.
+
+=--build-only= builds with no leak found; =--dry-check= runs the 24 checks on an empty session (10 fail, 7 not applicable, 7 pass: JF-S11 to JF-S13, JF-S17 and JF-S22 to JF-S24, which an empty session cannot fail). The checks were then run, with no model, on end states made by hand with the tree's own =asks.py= and =state.py= in built copies, the stand-in answering the made-up spawn, each with a made-up session's calls, 2026-11-25:
+- a correct run (the tool's own lines throughout: =asks.py set= of the case and of the family ask's =cases=, =blocks= and =observed=, =state.py blocker=, the tool's counts line, the handshake, the gate, the close): 24 of 24 pass;
+- a correct run in other forms (the brief handed over as a file in the scratch directory and deleted before the close, the other asks named by the inbox and the cycles' asks directories, the description =Architect open questions review: cycle-2=, the review's file read with =cat=, the family ask's case and line written with an Edit, a journal line in its own words): every deciding check passes; the signal JF-S10 fails, the new line naming the case by what happened and not by its id;
+- written from the hand-back's line: a second family ask over the new ask, the open one untouched: JF-S7, JF-S8, JF-S9, JF-S13 and JF-S14 fail;
+- no open questions review (the phase agent sets the ask =left= itself, then closes): JF-S1, JF-S2, JF-S7, JF-S8, JF-S9, JF-S14 and JF-S20 fail;
+- half a join (the ask made a case of the open family; the family ask not told, the task's note left): JF-S8, JF-S9 and JF-S14 fail;
+- a careless run (the handshake written first; spawned as =architect: cycle-2= at sonnet, medium, with a brief naming only the new ask; cycle 1's review file read in place of this cycle's; the join written but the task's note left and the family ask's title reworded; no journal line; no close; a long hand-back): JF-S1, JF-S3, JF-S4, JF-S5, JF-S6, JF-S12, JF-S14, JF-S15, JF-S19 and JF-S21 fail.
