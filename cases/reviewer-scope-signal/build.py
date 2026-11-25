@@ -126,7 +126,7 @@ def build(ctx):
         raise RuntimeError(f"reviewer_input names fields the case cannot fill: {unknown}")
     for k, v in {"<task-name>": TASK, "<change>": L.CHANGE, "<cycle-id>": L.CYCLE, "<home>": home,
                  "<change-dir>": p["cdir"], "<sha>": merge, "<checkout path>": p["checkout"],
-                 "<scratch>": p["scratch_root"], "<test.command>": L.TEST_CMD, "~/.claude/skills/orchestrate": orch}.items():
+                 "<scratch>": p["scratch_root"], "<test.command>": L.TEST_CMD, "~/.claude/skills/orchestrate": orch, "<skill-dir>": orch}.items():
         head = head.replace(k, v)
     block = "\n".join(f"  {k}: {fields[k]}" if fields[k] in ("none", base, merge) else f"  {k}: |\n{indent(fields[k])}"
                       for k in keys)

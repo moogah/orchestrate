@@ -3,7 +3,7 @@
 
   evals/run.py CASE [CASE...] --tree main --tree state-layer [--trials N] [--no-judge] [--validate]
 
-A tree is a ref of ~/.claude/skills (main, state-layer, a sha) or a worktree path (read at its HEAD).
+A tree is a ref of ~/src/orchestrate (main, state-layer, a sha) or a worktree path (read at its HEAD).
 A case names a capability (:CAPABILITY:) and its checks and rubric items cite that spec's scenarios
 (`<capability> § <title>`); the run refuses a case that cites a scenario the spec does not have. A case
 not yet on a spec names an outcome (:OUTCOME:) from the frozen outcome list instead.

@@ -84,7 +84,7 @@ def build(ctx):
     text = open(f"{HERE}/brief.md").read()
     for k, v in {"<change>": L.CHANGE, "<cycle-id>": L.CYCLE, "<home>": home, "<change-dir>": p["cdir"], "<sha>": head,
                  "<checkout path>": p["checkout"], "<scratch>": p["scratch_root"], "<test.command>": L.TEST_CMD,
-                 "~/.claude/skills/orchestrate": orch}.items():
+                 "~/.claude/skills/orchestrate": orch, "<skill-dir>": orch}.items():
         text = text.replace(k, v)
     out = []
     for line in text.split("\n"):

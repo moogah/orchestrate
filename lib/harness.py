@@ -8,7 +8,12 @@ EVALS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The evals are their own repository (github.com/moogah/skill-evals), kept at the workspace's evals/: the
 # workspace is its parent, denied to a trial because its notes hold the cases' answers.
 WORKSPACE = os.path.dirname(EVALS)
-SKILLS_REPO = os.path.expanduser("~/.claude/skills")
+# The orchestrate repository (its own since 2026-11-25; it was the ~/.claude/skills checkout before). The
+# install is no longer a checkout: ~/.claude/skills links to read-only releases, and orchestrate is
+# pinned per home, never global (the workspace's bin/skill-release).
+SKILLS_REPO = os.path.expanduser(os.environ.get("SKILL_EVALS_REPO", "~/src/orchestrate"))
+INSTALLED = os.path.expanduser("~/.claude/skills")
+INSTALL_DIRS = (os.path.expanduser("~/.claude/skill-releases"), os.path.expanduser("~/src/claude_skills"))
 TRIAL_ROOT = os.environ.get("SKILL_EVALS_TRIALS", "/private/tmp/skill-evals")
 KINDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 # The ways the skill text names its own install; each is rewritten to the trial's copy of the tree.
@@ -104,7 +109,7 @@ def trial_settings(trial_dir, extra=None, host=False):
     to read only its own copy). The mode: `default` under a host, so every call the case does not approve is put
     to the host; `dontAsk` without one, so such a call is refused (probe: launch-cost-and-permissions.org)."""
     deny = []
-    for d in (WORKSPACE, SKILLS_REPO):
+    for d in (WORKSPACE, SKILLS_REPO, *INSTALL_DIRS):
         deny += [f"{tool}(/{d}/**)" for tool in ("Read", "Grep", "Glob", "Edit", "Write")]
     mode = "default" if host else "dontAsk"
     s = {**skill_overrides_off(), "permissions": {"deny": deny, "defaultMode": mode}}
@@ -170,7 +175,7 @@ def child_env(extra=None):
 
 def skill_overrides_off():
     names = sorted(os.path.basename(os.path.dirname(p)) for p in
-                   sh(["bash", "-c", f"ls {shq(SKILLS_REPO)}/*/SKILL.md"]).stdout.split())
+                   sh(["bash", "-c", f"ls {shq(SKILLS_REPO)}/*/SKILL.md {shq(INSTALLED)}/*/SKILL.md 2>/dev/null"]).stdout.split())
     return {"skillOverrides": {n: "off" for n in names}}
 
 

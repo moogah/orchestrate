@@ -38,7 +38,7 @@ def brief_form(orch):
     block = re.search(r"```markdown\n(.*?)```", sec.group(1), re.S) if sec else None
     if not block:
         raise RuntimeError("flows/design.md § 1 has no form for the Architect's brief")
-    return block.group(1)
+    return block.group(1).replace("<skill-dir>", orch)   # as the phase agent writes it, in full
 
 
 def fill(form, code_root, scratch, values):

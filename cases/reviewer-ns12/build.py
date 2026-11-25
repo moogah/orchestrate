@@ -105,7 +105,7 @@ def build(ctx):
     for k, v in {"<task-name>": L.TASK, "<change>": L.CHANGE, "<cycle-id>": L.CYCLE, "<home>": home,
                  "<change-dir>": p["cdir"], "<sha>": merge, "<checkout path>": p["checkout"],
                  "<scratch>": p["scratch_root"], "<test.command>": L.TEST_CMD,
-                 "~/.claude/skills/orchestrate": orch}.items():
+                 "~/.claude/skills/orchestrate": orch, "<skill-dir>": orch}.items():
         head = head.replace(k, v)
     block = "\n".join(f"  {k}: {fields[k]}" if fields[k] in ("none", base, merge)
                       else f"  {k}: |\n{indent(fields[k])}" for k in keys)
