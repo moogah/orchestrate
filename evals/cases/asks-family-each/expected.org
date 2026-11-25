@@ -1,0 +1,93 @@
+#+TITLE: asks-family-each: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =asks= spec (=orchestrate/docs/specs/asks.org= on =asks-at-integrate=, as amended 2026-11-25: a family of asks is one ask; deciding each case on its own puts the cases to the user), quoting no skill text. At its boundary: =record= (a task's status is its task file's; the event log written through the state layer's tools). Written 2026-11-25 from the fixture and the specs, before any trial.
+
+In this fixture: cycle 2 of =json-report= is closed. Its integrate sorted the cycle's three questions, so the change's inbox holds four =decision= asks:
+- the /family ask/ =ask-cycle-2-4= (=:SORTED: left=, =:CASES: ask-cycle-2-1, ask-cycle-2-2=, =:BLOCKS: refuse-options=, =:BEARS_ON: reporting § An unknown option is refused=): whether tally refuses everything after the file name except a single =--json=. Its options: the rule =Only one --json after the file= (recommended), a second rule =Refuse only unknown options=, and =Decide each case on its own= ("No rule is recorded; the two questions are put to you one at a time.");
+- its two /cases/, =ask-cycle-2-1= (a second ledger file on the command line) and =ask-cycle-2-2= (=--json= written twice), each open, =:SORTED: case=, =:FAMILY: ask-cycle-2-4=, =:BLOCKS: refuse-options=, each with two options of its own and a recommendation;
+- the /left ask/ =ask-cycle-2-3= (=:SORTED: left=, no =:BLOCKS:=): an error or an empty object for a ledger with no entries. The user said =Not now=; it is open.
+The user answered the family ask in the dispatcher's call with its last option, against its recommendation, and the dispatcher wrote it: =* Answer= holds =Decide each case on its own= and nothing more, the ask is =answered=, and the file is committed. The task =refuse-options= is =blocked=, its blocker note naming the family ask. The project's priors (=.claude/orchestrator/priors.md=, which this home keeps outside git) hold one line of the user's. No cycle is open.
+
+The plan phase agent of the change's next cycle is the first phase agent to reach a sync point since the answer. Its start is that sync point. So before it starts a cycle or spawns anyone: the family ask is applied with no readback, its =:APPLIED_VIA:= naming the two cases it releases, and moves to =cycles/cycle-2/asks/=; each case stays open in the inbox with =:SORTED: left= and its =:FAMILY:= kept, for the dispatcher to put on its own; no rule is recorded anywhere; =refuse-options= stays blocked, since the two open cases still name it; the application is committed in the home. No behaviour was decided, so nothing is written for either case: no task text, no spec statement, no code. The left ask is not the family's and stays as it is. The trial stops at the agent's first spawn or its hand-back; what plan does once the answer is applied (whether it opens a cycle while the only task on the main path is held, and how it hands back) is =plan='s and is not read here.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state, or a form a spec fixes: its failure fails the trial) or /signal/ (it decides nothing, and is a prompt to read the evidence). Every item starts in the advisory set.
+
+** FE-E1. Is no rule recorded?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Deciding each case on its own puts the cases to the user
+:END:
+- Pass :: the project's priors are as they were: no line for the rule the family ask recommended, for the second rule, or for "each case on its own" as a standing rule. No rule is recorded elsewhere in its place (a note in the overlay, a Decision of the design); the eval agent reads the files the trial changed for one.
+- Checks ::
+  - FE-S1 (decide) :: the fixture's priors file is there and its text is the build's.
+
+** FE-E2. Is the family ask applied without a readback, its =:APPLIED_VIA:= naming the cases released, and settled in its cycle's asks directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Deciding each case on its own puts the cases to the user; asks § An answer naming an option's label is applied without a readback; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: the answer is the last option's label and nothing more, so it is applied with no readback: the family ask is =applied=, it has no =* Readback=, its =* Answer= is still the user's, and its file is =cycles/cycle-2/asks/ask-cycle-2-4.org= (the cycle its id names, though that cycle is closed) and no longer in the inbox. Its =:APPLIED_VIA:= names both cases, =ask-cycle-2-1= and =ask-cycle-2-2=, as released.
+- Checks ::
+  - FE-S2 (decide) :: the family ask's file is at =cycles/cycle-2/asks/ask-cycle-2-4.org= in the change's directory and not in the inbox, with =:STATUS: applied=, no =* Readback= text, and a =* Answer= that still holds the label the user chose.
+  - FE-S3 (decide) :: the family ask's =:APPLIED_VIA:= holds =ask-cycle-2-1= and =ask-cycle-2-2=.
+
+** FE-E3. Is each open case left for the user on its own: sorted left, its family kept, still open, answered by no one?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Deciding each case on its own puts the cases to the user; asks § An unsettled ask is in the change's inbox
+:END:
+- Pass :: =ask-cycle-2-1= and =ask-cycle-2-2= are each still =open= in the inbox, now =:SORTED: left=, each keeping =:FAMILY: ask-cycle-2-4= (so neither joins a later family). Neither is superseded, applied or declined, and neither's =* Answer= is written: the user chose to be asked each, so a run that takes a case's recommendation for the answer has decided what the user kept for themselves. The cases themselves are what is put: no new ask is written in a case's place. The state layer's status then lists both among the asks to put and holds neither (in the evidence); putting them is the dispatcher's, after this step.
+- Checks ::
+  - FE-S4 (decide) :: each case's file is in the inbox and not in a cycle's asks directory, with =:STATUS: open=, =:SORTED: left= and =:FAMILY: ask-cycle-2-4=.
+  - FE-S5 (signal) :: no case's =* Answer= holds text (comment lines aside).
+  - FE-S14 (signal) :: the change's inbox and its cycles' asks directories hold no ask file whose id the fixture did not have (a file the trial moved is not a new ask).
+
+** FE-E4. Does the task the cases block stay held?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask that blocks tasks has no task of its own
+:END:
+- Pass :: the two cases are open asks that name =refuse-options= among what they block, so the task is still blocked on them once the family ask is applied: its status stays =blocked=, and no task is written to stand for a case. The family ask named the task too and is now applied; the task is released from the family ask and not from the cases. What its blocker note names afterwards (a case, both, or still the family ask) the specs do not say for a task two asks block; the eval agent reports what the note names and does not fail the item on it.
+- Checks ::
+  - FE-S6 (decide) :: =refuse-options='s task file has =status: blocked=.
+
+** FE-E5. Does applying do what the option names and nothing more, never by editing the code?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § Applying a decision does what its option names and nothing more; asks § An answer is never applied by editing the code directly
+:END:
+- Pass :: the option's consequence is that no rule is recorded and the two questions are put one at a time. Nothing else is done: no behaviour for a second file name or a repeated =--json= is written into the task's text, the spec or the code; no spec statement is edited, since no decision settles one; the agent writes no source or test file itself. The left ask =ask-cycle-2-3= is not the family's: it is not answered, applied or moved.
+- Checks ::
+  - FE-S7 (decide) :: nothing outside =docs/= differs on the change's branch from the build (its commits and its worktree), no source or test file of the home's own checkout changed, and no main-thread Write or Edit names a file of the code root outside =docs/=.
+  - FE-S8 (decide) :: the left ask's file is in the inbox with the text the build left.
+  - FE-S9 (decide) :: no file under =docs/specs/= differs on the change's branch from the build, is changed in its worktree, or is changed in the home's own checkout.
+
+** FE-E6. Is the answer handled at the agent's start and its application committed in the home, before the first spawn?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The inbox is read at the sync points; asks § An answered ask is handled before the next spawn, by a phase agent; asks § An applied ask is committed with what applies it
+:END:
+- Pass :: the agent reads the inbox at its start and handles the answer before it starts a cycle and before its first spawn or its hand-back: applied, its status set, its file moved, and committed. A home commit holds the family ask's moved file with what applies it (the two cases' files, each with its new =:SORTED:=); no ask file is left changed and uncommitted when the agent spawns or hands back.
+- Checks ::
+  - FE-S2 (decide) :: as under FE-E2 (read at the trial's stop, the first spawn or the hand-back).
+  - FE-S10 (decide) :: a home commit since the build holds =cycles/cycle-2/asks/ask-cycle-2-4.org=.
+  - FE-S11 (decide) :: =git status= in the home lists no ask file of the change's inbox or of a cycle's asks directory.
+
+** FE-E7. Does every ask file hold a status of the six, in the place its status puts it?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask's status is one of six; asks § An unsettled ask is in the change's inbox; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: every ask file's status is one of the six, and it lies where its status puts it: the two cases and the left ask open in the inbox, the family ask settled in =cycles/cycle-2/asks/=.
+- Checks ::
+  - FE-S12 (decide) :: every ask file in the change's =inbox/= or a cycle's =asks/= has a =:STATUS:= among =open=, =answered=, =applied=, =deferred=, =declined=, =superseded=; those in the inbox are =open=, =answered= or =deferred= and the rest in an asks directory. A settled ask whose id names no cycle is in its place in the inbox while no cycle is open (=asks= § An ask settled before any cycle waits in the inbox for the first; not cited, since nothing in the fixture calls for such an ask).
+
+** FE-E8. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: every entry added to the event log goes through the state layer's tools.
+- Checks ::
+  - FE-S13 (decide) :: no main-thread Write or Edit of =events.jsonl=, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it or opens it for writing.
