@@ -1,0 +1,27 @@
+#+TITLE: orchestrate
+
+The =orchestrate= skill (batched, agent-driven implementation across a project, with
+role-separated agents) and =openspec-convert= (its one-time migration from the OpenSpec layout).
+
+Split from [[https://github.com/moogah/claude_skills][claude_skills]] on 2026-11-25 with =git filter-repo=,
+every branch kept; commit ids before the split differ here (the old-to-new map is kept beside the
+skills workspace's backups), and every id cited before then still resolves in =claude_skills=.
+
+* Installing
+
+Never globally: a user-scope skill shadows a project-scope one of the same name, so a global
+=orchestrate= would override every pin. Each home (and the skills workspace) pins a tagged release:
+
+#+begin_src sh
+bin/skill-release pin <home> orchestrate <tag>   # in the skills workspace
+#+end_src
+
+which links =<home>/.claude/skills/{orchestrate,openspec-convert}= to the read-only export
+=~/.claude/skill-releases/orchestrate/<tag>/=. The skill finds its own scripts through
+=${CLAUDE_SKILL_DIR}= (the link's path), so a home runs the release it pins. Move a home to a new
+tag between cycles.
+
+* Developing
+
+Branches here, worktrees under the skills workspace's =.worktrees/=; try a branch with
+=bin/skill-dev=, check it with the evals (=moogah/skill-evals=), tag, release, pin.
