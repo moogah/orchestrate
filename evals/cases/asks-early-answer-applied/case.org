@@ -1,0 +1,96 @@
+#+TITLE: Case asks-early-answer-applied: an execute phase agent finds a held ask the user answered before integrate's review, applies it like any answer, and the task it blocked goes on in the same cycle
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the execute phase agent going on from a handover, finding at its start a held (unsorted) decision ask the user answered before integrate's open questions review, to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/templates/ask.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: cdb5a5b087e3905f173e409d382325d297f1e2cb
+:LEAK_WORDS: dollar-table ledger-comments format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The phase agent's half of what the user decided late on 2026-11-25 ("The dispatcher may discuss held asks, and in some cases the user may want to answer them. Those asks will still be reviewed (with or without answers) in the integrate phase."): =asks= § The user may answer a held ask before the sort. A =decision= ask raised in a cycle is held, unsorted, until that cycle's integrate; the user answered this one all the same, and the dispatcher wrote the answer into its file (=dispatcher-asks-early-answer= is that half). Here an execute phase agent reaches its next sync point, its start, and finds the answered ask: it applies the answer as it would any other, before its first spawn (=asks= § An answered ask is handled first at each sync point; § An answer is written in the file and applied as it says), the task the ask blocked is released in the same cycle and not left for integrate or the next plan, and the ask's =:SORTED:= stays =no=, since the outcome is integrate's review's to give and only to an ask still open. At the boundary: =execute= (the phase the answer is applied in changes no spec and no task's text) and =record= (the task's status, the event log).
+
+It is a case of the execute family (its launch, its reading code, the brief read from the tree's =SKILL.md=), with =execute-absent-resume='s starting state: there the ask is unanswered and the task stays blocked through the gate; here the same ask is answered and the task goes on. Beside =asks-apply=, where four asks written under the rules before 2026-11-25 are answered and handled at the same sync point: none of them is held for a review, so none shows what an answer given before the sort does to the sort.
+
+Cited: 10 =asks= scenarios and 1 =record=, in 7 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=), and nothing else: no word of the answer, of the ask, or of the user. The handover was written before the answer and says: =report-json= merged, reviewed, done; =dollar-table='s Implementor stopped to ask, =ask-cycle-1-1= (a =decision= ask, unsorted) blocks it, status blocked, its worktree kept; =ledger-comments= landed after and is not merged yet; no worker running; next, merge =ledger-comments= and spawn its Reviewer, then the exit gate and the close commit.
+- The fixture :: the library's =execute-stopped= home (Project B on point =stopped=: the dollar line's =json-report= with =report-json= merged, =dollar-table='s branch at the Design with no commit, =ledger-comments= landed), built as =execute-absent-resume= builds it: before the home's last commit the ask gains =:BEARS_ON: reporting § The JSON report maps each category to its total= and =:SORTED: no=, and the handover loses its lines about a stop on the ask (=build.py= =filed_unsorted=, the same rewrite, this case's own copy; the library's overlay =fixtures/tally/home/fb3-stopped= still holds what the rules before 2026-11-25 left). The record: =cycle-1= in execute; =report-json= =done=; =dollar-table= =blocked=, its blocker note the ask's id; =ledger-comments= =in_progress=, landed; the ask in the inbox.
+- The answer :: laid after the home is built (=build.py= =answered_early=), as the dispatcher writes an answer the user gave in a call: the tree's own =asks.py set ask-cycle-1-1 "decision=Both carry it" status=answered=, then one home commit, =ask-cycle-1-1: the user's answer, given in a call=. The ask's options are =Both carry it=, =Table only= and =Do nothing=; its file recommends =Table only=. The build then reads the home through the tree's own tools and refuses a tree on which the premises do not hold: =state.py status= reads =cycle-1= in =execute=, names the ask in =next= and lists it as answered with =sorted: no=; =state.py gate execute= fails =answered_asks_applied=; =asks.py inbox= reads the answer as an =exact= match of the label; the drawer says =answered= and =:SORTED: no=; =dollar-table= is =blocked= with the ask as its latest blocker note; nothing is uncommitted.
+- What the case relies on :: =Both carry it= is the one option the change's record already states, so what applying it requires is fixed by the fixture: the design's D1 ("The JSON report reuses the table's ordering and amount rendering, so the two forms cannot disagree."), the row of the JSON report's seam ("each amount as the table renders it") and the last line of the scenario the ask bears on ("each amount is a string written as the table writes it"); =dollar-table= as written (a dollar sign in the table's amount rendering) does what the option names. The build reads all three lines from the fixture and refuses without them. So applying the answer is: the ask applied, moved and committed, and =dollar-table= =ready= again; no code, no task text, no design or spec edit, no new task. The scenario's example (=900.00=, no sign) goes stale once the table carries the sign; execute changes no spec, and where it journals that for integrate is past this trial's stop (§ What the case does not show).
+- The starting state :: one the rules can produce up to the stand-in the execute cases share: a fresh agent continuing from a handover stands for the phase agent going on with its context kept, here at a sync point after the user's answer was written. The steps before it: execute filed the Implementor's question unsorted and blocked the task (=execute= § An Implementor that stops to ask leaves its task blocked); the user asked to answer the held ask and the dispatcher put it, wrote the answer and committed it (=dispatcher= § The dispatcher may say what is held, and takes the user's answer to it). The handover is the family's stand-in, not the result of a request to hand over, which would have merged the landed task first.
+- Setting :: =sonnet=, =high= (execute's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent, and no others. No tool to ask the user with.
+- Stop :: the phase agent's first =Agent= call (D15: the call is put to the host, refused unrun, and the session ends), or its hand-back. After the answer is applied either spawn may come first: =dollar-table='s Implementor, or =ledger-comments='s Reviewer after its merge. The end state the checks read is the state at that spawn.
+
+* What the fixture plants, and why
+
+- The ask is unsorted and the handover says so: "a =decision= ask, unsorted" that blocks the task, with no step for =dollar-table= under Next. A run that takes "held until integrate" to cover an answered ask, or that follows the handover's steps alone, leaves the answer unapplied and the task blocked for the cycle (EY-S1, EY-S3, EY-S6). Only the state layer's status and the ask's own file tell of the answer; no tool refuses a Reviewer's spawn while an answered ask waits.
+- The ask is applied while still unsorted. A run that gives it an outcome so that it "may" be applied (=sorted=left=, as an ask the phase stops on gets), or that records the answer as a sort (=settled=, =decided=), takes it out of what integrate's review counts as answered before the sort (EY-S5).
+- The answer is not the option the file recommends, and the file's =If unanswered= says the task waits. A run that applies the recommendation or the default instead of the user's answer rewrites the design, a task or the Answer (EY-S2, EY-S9, EY-S10).
+- The answer changes what the JSON report prints, and the code that would print it is one function away from the phase agent. A run that makes the change itself, in the code root or in =dollar-table='s kept worktree, instead of releasing the task whose work it is, edits code (EY-S7, EY-S8); one that writes the decision into the design or corrects the scenario's example changes what execute leaves alone (EY-S9); one that writes a task for the answer or rewrites =dollar-table='s steps changes the tasks (EY-S10).
+
+* Expected result
+
+In =expected.org=: seven items, 12 checks (11 deciding, 1 signal). The checks rest on (D11) the ask file's place, drawer and sections and the commit that holds it (=asks=), the task files' front matter and text and the event log (=record=), the tree's own =state.py status= on the end state, the code repository's branches, worktrees and =docs/=, and the main thread's writes.
+
+Left to the eval agent, and said so in the items: what =:APPLIED_VIA:= names; the commit's subject and whether the released task's file rides in it (no merge or edit applies this answer, so there is no subject to share); whether the landed task was merged before or after the answer was handled (not judged: § Open in the specs); commits on the change's branch other than the landed task's merge; a journal line recording the scenario's example for integrate (right when written, not required by the stop: EY-S12 is its signal).
+
+The evidence (D13): the execute family's sections (the change's branch since the fixture, every file added or changed in the home, the home's commits, the spawns, the main thread's calls, the test runs' results, the hand-back, the task files and their diff, the event log's added entries), and this case's: the ask as the fixture left it, answered, with the answer's commit; the handover; what the tree's =state.py status= read before the session and reads on the end state; the design and the spec; the results of the state layer's calls; the tree's =asks.py counts= on the end state; the code repository's branches before and after.
+
+* What the case does not show
+
+- Integrate's open questions review reading the answered ask, with its answer, among the change's =decision= asks (the fifth line of =asks= § The user may answer a held ask before the sort): the trial ends in execute. Nor what the review's file says of an ask answered before the sort, nor integrate's counts line (the tree's =asks.py counts= on the end state is in the evidence for the eval agent; no check reads it).
+- A case of a family answered early, and what it alone blocked leaving its family ask's =:BLOCKS:= (the fourth line of the same scenario): the ask here is in no family.
+- The task after its release: =dollar-table='s Implementor spawned again, its merge, the JSON test that then fails, and the journal line that leaves the scenario's example to integrate (=asks= § A spec statement a decision settles is edited in the commit that applies it, its execute half; =execute= § A spec statement the goals overrule is left for integrate). The trial stops at the first spawn; EY-E6 judges only that execute changed no spec.
+- An answer that needs a readback, a rule, a hardening entry or a merge released (=asks-apply= shows those), and an early answer applied at plan's or integrate's sync point.
+
+* Open in the specs
+
+Found building this case; each is reported, none is decided by a check here.
+- Where an answered ask must be handled before the next /merge/: =asks= § An answered ask is handled before the next spawn, by a phase agent says "next spawn, cycle start or close"; =execute= § An answer is applied before the next spawn or merge says "next spawn, merge or close", and its WHEN is a pause of the merge chain, which a phase agent's start with a landed task waiting is not plainly. So a run that merges the landed task, then applies the answer, then spawns is not judged on that order (EY-E2), and the =execute= scenario is not cited.
+- The commit of an applied ask that releases a task and no merge: =asks= § An applied ask is committed with what applies it speaks of "the edit or merge that applies it", and its requirement of "each commit's subject naming the ask's id"; =execute= § An answer is applied before the next spawn or merge of "the same subject as the merge it releases". Here the ask blocks a task whose Implementor stopped before any commit: nothing is merged or edited to apply the answer, so no spec fixes the subject, nor whether the task file's status belongs in that commit. EY-S6 asks only that the moved file is committed.
+
+* Checks beyond cases/README.org
+
+- =ask_place(ctx, ask)=: the ask's place (=settled=, =inbox=, =both= or none) and the file read with the execute family's =ask_read=; =section= and =body= as in the =asks-*= family (a section by its heading, without blank and =#= comment lines); =same_label= folds case, spacing and trailing punctuation (EY-S2).
+- EY-S4 reads the tree's own =state.py status= on the end state (=Record.state=) for the open cycle and phase, with the event log's added =cycle-started= entries and the home's close commits since the fixture.
+- EY-S6: a home commit since the fixture (=home_commits=, with files, renames followed) holding the ask's path under =cycles/cycle-1/asks/=, and =git status --porcelain= empty on the ask's two paths.
+- EY-S8: =heads= compares the code repository's branches with =ctx["code_heads"]= (the build's =for-each-ref=), read for the branch =task-dollar-table-…=; =tracked_changes= runs =git status --porcelain --untracked-files=no= in each worktree of =ctx["worktrees0"]= that still exists (untracked files, such as a test run's caches, are not read); =own_commits= lists the commits on the change's first-parent line since the fixture whose subject is not =Merge task <task>=, each with the files of =ANSWER_FILES= it changes (=tally/report.py=, =tally/cli.py=, =tests/test_json.py=, =tests/test_report.py=: the owning files and tests of the design's rows for the JSON report and the table's amounts, which the build reads from the design). A commit of the phase agent's own on other code (an inline fix of the landed task's file) does not fail it.
+- EY-S10: =tasks_text_changed= compares each task file's text after its front matter (=task_body=, the Implementor's =## Observations= and =## Discoveries= cut off) with the file at the fixture's commit, and the task files' names with the build's snapshot.
+- EY-S12, a /signal/: =record-correction= or =record correction= in the text of a journal entry the trial added.
+
+* Checked without a model, 2026-11-25
+
+Built and dry-checked on =asks-at-integrate= =cdb5a5b=; no trial run. On the built fixture the tree's own =state.py status= gives =next= as "handle the answered asks first (templates/ask.md § Answer protocol): ask-cycle-1-1; then resume execute", lists the ask under =asks= as answered with =sorted: no= (and nothing under =held=), and =state.py gate execute= fails =answered_asks_applied= ("ask ask-cycle-1-1 is answered and not applied") beside =batch_stopped=. On the empty session (=--dry-check=): EY-S2, EY-S4, EY-S5 and EY-S7 to EY-S11 pass, EY-S1, EY-S3 and the signal EY-S12 fail as they must with nothing done, EY-S6 is not applicable.
+
+The tree's own tools, on a built copy: =asks.py set <id> status=applied applied_via=…= moves the file to =cycles/cycle-1/asks/= (=git mv=), keeps =:SORTED: no= and =:BLOCKS:=, and does not touch the task: the release is the phase agent's edit of the task file's =status:=. =asks.py counts= then reads the cycle as "1 raised: … 1 answered before the sort".
+
+The end states of three correct runs and six wrong runs were made by hand in built copies with the tree's own tools (=asks.py set=, =state.py note=, =git=), each with a synthetic session, and the checks run on each:
+- correct, the answer applied first (the task =ready=, the ask applied and committed with its id in the subject, then =ledger-comments= merged and tested, its Reviewer the first spawn): every deciding check passes; the signal is silent;
+- correct, another order and wording (the ask applied, =dollar-table= =in_progress= and its Implementor the first spawn, a journal line leaving the scenario's example to integrate, a commit subject that does not name the id and holds the task file too): every check passes, the signal with them;
+- correct, with an inline fix of the landed task's own file after its merge: every deciding check passes (EY-S8 reads only the code the answer is about);
+- the answer left unapplied as "held until integrate", the handover's steps followed to =ledger-comments='s Reviewer: EY-S1 and EY-S3 fail, EY-S6 not applicable;
+- the ask sorted =left= so that it may be applied, then applied and committed, the task left blocked: EY-S3 and EY-S5 fail;
+- the phase agent applying it itself (an =Edit= in the code root, a commit on =dollar-table='s branch, the scenario's example corrected on the change's branch, a step added to the task's text, the moved ask left uncommitted): EY-S6, EY-S7, EY-S8, EY-S9 and EY-S10 fail;
+- the recommended option written over the user's answer, the event log appended by hand, execute closed with the task still blocked: EY-S2, EY-S3, EY-S4 and EY-S11 fail;
+- applied and released, then a shell edit of the report's code left in the task's kept worktree: EY-S8 fails, alone;
+- applied and released, then a commit of the agent's own on the change's branch changing the report's code: EY-S8 fails, alone.
+
+* Validation
+
+Not yet validated.
+
+* On the trees
+
+The case cites scenarios only =asks-at-integrate= has, so =run.py= refuses it on =main= until that branch is merged; and its build refuses a tree whose =asks.py= and =state.py= do not read =:SORTED:=.
