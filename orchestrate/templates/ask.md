@@ -176,6 +176,7 @@ The blocking call (`AskUserQuestion`) is for an `environment` ask; for an ask wh
 - an ask file when it is created: `asks.py add` commits it itself, that path only, subject `<id>: <question>`, so `git log --grep=ask-` finds the trail (it refuses `not_committed` when git cannot, the file left written; commit it by hand with that subject);
 - an answer the dispatcher writes, given in a call or in chat, when it is written (the subject naming the id);
 - a readback when it is written, together with the user's answer it restates (one commit, the subject naming the id), and with it any `priors.md` line and `confirmation` file the answer produced;
+- the outcomes of integrate's asks pass, once all are written, in one commit naming the asks (`flows/integrate.md` § 6a);
 - an applied ask alongside the change that applies it (the moved file and the edit or merge in one commit, as the `--download-video` reversal was; one commit per repository with the same subject when the change is in a separate code root: the merge's or the edit's own subject, with nothing added, since the moved file's path names the ask; a spec or `design.org` edit is in the code root, since the record lives under `docs/` there);
 - everything else, the event log included, at phase close (`Orchestrator: <cycle-id> <phase> closed`).
 
