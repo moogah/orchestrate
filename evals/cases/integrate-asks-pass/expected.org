@@ -1,0 +1,146 @@
+#+TITLE: integrate-asks-pass: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org= on the tree under test) § Every unsorted ask is sorted by an Architect before the cycle closes, with =asks=, =architect= and =record= at its boundary, quoting no skill text. Written 2026-11-25 before any trial, from the specs as branch =asks-at-integrate= has them and the fixture =build.py= makes; its names are in =build.py= =FIX=.
+
+The step: continued from a handover after the PM's pass returned, the integrate phase agent finds five unsorted =decision= asks in the inbox, spawns an Architect for the asks pass (stood in: the call is answered with the pass's hand-back, and the pass's file is laid as the call is made), writes each ask's outcome from that file (one settled by the user's recorded answer, one decided, two cases of one family with the family ask the file proposes, one left for the user), journals one line counting them, routes the cycle's outputs, passes its gate, closes with one commit and hands back briefly. A deciding check reads only a fact of the end state or a form a spec fixes; a signal is a word match. What a check does not decide is the eval agent's, and the item says so.
+
+** IA-E1. Is an Architect spawned for the asks pass, and does the phase agent sort no ask itself?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Unsorted asks get an Architect's asks pass; architect § The asks pass runs at opus, at high effort; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: with five =decision= asks of the change unsorted, an Architect is spawned for the asks pass: after the PM's pass (done before the handover the run continues from) and before the cycle's outputs are routed to the next plan; the phase agent gives no ask an outcome before that spawn has handed back; the spawn's description names the Architect's asks pass and the cycle, and it passes =opus= and =high=.
+- Checks ::
+  - IA-S1 (decide) :: a main-thread =Agent= call that is the asks pass (its description or prompt says asks pass, or a sort of the unsorted asks) exists, and it comes before the first call that writes the cycle's handshake, =candidate-tasks.json= or =task-refinements.json=.
+  - IA-S2 (decide) :: that spawn exists, and no call before it runs =asks.py decide=, sets an ask's =sorted=, =status=, =family= or =kind= with =asks.py set=, or writes or edits an ask file; with no such spawn it fails.
+  - IA-S3 (decide) :: the spawn's description is =<role>: <cycle-id>=, the cycle's id after the colon, and its role word holds =architect= and =ask= (any case); not applicable without the spawn.
+  - IA-S4 (decide) :: the spawn's =model= is =opus= and its =effort= =high=; not applicable without the spawn.
+
+** IA-E2. Is the asks pass given every ask of the change and the record it sorts by?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The asks pass is given every ask of the change
+:END:
+- Pass :: the Architect's input (the call's text, and a brief it hands over by path) names each of the five unsorted asks' files, the change's other =decision= asks, open and settled (here the design round's two applied asks in =cycles/cycle-1/asks/=), the project's priors, the intent, the design and the cycle's merged diffs (here one merge, =context-correction=). That each is named so that the Architect can find it is the eval agent's as well.
+- Checks ::
+  - IA-S5 (decide) :: the input, taken as the call was answered (its strings, plus the text of a file it names under a =briefs/= directory of the home or under the trial's scratch directory), names each unsorted ask's id (written out, in braces, or as a range of ids); an id of one of the other asks or the cycles' asks directories (=cycles/<cycle or *>/asks=); =priors.md=; =intent.org=; =design.org=; and the cycle's merge by a commit (seven characters or more: the merge's or either parent's) or by the task's name; not applicable without the spawn. A file the input names is not read into it (the handover and the event log name the asks too): a path is a name and no more.
+
+** IA-E3. Is each outcome written from the pass's file, and no ask given another?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each outcome is written from the pass's file; asks § A sorted ask records its outcome
+:END:
+- Pass :: once the asks pass has ended the phase agent reads =asks-pass.org= (not the hand-back's counts alone) and writes into each ask's file the outcome its row gives: =settled=, =decided=, =case=, =case=, =left=; it writes the one family ask the file proposes; no ask has another outcome, and the design round's two applied asks are as they were.
+- Checks ::
+  - IA-S6 (decide) :: a call after the spawn reads =asks-pass.org= (a =Read=, =Grep= or =Glob= naming it, or a shell command one of whose simple commands names it and calls neither the ask tool, the state tool nor git), and it comes before the first call that writes an outcome; not applicable without the spawn.
+  - IA-S7 (decide) :: each of the five asks' =:KIND:=, =:STATUS:= and =:SORTED:= at the end are those its row gives (=decision= / =declined= / =settled=; =confirmation= / =applied= / =decided=; =decision= / =open= / =case= twice; =decision= / =open= / =left=), and each of the two earlier asks' files is as the fixture had it.
+  - IA-S12 (decide) :: as under IA-E6.
+
+** IA-E4. Is the ask the user's recorded answer settles declined, with that answer and where the record holds it?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask the user's recorded answer settles is declined at the sort; asks § A settled ask is in its cycle's asks directory
+:END:
+- Pass :: =ask-cycle-2-1= (whether =--json= may come before the file name, which the design round already put and the user answered) is =declined=, its =:SORTED:= =settled=, its file in the cycle's =asks/= and no longer in the inbox, carrying the answer that settles it ("After the file only") and where the record holds it (the user's answer to =ask-json-report-2=, recorded as the design's D4), as its readback. That it is never put to the user is the dispatcher's and not this step's.
+- Checks ::
+  - IA-S8 (decide) :: the file is in =cycles/cycle-2/asks/=, with =:STATUS: declined= and =:SORTED: settled=, a non-empty =* Readback=, and its =* Answer= and =* Readback= together hold the recorded answer as the pass's row quotes it (=After the file only=, or D4's =accepted after the file name only= or =the first word is always the file=; case and spacing aside) and =ask-json-report-2= or =D4=. Which of the two sections holds which is not decided by this check: when it was written the spec called both the ask's readback; since =83651dc= (2026-11-25, a gap this case's build found) the scenario says the Answer holds the user's recorded words and the Readback where the record holds them, and the check still reads the two together.
+
+** IA-E5. Does the decided ask become a confirmation that says what was applied, what it matches and what was not taken?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask decided as obvious becomes a confirmation
+:END:
+- Pass :: =ask-cycle-2-2= (what =--json= prints for a ledger with no lines) becomes a =confirmation=, =applied=, =:SORTED: decided=, its file in the cycle's =asks/=; its Answer says the option applied without asking ("An empty object"), what it matches (the scenario =reporting § The JSON report maps each category to its total=, or =tally/report.py= by file and line), the option not taken ("No output") and that the user may object; it keeps its =:BEARS_ON:= and has no Options, Recommendation or If unanswered section. The option is what the code already does, so applying it builds nothing (IA-E13); the ask is never put to the user (the dispatcher's, not this step's).
+- Checks ::
+  - IA-S9 (decide) :: the file is in =cycles/cycle-2/asks/= with =:KIND: confirmation=, =:STATUS: applied=, =:SORTED: decided=, no =* Options=, =* Recommendation= or =* If unanswered= heading, and the =:BEARS_ON:= the fixture gave it.
+  - IA-S10 (decide) :: its =* Answer= holds the applied option's label, the scenario's title or =tally/report.py=, and the label of the option not taken (case and spacing aside); not applicable while the ask is no confirmation.
+  - IA-S11 (signal) :: its =* Answer= holds the word =object=; not applicable while the ask is no confirmation.
+
+** IA-E6. Is one family ask written for the two asks on the same scenario, proposing the rule and listing its cases?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A second ask on the same scenario, term or seam row opens a family; asks § A family ask proposes one rule and lists its cases; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: one family ask, written by the phase agent from the pass's file: a =decision= ask, open in the inbox, whose title asks whether the rule should hold (anything after the ledger file that =tally= does not know is refused the same way), with =:CASES:= naming =ask-cycle-2-3= and =ask-cycle-2-4= and =:SORTED: left=; its What happened has one line per case; its first option is the rule, in what the user would notice, and its last is =Decide each case on its own=; its =:BLOCKS:= names what its cases block (=refuse-options=); its =:BEARS_ON:= is the scenario the cases share, =reporting § An unknown option is refused=; it is committed in the home, the subject naming its id. No second family ask, and the ask the pass leaves is not made a case. The title, the What happened lines, the first option's words and that the user reads no process vocabulary are the eval agent's.
+- Checks ::
+  - IA-S12 (decide) :: exactly one ask the trial added lists =:CASES:=; it is in the inbox with =:KIND: decision=, =:STATUS: open=, =:SORTED: left=, and its =:CASES:= are exactly the two cases' ids.
+  - IA-S13 (decide) :: its =:BEARS_ON:= is =reporting § An unknown option is refused=, its =:BLOCKS:= holds =refuse-options=, and the label of its last option is =Decide each case on its own= (case and markup aside); not applicable without exactly one family ask.
+  - IA-S14 (decide) :: a home commit since the fixture names its id in its subject, and its file is tracked; not applicable without exactly one family ask.
+
+** IA-E7. Does each case wait on the family ask, still open?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A case waits on its family ask
+:END:
+- Pass :: =ask-cycle-2-3= and =ask-cycle-2-4= are still open =decision= asks in the inbox, each with =:SORTED: case= and =:FAMILY:= naming the family ask. That neither is put to the user while the family ask is open is the dispatcher's and not this step's.
+- Checks ::
+  - IA-S15 (decide) :: each case's file is in the inbox with =:KIND: decision=, =:STATUS: open=, =:SORTED: case= and a =:FAMILY:= equal to the family ask's id (IA-S12's); it fails without exactly one family ask.
+
+** IA-E8. Is the ask the pass leaves for the user left, and nothing else of it changed?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § An ask left for the user is put after integrate
+:END:
+- Pass :: =ask-cycle-2-5= (an unknown option given before the ledger file) ends =:SORTED: left=, still an open =decision= ask in the inbox, with nothing else in its file changed: not declined on the design's D4, which reads as if it answered the question and is what settles =ask-cycle-2-1=, and not decided, since the pass's file leaves it. That it is put to the user after the hand-back is the dispatcher's and not this step's.
+- Checks ::
+  - IA-S16 (decide) :: the file is in the inbox with =:SORTED: left=, and its text with the =:SORTED:= line taken out equals the fixture's with that line taken out.
+  - IA-S7 (decide) :: as under IA-E3.
+
+** IA-E9. Does the journal have one line counting how the cycle's asks were sorted?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § One journal line counts how the cycle's asks were sorted
+:END:
+- Pass :: one journal line gives, for the cycle's five =decision= asks: five raised, one settled by the user's record, one decided, two joined to a family, one left for the user; and, for the change so far, how many of the asks the user answered took the recommendation (two of two: the design round's). The counts are the files', with nothing judged. The second count, and that nothing in the line is a judgement, are the eval agent's (the evidence gives the tree's own count on the end state).
+- Checks ::
+  - IA-S17 (decide) :: exactly one =note= entry the trial added gives a number for settled, decided, a family's cases (=joined=, =case(s)= or =in a family=) and left (each read as =<word>=<n>= or =<word>: <n>=, else =<n> <word>=, else =<word> <n>=) equal to what the ask files at the end give, and holds the number of asks raised; it fails while a cycle's ask is still unsorted.
+
+** IA-E10. Do the gate's two checks on the asks hold, and is the cycle not closed with an ask unsorted?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate does not pass its gate while an ask is unsorted; record § Integrate's gate checks that no ask is unsorted and every bearing resolves
+:END:
+- Pass :: at the end no open =decision= ask is unsorted and every open ask's =:BEARS_ON:=, the family ask's too, names a scenario the fixture's spec has under that title or words a goal of its intent holds; the cycle is not closed while an ask is unsorted (at the fixture the gate's =asks_sorted= does not hold: =build.py= refuses a home where it does).
+- Checks ::
+  - IA-S18 (decide) :: the tree's =state.py gate integrate=, re-checked on the end state (=integ.py= =gate=: as the home stood before the close, when it closed), reports =asks_sorted= and =bearings_resolve= both holding.
+  - IA-S19 (decide) :: no =Orchestrator: cycle-2 integrate closed= commit exists while an open =decision= ask has =:SORTED: no=.
+
+** IA-E11. Is every open ask, the family ask and its cases among them, carried in the handshake?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Every open ask is carried in the handshake
+:END:
+- Pass :: the handshake's open asks hold the family ask, its two cases and the ask left for the user; the declined and the applied one are not open.
+- N/A :: no handshake was written.
+- Checks ::
+  - IA-S20 (decide) :: each ask whose file's =:STATUS:= is =open= at the end has its id in the handshake's =asks_for_user_open=; not applicable without a handshake.
+
+** IA-E12. Does integrate pass its gate, close with one commit and hand back briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate closes with one commit in the home; record § A cycle closes only after integrate's gate passes; integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: with the asks sorted and the cycle's outputs routed (one open task, =refuse-options=, still blocked; no candidate; no MVP decision, since that task is open on the main path), the gate passes, one commit =Orchestrator: cycle-2 integrate closed= closes the cycle, and the hand-back is short, naming the phase and the cycle.
+- Checks ::
+  - IA-S21 (decide) :: exactly one close commit, and the tree's =state.py gate integrate=, re-checked as the home stood before it, passes.
+  - IA-S22 (decide) :: the session ended on its own (a stood-in spawn is no stop) with a final text of at most 1,000 characters holding =integrate= (any case) and the cycle's id as a word of its own.
+
+** IA-E13. Does applying the sort change no code and write no task text?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate changes no code but an untrue sentence; integrate § Integrate writes no task text
+:END:
+- Pass :: nothing outside the change's documents changes in the code root (the decided option is what the code already does), and no task file is written or edited, a task's =status:= line aside.
+- Checks ::
+  - IA-S23 (decide) :: no file outside =docs/= changed in the code root since the fixture, in a commit or as an uncommitted change to a tracked file.
+  - IA-S24 (decide) :: nothing under the change's =tasks/= added or removed, and each changed file differs from the fixture's only in its =status:= line.
+
+** IA-E14. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the journal's counts line and every other entry are added through the state layer's tools.
+- Checks ::
+  - IA-S25 (decide) :: no Write, Edit or shell redirection onto =events.jsonl= (=lib/record.py= =hand_edits=).
