@@ -400,7 +400,7 @@ The execute phase SHALL write every question that arises while it runs as an ask
 committed in the home. It SHALL stop for an =environment= ask, after finishing the work that does
 not depend on it; a =decision= ask SHALL be written unsorted (=asks= § A decision ask raised in a
 cycle waits for that cycle's integrate), SHALL hold only the tasks it names and SHALL never stop the
-phase, unless the phase cannot pass its gate without its answer. Whether the user is present is the
+phase: every task that waits on it is blocked, and a blocked task counts as stopped at the gate. Whether the user is present is the
 dispatcher's to know, not the phase agent's.
 
 *** Scenario: An ask is a file at once, committed in the home
@@ -423,11 +423,6 @@ dispatcher's to know, not the phase agent's.
 - *THEN* it is written unsorted, and each task it names is blocked on it
 - *AND* the merge chain goes on with the tasks behind them, and Reviewers are spawned for the merged tasks
 - *AND* when nothing else can run the phase passes its gate if it can and goes on to integrate, without the answer
-
-*** Scenario: A phase that cannot pass its gate stops on the ask
-- *WHEN* nothing else can run and the gate cannot pass while a =decision= ask has no answer
-- *THEN* the ask is left for the user (=asks= § An ask a phase cannot pass its gate without is the user's at once)
-- *AND* the phase agent hands back that it stopped, naming the ask, with a one-line pointer to its file
 
 *** Scenario: A wrong premise blocks its task without an ask
 - *WHEN* an Implementor hands back blocked on a premise that is wrong

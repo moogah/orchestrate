@@ -484,6 +484,12 @@ def validate_ask_full(rec, where, errors):
         _enum(rec.get("sorted"), ASK_SORTED, f"{where}.sorted", errors)
     if isinstance(rec.get("bears_on"), str) and not BEARS_ON_RE.fullmatch(rec["bears_on"].strip()):
         errors.append(f"{where}.bears_on: one thing the ask bears on, as {BEARS_ON_FORMS}")
+    if rec.get("kind") == "decision" and rec.get("bears_on") == "intent":
+        labels = {_norm(o.get("label")) for o in rec.get("options") or [] if isinstance(o, dict)}
+        if labels and not (labels <= {"revise", "split", "abandon", "continue"} or labels <= {"harden", "rethink", "stop"}):
+            errors.append(f"{where}.bears_on: `intent` is the MVP decision's and a goal-drift ask's (asks § The MVP "
+                          "decision and a goal-drift ask bear on the intent); any other ask names a scenario, a term "
+                          "or a goal")
     if rec.get("sorted") == "case" and not rec.get("family"):
         errors.append(f"{where}.family: a case names its family ask (family=<ask id>)")
     if rec.get("cases") and rec.get("kind") != "decision":
@@ -755,6 +761,9 @@ def verb_set(ch, args):
         updates["recommendation"] = _recommendation(updates["recommendation"],
                                                     updates.get("options", rec.get("options")))
     new = {**rec, **updates}
+    if "bears_on" in updates and not updates["bears_on"] and new.get("kind") == "decision" and rec.get("bears_on"):
+        raise Refusal("bears_on_required", f"{args.id} is a decision ask and names what it bears on; set it to what "
+                                           f"it bears on now ({BEARS_ON_FORMS}), never to nothing")
     if new.get("status") in ASK_ANSWERED and not new.get("decision"):
         raise Refusal("answer_required", f"status {new['status']} needs an answer under * Answer "
                                          "(or decision=<text> in this command)")

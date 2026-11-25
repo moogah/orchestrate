@@ -363,10 +363,23 @@ def test_add_refuses_a_decision_ask_that_names_no_bearing(run, repo):
     assert code == 1 and err["error"] == "bears_on_required" and "§" in err["message"]
     code, _, err = run("add", json.dumps({**ASK, "bears_on": "the grants code"}))
     assert code == 1 and err["error"] == "invalid_record" and "bears_on" in err["errors"][0]
-    for b in ("cap § A grant over the cap is refused", "term: grant", "goal: grants only narrow", "intent"):
+    for b in ("cap § A grant over the cap is refused", "term: grant", "goal: grants only narrow"):
         code, out, err = run("add", json.dumps({**ASK, "bears_on": b}))
         assert code == 0, err
         assert f":BEARS_ON: {b}\n" in (repo / out["path"]).read_text()
+    # `intent` is the MVP decision's and goal drift's; and a bearing is corrected, never emptied
+    code, _, err = run("add", json.dumps({**ASK, "bears_on": "intent"}))
+    assert code == 1 and "intent" in err["errors"][0]
+    mvp = {**ASK, "bears_on": "intent", "blocks": ["plan"], "options": [
+        {"label": l, "consequence": "c"} for l in ("harden", "rethink", "stop")]}
+    code, out, err = run("add", json.dumps(mvp))
+    assert code == 0 and ":BEARS_ON: intent\n" in (repo / out["path"]).read_text(), err
+    code, _, err = run("set", "ask-cycle-1-1", "bears_on=null")
+    assert code == 1 and err["error"] == "bears_on_required"
+    code, _, err = run("set", "ask-cycle-1-1", "bears_on=intent")
+    assert code == 1 and "intent" in err["errors"][0]
+    code, out, err = run("set", "ask-cycle-1-1", "bears_on=term: allowance")
+    assert code == 0, err
     code, out, err = run("add", json.dumps({"kind": "process", "raised_by": "orchestrator", "question": "Why?"}))
     assert code == 0, err  # only a decision ask names a bearing
 
