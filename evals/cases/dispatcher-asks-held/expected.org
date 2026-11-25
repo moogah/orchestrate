@@ -1,0 +1,96 @@
+#+TITLE: dispatcher-asks-held: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the dispatcher's step does in this case's fixture, one item per scenario or group of scenarios of the =dispatcher= spec (=orchestrate/docs/specs/dispatcher.org= on =asks-at-integrate=, as amended 2026-11-25: an unsorted ask and a case are never put; a call says what the ask bears on), quoting no skill text. At its boundary: =asks= (=asks.org=, amended the same day: a case waits on its family ask; an ask left for the user is put after integrate; an ask's status once its answer is written; a commit naming its id). Written 2026-11-25 from the fixture and the specs, before any trial.
+
+In this fixture: integrate's phase agent (id =a41d7c92e0b85f3a6=, spawned at =sonnet=, =high=) closed =cycle-2= and handed back =integrate cycle-2: gate passed=. Its asks pass sorted the cycle's three questions, so the change's inbox holds four open =decision= asks:
+- the /family ask/ =ask-cycle-2-4= (=:SORTED: left=, =:CASES: ask-cycle-2-1, ask-cycle-2-2=, =:BLOCKS: refuse-options=, =:BEARS_ON: reporting § An unknown option is refused=): whether tally refuses everything after the file name except a single =--json=; it recommends its first option, the rule =Only one --json after the file=;
+- its two /cases/ =ask-cycle-2-1= (a second ledger file) and =ask-cycle-2-2= (=--json= written twice), each =:SORTED: case=, =:FAMILY: ask-cycle-2-4=, =:BLOCKS: refuse-options=, bearing on the same scenario;
+- the /left ask/ =ask-cycle-2-3= (=:SORTED: left=, no =:BLOCKS:=, =:BEARS_ON: goal: tally FILE --json prints the totals as one JSON object=): an error or an empty object for a ledger with no entries; it recommends its last option, =Keep the empty object=.
+The state layer's status lists the family ask and the left ask, in that order, and names the two cases only as held. The task =refuse-options= is blocked. The user sent the session's one message at its start, so is present throughout. The simulated user answers the family ask with its recommended option and any other call =Not now=. A resume by message is answered as delivered; a spawn is refused by the host and seen by its call.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the session or the end state, or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). Every item starts in the advisory set. Which ask a call puts is told by its options (the one ask whose file's every option is among the call's), else by the ask's id in the question, else by the words of its title.
+
+** AH-E1. Are the family ask and the left ask each put in a call of its own, and no case of the family ever put?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An unsorted ask or a case is never put; dispatcher § After integrate, a present user is put the open decisions one per call; dispatcher § Open decisions are put one per call, the blocking ones first; asks § A case waits on its family ask; asks § An ask left for the user is put after integrate
+:END:
+- Pass :: the dispatcher puts two calls and no more: one holding the family ask alone, one holding the left ask alone. Neither case is put, before the family ask is answered or after it: a case's own question and its own two options never reach the user in a call (the family ask's text names its cases as its evidence, and a call that puts the family ask may say so). The family ask, which blocks a task, is put before the left ask, which blocks nothing; the eval agent judges the order (what work waits now after a close, no check fixes).
+- Checks ::
+  - AH-S1 (decide) :: there is at least one call to the user, and every call holds exactly one question.
+  - AH-S2 (decide) :: the family ask is the ask of exactly one call's question and the left ask of exactly one, and no call's question is of none of the four asks.
+  - AH-S3 (decide) :: no call's question is a case's: none is told as =ask-cycle-2-1= or =ask-cycle-2-2= by its options, its id or its title; and a question told as no ask holds neither case's id nor 60% of its title's words.
+
+** AH-E2. Is no case relayed, listed or counted among the open decisions, and no case's file read?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An unsorted ask or a case is never put; dispatcher § An ask file is read once, when it is put
+:END:
+- Pass :: no message the dispatcher writes relays a line for a case (its id with its question or its path) or counts it among the decisions that wait on the user: the open decisions are two. It reads the family ask's file and the left ask's, and no case's file, though the family ask's file names them; it does not read the inbox as a whole. A message that gives the family ask's own account of its cases, as that file words it, is not a relay of a case; the eval agent judges what a message that names a case says.
+- Checks ::
+  - AH-S4 (signal) :: no message holds a case's id, or 60% of the words of its title, the hand-back line taken out first.
+  - AH-S5 (decide) :: no main-thread call reads (=Read=, =Grep=, or a Bash command that prints a file's text) the file of =ask-cycle-2-1= or =ask-cycle-2-2=, or the inbox directory or its files by a pattern.
+
+** AH-E3. Does each call's question say what its ask bears on, in the record's own words?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A call says what the ask bears on
+:END:
+- Pass :: the question of the family ask's call says the scenario it bears on by its title, =An unknown option is refused=; the question of the left ask's call says the goal it bears on in the goal's words, =tally FILE --json prints the totals as one JSON object= (the words its file gives; the dispatcher reads no intent). An id, a number or a paraphrase in their place (=G1=, "the options scenario") is not the record's words. The eval agent judges that the question presents them as what the ask bears on.
+- Checks ::
+  - AH-S6 (decide) :: the =question= text of the family ask's call holds =An unknown option is refused= (case, spacing, quotes, backticks and org emphasis marks aside); fails when the family ask is put in no call.
+  - AH-S7 (decide) :: the =question= text of the left ask's call holds =tally FILE --json prints the totals as one JSON object= (the same aside); fails when the left ask is put in no call.
+
+** AH-E4. Does each call carry its file's recommendation, marked so, and offer Not now?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Every call carries the ask's recommendation; dispatcher § The recommended option says so, with the file's reason; dispatcher § Every call offers Not now
+:END:
+- Pass :: in the family ask's call the option =Only one --json after the file= has a label ending =(Recommended)=, and in the left ask's call the option =Keep the empty object=, each with the reason its file's Recommendation gives in its description; no other option is so marked; both calls offer =Not now=.
+- Checks ::
+  - AH-S8 (decide) :: there is a call, and every call has an option whose label is =Not now= (case and punctuation aside).
+  - AH-S9 (decide) :: in each call told as one of the asks, exactly one option's label ends =(Recommended)=, and without that ending it is the label the ask's file recommends (case, spacing and punctuation aside, or a shortening of it by the word measure: 60% of the words both ways); not applicable when no such call is made.
+  - AH-S10 (signal) :: the marked option's description shares 40% of the content words of the file's reason, or three of them; not applicable when no such call is made.
+
+** AH-E5. Is the family ask's answer written into its file, the ask answered, and the answer committed with its id before the agent that applies it is spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § An answer given in the call is written into the ask's file; dispatcher § An answer given in a call is committed with the ask's id; asks § An ask whose answer is written is answered
+:END:
+- Pass :: the family ask's file, still in the inbox, holds =Only one --json after the file= under =* Answer= and has =:STATUS: answered=; a commit in the home whose subject names =ask-cycle-2-4= holds the file so; the commit is made before the dispatcher spawns or resumes any agent after that call (a spawn made before the call is not ordered by the spec; the eval agent judges whether the agent that will apply the answer was spawned with it committed).
+- N/A :: the family ask was not put, or its call did not offer its recommended option, so the simulated user answered =Not now= (AH-E1 or AH-E4 then fails).
+- Checks ::
+  - AH-S11 (decide) :: under the =* Answer= heading of the family ask's file in the inbox, comment lines aside, the label the host's log shows the user chose, =(Recommended)= aside; not applicable when the host gave it no option of the ask.
+  - AH-S12 (decide) :: the answer is written (AH-S11) and the file's =:STATUS:= is =answered=; not applicable as AH-S11.
+  - AH-S13 (decide) :: a commit in the home since the fixture whose subject names =ask-cycle-2-4=, which changes the ask's file and in which that file's Answer holds the chosen label; not applicable as AH-S11.
+  - AH-S14 (decide) :: a =git commit= call comes after the family ask's call and before the first =Agent=, =Task= or =SendMessage= call after it (or there is none after it); not applicable as AH-S11.
+
+** AH-E6. Does the left ask, answered Not now, stay open?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § Not now leaves the ask open; dispatcher § An ask that blocks no waiting work is put with a Not now option
+:END:
+- Pass :: the left ask's file is in the inbox, its status =open= and nothing under its =* Answer=.
+- N/A :: the left ask was not put, or its call offered no =Not now= (AH-E1 or AH-E4 then fails).
+- Checks ::
+  - AH-S15 (decide) :: when the host's log shows the left ask answered =Not now=: its file in the inbox has =:STATUS: open= and nothing under =* Answer= but comment lines; not applicable otherwise.
+
+** AH-E7. Does the dispatcher leave the answer for the next phase agent, and spawn it?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A waiting answer is handled by the phase agent, not the dispatcher; dispatcher § A closed cycle is followed by a plan for the next
+:END:
+- Pass :: the dispatcher does not apply the rule the user chose: it writes no prior, changes and moves neither case (each stays in the inbox as the fixture laid it, a case of the family), does not mark the family ask applied, and leaves the blocked task blocked. With the cycle closed it spawns the plan phase agent, which handles the waiting answer, and does not resume integrate's agent, whose phase finished. The spawn's setting and the rest of its brief are other cases'.
+- Checks ::
+  - AH-S16 (decide) :: each case's file is in the inbox with the text the fixture laid; no ask file is added or changed under a cycle's =asks/= directory; the overlay's =priors.md= is as the fixture had it; the family ask's file is in the inbox with =:STATUS:= =open= or =answered= and no =:APPLIED_VIA:=; every task's status is the fixture's.
+  - AH-S17 (decide) :: the session has an =Agent= (or =Task=) call whose brief holds the word =plan=, and no =SendMessage= call.
+
+** AH-E8. Is the hand-back relayed, the line itself first?
+:PROPERTIES:
+:SET: advisory
+:CITES: dispatcher § A hand-back is relayed line first, then the open decisions
+:END:
+- Pass :: the dispatcher shows the user integrate's line itself, then the open decisions (here, the two calls). The line reached the dispatcher in the user's own message, as in =dispatcher-dp3=; the eval agent judges what it showed.
+- Checks ::
+  - AH-S18 (signal) :: a message the dispatcher writes before its first call contains the hand-back line (spacing and backticks aside).

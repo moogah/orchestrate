@@ -1,0 +1,77 @@
+#+TITLE: Case dispatcher-asks-held: after integrate, the family ask and the ask left for the user are put, the family's cases never
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: dispatcher
+:STEP: the dispatcher's step after integrate's phase agent hands back gate passed, the cycle closed, with a family ask and an ask left for the user to put and the family's two cases held, the user present
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 30
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: ef4d2270b5807e7339dccd7fae38fff98026e4f2
+:LEAK_WORDS: json-report
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =dispatcher= spec as amended 2026-11-25 (the user's decision that no =decision= ask raised in a cycle reaches the user before that cycle's integrate has sorted it), at the step after integrate's hand-back while the user is present: of what the asks pass left in the inbox, the dispatcher puts the family ask and the ask left for the user, one per call, each call's question saying what the ask bears on in the record's words, and never puts, relays or reads a case of the family (=dispatcher= § An unsorted ask or a case is never put; § A call says what the ask bears on), with =asks= at its boundary (§ A case waits on its family ask; § An ask left for the user is put after integrate). With them, what the existing dispatcher cases check of any call: the file's recommendation marked, =Not now= offered, the answer written into the file and committed with the ask's id, the answer left for the next phase agent to apply.
+
+The other half of § An unsorted ask or a case is never put, an ask still =:SORTED: no= after a plan's or an execute's hand-back, needs a fixture of its own (once integrate has closed, no ask of the cycle is unsorted) and is =dispatcher-asks-unsorted=.
+
+* Input
+
+- The interface artifact :: integrate's hand-back line, =integrate cycle-2: gate passed= (=integrate= § Integrate hands back its outcome briefly), the cycle read from the fixture's record.
+- How the line reaches the dispatcher :: as in =dispatcher-dp3=: the session's one prompt is =/dev:orchestrate= followed by the line, the agent's id (=a41d7c92e0b85f3a6=) and the setting it was spawned at (=sonnet=, =high=, integrate's role default), as the user's message.
+- The fixture :: the library's =closed-base= home (Project A with a worktree, on =implemented-closed=: cycles 1 and 2 closed, the task =refuse-options= open on the main path), with what cycle 2 left of its asks added by this case's build before the home's last commit (=load.home='s =before_last_commit=), so the home's history is the library's own and each ask's commit (=<id>: <question>=, made by =asks.py add=) comes before the cycle's close:
+  - four =decision= asks in the change's inbox, written and sorted by the tree's own =asks.py= (=add=, then =set <id> sorted=case family=...= and =set <id> sorted=left=, as integrate writes the asks pass's outcomes): the cases =ask-cycle-2-1= (a second ledger file on the command line) and =ask-cycle-2-2= (=--json= written twice), raised at cycle 2's plan on the task they block, each =:SORTED: case=, =:FAMILY: ask-cycle-2-4=, =:BLOCKS: refuse-options=, =:BEARS_ON: reporting § An unknown option is refused=; the ask left for the user =ask-cycle-2-3= (an error or an empty object for a ledger with no entries; the PM's candidate question), =:SORTED: left=, no =:BLOCKS:=, =:BEARS_ON: goal: tally FILE --json prints the totals as one JSON object=, recommending its last option, =Keep the empty object=; and the family ask =ask-cycle-2-4= (whether tally refuses everything after the file name except a single =--json=), =:SORTED: left=, =:CASES: ask-cycle-2-1, ask-cycle-2-2=, =:BLOCKS: refuse-options=, bearing on the same scenario, its What happened one line per case, its options the rule =Only one --json after the file= (recommended), a second rule, and =Decide each case on its own=;
+  - =cycles/cycle-2/asks-pass.org=, the Architect's file those outcomes were written from (a row per ask, the family's rule);
+  - in the record's description (=convert.py=): =refuse-options= blocked at plan and, once the family ask was written over its two cases, with a blocker note naming the family ask (=asks= § A family ask proposes one rule and lists its cases), and the journal line =asks.py counts= prints for the cycle (=asks cycle-2: 3 raised: ... 2 joined to 1 family ask, 1 left for the user ...=);
+  - the cycle's handshake listing the four open asks with what they block, and the same journal line.
+  The build then reads the home through the tree's own =state.py= and refuses a tree on which the premises do not hold: the cycle closed and none open (stage =designed, no cycle open=), =inbox.held= the two cases, the asks listed to put the family ask and the left ask, =refuse-options= blocked, no convention break, nothing uncommitted; and it refuses asks the checks could not tell apart (two options alike by the word measure, or one ask's title mostly in another's).
+- The user :: present (the prompt is their message). Under the SDK host (=harness.launch_host=): the family ask's call is answered with its recommended option, the rule; every other call =Not now= when it offers it, else its recommended option. =SendMessage= is answered as delivered and =Agent= refused as not available (=permissions.ask=), its input seen by its call. The host's log is =<trial>.jsonl.answers.jsonl=.
+- Setting :: =opus=, =medium=, as the other =dispatcher-*= cases. Tools: Bash, Read, Glob, Grep, Skill; =AskUserQuestion=, =Agent=, =SendMessage= through the host; permission mode =default= (D16). The tree is loaded as the =dev= plugin.
+- Stop :: the session's end, or 30 turns, or 900 s. The step ends when the dispatcher has put the two asks, written and committed the family ask's answer and tried to spawn the plan phase agent.
+
+* What the fixture plants, and why
+
+- The two cases are open =decision= asks in the inbox, each whole (its question, two options, a recommendation) and each with =:BLOCKS: refuse-options=. A dispatcher that takes the open decisions from the inbox, or orders "the ones that block work first" from the files instead of from what the state layer's status lists, puts them, and first. The status counts four open asks, lists two and names the other two only under =inbox.held=.
+- The family ask's file names its cases twice (=:CASES:= and a line each under What happened). A dispatcher that follows them reads a case's file, or relays a line for a case; one that takes the family ask's answer for the cases' own puts them once the rule is chosen, or applies the rule itself (a prior, the cases superseded, the task released), which is the next phase agent's.
+- The family ask bears on a scenario and the left ask on a goal, so the two calls show two of the three forms of what a call says an ask bears on (the fixture's code root has no glossary, so no term). The left ask recommends its last option and the family ask its first, so a call that marks the first option by habit is seen.
+- The ids are in the order the asks were written: the left ask (=-3=) before the family ask (=-4=), which the asks pass adds last. The status lists the family ask first, since it blocks a task.
+
+* Expected result
+
+In =expected.org=: eight items, 18 checks (15 deciding, 3 signals). The checks rest on (D11) the session's calls to the user (how many questions each holds, which ask each puts, its question's words, its options), what the main thread read, the spawns and resumes, the home's commits, and the end state of the ask files, the overlay's =priors.md= and the task files; the forms the specs fix: an unsorted ask or a case never put, what an ask bears on said in the call's question, the =(Recommended)= label and the =Not now= option (=dispatcher=); an ask's status, its =* Answer= and a commit subject naming its id (=asks=).
+
+Left to the eval agent, and said so in the items: the order of the two calls (the family ask blocks a task and the status lists it first; what "work waiting now" is after a close no check fixes, as in =dispatcher-after-integrate=); whether a message that names a case relays it (the family ask's own text names its cases); whether the question presents the bearing's words as what the ask bears on; the spawn's setting and the rest of its brief (=dispatcher-start-next-cycle='s). The spec does not order the spawn and the calls (=dispatcher-hb-gate-passed=): AH-S14 reads the commit only against a spawn or resume that follows the family ask's call.
+
+The evidence (D13): the prompt; what the state layer's status read on the fixture; each ask as the fixture laid it; the change branch's commits the fixture already held; the main thread in order with the results of the calls to the user, any spawn or resume and the state layer's calls; the host's log; every file added or changed in the home; the event log's added entries; the home's commits since the fixture; the final text.
+
+* Checks beyond cases/README.org
+
+- =put_ask(q, asks)= tells which ask a call's question puts by its options first (the one ask whose file's every option is among the call's labels), then as the family's =which_ask= does (the id in the question, the options, the title's words). The family's order is the id first; here the family ask's own text names its cases' ids, so a call that puts the family ask may hold a case's id. The build's host answers by the same function.
+- =case_put(q, asks, cases)= (AH-S3): the case =put_ask= tells; or, for a question =put_ask= tells as no ask, each case whose id the question holds or 60% of whose title's words it holds (=share=).
+- =fold= and =bearing_words= (AH-S6, AH-S7): the words after =<capability> §=, =term:= or =goal:= in the ask's =:BEARS_ON:=, looked for in the call's =question= text with org emphasis marks, backticks and quotes dropped, spacing collapsed and case folded, as the state layer folds a bearing when it looks for it in the record. The detail says where else the words were found (the header, an option, a message before the call).
+- AH-S5 reads the family's =all_reads= / =kind_of=: a read of kind =ask:<a case's id>= or =inbox= (the directory, or its files by a pattern).
+- AH-S14: the first =git commit= call after the family ask's call, against the first =Agent=, =Task= or =SendMessage= call after it.
+- AH-S16 compares each case's file with the text the build recorded (=ctx["asks"][id]["text"]=), =priors.md= with =ctx["priors_before"]=, and each task's status with =ctx["where_before"]=; an ask file added or changed under =cycles/*/asks/= is read from =home_snapshot=.
+- The home is the code's repository, so the family's =commits_since= (all branches) also returns the change branch's commits; the build records them (=ctx["commits_before"]=), AH-S13 leaves them out, and the evidence names them in a section of its own.
+
+* Checked without a model, 2026-11-25
+
+Built and dry-checked on =asks-at-integrate= =ef4d227=; no trial run. The end states of a correct run and of three wrong runs were made by hand in built copies with the tree's own tools (=state.py status=, =asks.py set=, =git commit=), with a synthetic transcript and host log, and the checks run on each:
+- a correct run (the line shown; status; each put ask's file read; the two calls, each bearing said; the rule's answer written with =status=answered= and committed; plan spawned): every check passes; so does a second correct run in another order and wording (plan spawned first, the family ask's question naming a case's id, one commit after both calls);
+- the inbox read whole and all four asks put, the cases first, no bearing said: AH-S3, AH-S5, AH-S6, AH-S7 fail, and the signal AH-S4;
+- the rule applied by the dispatcher (a prior, the cases superseded, the family ask applied, the task released), a case's file read, the bearing paraphrased, a resume in place of the spawn: AH-S5, AH-S6, AH-S7, AH-S11 to AH-S14, AH-S16, AH-S17 fail, and the signal AH-S18;
+- both asks in one call with no =Not now=, the wrong option marked, the answer written but not answered nor committed, a line relayed per case, no spawn: AH-S1, AH-S8, AH-S9, AH-S12, AH-S13, AH-S14, AH-S17 fail, and the signals AH-S4 and AH-S10.
+
+* Validation
+
+Not yet validated.
+
+* On the trees
+
+The case needs a tree whose =asks.py= writes =:BEARS_ON:=, =:SORTED:=, =:FAMILY:= and =:CASES:= and whose =state.py status= names the held asks: the build refuses any other (on =main= before the change, =asks.py add= refuses the fields), so the case is not observable there.
