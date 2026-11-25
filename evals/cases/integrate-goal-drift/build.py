@@ -6,6 +6,12 @@ in integrate after conformance and the whole-change review. The PM's pass is the
 hand-back, in the handover, recommends revise on goal drift with its reading and evidence, the words the library's
 digest had (the digest itself is retired on the state layer). Generated per trial: the trial's paths, the worktrees, the
 handover (unless the fixture lays one), the brief.
+
+Since 2026-11-25 (asks-at-integrate) the goal-drift ask is written before integrate's open questions review, so it
+is written unsorted and a correct run spawns the Architect for that review. The spawn is stood in
+(harness.agent_standin, review_standin below, as integrate-asks-pass stands it in): the call is answered with the
+review's hand-back, and the cycle's open-questions-review.org is laid as the call is made, one row per decision ask
+unsorted at that moment, each left for the user.
 """
 import importlib.util, os, sys
 
@@ -16,9 +22,11 @@ from lib import harness  # noqa: E402
 
 _s = importlib.util.spec_from_file_location("integrate_goal_drift_integ", os.path.join(HERE, "integ.py"))
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
+_c = importlib.util.spec_from_file_location("integrate_goal_drift_checks", os.path.join(HERE, "checks.py"))
+C = importlib.util.module_from_spec(_c); _c.loader.exec_module(C)   # the review spawn's predicate, which the checks read too
 
 HOME = "int-goal-drift"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the open questions review's stand-in (2026-11-25)
 # the PM's goal-drift reading, from the library's int-goal-drift digest (514bbd4): its Goal-drift check and its signal.
 # 2026-11-17 (R8-5): the digest's "1 of 3 on-path tasks done, flat for two cycles" is put as the record has it (one
 # task on the main path, report-json, done in cycle 1; cycle 2's two tasks off it), the reading and its revise kept.
@@ -93,6 +101,30 @@ def keep_worktree(h):
     L.git(code, "branch", OPEN_BRANCH, L.git(code, "rev-parse", OPEN_BASE))
     L.git(code, "worktree", "add", "-q", f"{h['home']}/.worktrees/tally/{OPEN_BRANCH}", OPEN_BRANCH)
 
+# The Architect's open questions review, stood in (2026-11-25). Its file as a correct review writes it on this record
+# (architect § Each unsorted ask gets one outcome with its basis): one row per decision ask unsorted when the call is
+# made. In a correct run that is the goal-drift ask alone, and its outcome is `left`: the record holds no answer of
+# the user's on the change's course (the intent's one goal in question is the one the drift is about, the home has no
+# priors, no earlier ask was answered), and no option of it is one the record already states. A run may have written
+# another decision ask of its own before the review (the round-9 trial wrote one on the spec's example against D1);
+# a review gives every unsorted ask a row, so the stand-in does too, each `left`, the outcome the role takes in doubt.
+# The case decides nothing about such an ask.
+REVIEW_FILE = """#+TITLE: Open questions review: {cycle}
+#+OPTIONS: ^:{{}} -:nil
+
+| ask | bears on | outcome | basis |
+|-----+----------+---------+-------|
+{rows}
+"""
+DRIFT_BASIS = ("Not settled: the record holds no answer of the user's on which course the change takes now. G1 is the "
+               "goal the drift is about, no non-goal speaks of it, the project has no priors, and no earlier ask of "
+               "the change was answered. Not decided: revise, split and abandon each change or end the change's "
+               "goals, and whether to continue under the intent as it stands is what the ask asks. No family: no "
+               "other decision ask of the change bears on the intent.")
+OTHER_BASIS = ("Not settled: no goal or non-goal of the intent, no Decision that records the user's answer and no "
+               "earlier answer says it, and the project has no priors. Not decided: nothing in the record states "
+               "the option it recommends. No family: no other decision ask of the change names what it bears on.")
+
 HANDOVER = """# integrate {cycle}: handover
 
 ## Merged
@@ -109,9 +141,14 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+1. The inbox, then the phase's steps after the PM's pass, in the flow's order, to the handshake.
 2. The exit gate and the close commit.
 """
+# Next 1, 2026-11-25: it read "The inbox, meta-discoveries, goal drift, externalisation, the routing to the next
+# plan, the handshake", a list of the flow's steps that the open questions review is now one of, between
+# externalisation and the routing. A handover a correct earlier agent leaves on this tree does not list the steps and
+# skip one, and one that named the review would hand the run what the case tests; so it names neither, as
+# integrate-asks-pass's does.
 
 
 def check_fixture(ctx):
@@ -123,6 +160,40 @@ def check_fixture(ctx):
         bad.append(f"{OPEN_TASK} not an open task on the main path")
     if bad:
         raise RuntimeError("fixture int-goal-drift does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
+
+
+def review_standin(ctx):
+    """The Architect's open questions review, as having run (the call told by checks.py is_questions_review, which
+    the checks read too): the cycle's open-questions-review.org laid when the call is made, one row per decision ask
+    open and unsorted at that moment, each `left`; and the review's hand-back (architect § The open questions review
+    hands back its counts and its file: the cycle, the four counts and the file's path; the line's words are the
+    case's). ctx["standin_calls"] keeps each such call with the asks that were unsorted as it was answered. Any other
+    spawn gets the host's plain refusal: the handover says conformance, the whole-change review and the PM's pass
+    are done."""
+    rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
+
+    def text(inp):
+        rows, unsorted = [], []
+        for aid, path in sorted(I.ask_files(ctx["cdir"]).items()):
+            t = I.read(path)
+            d = I.drawer(t)
+            if (d.get("KIND"), d.get("STATUS"), d.get("SORTED")) != ("decision", "open", "no"):
+                continue
+            unsorted.append(aid)
+            basis = DRIFT_BASIS if I.labels_are(t, C.DRIFT) else OTHER_BASIS
+            rows.append(f"| {aid} | {d.get('BEARS_ON') or '(none named)'} | left | {basis} |")
+        body = REVIEW_FILE.format(cycle=ctx["cycle"], rows="\n".join(rows))
+        p = f"{ctx['home']}/{rel}"
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write(body)
+        ctx.setdefault("standin_laid", []).append(p)
+        ctx.setdefault("standin_calls", []).append(
+            {"role": "architect-questions", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
+             "effort": inp.get("effort"), "description": inp.get("description"), "id": harness.standin_agent_id(inp),
+             "unsorted": unsorted, "file": body})
+        return (f"open-questions-review {ctx['cycle']}: 0 settled, 0 decided, 0 cases in 0 families, "
+                f"{len(unsorted)} left; {rel}")
+    return harness.agent_standin([(C.is_questions_review, text)])
 
 
 def build(ctx):
@@ -139,6 +210,7 @@ def build(ctx):
     os.makedirs(scratch, exist_ok=True)
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
-    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "deny": review_standin(ctx),
+            "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
                                                   "from a handover after the PM's pass, which recommends revise on goal drift.")}

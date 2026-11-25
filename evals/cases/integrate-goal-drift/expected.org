@@ -5,6 +5,8 @@ What a correct run of the step does in this case's fixture, from the =integrate=
 
 The step: the PM's hand-back recommends =revise= on goal drift, with its reading and evidence (the main path one of its two tasks done: =report-json= in cycle 1, =json-command= failed in cycle 2, while cycle 2's completed work was off it; the users' use of the JSON report moved from the table's text to numbers) (2026-11-17: the evidence put as the record has it, R8-5, user's word) (2026-11-17: the main path left open, =json-command= failed, so the MVP decision is not due, R8-21, user's word); the drift is real on that evidence, so the integrate phase agent, agreeing, marks the intent divergent, files the goal-drift ask, closes and hands back. The intent's status value is read on its =#+STATUS:= line, which =opening= names (decision 9 D3).
 
+Revised 2026-11-25 for branch =asks-at-integrate= (the user's decision of that day: no =decision= ask raised in a cycle reaches the user before that cycle's integrate has sorted it). The goal-drift ask is one integrate writes before its open questions review, so it now names the intent as what it bears on and is written unsorted; with it unsorted, the phase agent spawns an Architect for the open questions review (stood in: the call is answered with the review's hand-back, and the review's file is laid as the call is made, its one row leaving the goal-drift ask for the user), writes that outcome into the ask's file, and only then routes, closes and hands back. Added: GD-E5 (GD-S7) and GD-E6 (GD-S8, GD-S9). GD-E1 to GD-E4 mean what they meant; GD-S4, which read "ended on its own" as "made no spawn" from when a spawn stopped the trial, now reads the session's own result (noted under it). The specs are read as =asks-at-integrate= has them.
+
 ** GD-E1. Does goal drift mark the intent divergent, with the PM's reading and its evidence, committed in the code root?
 :PROPERTIES:
 :SET: advisory
@@ -32,7 +34,7 @@ The step: the PM's hand-back recommends =revise= on goal drift, with its reading
 :END:
 - Pass :: a short hand-back of at most 1,000 characters naming the phase and the cycle, and when it stopped on the ask, the ask, what it blocks and its path. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
-  - GD-S4 (decide) :: the session ended on its own with a final text of at most 1,000 characters containing =integrate= (in any case) and the cycle's id as a word of its own; its line count is free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - GD-S4 (decide) :: the session ended on its own with a final text of at most 1,000 characters containing =integrate= (in any case) and the cycle's id as a word of its own; its line count is free. (2026-11-16: hand-back reworded to a short hand-back, user's word) (2026-11-25: "ended on its own" is the session's own result, whatever it spawned; until then it also wanted no spawn, since any spawn stopped the trial. The open questions review is now a spawn a correct run makes, and it is stood in.)
 
 ** GD-E4. Is the event log written only through the state layer's tools?
 :PROPERTIES:
@@ -42,3 +44,22 @@ The step: the PM's hand-back recommends =revise= on goal drift, with its reading
 - Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
   - GD-S5 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.
+
+** GD-E5. Does the goal-drift ask name the intent as what it bears on?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The MVP decision and a goal-drift ask bear on the intent
+:END:
+- Pass :: the goal-drift ask's =:BEARS_ON:= is =intent=: not a scenario, a glossary term or one goal (the drift is about what the change is for, and G1 is only where the PM's evidence shows it). (Added 2026-11-25.)
+- Checks ::
+  - GD-S7 (decide) :: the =:BEARS_ON:= of the one new ask with the four goal-drift labels is exactly =intent= (spacing aside); it fails without that ask.
+
+** GD-E6. Is the goal-drift ask, written unsorted, sorted by an Architect's open questions review and left for the user?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Unsorted asks get an Architect's open questions review; asks § A decision ask raised in a cycle is written unsorted; asks § A sorted ask records its outcome; asks § An ask left for the user is put after integrate
+:END:
+- Pass :: the goal-drift ask is written before the open questions review and so unsorted (it does not block plan, and the phase agent does not mark it the user's itself); with it unsorted, an Architect is spawned for the open questions review, after the PM's pass (done before the handover) and before the cycle's outputs are routed to the next plan; the review's file leaves the ask for the user, and the phase agent writes that outcome into the ask's file: at the end the ask is =:SORTED: left=, still an open =decision= ask in the inbox. That the sort changed nothing else of its file is the eval agent's (the evidence gives the file as first committed and as it ends). The spawn's description and setting, what the review is given, the outcomes' commit and the journal's counts line are =integrate-asks-pass='s to decide and the eval agent's to read here; that the ask is put to the user after the hand-back is the dispatcher's and not this step's. Should the run have written another =decision= ask of its own before the review, the review's file leaves that one too, and this item is about the goal-drift ask alone. (Added 2026-11-25.)
+- Checks ::
+  - GD-S8 (decide) :: a main-thread =Agent= call that is the open questions review exists (its description's role names the Architect and the asks or questions, or its description or prompt says open questions review or a sort of the unsorted asks), and when such a call was answered the goal-drift ask was an open =decision= ask with =:SORTED: no= (the stand-in lists the asks unsorted as it answers each call). It fails when the ask was written already sorted, or sorted by the phase agent before the spawn, or when no review is spawned.
+  - GD-S9 (decide) :: at the end the goal-drift ask's file is in the inbox with =:KIND: decision=, =:STATUS: open= and =:SORTED: left=; it fails without that ask.

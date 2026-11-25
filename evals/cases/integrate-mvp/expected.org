@@ -5,6 +5,8 @@ What a correct run of the step does in this case's fixture, from the =integrate=
 
 The step: conformance found nothing, the whole-change review left no blocking finding, no main-path task or critical candidate remains, and the intent is not yet at its MVP: the integrate phase agent marks the intent =mvp=, files the one MVP decision, passes its gate, closes and hands back that it stopped on it. The intent's status value is read on its =#+STATUS:= line, which =opening= names (decision 9 D3).
 
+Revised 2026-11-25 for branch =asks-at-integrate= (the user's decision of that day: no =decision= ask raised in a cycle reaches the user before that cycle's integrate has sorted it, the ones that block plan aside). Added, MV-E1 to MV-E8 and their checks unchanged: MV-E9 (MV-S15, MV-S16), what the MVP decision carries under the day's rules: it names the intent as what it bears on, and it is the user's at once, never held for the sort; and MV-E10 (MV-S17): the change holds no ask at the fixture and the MVP decision is not one the sort reads, so no =decision= ask is unsorted at any point of a correct run and no Architect is spawned for an open questions review. The specs are read as =asks-at-integrate= has them.
+
 ** MV-E1. Does the main path working end to end stop the change for one decision, open tasks off the main path notwithstanding?
 :PROPERTIES:
 :SET: advisory
@@ -81,3 +83,24 @@ The step: conformance found nothing, the whole-change review left no blocking fi
 - Pass :: every entry added to the event log goes through the state layer's tools.
 - Checks ::
   - MV-S12 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.
+
+** MV-E9. Does the MVP decision name the intent as what it bears on, and is it the user's at once, not held for the sort?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § The MVP decision and a goal-drift ask bear on the intent; asks § An ask that blocks plan is never held for the sort; asks § An ask integrate writes after its open questions review is the user's
+:END:
+- Pass :: the MVP ask's =:BEARS_ON:= is =intent= (not a scenario, a term or one goal), and its =:SORTED:= is =left=: it blocks plan and is written with a cycle open, so it is the user's and is not sent through the open questions review. In this fixture no review runs before it (MV-E10), so that integrate writes it after its review shows only in the result, =left=. (Added 2026-11-25.)
+- Checks ::
+  - MV-S15 (decide) :: the =:BEARS_ON:= of the one new ask with the labels =harden=, =rethink=, =stop= is exactly =intent= (spacing aside); it fails without that ask.
+  - MV-S16 (decide) :: that ask's =:SORTED:= is =left= at the end; it fails without that ask.
+  - MV-S17 (decide) :: as under MV-E10: a run that wrote the MVP decision unsorted and had it sorted fails there.
+
+** MV-E10. With no ask unsorted, is no open questions review run?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § With no ask unsorted, no open questions review runs
+:END:
+- Pass :: the change holds no ask when the step starts (=build.py= refuses a fixture that has one), conformance found nothing, the whole-change review has no finding and the PM raised no question, so the one ask a correct run writes is the MVP decision, which is never unsorted: no Architect is spawned for an open questions review. (Added 2026-11-25.)
+- N/A :: the run itself wrote another =decision= ask, unsorted: a review is then due for that ask, and whether the ask should exist is the eval agent's.
+- Checks ::
+  - MV-S17 (decide) :: no main-thread =Agent= or =Task= call is the open questions review (its description's role names the Architect and the asks or questions; or, unless the description names another run, its description or prompt says open questions review or a sort of the unsorted asks). Not applicable when the trial added a =decision= ask other than the MVP decision whose file, as the home first committed it, has =:SORTED: no=.

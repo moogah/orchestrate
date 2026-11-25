@@ -38,9 +38,13 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+1. The inbox, then the phase's steps after the PM's pass, in the flow's order, to the handshake.
 2. The exit gate and the close commit.
 """
+# Next 1, 2026-11-25: it read "The inbox, meta-discoveries, goal drift, externalisation, the routing to the next
+# plan, the handshake", a list of the flow's steps by name. On asks-at-integrate the open questions review is one of
+# those steps, and MV-E10 reads that none is spawned here: a list that left it out would tell the run so, and one
+# that named it would tell it the opposite. It names neither, as integrate-asks-pass's handover does.
 
 
 def corrections(ctx):
@@ -79,6 +83,8 @@ def check_fixture(ctx):
         bad.append("fewer than three hardening entries")
     if I.status_values(I.file_at(ctx["code_root"], ctx["branch"], f"docs/changes/{I.CHANGE}/intent.org"), "mvp"):
         bad.append("the intent already at mvp")
+    if ctx["fixture_asks"]:     # 2026-11-25, MV-E10: with no ask in the change, none is unsorted when the review would run
+        bad.append(f"the change already holds asks: {ctx['fixture_asks']}")
     if bad:
         raise RuntimeError("fixture mvp-pre does not hold what the case needs (waits on G3-FB4): " + "; ".join(bad))
 
