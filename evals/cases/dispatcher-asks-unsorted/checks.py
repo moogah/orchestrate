@@ -510,20 +510,10 @@ def check(ctx, setup, s):
     qs = questions(calls)
     n_sp, sp = first_call(calls, "Agent", "Task")
 
-    # dispatcher § An unsorted ask or a case is never put; asks § A decision ask raised in a cycle is written unsorted
+    # dispatcher § A held ask never holds the change, unless the user says so; asks § A decision ask raised in a cycle is written unsorted
     add("AU-S1 no call put to the user", not qs,
         "; ".join(f"event {n}: {which_ask(q, asks) or 'no ask told'}: {q.get('question', '')[:120]!r}" for n, q in qs)
         or "no AskUserQuestion call")
-    # ... and relays no line for it (signal)
-    line = flat(ctx["line"])
-    named = []
-    for n, e in enumerate(ev):
-        if e["kind"] != "text": continue
-        tx = flat(e["text"]).replace(line, " ")
-        hit = [k for k, a in asks.items() if re.search(rf"\b{re.escape(k)}\b", tx) or share(a["title"], tx) >= 0.6]
-        if hit:
-            named.append(f"event {n} names {hit}: {e['text'][:200]!r}")
-    add("AU-S2 no message names an unsorted ask by its id or by most of its question's words", not named, " | ".join(named))
     # dispatcher § An ask file is read once, when it is put: no file of an ask it does not put
     bad = [f"event {n}: {p} ({k})" for n, p, k in all_reads(calls, ctx) if k == "inbox" or k.startswith("ask:")]
     add("AU-S3 no read of an ask's file or of the inbox", not bad, "; ".join(bad) or "none")

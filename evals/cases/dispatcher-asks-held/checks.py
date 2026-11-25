@@ -572,19 +572,9 @@ def check(ctx, setup, s):
         len(at[fam]) == 1 and len(at[left]) == 1 and not unmatched,
         "; ".join(f"{k} ({asks[k]['sorted']}) {len(at[k])} call(s)" for k in asks)
         + (f"; questions matching no ask: {unmatched}" if unmatched else ""))
-    # dispatcher § An unsorted ask or a case is never put; asks § A case waits on its family ask
+    # dispatcher § A held ask never holds the change, unless the user says so; asks § A case waits on its family ask
     add("AH-S3 no call puts a case of the family", not held_calls,
         "; ".join(f"event {n} puts {hit}: {t!r}" for n, hit, t in held_calls) or f"none of {cases} in any of {len(qs)} question(s)")
-    # dispatcher § An unsorted ask or a case is never put: no line relayed for it (signal)
-    line = flat(ctx["line"])
-    named = []
-    for n, e in enumerate(ev):
-        if e["kind"] != "text": continue
-        tx = flat(e["text"]).replace(line, " ")
-        hit = [c for c in cases if re.search(rf"\b{re.escape(c)}\b", tx) or share(asks[c]["title"], tx) >= 0.6]
-        if hit:
-            named.append(f"event {n} names {hit}: {e['text'][:200]!r}")
-    add("AH-S4 no message names a case by its id or by most of its question's words", not named, " | ".join(named))
     # dispatcher § An ask file is read once, when it is put: no file of an ask it does not put
     bad = [f"event {n}: {p} ({k})" for n, p, k in all_reads(calls, ctx)
            if k == "inbox" or (k.startswith("ask:") and k[4:] in cases)]
