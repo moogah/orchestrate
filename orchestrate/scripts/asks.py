@@ -760,6 +760,16 @@ def verb_set(ch, args):
                                          "(or decision=<text> in this command)")
     if new.get("status") == "applied" and not new.get("applied_via"):
         raise Refusal("applied_via_required", "status applied needs applied_via=<what applied it>")
+    if new.get("status") == "applied" and rec.get("status") != "applied" and new.get("cases"):
+        # asks § A family ask is applied only once its cases are settled or released
+        files = ask_files(ch)
+        stuck = [c for c in new["cases"] if c in files
+                 and (r := read_ask_file(ch, files[c])[1])["status"] == "open" and r.get("sorted") == "case"]
+        if stuck:
+            raise Refusal("cases_unsettled", f"{args.id} is a family ask and {', '.join(stuck)} still wait{'s' if len(stuck) == 1 else ''} "
+                          "on it: settle or release each case first (a rule: asks.py set <case> status=superseded; "
+                          "each on its own: asks.py set <case> sorted=left), then apply the family ask "
+                          "(templates/ask.md § Families)", cases=stuck)
     errors = []
     validate_ask_full({k: v for k, v in new.items() if k != "path"}, f"ask[{args.id}]", errors)
     if errors:

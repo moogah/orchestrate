@@ -320,13 +320,20 @@ A rule the user adopts SHALL become a prior and settle every case.
 *** Scenario: A rule the user adopts becomes a prior and settles the cases
 - *WHEN* the user's answer to a family ask names a rule
 - *THEN* the rule is added to the project's priors in the words of the option chosen, naming the family ask
-- *AND* each open case becomes =superseded=, its file moving to the asks directory of its cycle
+- *AND* no =confirmation= is written for that prior: the family ask is its record
+- *AND* each open case becomes =superseded=, its =:FAMILY:= kept, its file moving to the asks directory of its cycle
 - *AND* applying the family ask does for each case what the rule says, and releases the tasks the cases blocked
+
+*** Scenario: A family ask is applied only once its cases are settled or released
+- *WHEN* a family ask's answer is applied
+- *THEN* no case of it is left open with =:SORTED:= =case=: each is =superseded= under the rule, or =left= when the user decides each on its own
+- *AND* the family ask is not =applied= before that
 
 *** Scenario: Deciding each case on its own puts the cases to the user
 - *WHEN* the user's answer to a family ask is =Decide each case on its own=
 - *THEN* no rule is recorded, and the family ask is =applied=, its =:APPLIED_VIA:= naming the cases released
 - *AND* each open case's =:SORTED:= becomes =left=, its =:FAMILY:= kept, and it is put to the user on its own
+- *AND* a task the cases block stays blocked, on the case that names it
 - *AND* a case that carries the =:FAMILY:= of a settled family ask joins no later family
 
 ** Requirement: An ask file says what the user needs to decide without the code

@@ -405,8 +405,14 @@ def test_set_writes_the_sorts_outcome_and_a_case_names_its_family(run, repo):
     by_id = {a["id"]: a for a in inbox["asks"]}
     assert by_id["ask-cycle-1-1"]["sorted"] == "case" and by_id["ask-cycle-1-1"]["family"] == "ask-cycle-1-2"
     assert by_id["ask-cycle-1-2"]["cases"] == ["ask-cycle-1-1"]
+    # asks § A family ask is applied only once its cases are settled or released
+    run("set", "ask-cycle-1-2", "status=answered", "decision=Do it")
+    code, _, err = run("set", "ask-cycle-1-2", "status=applied", "applied_via=priors.md")
+    assert code == 1 and err["error"] == "cases_unsettled" and err["cases"] == ["ask-cycle-1-1"]
     code, out, err = run("set", "ask-cycle-1-1", "status=superseded")
     assert code == 0 and out["path"] == f"{CH}/cycles/cycle-1/asks/ask-cycle-1-1.org", err
+    code, out, err = run("set", "ask-cycle-1-2", "status=applied", "applied_via=priors.md")
+    assert code == 0 and out["status"] == "applied", err
 
 
 REC = {**ASK, "recommendation": {"option": "Do nothing", "why": "the scenario already says so"},
