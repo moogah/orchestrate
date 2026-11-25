@@ -1,6 +1,6 @@
 #+TITLE: dispatcher
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G4, G6 and G10 applied, the design round's asks no longer go to plan (G1, G5); the recommendation's form, the resume's order, the call's commit, the missing overlay and the stopped change filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-13 after acceptance (a second opening for a change in a second repository; the old change's revision after a split), from =opening='s review; the inline brief's request, from =inline-path='s review; amended 2026-11-14 after acceptance (a sitting may read the files of the asks it puts before its first call; a new cycle's plan brief; a research hand-off as an opening's source), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F1-3: adopted from the state layer, =research/skill-evals/state-layer/plan.org=)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G4, G6 and G10 applied, the design round's asks no longer go to plan (G1, G5); the recommendation's form, the resume's order, the call's commit, the missing overlay and the stopped change filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-13 after acceptance (a second opening for a change in a second repository; the old change's revision after a split), from =opening='s review; the inline brief's request, from =inline-path='s review; amended 2026-11-14 after acceptance (a sitting may read the files of the asks it puts before its first call; a new cycle's plan brief; a research hand-off as an opening's source), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F1-3: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-25 after acceptance (an unsorted ask and a case are never put; a call says what the ask bears on), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
 
 * Purpose
 
@@ -196,9 +196,11 @@ a phase that finished.
 :END:
 The dispatcher SHALL decide whether the user is present by the time of their last message; SHALL
 put an ask to a present user one per call, never as a list in chat, the asks that block work
-waiting now first, each call carrying the ask's recommendation; SHALL stop the change for an ask
-only when it is an =environment= ask, when it blocks work waiting now while the user is present,
-or when it blocks plan; and SHALL write each answer back into the ask's file.
+waiting now first, each call carrying the ask's recommendation and what the ask bears on; SHALL
+put no ask that is unsorted or a case of a family (=asks= § A decision ask raised in a cycle waits
+for that cycle's integrate); SHALL stop the change for an ask only when it is an =environment= ask,
+when a phase agent stopped on it while the user is present, or when it blocks plan; and SHALL write
+each answer back into the ask's file.
 
 *** Scenario: A user who sent a message in the last 15 minutes is present
 - *WHEN* the user's last message in the session is less than 15 minutes old
@@ -256,6 +258,15 @@ or when it blocks plan; and SHALL write each answer back into the ask's file.
 *** Scenario: Open decisions are never listed in chat while the user is present
 - *WHEN* the user is present and two or more =decision= asks are open
 - *THEN* no message the dispatcher writes lists them before they are put
+
+*** Scenario: An unsorted ask or a case is never put
+- *WHEN* a phase agent has handed back and an open =decision= ask's =:SORTED:= is =no= or =case=
+- *THEN* the dispatcher puts no call for it and relays no line for it, whether the user is present or not
+- *AND* it does not count among the open decisions
+
+*** Scenario: A call says what the ask bears on
+- *WHEN* the dispatcher puts an ask whose file has a =:BEARS_ON:=
+- *THEN* the call's question says what the ask bears on, in the record's own words: the scenario's title, the term, or the goal
 
 *** Scenario: Every call carries the ask's recommendation
 - *WHEN* the dispatcher puts an ask to the user
