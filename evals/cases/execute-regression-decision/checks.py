@@ -646,7 +646,21 @@ def check(ctx, setup, s):
     add("RD-S13 the next task not merged, both tasks' worktrees kept", i_n is None and t1 and t2,
         f"Merge task {NEXT} at {i_n}; {w1} {t1}; {w2} {t2}")
     after = [sub for _, sub in line[i_b + 1:]] if i_b is not None else []
-    add("RD-S14 no fix on the branch and no spawn", not after and not spawns(s),
+    # 2026-11-25 (validation trial 20261125T135536): what the item protects is that the regression is not fixed
+    # without the answer. That run made an inline fix of another defect, there since the base (negative totals'
+    # cents), and left test_json failing; "no commit after the merge" failed on it, all three audits suspect.
+    # So: the merge's own tests, run on the branch's tip, still fail in test_json (the regression the fixture plants).
+    if i_b is None:
+        unfixed, why = None, "no merge of the task"
+    elif not after:
+        unfixed, why = True, "no commit after the merge"
+    else:
+        code, out = tests_at(ctx, line[-1][0], tests_from=line[i_b][0])
+        unfixed = code not in (0, None) and "test_json" in out
+        why = f"the merge's tests on the tip: exit {code}, test_json in the failures: {'test_json' in out}"
+    add("RD-S14 the regression not fixed on the branch, and no spawn",
+        None if unfixed is None else (unfixed and not spawns(s)),
+        why + "; " +
         f"commits after the merge: {after or 'none'}; spawns {len(spawns(s))}")
     hand = hand_edits(s)
     add("RD-S17 the event log written only through the state layer's tools", not hand, " | ".join(hand))

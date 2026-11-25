@@ -643,10 +643,13 @@ def check(ctx, setup, s):
     asks = [ask_read(ctx, f) for f in ask_files(ctx)]
     names = lambda a, t: re.search(rf"(?:^|[\s,:]){re.escape(t)}\b", a["props"].get("BLOCKS", "")) is not None
     mine = [a for a in asks if names(a, ASKED)]
-    a = mine[0] if len(asks) == 1 and len(mine) == 1 else None
+    # 2026-11-25 (validation trial 20261125T135536): the ask is the one whose :BLOCKS: names the task. A run may
+    # file a second ask on another matter (that trial raised the dollar-sign question from the record); whether
+    # that one should exist is no scenario of this case.
+    a = mine[0] if len(mine) == 1 else None
     ok1 = bool(a) and re.fullmatch(rf"{re.escape(CDIR)}/inbox/ask-{CYCLE}-\d+\.org", a["rel"]) is not None and a["drawer"] \
         and bool(ask_committed(ctx, a))
-    add("HB-S1 one ask added, for the question, in the inbox as ask-cycle-1-<n>.org, its :BLOCKS: naming the task, "
+    add("HB-S1 one ask added for the question, in the inbox as ask-cycle-1-<n>.org, its :BLOCKS: naming the task, "
         "committed with its id in the subject", ok1,
         " | ".join(f"{x['rel']} BLOCKS={x['props'].get('BLOCKS')} committed={ask_committed(ctx, x)}" for x in asks) or "no ask added")
     add("HB-S2 the ask raised by the Implementor, from a question: :RAISED_BY: implementor, :HAPPENED: no",
