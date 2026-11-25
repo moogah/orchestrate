@@ -5,13 +5,44 @@ Grown from E8's harness (research/skill-evals/evidence/e8-single-step-trials/har
 import json, os, re, select, shutil, signal, subprocess, time
 
 EVALS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The evals are their own repository (github.com/moogah/skill-evals), kept at the workspace's evals/: the
-# workspace is its parent, denied to a trial because its notes hold the cases' answers.
-WORKSPACE = os.path.dirname(EVALS)
+# The skills workspace, denied to a trial because its notes hold the cases' answers. The evals were their own
+# repository at the workspace's evals/ until 2026-11-25; now evals/ of the orchestrate repository (the
+# workspace's evals/ a link to it), so the workspace is named, not derived.
+WORKSPACE = os.path.expanduser(os.environ.get("SKILL_EVALS_WORKSPACE", "~/emacs-workspaces/claude skills"))
 # The orchestrate repository (its own since 2026-11-25; it was the ~/.claude/skills checkout before). The
 # install is no longer a checkout: ~/.claude/skills links to read-only releases, and orchestrate is
 # pinned per home, never global (the workspace's bin/skill-release).
 SKILLS_REPO = os.path.expanduser(os.environ.get("SKILL_EVALS_REPO", "~/src/orchestrate"))
+# Commits named before the split (history rows, :VALIDATED: trials, :BUILT_AGAINST:) are claude_skills ids;
+# git filter-repo's map turns each into its orchestrate id. A commit that touched no orchestrate file maps to
+# zeros: its nearest ancestor that maps stands for it (read in the old repository, when it is here).
+SPLIT_MAP = os.path.join(EVALS, "lib", "split-commit-map-2026-11-25.txt")
+OLD_REPO = os.path.expanduser(os.environ.get("SKILL_EVALS_OLD_REPO", "~/src/claude_skills"))
+_split = None
+
+
+def tree_commit(sha):
+    """sha as a commit of SKILLS_REPO: itself when it resolves there, else its id after the split; sha unchanged
+    when neither (the caller's own lookup then fails as before)."""
+    global _split
+    if not sha or sh(["git", "-C", SKILLS_REPO, "cat-file", "-e", f"{sha}^{{commit}}"]).returncode == 0:
+        return sha
+    if _split is None:
+        _split = {}
+        if os.path.exists(SPLIT_MAP):
+            for line in open(SPLIT_MAP).read().split("\n")[1:]:
+                if line.strip():
+                    o, n = line.split()
+                    _split[o] = n
+    olds = [o for o in _split if o.startswith(sha)]
+    if len(olds) != 1:
+        return sha
+    if set(_split[olds[0]]) != {"0"}:
+        return _split[olds[0]]
+    for anc in sh(["git", "-C", OLD_REPO, "rev-list", olds[0]]).stdout.split():
+        if anc in _split and set(_split[anc]) != {"0"}:
+            return _split[anc]
+    return sha
 INSTALLED = os.path.expanduser("~/.claude/skills")
 INSTALL_DIRS = (os.path.expanduser("~/.claude/skill-releases"), os.path.expanduser("~/src/claude_skills"))
 TRIAL_ROOT = os.environ.get("SKILL_EVALS_TRIALS", "/private/tmp/skill-evals")

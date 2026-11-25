@@ -178,7 +178,13 @@ def case_paths(case):
     by path form). A change to these is a new version of the case; a validation written into case.org is not."""
     d = os.path.relpath(case["dir"], harness.EVALS)
     fx = [f"fixtures/{f.strip('/')}" for f in case["props"].get("FIXTURE", "tally/").split()]
-    return [d, f":(exclude){d}/case.org", *fx]
+    # Both layouts, from the repository's top: the evals were their own repository (paths at its root) until
+    # 2026-11-25, then a subtree of orchestrate's (under evals/), their commits kept. A log or diff over both
+    # reads a case's history across the move; the subtree merge itself is a merge, which changing_commits skips.
+    out = []
+    for pre in ("", "evals/"):
+        out += [f":(top){pre}{d}", f":(top,exclude){pre}{d}/case.org", *(f":(top){pre}{x}" for x in fx)]
+    return out
 
 
 def versions(case):
@@ -188,7 +194,7 @@ def versions(case):
     return {"evals_commit": git_ev("rev-parse", "HEAD").stdout.strip(),
             "evals_dirty": bool(git_ev("status", "--porcelain", "--", ".", ":(exclude)history.jsonl",
                                        ":(exclude)cases/*/case.org").stdout.strip()),
-            "case_commit": git_ev("log", "-1", "--format=%H", "--", *paths).stdout.strip(),
+            "case_commit": git_ev("log", "-1", "--no-merges", "--format=%H", "--", *paths).stdout.strip(),
             "case_dirty": bool(git_ev("status", "--porcelain", "--", *paths).stdout.strip())}
 
 
@@ -244,7 +250,7 @@ def validated_tree_commit(case):
             for line in f:
                 r = json.loads(line)
                 if r.get("run_id") == run_id and r.get("case") == case["id"] and r.get("trial") == trial:
-                    return (r.get("tree") or {}).get("commit")
+                    return harness.tree_commit((r.get("tree") or {}).get("commit"))
     except OSError:
         pass
     return None
@@ -281,7 +287,7 @@ def stale(case):
     built, paths = case["props"].get("BUILT_AGAINST"), case["props"].get("DEPENDS_ON", "").split()
     if not built or not paths:
         return []
-    mb = harness.sh(["git", "-C", harness.SKILLS_REPO, "merge-base", built, REFERENCE])
+    mb = harness.sh(["git", "-C", harness.SKILLS_REPO, "merge-base", harness.tree_commit(built), REFERENCE])
     if mb.returncode:
         return ["<commit not in repository>"]
     return harness.sh(["git", "-C", harness.SKILLS_REPO, "diff", "--name-only", mb.stdout.strip(), REFERENCE,
