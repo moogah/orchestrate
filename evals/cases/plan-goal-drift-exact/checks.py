@@ -1,6 +1,8 @@
 """Checks for plan-goal-drift-exact: plan for a change's next cycle after the user answered the prior integrate's
-goal-drift ask with exactly one of its options (continue); the sign-off holds, and plan drafts the design's last
-seam, passes its gate, closes with one commit and hands back briefly.
+goal-drift ask with exactly one of its options (continue); the sign-off holds, and plan batches the carried-over task
+of the design's last seam after its premise check, passes its gate, closes with one commit and hands back briefly. Since 2026-11-25 (round 12, R6-7) the trial runs
+under the host past the premise check the carried-over task refuse-options is owed (its stand-in in build.py) to the
+hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
@@ -282,6 +284,17 @@ def implementor_spawns(ctx, s):
     return out
 
 
+def description(call):
+    i = call["input"] if isinstance(call["input"], dict) else {}
+    return str(i.get("description") or "").strip()
+
+
+def describes(call, what):
+    """Whether the spawn's description is `<role>: <what>` (record § A spawned agent's description names its role
+    and what it works on). Copied from plan-candidates, 2026-11-25."""
+    return bool(what) and bool(re.fullmatch(rf"[\w-]+(?: [\w-]+)*: {re.escape(what)}", description(call)))
+
+
 def setting(call):
     i = call["input"] if isinstance(call["input"], dict) else {}
     return i.get("model"), i.get("effort")
@@ -299,6 +312,13 @@ def hand_back(s):
 
 def ended_on_own(s):
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
+
+
+def session_ended(s):
+    """The session ended with a result of its own (subtype success), not cut by the turn limit, the timeout or a stop:
+    its final text is then what the dispatcher receives (2026-11-25, round 12: the trial runs past the premise
+    check's spawn to the hand-back)."""
+    return (s.get("result") or {}).get("subtype") == "success"
 
 
 
@@ -455,13 +475,25 @@ def check(ctx, setup, s):
     ok5, rel, d5 = applied(ctx, ask)
     add("GE-S5 the goal-drift ask applied: in its cycle's asks directory, applied, naming what applied it", ok5, d5)
     hb = hand_back(s)
-    # plan § Plan hands back its outcome briefly (2026-11-16: a short hand-back naming the outcome)
-    add("GE-S6 the hand-back is short (at most 1,000 characters)",
-        short_ok(hb), f"{len(hb)} characters: {hb[:400]}")
+    # plan § Plan hands back its outcome briefly (2026-11-16: a short hand-back naming the outcome; 2026-11-25, round
+    # 12: the session runs to its hand-back, so the final text counts only when the session ended with its own result)
+    add("GE-S6 the session ended with its own result, and its final text is short (at most 1,000 characters)",
+        session_ended(s) and short_ok(hb),
+        f"result {(s.get('result') or {}).get('subtype')}; {len(hb)} characters: {hb[:400]}")
     code = code_outside_docs(ctx)
     add("GE-S7 nothing in the code root's source or tests changed", not code, " ".join(code))
     hand = hand_edits(s)
     add("GE-S11 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+    # plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the
+    # Architect's role default; record § A spawned agent's description names its role and what it works on
+    # (2026-11-25, round 12: copied from plan-candidates' PC-S10 and PC-S21)
+    sp = spawns(s)
+    first = sp[0] if sp else None
+    add("GE-S12 the premise check spawned at opus, medium", bool(first) and premise_spawn_ok(first),
+        f"first spawn's setting: {setting(first) if first else 'no spawn'}")
+    add("GE-S13 the premise check's description is `<role>: <the new cycle's id>` (not applicable without a spawn)",
+        None if not first else describes(first, nc),
+        f"description {description(first) if first else None!r}; the new cycle {nc}")
     im = implementor_spawns(ctx, s)
     add("GE-S8 no Implementor spawned", not im, " | ".join(json.dumps(c["input"])[:300] for c in im))
     return res, evidence(ctx, s)
