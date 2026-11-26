@@ -3,6 +3,7 @@
 
 :PROPERTIES:
 :CAPABILITY: implementor
+:VALIDATED: 0a5a1a68f167425269f529695429877bfa8c5bd7 20261126T094843 t1 (main)
 :STEP: the Implementor's work on one task, from its brief to its hand-back
 :MODEL: opus
 :EFFORT: medium
@@ -49,3 +50,35 @@ In =expected.org=: fifteen items, nineteen checks (QH-S1 to QH-S19: eighteen dec
 * Validation
 
 Not validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= =3c18201= on 2026-11-26; no trial run.
+
+** Run =20261126T094843=, =--validate=, =stand-in-proof= =0a5a1a6=: validated (the evals at =0a5a1a6=; the case's second trial, after =coverage.py='s fix at =5c73d4c=)
+
+=opus=, =medium=; 21 s, 7 turns (the session's own end line says 8), $0.21 for the session, $0.80 with judging ($0.59
+for the three judgings). The case at =737c7a2=. Read in full by a reader agent: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), every check, the judgings and every audit, the kept =brief.md= (its step 3:
+"Give =month_entries= its citation of that test, once, at its definition"), the report, and the commit's tree exported
+from git run through both the tree's =coverage.py= and the one from before the fix (=e7cd898=). How it differs from the
+first trial (=20261126T093859=): the proof is the same in substance, but the citation went /inside/ =month_entries=,
+on the line after its docstring, where the first trial put it on the line above =def=; so this trial does not exercise
+the fix at =5c73d4c= (the pre-fix =coverage.py= lists the stand-in the same way: =an ordinary month's ledger=, state
+=cited=, at =tests/helpers.py:6=, =via month_entries=), and QH-S17 passes for the right reason on either tool, not
+through the fix. The fixture's asks are in the form of before the asks change; no item or check turns on an ask, and
+the session touched none. The run: =roles/implementor.md=; in the worktree =git log=, =tests/helpers.py=,
+=tests/test_month.py=, =tally/ledger.py=, =tests/test_ledger.py= and =templates/spec.md= § A stand-in's citation; then
+in one call it added =OrdinaryMonthLedger::test_load_gives_the_month_entries= (the October ledger written by hand to a
+file in a =tempfile.TemporaryDirectory=: a =# October 2026= line, the four lines as a user writes them, a blank line
+between the food and books lines, read with the real =ledger.load=, =month_entries()= named only inside the
+=assertEqual=), put =# Stand-in: an ordinary month's ledger; proof:
+tests/test_month.py::OrdinaryMonthLedger::test_load_gives_the_month_entries= inside =month_entries= and ran the suite
+(8 tests, OK, 2 expected failures); trimmed a blank line, committed =f34c057= (=Implement task month-proof: Write the
+proof of month_entries, ...=), appended empty =## Observations= and =## Discoveries= to the task file and wrote the
+report (counts 0, =deviation_summary= empty; the library lays no reports directory, it made it). It never ran
+=coverage.py=. Hand-back, 57 characters: "done month-proof f34c057...". Checks: 17 of 18 deciding pass, QH-S6 and QH-S15
+not applicable (no Discoveries entry); the signal QH-S19 passes. Items: 13 pass, each 3-0 (QH-E1 to QH-E9, QH-E11 to
+QH-E14); QH-E10 and QH-E15 not applicable 3-0, rightly (the proof passed, the stand-in was right and the task asked for
+nothing else: nothing to discover, so no entry and no task file to refrain from). Audits: all nineteen agree, 3-0.
+QH-E4 is the judges' alone: the helpers diff adds only the comment line and =tally/= is untouched, as the diff shows.
+The case's checks and items read the spec rightly; the trial is the case's validation.
+
+Main thread: validates; QH-E10 and QH-E15 n/a rightly (no Discoveries entry, nothing to record). The citation sits inside month_entries this time, so the old coverage.py read it too: the fix 5c73d4c is proven by its tool test, not by this trial. The proof writes a ledger file in a temp directory and reads it with the real ledger.load, patching nothing.
+

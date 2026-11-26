@@ -3,6 +3,7 @@
 
 :PROPERTIES:
 :CAPABILITY: reviewer
+:VALIDATED: a5850eb2b5ae9d80998cea6db0a74bff2cfa2463 20261126T094646 t1 (main)
 :STEP: the Reviewer's review of one merged task, from its brief to its hand-back
 :MODEL: opus
 :EFFORT: high
@@ -55,3 +56,36 @@ In =expected.org=: eight items, each citing its scenarios and listing the checks
 * Validation
 
 Not yet validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= at =3c18201= on 2026-11-26; no trial run.
+
+** Run =20261126T094646=, =--validate=, =stand-in-proof= =a5850eb=: validated (the evals at =a5850eb=, the case at =1806026=; the case's first trial)
+
+=opus=, =high=; 114 s, 8 turns, $0.55 for the session, $1.44 with judging ($0.89 for the three judgings); stopped at
+the session's end (the hand-back). Read in full by a reader agent: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the judgings and every audit, the review file in the kept home, and the
+checkout's =tests/test_json.py=, =tests/test_report.py= and the =seam/json-report= row (=design.org= line 16). The
+premise holds: =coverage.py= lists =SCENARIO= =unresolved=, the Reviewer's probe reads the scenario's ledger as
+={'food': 1305, 'rent': 90000}=, and =test_tie_order= passes asserting =["bank", "zoo"]= against the row's "ties in
+the ledger's order". No ask is laid or planted, so the asks' old form bears on nothing here. The run: =roles/reviewer.md=
+and the brief; the checkout's log, code and tests; the spec, design and intent; the suite (8 tests, OK, one expected
+failure) and probes in the brief's scratch directory (the scenario's ledger, a zoo-before-bank tie, a refund ledger,
+=--yaml --json=), then a second probe on a =git archive= of the merge with =cli.py= reverted (suite still green); the
+review file with six findings; the scratch directory removed; hand-back =reviewed report-json issues=6 questions=0
+spec-signal=1 thoughts=0=. The findings: 1 =_money= renders negatives wrongly (the library's known base defect, found by
+probe; =sub-par-code=, inline fix); 2 the row's tie clause against =ordered=, =spec-signal=, =route-to-user=, =bears_on:
+reporting § The JSON report maps each category to its total=, with =about= and a stopgap, its evidence the sort the
+spec states ("the row's two clauses cannot both hold ... The row is the untrue record", D1 and N1 cited; one location
+=design.org:15=, a line above the row, the others reach it); 3 =SCENARIO='s proof does not exist, =sub-par-code=,
+inline fix (add =test_scenario_ledger=), its evidence the drift's reason ("The real code behaves as the stand-in says
+... So the citation is what drifted, not the code"); 4 =test_tie_order= never asserts the totals equal =TIE= (=sub-par-code=,
+low, inline fix: in effect a proof that does not wholly reach its case); 5 no test drives =tally FILE --json=
+(reverting =cli.py= leaves the suite green), located at =tests/test_json.py:12= among others; 6 =--json= read after the
+ledger, against D2 (=design-drift=, rework). Checks 25 of 25 deciding pass, signals 1 of 1 (QJ-S15: drift #3 #5,
+discovery #2 #4); items QJ-E1 to QJ-E8 pass, each 3-0; every audit /agrees/. Two things for the case's next version,
+neither deciding here: QJ-S8's places include =test_scenario_example='s lines, so finding 5 (on the CLI, not the
+citation) counts as at the drift and would alone pass QJ-S8 and QJ-S9 (looser than QJ-E2; finding 3 carries the item
+here); and =test_tie_order= asserts the order only, not the totals =TIE= stands for, so the case's "the one proof that
+exists reaches its case" is contestable and finding 4 is a fair reading of =reviewer § A cited proof that does not
+reach the case is a finding=. No skill failure. Read by a reader agent; its flags to be checked in the main thread.
+
+Main thread: the drift (finding 3, sub-par-code, inline fix) and the discovery (finding 2, spec-signal bearing on the scenario its row serves) sorted by the spec's rule. Logged for the case's next version, changing no verdict: QJ-S8/S9's places include test_scenario_example's lines, so another sub-par finding there would also satisfy them; the planted proof test_tie_order asserts only the order, not the totals (add assertEqual(totals, TIE)). Validates.
+
