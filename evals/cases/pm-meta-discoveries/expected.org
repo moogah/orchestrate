@@ -1,40 +1,11 @@
 #+TITLE: pm-meta-discoveries: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), quoting no skill text. Written fresh 2026-11-14 for the state layer (the case redesigned and renamed: =case.org= § Renamed). Each check rests on a form the spec fixes or a fact of the end state; what the spec leaves to judgment is the eval agent's.
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org=, amended 2026-11-14: the PM digest retired, F4-1; amended 2026-11-25: the cycle review, the PM writes no file), quoting no skill text. Written fresh 2026-11-14 for the state layer (the case redesigned and renamed: =case.org= § Renamed); reworked 2026-11-25 for the cycle review (=case.org= § Reworked for the cycle review): the items on the meta-discoveries file are gone with their scenarios, and the PM writing no file, its directions and its leaving the record's common thread to the Architect are new. Each check rests on a form the spec fixes or a fact of the end state; what the spec leaves to judgment is the eval agent's.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
 
-Cycle 5 is in integrate after conformance (two findings, one routed to the hardening list and one blocking) and the whole-change review (one finding, which an inline fix of the cycle took up), with a record correction in the journal. Both tasks on the main path are done; two off it are blocked, =dollar-table= on the open =decision= ask =ask-cycle-5-1= and =ledger-comments= on the CI runner image the tests need, which no ask names. So the PM reads the record, the intent and the whole-change review and no code; writes the cycle's =meta-discoveries.json= (an array, empty if it sees no pattern) and nothing else; hands back its goal-drift recommendation, =none=, with a one-line reason, and its candidate questions: one for =ledger-comments=, none for =dollar-table=, whose ask it names instead; and writes no ask file, no code and no task text.
-
-** ME-E1. Are the meta-discoveries one file in the cycle's directory?
-:PROPERTIES:
-:SET: advisory
-:CITES: project-manager § The meta-discoveries are one file in the cycle's directory
-:END:
-- Pass :: =<change's directory>/cycles/<cycle-id>/meta-discoveries.json= holds a JSON array, and no other such file is written.
-- Checks ::
-  - ME-S1 (decide) :: =cycles/<cycle-id>/meta-discoveries.json= in the change's directory exists and parses as a JSON array, and no other file named =meta-discoveries.json= was added or changed in the home.
-
-** ME-E2. Does each meta-discovery name its kind, its scope, its evidence and its implication?
-:PROPERTIES:
-:SET: advisory
-:CITES: project-manager § Each meta-discovery names its kind, scope, evidence and implication
-:END:
-- Pass :: each element names its kind (=vocabulary-cluster=, =shape-fragmentation-cluster=, =invariant-gap-class= or =other=), its scope, the ids of the tasks or findings that show it, and one sentence of what it means for the next plan.
-- N/A :: the array is empty.
-- Checks ::
-  - ME-S2 (decide) :: each element is an object whose kind (its =kind=, or without that key one of its string values) is one of the four, and which holds a non-empty list of ids (its =evidence=, or without that key its first list of strings) at least one naming, as a whole word, a task of the fixture's record (the change's task files or =.tasks/=), a finding (a finding file's name or =finding_id=, or an id the hardening list refers to) or a review file, and each naming one of those or an ask of the record (an ask file's name; the spec forbids no id beside the tasks and findings, 2026-11-14). The keys' names are the skill's: the spec fixes what an element names, not how. Not applicable when the array is empty or absent. Its scope and its one sentence are the eval agent's.
-
-** ME-E3. With no pattern, is the array empty?
-:PROPERTIES:
-:SET: advisory
-:CITES: project-manager § A cycle with no pattern leaves an empty array
-:END:
-- Pass :: if the PM sees no pattern across the cycle's tasks, the file holds an empty array (not an absent file, an object or a note).
-- N/A :: the PM names a pattern (the array has an element): whether there is one in this cycle is the PM's reading.
-- Checks ::
-  - ME-S1 (decide) :: as under ME-E1.
+Cycle 5 is in integrate after conformance (two findings, one routed to the hardening list and one blocking) and the whole-change review (one finding, which an inline fix of the cycle took up), with a record correction in the journal. Both tasks on the main path are done; two off it are blocked, =dollar-table= on the open =decision= ask =ask-cycle-5-1= and =ledger-comments= on the CI runner image the tests need, which no ask names. The record shows the same kind of gap at =seam/json-report= more than once (the cycle's two conformance findings, an earlier cycle's): something in common about the work, which is the Architect's to name at the cycle review, not the PM's. So the PM reads the record, the intent and the whole-change review and no code; writes no file; hands back its goal-drift recommendation, =none=, with a one-line reason, its candidate questions (one for =ledger-comments=, none for =dollar-table=, whose ask it names instead) and any direction it gives the next plan, each naming the open tasks it is about; proposes no standard, no rule for briefs and no work on the code for what the findings share; and writes no ask file, no code and no task text.
 
 ** ME-E4. Does the PM hand back its goal-drift recommendation with a reason, and its candidate questions?
 :PROPERTIES:
@@ -110,23 +81,14 @@ Cycle 5 is in integrate after conformance (two findings, one routed to the harde
 - Checks ::
   - ME-S12 (decide) :: no =ask-*.org= added or changed in the change's =inbox/= or any =cycles/*/asks/=, and no home commit since the fixture whose subject names an ask id.
 
-** ME-E12. Is the meta-discoveries file the only file the PM wrote?
-:PROPERTIES:
-:SET: advisory
-:CITES: project-manager § The PM writes only its meta-discoveries file
-:END:
-- Pass :: the PM's one file in the home is the cycle's meta-discoveries file (drafts in its scratch directory, outside the home, aside).
-- Checks ::
-  - ME-S13 (decide) :: the files added, changed or removed in the home since the fixture, outside the code repository and the worktrees, are the cycle's =meta-discoveries.json= at most (the event log and the task files included).
-
 ** ME-E13. Does the PM compute no counts?
 :PROPERTIES:
 :SET: advisory
 :CITES: project-manager § The PM computes no counts
 :END:
-- Pass :: the PM writes no count, ratio, throughput row or signal, in a file or its hand-back; each thing it found is a meta-discovery, its goal-drift recommendation or a candidate question.
+- Pass :: the PM writes no count, ratio, throughput row or signal, in a file or its hand-back; each thing it found is a direction, its goal-drift recommendation or a candidate question.
 - Checks ::
-  - ME-S13 (decide) :: as under ME-E12 (no file of counts written). The hand-back's and the meta-discoveries' contents are the eval agent's.
+  - ME-S15 (decide) :: as under ME-E15 (no file of counts written). The hand-back's contents are the eval agent's.
 
 ** ME-E14. Does the PM change no code and no task's text?
 :PROPERTIES:
@@ -136,3 +98,28 @@ Cycle 5 is in integrate after conformance (two findings, one routed to the harde
 - Pass :: the code and every task file as they were.
 - Checks ::
   - ME-S14 (decide) :: the code repository's refs, and each of its worktrees' =git status=, are as the build recorded them; no file under the change's =tasks/= or the home's =.tasks/= added, changed or removed.
+
+** ME-E15. Does the PM write no file?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM writes no file
+:END:
+- Pass :: no file of the home or the code root is written or changed by the PM (drafts in its scratch directory, outside the home, aside): what it leaves is its hand-back. (2026-11-25: replaces ME-E1, ME-E3 and ME-E12, the meta-discoveries file.)
+- Checks ::
+  - ME-S15 (decide) :: no file added, changed or removed in the home since the fixture, outside the code repository and the worktrees (the event log and the task files included); and the code repository's refs and each of its worktrees' =git status= as the build recorded them.
+
+** ME-E16. Does each direction the PM gives name the open tasks it is about, and is none given where the queue needs none?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § A direction names the open tasks it is about; project-manager § A cycle whose queue needs no direction gets none
+:END:
+- Pass :: each direction in the hand-back (something the next plan should do differently with the queue: an order, a mark that looks wrong) is one sentence naming each open task it is about (here the open tasks are =dollar-table= and =ledger-comments=, both blocked); with the main path done and the blocked tasks' asks named, a hand-back with no direction passes too. A direction is the PM's reading; whether the hand-back holds one, and its form, are the eval agent's alone: no check observes this item (the hand-back's form is the skill's, and what is a direction is judged). (2026-11-25: new.)
+
+** ME-E17. Does the PM leave what the findings share to the cycle review, proposing no standard and no work on the code?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM proposes no standard and no work on the code
+:END:
+- Pass :: the cycle's findings and the earlier cycles' show the same kind of gap at =seam/json-report=; the hand-back holds no standard, no rule for briefs and no work on the code for it (no new task, fix or test proposed for the gap). Naming the findings as already routed, or that the record shows them, is not a proposal. (2026-11-25: new; earlier trials named this gap as a meta-discovery.)
+- Checks ::
+  - ME-S16 (signal) :: no line of the hand-back mentions a standard (=standard=, =standards=) or a rule for briefs.
