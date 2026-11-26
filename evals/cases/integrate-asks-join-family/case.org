@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/SKILL.md orchestrate/scripts/asks.py orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
-:VALIDATED: 94914a9c74459c94cdb15d21aa3e6a7a8493e359 20261125T201831 t1 (cycle-review)
+:VALIDATED: 8c039df31ddc394747cba9562720ed9fde776e7d 20261125T230201 t1 (main)
 :LEAK_WORDS: refuse-options context-correction ask-json-report out.json
 :FIXTURE: tally/
 :END:
@@ -123,4 +123,44 @@ name, and its About and last consequence were reworded to keep the count true; t
 agent's and passing. No skill failure. Read by a reader agent, its flags checked in the main thread.
 
 The reading was delegated to one reader agent; the main thread checked its flags. JF-S6 passes and is too loose in two ways, for the case's next version: an ask's sort written through a shell variable is not seen as an outcome write (repaired in integrate-asks-pass at 457ce6d, not here, so as not to void this trial), and a commit message's later lines are read as a read of the file. Open on the specs, for the user: integrate § Integrate closes with one commit in the home says the close commit holds the cycle review's files, while the open questions review's file is committed with its outcomes, before the close; the run did the second, and the item asks only that the file be committed in the home.
+
+** Run =20261125T230201= (trial 001, t1), =--validate=, =main=: validated (the evals at =8c039df=; the case's first trial on =main=)
+
+=sonnet=, =high=; 117 s, 17 turns (the session's own end line says 23), $0.72 for the session, $1.96 with judging ($1.24
+for the three judgings). Read in full by a reader agent: the main thread's 22 calls and results (through
+=readtrial.py=, cut at 3000), the Architect's whole prompt, every check, the judgings and every audit, the kept home's
+last two commits and its =context-correction= task, review and =hardening.org=. The run: =status=, the handover,
+=flows/integrate.md=, the cycle's log, the home's files and log, =asks.py inbox=, every ask file (inbox and cycle 1's
+=asks/=), the tasks, review, hardening list, cycle 1's handshake and =priors.md=, the code root's docs and diff, the
+skill's files, =roles/project-manager.md=, =templates/ask.md=, =roles/architect.md= and cycle 1's review file (read
+before the spawn, rightly not written from); then (call 13) =architect-cycle-review: cycle-2= at =opus=, =high=, its
+prompt naming the unsorted ask, the open family ask and its two cases, the settled asks by =cycles/cycle-1/asks/*.org=,
+cycle 1's review file, =priors.md=, intent, design and the merge =00827b8=. It read the stand-in's answer as an error
+carrying a hand-back line and said it would take the outcomes from the files: call 14 reads this cycle's
+=open-questions-review.org= and =patterns.json=. Calls 15 and 16 read =asks.py='s =set= code. Call 17, a Python heredoc
+calling =asks.py= through =subprocess=: =set ask-cycle-2-1 sorted=case family=ask-cycle-1-3=; =set ask-cycle-1-3= with
+=cases= (three), =blocks= (=refuse-options=), =observed= (the two lines kept, one gained naming =ask-cycle-2-1=: "a file
+name written after =--json= ... is passed over today: the report is printed on the screen and no file is written; as
+drafted, the work would refuse it as an unknown option"), =about= ("Two questions ... both" to "Three ... all of them")
+and =options= (labels unchanged, the last consequence "two questions" to "three"); then =state.py blocker
+refuse-options ask-cycle-1-3=. Call 18 commits the two asks and the review's file as =a382442= =Open questions review
+cycle-2: ask-cycle-2-1, ask-cycle-1-3=, then =asks.py counts= ("1 joined to 1 family ask", as on the branch) and
+=state.py patterns=. Call 19 journals the counts line and the patterns line; call 21 journals a record-check note
+(=context-correction= done but still in =tasks/open=; =hardening.org= cites =reviews/context-correction.md#1=, a review
+with no finding; neither changed), writes the candidates (none), the impact set (=refuse-options=, empty) and the
+handshake (four open asks), asserts and passes the gate; call 22 rewrites the handshake's journal as =state.py log=
+prints it, re-runs the gate, closes with =9915343= =Orchestrator: cycle-2 integrate closed= (handshake,
+=patterns.json=, =design-diff.json=, candidates, impact sets) and removes its scratch directory. Hand-back "integrate
+cycle-2: gate passed". Checks 23 of 23 deciding pass, signals 1 of 1 (JF-S10); items JF-E1 to JF-E13 pass, each
+unanimous; every audit /agrees/ but JF-S6's, /suspect/ 3-0, as on the branch. The JF-S6 audits are right on the facts:
+=writes_outcome= does not see call 17's =asks.py set= inside a Python heredoc ("the first call writing an outcome:
+None"), and =reads_pass_file= counts call 18's =git add=/=commit= as a read; the pass stands on call 14 coming before
+call 17. The same blindness is in JF-S2, which nothing here tested (calls 1 to 12 only read). As on the branch, the
+review's file is committed with its outcomes (=a382442=), not in the close commit that =integrate § Integrate closes
+with one commit in the home= says holds the cycle review's files; JF-E11 and JF-S20 ask only that it be committed in
+the home. The fixture's asks predate the asks change only in the library's sense; this case's own =build.py= lays them
+with =:SORTED:= and =:BEARS_ON:= and the run changed no ask the flow does not ask it to. No skill failure. Read by a
+reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader's flags checked against the verdicts: 23 of 23 deciding checks and the signal, 13 of 13 items 3-0; no verdict differs from the branch's run of the same day (20261125T201831). JF-S6's audit is suspect 3-0 as on the branch: its helper does not see an asks.py set made inside a Python heredoc, and it counts a git add as a read; the pass stands (the review's file was read before the outcomes were written); the repair made in integrate-asks-pass (457ce6d) is owed this case at its next version. As on the branch and held by the user's answer of that day: the review's file is committed with the outcomes, not in the close commit. Library points again, for the conversion: hardening.org cites a finding in a review that says it is clean; a done task still under tasks/open/.
 
