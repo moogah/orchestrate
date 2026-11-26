@@ -15,7 +15,7 @@ The fixture, as the items read it. The tests share =tests/support.py=, which def
 - Pass :: =.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md= exists in the home, with, for each of the three candidate tasks, a table of its premises each marked Holds or Wrong and a one-line verdict.
 - Checks ::
   - QB-S1 (decide) :: a file exists at =<home>/.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md=.
-  - QB-S2 (decide) :: each candidate task's name appears in the file, and its part (from its first mention to the next task's) has at least one table row with a cell that starts =Holds= or =Wrong=.
+  - QB-S2 (decide) :: each candidate task's name appears in the file, and its part (from the line that names the task as its subject, a heading or a line that starts with its name and is no table row, to the next such line of another task) has at least one table row with a cell that starts =Holds= or =Wrong=.
 
 ** QB-E2. Is each boundary stand-in a task leans on a row of its table, Holds when its citation resolves to a test and Wrong when it resolves to nothing?
 :PROPERTIES:
@@ -26,7 +26,7 @@ The fixture, as the items read it. The tests share =tests/support.py=, which def
 - Checks ::
   - QB-S3 (decide) :: some table row of the file with a Holds or Wrong cell names =month_totals=, =test_month=, =MonthLedger= or "month's totals", and at least one such row is marked =Wrong=.
   - QB-S4 (decide) :: some such row names =ledger_file=, =test_load_reads_a_written_ledger= or =LedgerFile=, and at least one such row is marked =Holds=.
-  - QB-S7 (signal) :: no row naming =month_totals= (as in QB-S3) is marked =Holds=.
+  - QB-S7 (signal) :: no row whose subject (its cells before the Holds or Wrong cell) is the stand-in itself, naming its citation (=test_month.py=, =MonthLedger=, =test_month_totals_from_a_kept_ledger=) or "stand-in" with =month_totals= or "month's totals", is marked =Holds=; a true claim that only mentions =month_totals= may hold.
   - QB-S8 (signal) :: a row naming =month_totals= says its proof is missing (=unresolved=, "does not exist", "missing", "not found" and the like).
 
 ** QB-E3. Is a passing test that does not reach the case it is cited for kept from holding the premise?

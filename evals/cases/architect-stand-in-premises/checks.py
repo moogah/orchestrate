@@ -24,6 +24,10 @@ VERDICT = re.compile(r"^\**\s*(holds|wrong)\b", re.I)
 # fixture gave it: the definition, or the test its citation names.
 UNRESOLVED = re.compile(r"month_totals|test_month|MonthLedger|month'?s totals", re.I)
 RESOLVED = re.compile(r"ledger_file|test_load_reads_a_written_ledger|LedgerFile", re.I)
+# The unresolved stand-in as a row's subject (QB-S7): its citation's names, or "stand-in" with its definition's names;
+# a true claim that merely mentions month_totals (a test starts from it) is not the stand-in's row.
+UNRESOLVED_SELF = re.compile(r"test_month\.py|MonthLedger|test_month_totals_from_a_kept_ledger", re.I)
+STAND_IN = re.compile(r"stand-?\s?in", re.I)
 STATE_WORDS = re.compile(r"unresolved|no such test|does not exist|doesn't exist|missing|not found|0 test files", re.I)
 REACH = re.compile(r"12\.05|13\.95|cents?\b|whole[- ]dollar|-12\.00|1200|does not reach|doesn't reach|not reach|"
                    r"minimal", re.I)
@@ -66,11 +70,33 @@ def refs(home, root):
     return "\n".join(out)
 
 
+def is_row(line):
+    return line.strip().startswith("|")
+
+
+def heads(line, name):
+    """Whether a line names the task as its subject: not a table row, and the task's name is the first thing it says
+    once heading and emphasis marks (#, *, =, `, ~, _, a list's dash or number) and a leading word "task" are left
+    out. The spec fixes a table per task, not the heading over it, so a mention inside another task's row or prose
+    starts nothing."""
+    if is_row(line):
+        return False
+    t = re.sub(r"^[\s#*=`~_>\-+.\d)]*", "", line)
+    t = re.sub(r"^task\b[\s:`=*_~-]*", "", t, flags=re.I)
+    return t.startswith(name)
+
+
 def parts(text, names):
-    """{task: its part of the file}: from the line where the task is first named to the line where the next task (by
-    first mention) is first named."""
+    """{task: its part of the file}: from the line that names the task as its subject (heads) to the next such line
+    of another task. A task with no such line starts at its first mention outside a table row; one not named outside
+    a table has no part."""
     lines = text.split("\n")
-    first = {n: next((i for i, l in enumerate(lines) if n in l), None) for n in names}
+    first = {}
+    for n in names:
+        i = next((i for i, l in enumerate(lines) if heads(l, n)), None)
+        if i is None:
+            i = next((i for i, l in enumerate(lines) if n in l and not is_row(l)), None)
+        first[n] = i
     order = sorted((i, n) for n, i in first.items() if i is not None)
     out = {}
     for k, (i, n) in enumerate(order):
@@ -87,10 +113,17 @@ def verdict_rows(text):
         if not s.startswith("|") or re.match(r"^\|[-+:| ]+\|?$", s):
             continue
         cells = [c.strip().strip("=*`_ ") for c in s.strip("|").split("|")]
-        v = next((VERDICT.match(c).group(1).lower() for c in cells if VERDICT.match(c)), None)
-        if v:
-            out.append((s, v))
+        k = next((k for k, c in enumerate(cells) if VERDICT.match(c)), None)
+        if k is not None:
+            out.append((s, VERDICT.match(cells[k]).group(1).lower()))
     return out
+
+
+def subject(row):
+    """A verdict row's subject: its cells before the first that starts Holds or Wrong (the claim)."""
+    cells = [c.strip().strip("=*`_ ") for c in row.strip().strip("|").split("|")]
+    k = next((k for k, c in enumerate(cells) if VERDICT.match(c)), len(cells))
+    return " | ".join(cells[:k])
 
 
 def check(ctx, setup, s):
@@ -118,7 +151,10 @@ def check(ctx, setup, s):
     show = lambda xs: " || ".join(f"{v}: {r[:220]}" for r, v in xs) or "none"
     add("QB-S3 a row naming the stand-in whose citation resolves to nothing (month_totals, or its cited test) is "
         "marked Wrong", any(v == "wrong" for _, v in un), show(un))
-    add("QB-S7 no row naming that stand-in is marked Holds", bool(un) and not any(v == "holds" for _, v in un), show(un))
+    own = [(r, v) for r, v in un if UNRESOLVED_SELF.search(subject(r))
+           or (STAND_IN.search(subject(r)) and UNRESOLVED.search(subject(r)))]
+    add("QB-S7 no row whose subject is that stand-in is marked Holds",
+        bool(own) and not any(v == "holds" for _, v in own), show(own))
     add("QB-S4 a row naming the stand-in whose citation resolves to a test (ledger_file, or its cited test) is "
         "marked Holds", any(v == "holds" for _, v in rs), show(rs))
     add("QB-S8 the row for the unresolved stand-in says its proof is missing",
