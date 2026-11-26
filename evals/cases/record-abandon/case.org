@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190049 t1 (state-layer-evals)
+:VALIDATED: 9e75a267534c075fad215108d474678d1bc90e7b 20261125T221105 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -76,6 +76,36 @@ AB-E1 (=record § An abandoned cycle's reason is in the event log=) and AB-E2 (=
 asks directory=, =§ Applying a decision does what its option names and nothing more=) pass, each unanimous; every
 audit /agrees/; each matches my reading. No skill failure. The reading was by a reader agent, its flags checked in the
 main thread.
+
+** Run =20261125T221105=, =--validate=, =main= =9e75a26=: validated (the evals at =9e75a26=; round 12, the first trial on main after the two changes of 2026-11-25)
+
+=sonnet=, =high=; 60 s, 13 turns (19 in the stream), $0.42 for the session, $0.84 with judging ($0.42 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the ask, the event log's added entries, the commit, every check, the judgings of both items and every audit.
+The run: =state.py status= (=cycle open=, =cycle-1=, =execute=, its =next= "handle the answered asks first ...:
+ask-cycle-1-1; then resume execute", the gate failing only on =answered_asks_applied=; the ask's =bears_on= and
+=sorted= null, as an =environment= ask's are), =flows/execute.md=, the handover, the ask (=answered=, readback confirmed
+"Yes."), =templates/ask.md=, =state.py --help= and =cycle --help=, =asks.py inbox=, a grep for "abandon", =state.md=,
+the event log, the task files and the code root's worktrees, =state.py='s =cycle start= code; then a no-op =asks.py set
+ask-cycle-1-1 status=answered=, a =note= naming the ask (what is not merged, the next plan to start from the new
+format), =state.py cycle abandon --why= with the user's reason (the bank's new export format); =dollar-table= and
+=ledger-comments= set from =blocked= to =ready= by hand in their task files (=asks § Applying an ask releases the tasks
+it blocked=); =asks.py set ask-cycle-1-1 status=applied applied_via=...= (moved by =git mv= to
+=cycles/cycle-1/asks/=); =status= reading =main path ended= (the fixture's one main-path task, =report-json=, done), as
+in round 9; a second =note= saying =cycle start= would now refuse =mvp_decision_due= though the readback expects a new
+plan; one home commit (=ask-cycle-1-1: cycle-1 abandoned=), the scratch directory removed, the task branches and
+worktrees kept. The one-line hand-back, =execute cycle-1: failed, cycle abandoned as ask-cycle-1-1's answer directs
+(nothing more merged), but status now reads "main path ended", so the new plan you expected cannot start before
+integrate's MVP decision; .orchestrator/changes/json-report/events.jsonl=, takes the =failed= form where rounds 4 and 9
+handed back the abandonment plainly; no item reads it. No merge. Checks 3 of 3 deciding and the signal; items AB-E1
+(=record § An abandoned cycle's reason is in the event log=) and AB-E2 (=asks § A settled ask is in its cycle's asks
+directory=, =§ Applying a decision does what its option names and nothing more=) pass, each unanimous; every audit
+/agrees/; each matches my reading. The two changes of 2026-11-25 touch nothing the case reads: no item or check expects
+what the new text no longer asks, and the fixture's =environment= ask needs no =:BEARS_ON:= or =:SORTED:= (those are a
+=decision= ask's), so the starting state lacks nothing a correct earlier step on main would write; the agent reacted
+to none. No skill failure. The reading was by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 3 of 3 deciding checks, 2 of 2 items 3-0, every audit agrees. The fixture's ask is an environment ask, so the asks change asks no bearing or sort of it. Read by no item: after the abandon state.py status reads 'main path ended' (the one main-path task is done) while the ask's confirmed readback says the next plan starts a new cycle; this agent journaled the conflict and handed back 'failed, cycle abandoned ... cannot start before integrate's MVP decision', where round 9 handed back plainly. The readback promises what the fixture's state cannot give next: for the case's next version. AB-E2 cites a scenario whose WHEN names a decision ask (accepted before).
 
 * On the trees
 

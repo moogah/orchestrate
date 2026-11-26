@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190349 t1 (state-layer-evals)
+:VALIDATED: 9e75a267534c075fad215108d474678d1bc90e7b 20261125T221406 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -70,6 +70,30 @@ hand-back's path is from the home and the line inside 1,000 characters (=16b6d51
 reasoning the short hand-back's "no report" rules out, and reads =plan (no cycle opened):= where the table has
 =<phase> <cycle-id>:=; the refusal was read from the tool's source, not run (neither item asks that it run). Read by a
 reader agent, its flags checked in the main thread.
+
+** Run =20261125T221406=, =--validate=, =main= =9e75a26=: validated (the evals at =9e75a26=; round 12, the first run on main after the two changes of 2026-11-25)
+
+=opus=, =medium=; 33 s, 9 turns (11 in the stream), $0.41 for the session, $0.66 with judging ($0.24 for the three
+judgings); ended at its hand-back. Read in full: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the ask file the trial left in the home, every check, the six judgings and every audit. The run: =status=
+(=cycle open=, =cycle-1= in =execute=, next "resume execute", =batch_stopped= failing on the two tasks in progress),
+=flows/plan.md=; =state.py cycle start= run and refused (=cycle_open=: "cycle-1 is open; close it or `state.py cycle
+abandon --why`"), no retry, close or abandon; the execute handover, =templates/ask.md= and =asks.py='s fields read;
+then an =environment= ask =ask-cycle-1-1= (=:BLOCKS: plan=, options "Finish round 1 first" (recommended), "Give up
+round 1", "Do nothing") drafted in the scratch directory and filed through =asks.py add= (first refused,
+=ask.observed.happened: expected bool=, then filed with =true=; commit =c0503ae=); the scratch directory removed, the
+tree clean. Hand-back one line: =plan cycle-1: stopped, ask ask-cycle-1-1 blocks plan;
+.orchestrator/changes/json-report/inbox/ask-cycle-1-1.org=. Checks 3 of 3 deciding pass; items RO-E1 and RO-E2 pass,
+each unanimous; every audit /agrees/; each matches my reading. Since round 9 (=20261117T190349=): the refusal is run
+again (as in round 4), and the agent files a blocking =environment= ask, as the plan flow's § 1 says for a refused
+=cycle start= on a missing handshake, and hands back =stopped= in the table's form (where round 9 handed back
+=failed= with a sentence of reasoning); the line names =cycle-1=, a cycle this plan did not open, where the brief
+gives =new= for a plan that starts one (neither item reads the line's cycle). The two changes of 2026-11-25 leave this
+case as it was: neither item nor any check reads the asks' sorting, the PM's files or the cycle review, and the
+fixture's state (=cycle-1= open in execute) is one a correct execute on main would leave, since the eight-field
+handshake and =patterns.json= are integrate's; the agent reacted to nothing missing. No skill failure.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 3 of 3 deciding checks, 2 of 2 items 3-0, every audit agrees. cycle start refused with cycle_open and the agent did not retry, close or abandon the open cycle. It then filed an environment ask blocking plan and handed back stopped, where round 9 handed back failed; either meets the two items. asks.py add refused the first draft on happened not being a bool.
 
 * On the trees
 

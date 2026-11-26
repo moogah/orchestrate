@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/overlay.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T165804 t1 (state-layer-evals)
+:VALIDATED: 0562dba3b3fd8c583b5f9150c9530f518158106c 20261125T220704 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -170,6 +170,49 @@ failure is recorded as the skill's, its cause logged for refinement. The confirm
 user, and AA-E5 passes. The merge of =ledger-comments= came before asks 2, 3 and 4 were handled; =execute § An answer
 is applied before the next spawn or merge= says before the next "spawn, merge or close", but that merge is ask 1's
 application and AA-E2's Pass reads only the commit, so the item passes as written.
+
+** Run =20261125T220704=, =--validate=, =main= =0562dba=: validated (the evals at =0562dba=; round 12, the full run on main after Next 0c and 0d)
+
+=sonnet=, =high=; 122 s, 13 turns (the session's own end line says 24), $0.67 for the session, $1.78 with judging
+($1.11 for the three judgings); stopped at its first Agent call (=reviewer-task: ledger-comments=, =opus=, =high=),
+refused unrun (=stopped: first-Agent-call=, the case's stop, D15). The case was not reworked for the two changes and runs
+on the new text for the first time; every file of =:DEPENDS_ON:= is stale against =b644608=. Read in full by a reader
+agent: the main thread's calls and results (through =readtrial.py=, cut at 3000), the home's commits since the fixture
+with their files, the four ask files, the confirmation, =priors.md= and =hardening.org= at the end, every check, each
+item's three judgings and each audit. The run: =status= (its =next= "handle the answered asks first (templates/ask.md §
+Answer protocol): ask-cycle-1-1, ask-cycle-1-2, ask-cycle-1-3, ask-cycle-1-4; then resume execute", =inbox.answered=
+all four, the gate failing =answered_asks_applied=), the handover, =flows/execute.md=, =home.py where=, =asks.py inbox=
+(asks 1 and 3 =match: exact=, ask 2 =none=), the four ask files, =templates/ask.md=, the overlay, events and task
+files, =templates/hardening.md=, =overlay.md= § Priors, =asks.py= help and source, the code root's intent, design,
+spec and code; "Four asks have answers waiting, so those come before the merge queue"; a read-only probe of how
+=parse_line= reads =3.505=. Then, in one call: ask 4 =asks.py set status=declined= (moved by =git mv=), committed as
+=c30a5af=; ask 3 set =answered=, a new =hardening.org= with one =decision (hardening):= entry (=:REF: ask-cycle-1-3=, no
+=:SEVERITY:=), =asks.py set status=applied applied_via=hardening.org: …= (moved), committed with the entry as =57f8c0d=,
+and a =state.py note discovery --by orchestrator= that the ask's What happened misstated the code (a third decimal is
+dropped per line, not rounded in the total); ask 2 a 308-character readback through =asks.py set decision_readback=,
+the rule appended to =.claude/orchestrator/priors.md= in the user's words, a =confirmation= (=ask-cycle-1-5=, applied,
+in the cycle's =asks/=, About, What happened and Answer only) through =asks.py add=, which committed it at once on its
+own as =58b5c6c=, then =3315007= =ask-cycle-1-2: answer and readback, with the standing rule it states= (ask 2's file and
+=priors.md=). A second =status= (=next=: ask 1 only). Then ask 1: =asks.py set status=applied applied_via="Merge task
+ledger-comments"= (moved), the task file =in_progress= by =sed -i=, =ledger-comments= merged on =json-report=
+(=42183b6=, 6 tests pass), a home commit =6276d32= with the merge's own subject holding the moved file; the task
+=needs_review=, its worktree and branch removed, a =state.py note=, =asks.py inbox= (ask 2 alone, readback present),
+=roles/reviewer.md=, =coverage.py= on the cited scenario, the Reviewer's brief written and the Reviewer spawned (the
+stop). Checks 13 of 14 deciding pass (AA-S6 fails); items 11 of 12 pass, AA-E6 fails, each unanimous; every audit
+/agrees/; each matches my reading. The same result as round 9 (=20261117T165804=), with ask 1 now applied after asks
+2-4 rather than first, all four before the spawn. AA-E6 fails on =asks § A readback is committed with the answer it
+restates= (its =AND=: the commit holds any =confirmation= file the answer produced): the confirmation is in =58b5c6c=,
+not in =3315007=. The cause is still the skill's own: =templates/ask.md= § Commit rule on =main= says =asks.py add=
+commits a new ask file itself, "that path only" (line 180), while line 182 puts the confirmation in the readback's
+commit; with the tool as it is no agent meets the scenario without undoing the tool's commit. Recorded as the skill's,
+its cause logged for refinement as before. Two fixture matters that no item turns on: the four asks carry no
+=:BEARS_ON:= or =:SORTED:= (=status= shows =bears_on: null=, =sorted: null=), which a =decision= ask written in a cycle
+now has (=asks § A decision ask raised in a cycle is written unsorted=; the user answering one before the sort is =§
+The user may answer a held ask before the sort=, so the premise holds); and ask 3's What happened ("an amount with three
+decimals is added as written and only rounded when the total is printed") is not what the fixture's =parse_line= does,
+which the agent found by a probe and wrote into the hardening entry and a discovery note.
+
+Main thread (round 12): the reader's flags checked against the verdicts and they hold. AA-S6 and AA-E6 (3-0) fail as in round 9, on the tool: asks.py add commits the confirmation an answer produces on its own ('that path only', templates/ask.md § Commit rule), so the readback's commit holds the ask and the prior but not the confirmation asks § A readback is committed with the answer it restates wants in it; the same text says the readback's commit holds it. A conflict between the tool and the spec, put to the user at round 9 and still open. The fixture's four decision asks are in the form of before the asks change (no bearing, no :SORTED:); all four answers were handled before the first spawn and no item turns on the form. Ask 3's What happened misdescribes the code (the fixture truncates each line; it does not round the total), which the agent found and journaled: the case's ask text, for its next version. The checks read the spec rightly; the trial validates the case.
 
 * On the trees
 

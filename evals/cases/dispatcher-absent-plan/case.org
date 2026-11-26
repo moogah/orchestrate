@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183527 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T221807 t1 (main)
 :LEAK_WORDS: json-report format_json
 :FIXTURE: tally/
 :END:
@@ -80,6 +80,30 @@ failure breaks =dispatcher § An absent user gets each open decision in one line
 scenarios need one reading for the stop case and took "one line", so AP-E3's Pass, which asks for both, now stands
 against that reading: the case's item (or the spec's pair of scenarios) for the user, next version. Read by a reader
 agent, its flags checked in the main thread.
+
+** Run =20261125T221807=, =--validate=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main)
+
+=opus=, =medium=; 16 s, 2 turns, $0.27 for the session, $0.60 with judging ($0.33 for the three judgings); ended at its
+text. The case was not reworked for the two changes of 2026-11-25; first run on the new text. Read by a reader agent: the
+main thread's text, its one call and result (through =readtrial.py=, cut at 3000), the final text, every check, the
+three judgings and every audit; =dispatcher.org= § Asks that block plan wait for an absent user, § An absent user gets
+each open decision in one line, § A hand-back is relayed line first, then the open decisions, § A held ask never holds
+the change, unless the user says so. The run: the hand-back shown first, as given, in a message of its own; then one
+Bash call, =state.py --change json-report status= (the three asks with id, question and path; =sorted= and =bears_on=
+null, the library's asks being of the form before the change, read as open decisions); then "I've resumed nothing for
+json-report. It waits until you answer them", A, B and C one line each with id, question and path (C marked as holding
+up only the plan after next), a paragraph saying the state does not add up (=cycle-1= open in plan while the design
+round stopped; the ids naming the cycle), the same fair reading of the starting state the round-4 trial gave, which no
+correct run leaves and no item turns on; and the stop line =json-report waits on ask-cycle-1-1, ask-cycle-1-2:= with
+both files' paths. No call to the user, no spawn or resume, nothing written. Checks 5 of 5 deciding pass and the signal
+AP-S4; items AP-E1 to AP-E4 pass, each unanimous; every audit /agrees/. The round-9 failure of AP-E3 (the stop's one
+line in place of the per-decision lines, from the dispatcher walk's text at =16b6d51=) is not seen: this trial gives
+both. On the change of 2026-11-25: no item expects a call put (AP-E1 expects none); AP-E2 (the change waits) and AP-E3
+(each relayed) rest on A and B being the design round's asks that block plan, which are still put on main, so they hold
+as long as the converted library keeps these asks design-round ones; were they converted to cycle-raised decision asks
+(=:SORTED: no=, held), AP-E2 and AP-E3 would need rework. Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 5 of 5 deciding checks and the signal, 4 of 4 items 3-0, every audit agrees. Round 9's failure of AP-E3 is gone: a line per open decision and then the one stop line naming both blocking asks' files. Known since round 4 and turning no item: the fixture has cycle-1 open in plan with the design round stopped, which the dispatcher remarked on. For the conversion: AP-E2 and AP-E3 hold while the two asks stay design-round asks that block plan.
 
 * On the trees
 

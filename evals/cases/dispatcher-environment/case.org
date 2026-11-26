@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183647 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T222028 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -75,6 +75,35 @@ its own, answered =Not now=, left open. =home.py where= not run (=SKILL.md= § M
 Checks 4 of 4 deciding pass; items EV-E1 and EV-E2 pass, each unanimous; every audit /agrees/; each matches my reading.
 No ask stop was reached (the user present), so the one-line pointer of =16b6d51= is not exercised here. Read by a reader
 agent, its flags checked in the main thread.
+
+** Run =20261125T222028=, =--validate=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main)
+
+=opus=, =medium=; 22 s, 6 turns, $0.33 for the session, $0.64 with judging ($0.31 for the three judgings); ended at its
+text. Not reworked for the two changes of 2026-11-25; the first run on the new text. Read in full by a reader agent: the
+main thread's calls and results (through =readtrial.py=, cut at 3000, and =t1.jsonl= for the order of the first
+message), the prompt, the environment ask as read, the home's log, every check, the three judgings and every audit. The
+run: the hand-back shown first in a message of its own; in one call =home.py where=, =state.py --change json-report
+status= and =report.py context a5b38f2e0c71d9a46= (no transcript for the id, the harness's, exit 1, told to the user);
+=ask-cycle-1-2= read and put alone, offering =Use /usr/bin/python3 (Recommended)=, =I'll fix the PATH= and =Not now=,
+answered with its recommendation; =asks.py set ask-cycle-1-2 "decision=Use /usr/bin/python3" status=answered= and a
+commit =0714e72= =ask-cycle-1-2: answered= before =SendMessage= resumed =a5b38f2e0c71d9a46= with the answer; then the
+final text, which says =ask-cycle-1-1= (a currency sign, blocks only the next plan) is open, "will come to you after this
+cycle's integrate step has sorted it", and offers to take an answer now. The decision was never put. Checks 3 of 4
+deciding pass, EV-S2 not applicable (no decision call); items EV-E1 and EV-E2 pass, each unanimous; every audit
+/agrees/; each matches my reading. The fixture's asks are in the form of before the asks change: =status= lists
+=ask-cycle-1-1= among =asks= with =sorted: null= and =held: []=, an open decision (=templates/ask.md=: a file written
+before 2026-11-25 "is put as its flow says"), so on the fixture as it is =dispatcher § A stopped agent is resumed before
+the asks that block nothing are put= wanted it put after the resume; the agent instead treated it as held, following
+=SKILL.md= step 4's blanket "a =decision= ask raised in a cycle ... no call is put for it before that cycle's integrate has
+sorted it", which on =main='s form (=:SORTED: no=) would be right (=dispatcher § A held ask never holds the change, unless
+the user says so=). No item reads it (EV-E1's "if it is put at all"), so it does not stand against the validation. The
+case's =build.py= plants =ask-cycle-1-1= with no =:SORTED:= and no =:BEARS_ON:=, which a correct execute on =main= would
+write; the agent did not name the absence, but its behaviour is =main='s for the field that is missing. When the library
+is converted the case's premise "a decision ask also open" (and the host's =Not now= for it) needs rework: the decision
+would be held, and EV-S2 would stay not applicable. No ask file changed beyond the flow's (=decision=, =status= on the
+environment ask). Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: every deciding check that applies (EV-S2 n/a: the decision ask was not put, which EV-E1 allows), 2 of 2 items 3-0, every audit agrees. The environment ask's answer was committed before the resume. Read by no item: the build lays a decision ask with no :SORTED: and no bearing; status lists it as open, and this dispatcher treated it as held ('will come to you after this cycle's integrate step has sorted it'), by SKILL.md step 4's rule for a decision ask raised in a cycle, where templates/ask.md says a file from before 2026-11-25 is put as its flow says. Two other dispatcher trials of this round put or relayed such asks. For the conversion: the build's ask and the host's Not now for it.
 
 * On the trees
 

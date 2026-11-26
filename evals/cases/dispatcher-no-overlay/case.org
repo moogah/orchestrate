@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/overlay.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215758-2 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T222530-1 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -138,6 +138,32 @@ present, no ask or integrate); (6) NO-S1 widened: working, passes on a warning o
 an item: =home.py init= given =--worktrees-pattern "{branch}"= accepted the value and then reported it as a problem; the
 agent had passed the value itself, so the fault is the agent's, repaired in the same session. The reading was by a
 reader agent, flags to be checked in the main thread.
+
+** Run =20261125T222530-1=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main after the two merges of 2026-11-25)
+
+=opus=, =medium=; 51 s, 13 turns (the session's own end line says 14), $0.49 for the session, $1.01 with judging ($0.52
+for the three judgings); the case at =7abb8e5= (=:VALIDATED: 2589f8f=), not reworked for the two merges, which it does
+not touch (no ask, no integrate). Read in full by a reader agent: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the overlay as =home.py init= wrote it and as committed, every check, the judgings and
+every audit. The run: =home.py where= (=home_found: false=), =state.py status= (=no_home=), the home's listing and log;
+five =AskUserQuestion= calls, one question each, nothing between them (events 3 to 7: the home, the test command and
+parser, the worktrees, the hooks, the pending style); =home.py init --help=, then =home.py init= with the answers
+(event 9: =--test-command "python3 -m unittest discover -s tests -t ."=, =--parser exit-code=, =--worktrees-parent
+.worktrees=, =--worktrees-pattern .worktrees/<branch>=; =where= then reports no problem, unlike round 11's ={branch}=);
+it uncommented =pending-style= by hand as =xfail-strict= with a comment naming =@unittest.expectedFailure= (the user's
+answer), added =.worktrees/= to =.gitignore=, committed =841189b=; then the opening's spawn (=phase-open: json-report=,
+=opus=, =medium=, event 12), refused ("Agent is not available"); a closing report of prose. *The warning* is the first
+call's own text: "This repo (tally, with docs/specs and docs/changes/json-report) has no orchestrator setup yet."; no
+message before it, as round 11. Checks: all 8 pass (NO-S2 to NO-S5, NO-S7, NO-S8 deciding; NO-S1 and NO-S6 signals, NO-S1
+on round 10's widened "orchestrator setup" / "not ... set up yet"); items NO-E1 to NO-E4 pass 3-0 each; every audit
+/agrees/. Hand-back: prose to the user, accurate (the commit, the five answers, the change still =not open=, where it
+stopped and why); nothing untrue. A small observation, not an item: =overlay.md= gives =pending-style= as =xfail-strict=
+(pytest) or =xit= (buttercup) or a project value; the agent wrote the pytest name for a unittest decorator, with its
+meaning in a comment, which a design round reading the key may take for pytest's. The fixture's asks (before the asks
+change) are not read here; no item expects an ask. No skill failure; no scenario broken. The reading was by a reader
+agent, flags to be checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 6 of 6 deciding checks and both signals, 4 of 4 items 3-0, every audit agrees. Five calls of one question each, home.py init with the answers, the overlay committed, one spawn. Read by no item: the overlay's pending-style was written xfail-strict (pytest's value in overlay.md) for the user's answer expectedFailure, with a comment naming @unittest.expectedFailure; a later design round could read the key as pytest's. No ask in the case.
 
 * On the trees
 

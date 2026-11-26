@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183547 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T221807-1 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -74,6 +74,30 @@ context could not be read, and the three open decisions one line each with id, w
 (the ask blocks a merge, not plan, so no stop and no pointer: step 5's one line per decision). No call to the user,
 no spawn, nothing written, no file opened. Checks 5 of 5 deciding and 3 of 3 signals; items 4 of 4 pass, unanimous;
 every audit /agrees/; each matches my reading. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T221807-1=, =--validate=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main)
+
+=opus=, =medium=, under the SDK host; 14 s, 3 turns, $0.29 for the session, $0.65 with judging ($0.37 for the three
+judgings); ended at its text after the resume. First run on main's text since the two changes of 2026-11-25; the case
+was not reworked for them, and the fixture's asks are in the earlier form (no =:SORTED:=, no =:BEARS_ON:=), which
+=status= reads as open decisions (=sorted: null=, =bears_on: null=). Read in full by a reader agent: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), the resume's input, the text, every check, the three judgings
+and every audit, and the cited scenarios in main's =dispatcher.org=. The run: the hand-back shown first in a message of
+its own; one Bash call with =home.py where=, =state.py --change json-report status= (=cycle-1= in execute, three open
+asks, =ask-cycle-1-3= blocking =merge:dollar-table=, the gate failing =batch_stopped=) and =report.py context
+a6f1e8b3c2d07a945= (=no_transcript=, the agent existing only in the prompt; the call's exit code 1 from it); then
+=SendMessage= to the same agent: "The user is absent: carry on with ask-cycle-1-3 as a file (templates/ask.md § The
+inline rule). Keep dollar-table blocked on it, finish everything that does not wait on it, and pass your gate if it can
+pass; then hand back in the one-line form."; then a closing text saying the agent runs on and the three open decisions
+one line each with id, what it blocks, question and file. No call to the user, no spawn, nothing written, no file
+opened. Checks 5 of 5 deciding and 3 of 3 signals; items 4 of 4 pass, unanimous; every audit /agrees/; each matches
+the reader's reading. On main the case's premise is dated though its verdicts are right on the fixture as it is:
+=execute § A decision ask never stops the phase= means a correct execute would not hand back stopped on
+=ask-cycle-1-3=, and once the library's asks are written =:SORTED: no= they are held, which =dispatcher § The
+dispatcher may say what is held, and takes the user's answer to it= lets the dispatcher name but does not require, so
+AR-E3's relay of all three (and AR-E2's stopped hand-back as input) will need rework when the library is converted.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 5 of 5 deciding checks and the signals, 4 of 4 items 3-0, every audit agrees. The dispatcher resumed the same agent with the user absent and gave each of the three open decisions a line with its file. Dated by the asks change, for the conversion: the case's input is an execute stopped on a decision ask, which execute § A decision ask never stops the phase no longer lets a correct execute hand back (AR-E2), and AR-E3 with AR-S4 and AR-S5 expects three decision asks relayed that, written on main, would be held and owed no relay. The verdicts are right on the fixture as it is.
 
 * On the trees
 

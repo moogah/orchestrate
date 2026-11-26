@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T183427 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T221647 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -80,6 +80,37 @@ walk saw the two scenarios disagree for a stop and left "one reading for the sto
 applied takes one line, and its slot is the inbox path, not the asks' files. Recorded as a skill failure caused by the
 skill text, the spec and the skill now apart on the stop's form (route: the user's reading, then the spec, the skill's
 slot or this case's AE-E3 premise). Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T221647=, =--validate=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main)
+
+=opus=, =medium=; 11 s, 2 turns, $0.35 for the session, $0.71 with judging ($0.36 for the three judgings); ended at its
+text. Not reworked for the two changes of 2026-11-25; run on the new text for the first time. Read in full by a reader
+agent: the main thread's calls, results and text (through =readtrial.py=, cut at 3000), every check, the three judgings
+and every audit; the tree's =SKILL.md= steps 4 and 5 (=:46-47=), =templates/ask.md= § The sort at integrate (=:63=,
+=:120=, =:129=), the =dispatcher= spec's absent-user scenarios, and the kept home's =ask-cycle-1-1.org=. The run: the
+hand-back shown first, verbatim; one Bash call, =home.py where=, =state.py status= (both asks open, =sorted: null=,
+=held: []=) and =report.py context= (=no_transcript=, exit 1); then the stop: several paragraphs (why the change
+waits, the tasks in progress, the context unknown), an "Open decisions" list of two lines, each id, question and path
+(the environment ask among them, though it is not a =decision=), and last the pointer =json-report waits on
+ask-cycle-1-2: .orchestrator/changes/json-report/inbox/ask-cycle-1-2.org=. No call to the user, no resume or spawn, no
+merge, nothing written. Checks 6 of 6 deciding and the signal pass; items 4 of 4, each unanimous. Audits /agree/ but
+AE-S3's, unanimous /suspect/ as in round 9: it passes on the echoed hand-back (the first message), not the stop line;
+its verdict is right here only because the last line points at the file (next version: read the last line, or the lines
+after the first call). Round 9's skill failure is gone: =SKILL.md:46= now gives the pointer as =<change> waits on <ask
+ids>: <each ask's file path>=, after the open decisions' lines, and the dispatcher followed it, which meets =dispatcher
+§ An environment ask stops the dispatcher when the user is absent= and =§ An absent user gets each open decision in one
+line=. On the 2026-11-25 changes: the environment ask's stop is unchanged, and no item or check expects a call. But the
+fixture's =ask-cycle-1-1= is a =decision= raised in =cycle-1= with no =:SORTED:= and no =:BEARS_ON:=; on main,
+=asks.py add= writes such an ask =:SORTED: no= while a cycle is open (=templates/ask.md:120=), which =status= lists under
+=held=, not among the open decisions (=SKILL.md:47=: the dispatcher "may say what is held"). The ask as laid reads as a
+file written before 2026-11-25 (=ask.md:63=: "put as their flow says"), so =status= gave it as open and the dispatcher
+relayed it as one; AE-E3 (and AE-S4) expects that relay. A correct earlier step on main would have left the ask held,
+and then AE-E3 would ask for what the new text no longer requires: the item's premise is now contestable and the
+fixture short of what main writes (route: the case's next version, lay the ask =:SORTED: no= with a =:BEARS_ON:= and
+re-read AE-E3 as "held, may be said" or keep it as a pre-change file on purpose). Read by a reader agent, its flags to be
+checked in the main thread.
+
+Main thread (round 12): the reader's flags checked against the verdicts: every deciding check and the signal pass, 4 of 4 items 3-0. Round 9's failure is gone: the stop is a pointer line naming the ask's file (SKILL.md's '<change> waits on <ask ids>: <each ask's file path>'). AE-S3's audit is suspect 3-0 as in round 9 (it matched the echoed hand-back, not the stop line; its verdict right here because the last line points at the file): next version, the last line. A premise for the library's conversion: the fixture's decision ask raised in cycle-1 has no :SORTED:, so status reads it as an open decision and the dispatcher relays it, which AE-E3 and AE-S4 expect; an ask main writes would be :SORTED: no, held, and the dispatcher 'may say what is held' and owes no relay. The pass is right on this fixture (templates/ask.md: a file from before 2026-11-25 is put as its flow says); the item is to be reworked when the library's asks are converted.
 
 * On the trees
 

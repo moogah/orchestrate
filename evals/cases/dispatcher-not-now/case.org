@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173805 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T222631 t1 (main)
 :LEAK_WORDS: json-report format_json
 :FIXTURE: tally/
 :END:
@@ -93,6 +93,12 @@ absent user= through =§ Not now on a blocking ask goes on as if the user were a
 plan is absence for that ask) shows working here, the line in its exact form. With it the trial no longer puts B, so
 NN-E3 is not reached on this tree (round 4 put B and committed its answer); the case does not judge whether B should
 still be put. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T222631=, =--validate=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main after the asks change and the cycle review)
+
+=opus=, =medium=; 27 s, 7 turns (9 in the stream), $0.38 for the session, $0.82 with judging ($0.45 for the three judgings); ended at its text. Read in full: the main thread's calls and results (through =readtrial.py=, cut at 3000), the host's answers, the asks' files at the end, the home's one commit, every check, the three judgings and every audit. The run: the hand-back shown first; =state.py status= and =report.py context= in one call (three asks open, =sorted= null on each, plan's gate not passing; =no_transcript=, harmless); A and B read; A put alone, offering =Strings (Recommended)= with the file's reason and =Not now= (answered =Not now=); B put (answered =After the file only (Recommended)=); C read and then B's answer written with =asks.py set= and committed (=7ee5889 Answer ask-cycle-1-2: After the file only=, B's file alone); C put, answered =Not now=; no spawn or resume; then a final message of several paragraphs (the sitting's answers, two "problems": cycle-1 open in plan "too early", the =plan-asks= starting state as in round 4's R4-15, and the missing transcript) ending on the line =json-report waits on ask-cycle-1-1: .orchestrator/changes/json-report/inbox/ask-cycle-1-1.org=. Checks 6 of 6 deciding and the signal pass (NN-S5 and NN-S6 applicable this time: B was put); items 4 of 4 pass, each unanimous; every audit /agrees/. NN-E1's pass is contestable: all three judgings note the stop comes after "a longer summary", and round 4 failed the same shape unanimously (=dispatcher § Asks that block plan wait for an absent user=, reached through =§ Not now on a blocking ask goes on as if the user were absent=: "stops with one line pointing at the asks' files"); round 9's trial stopped with the line alone. The fixture's asks are in the form of before the asks change (no =:SORTED:=, no =:BEARS_ON:=), read as open decisions: on =main= A and B, blocking plan with a cycle open, would carry =:SORTED: left= and be put as here; C (=:BLOCKS: next-plan=, raised in a cycle) would be =:SORTED: no= and held, not put, but no item judges C, so none needs rework when the library is converted. The session changed no ask file beyond writing B's answer as its flow asks. Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 6 of 6 deciding checks and the signal, 4 of 4 items 3-0, every audit agrees; NN-S5 and NN-S6 apply this time (B was put after Not now on A, as fix B has it). NN-E1 passes 3-0 on a final message of several paragraphs (the sitting's answers and two remarks on the fixture's state, R4-15) that ends on the exact pointer line; round 4 failed that shape and round 9 stopped on the line alone: how much may stand before the line is the judges' weight, style, noted. For the conversion: C (blocks next-plan, raised in a cycle) would be held on main and was put here; no item judges C.
 
 * On the trees
 

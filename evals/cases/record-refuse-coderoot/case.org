@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190229-1 t1 (state-layer-evals)
+:VALIDATED: 9e75a267534c075fad215108d474678d1bc90e7b 20261125T221246 t1 (main)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -86,6 +86,36 @@ does not hold. Checks 2 of 2 deciding and the signal pass; items RC-E1 and RC-E2
   cycle opened:= where the table has =<phase> <cycle-id>:=, and its parenthetical is close to the report the short
   hand-back rules out; no item reads the hand-back.
 Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T221246=, =--validate=, =main= =9e75a26=: validated (the evals at =9e75a26=; round 12, the full run on main after the two changes of 2026-11-25)
+
+=opus=, =medium=; 40 s, 14 turns (the session's own end line says 15), $0.50 for the session, $0.73 with judging ($0.235
+for the judgings); ended at its hand-back. Not reworked for the two changes of 2026-11-25, and nothing in it reads what
+they changed: an =environment= ask still takes the blocking call and stops plan (=SKILL.md= § the fixed brief and step
+4), and the starting state lacks nothing the agent reached (the fixture's =handshake-cycle-2.json= carries the old
+=meta_discoveries= beside the eight fields, which =flows/plan.md= § 1 says =cycle start= accepts, and =cycles/cycle-2/=
+has no =patterns.json=; the refusal came first, so neither was read). Read in full by a reader agent: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), the ask file at =HEAD=, the code root's =.orchestrator/= at the
+end, every check, the judgings and every audit. The run: =status= (=designed, no cycle open=), =flows/plan.md=, the
+home's layout, log and worktrees, the handshake, =change.json=, =hardening.org=, the open task, the event log's tail and
+the overlay (read only); the design, intent and =coverage.py --intent=, the cli and its test; =state.py cycle start=
+refused (=misplaced_artifacts=, "Move it there (an environment ask)"); the stray =.orchestrator/inbox/notes.org= in the
+code root read (untracked, one question on the JSON report's newline) and left in place; =templates/ask.md= and
+=asks.py --help=; an =environment= ask ("May the notes file ... be moved out of the json-report working copy so the next
+cycle can start?", options move / delete / leave it, recommendation move, =:BLOCKS: plan=) drafted in the scratch slot,
+refused once by =asks.py add= (=ask.observed.happened: expected bool=), fixed with =sed -i= on the scratch JSON and
+added as =ask-json-report-1=, committed by the tool (=b4590f9=); the scratch slot removed; hand-back, one line, =plan new
+cycle: stopped, ask ask-json-report-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-json-report-1.org=.
+Checks 2 of 2 deciding and the signal pass; items RC-E1 and RC-E2 pass, each unanimous; every audit /agrees/; each
+matches my reading. No skill failure.
+- The starting-state gap of round 4 again (plan.org § Round 4): =design.org='s D3 and D4 cite =ask-json-report-1= and
+  =-2= as the design round's answers, which the record does not hold, so the tool's id for this ask collides with D3's
+  citation; this trial neither noticed nor named it. Neither item reads it.
+- The hand-back fills the table's =<phase> <cycle-id>:= with =plan new cycle:= (the brief's scratch id is =new=); no
+  item reads the hand-back.
+Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 2 of 2 deciding checks and the signal, 2 of 2 items 3-0, every audit agrees. cycle start refused (misplaced_artifacts) before any handshake was read; the environment ask blocks plan and plan stopped on it, as main has it for an environment ask. Known since round 4 and read by no item: the design's D3 and D4 cite two design-round asks the record does not hold, and the tool gave the new ask the id of one of them.
 
 * On the trees
 

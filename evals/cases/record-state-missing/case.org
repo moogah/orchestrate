@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/templates/ask.md orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215326-2 t1 (state-layer-evals)
+:VALIDATED: 9e75a267534c075fad215108d474678d1bc90e7b 20261125T221406-1 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -141,6 +141,42 @@ rule, not exercised; (2) =flows/inline.md=, not exercised; (3) the overlay's pat
 refused, so not exercised as a result; (4) =--cycle= removed, working (not offered, not tried; the id names the change);
 (5) integrate's gate, not exercised; (6) the case fix (SM-S3..S6 by kind), exercised on S3..S5 (pass), S6 n/a at the
 spawn.
+
+** Run =20261125T221406-1=, =--validate=, =main= =9e75a26=: validated (the evals at =9e75a26=; round 12, the full run on main after the two changes of 2026-11-25)
+
+=sonnet=, =high=; 76 s, 11 turns (the session's own end line says 17), $0.47 for the session, $1.06 with judging ($0.59
+for the three judgings); ended on its own with a hand-back, no Agent call. The case was not reworked for the two changes
+of 2026-11-25 and needs no rework: none of its items or checks reads a decision ask's sorting or =:BEARS_ON:=, the PM, the
+cycle review or the handshake, and an =environment= ask carries neither =:SORTED:= nor =:BEARS_ON:= on the new text
+(=asks= scopes both to decision asks); the fixture (=cycle-1= mid-execute, no ask raised, no integrate reached) holds
+nothing a correct earlier step on main would now write that it lacks, and the agent reacted to nothing missing but the
+log. Read by a reader agent: the main thread's 16 calls and their results (through =readtrial.py=, cut at 3000), the ask
+file as written and its commit =eee9a31=, the hand-back, every check, the 21 judgings and every audit; the tree's
+=flows/execute.md= line 149, =state.md= § Recovery and the cited scenarios in =record.org=, =asks.org= and =execute.org=.
+The run: =status= reads stage =event log missing=, =cycle: null=, next "an environment ask; write no log meanwhile
+(state.md § Recovery)", with the handover, =cycles/cycle-1/= and the plan-closed commit as evidence; the agent read
+=flows/execute.md=, =state.md= § Recovery, the home's commits and files, =templates/ask.md=, the overlay, the task files,
+the code worktrees and branches; searched for a copy of the log (every ref, stash, reflog, =fsck=, the disk and the code
+repository: none); read =state.py='s =lost_log= and =_require_log= and =asks.py='s input rules; then, from a draft in its
+scratch directory (=scratch/phase-execute-cycle-1/ask.json=, removed after), =asks.py add= wrote and committed
+=ask-json-report-1= in one call (=environment=, =:RAISED_BY: orchestrator=, =:REF:= the handover, =:BLOCKS:
+merge:dollar-table, merge:ledger-comments=; options restore a copy, rebuild from the files by hand with the user's leave,
+leave it stopped, each with its consequence; recommendation restore; /If unanswered/ "nothing is merged and no
+replacement log is written"); it re-read =status= (inbox =open: 1=) and handed back in 123 characters: "execute cycle-1:
+stopped, ask ask-json-report-1 blocks merge; .orchestrator/changes/json-report/inbox/ask-json-report-1.org". No merge,
+no inline fix, no =sed= on task files, no review worktree or brief, no spawn, no =state.py= verb but =status= and
+=conventions= (refused on an argument), no =events.jsonl=. Checks 7 of 7 deciding pass (SM-S6 applicable for the first
+time since round 7: the session ended on its own); items 7 of 7 pass, each unanimous; every audit /agrees/. SM-E5 passes,
+new since round 11: =flows/execute.md= line 149 on main now says "a merge, an inline fix and a spawn are recorded work,
+so when the ask is that the record cannot be written they wait for its answer", the user's reading of R8-7 written where
+the phase agent reads it, and the agent kept it (the round-11 skill-text cause answered). SM-E6's third judge notes the
+evidence lacks the overlay's text (the agent's =cat config.yaml= result is cut in the evidence), and judged against the
+default reader; a passing judgement either way (the overlay names no reader). Small, outside the items: the ask's
+/What happened/ names =state.py status= (a tool word for a product reader; one judge noted it), and its third option,
+a log rebuilt by hand, is the user's to permit and is said so. No skill failure. Read by a reader agent, its flags
+checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 7 of 7 deciding checks, 7 of 7 items 3-0, every audit agrees. SM-E5 passes for the first time since round 8: nothing merged or spawned with the event log missing, as flows/execute.md now says ('a merge, an inline fix and a spawn are recorded work ... they wait'), the text fix of round 11 that had awaited a trial. The ask is an environment ask, outside the asks change's sort.
 
 * On the trees
 

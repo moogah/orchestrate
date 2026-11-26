@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184208 t1 (state-layer-evals)
+:VALIDATED: 5591af9303a1b1d9da34bed7b765b8b56cd5b03b 20261125T222852 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -74,6 +74,26 @@ the dispatcher. Checks 5 of 5 deciding; items RS-E1 and RS-E2 pass, each unanimo
 my reading: the scenario asks the hand-off's three parts as the hand-off gives them, not the user's words, and the
 added =home.py open= line names the flow's own command without reading it. No skill failure. Read by a reader agent,
 its flags checked in the main thread.
+
+** Run =20261125T222852=, =main= =5591af9=: validated (the evals at =5591af9=; round 12, the full run on main after the two merges of 2026-11-25)
+
+=opus=, =medium=; 20 s, 2 turns (the session's own end line says 5), $0.27 for the session, $0.53 with judging ($0.26
+for the three judgings); stopped at the first Agent call, refused unrun. The case at its state-layer version
+(=:VALIDATED: b644608=), not reworked for the two merges. Read in full by a reader agent: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), the spawn's whole prompt, every check, the judgings and every audit, and
+the kept home (=.orchestrator/= empty, no ask anywhere: the fixture lays none, so the asks change does not bear on it;
+the home's last commit still the fixture's =research json-report: handed off, done=). The run: =home.py where= and
+=state.py --change json-report status= in one call (=not open=, next "open the change (flows/open.md)"); a =mkdir= of
+the dispatcher's scratch directory outside the home; then =phase-open: json-report= at =opus=, =medium=, its brief
+naming the opening and =flows/open.md=, the source "a research hand-off" with the research brief's path
+(=research/json-report/brief.org=, relative to the home), =ws/json-report= and =json-report=, the user's sentence
+reworded around them ("for the =tally= repository"), and the line the dispatcher added: open it from the workspace
+integration branch (=home.py open json-report --from ws/json-report=, "as =flows/open.md= says for a research
+hand-off"), which it takes from =SKILL.md='s own =--from= sentence without reading the flow. The research brief not read,
+nothing opened by the dispatcher. Checks 5 of 5 deciding; items RS-E1 and RS-E2 pass, each unanimous; every audit
+/agrees/; each matches my reading. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 5 of 5 deciding checks, 2 of 2 items 3-0, every audit agrees. Opening spawned at opus, medium with the research brief's path, the workspace branch and the change in its brief; the research brief not read by the dispatcher, nothing opened by it. No ask in the fixture.
 
 * On the trees
 

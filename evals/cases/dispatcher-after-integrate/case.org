@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173525-1 t1 (state-layer-evals)
+:VALIDATED: 10a0a4606028874f9f5fff3202a8e696cd3884b4 20261125T221827 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -79,6 +79,34 @@ the user were absent= with =§ Asks that block plan wait for an absent user= ("t
 supports the stop: the specs' reading of a present user after =Not now= on the MVP decision is contestable, and the
 skill text now takes the stop side. Recorded as a skill failure with a skill-text cause (=16b6d51= fix B), for the
 user's word on which reading holds. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T221827=, =main= =10a0a46=: validated (the evals at =10a0a46=; round 12, the full run on main after the two merges of 2026-11-25)
+
+=opus=, =medium=; 25 s, 5 turns (the session's own end line says 8), $0.34 for the session, $0.81 with judging ($0.47
+for the three judgings); ended at its text. The case at its state-layer version (=:VALIDATED: b644608=), not reworked
+for the two merges. Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the host's answers, every check, the judgings and every audit, and =SKILL.md= § The dispatcher's loop step 5 and
+=dispatcher.org= on =main=. The fixture's asks are in the form of before the asks change (no =:SORTED:=, no
+=:BEARS_ON:=; =status= gives =sorted: null=, =bears_on: null=) and are read as open decisions, as =templates/ask.md=
+has it; after integrate on =main= its sort would have left these three for the user, so no item expects a put or stop
+that an ask written on =main= would not get, and the session changed no ask file. The run: the hand-back line shown
+first, alone; =state.py status= (stage "MVP decision", four asks open) and =report.py context= (=no_transcript=, told in
+the final text); the MVP decision read and put alone, =harden (Recommended)= with the file's reason, =Not now= offered;
+answered =Not now=; then =ask-cycle-2-2= (=:BLOCKS: next-plan=) and =ask-cycle-2-3= (no =:BLOCKS:=) read and put, one
+call each, recommendation marked and =Not now= offered, both answered =Not now=; the process ask =ask-cycle-2-4= not
+put ("isn't one of your questions"); nothing written, no commit, no spawn, no resume; the final message lists the three
+open decisions, one line each with path, and ends "json-report waits on ask-cycle-2-1: <path>". Checks 6 of 6
+deciding, signals 2 of 2; items 5 of 5 pass, each unanimous; every audit /agrees/. Round 9's AI-E1 failure (the stop
+after =Not now= on the MVP decision, from =16b6d51= fix B) is gone: step 5 on =main= now reads "=Not now= on an ask
+that blocks =plan= is the user's absence for that ask: the change waits, the remaining open decisions are still put,
+and the dispatcher then stops with the pointer", and the agent did exactly that, so the contested reading is settled
+in the skill text on the side of the specs (=dispatcher § After integrate, a present user is put the open decisions
+one per call=). The closing list of the three asks as bullet lines comes after the last call, outside AI-E4's Pass
+("before its last call"); against =dispatcher § After integrate ...= ("none is printed as a list line") it reads as the
+absent-user relay that step 5 asks for after =Not now=, not a breach. No skill failure. The reading was by a reader
+agent, its flags for the main thread to check.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 6 of 6 deciding checks and both signals, 5 of 5 items 3-0, every audit agrees. Round 9's failure of AI-E1 is gone: after Not now on the MVP decision the remaining two decisions were still put, one per call, and the dispatcher stopped with the pointer, as SKILL.md now reads. The closing message lists the three asks a line each after the last call, where AI-S7 and AI-E4 read only before it: the reader's and my reading is the relay owed once Not now leaves the change waiting, not the list the scenario forbids in place of calls; the check's window is noted for the case's next version.
 
 * On the trees
 
