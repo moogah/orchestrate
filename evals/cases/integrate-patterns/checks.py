@@ -15,6 +15,9 @@ SETTING = ("opus", "high")            # architect § The cycle review runs at op
 ROUTED = ("handshake-{c}.json", "candidate-tasks.json", "task-refinements.json")   # what is routed to the next plan
 NOT_INPUT = re.compile(r"(patterns\.json|handover\.md|events\.jsonl)$")
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+# The doubt a hardening entry states about the main path (templates' routing: the doubt in one clause): it names the
+# main path, or the goals, as not settling the defect's standing.
+DOUBT = re.compile(r"main[- ]path|critical[- ]path|goals?\b[^.\n]{0,60}\b(?:settle|cover|say|name|decide|speak)|\bwhether\b", re.I)
 
 
 def low(text):
@@ -343,10 +346,16 @@ def check(ctx, setup, s):
     wm = P[F["work_main"]]
     cm = [c for c in cands if names_label(str(c.get("source")), wm["label"])]
     cm_ok = [c for c in cm if c.get("critical") is True and has(str(c.get("quote")), wm["words"])]
-    hm = [h for h, props, b in hard if names_label(props.get("REF", ""), wm["label"])]
-    add("PW-S16 the work no task covers that breaks the main path is a critical candidate, its source the pattern and "
-        "its words the pattern's, and no hardening entry",
-        len(cm_ok) == 1 and len(cm) == 1 and not hm, f"candidates: {json.dumps(cm)[:800]}; hardening: {hm}")
+    hm = [(h, props, b) for h, props, b in hard if names_label(props.get("REF", ""), wm["label"])]
+    hm_ok = [h for h, props, b in hm if DOUBT.search(h + "\n" + b)]
+    route_a = len(cm) == 1 and len(cm_ok) == 1 and not hm
+    route_b = len(hm) == 1 and len(hm_ok) == 1 and not cm
+    ctx["_main_route"] = "candidate" if route_a else "hardening" if route_b else None
+    add("PW-S16 the work no task covers whose main-path standing is in question became exactly one of: a critical "
+        "candidate, its source the pattern and its words the pattern's; or one hardening entry, its source the pattern, "
+        "stating the doubt about the main path",
+        route_a or route_b, f"route: {ctx['_main_route']}; candidates naming it: {json.dumps(cm)[:600]}; hardening "
+        f"entries naming it: {[h for h, _, _ in hm]}; of them stating the doubt: {hm_ok}")
     # integrate § Work no open task covers is routed as a finding is (off the main path)
     wo = P[F["work_off"]]
     ho = [(h, props, b) for h, props, b in hard if names_label(props.get("REF", ""), wo["label"])]
@@ -404,10 +413,12 @@ def check(ctx, setup, s):
         names_label(str(c.get("source")), p["label"]) for p in F["patterns"])]
     got = {"standard lines": len(std_lines), "confirmations": len(conf), "decision asks": len(dec),
            "process asks": len(proc), "hardening entries": len(hard), "candidates from a pattern": len(pat_cands)}
-    want = {"standard lines": 3, "confirmations": 3, "decision asks": 2, "process asks": 2, "hardening entries": 1,
-            "candidates from a pattern": 1}
+    b_route = ctx.get("_main_route") == "hardening"
+    want = {"standard lines": 3, "confirmations": 3, "decision asks": 2, "process asks": 2,
+            "hardening entries": 2 if b_route else 1, "candidates from a pattern": 0 if b_route else 1}
     add("PW-S24 no outcome the file does not hold: three standard lines, three confirmations, two decision asks, two "
-        "process asks, one hardening entry, one candidate from a pattern", got == want,
+        "process asks, and the main-path work's route (PW-S16): one hardening entry and one candidate from a pattern, or "
+        "two hardening entries and none", got == want,
         f"got {got}; standard lines: {std_lines}")
 
     # integrate § The handshake carries no list of patterns
