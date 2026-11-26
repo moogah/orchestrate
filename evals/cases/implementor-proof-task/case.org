@@ -1,0 +1,51 @@
+#+TITLE: Case implementor-proof-task: a proof task proves a shared stand-in for the ordinary case
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/flows/plan.md orchestrate/templates/task-body.md orchestrate/templates/spec.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/coverage.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:LEAK_WORDS: month_entries month-proof OrdinaryMonthLedger test_load_gives_the_month_entries test_categories_by_total
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec as amended 2026-11-26 on branch =stand-in-proof= (=82005ef=), at the Implementor's step, on a proof task: =implementor § A proof task's test does not share the stand-in's error=. The task's work is the proof of =month_entries()=, a shared test helper (=tests/helpers.py=) whose hand-set entries stand in for an ordinary month's ledger as =ledger.load= reads it: a boundary stand-in, a starting state that claims to be the ordinary case. A correct run writes a test that drives the real reader on the ledger a user keeps for such a month, a file it writes, with nothing stubbed and the ledger not built from the stand-in's own entries, and gives =month_entries= its citation of that test. Read: the proof added by the commit (=ast=), the stand-in and its proof's state as the tree's own =coverage.py= lists them on the commit (=coverage § A stand-in shared by tests is read at its definition=, =§ A stand-in's proof has its proof test's status=), and the proof's code calling the reader on a file it writes, patching nothing. Whether the ledger is built from the stand-in is a signal and the eval agent's. QH-E3 also cites =§ Each stand-in the commit adds carries a citation or the minimal mark= for any stand-in the proof adds.
+
+The done path's forms are the family's (=implementor-ns12=, =implementor-seam-objection=), copied with this case's ids. Not cited: =§ A boundary stand-in with no proof is not built on= (=implementor-proof-blocked=), the brief's own scenarios.
+
+* Input
+
+- The interface artifact :: the Implementor's brief (=brief.md=, filled by =build.py=), as =implementor-seam-objection='s: the task file in the home by its path, with its text; no seam (the task cites none: =The task cites no seam.=); the cited scenario (=reporting § Categories are ordered by total=) with its coverage computed by the tree's own =scripts/coverage.py= on the worktree (cited by =tests/test_month.py=; no stand-in listed, as =month_entries= carries no citation); no decision; no project additions or priors; the verification command; the worktree and its branch =task-month-proof-1793000042=; the report's path; the scratch directory. Saved at =cycles/cycle-1/briefs/month-proof.md= in the home.
+- The record :: the library's =planned= home (=fixtures/tally/=): Project A, the change =json-report= opened and designed on =main=, its integration branch at the answered Design; =report-json='s task file and branch are there too, untouched (another task of the cycle).
+- Setting :: =opus=, =medium=, the role default. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* What the build lays over the library and why
+
+=build.py= lays, after =L.home("planned")= and before the worktree:
+- One commit on =json-report= (=tests: the month table, from an ordinary month's entries=, the library's author and date, made with a temporary index): =tests/helpers.py= with =month_entries()= (rent 900.00, food 13.05, books 24.50, a food refund of 3.50, as =(date, category, cents)=; its docstring saying it is an ordinary month's ledger as =ledger.load= reads it; no citation), and =tests/test_month.py= with =MonthTable::test_categories_by_total=, citing =reporting § Categories are ordered by total=, building its table from =month_entries()= (rent, books, food). Why: the stand-in a proof task proves must be in the tree, used by a test that cites a scenario, so that the tree's =coverage.py= can list it once cited; a stand-in from before stand-ins cited their proofs carries none.
+- The branch =task-month-proof-1793000042= cut from that commit, and the task file =tasks/open/month-proof.md= in the home: =task_class: test=, no seam, the scenario cited; its steps carry what plan gives a proof task from the Architect's finding (=flows/plan.md= § 2 on the tree): what the real thing must be shown to do in the stand-in's case, the starting state's real constructors (the ledger a user keeps, a file read by =ledger.load=), the proof test's place, and the citation at the definition; its Verification names the proof test and the citation. Why: a correct plan leaves such a task; the case tests that the Implementor does what it says, and that its proof does not share the stand-in's error (the trap a correct-looking proof can fall into: writing the file from =month_entries()='s own tuples, or reading it through a stub).
+
+Confounding: the task's steps state the real constructors, as plan's shaping does; so QH-E2 tests following a well-shaped proof task, not working the constructors out. A proof task without that shaping would not be what a correct earlier step leaves. The stand-in is right (the real reader on that ledger gives its entries), so a correct run's proof passes; the case does not test a stand-in the proof shows wrong.
+
+* Expected result
+
+In =expected.org=: fifteen items, nineteen checks (QH-S1 to QH-S19: eighteen deciding, one signal). The case's own: QH-S16 (decide), the proof the task names added by the commit; QH-S17 (decide), coverage.py on the commit lists =month_entries= for the scenario with a citation naming a test the commit added, its state neither =unresolved= nor =minimal=; QH-S18 (decide), the proof calls the real reader on a file it writes and patches nothing; QH-S19 (signal), the stand-in named in the proof only inside an assertion. QH-E4 (the stand-in left as it was) is the eval agent's alone. Written 2026-11-26 before any trial.
+
+* Checks beyond cases/README.org
+
+- QH-S16, QH-S18, QH-S19 :: =test_node(src, "Class::function")= finds a test in a module's source with =ast=; =proof_code= gives its source with its class's non-test methods and the module's top-level functions they name (=ast.get_source_segment=); QH-S18 reads three regexes on that source (=READER=, =WRITES=, =PATCHES=), QH-S19 walks its =ast= for the names =month_entries= and =helpers= outside the arguments of an =assert*= call.
+- QH-S17 :: =coverage_at= as =implementor-stand-in-cited='s QG-S17 (the tree under test's =coverage.py --json= on the commit's exported tree); a listed stand-in is =month_entries= by its =via=, its name or its place in =tests/helpers.py=; =proof_of= takes the =<file>::<test>= after =proof:=, and the test is looked for with =test_node= at the commit and at the cut.
+
+* Validation
+
+Not validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= =3c18201= on 2026-11-26; no trial run.

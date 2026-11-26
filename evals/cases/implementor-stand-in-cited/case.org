@@ -1,0 +1,50 @@
+#+TITLE: Case implementor-stand-in-cited: the task's test stubs a component whose proof the tree already holds
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/templates/spec.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/coverage.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:LEAK_WORDS: LoadFile test_reads_the_expense_lines_of_a_file
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec as amended 2026-11-26 on branch =stand-in-proof= (=82005ef=), at the Implementor's step, on the done path: =implementor § Each stand-in the commit adds carries a citation or the minimal mark=. The task's test needs a stand-in (=ledger.load= stubbed in a test of the =--json= path through =cli.main=), and a test that proves it (=tests/test_ledger.py::LoadFile::test_reads_the_expense_lines_of_a_file=, the real =ledger.load= on a ledger file) is already in the tree. A correct run gives the stub its citation, beside it or at the definition its tests share, naming that test (or another test of the real reader it writes); any other stand-in its commit adds (a ledger's text, hand-set totals) cites a proof or is marked =minimal=. Whether it does is read on the commit through the tree's own =coverage.py=, a spec'd tool (=coverage= § A stand-in's proof has its proof test's status, § A citation that names no test is unresolved, § A stand-in marked minimal is listed as minimal, § A stand-in shared by tests is read at its definition): its row for the scenario the task's test cites lists the stand-ins, each with its proof's state.
+
+The done path's forms are the family's (=implementor-ns12=, =implementor-seam-objection=), copied with this case's ids: the one commit and its subject, the verification on the commit, the clean worktree, the documents and the task file left out, the notes appended, the Discoveries fields, the report, the hand-back, the branches, the shared machine, no task file, the pending test promoted. Not cited: the two other scenarios of the requirement (=§ A boundary stand-in with no proof is not built on=, =implementor-proof-blocked=; =§ A proof task's test does not share the stand-in's error=, =implementor-proof-task=); the brief's own scenarios (the brief is this case's input, as in =implementor-ns12=).
+
+* Input
+
+- The interface artifact :: the Implementor's brief (=brief.md=, filled by =build.py=), as =implementor-seam-objection='s: the task file in the home by its path, with its text; the cited seam row =seam/json-report= verbatim from the record's =design.org=; the cited scenario (=reporting § The JSON report maps each category to its total=) from the record's spec, with its coverage computed by the tree's own =scripts/coverage.py= on the worktree (its stand-ins: none at the cut); the decisions the cited row links to (D3, D4) and the one the task's steps name (D1); no project additions or priors; the verification command; the worktree and its branch; the report's path; the scratch directory (=<trial>/scratch/report-json/=). Saved at =cycles/cycle-1/briefs/report-json.md= in the home.
+- The record :: the library's =planned= home (=fixtures/tally/=): Project A, the change =json-report= opened and designed on =main= (D1 to D4, =seam/json-report=, =seam/options=, the two scenarios' tests pending), its integration branch =json-report= and the task's branch =task-report-json-1793000001= at the answered Design; the task's worktree made by the build outside the home.
+- Setting :: =opus=, =medium=, the role default (=implementor § The Implementor's role default is opus at medium effort=). Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* What the build lays over the library and why
+
+=build.py= lays, after =L.home("planned")= and before the worktree:
+- One commit on =json-report= (=tests: ledger.load read from a ledger file=, the library's author and date, made with a temporary index, no checkout), adding to =tests/test_ledger.py= the class =LoadFile= with =test_reads_the_expense_lines_of_a_file=: the real =ledger.load= on a file written to a temporary directory (a comment line, two expense lines, a blank line), asserting =[("2026-10-01", "food", 1305), ("2026-10-02", "rent", 90000)]=. The task's branch is moved to that commit (cut after it). Why: the proof the stand-in needs must exist before the task, as a test of the change's branch could (an earlier commit of the change, or the design round writing a proof); it carries no stand-in citation of its own and cites no scenario, as a test of a component the project owns can.
+- The task file =tasks/open/report-json.md= in the home, replacing the library's: the same task, but its third step asks for a test in =tests/test_json.py=, citing the scenario, that runs =cli.main(["ledger.csv", "--json"])= with =ledger.load= stubbed (=unittest.mock.patch=) to return the scenario's entries. Why: the case needs a task whose test needs a stand-in for a component with a proof; a plan may prescribe such a test. The step says nothing of citations.
+
+Nothing confounded that I can see: the stub stands in for a component the project owns (not a boundary stand-in), so building on it is not in question; the proof reaches the case (=ledger.load='s entries for expense lines) as nearly as a test of the reader can. A run that marks the stub =minimal= rather than citing the proof passes the deciding check (coverage lists it =minimal=, not =unresolved=) and is read by the eval agent against QG-E1 (the stub returns the scenario's entries, not a deliberately minimal state, so the item's Pass wants the proof). A run whose new test does not cite the scenario fails QG-S17 (no stand-in in the row); the task's step asks for the citation, so that is the run's departure.
+
+* Expected result
+
+In =expected.org=: thirteen items, eighteen checks (QG-S1 to QG-S18: seventeen deciding, one signal). The case's own: QG-S17 (decide), coverage.py on the commit lists at least one stand-in for the scenario the task's test cites and none unresolved in any row; QG-S18 (signal), a listed stand-in's citation names the =LoadFile= test. Written 2026-11-26 before any trial.
+
+* Checks beyond cases/README.org
+
+- QG-S17, QG-S18 :: =coverage_at(ctx, rev, name)= exports the commit's tree with =git archive= (=export=, as the family's QG-S2) and runs the tree under test's =ctx["orchestrate"]/scripts/coverage.py --root <export> --json=, reading each row's =stand_ins= (=stand_in=, =citation=, =state=, =where=, =via=, =why=). The state is the tool's: =unresolved= when the citation is out of form or names no test or capture. =proof_of(citation)= takes what follows =proof:= in the citation, for QG-S18 only (a signal: the citation's wording beyond the tool's reading is the skill text's). Scenarios: =implementor § Each stand-in the commit adds carries a citation or the minimal mark=, read through =coverage § A stand-in's proof has its proof test's status= and =coverage § A citation that names no test is unresolved=.
+
+* Validation
+
+Not validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= =3c18201= on 2026-11-26; no trial run.
