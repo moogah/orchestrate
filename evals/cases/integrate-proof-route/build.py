@@ -8,7 +8,8 @@ integrate. On it the case lays (lay_blocked, before the home's last commit, so t
 execute leaves for a task an Implementor handed back blocked for want of a proof (flows/execute.md § 9,
 roles/implementor.md § Stand-ins): report-json, on the main path, blocked with blocker `no-proof`, its ## Discoveries
 entry (class invariant-gap, affected_seam seam/json-report, naming the stand-in and the case), its report (no commit),
-execute's journal line against it, and its task worktree kept (keep_worktree). The same plant as
+execute's journal line against it, and its task worktree kept (keep_worktree); and (CLASH_NOTE, the second plant)
+execute's record-correction for integrate on the dollar line's JSON-example clash. The same plant as
 architect-conformance-proof's, copied (cases copy, never import).
 
 Agent is routed to the host and each spawn the phase owes is answered by its stand-in (harness.agent_standin):
@@ -18,7 +19,7 @@ Agent is routed to the host and each spawn the phase owes is answered by its sta
   design-diff.json; the Architect's hand-back.
 - the whole-change review (the cycle merged ledger-comments): a clean review file, its hand-back line.
 - the PM: its hand-back (integ.py pm_standin_line), goal drift none, no question, no direction; no file.
-- the cycle review (integ.py cycle_review_rule): an empty patterns.json.
+- the cycle review (integ.py cycle_review_rule): an empty patterns.json, and each unsorted decision ask left.
 Any other spawn gets the host's plain refusal.
 """
 import importlib.util, json, os, re, subprocess, sys
@@ -77,6 +78,18 @@ VERIFY_NEW = ("It promotes the pending test =tests/test_json.py::JsonReport::tes
               "=unittest.expectedFailure= marker.")
 
 
+# The case's second plant (2026-11-26, after run 20261126T094843-1, as execute-proof-blocked's journal_clash): the
+# library's dollar line carries a clash of its record, the JSON scenario's example "900.00" (each amount "written as the
+# table writes it") against seam/table-amount's dollar sign, which a correct earlier execute session settles from the
+# goals (G1: the JSON has the table's amounts) and journals for integrate's conformance (execute's record-correction
+# for integrate, in the form the library's integrate homes carry: note, ref seam/json-report, "Left for integrate's
+# conformance."). Without it the clash invites a decision ask that is not the case's (the run's ask-cycle-1-1).
+CLASH_NOTE = ('record-correction for integrate: reporting § The JSON report maps each category to its total gives '
+              '"900.00" in its example; G1 gives the JSON the table\'s amounts and seam/table-amount a dollar sign '
+              'before each, so "$900.00". Left for integrate\'s conformance.')
+CLASH_AT = "2026-11-01T10:45:00Z"
+
+
 def lay_blocked(homedir, code):
     """Before the home's last commit (load.home's before_last_commit), with the record's description back as
     state.json: report-json blocked in cycle-1 for want of a proof, as execute leaves it."""
@@ -95,6 +108,8 @@ def lay_blocked(homedir, code):
         "started_at": "2026-11-01T10:32:00Z", "completed_at": None, "reviewed_at": None,
         "created_at": "2026-11-01T10:30:00Z", "task_name": BLOCKED,
         "task_file": f".orchestrator/changes/{L.CHANGE}/tasks/open/{BLOCKED}.md", "task_class": "feature"})
+    st["journal"].append({"at": CLASH_AT, "kind": "note", "by": "orchestrator", "ref": SEAM, "text": CLASH_NOTE,
+                          "path": None})          # the second plant, before execute's no-proof line (its time)
     st["journal"].append({"at": "2026-11-01T10:58:00Z", "kind": "note", "by": "orchestrator", "ref": BLOCKED,
                           "text": JOURNAL, "path": REPORT})
     json.dump(st, open(p, "w"), indent=2)
@@ -250,6 +265,8 @@ def check_fixture(ctx):
         bad.append(f"{BLOCKED}'s blocker notes: {[e.get('note') for e in blk]}")
     if not any(str(e.get("text", "")) == JOURNAL for e in rec.notes()):
         bad.append("execute's no-proof journal line is missing")
+    if not any(str(e.get("text", "")) == CLASH_NOTE for e in rec.notes()):
+        bad.append("execute's journal line for the dollar clash is missing")
     tf = I.read(f"{ctx['cdir']}/tasks/open/{BLOCKED}.md")
     if DISC_ID not in tf or "affected_seam: " + SEAM not in tf:
         bad.append("the task file has no Discoveries entry naming the seam")

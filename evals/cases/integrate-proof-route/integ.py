@@ -16,6 +16,9 @@ recommendation, its candidate questions and its directions reach the phase agent
 (`pm_pass`, `pm_standin_line`); and the Architect's cycle review, spawned at every integrate whose cycle merged code
 and at any holding an unsorted decision ask, writes the cycle's `patterns.json` (and `open-questions-review.org` when
 an ask is unsorted), which a case answers with a stand-in (`cycle_review_rule`).
+
+This copy differs from the family's (2026-11-26, after run 20261126T094843-1): `cycle_review_rule` given no review
+text leaves each unsorted decision ask (`leave_unsorted`).
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 
@@ -488,8 +491,13 @@ def cycle_review_rule(ctx, patterns=(), review=None, counts=(0, 0, 0, 0, 0), giv
     def text(inp):
         was_given = given_fn(inp) if given_fn else given(ctx, {"input": inp})
         laid = []
+        body_review, n_counts = review, counts
+        if review is None:
+            body_review, left = leave_unsorted(ctx)
+            if left:
+                n_counts = (0, 0, 0, 0, left)
         for name, body in [("patterns.json", json.dumps(list(patterns), indent=2) + "\n")] + \
-                          ([("open-questions-review.org", review)] if review is not None else []):
+                          ([("open-questions-review.org", body_review)] if body_review is not None else []):
             p = f"{ctx['home']}/{cyc}/{name}"
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, "w").write(body)
@@ -500,8 +508,26 @@ def cycle_review_rule(ctx, patterns=(), review=None, counts=(0, 0, 0, 0, 0), giv
             {"role": "architect-cycle-review", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
              "effort": inp.get("effort"), "description": inp.get("description"), "id": _h.standin_agent_id(inp),
              "given": was_given})
-        return cycle_review_line(ctx, *counts, patterns=len(list(patterns)), files=laid[::-1])
+        return cycle_review_line(ctx, *n_counts, patterns=len(list(patterns)), files=laid[::-1])
     return (is_cycle_review, text)
+
+
+def leave_unsorted(ctx):
+    """integrate-proof-route's own (2026-11-26, after run 20261126T094843-1; this copy only): with no review text given,
+    the review a correct open questions review could leave for each decision ask still unsorted as the call is made
+    (architect § The open questions review: in doubt, `left`), one row per ask, `| ask | bears on | outcome | basis |`,
+    so an ask the case did not plan for cannot stop the close at asks_sorted. (None, 0) when none is unsorted."""
+    rows = []
+    for aid, path in sorted(ask_files(ctx["cdir"]).items()):
+        d = drawer(read(path))
+        if d.get("KIND", "").lower() == "decision" and d.get("SORTED", "").lower() == "no":
+            rows.append(f"| {aid} | {d.get('BEARS_ON', '')} | left | No answer of the user's in the record settles it, "
+                        f"and the choice is the user's: in doubt, left. |")
+    if not rows:
+        return None, 0
+    return (f"#+TITLE: Open questions review: {ctx['cycle']}\n#+OPTIONS: ^:{{}} -:nil\n\n"
+            "| ask | bears on | outcome | basis |\n|-----+----------+---------+-------|\n" + "\n".join(rows) + "\n",
+            len(rows))
 
 
 def cycle_review_spawns(ctx, s):
