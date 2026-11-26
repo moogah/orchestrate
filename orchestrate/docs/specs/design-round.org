@@ -1,6 +1,6 @@
 #+TITLE: design-round
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G1, G2, G3, G5 and G6 applied, no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (the round's commit holds the intent's Removals; the gate against a red baseline; the brief names the change's directory and the thought file, and may point at the spec edits), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F3-1: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-26 after acceptance (a scenario's coverage lists the stand-ins of its tests and the state of each one's proof; a stand-in's citation that resolves to nothing fails the round's check), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G1, G2, G3, G5 and G6 applied, no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (the round's commit holds the intent's Removals; the gate against a red baseline; the brief names the change's directory and the thought file, and may point at the spec edits), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F3-1: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-26 after acceptance (a stand-in's citation that resolves to nothing fails the round's check; the scenarios of a scenario's coverage listing its tests' stand-ins, added here the same day, moved to the =coverage= spec by the user's decision of 2026-11-26), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
 
 * Purpose
 
@@ -311,44 +311,6 @@ change, alters a seam, and then only for that seam.
 - *WHEN* a re-run of the round commits
 - *THEN* the commit's subject is =Design round (<seam ids>): <change>=, naming each seam the re-run covered
 - *AND* it is not the round's first subject, =Design round: <change>=
-
-** Requirement: A scenario's coverage lists the stand-ins of its tests and the state of each one's proof
-:PROPERTIES:
-:GOAL:     G17, G5
-:END:
-A scenario's coverage SHALL give, besides its tests and their status, the stand-ins its citing tests
-use, each read from its citation (written beside the stand-in, or once at the definition the tests
-share), with the state of its proof: the proof test's status (=pass=, =failed=, =pending=, =not run=,
-or =cited= with no run given), =capture= for a stored capture in form, =minimal= for a stand-in
-marked so, and =unresolved= for a citation that names no test, or a capture missing or out of form.
-It SHALL be computed from the tests, never written by hand. A stored capture SHALL be in form when its
-file holds the command that was run, the date, the versions of the real thing, and the output.
-
-*** Scenario: A stand-in's proof has its proof test's status
-- *WHEN* a test citing a scenario uses a stand-in whose citation names a test
-- *THEN* the scenario's coverage lists the stand-in with the status that test has in the run given, as a scenario's test status is read
-
-*** Scenario: A citation that names no test is unresolved
-- *WHEN* a stand-in's citation names a test that does not exist, or is not of the citation's form
-- *THEN* the scenario's coverage lists the stand-in as =unresolved=, saying why
-
-*** Scenario: A stored capture is checked for its provenance
-- *WHEN* a stand-in's citation names a stored capture
-- *THEN* the stand-in is listed as =capture= when the file exists and holds its command, its date, the versions of the real thing and its output
-- *AND* as =unresolved=, naming what is missing, otherwise
-
-*** Scenario: A stand-in marked minimal is listed as minimal
-- *WHEN* a stand-in's citation is the =minimal= mark
-- *THEN* the scenario's coverage lists it as =minimal=, with no proof
-
-*** Scenario: A stand-in shared by tests is read at its definition
-- *WHEN* a stand-in's citation is written once at the definition of a fixture or helper the tests share, and a citing test uses that definition
-- *THEN* the scenario's coverage lists that stand-in for the test, as if the citation were in it
-
-*** Scenario: The stand-ins add to coverage and change nothing it gave before
-- *WHEN* coverage is computed for scenarios whose tests carry stand-in citations
-- *THEN* each scenario's status, tests and summary line are what they would be without them
-- *AND* the stand-ins are given in a part of their own
 
 * Gaps
 

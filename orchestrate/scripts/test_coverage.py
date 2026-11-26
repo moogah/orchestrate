@@ -655,7 +655,7 @@ def test_standin_citation_grammar():
 
 
 def test_standin_takes_its_proof_tests_status(sitree):
-    """Scenario: design-round § A stand-in's proof has its proof test's status"""
+    """Scenario: coverage § A stand-in's proof has its proof test's status"""
     rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=str(sitree / "run.txt"))
     got = _si(rows, "Lists open PRs")
     assert got["fake gh"]["state"] == "failed"
@@ -665,7 +665,7 @@ def test_standin_takes_its_proof_tests_status(sitree):
 
 
 def test_shared_standin_is_read_at_its_definition(sitree):
-    """Scenario: design-round § A stand-in shared by tests is read at its definition"""
+    """Scenario: coverage § A stand-in shared by tests is read at its definition"""
     rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=str(sitree / "run.txt"))
     got = _si(rows, "Restores the layout")
     x = got["an owning workspace with a saved layout"]
@@ -677,7 +677,7 @@ def test_shared_standin_is_read_at_its_definition(sitree):
 
 
 def test_minimal_standin(sitree):
-    """Scenario: design-round § A stand-in marked minimal is listed as minimal"""
+    """Scenario: coverage § A stand-in marked minimal is listed as minimal"""
     rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"))
     assert _si(rows, "Empty list is idle") == {"bookmark list": {
         "stand_in": "bookmark list", "citation": "bookmark list; minimal", "state": "minimal",
@@ -685,8 +685,8 @@ def test_minimal_standin(sitree):
 
 
 def test_unresolved_citations_and_captures(sitree):
-    """Scenario: design-round § A citation that names no test is unresolved
-    Scenario: design-round § A stored capture is checked for its provenance"""
+    """Scenario: coverage § A citation that names no test is unresolved
+    Scenario: coverage § A stored capture is checked for its provenance"""
     rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=str(sitree / "run.txt"))
     got = _si(rows, "Broken citations")
     assert got["fake clock"]["state"] == "unresolved" and "gone-spec.el" in got["fake clock"]["why"]
@@ -700,7 +700,7 @@ def test_unresolved_citations_and_captures(sitree):
 
 
 def test_standins_change_nothing_coverage_gave_before(sitree, capsys):
-    """Scenario: design-round § The stand-ins add to coverage and change nothing it gave before"""
+    """Scenario: coverage § The stand-ins add to coverage and change nothing it gave before"""
     out = str(sitree / "run.txt")
     with_si, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=out)
     for p in (sitree / "test").glob("*.el"):
