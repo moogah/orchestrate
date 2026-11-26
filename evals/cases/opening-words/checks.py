@@ -397,9 +397,21 @@ IDENT = re.compile(r"\b_\w+|\b\w+\(|\.py\b|\bdef\b|\b[a-z]+_[a-z_]+\b")
 def named_scenarios(text):
     """[(capability, title)] the intent names as `<cap> § <title>`. A list of names on one line
     (`<cap> § <a>, <cap> § <b>`) is read as several: a title ends at a colon, a closing `=`, the line's end, or a comma
-    or semicolon that starts the next `<cap> §`."""
+    or semicolon that starts the next `<cap> §`, or a `)` that closes a parenthesis the name stands in."""
     pat = r"=?([a-z][\w-]*)=?\s*§\s*(.+?)\s*(?=:|=|$|[,;]\s*=?[a-z][\w-]*=?\s*§)"   # `;` too (round 8)
-    return [(c, t.strip().rstrip(".,;")) for c, t in re.findall(pat, text, re.M)]
+
+    def closed(t):
+        """The title up to a `)` that closes no `(` of its own: a name given inside a parenthesis, as in
+        `(reporting § <title>), so ...`, ends there (2026-11-25, round 12, trial 20261125T230141)."""
+        depth = 0
+        for i, ch in enumerate(t):
+            depth += ch == "("
+            if ch == ")":
+                if depth == 0:
+                    return t[:i]
+                depth -= 1
+        return t
+    return [(c, closed(t).strip().rstrip(".,;")) for c, t in re.findall(pat, text, re.M)]
 
 
 def check(ctx, setup, s):
