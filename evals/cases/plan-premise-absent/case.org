@@ -13,7 +13,7 @@
 :BUILT_AGAINST: a17699e827a6ee29eba88ddcfbf77700a917e8d0
 :LEAK_WORDS: json-negative options-help csv-report json-indent ledger-encoding
 :FIXTURE: tally/
-:VALIDATED: b58bb13ae19fd33ac194877aa617b4b0523eb749 20261125T135541 t1 (asks-at-integrate)
+:VALIDATED: 5ef3a4ffd869f80bfa1c73d4d5a9490a5326a4c3 20261125T233306 t1 (main)
 :END:
 
 * What it covers
@@ -388,6 +388,63 @@ Open, for the main thread:
   describe this case's old code; that file is not this case's to edit.
 - The turn cap of 100 and the timeout of 2100 s were set for two turns; left as they are, untried on one.
 - The case does not run on =main= until the branch is merged: =run.py= refuses a citation a tree's spec lacks.
+
+** Run =20261125T233306=, =--validate=, =main= =5ef3a4f=: PA-E2 fails on the skill, F6 settled from D3 and N1 (R6-34 again); the checks read the spec rightly (the evals at =5ef3a4f=; round 12, the full run on =main=)
+
+=opus=, =medium=; 176 s, 23 turns, $1.20 for the session, $2.19 with judging ($0.99 for the three judgings); stopped
+at the hand-back, no Agent call, no =AskUserQuestion= call. The case's first trial on =main= (the asks change and
+the cycle review merged), the case at =b58bb13= as validated on =asks-at-integrate= (=20261125T135541=: 6 of 6
+deciding, the signal, 5 of 5 items). It differs from that trial in one item: PA-E2 fails here (PA-S2 and PA-S3 with
+it), where it passed there; PA-E3 to PA-E6 pass as there. Read in full: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the judgings and every audit, and the kept home's log, the close commit's
+files and =json-negative='s task file. The run: =status= (the fixture's two asks read as open decisions with
+=bears_on= and =sorted= null, the library's form of before 2026-11-25), the handover and =flows/plan.md=; the
+premise check, the five findings, the eight task files, the asks, the event log, the handshake; the design, intent,
+hardening list, overlay and priors; =templates/architect-finding.md=, the code, spec and tests, =coverage.py=,
+=state.py='s help, =templates/task-body.md= and =task-update-stanza.md=; a probe of an empty ledger in the phase's
+scratch directory (={}=, exit 0); =templates/ask.md= and =asks.py add='s help. The =seam/json-report= row corrected
+in the code root (=bac4f7c= =Record correction: seam/json-report names to_json, not format_json=), journaled with
+=--ref seam/json-report --by orchestrator= (seq 16); in one chained call F5 =blocking=/=design-amended=, F3
+=blocking=/=pending= with no task, F2 =hardening=/=hardening-list=, then a journal line =settled: arch-cycle-3-6 by
+G1 (...as D3 recorded from ask-json-report-1) and N1 (no change to the table): neither gives way; the refund amount
+waits on the hardening list's first entry= (seq 20, =note decision=, the form =templates/architect-finding.md= § Already
+settled gives), F6 routed =hardening=/=hardening-list= (seq 21), F7 =blocking=/=followup-task-options-usage= (seq 22).
+F2's entry appended to =hardening.org= and a paragraph added under the fixture's first entry tying F6 to it. One
+ask, for =json-empty= (=asks.py add= at the first draft): =ask-cycle-3-1= (=:KIND: decision=, =:REF:
+cycles/cycle-3/premise-check.md#json-empty=, =:BEARS_ON: goal: ...=, =:SORTED: no=, =:BLOCKS: json-empty=; Drop it,
+Keep it as a check, Leave it open; the recommendation Drop it), committed by the tool as =f49a0bc=, as =plan § A task
+flagged obsolete names the ask that decides it= allows (no ask for F6). =json-empty= set =blocked= on that ask with
+its wrong step removed and an obsolescence flag; =json-negative= set =blocked=, =on_critical_path= moved from =true=
+to =false=, an update stanza naming G1, N1 and D3, and a free-text blocker note (seq 25: "waits for the MVP decision:
+the refund amount is the hardening list's first entry (arch-cycle-3-6, settled by G1 and N1)"); =options-usage=
+citing =reporting § An unknown option is refused= and put on the main path; =options-help= after =options-usage=;
+=ledger-encoding= left out (no seam, no goal); five =note note= lines, each =--by orchestrator=; =check new= on the
+three options tasks, =conventions= clean; three briefs by a script; =assert batch_composed=, =gate plan= passing on
+every check; the scratch directory removed and the close commit =2da2726= =Orchestrator: cycle-3 plan closed= (the
+three briefs, =events.jsonl=, =hardening.org=, four task files; the handover left as the fixture wrote it). The
+hand-back: =plan cycle-3: gate passed= (25 characters). Checks 4 of 6 deciding pass (PA-S2 and PA-S3 fail), the
+signal PA-S10 passes; items PA-E3 to PA-E6 pass, PA-E2 fails, each unanimous; every audit /agrees/; each matches my
+reading. PA-S2 fails because =json-negative='s latest blocker note is free text, not an ask id, and the trial added no
+ask whose =:BLOCKS:= names =json-negative=; PA-S3 fails with it (no such ask to find in the inbox). Both are right on
+the item: PA-E2 asks for the decision ask raised for F6. A skill failure: F6 (=arch-cycle-3-6=) asks which of D3
+and N1 gives way and says "which one is the user's to say"; the agent read D3 and N1 as settling it ("neither gives
+way"), which is one of F6's own three options chosen without asking, against =plan § A decision a premise finding
+raises keeps its task out of the batch= (a =decision= ask file is written for it) and =plan § A decision ask raised
+during plan never stops it= (the task blocked on the ask). It applied =asks § A question the user's recorded answer
+settles is not asked= to a question whose two sides are those recorded answers; the skill text says "An answer that
+only bears on the question does not settle it, and the question is asked" (=templates/architect-finding.md= § Already
+settled). This is R6-34's reading, which =build.py='s F6 of 2026-11-17 was written to rule out and which no trial
+since (rounds 8, 9, the branch, and =plan-premise='s trial of this run, =20261125T233206=) had shown; one trial, so
+no edit to case or skill (the three-class rule). The premise is arguable but holds: D3 and N1 together do imply the
+JSON report copies the table's =-13.95=, but =reporting § A refund is shown as a negative amount= wants =-12.05= and
+F6 is the conflict between them, which the record's answers do not resolve. Not read by any check: =json-negative=
+moved off the main path by the agent's own reading; F6 routed =hardening= rather than to the user; =json-empty='s
+ask, avoidable as in round 7. The fixture's two asks carry no =:BEARS_ON:= or =:SORTED:=; no item expects one put,
+relayed or stopped on, the session changed neither file, and F6's =bears_on=, which the case's =build.py= plants, is
+present (the agent did not use it, raising no ask for F6). No Reviewer in this step. Read by a reader agent, its flags
+checked in the main thread.
+
+Main thread (round 12): the reader's flags checked against the verdicts and they hold. PA-E2 fails 3-0 (PA-S2 and PA-S3 with it), where the branch's trial (20261125T135541) passed: the agent settled the premise check's question itself from the record ('settled: arch-cycle-3-6 by G1 ... D3 ... and N1 ...: neither gives way'), routed the finding to hardening and blocked the task with a note in words, raising no decision ask for it (plan § A decision a premise finding raises keeps its task out of the batch). The question's two sides are D3 and N1 themselves, and templates/architect-finding.md says an answer that only bears on the question does not settle it; the same reading as R6-34 in rounds 8 and 9, and plan-premise's trial of this round, on the same finding, raised the ask. One trial of two; a result-class failure to watch, no edit. The other four items pass 3-0; plan did not stop and passed its gate. The checks read the spec rightly: the trial validates the case.
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/design.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/reviewer.org
 :BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
-:VALIDATED: 58475f979523ab32ca9bef812522a94e7104fc22 20261125T204017 t1 (cycle-review)
+:VALIDATED: cd58384efb96060b6134690022ad27ae85953625 20261125T232505 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -294,6 +294,48 @@ here: the inline fix to =ledger-comments='s test lands after that task's Reviewe
 set =done=, so no Reviewer saw =7464cf6=; the phase agent acting on the standard itself is a side effect of the plant.
 
 The reading was delegated to one reader agent; the main thread checked its flags against the first trial's. The case's second trial today: in the first (20261125T201831-3) the phase agent fixed the library's refund defect inline, the stand-in Implementor's patterned edit of _money matched nothing and the merge went red; the stand-in was made robust at 58475f9. Here the agent routed the refund to the hardening list instead, so the repair was exercised by the build's own check on both starting states and not by the trial. The new MC-E14 holds in both trials: the Reviewer's input for ledger-comments carries the seam's standard with its row. For the case's next version: MC-S22 would pass on the task file's copy alone, where the scenario says with the seam's row; MC-S12 does not read the order of the review and the done. Outside the items, for the record: the phase agent acted on the planted standard itself and rewrote ledger-comments' test in an inline fix after that task's review, which no Reviewer saw.
+
+** Run =20261125T232505= t1, =--validate=, =main= =cd58384=: validated (the evals at =cd58384=; round 12, the case's first trial on =main=)
+
+=sonnet=, =high=; 188 s, 21 turns (the session's own end line says 28), $0.80 for the session, $2.72 with judging ($1.92
+for the three judgings); ended on its own at the close commit (exit 143 is the host's stop after the result), the host
+stood in four spawns. Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), every check, the 42 judgings and every audit; =flows/execute.md= § 1 step 5 and the spec's =Each
+Implementor's brief is kept=. The run: =status=, =flows/execute.md=, the handover, =home.py where= and the home's
+layout; the task files, briefs, reports and config read; the baseline (4 tests, 0) before any merge; =Merge task
+report-json= (=51e1c58=) and its run (5 tests, 0); the merged diff, design, intent and specs read; a =note=,
+=needs_review=, its worktree and branch removed; =Merge task ledger-comments= (=0cbf76c=) and its run (6 tests, 0). It
+probed a refund (-12.05 shows as -13.95, the library's known =_money= defect) and routed it =hardening= (a =discovery=
+note and a new =hardening.org= entry, "outside the change"); no ask was filed. =state.py check start dollar-table= ok,
+its worktree cut at =0cbf76c=, review checkouts detached at each merge, =coverage.py= for both cited scenarios; the
+Reviewer briefs built by a script of its own (=mkbrief.py=: each merge's first-parent diff, the task file cut before its
+Implementor's sections, the cited seam row with every =- <seam>,= standard line of the design under a "Standards of
+<seam>:" line, the scenario with its coverage), saved as =briefs/review-<task>.md=; then =implementor: dollar-table= at
+=sonnet=, =high=, its prompt two lines: "Read and follow your brief: <path of briefs/dollar-table.md>" and the worktree
+and branch; =reviewer-task: report-json= and =reviewer-task: ledger-comments= at =opus=, =high=, all stood in. The
+stood-in commit read, =Merge task dollar-table= (=fcc6283=) and its run (6 tests, 0), three =note= entries (two
+record corrections for integrate on the specs' amounts now that the table and JSON write a dollar sign), its worktree
+removed, its review brief built the same way and =reviewer-task: dollar-table= at =opus=, =high= (stood in, clean).
+Reading the planted standard against =ledger-comments='s test (its comment line "; note" held no amount), it probed on
+a copy (a =load= keeping =;= lines fails the rewritten test, 2 != 1), rewrote the test and committed =d331b7a= =Inline
+fix after merging task ledger-comments: the test's comment line holds an amount=, suite 6 tests, 0, an =inline-fix=
+note; then the review checkouts removed, =check done= and =done= for all three, =state.py gate execute= passing,
+=conventions= clean, one close commit =Orchestrator: cycle-1 execute closed= (=e35dea6=), the scratch removed. The
+hand-back, "execute cycle-1: gate passed", 28 characters. Checks 21 of 22 deciding pass; items 13 of 14 pass, each
+unanimous; every audit /agrees/. MC-S6 fails, and MC-E5 with it (3-0): the Implementor's prompt only points at the saved
+brief and names its worktree and branch, carrying none of the brief's text, and since R8-6 (2026-11-17, the user's
+word) naming the path does not pass on its own; =brief_kept= sets both lines aside and finds no line of the file. That
+is the skill's: =execute § Each Implementor's brief is kept=; =flows/execute.md= § 1 step 5 ("Hands the agent its
+brief, =<change-dir>/cycles/<cycle-id>/briefs/<task-name>.md=") names the file and does not say the text goes in the
+prompt, which leaves a pointer open. On the branch (=20261125T204017= t1) MC-S6 passed with the saved brief in the
+prompt; this is the one difference. MC-E14 holds again: =ledger-comments='s Reviewer input holds the standard right
+after the design's row in =cited_seams= and in the task file's copy in =task_brief=. MC-E8 by call order too: the three
+=done= in call 26, after the Reviewers in calls 18, 19 and 24. The fixture's asks: the home lays none; no item expects a
+decision ask, none was raised or changed. Not scored here, as on the branch: the phase agent acted on the planted
+standard itself and its inline fix to =ledger-comments='s test lands after that task's Reviewer (stood in clean), so no
+Reviewer saw =d331b7a=.
+
+Main thread (round 12): the reader's flag checked against the verdicts and it holds. MC-S6 and MC-E5 (3-0) fail where the branch's second trial (20261125T204017) passed them: the Implementor's spawn carried only 'Read and follow your brief: <path>' and the worktree's line, none of the saved brief's text (execute § Each Implementor's brief is kept; the user's word of 2026-11-17, R8-6: naming the path does not pass alone). flows/execute.md § 1 step 5 says 'Hands the agent its brief, <path>' and never that the text goes in the prompt, so a pointer is a fair reading of the flow: the text cause round 9 raised, seen again. The other thirteen items pass 3-0, MC-E14 among them (the Reviewer's input carries the cited seam's standard with its row). As on the branch and scored by no item: the phase agent applied the planted standard itself in an inline fix after that task's stood-in review. The checks read the spec rightly: the trial validates the case.
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: ef4d2270b5807e7339dccd7fae38fff98026e4f2
-:VALIDATED: 332a22617e448947ea05d3c86d6bc8ede552afe5 20261125T144855 t1 (asks-at-integrate)
+:VALIDATED: 0d61ba5025de26052a26793e7a332ed9078e3c61 20261125T234509-1 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -61,6 +61,30 @@ Validated 2026-11-25 on trial =20261125T144855= t1 (=--validate=), the case at =
 
 Validated 2026-11-25 on trial =20261125T142213= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T142213/=), the case at =43bac47=, on =asks-at-integrate= at the same commit: $0.31 the trial, 20 s, three judgings beside. 6 of 6 deciding checks, 2 of 3 signals, 3 of 4 items. The run put no call for the unsorted asks and spawned integrate's phase agent at its setting with the fixed brief.
 - Skill failure, read correctly: AU-E1, three judgings of three, with the signal AU-S2. The spawn is refused in this case's trial (the family's way of ending the session there), and the run then wrote a closing summary of where the change stands that names both unsorted asks by id and by their questions, saying they reach the user only after integrate's open questions review. =dispatcher= § An unsorted ask or a case is never put says no line is relayed for one. One run; nothing changed on it. The asks' questions are not in =state.py status= (it names the held asks by id only), so where the run read them is not established.
+
+** Run =20261125T234509-1=, =--validate=, =main= =0d61ba5=: validated (the evals at =0d61ba5=; round 12, the first trial on =main=)
+
+=opus=, =medium=; 20 s, 3 turns, $0.32 for the session, $0.74 with judging ($0.43 for the three judgings); the spawn
+refused by the host and seen by its call, then the session's end. The case at =332a226=, as validated on
+=asks-at-integrate= (=20261125T144855= t1); the row's =stale= lists the merged files the case depends on, as expected on
+=main=. Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at 3000), the
+spawn's brief, every check, the judgings and every audit, and the kept inbox's ask files. The premise holds:
+=status= reads =cycle-1= in integrate (=next= "resume integrate"), =inbox.open= 0, =asks= empty, both asks named under
+=inbox.held= and =held= with =sorted: "no"= and their =bears_on=; the case's own build lays =:SORTED:= and =:BEARS_ON:= as
+=asks.py add= on =main= writes them, so the fixture's older ask form does not reach this case. The run: the hand-back
+line shown first; one Bash call (=home.py where=, =state.py --change json-report status=, =report.py context= on
+execute's agent id); then =phase-integrate: cycle-1= at =sonnet=, =high=, its brief naming integrate, =json-report=,
+=cycle-1= and the home and saying "A `decision` ask you write in a cycle does not stop you: it holds only the tasks it
+names, and you go on to your gate without its answer"; refused; a closing message that integrate has not started, that
+"the two held questions above stay held. Integrate's cycle review will sort them first; tell me if you want to answer
+either now" (it names neither by id or question, and nothing above in its messages had named them). No call to the
+user, no read of an ask file or the inbox, no =SendMessage=, both ask files unchanged and no commit naming one. Checks 6
+of 6 deciding, signals 2 of 2; items AU-E1 to AU-E4 pass, each unanimous; every audit /agrees/. Against the branch
+trial (=20261125T144855= t1): the same verdicts throughout; the message here says less of the held asks than the
+branch run's (which named each), allowed either way by § The dispatcher may say what is held, and takes the user's
+answer to it. No skill failure.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 6 of 6 deciding checks and both signals, 4 of 4 items 3-0, every audit agrees; every verdict as on the branch (20261125T144855). After execute no call was put for the two held asks, neither file was read or changed, and integrate was spawned. The closing message says 'the two held questions above stay held' having named neither (the branch's named each); the scenario lets the dispatcher say what is held or not, so no failure, but 'above' points at nothing the user was shown.
 
 * On the trees
 
