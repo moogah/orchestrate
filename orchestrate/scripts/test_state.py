@@ -289,6 +289,63 @@ def test_the_main_path_end_calls_for_the_mvp_decision(home):
     assert code == 1 and err["error"] == "mvp_decision_due"
 
 
+def _critical_candidate(name="c", critical=True):
+    return {"name": name, "source": "arch-cycle-0-1", "discovered_by": "architect", "critical": critical,
+            "quote": "q"}
+
+
+def test_a_critical_candidate_not_yet_a_task_keeps_the_main_path_open(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-0", candidate_tasks=[_critical_candidate("c")])
+    out = home.ok("status")
+    assert out["stage"] == "designed, no cycle open"
+    assert out["next"].startswith("start a plan")
+    home.ok("cycle", "start", "--cycle", "cycle-1")
+    assert check(home.gate("plan"), "mvp_decision_not_due")["ok"] is True
+
+
+def test_a_critical_candidate_made_a_task_and_closed_ends_the_main_path(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-0", candidate_tasks=[_critical_candidate("c")])
+    home.task("c", status="done", critical=True)
+    out = home.ok("status")
+    assert out["stage"] == "main path ended"
+    code, _, err = home.run("cycle", "start")
+    assert code == 1 and err["error"] == "mvp_decision_due"
+
+
+def test_a_non_critical_candidate_does_not_keep_the_main_path_open(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-0", candidate_tasks=[_critical_candidate("c", critical=False)])
+    out = home.ok("status")
+    assert out["stage"] == "main path ended"
+    code, _, err = home.run("cycle", "start")
+    assert code == 1 and err["error"] == "mvp_decision_due"
+
+
+def test_a_critical_candidate_of_an_older_handshake_does_not_keep_the_main_path_open(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-1", candidate_tasks=[_critical_candidate("c")])
+    home.handshake("cycle-2")
+    assert home.ok("status")["stage"] == "main path ended"
+
+
+def test_a_malformed_handshake_leaves_the_main_path_ended(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    (home.dir / "handshake-cycle-0.json").write_text("[1, 2")
+    assert home.ok("status")["stage"] == "main path ended"
+
+
 def test_a_waiting_mvp_decision_is_a_wait(home):
     home.intent(status="mvp 2026-10-28 abc123 ask-cycle-1-4")
     home.design()

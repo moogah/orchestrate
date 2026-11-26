@@ -726,13 +726,30 @@ def bearing_problem(ch, ask):
             f"{b!r}")
 
 
+def waiting_critical_candidates(ch):
+    """Names of the newest handshake's candidates with `critical` true that are not yet a task file of the
+    change (open or closed); [] when there is no handshake or it cannot be read."""
+    handshakes = ch.handshakes()
+    if not handshakes:
+        return []
+    try:
+        candidates = json.load(open(handshakes[-1][1])).get("candidate_tasks") or []
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return []
+    tasks = ch.tasks()
+    return [c.get("name") for c in candidates if isinstance(c, dict) and _truthy(c.get("critical"))
+            and c.get("name") not in tasks]
+
+
 def main_path_ended(ch, intent=None):
-    """No open task on the main path, at least one on it, and no mvp or done status."""
+    """No open task on the main path, at least one on it, no mvp or done status, and no critical candidate of
+    the newest handshake still waiting to become a task (integrate's MVP rule, flows/integrate.md § 9)."""
     intent = intent or ch.intent()
     if intent["status"][:1] in (["mvp"], ["done"]):
         return False
     on_path = [t for t in ch.tasks().values() if _truthy(t["fm"].get("on_critical_path"))]
-    return bool(on_path) and all(t["fm"].get("status") in CLOSED for t in on_path)
+    return (bool(on_path) and all(t["fm"].get("status") in CLOSED for t in on_path)
+            and not waiting_critical_candidates(ch))
 
 
 def _hardening_entries(ch):
@@ -1041,7 +1058,8 @@ def evaluate_gate(ch, cycle, phase):
                     drift.append(f"goal-drift ask {a.id}'s answer names none of revise/split/abandon/continue")
         put("goal_drift_signed_off", drift, "no goal-drift ask waits on the user")
         put("mvp_decision_not_due", ["the main path has ended: integrate's MVP decision comes first"]
-            if main_path_ended(ch) else [], "an open task remains on the main path, or none is on it yet")
+            if main_path_ended(ch) else [],
+            "an open task remains on the main path, none is on it yet, or a critical candidate waits to become a task")
     elif phase == "execute":
         problems = [] if batch else ["no batch: no task brief under " + ch.rel(os.path.join(ch.cycle_dir(cycle), "briefs"))]
         for n in batch:
