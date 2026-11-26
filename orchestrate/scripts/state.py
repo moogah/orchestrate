@@ -1046,6 +1046,15 @@ def evaluate_gate(ch, cycle, phase):
                [f"{n} cites no seam" for n in batch if n in tasks and not _names(tasks[n]["fm"].get("cites_seams"))]),
             "the design needs no seam: no task need cite one" if seamless
             else "every task in the batch cites at least one seam")
+        held = {}
+        for a in ch.asks():
+            if a.status not in ("applied", "declined", "superseded"):
+                for t in a.blocks:
+                    held.setdefault(t, []).append(a.id)
+        put("batch_not_blocked",
+            [f"{n} is status: blocked" for n in batch if tasks.get(n, {}).get("fm", {}).get("status") == "blocked"]
+            + [f"{n} is blocked by {', '.join(held[n])}, not applied" for n in batch if n in held],
+            "no task in the batch is blocked or named by an ask not yet applied")
         put("follow_ups_name_their_source",
             [p for n in batch if n in tasks for p in provenance_problems(ch, n)],
             "every follow-up in the batch names discovered_from and discovered_by")
