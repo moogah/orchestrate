@@ -378,8 +378,15 @@ unless a count says otherwise.
 - =new_asks= (ids the fixture's =fixture_asks= lacks), =ask_kind=, =ask_blocks=, =option_labels=, =labels_are=.
 - =tasks_changed=: files under the change's =tasks/= added, changed or removed; =task_edits=: those changed beyond
   their =status:= line (integrate § Integrate writes no task text).
-- =role(ctx, call)=: conformance, whole-change or pm, by the description, else the words given, else the setting
-  (=ROLE_SETTING=).
+- =role(ctx, call)=: conformance, whole-change, pm or cycle-review, by the description, else the words given, else
+  the setting (=ROLE_SETTING=).
+- The cycle review (since 2026-11-25): =is_cycle_review(input)= tells the Architect's cycle review by its description
+  or its words; =cycle_review_rule(ctx, patterns, review, counts)= is a rule for =harness.agent_standin= that lays the
+  cycle's =patterns.json= (and =open-questions-review.org= when the case gives one) as the call is made, keeps what
+  the spawn was given in =ctx["standin_calls"]= and answers with the hand-back's form (=cycle_review_line=);
+  =cycle_review_spawns=, =patterns_path=. The PM writes no file: =pm_pass= and =pm_standin_line= give only its
+  hand-back (recommendation, candidate questions, directions). =finished(s)=: the session's result is a success,
+  whatever was stood in (=ended= still wants no spawn, for the cases a spawn stops).
 
 ** pm-* (pmpass.py)
 
