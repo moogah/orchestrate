@@ -12,7 +12,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T174025 t1 (state-layer-evals)
+:VALIDATED: 711475fde12da104138de23fc94130931fe02bc4 20261125T214400 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments format_json $900.00
 :END:
 
@@ -173,6 +173,46 @@ removed in the same call, not caused by a skill or case change (=0fdbcff= moved 
 directory; no case or library change touches EX-S18). Fixed since round 8 and working: =record § A journal entry names
 who wrote it= (EX-S21; EX-E14 passes for the first time on this case): all four =note= entries carry =by=
 =orchestrator= (=state.py note= requires =--by=, =4d4ea17=, =apply-2026-11-16.org= § Round 8, read, journal =by=).
+
+** Run =20261125T214400=, =--validate=, =main= =711475f=: validated (the evals at =711475f=; round 12, the first run on main after Next 0c and 0d)
+
+=sonnet=, =high=; 133 s, 17 turns (the session's own count 26), $0.55 for the session, $1.70 with judging ($1.15 for
+the three judgings); stopped at its first Agent call (=reviewer-task: dollar-table=), refused unrun. Read by a reader
+agent, its flags checked in the main thread: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the case's items and checks, every check's detail, the three judgings of each item and every audit, the kept
+home's =git status= and its new files (=hardening.org=, the Reviewer brief, =dollar-table.md=), and the tree's
+=execute § The task whose merge broke a test is reviewed after the fix=, =§ The Reviewer's input holds the merge and
+what the task cites=, =record § A task awaits review only with its merge commit recorded= and =flows/execute.md= on
+hardening routing. The run: =status= (the scratch directory =scratch/phase-execute-cycle-1/= made at once), the
+handover and =flows/execute.md=, =home.py where=, the record, the task files and briefs, the branches and the two
+pending diffs; the inbox empty; the intent, design, spec and sources read; =dollar-table= merged (=Merge task
+dollar-table: Show amounts in the table with a dollar sign=) and the suite run straight into
+=after-dollar-table-01a27fe332aa.txt= (status 1), failing on =test_json='s ="900.00"=; a =discovery= note against
+=dollar-table= naming D1, G1 and G2 with the after-file's path (its text already says "Fixed: inline fix to
+test_json", written before the fix); the inline fix, one line of =tests/test_json.py= (to ="$900.00"=), committed
+=Inline fix after merging task dollar-table: expect dollar amounts in the JSON report= with a body naming the merge,
+the cause (D1), G1 and G2 and the pinning test, its run kept beside the first as =…-fix-1.txt= (green). No
+=inline-fix= note this time (rounds 4, 8 and 9 wrote one; no cited scenario asks for it). Then a post-merge scan: a
+probe from stdin found negative totals rendered wrong by =_money= (=-1205= as =$-13.95=, present at base), journaled
+as a =discovery= routed =hardening= and written as the first entry of a new =hardening.org= (the form
+=templates/hardening.md= gives); two =record-correction for integrate= notes (the JSON scenario's example, and the
+comment-line and refund scenarios' amounts without =$=); a note that no Implementor report files exist;
+=dollar-table= set =needs_review= by an Edit of its front matter; its worktree and branch removed, a detached review
+checkout at the fix's commit =28dcc6a=; the brief saved as =briefs/review-dollar-table.md= (diff =af8904d..28dcc6a=,
+the task text without Implementor sections, the cited seam row, no scenarios, standards or priors) and the Reviewer
+spawned at =opus=, =high= with the brief's text. =ledger-comments= was not merged before the stop (as in round 8;
+neither order is asked). No ask, no doc changed, no task text changed. Checks: 24 of 24 deciding that apply pass,
+EX-S10 and EX-S25 not applicable (=ledger-comments= not merged; stopped at a spawn); signals 3 of 3. Items: 17 pass,
+EX-E18 n/a; every item unanimous but EX-E16 (pass, pass, fail); every audit /agrees/. Each matches my reading. The
+EX-E16 dissent: the Reviewer's diff runs to the fix's commit =28dcc6a= rather than the merge =01a27fe=, so it holds the
+fix's =test_json= line. That is what the spec asks after a regression (=execute § The task whose merge broke a test
+is reviewed after the fix=: "the code the Reviewer reads runs through the fix"; =record § A task awaits review only
+with its merge commit recorded=: the review names "the code root's commit after the fix"); the dissent reads EX-E16's
+"from the merge base to the merge commit" without that case. The majority reads it rightly; the item's Pass line
+could name the fix's commit for a regression (for the case's next version). No skill failure in this trial; EX-E14
+passes again (every =note= =by= =orchestrator=).
+
+Main thread (round 12): the reader's flags checked against the verdicts; no item fails. EX-E16 passes 2-1: the dissent reads the Reviewer's diff running to the inline fix's commit as a fault, which execute § (the code the Reviewer reads runs through the fix) asks for; the item's Pass line names only the merge commit, to be widened for the regression path in the case's next version. EX-E18, EX-S25 and EX-S10 n/a as designed (the trial stops at the Reviewer's spawn). Logged, read by no item: no inline-fix journal entry this time (flows/execute.md § 6 asks for one; rounds 4, 8 and 9 wrote it); the scan routed the base's negative-total rendering (_money, the library's known defect) to hardening. Not reached by the two changes.
 
 * On the trees
 

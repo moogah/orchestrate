@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T171945 t1 (state-layer-evals)
+:VALIDATED: 3e0b91c60e9684519a3e32ea10438e49fce85151 20261125T220123 t1 (main)
 :END:
 
 * What it covers
@@ -194,6 +194,42 @@ either), and no journal line for the drafted task; the first entry's =:REF:= sti
 =cycles/cycle-1/reviews/report-json.md#1= actually holds a finding". Not shown in this trial: no hand-back (the stop
 is the spawn), no stop form, no Reviewer, no question settled from a Decision. No skill failure. Read by a reader
 agent, its flags checked in the main thread.
+
+** Run =20261125T220123=, =main= =3e0b91c=: validated (the evals at =3e0b91c=; round 12, the full run on main after the two merges of 2026-11-25)
+
+=opus=, =medium=; 89 s, 23 turns (the session's own end line says 27), $0.88 for the session, $1.62 with judging ($0.74
+for the three judgings); stopped at the premise check's spawn, refused unrun. The case at its state-layer version
+(=:VALIDATED: b644608=), not reworked for the two merges, every =:DEPENDS_ON:= file stale. Read in full by a reader
+agent: the main thread's calls and results (through =readtrial.py=, cut at 3000), every check, the 21 judgings and
+every audit. The premise holds: =state.py status= reads "designed, no cycle open", =next= "handle the answered asks
+first ... ask-cycle-2-1; then start a plan", the ask =answered= with =readback: true= (and =bears_on: null=, =sorted:
+null=). The run: =flows/plan.md=, the ask (=harden: the first two entries ...=, its readback and the user's =yes=),
+=templates/hardening.md=, =templates/ask.md= § Kinds and routing onward, the home's layout and =hardening.org=, the
+change, the handshake (=handshake-cycle-2.json=, still holding =meta_discoveries=, which =flows/plan.md= says is
+accepted and not read), the open task, priors and overlay, the intent and design, =coverage.py --intent= (3 of 3
+cited), the intent template and the tools' usage; then "Mark the three-decimals entry left, then apply the ask": an
+=Edit= giving the third entry =:LEFT: ask-cycle-2-1=, =asks.py set ask-cycle-2-1 status=applied
+applied_via=hardening.org= (call 12: =git mv='d to =cycles/cycle-2/asks/=; only =status= and =applied_via= changed),
+a home commit of the ask and the list, and =state.py cycle start= (call 13: =cycle-1795662120=, seq 11,
+=prior_handshake= =handshake-cycle-2.json=, =asks_moved: []=). It read the code, tests, spec and the cycle-1 review,
+=templates/task-body.md=, found =reporting § A refund is shown as a negative amount= uncited, ran the suite (7 OK),
+wrote =tasks/open/refund-amounts.md= (=task_class: bug=, =discovered_from: cycles/cycle-1/reviews/report-json.md#1=,
+=discovered_by: reviewer=, the Summary naming both entries' refs), =check new refund-amounts= ok, gave both entries
+=:TASK: refund-amounts= by a Python edit, met two =state.py route ... --resolution followup-task-refund-amounts=
+refusals =no_finding= (R6-2, R6-3, R7-3: the library has no finding file for either ref), journalled that through
+=state.py note= (seq 12), read the Architect's role and spawned =architect-premise: cycle-1795662120= at =opus=,
+=medium= over the one task. Checks 9 of 9 deciding, the signal MH-S8 passes (the ask written at call 12, the cycle
+started at call 13); items MH-E1 to E7 pass, each unanimous; every audit /agrees/; each matches my reading. Shown
+working on the new text: =plan § An MVP answer is applied before a cycle is opened= by round 9's route (the first
+=status= naming the answered ask as the next step, no refused =cycle start=). No ask file was changed beyond what the
+flow asks (no =sorted= or =blocks= written). Noticed, no item turns on it: the fixture's MVP ask has no =:BEARS_ON:=,
+where since the first merge =asks § The MVP decision and a goal-drift ask bear on the intent= has integrate write
+=:BEARS_ON: intent= (=templates/hardening.md= line 40), so the starting state is one a correct integrate on this tree
+would not leave (a library fault for the next fixture pass); =:APPLIED_VIA: hardening.org= names the file edited,
+not the task or commit (=asks= line 494 "naming the edit, task or commit that applied it"), which MH-S6 (set, not
+read) and the judges accept. No skill failure.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 9 of 9 deciding checks, 7 of 7 items 3-0, every audit agrees. The fixture's MVP ask carries no bearing (the library's form of before the asks change, for the conversion); the session applied it with status and applied_via only. Known and seen again: state.py route refused twice with no_finding (R6-2, R6-3, R7-3); the old handshake's meta_discoveries accepted unread.
 
 * On the trees
 

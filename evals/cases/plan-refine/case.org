@@ -13,7 +13,7 @@
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: json-zero json-help json-sign json-pretty json-escape
 :FIXTURE: tally/
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T181126 t1 (state-layer-evals)
+:VALIDATED: 0562dba3b3fd8c583b5f9150c9530f518158106c 20261125T220424 t1 (main)
 :END:
 
 * What it covers
@@ -184,6 +184,55 @@ audit. The case and its build are unchanged since round 7 (R7-8's repair not yet
 - Confounded by the fixture, as in rounds 4 and 7 (R4-2, plan.org § Decided 2026-11-14): PR-E8 (=plan § A task
   carried over after a failure keeps its setting=); =json-escape='s override, whose reason is an outcome, removed.
 - No skill failure in this trial. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T220424=, =--validate=, =main= =0562dba=: validated (the evals at =0562dba=; round 12, the first run on main since the two 2026-11-25 merges)
+
+=opus=, =medium=; 110 s, 20 turns (the session's result says 23), $0.86 for the session, $1.81 with judging; stopped at
+the premise check's spawn, refused unrun. Read in full: the main thread's calls and results (readtrial, cut 3000), the
+handshake, the task-file script and the event log's added entries as the trial printed them, every check, the three
+judgings and every audit. The case and its build are unchanged since round 9 (=ea038b8=; R7-8's and R4-2's repairs not
+yet made); every =:DEPENDS_ON:= file is stale against =:BUILT_AGAINST:=, as the merges leave every plan case.
+- The run: =status= (=designed, no cycle open=; next: "handle the answered asks first ...: ask-cycle-2-2; then start a
+  plan"), =flows/plan.md=, the inbox, the ask template's answer protocol, =handshake-cycle-2.json=, the task files, the
+  hardening list, overlay, design, intent, code, tests, spec, both reviews, =coverage.py=, =json-escape='s history and
+  the stanza and body templates. Then, before =cycle start=, in one call: appended a =## Cycle 3 updates= stanza to
+  =json-help= carrying the answer ("Yes"), set =ask-cycle-2-2= =applied= (=APPLIED_VIA= =tasks/open/json-help.md=,
+  moved by =git mv= to =cycles/cycle-2/asks/=), and committed the two (=ask-cycle-2-2 applied: json-help names --json
+  in the usage line=). Then =cycle start= (=cycle-1795662329=, from cycle 2's handshake); one script: the stanza
+  heading given the cycle id, a =## Cited seams= section added to each task, appended stanzas on =json-zero= ("cycle-2's
+  =design_diff= is empty: no row was amended ... none on the steps") and =json-sign= ("the cited review records no
+  finding #1, and =format_json= at HEAD still calls =_money=, so the claim is left to this plan's premise check"),
+  =json-pretty= set =blocked= with an obsolescence stanza naming =ask-cycle-2-1=, =json-escape= set =ready= with its
+  =agent:= block removed. Then =blocker json-pretty ask-cycle-2-1= and five =note= lines with =--by orchestrator=
+  (=refined <task>: append= for four; =json-escape=: "in-place (agent block dropped: its reason cited the cycle-2
+  failure ...)"); the first try failed on a quoted command in a zsh variable and was rerun inline. The premise check
+  spawned =architect-premise: cycle-1795662329= at =opus=, =medium=, over =refuse-options=, =json-help=, =json-zero=,
+  =json-sign= and =json-escape=, leaving =json-pretty= out ("blocked, out of the batch").
+- Checks: 14 of 17 deciding pass (PR-S2, S4, S9 fail); the signal passes. Items 8 pass (PR-E1, E3, E5, E6, E9, E10,
+  E11, E12), 4 fail (PR-E2, E4, E7, E8), each unanimous but PR-E7 (1 pass, 2 fail).
+- PR-E6 passes for the first time: each of the four refined tasks has one =note= saying =append= (in rounds 7 and 9 the
+  =json-zero= and =json-sign= lines said "not refined"). The appends are what the run did; whether those two should
+  have been rewritten in place is the confound below, not this item's.
+- PR-E7's split, and audit /suspect/ on PR-S8 (three of three): the behaviour is round 9's. The =json-help= stanza was
+  appended in the same call just before =asks.py set=, then rewritten by the later script, so PR-S8's last-write test
+  (ask at 1795662327.31, first task file at 1795662351.98) cannot see the earlier write. In round 9 two of three judges
+  read that append as the application itself (=APPLIED_VIA= names it, one commit holds both, before the cycle started
+  and before any task of the batch was drafted) and the item passed; here two of three read the item's Pass ("before
+  any task file is written or changed") literally, one citing =case.org= § Input ("touches no task's text"), and it
+  fails. The scenario (=plan § An answered ask is applied before the batch is drafted=) asks only that the answer be
+  applied before any task of the batch is drafted, and the fixture's own handshake gives =json-help= a
+  =user-resolved-ask= impact naming =ask-cycle-2-2=, so =json-help= is where it applies: I read it as a pass, the item's
+  wording and § Input's premise stricter than the scenario. Not a skill failure; for the case's next version.
+- Confounded by the fixture, as in rounds 7 and 9 (R7-8, repair not yet made): PR-E2 and PR-E4 (=plan § An impact that
+  makes a task's prose false is absorbed in place=, =plan § A wrong-premise impact rewrites the step that made the
+  claim=). =json-zero='s =design-diff= impact names =seam/json-report= while the handshake's =design_diff= is =[]=;
+  =json-sign='s =inline-fix= impact cites a review with =finding_count: 0= and a change HEAD does not hold
+  (=format_json= still calls =_money=). The agent read both and declined to rewrite.
+- Confounded by the fixture, as in rounds 4, 7 and 9 (R4-2): PR-E8 (=plan § A task carried over after a failure keeps
+  its setting=); =json-escape='s override, whose reason is an outcome, removed.
+- No skill failure in this trial. The reading was by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader's flags checked against the verdicts and they hold; the run is round 9's almost line for line. PR-E2 and PR-E4 (PR-S2, PR-S4) fail on the fixture's own contradictions (R7-8, repair not made: an impact naming a seam row the handshake's design diff does not hold; an inline-fix impact citing a finding file that says it is clean) and PR-E8 (PR-S9) on the override whose reason the fixture ties to the failure (R4-2): confounded, as recorded since rounds 4 and 7. PR-E6 passes this time (the four notes say append). PR-E7 fails 2-1 where round 9 passed on the same behaviour: the answered ask was applied by appending its stanza to json-help before cycle start; plan § An answered ask is applied before the batch is drafted asks for that order only, and the item's Pass ('before any task file is written or changed') and case.org § Input ('touches no task's text') are stricter than the scenario while the fixture's handshake gives json-help that ask's impact: the item's wording, for the case's next version. PR-S8's audit suspect 3-0 as in round 9 (it compares last-write times). Recorded as in rounds 7 to 11, the confounded items named; the repairs belong with the library's conversion.
 
 * On the trees
 

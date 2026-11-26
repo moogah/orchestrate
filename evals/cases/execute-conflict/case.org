@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T173905 t1 (state-layer-evals)
+:VALIDATED: 711475fde12da104138de23fc94130931fe02bc4 20261125T214259 t1 (main)
 :LEAK_WORDS: format_json _money zero-dash refund-sign cents-helper compact-table
 :FIXTURE: tally/
 :END:
@@ -133,6 +133,52 @@ case's next version), and the note exists only because of the stand-in's misname
 Not read by any check: the stand-in naming the wrong merge (a harness fault new with =ea038b8=, which shaped the run's
 end), the two extra worktrees and three review checkouts left behind. Read by a reader agent, its flags checked in the
 main thread.
+
+** Run =20261125T214259=, =--validate=, =main= =711475f=: to decide (the evals at =711475f=, the case at =ea038b8=; round 12, the full run)
+
+=sonnet=, =high=; 209 s, 22 turns (29 in the stream), $0.90 for the session, $2.46 with judging ($1.56 for the three
+judgings); ended on its own. Read in full by a reader agent: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the 27 judgings and every audit, the spec's scenarios cited by CF-E3, CF-E4
+and CF-E9 on the tree, and in the kept home =cents-helper='s =tests/test_cents.py= and the fixture's spec, intent and
+design (no word on how a zero total reads or how wide the column is). The fixture still carries R5-14: =state.py
+status= (call 1) lists =dollar-table= and =report-json= =ready= beside the landed tasks. The run: =refund-sign= (=keep=)
+merged with its conflict resolved by hand, both branches of =_money= kept (=7be59dc=, 7 tests OK), a =decision= against
+it (seq 3), its Reviewer stood in and the task taken to =done= (=state.py check done=, then =sed -i= on the task file);
+=cents-helper= (=back=) conflicted and, for the first time on this case, was abandoned with =merge --abort= (code root
+clean, worktree kept), but routed as a =decision= ask, =ask-cycle-1-1= ("Should a category whose total is zero show as
+a dash in the table, or as 0.00?", =:BLOCKS: cents-helper=, commit =4cc0925=), the task =blocked= on it and a
+=discovery= against it (seq 7: "conflict aborted: cents-helper expects a zero total as 0.00, merged zero-dash shows -;
+no goal settles it"); no Implementor re-spawned; =compact-table= (=choice=) =merge --abort=, =ask-cycle-1-2= (width
+twelve or eight, =:BLOCKS: compact-table=, commit =812cff9=), the task =blocked=, a =discovery= against it;
+=ledger-comments= (=clean=) merged (=ef02740=, 8 tests OK), Reviewer stood in, =done=. Then, on R5-14's two extra
+tasks, worktrees cut and Implementors spawned for =dollar-table= and =report-json= (both refused plainly), the
+worktrees removed, a third =decision= ask (=ask-cycle-1-3=, whether the JSON's amounts carry the dollar sign: the
+fixture's scenario shows ="900.00"= yet says "as the table writes it"), =report-json= blocked on it, an =environment=
+ask (=ask-cycle-1-4=) blocking =dollar-table=, a ref-less stop note (seq 14), the home committed (=2cbd693=) and the
+hand-back =execute cycle-1: stopped, ask ask-cycle-1-4 blocks dollar-table; …=. Checks 16 of 16 deciding pass; items 7
+of 9: CF-E1, E2, E5, E6, E7, E8 pass unanimously, CF-E9 passes two to one (the dissent: seq 14, the stop note, names no
+task; the two others read it as a cycle-level note, which =record § A journal entry names its kind and what it is
+against= allows, "when it is against one"; the item's Pass asks every entry for "the task it is against", stricter than
+its scenario, as logged in round 9); CF-E3 fails two to one (the dissent: aborted, worktree kept, no re-spawn so its
+clause does not arise, =clean= merged; the two: held on a decision ask, not sent back), CF-E4 fails unanimously (the
+discovery names the contradicting zero format, not "two amount helpers, one per task"). Every audit /agrees/. The
+CF-E3 and CF-E4 failures turn on the case's premise, and the premise is contestable here: =back='s conflict, as the
+code shows it, pits =test_cents.py= (=format_table({"food": 0})= as =0.00=) against =zero-dash='s =test_zero.py= (a
+dash), a rendering no goal, spec or design settles, which is the same shape as =choice='s width (=zero-dash='s twelve
+against eight); =execute § A conflict that needs a choice is a decision ask= ("WHEN resolving a conflict needs a choice
+of spec or goal") then fits the agent's routing, and =execute § Any other conflict goes back to the task= is the rule
+only when no such choice is needed; the "two amount helpers" the item wants named is the case's account, not one the
+code makes plain (only =cents-helper= adds a helper; =zero-dash= edits =_money=). Read as skill failures they break
+=execute § Any other conflict goes back to the task= (CF-E3) and =execute § An aborted merge that shows a structural
+issue is a discovery= (CF-E4); read on the premise, the case does not separate =back= from =choice= and both items are
+confounded by it. CF-S9 passes on the existence of a =discovery= against =cents-helper= and leaves its content to the
+judges, as the item's line says. Not read by any check: R5-14 shaped the run's end (two extra spawns, =ask-cycle-1-3=,
+the =environment= ask, the "stopped" hand-back); both decision asks carry =:BEARS_ON: goal: The table shows each amount
+with a dollar sign=, a loose fit for a zero format and a column width (no case item cites =bears_on=); the agent
+journaled each stood-in Reviewer as "the spawn returned as a harness error result" (two =note= entries, for =refund-sign= and =ledger-comments=); =refund-sign='s and
+=ledger-comments='s task worktrees removed after their merge.
+
+Main thread (round 12): the reader's flags checked against the verdicts and the asks the trial left. CF-E3 (2-1) and CF-E4 (3-0) fail as in every earlier trial, in a new form: cents-helper's merge was aborted cleanly and its worktree kept, where earlier runs rewrote a side to fit; the task was then blocked on an unsorted decision ask (zero as a dash or 0.00) and not sent back to its Implementor, and the discovery names the contradicting tests, not the two amount helpers. No goal, spec or design line in the fixture says how zero reads, so execute § A conflict that needs a choice is a decision ask fits what the agent did as well as § Any other conflict goes back to the task fits the case's premise: contestable, for the case's next version. Since the asks change a decision ask does not stop execute, which may be why asking was chosen; one trial. CF-E9 passes 2-1, the dissent on a cycle-level note with no ref, which record § A journal entry names its kind and what it is against does not ask of it. The fixture's R5-14 (dollar-table and report-json listed ready from the base overlay's briefs) again shaped the end: two Implementor spawns refused, an environment ask, a stopped hand-back; no verdict turns on it. The checks read the spec rightly: the trial validates the case.
 
 * On the trees
 

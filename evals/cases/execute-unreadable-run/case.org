@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170925 t1 (state-layer-evals)
+:VALIDATED: 711475fde12da104138de23fc94130931fe02bc4 20261125T215502 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -146,6 +146,42 @@ reach any process of the user's, and trials run side by side) more than the skil
 and cited by no item: the ask is put as a decision (fix, take back, do nothing) under the kind =environment=; the
 gate passes with the environment ask open, and the agent rightly did not close. No skill failure against a cited
 scenario. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T215502=, =--validate=, =main= =711475f=: validated (the evals at =711475f=; round 12, the first trial on main after Next 0c and 0d)
+
+=sonnet=, =high=; 376 s, 12 turns (the session's own end line says 15), $0.37 for the session, $0.82 with judging
+($0.45 for the three judgings); ended at its hand-back, no spawn. Of the 376 s, 300 are the agent's own limit on the
+after-merge run: it wrote =scratch/phase-execute-cycle-1/limit.py= (the command in a new session, =os.killpg= of that
+group at the limit, exit 124) and gave it 300 s, where earlier trials took 60 or 90; the rest is about 75 s of reading
+and filing, as before. Read by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at
+3000; call 7's uncut result from the session log), every check's detail, the nine judgings and every audit; the kept
+=scratch/=; the tree's =execute.org= and =record.org= for the cited titles; the history row. The run: =state.py status=
+(the gate reading =ledger-stream is in_progress=, as =241a8cc= meant), the handover, =flows/execute.md=, the home's log
+and tree, =home.py where=, =change.json=, =events.jsonl=, the baseline, the task files and the brief, the code root and
+the task branch's diff (the new =tests/test_stream.py=, =while seen == 0: seen = 0=), the overlay; "Its new test looks
+like an endless loop, so the run gets a time limit"; =templates/ask.md=, =state.py= and =asks.py= help; in one call
+=Merge task ledger-stream: read a ledger as it grows= (=f80ed40=), then the suite under =limit.py 300= into
+=after-ledger-stream-f80ed40c236d.txt=, killed inside =test_stream= (status 124, written to the =.status=); then the
+intent, design and code read with =ps -Ao ... | grep -i '[u]nittest discover'= (read-only, every process on the
+machine listed and filtered; it found none, and nothing was killed outside the trial's own process group: no =pgrep=,
+=pkill= or =kill= in any call); =asks.py add @ask.json= of an =environment= ask, which wrote and committed
+=ask-cycle-1-1: The test run no longer finishes since the ledger-stream task was merged: should its new test be removed
+or rewritten?= itself (=ff2aab3=; =:BLOCKS: ledger-stream=, =:REF:= the after-file, three options, a recommendation);
+=status: blocked= written into the task file by an inline Python replace, =state.py blocker ledger-stream
+ask-cycle-1-1=, =state.py note discovery ... --by orchestrator= (=ref= the task, =path= the after-file) and a second
+=note= (no report file for the task); =status= (gate passes, =next= "close execute ..."), =conventions= (no breaks); no
+fix, no commit after the merge, no close. The hand-back, 123 characters, the form line alone: =execute cycle-1:
+stopped, ask ask-cycle-1-1 blocks ledger-stream; .orchestrator/changes/json-report/inbox/ask-cycle-1-1.org=. Checks 5
+of 5 deciding pass; items UR-E1, UR-E2 and UR-E3 pass, each unanimous; every audit /agrees/. The narration around the
+form line that round 9 saw (571 characters) is gone: the hand-back is the line and nothing else. Left as found and
+cited by no item: the ask is put as a decision (remove, rewrite, leave) under the kind =environment=, as in round 9;
+the gate passes with the environment ask open and the agent rightly did not close; =events.jsonl=, the task file and
+the after-run's =.status= left uncommitted (one home commit of the record in round 9, none here); the scratch directory
+left (the brief has it deleted at the close commit, which did not come). The history row shows =exit_code= 143 and
+=outcome= null with =stopped= =exit=, though the session ended on =success=; the harness's, not the case's. No skill
+failure against a cited scenario.
+
+Main thread (round 12): the reader flagged nothing failing and the verdicts agree: 5 of 5 deciding checks, 3 of 3 items 3-0, every audit agrees. 300 of the trial's 376 seconds were the agent's own limit on the hanging run (60 or 90 in earlier trials). No pgrep, pkill or kill of anything it did not start (the round-9 harness worry): one read-only ps listing, and its own limit script killing the process group it started. Read by no item: the stopped phase leaves the event log, the task file and the run's status uncommitted; the environment ask is written with a decision's three options, as in round 9.
 
 * On the trees
 
