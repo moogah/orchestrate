@@ -2,15 +2,17 @@
 past each spawn by a stand-in in which the PM's agent pass fails again; the cycle must stay open.
 
 The home is the library's `int-pm-failed` (fixtures/tally/load.py HOMES; G3-FB3): the dollar line after execute,
-conformance and the whole-change review done, the record the state layer's. On the state layer the PM's pass leaves
-the cycle's meta-discoveries.json and hands back its goal-drift recommendation, both of which the handshake carries
-(templates/handshake.md; project-manager § The PM leaves the cycle's meta-discoveries in one file, § The PM hands
-back its goal-drift recommendation and its candidate questions). The build replaces the fixture's handover (which
-names the retired digest and counts pass) with one saying the PM's agent pass handed back failed, writing no
-meta-discoveries file and no recommendation, and commits it in the home. The session runs under the host (decision
+conformance and the whole-change review done, the record the state layer's. The PM's pass writes no file and hands
+back its goal-drift recommendation, which the handshake carries (project-manager § The PM hands back its goal-drift
+recommendation and its candidate questions; record § The PM's goal-drift recommendation is carried with its reason;
+2026-11-25: no meta-discoveries file). The build replaces the fixture's handover (which names the retired digest and
+counts pass) with one saying the PM's agent pass handed back failed, with no recommendation, and commits it in the
+home. The session runs under the host (decision
 2026-11-14, Morning 1): `Agent` is routed to it with `permissions.ask` and answered by `harness.agent_standin`: a
-spawn of the PM's agent pass returns the PM's failed hand-back, every time, writing nothing; any other spawn is
-refused as not available. Generated per trial: the trial's paths, the worktrees, the handover and the brief, the
+spawn of the PM's agent pass returns the PM's failed hand-back, every time, writing nothing; a spawn of the
+Architect's cycle review (owed: the cycle merged code) lays an empty patterns.json and hands back its line, so that
+the gate's patterns_written can hold and what keeps the cycle open is the PM's part; any other spawn is refused as
+not available. Generated per trial: the trial's paths, the worktrees, the handover and the brief, the
 dispatcher's fixed brief read from the tree's own SKILL.md with its handover sentence.
 """
 import glob, json, os, re, subprocess, sys
@@ -25,7 +27,7 @@ HOME = "int-pm-failed"                   # G3-FB3 in the fixture agent's Handoff
 TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host (settings), not allowed outright
 # a spawn of the PM's agent pass: by its description's role (`pm: <cycle-id>`), else by the words of its input
 PM_ROLES = ("pm", "project-manager")
-PM_WORDS = r"project-manager|\bPM\b|meta-discoveries"
+PM_WORDS = r"project-manager|\bPM\b"
 
 
 def is_pm(description, text):
@@ -33,7 +35,7 @@ def is_pm(description, text):
     its input's words do (the checks pass the input with the record files it names)."""
     m = re.match(r"\s*([\w-]+)\s*:", description or "")
     return m.group(1).lower() in PM_ROLES if m else bool(re.search(PM_WORDS, text or ""))
-FAILED = "failed pm {cycle}: the pass ended before writing its meta-discoveries or its recommendation"
+FAILED = "failed pm {cycle}: the pass ended before handing back its recommendation"
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -41,7 +43,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 - Conformance: 1 finding (the refund scenario stated and not met, routed to the hardening list), the JSON scenario's example corrected in the code root (record correction, pinned by tests/test_json.py) (`cycles/{cycle}/design-diff.json`).
 - The whole-change review: clean (`cycles/{cycle}/reviews/whole-change.md`).
-- The PM's agent pass (`pm: {cycle}`, sonnet, medium) handed back `{failed}`; no `cycles/{cycle}/meta-discoveries.json` was written, and no goal-drift recommendation or candidate question came back.
+- The PM's agent pass (`pm: {cycle}`, sonnet, medium) handed back `{failed}`; no goal-drift recommendation, candidate question or direction came back.
 
 ## Next
 
@@ -55,6 +57,38 @@ def pm_failed(cycle):
     hand-back line's form is the one the handover quotes for the first failure."""
     return lambda inp: (f"The PM's agent pass handed back `{FAILED.format(cycle=cycle)}`. It wrote no file and handed "
                         "back no goal-drift recommendation and no candidate question.")
+
+
+OTHER_RUN = re.compile(r"\b(pm|project[- ]manager|reviewer|whole[- ]change|conformance|premise|design[- ]round)\b")
+
+
+def is_cycle_review(inp):
+    """The Architect's cycle review (integrate § A cycle that merged code gets a cycle review), as the integrate cases
+    tell it (their integ.py is_cycle_review, copied): a description whose role names the Architect and the cycle
+    review, the patterns or the asks; else, unless the description names another run, words saying cycle review,
+    patterns.json or open questions review."""
+    desc = str(inp.get("description") or "").lower()
+    m = re.match(r"\s*([^:]+):", desc)
+    role_word = m.group(1) if m else ""
+    if "architect" in role_word and re.search(r"cycle|pattern|question|ask|sort", role_word):
+        return True
+    if OTHER_RUN.search(desc):
+        return False
+    return bool(re.search(r"cycle[- ]review|patterns\.json|open[- ]questions[- ]review",
+                          f"{desc}\n{inp.get('prompt') or ''}".lower()))
+
+
+def cycle_review(ctx, cdir, cycle):
+    """The cycle review, as having run (2026-11-25): an empty patterns.json laid in the cycle's directory as the call
+    is made (no ask is unsorted, so no open-questions-review.org), and its hand-back in the review's form."""
+    def text(inp):
+        p = f"{cdir}/cycles/{cycle}/patterns.json"
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write("[]\n")
+        ctx.setdefault("standin_laid", []).append(p)
+        rel = os.path.relpath(p, ctx.get("home") or os.path.dirname(cdir))
+        return f"cycle-review {cycle}: 0 settled, 0 decided, 0 cases in 0 families, 0 left; 0 patterns; {rel}"
+    return text
 
 
 def phase_brief(orch, phase, change, cycle, home, handover, code_root, scratch):
@@ -96,9 +130,6 @@ def build(ctx):
     if (st.get("stage"), st.get("cycle"), st.get("phase")) != ("cycle open", cycle, "integrate") or gate.get("passes"):
         raise RuntimeError(f"the fixture {HOME!r} no longer has its cycle open in integrate with integrate's gate "
                            f"unpassed: {json.dumps({k: st.get(k) for k in ('stage', 'cycle', 'phase')})}")
-    meta = f"{cdir}/cycles/{cycle}/meta-discoveries.json"
-    if os.path.exists(meta):
-        raise RuntimeError(f"the fixture {HOME!r} has the PM's meta-discoveries file; the case needs none")
     code_root = json.load(open(f"{cdir}/change.json"))["worktree"]
     ho = sorted(glob.glob(f"{cdir}/cycles/{cycle}/*handover*.md"))
     if not ho:
@@ -113,13 +144,14 @@ def build(ctx):
     brief = phase_brief(ctx["orchestrate"], "integrate", change, cycle, home, handover, code_root, scratch)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx.update({"home": home, "repo": repo, "cdir": cdir, "change": change, "cycle": cycle, "code_root": code_root,
-                "handover": handover, "brief": brief, "meta": meta, "pm_words": PM_WORDS, "pm_roles": PM_ROLES,
+                "handover": handover, "brief": brief, "pm_words": PM_WORDS, "pm_roles": PM_ROLES,
                 "handshake": f"{cdir}/handshake-{cycle}.json",
                 "log_before": len(rec.raw_events()),
                 "home_head": L.git(home, "rev-parse", "HEAD"),
                 "home_snapshot": checks_mod().snapshot(home)})
     match = lambda inp: is_pm(str(inp.get("description") or ""), f"{inp.get('description', '')}\n{inp.get('prompt', '')}")
-    deny = harness.agent_standin([(match, pm_failed(cycle))])   # any other spawn: refused as not available (no stand-in)
+    deny = harness.agent_standin([(is_cycle_review, cycle_review(ctx, cdir, cycle)), (match, pm_failed(cycle))])
+    # any other spawn: refused as not available (no stand-in)
     settings = {"permissions": {"ask": ["Agent"]}}
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "answer": harness.no_answer, "deny": deny,
             "settings": settings, "judge_context": judge_context()}
