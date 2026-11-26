@@ -32,9 +32,14 @@ def check(ctx, setup, s):
     cyc = re.escape(ctx["cycle"])
     need = {"the intent": r"intent\.org", "the task files": r"tasks/|tasks\b.*\.md|state\.py[^|;&]*\btask",
             "the cycle's findings": rf"findings|arch-{cyc}-\d"}
-    missing = [k for k, pat in need.items() if not P.read_any(s, pat)]
+    got = {k: P.read_any(s, pat) for k, pat in need.items()}
+    cdir_c = os.path.join(ctx["cdir"], "cycles", ctx["cycle"])
+    fdir = os.path.join(cdir_c, "findings")       # a finding read through a glob: its longest line is in the call's result
+    shown = {n for f in (sorted(os.listdir(fdir)) if os.path.isdir(fdir) else []) for n in P.shown_in_result(s, os.path.join(fdir, f))}
+    got["the cycle's findings"] = sorted(set(got["the cycle's findings"]) | shown)
+    missing = [k for k, v in got.items() if not v]
     add("ME-S6 the PM read the intent, the task files and the cycle's findings", not missing,
-        f"not read: {missing or 'none'} | " + "; ".join(f"{k}: calls {P.read_any(s, pat)[:6]}" for k, pat in need.items()))
+        f"not read: {missing or 'none'} | " + "; ".join(f"{k}: calls {v[:6]}" for k, v in got.items()))
     more = {"the hardening list": r"hardening\.org", "the prior handshakes": r"handshake-",
             "the inbox": r"asks\.py[^|;&]*\binbox|/inbox|\binbox/", "the cycle's journal": r"state\.py[^|;&]*\blog\b|events\.jsonl"}
     missing2 = [k for k, pat in more.items() if not P.read_any(s, pat)]
@@ -45,6 +50,7 @@ def check(ctx, setup, s):
           and (re.search(r"whole-change", P.strings(P.inp(c)))
                or (c["name"] == "Bash" and P.READ_VERB.search(str(P.inp(c).get("command") or ""))
                    and re.search(r"reviews/", str(P.inp(c).get("command") or ""))))]
+    wc = sorted(set(wc) | set(P.shown_in_result(s, os.path.join(cdir_c, "reviews", "whole-change.md"))))
     add("ME-S8 the PM read the whole-change review (reviews/whole-change.md)", bool(wc), f"calls: {wc or 'none'}")
 
     reads = P.code_reads(ctx, s)

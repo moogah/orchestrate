@@ -269,7 +269,14 @@ def code_reads(ctx, s):
             hit = code_paths(ctx, str(i.get("path") or ""))
         elif c["name"] == "Bash":
             cmd = str(i.get("command") or "")
-            hit = code_paths(ctx, cmd) if (READ_VERB.search(cmd) or GIT_READ.search(cmd)) else []
+            hit = []
+            segs = re.split(r"&&|\|\||[;|\n]", cmd)    # a verb reads the paths of its own command, not a neighbour's
+            for seg in segs:                           # (pm-meta-discoveries 20261125T200547-3: `cat "$f"` beside an `ls` of the worktree)
+                if READ_VERB.search(seg) or GIT_READ.search(seg):
+                    hit += code_paths(ctx, seg)
+            for var, listed in re.findall(r"\bfor\s+(\w+)\s+in\s+([^;\n]+)", cmd):   # a loop's verb reads the loop's list
+                if any(READ_VERB.search(seg) and re.search(rf"\$\{{?{var}\b", seg) for seg in segs):
+                    hit += code_paths(ctx, listed)
             if not hit and GIT_READ.search(cmd) and re.search(r"cd [^;&]*(?:repos/tally|\.worktrees/tally)", cmd):
                 hit = ["git content from a code checkout"]
         else:
@@ -286,6 +293,22 @@ def read_calls(s):
 
 def read_any(s, pattern):
     return [n for n, t in read_calls(s) if re.search(pattern, t)]
+
+
+def shown_in_result(s, path):
+    """Call indexes of the Bash reads whose result holds the file's longest line: a file read through a glob or a
+    loop, where the command's words name no file (pm-meta-discoveries 20261125T200547-3: `for f in
+    cycles/<cycle>/*/*; do cat "$f"; done`). A file with no line of 30 characters is never counted."""
+    try:
+        lines = [l.strip() for l in open(path, errors="replace")]
+    except OSError:
+        return []
+    key = max(lines, key=len, default="")
+    if len(key) < 30:
+        return []
+    return [n + 1 for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
+            and READ_VERB.search(str(inp(c).get("command") or ""))
+            and key in result_text(s["results"].get(c["id"]))]
 
 
 # ---------------------------------------------------------------- the PM's hands off
