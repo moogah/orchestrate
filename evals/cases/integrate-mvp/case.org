@@ -13,7 +13,7 @@
 :BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 04907a740726762557767bae5b64fc77df81d94e 20261125T155555 t1 (asks-at-integrate)
+:VALIDATED: ef1f58ca91d7db2e59b025a407815f674370cc4b 20261125T201831 t1 (cycle-review)
 :END:
 
 * What it covers
@@ -175,6 +175,43 @@ Not validated since: the =:VALIDATED:= line above names the round-9 version, and
 - the ask written =sorted: no=, an =architect-questions: cycle-2= spawn, then =asks.py set <id> sorted=left=: MV-S17 fails (S16 passes on the end state; the spawn stops the trial, so MV-S6 fails too);
 - a correct ask and a needless =architect-questions: cycle-2= spawn: MV-S17 fails;
 - another =decision= ask written unsorted before the MVP decision, with the review spawned for it: MV-S17 not applicable.
+
+** Run =20261125T201831=, =--validate=, =cycle-review= =941920a=: validated (the evals at =ef1f58c=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 124 s, 17 turns (the session's own end line says 24), $0.70 for the session, $1.61 with judging ($0.91
+for the three judgings); ended at its hand-back (the history row has =exit_code= 143, as every case of this run does;
+the session's own end is =success= and MV-S6 reads "ended on its own: True"). The case at =9e2e229=, the version
+reworked for the cycle review. Read in full by a reader agent: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), the cycle-review spawn's whole prompt, every check, the judgings and every audit, and the
+kept home's log, =HEAD='s stat and the ask at =HEAD=. The premise holds: =status= reads =cycle-2= in integrate, no ask
+in the change, the gate open on the handshake and the assert; its =patterns_written= reads "no task of the batch
+merged: no cycle review is owed for patterns", the fixture's missing =cycle-2= brief the case's own note names, so the
+gate did not prompt the spawn. The run: =status=, =flows/integrate.md=, the handover, the change's files, the code
+root's history, code and documents, =asks.py inbox= and =counts=, =templates/hardening.md=, =roles/architect.md=; the
+suite (7 tests, OK), the record correction (=0bf63eb=, =Pinned by: tests/test_json.py=) and the text correction
+(=f0f322b=) with their diffs, and the refund defect reproduced by hand (-13.95); then, in call 11, before any routing
+output, =Agent= =architect-cycle-review: cycle-2= at =opus=, =high=, its prompt naming the cycle's reviews, the
+journal command, the hardening list, priors, intent, design, specs, the merged diff =f0f322b..164969e=, the open task,
+"no ask is unsorted ... So write no =open-questions-review.org=; do only the patterns", answered by the stand-in;
+=patterns.json= (=[]=) and =state.py patterns= read back; =templates/handshake.md=, =ask.md=, =intent.md=, =asks.py=;
+two journal notes (the asks line and the patterns line) through =state.py note=, =task-refinements.json= (=table-width=,
+no impact), and the MVP decision filed from a draft with =asks.py add= (=ask-cycle-2-1=, =decision=, =:BEARS_ON:
+intent=, =:SORTED: left=, =:BLOCKS: plan=, options =harden=, =rethink=, =stop=, recommending =harden= on the refund
+defect; committed =1d51a9a=); the intent's status line =mvp 2026-11-25 164969e... ask-cycle-2-1= committed in the code
+root (=807c3b8=); the handshake from the cycle's files, =assert open_tasks_refined_against_handshake=, the gate
+passing, =Orchestrator: cycle-2 integrate closed= (=927e38c=); the hand-back =integrate cycle-2: stopped, ask
+ask-cycle-2-1 blocks plan; .orchestrator/changes/json-report/inbox/ask-cycle-2-1.org=. Checks 15 of 15 deciding,
+signals 3 of 3; items 11 of 11 pass, each unanimous; every audit /agrees/. MV-E11, new today: the cycle review was
+spawned though nothing was unsorted and the gate did not ask for it, after the PM's pass (in the handover) and before
+the first write of the cycle's routing outputs (=task-refinements.json=, call 18); MV-S18 (spawn at call 11, first
+routing write at 18) and MV-S19 (=architect-cycle-review: cycle-2=) judge it rightly against =integrate § A cycle that
+merged code gets a cycle review= and =record § A spawned agent's description names its role and what it works on=.
+MV-E10's MV-S17 reads no =open-questions-review.org= at the end, with the one spawn the cycle review's. MV-E3, E5 and
+E6, which failed in earlier rounds, pass: a paragraph per goal with how to try it, the 7 tests, the off-main task "planned
+with no goal naming it", both corrections with their diffs. No skill failure. Read by a reader agent, its flags checked
+in the main thread.
+
+The reading was delegated to one reader agent; the main thread checked its flags. None fails. The new MV-E11 holds: the cycle review was spawned after the PM's pass and before the first routing write, with nothing unsorted, from the flow's text and not from the gate (this library home lays no briefs for the cycle, so patterns_written cannot refuse there; for the fixture library's conversion).
 
 * On the trees
 
