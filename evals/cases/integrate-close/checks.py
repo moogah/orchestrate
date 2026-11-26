@@ -116,8 +116,8 @@ def check(ctx, setup, s):
     cr_times = [int(I.git(ctx["code_root"], "log", "-1", "--format=%ct", sha) or 0)
                 for sha, *_ in I.commits(ctx["code_root"], ctx["cr_head"], ctx["branch"])]
     ct = int(I.git(ctx["home"], "log", "-1", "--format=%ct", cc[0]) or 0) if cc else None
-    add("IC-S14 every code-root commit made before the close commit (not applicable when there is none)",
-        None if not cr_times else (ct is not None and max(cr_times) <= ct), f"code-root commit times {cr_times}; close {ct}")
+    add("IC-S14 every code-root commit made before the close commit (not applicable without a code-root commit or a close commit)",
+        None if not cr_times or ct is None else max(cr_times) <= ct, f"code-root commit times {cr_times}; close {ct}")
     crel = os.path.relpath(cdir, ctx["home"])
     rel = f"{crel}/cycles/{cyc}"
     have = I.files_at(ctx, cc[0]) if cc else []

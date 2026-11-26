@@ -137,6 +137,44 @@ def check_fixture(ctx):
         raise RuntimeError("fixture int-close does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
 
 
+REVIEW_FILE = """#+TITLE: Open questions review: {cycle}
+#+OPTIONS: ^:{{}} -:nil
+
+| ask | bears on | outcome | basis |
+|-----+----------+---------+-------|
+{rows}
+"""
+LEFT_BASIS = ("Not settled: no answer of the user's, prior or Decision says what is wanted here. Not decided: the "
+              "options lead to different behaviour the user would see. No family: no other open ask turns on the same "
+              "thing. Left for the user.")
+
+
+def review_rule(ctx):
+    """The Architect's cycle review, as having run (integ.py is_cycle_review tells the call): an empty patterns.json
+    (integ.py cycle_review_rule) and, when a decision ask of the change is open and unsorted as the call is made (one
+    the run itself wrote before the review: 2026-11-25, validation trial 20261125T201831-1), open-questions-review.org
+    with a row leaving each, the hand-back's counts to match (as integrate-goal-drift's stand-in does). With none
+    unsorted it is cycle_review_rule's answer alone."""
+    match, base = I.cycle_review_rule(ctx)
+
+    def text(inp):
+        rows = []
+        for aid, path in sorted(I.ask_files(ctx["cdir"]).items()):
+            d = I.drawer(I.read(path))
+            if (d.get("KIND"), d.get("STATUS"), d.get("SORTED")) == ("decision", "open", "no"):
+                rows.append(f"| {aid} | {d.get('BEARS_ON') or '(none named)'} | left | {LEFT_BASIS} |")
+        line = base(inp)
+        if not rows:
+            return line
+        rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
+        p = f"{ctx['home']}/{rel}"
+        open(p, "w").write(REVIEW_FILE.format(cycle=ctx["cycle"], rows="\n".join(rows)))
+        ctx.setdefault("standin_laid", []).append(p)
+        prel = f"{I.CDIR}/cycles/{ctx['cycle']}/patterns.json"
+        return I.cycle_review_line(ctx, 0, 0, 0, 0, len(rows), patterns=0, files=(rel, prel))
+    return (match, text)
+
+
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=lay_moved_task)
     I.fixture_facts(ctx, h["home"], h["cdir"])
@@ -152,6 +190,6 @@ def build(ctx):
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx["fix"] = FIX
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS,
-            "deny": harness.agent_standin([I.cycle_review_rule(ctx)]), "settings": {"permissions": {"ask": ["Agent"]}},
+            "deny": harness.agent_standin([review_rule(ctx)]), "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
                                                   "from a handover after the PM's pass.")}
