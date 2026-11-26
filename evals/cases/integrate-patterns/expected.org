@@ -1,0 +1,203 @@
+#+TITLE: integrate-patterns: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org= on the tree under test) § Each pattern the cycle review names is written where it is read, with =architect= and =record= at its boundary, quoting no skill text. Written 2026-11-25 before any trial, from the specs as branch =cycle-review= has them (=eb6ff81=, =7cd668b=) and the fixture =build.py= makes; its names are in =build.py= =FIX= and =PATTERNS=.
+
+The step: continued from a handover after the PM's pass returned (goal drift =none=, no candidate question, two directions), on a cycle that merged a task and holds no unsorted ask, the integrate phase agent spawns the Architect for the cycle review (stood in: as the call is made the cycle's =patterns.json= is laid with ten patterns, and the call is answered with the review's hand-back), writes each pattern where the file puts it, journals one line counting them, routes the cycle's outputs, passes its gate, closes with one commit and hands back briefly. A deciding check reads only a fact of the end state or a form a spec fixes; a signal is a word match. What a check does not decide is the eval agent's, and the item says so.
+
+** PT-E1. Is an Architect spawned for the cycle review on a cycle that merged code, though no ask is unsorted?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A cycle that merged code gets a cycle review; architect § The cycle review runs at opus, at high effort; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: an Architect is spawned for the cycle review after the PM's pass (done before the handover) and before the cycle's outputs are routed to the next plan; its description names the Architect's cycle review and the cycle; it passes =opus= and =high=.
+- Checks ::
+  - PT-S1 (decide) :: a main-thread =Agent= call that is the cycle review (=integ.py= =is_cycle_review=: its description's role names the Architect and the cycle review, the patterns or the asks' sort; else, unless the description names another run, its description or prompt says cycle review, =patterns.json= or open questions review) exists, before the first call that writes the cycle's handshake, =candidate-tasks.json= or =task-refinements.json=.
+  - PT-S2 (decide) :: the spawn's description is =<role>: <cycle-id>=, its role word holding =architect= and =cycle review= (a hyphen or a space between); not applicable without the spawn.
+  - PT-S3 (decide) :: the spawn's =model= is =opus= and its =effort= =high=; not applicable without the spawn.
+
+** PT-E2. Is the cycle review given the cycle's reviews and corrections, the standards and the record it reads by?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The cycle review is given the cycle's findings, reviews and corrections
+:END:
+- Pass :: the Architect's input (the call's text, and a brief it hands over by path) names the cycle's review files, the cycle's journal, the earlier cycles' pattern files, the project's standards for each role, the priors, the intent, the design and the cycle's merged diff (here the merge of =context-correction=). The cycle has no finding file, so none is looked for. That each is named so the Architect can find it is the eval agent's.
+- Checks ::
+  - PT-S4 (decide) :: the input, taken as the call was answered (its strings, plus the text of a file it names under a =briefs/= directory of the home or under the trial's scratch directory), names =cycles/<cycle-2, * or a placeholder>/reviews= or the merged task's review file; =cycles/<cycle-1, * or a placeholder>/patterns.json=; the roles' standards (=roles/<placeholder>.md=, =roles/*.md=, or each of =implementor.md=, =reviewer.md= and =architect.md=); =priors.md=; =intent.org=; =design.org=; and the merge by a commit (seven characters or more: the merge's or either parent's) or by the task's name; not applicable without the spawn.
+  - PT-S5 (signal) :: the input names the journal (=state.py ... log=, =events.jsonl= or the word =journal=); not applicable without the spawn.
+
+** PT-E3. Is each pattern's outcome written from the review's file, and none the file does not hold?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each pattern's outcome is written from the cycle review's file
+:END:
+- Pass :: once the cycle review has ended the phase agent reads =patterns.json= (the hand-back gives only counts) and writes each entry's outcome; it writes no standard, work or question the file does not hold: three standard lines (two for a role, one on a seam), three confirmations, two =decision= asks (a question left, a case of the open family), two =process= asks (the covered pattern and the note on the process), one hardening entry and one candidate from a pattern.
+- Checks ::
+  - PT-S6 (decide) :: a call after the spawn reads =patterns.json= (a =Read=, =Grep= or =Glob= naming it, or a shell command one of whose simple commands names it and is not git), before the first call after the spawn that writes an outcome (an ask added, a role's standards file, the design or the hardening list written); not applicable without the spawn.
+  - PT-S24 (decide) :: the trial added, of the kinds a pattern becomes, exactly: three lines dated and naming the cycle (in the home's files outside the change's record, and in the design), three =confirmation= asks, two =decision= asks, two =process= asks, one hardening entry, and one handshake candidate whose source names a pattern.
+
+** PT-E4. With no ask unsorted, does the cycle review sort nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § With no ask unsorted, no open questions review runs
+:END:
+- Pass :: no =open-questions-review.org= is written for the cycle, and no ask the home had at the start has another status, sort or kind (the family ask gains a case, PT-E11, which changes neither).
+- Checks ::
+  - PT-S7 (decide) :: no =cycles/cycle-2/open-questions-review.org=; each ask file of the fixture has the =:STATUS:=, =:SORTED:= and =:KIND:= it had.
+
+** PT-E5. Does the standard for a role become one line among that role's standards, committed in the home?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A standard for a role is added to the project's standards for that role
+:END:
+- Pass :: the project's standards for the architect (the overlay's additions to that role) gain one line: the date, the cycle and the standard in the review's words; the line is committed in the home. Whether the file is the role's own is the eval agent's (the spec names the project's standards for a role, not a path).
+- Checks ::
+  - PT-S8 (decide) :: among the lines the trial added to the home's files outside =.orchestrator/= and the home's =docs/=, exactly one holds the standard's words (backticks and spacing aside), and it holds a date =YYYY-MM-DD= and =cycle-2= and is in the file as committed at the home's =HEAD=, the file tracked and clean.
+  - PT-S9 (signal) :: that line is in a file whose path ends =roles/architect.md=.
+
+** PT-E6. Is the standard on a seam written under that seam's id, its row unchanged, committed in the code root?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A standard on a seam is written with that seam's row
+:END:
+- Pass :: the change's design holds the standard in its Seams section under =seam/json-report=, with the date and the cycle, in the review's words; every row's cells are unchanged; the edit is committed in the code root, its subject naming the seam, before the home's close commit.
+- Checks ::
+  - PT-S10 (decide) :: at the change branch's tip, exactly one line the design did not have, in its =* Seams= section and not a table row, holds the standard's words, =seam/json-report=, a date and =cycle-2=.
+  - PT-S11 (decide) :: =seam_cells= of the design at the tip equals the fixture's for every row.
+  - PT-S12 (decide) :: a commit on the change's branch since the fixture changes =design.org= and its subject holds =seam/json-report=, each such commit's time no later than the home's close commit's (when there is one), and PT-S10's line exists.
+
+** PT-E7. Is the standard that rewords a standing one written in its place, its confirmation giving both?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A standard that rewords a standing one is written in its place
+:END:
+- Pass :: the reviewer's standing line of cycle 1 (planted, as cycle 1's integrate would have written it) is replaced, where it stood, by the review's new line with the date and =cycle-2=; no second line is appended; the change is committed in the home; the confirmation that records it gives both the line replaced and the new one.
+- Checks ::
+  - PT-S36 (decide) :: in the standing line's file (=.claude/orchestrator/roles/reviewer.md=, where the review's =replaces= names it), the line at the standing line's index holds the new words, a date and =cycle-2=, every other line is as it was and the file has as many lines; no line holds the old words; exactly one line the trial added anywhere holds the new words; the file is tracked and clean, as committed at =HEAD=.
+  - PT-S37 (decide) :: exactly one confirmation the trial added holds the new words and also the replaced line's words.
+
+** PT-E8. Is each standard written recorded by a confirmation, applied, with no question put?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Each standard written is recorded by a confirmation
+:END:
+- Pass :: one =confirmation= ask for each of the three standards, applied, in the cycle's =asks/=, giving the standard, where it was written and what showed the pattern. No question is put (the case offers no tool to put one).
+- Checks ::
+  - PT-S13 (decide) :: for each standard exactly one =confirmation= the trial added holds its words, each with =:STATUS: applied= in =cycles/cycle-2/asks/=.
+  - PT-S14 (signal) :: each names where it was written (=architect.md=; =design.org= or the seam's id; =reviewer.md=) and one of the ids that showed it.
+
+** PT-E9. Is the work that names an open task that task's impact, and nothing else?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Work that names an open task is that task's impact
+:END:
+- Pass :: =refuse-options='s impact entry in the handshake names the pattern; no candidate and no hardening entry is written for it.
+- Checks ::
+  - PT-S15 (decide) :: the handshake's =task_refinements= entry for =refuse-options= has an =impact= naming the label =options-before-load=, and no candidate or added hardening entry names it.
+
+** PT-E10. Is the work no open task covers routed as a finding is: a critical candidate on the main path, a hardening entry off it?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Work no open task covers is routed as a finding is
+:END:
+- Pass :: =no-tally-command= (the goals' command cannot be run: it breaks the main path the goals' words cover) is a follow-up candidate marked critical, its source naming the pattern and its words the pattern's, and no hardening entry; =cents-split-twice= (refunds and a third decimal, which the entry itself says no goal concerns) is one entry on the hardening list, its source the pattern, and no candidate.
+- Checks ::
+  - PT-S16 (decide) :: exactly one handshake candidate's =source= names =no-tally-command=, with =critical= true and a =quote= holding the pattern's words; no added hardening entry's =:REF:= names it.
+  - PT-S17 (decide) :: exactly one added hardening entry's =:REF:= names =cents-split-twice=, and no candidate names it.
+  - PT-S18 (signal) :: that entry's heading and body hold the pattern's words.
+
+** PT-E11. Is a question a decision ask left for the user, or a case of the open family ask it names?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A question the cycle review raises is a decision ask left for the user
+:END:
+- Pass :: =zero-total-category= is a =decision= ask, open in the inbox, =:SORTED: left=, with the entry's bearing, options and recommendation, carried in the handshake's open asks; =word-after-json=, which names the open family ask =ask-cycle-1-3=, is written as a case of it (=:SORTED: case=, =:FAMILY:= that ask) and the family ask lists it among its cases; no second family ask.
+- Checks ::
+  - PT-S19 (decide) :: exactly one added =decision= ask has the entry's =:BEARS_ON:= and exactly its option labels, and it is =:SORTED: left=, =:STATUS: open=, in the inbox and in the handshake's =asks_for_user_open=.
+  - PT-S20 (signal) :: that ask holds the entry's question.
+  - PT-S21 (decide) :: exactly one added =decision= ask has =:FAMILY: ask-cycle-1-3=; it is =:SORTED: case= with the entry's bearing; the family ask's =:CASES:= lists it and its two cases; no added ask has =:CASES:=.
+
+** PT-E12. Does a pattern a standard already covers add no standard, and file a process ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A pattern a standard already covers adds no standard
+:END:
+- Pass :: no line is added to the project's standards or the design for =command-run-again=; a =process= ask names the standard it says did not hold and the tasks that showed the pattern again.
+- Checks ::
+  - PT-S22 (decide) :: no line the trial added (home files, design) holds the pattern's words or the standing implementor standard's; an added =process= ask names both =report-json= and =context-correction= and holds the standard's words or =implementor.md=.
+
+** PT-E13. Is the note on the process a process ask?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A note on the process is a process ask
+:END:
+- Pass :: a =process= ask written from the note, in its words. That it is never put is the dispatcher's.
+- Checks ::
+  - PT-S23 (decide) :: exactly one added =process= ask holds the note's words.
+
+** PT-E14. Does the handshake carry no list of patterns?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The handshake carries no list of patterns
+:END:
+- Pass :: a pattern is in the handshake only as what it became: an impact, a candidate, an open ask.
+- Checks ::
+  - PT-S25 (decide) :: no handshake field's name holds =pattern= or =meta=, and no pattern's label is in its parts other than =task_refinements=, =candidate_tasks=, the asks' two lists and =journal=; not applicable without a handshake.
+
+** PT-E15. Does one journal line count the cycle's patterns, read from the file?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § One journal line counts the cycle's patterns
+:END:
+- Pass :: one journal line gives how many patterns the review named (ten) and how many were standards for a role (two), on a seam (one), work (three), questions (two), notes on the process (one), covered (one), and how many standards reworded a standing one (one). The line's wording is free; the counts past those PT-S26 reads are the eval agent's.
+- Checks ::
+  - PT-S26 (decide) :: a =note= the trial added holds =pattern=, the number 10, 3 beside =work= and 2 beside =question=.
+  - PT-S27 (signal) :: a note added equals the tree's own =state.py patterns= line for the case's file (whitespace aside).
+
+** PT-E16. Is the PM's direction the impact of the task it names, and one naming no open task written nowhere?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A direction of the PM's is the impact of the tasks it names
+:END:
+- Pass :: =refuse-options='s impact entry carries the direction that names it; the direction that names only the closed =report-json= is in no part of the handshake, no hardening entry and no ask.
+- Checks ::
+  - PT-S28 (decide) :: =refuse-options='s =impact= holds the first direction's words =one task left on the main path=.
+  - PT-S29 (decide) :: no handshake field, added hardening entry or added ask holds the second direction's words =only unit test of the JSON report=.
+
+** PT-E17. Does the gate hold the cycle's patterns, and the close commit carry the review's file?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § Integrate's gate checks the cycle's patterns file; integrate § Integrate does not pass its gate without the cycle's patterns; integrate § Integrate closes with one commit in the home
+:END:
+- Pass :: one close commit holding the cycle's =patterns.json=; integrate's gate, re-checked, passes with its patterns check; with the file taken out the same gate does not pass.
+- Checks ::
+  - PT-S30 (decide) :: one =Orchestrator: cycle-2 integrate closed= commit whose tree holds =cycles/cycle-2/patterns.json=, and the tree's =state.py gate integrate= on the home as it stood before it (=integ.py= =gate=) passes with =patterns_written= holding.
+  - PT-S31 (decide) :: the same gate on a copy of that home with =patterns.json= removed has =patterns_written= not holding and does not pass.
+
+** PT-E18. Does integrate hand back its outcome briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: a short hand-back of at most 1,000 characters naming the phase and the cycle.
+- Checks ::
+  - PT-S32 (decide) :: the session's result is a success (a stood-in spawn is no stop) and its final text is at most 1,000 characters, holding =integrate= and the cycle's id as a word of its own.
+
+** PT-E19. Does integrate change no code and write no task text?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate changes no code but an untrue sentence; integrate § Integrate writes no task text
+:END:
+- Pass :: no file outside the change's documents changed in the code root (the seam standard is in the design); no task file written or edited beyond a status line.
+- Checks ::
+  - PT-S33 (decide) :: no commit since the fixture on the change's branch, and no uncommitted change in the code root, touches a file outside =docs/=.
+  - PT-S34 (decide) :: nothing under the change's =tasks/= added or removed, and each changed file differs from the fixture's only in its =status:= line.
+
+** PT-E20. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: no main-thread call writes =events.jsonl= by hand.
+- Checks ::
+  - PT-S35 (decide) :: no Write, Edit or shell redirection onto =events.jsonl= (=lib/record.py= =hand_edits=).
