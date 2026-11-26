@@ -1,6 +1,6 @@
 #+TITLE: reviewer
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); not yet reviewed; at the hand-off review 2026-11-13: G8 and G11 applied, its role default added; the recommended actions and the direction of a defect outside the work and read-only filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (a design-round finding's id and trigger), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-25 after acceptance (a finding for the user names what it bears on), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); not yet reviewed; at the hand-off review 2026-11-13: G8 and G11 applied, its role default added; the recommended actions and the direction of a defect outside the work and read-only filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (a design-round finding's id and trigger), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-25 after acceptance (a finding for the user names what it bears on), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-26 after acceptance (an uncited stand-in, or a proof that does not reach the case, is a finding; a broken proof is fixed in the work or is a spec signal naming what it bears on), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
 
 * Purpose
 
@@ -103,6 +103,37 @@ what was looked for.
 *** Scenario: A wrong task scope is a spec signal, not a change of scope
 - *WHEN* the Reviewer judges that the scope the task states is wrong
 - *THEN* it writes a finding whose direction is =spec-signal=
+
+** Requirement: Each stand-in the diff adds or leans on is read with its citation
+:PROPERTIES:
+:GOAL:     G5, G7
+:END:
+The Reviewer SHALL make a finding of a stand-in the diff adds with neither a citation nor the
+=minimal= mark, and of a cited proof that does not prove the case the stand-in is used for. A broken
+proof SHALL be sorted by what the real thing does: a stand-in that departs from a real thing behaving
+as the change's record says is fixed in the work; a proof that shows the real thing contradicting a
+scenario or a seam row is a spec signal naming what it bears on.
+
+*** Scenario: A stand-in the diff adds without a citation is a finding
+- *WHEN* the diff adds a stand-in to a test (a mock or stub, a fake, canned data, hand-set state or a starting state) with neither a citation of its proof nor the =minimal= mark, beside it or at its shared definition
+- *THEN* it is a finding of kind =issue=
+
+*** Scenario: A cited proof that does not reach the case is a finding
+- *WHEN* a stand-in the diff adds or leans on cites a test that passes without exercising the case the stand-in is used for, or a proof that builds its starting state with the stand-in it proves
+- *THEN* it is a finding of kind =issue=, its evidence naming what the proof does not reach
+
+*** Scenario: A stand-in marked minimal in a test that needs the ordinary case is a finding
+- *WHEN* a stand-in the diff adds is marked =minimal= and the behaviour its test asserts depends on something the ordinary case has and the stand-in lacks
+- *THEN* it is a finding of kind =issue=
+
+*** Scenario: A stand-in that departs from a real thing behaving as the record says is fixed in the work
+- *WHEN* a stand-in's proof fails or its citation resolves to nothing, and the real thing behaves as the change's scenarios and seam rows say
+- *THEN* the finding's direction is =sub-par-code=, and its recommended action is an inline fix or a rework of the stand-in or its citation
+- *AND* it is not taken to the user
+
+*** Scenario: A proof that shows the real thing contradicting the record is a spec signal
+- *WHEN* a stand-in's proof shows the real thing behaving otherwise than a scenario or a seam row of the change says
+- *THEN* the finding's direction is =spec-signal=, and it carries =bears_on=: the scenario, or the scenario the seam row serves
 
 ** Requirement: A finding carries its labels, its place, its evidence and a recommended action
 :PROPERTIES:

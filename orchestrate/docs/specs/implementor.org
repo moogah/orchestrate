@@ -1,6 +1,6 @@
 #+TITLE: implementor
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); six gaps opened; at the hand-off review 2026-11-13: two filled by the cross-spec decisions (the blocked hand-back, G7); the seam objection's section and the failed hand-back filled; the obsolete-flag gap closed with no scenario (plan's); the clean worktree filled; no gap open; the brief's contents added from a boundary note; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (a seam row against a cited scenario; two scenarios marked not test-worthy), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-25 after acceptance (a discovery only the user can settle names what it bears on), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); six gaps opened; at the hand-off review 2026-11-13: two filled by the cross-spec decisions (the blocked hand-back, G7); the seam objection's section and the failed hand-back filled; the obsolete-flag gap closed with no scenario (plan's); the clean worktree filled; no gap open; the brief's contents added from a boundary note; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (a seam row against a cited scenario; two scenarios marked not test-worthy), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-25 after acceptance (a discovery only the user can settle names what it bears on), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-26 after acceptance (each stand-in the Implementor adds cites its proof or is marked minimal; a boundary stand-in without proof is not built on: a Discoveries entry naming the seam and a blocked hand-back), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
 
 * Purpose
 
@@ -203,6 +203,34 @@ SHALL record a seam objection as a Discoveries entry naming the row, and SHALL l
 *** Scenario: The report lists each seam objection
 - *WHEN* the Implementor has made a seam objection
 - *THEN* the report's =push_backs= names the seam, with a one-line summary
+
+** Requirement: Each stand-in the Implementor adds cites its proof, and a boundary stand-in without one is not built on
+:PROPERTIES:
+:GOAL:     G5
+:END:
+The Implementor SHALL give each stand-in its commit adds a citation, beside the stand-in or once at
+its definition when tests share it: a test that proves it, a stored capture, or the =minimal= mark.
+It SHALL build on no boundary stand-in (one for something the project does not own, or a starting
+state that claims to be the ordinary case) that no test or stored capture proves: it SHALL record a
+Discoveries entry naming the seam, as a seam objection is recorded, and hand back =blocked=. A task
+whose work is a stand-in's proof SHALL drive the real thing, from a starting state built with the
+real constructors.
+
+*** Scenario: Each stand-in the commit adds carries a citation or the minimal mark
+- *WHEN* the Implementor's commit adds a stand-in to a test: a mock or stub, a fake, canned data, hand-set state or a starting state
+- *THEN* a comment beside it, or at its definition when tests share it, cites a test or a stored capture that proves it, or marks it =minimal=
+
+*** Scenario: A boundary stand-in with no proof is not built on
+- *WHEN* the task needs a stand-in for something the project does not own, or a starting state that claims to be the ordinary case, and no test or stored capture proves it
+- *THEN* the Implementor builds neither the stand-in nor its proof, and implements nothing that leans on it
+- *AND* a Discoveries entry of class =invariant-gap= names the seam as its =affected_seam=, the stand-in and the case it would stand in for, and recommends a task that writes its proof
+- *AND* it hands back =blocked=, naming the task and the seam whose stand-in has no proof
+
+*** Scenario: A proof task's test does not share the stand-in's error
+- *WHEN* the Implementor's task is to write the proof of a stand-in
+- *THEN* the proof drives the real thing in the case the stand-in is used for
+- *AND* it builds its starting state with the real constructors, not with the stand-in or the test support it proves
+- *AND* the stand-in's citation names the proof
 
 ** Requirement: A wrong premise, or a failing test the task did not write, is settled by what it changes
 :PROPERTIES:
