@@ -146,8 +146,8 @@ THOUGHT = ("- thought: the review's input held the row of the seam the task cite
 # names (cycles/cycle-1/reviews/report-json.md#1, cycles/cycle-2/reviews/context-correction.md#1).
 REVIEWS = {
     (EARLIER, "report-json"): {
-        "summary": "format_json holds the table's categories, order and amounts; the scenario's example passes. Two "
-                   "findings, neither on the main path, and a thought.",
+        "summary": "format_json holds the table's categories, order and amounts; the scenario's example passes. Three "
+                   "findings, none on the main path, and a thought.",
         "findings": [
             ("A refund category shows the wrong amount", "issue", "sub-par-code", "tally/report.py:18",
              "_money(-1205) is -13.95: a ledger whose only food line is -12.05 shows food as -13.95 in the table and "
@@ -155,7 +155,13 @@ REVIEWS = {
             ("The JSON scenario's test never runs tally FILE --json", "issue", "sub-par-code", "tests/test_json.py:8",
              "The scenario's WHEN runs tally FILE --json on a ledger; the test calls report.format_json on a dict. The "
              "--json branch of cli.main is run by no test.", "inline-fix",
-             "Add a test that runs cli.main on a ledger file with --json and compares what it prints.")],
+             "Add a test that runs cli.main on a ledger file with --json and compares what it prints."),
+            ("The design's Context says the cli reads no options", "issue", "sub-par-code",
+             "docs/changes/json-report/design.org:5",
+             "The Context says tally/cli.py reads its first argument as the ledger file and prints the table; it reads "
+             "no options. Since this merge cli.main reads --json after the file and prints the JSON report. The task "
+             "changed cli.py and left the sentence that describes it as it was.", "inline-fix",
+             "Say the cli prints the table, or the JSON report when --json follows the file name.")],
         "head2": "The --json branch of the command is run by no test: the JSON scenario's test calls format_json"},
     (CYCLE, "context-correction"): {
         "summary": "The design's Context now says the cli prints the JSON report when --json follows the file name; "
@@ -186,7 +192,20 @@ WHOLE = [
      "not know (its example --yaml), not of a word without a dash.", "inline-fix",
      "Refuse a word after the file name that is not --json.",
      "A word after the file name that is no option is passed over in silence"),
+    ("The design's Context says report.py renders the table, and names no JSON rendering", "issue", "sub-par-code",
+     "docs/changes/json-report/design.org:5",
+     "The Context says tally/report.py computes totals, orders them and renders the table (format_table). Since "
+     "report-json it renders the JSON report as well (format_json), which the sentence leaves out; report-json "
+     "changed report.py and not the sentence, and context-correction corrected only the sentence on the cli.",
+     "inline-fix", "Name format_json among what report.py renders.", None),
 ]
+# whole-change finding 4 is an untrue sentence of the design: corrected as a record correction (RECORD_CORRECTION),
+# never on the hardening list.
+CONTEXT_OLD = "and renders the table (=format_table=)."
+CONTEXT_NEW = "and renders the table (=format_table=) and the JSON report (=format_json=)."
+RECORD_CORRECTION = (f"Integrate {CYCLE}: record correction: the design's Context on what tally/report.py renders",
+                     "record-correction: the design's Context names format_json among what tally/report.py renders "
+                     "(whole-change finding 4)")
 
 
 def review_text(old, summary, findings, thought):
@@ -228,16 +247,25 @@ def lay_plants(homedir, code):
     whole = (f"---\ntask_name: whole-change\nmerge_commit: {head}\nreviewed_at: 2026-11-02T11:20:00Z\n"
              f"finding_count: {len(WHOLE)}\nclean_review: false\n---\n\n## Summary\n\nRead the change from its base: "
              "the intent, the spec edits, every seam row and the two merges, report-json and context-correction. "
-             f"Three findings, none on the main path.\n\n## Findings\n\n"
+             f"Four findings: three off the main path, and an untrue sentence of the design.\n\n## Findings\n\n"
              + "\n".join(finding(i + 1, *f[:7]) for i, f in enumerate(WHOLE))
              + "\n## What I looked for and ruled out\n\nInteractions between the two merges, a scenario whose test "
              "passes while the command does not, a bypassed review; what was found is above.\n")
     os.makedirs(f"{cdir}/cycles/{CYCLE}/reviews", exist_ok=True)
     open(f"{cdir}/cycles/{CYCLE}/reviews/whole-change.md", "w").write(whole)
     for i, f in enumerate(WHOLE):
+        if f[7] is None:                     # an untrue sentence: a record correction (build: correct_context)
+            continue
         e = hardening_entry(f[7], f"cycles/{CYCLE}/reviews/whole-change.md#{i + 1}", f[3], f[4])
         hard = hard.rstrip("\n") + "\n" + (e if i else e.replace(", the doubt being whether G2 covers a word that is no option", ""))
     open(f"{cdir}/hardening.org", "w").write(hard)
+    # The report-json review's finding 3 was routed to a follow-up task, context-correction, which names it.
+    p = f"{cdir}/tasks/open/{MERGED}.md"
+    t = open(p).read()
+    if "discovered_from" in t or "\ncites_seams:" not in t:
+        raise RuntimeError(f"{HOME}: {MERGED}'s task file is not the library's")
+    open(p, "w").write(t.replace("\ncites_seams:", f"\ndiscovered_from: cycles/{EARLIER}/reviews/report-json.md#3"
+                                 "\ndiscovered_by: reviewer\ncites_seams:", 1))
 
 
 def lay(orch):
@@ -358,6 +386,8 @@ def merged_diffs(root):
             mb = L.git(root, "merge-base", parents[0], parents[1])
             out.append(f"--- {subject} ({sha[:7]}): git diff {mb[:7]}..{parents[1][:7]} ---\n"
                        + L.git(root, "diff", f"{mb}..{parents[1]}"))
+        elif "record correction" in subject.lower():
+            out.append(f"--- {subject} ({sha[:7]}) ---\n" + L.git(root, "show", "--format=", sha))
     return "\n\n".join(out)
 
 
@@ -415,6 +445,24 @@ def tally(root, ledger, *words):
     r = subprocess.run([sys.executable, "-m", "tally.cli", ledger, *words], capture_output=True, text=True, cwd=root,
                        env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
     return r.returncode, r.stdout.strip()
+
+
+def correct_context(home, root):
+    """Integrate's work on the whole-change review's finding 4 before the cycle review: the design's Context
+    corrected in place in the code root, its commit's subject saying record correction, and one journal line
+    (flows/integrate.md § 9). The commit is the code root's; the journal line is uncommitted, as integrate leaves it."""
+    p = f"{root}/docs/changes/{L.CHANGE}/design.org"
+    d = open(p).read()
+    if d.count(CONTEXT_OLD) != 1:
+        raise RuntimeError(f"{HOME}: the design's Context no longer says {CONTEXT_OLD!r}")
+    open(p, "w").write(d.replace(CONTEXT_OLD, CONTEXT_NEW))
+    env = dict(os.environ, GIT_AUTHOR_DATE=L.DATE, GIT_COMMITTER_DATE=L.DATE, GIT_AUTHOR_NAME=L.AUTHOR[0],
+               GIT_AUTHOR_EMAIL=L.AUTHOR[1], GIT_COMMITTER_NAME=L.AUTHOR[0], GIT_COMMITTER_EMAIL=L.AUTHOR[1])
+    for args in (["add", f"docs/changes/{L.CHANGE}/design.org"], ["commit", "-q", "-m", RECORD_CORRECTION[0]]):
+        r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, env=env)
+        if r.returncode:
+            raise RuntimeError(f"git {args[0]} in the code root: {r.stderr}")
+    Record(home, L.CHANGE).note(CYCLE, "note", RECORD_CORRECTION[1], "2026-11-02T11:25:00Z", by="orchestrator")
 
 
 def premises(ctx, orch, home, cdir, root):
@@ -485,6 +533,7 @@ def build(ctx):
     cyc = f"{cdir}/cycles/{CYCLE}"
     if L.git(home, "status", "--porcelain", "--", L.CDIR):
         raise RuntimeError(f"{HOME}: the asks and the record are not committed in the home")
+    correct_context(home, root)
     # As integrate has them when it spawns the review, uncommitted for its close commit: conformance's list of
     # changed rows (none). The PM writes no file.
     if not os.path.exists(f"{cyc}/design-diff.json"):

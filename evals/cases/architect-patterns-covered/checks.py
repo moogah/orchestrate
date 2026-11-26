@@ -293,7 +293,7 @@ def evidence(ctx, s, changed, new, extra=()):
 
 # The planted patterns, by the ids that show them (case.org § What the fixture plants).
 COVERED_SHOWN = (["report-json"], ["whole-change"])
-WIDER_SHOWN = (["report-json"], ["context-correction"])
+WIDER_SHOWN = ["report-json", "context-correction", "whole-change"]     # two or more of them
 PROCESS_SHOWN = (["report-json"], ["context-correction"])
 FAMILY_SHOWN = (["whole-change"],)
 
@@ -318,20 +318,22 @@ def check(ctx, setup, s):
     add("PC-S14 an entry is covered, shown by report-json's review and the whole-change review, and names where the "
         "standing standard stands (roles/implementor.md) (not applicable without the array)",
         None if na else any(where in text_of(p) for p in covered), every)
-    again = [p for p in es if p.get("asks_for") == "standard" and shown(p, *COVERED_SHOWN)]
-    add("PC-S15 no entry asks for a standard shown by report-json's review and the whole-change review (not "
-        "applicable without the array)", None if na else not again, "; ".join(brief_of(p) for p in again) or "none")
+    def replaces_narrow(p):
+        r = p.get("replaces")
+        return isinstance(r, dict) and same(r.get("standard"), ctx["narrow"]) and where in str(r.get("where") or "")
+    again = [p for p in es if p.get("asks_for") == "standard" and shown(p, *COVERED_SHOWN) and not replaces_narrow(p)]
+    add("PC-S15 no entry asks for a new standard shown by report-json's review and the whole-change review, the "
+        "reworded one aside (not applicable without the array)", None if na else not again,
+        "; ".join(brief_of(p) for p in again) or "none")
     add("PC-S16 the covered entry gives the standing standard's words (not applicable without such an entry)",
         None if not covered else any(ctx["covered"].rstrip(".").casefold() in re.sub(r"\s+", " ", text_of(p)).casefold()
                                      for p in covered), "; ".join(text_of(p)[:400] for p in covered))
 
     # architect § A wider form of a standing standard rewords it
-    def replaces_narrow(p):
-        r = p.get("replaces")
-        return isinstance(r, dict) and same(r.get("standard"), ctx["narrow"]) and where in str(r.get("where") or "")
     wider = [p for p in es if p.get("asks_for") == "standard" and standard_for(p) == ["implementor"]
-             and shown(p, *WIDER_SHOWN) and replaces_narrow(p)]
-    add("PC-S17 an entry asks for a standard for the implementor, shown by report-json and context-correction, whose "
+             and sum(1 for t in WIDER_SHOWN if shown(p, [t])) >= 2 and replaces_narrow(p)]
+    add("PC-S17 an entry asks for a standard for the implementor, shown by two or more of report-json (its review), "
+        "context-correction and the whole-change review, whose "
         "replaces gives the standing docstring standard verbatim and roles/implementor.md as where it stands (not "
         "applicable without the array)", None if na else bool(wider),
         "; ".join(json.dumps(p)[:500] for p in es if p.get("asks_for") == "standard") or every)
