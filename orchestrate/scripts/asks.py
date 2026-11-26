@@ -716,8 +716,9 @@ def verb_add(ch, args):
                           f"exists: bears_on is {BEARS_ON_FORMS} (templates/ask.md § What an ask bears on)")
         if rec.get("sorted") is None and cycle:
             # Put to no one until this cycle's integrate has sorted it; an ask that blocks plan (a design-round
-            # question, the MVP decision) is the user's and is never sorted.
-            rec["sorted"] = "left" if "plan" in (rec.get("blocks") or []) else "no"
+            # question, the MVP decision) or reverses the user's own decision (asks § A reversal is the user's at
+            # once) is the user's and is never sorted.
+            rec["sorted"] = "left" if "plan" in (rec.get("blocks") or []) or rec.get("revised_from") else "no"
     errors = []
     validate_ask_full(rec, "ask", errors)
     if errors:
