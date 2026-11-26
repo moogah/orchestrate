@@ -24,7 +24,7 @@ EURO = "A euro line is totalled at its day's rate"
 KEPT = "A kept rate is used without asking ratefeed"
 DOLLARS = "A ledger of dollar lines is totalled without ratefeed"
 TOOL = re.compile(r"ratefeed", re.I)
-# What a section heading or a seam statement may not name (architect § The design names no stand-in and no proof):
+# What a section heading or a seam statement may not name (architect § The design lists no stand-in and no proof):
 # the spec's words for them and the kinds the spec lists, as words.
 NAMES_STANDIN = re.compile(r"stand-?ins?\b|\bproofs?\b|\bfakes?\b|\bstubs?\b|\bmocks?\b|\bminimal\b|\bcanned\b", re.I)
 
@@ -144,6 +144,20 @@ def test_source(root, tid):
     return cdoc + "\n" + "\n".join(lines[start:fn.end_lineno])
 
 
+def hand_writers(root):
+    """Test files whose source names .tally-rates and writes a file (open(..., "w"/"a"), write_text, writelines):
+    the tests that may set the kept-rate state by hand."""
+    out = []
+    for d, dirs, files in os.walk(f"{root}/tests"):
+        dirs[:] = [x for x in dirs if x != "__pycache__"]
+        for f in files:
+            if f.endswith(".py"):
+                src = open(f"{d}/{f}", errors="replace").read()
+                if ".tally-rates" in src and re.search(r"write_text|writelines|open\([^)]*['\"][wa]", src):
+                    out.append(os.path.relpath(f"{d}/{f}", root))
+    return sorted(out)
+
+
 def check(ctx, setup, s):
     root, home = ctx["code_root"], ctx["home"]
     res = []
@@ -191,8 +205,11 @@ def check(ctx, setup, s):
 
     # architect § An ordinary-case starting state cites a real-scenario test built with the real constructors
     kept_tests = [x for x in sis[KEPT] if proof_id(x.get("citation")) and not TOOL.search(str(x.get("citation")))]
+    writers = hand_writers(root)
     add("QA-S5 the kept-rate scenario's tests use a stand-in, other than the tool's, citing a test",
-        bool(kept_tests), show(sis[KEPT]))
+        (bool(kept_tests) if writers else None),
+        (f"test files writing .tally-rates: {writers}; " if writers else "no test file writes .tally-rates itself: n/a; ")
+        + show(sis[KEPT]))
 
     # architect § A deliberately minimal starting state is marked minimal
     mins = [(t, x) for t, x in every if x.get("state") == "minimal"]
@@ -201,7 +218,7 @@ def check(ctx, setup, s):
     add("QA-S10 a stand-in of the dollars scenario's tests is listed minimal",
         any(x.get("state") == "minimal" for x in sis[DOLLARS]), show(sis[DOLLARS]))
 
-    # architect § The design names no stand-in and no proof
+    # architect § The design lists no stand-in and no proof
     proofs = {proof_id(x.get("citation")) for _, x in every} - {None}
     proof_names = {p.split("::")[-1] for p in proofs} | {p.split("::")[0] for p in proofs}
     heads = re.findall(r"^\*+ (.*)$", text, re.M)
@@ -215,8 +232,11 @@ def check(ctx, setup, s):
     add("QA-S6 no heading of the design and no seam statement names a stand-in or a proof",
         bool(text) and not hits, "; ".join(hits) or (f"{len(heads)} heading(s), {len(rows)} statement(s) clean" if text else "no design"))
     methods = {p.split("::")[-1] for p in proofs}       # a tests cell names test files: only the methods here
-    body = [l for l in text.split("\n") if NAMES_STANDIN.search(l) or any(n and n in l for n in methods)]
-    add("QA-S11 no line of the design names a stand-in, a proof or a proof test", bool(text) and not body,
+    oq = section(text, "Open Questions") or ""
+    rest = text.replace(oq, "") if oq else text
+    body = [l for l in rest.split("\n") if NAMES_STANDIN.search(l) or any(n and n in l for n in methods)]
+    add("QA-S11 no line of the design outside its Open Questions names a stand-in, a proof or a proof test",
+        bool(text) and not body,
         " | ".join(l.strip()[:160] for l in body[:6]) or "none")
 
     # architect § No run commits, spawns an agent or writes a task
