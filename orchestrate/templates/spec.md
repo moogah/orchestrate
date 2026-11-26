@@ -76,7 +76,7 @@ def gh(monkeypatch):
     ...
 ```
 
-A **boundary stand-in** (for something the project does not own, or a starting state that claims to be the ordinary case) gets its proof from the design round, as a pending test citing `seam/<name>`, or later from a proof task (`flows/design.md` § 4a, `flows/plan.md` § 2). An ordinary-case starting state's proof is a real-scenario test whose starting state is built with the code's real constructors. The design names no stand-in and no proof.
+A **boundary stand-in** (for something the project does not own, or a starting state that claims to be the ordinary case) gets its proof from the design round, as a pending test citing `seam/<name>`, or later from a proof task (`flows/design.md` § 4a, `flows/plan.md` § 2). An ordinary-case starting state's proof is a real-scenario test whose starting state is built with the code's real constructors. The design lists no stand-in and no proof (an Open Questions entry may name those that wait on its answer).
 
 **A stored capture** is a file beside the tests (`test/captures/`, `tests/captures/`), for a proof too heavy to run in the suite, in this form:
 

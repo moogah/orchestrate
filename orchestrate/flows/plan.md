@@ -52,7 +52,7 @@ Each candidate cites the seams it implements (`cites_seams`) and the scenarios i
 Who checks a task's claims against HEAD depends on who wrote its text. Kept after one replay (roadmap 1.1, 2026-10-14).
 
 - A task drafted at this plan from the design's seams and the pending scenarios (§ 2, source 2): no Architect check. Its Implementor checks the claims against HEAD before writing code (`roles/implementor.md` § Premises).
-- Every other task of the batch (carried over, drafted from `candidate_tasks` or the hardening list, a bug report, a task the user wrote): the Architect check below. An open task left out of the batch is not checked; a later plan that puts it in a batch checks it then. Written at this plan or not, its text was not drawn from a seam row. When no candidate needs it, the Architect is not spawned and the cycle has no `premise-check.md`.
+- Every other task of the batch (carried over, drafted from `candidate_tasks` or the hardening list, a bug report, a task the user wrote, a proof task): the Architect check below. A proof task drafted from a Wrong row of this check is checked too, by the same Architect resumed, or spawned again, on that task alone, before the batch is fixed. An open task left out of the batch is not checked; a later plan that puts it in a batch checks it then. Written at this plan or not, its text was not drawn from a seam row. When no candidate needs it, the Architect is not spawned and the cycle has no `premise-check.md`.
 
 The record behind the split: of 48 Wrong rows over two projects, 17 of the 27 design-wrong rows and all 12 task defects were in task text the orchestrator wrote, 14 of them in one bug task; the Implementor reads HEAD anyway, and the check's own agent cost about 6.6M tokens a run.
 
