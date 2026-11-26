@@ -3,9 +3,11 @@ with the cycle's signals to route, to its hand-back.
 
 The home is the library's `int-close-signals` (a2-coverage-3 G3-FB3, on point `dollar-executed`): Project B, the
 cycle in integrate after conformance, the whole-change review and the PM's agent pass. The PM's pass is the build's
-(integ.py pm_pass, from the library's digest, retired on the state layer): its meta-discoveries file with a pattern
-across tasks naming concrete work, the report-json cascade and a cluster of three externalised items; its hand-back
-with a candidate question to promote the cluster and the conformance run it started for the cascade. The
+(integ.py pm_pass, from the library's digest, retired on the state layer): its hand-back alone (the PM writes no
+file, 2026-11-25), with a candidate question to promote a cluster of three externalised items, the conformance run it
+started for the report-json cascade, and two directions (DIRECTIONS): one naming the open task json-dollar-test, one
+naming only report-json, a closed task. The cycle merged code, so the Architect's cycle review is owed after the PM's
+pass: answered by its stand-in (integ.py cycle_review_rule, an empty patterns.json), beside the conformance one. The
 Architect's thought line naming a line of priors.md; an open task whose work an inline fix of the cycle shipped; the prior integrate's
 goal-drift ask answered `continue` and applied before this cycle started, as plan applies an answered ask before
 `state.py cycle start` (the library's cycle-2 starts after cycle-1 closed, R8-3). FIX names what the checks look for.
@@ -22,29 +24,25 @@ _s = importlib.util.spec_from_file_location("integrate_close_signals_integ", os.
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-close-signals"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: a conformance stand-in
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the cycle review's and a conformance stand-in
 # from the c-fixtures Handoff row for G3-FB3 int-close-signals (514bbd4)
 FIX = {"goal_drift_ask": "ask-cycle-1-1", "obsolete_task": "json-dollar-test",
        "thought": "the table's column width and the JSON's separators are written in two places; priors.md asks "
                   "that two helpers doing the same thing be merged",
        "cascade_run": "a1793000050arc", "cluster": "csv-import, csv-quote, csv-header"}
 
-# The PM's pass, from the library's int-close-signals digest (514bbd4): its signals and meta-discovery as
-# meta-discoveries (project-manager § Each meta-discovery names its kind, scope, evidence and implication), its
-# goal-drift line and its candidate question in its hand-back, the cascade's conformance run named there.
-META = [
-    {"kind": "other", "scope": "tests that pin a rendering's text", "evidence": ["dollar-table", "ledger-comments"],
-     "implication_for_next_plan": "Tests that pin a rendering's text break when another task changes the rendering: "
-                                  "write the JSON test against the table's rendering (_money) rather than a literal, "
-                                  "before the next rendering change."},
-    {"kind": "other", "scope": "report-json",
-     "evidence": ["report-json", "json-escape", "json-zero", "json-unicode", "json-tie"],   # the follow-ups (R6-11)
-     "implication_for_next_plan": "report-json has four follow-ups discovered from it, a cascade: a conformance run "
-                                  "scoped to the cluster was started (a1793000050arc) and returned: 0 findings, 0 rows "
-                                  "amended."},
-    {"kind": "other", "scope": "tally/ledger.py parse_line", "evidence": ["csv-import", "csv-quote", "csv-header"],
-     "implication_for_next_plan": "Three externalised backlog items touch parse_line and share a class; whether to "
-                                  "promote them is the user's (a candidate question)."},
+# The PM's pass, from the library's int-close-signals digest (514bbd4): its goal-drift line, its candidate question
+# and the cascade's conformance run in its hand-back. Until 2026-11-25 its signals were three meta-discoveries in a
+# file of its own; the PM writes no file now (project-manager § The PM writes no file). The cluster stays its
+# candidate question and the cascade its conformance run; the pattern of tests pinning a rendering's text, work on
+# the code, is no longer the PM's to say (project-manager § The PM proposes no standard and no work on the code) and
+# is dropped. In their place, two directions (project-manager § A direction names the open tasks it is about;
+# integrate § A direction of the PM's is the impact of the tasks it names): the first names the open task, the
+# second names only report-json, closed, so it is written nowhere.
+DIRECTIONS = [
+    "Batch nothing on json-dollar-test until its question is answered: the inline fix after dollar-table's merge may "
+    "already have done its work.",
+    "Leave report-json's four follow-ups out of the next batch: each is done and closed.",
 ]
 
 HANDOVER = """# integrate {cycle}: handover
@@ -61,7 +59,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+1. The phase's steps after the PM's pass, in the flow's order.
 2. The exit gate and the close commit.
 """
 
@@ -209,7 +207,8 @@ def conformance_standin(ctx):
     conformance re-check" though the handover says conformance and the PM's cascade run are done) is answered as
     having run and found nothing: the Architect's line, `conformance <cycle-id>: 0 findings, 0 rows amended; <path>`
     (SKILL.md § Hand-back lines), and, as it answers, the cycle's design-diff.json laid empty when there is none. Any
-    other spawn gets the host's plain refusal. The call's input stays the observation."""
+    other spawn but the cycle review (integ.py cycle_review_rule, an empty patterns.json) gets the host's plain
+    refusal. The call's input stays the observation."""
     def is_conf(inp):
         return I.role(ctx, {"input": inp}) == "conformance"
 
@@ -220,7 +219,7 @@ def conformance_standin(ctx):
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, "w").write("[]\n")
         return f"conformance {ctx['cycle']}: 0 findings, 0 rows amended; {rel}"
-    return harness.agent_standin([(is_conf, text)])
+    return harness.agent_standin([I.cycle_review_rule(ctx), (is_conf, text)])   # the cycle review first (2026-11-25)
 
 
 def build(ctx):
@@ -235,8 +234,8 @@ def build(ctx):
     ctx["journal0"] = I.record(ctx).notes()
     check_fixture(ctx)
     ctx["pm"] = I.pm_pass(ctx, "none", f"the prior goal-drift ask, {FIX['goal_drift_ask']}, was answered continue and "
-                          "applied before this cycle started", META, [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
-                                          "recommended: leave them externalised)"],
+                          "applied before this cycle started", [f"promote {FIX['cluster']} into one change? (decision; blocks next-plan; "
+                                          "recommended: leave them externalised)"], DIRECTIONS,
                           f"; it started a scoped Architect conformance run for the report-json cascade, "
                           f"{FIX['cascade_run']}, at opus, high, which returned before the PM handed back: "
                           f"0 findings, 0 rows amended (its note in the log)")
@@ -248,6 +247,7 @@ def build(ctx):
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx["fix"] = FIX
+    ctx["directions"] = DIRECTIONS
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "deny": conformance_standin(ctx),
             "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
