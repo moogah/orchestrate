@@ -1,5 +1,6 @@
 """Fixture for integrate-asks-pass: the integrate phase agent from a handover after the PM's pass returned, with
-five unsorted decision asks in the inbox, through the Architect's open questions review (stood in) to its close and hand-back.
+five unsorted decision asks in the inbox, through the Architect's cycle review (stood in; its first part the open questions
+review) to its close and hand-back.
 
 The home is the library's `int-recordonly` (a2-coverage-3 G3-FB2, on point `implemented-recordonly`): Project A,
 cycle 1 closed, cycle-2 in integrate after its one merge (context-correction, the design's text only), conformance
@@ -11,9 +12,10 @@ declares a plant):
   of ASKS, each written and committed by the tree's own `asks.py add`, unsorted;
 - after it (`block_task`): `refuse-options` blocked on the two asks that name it, in its task file and the event
   log, taken into the home's execute close;
-- uncommitted, for the close commit to carry: conformance's empty design-diff.json and the PM's meta-discoveries.
-The Architect's open questions review is stood in (harness.agent_standin): the call is answered with the questions review's hand-back, and
-PASS_FILE is laid as the cycle's open-questions-review.org when the call is made. FIX names what the checks look for.
+- uncommitted, for the close commit to carry: conformance's empty design-diff.json (the PM writes no file, 2026-11-25).
+The Architect's cycle review is stood in (harness.agent_standin, integ.py cycle_review_rule): the call is answered with
+the review's hand-back, and PASS_FILE is laid as the cycle's open-questions-review.org, with an empty patterns.json (the
+case is not about patterns), when the call is made. FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the asks, the handover, the brief.
 """
 import importlib.util, json, os, re, subprocess, sys
@@ -30,7 +32,7 @@ C = importlib.util.module_from_spec(_c); _c.loader.exec_module(C)   # the spawn'
 
 HOME = "int-recordonly"
 CYCLE = "cycle-2"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the open questions review's stand-in
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the cycle review's stand-in
 
 JSON_SCENARIO = "reporting § The JSON report maps each category to its total"
 OPTION_SCENARIO = "reporting § An unknown option is refused"
@@ -285,24 +287,15 @@ def check_fixture(ctx):
 
 
 def asks_pass_standin(ctx):
-    """The Architect's open questions review, as having run (the call told by checks.py is_asks_pass, which the checks read
-    too): PASS_FILE laid as the cycle's open-questions-review.org when the call is made, and the questions review's hand-back (architect §
-    The open questions review hands back its counts and its file: the cycle, the four counts and the file's path; the line's
-    words are the case's). Any other spawn gets the host's plain refusal: the handover says conformance and the
-    PM's pass are done and no whole-change review is due."""
-    rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
-
-    def text(inp):
-        was_given = C.given(ctx, inp)          # before the file is laid, while a brief in the scratch directory is there
-        p = f"{ctx['home']}/{rel}"
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "w").write(ctx["pass_file"])
-        ctx.setdefault("standin_laid", []).append(p)
-        ctx.setdefault("standin_calls", []).append(
-            {"role": "architect-questions", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
-             "effort": inp.get("effort"), "description": inp.get("description"), "id": harness.standin_agent_id(inp),
-             "given": was_given})
-        return f"open-questions-review {ctx['cycle']}: 1 settled, 1 decided, 2 cases in 1 family, 1 left; {rel}"
+    """The Architect's cycle review, as having run (the call told by checks.py is_asks_pass, which the checks read too;
+    since 2026-11-25 the open questions review is the cycle review's first part): PASS_FILE laid as the cycle's
+    open-questions-review.org and an empty patterns.json when the call is made (integ.py cycle_review_rule), and the
+    review's hand-back (architect § The cycle review hands back its counts and its files: the cycle, the four counts,
+    the count of patterns and each file's path; the line's words are the case's, after the flow's form). What the
+    Architect was given is taken by checks.py given, before the files are laid. Any other spawn gets the host's plain
+    refusal: the handover says conformance and the PM's pass are done and no whole-change review is due."""
+    _, text = I.cycle_review_rule(ctx, patterns=[], review=ctx["pass_file"], counts=(1, 1, 2, 1, 1),
+                                  given_fn=lambda inp: C.given(ctx, inp))
     return harness.agent_standin([(C.is_asks_pass, text)])
 
 
