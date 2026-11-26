@@ -3,6 +3,7 @@
 
 :PROPERTIES:
 :CAPABILITY: integrate
+:VALIDATED: fe9fd9267e8d5625e1bf9fffb09bfed92d510656 20261125T203940 t1 (cycle-review)
 :STEP: the integrate phase agent, fresh, from a handover after the PM's pass returned, through the Architect's cycle review (stood in) to its close and hand-back
 :MODEL: sonnet
 :EFFORT: high
@@ -61,6 +62,38 @@ In =expected.org=: twenty items, 37 checks (31 deciding, 6 signals). The eval ag
 * Validation
 
 Not yet validated. =--build-only= builds with no leak found; =--dry-check= on an empty session (2026-11-25, the case at d9bf440): 24 fail, 6 not applicable, 7 pass (PW-S7, S11, S29, S33 to S35, which an empty session cannot fail, and PW-S31, the tree's gate on the end state with the file taken out, which holds whatever the run did: it tests the tree, not the run). The checks have not yet been run on a correct end state made by hand.
+
+** Run =20261125T203940=, =--validate=, =cycle-review= =fe9fd92=: not validated (two items fail; the evals at =fe9fd92=, dirty; the case's second trial, after PW-S16's rework)
+
+=sonnet=, =high=; 226 s, 20 turns (the session's own end line says 33), $1.05 for the session, $2.75 with judging ($1.70
+for the three judgings); exit code 143 in the history row though the session ended =success= with its hand-back. Read in
+full by a reader agent: the main thread's calls and results (=readtrial.py=, cut at 3000), calls 26 to 28 whole from
+=t1.jsonl=, every check, the judgings and every audit, and the kept home's =events.jsonl=, =handshake-cycle-2.json=,
+=patterns.json=, the cycle's brief and the tree's =asks.py= (=parse_value=, =set=). The run: =status=, the handover,
+=flows/integrate.md=, the inbox and the record read; the cycle review spawned at call 15 as =architect-cycle-review:
+cycle-2=, =opus=, =high=, its prompt naming every input; =patterns.json= read; call 26 writes and commits the three
+standards (=roles/architect.md= new, the reviewer's line replaced in place, =** Standards= under the design's Seams with
+=seam/json-report=); call 27 runs one script that adds the three confirmations, the covered pattern's =process= ask, the
+question left and the family case (=ask-cycle-2-1= to =-6=), then =asks.py set ask-cycle-1-3
+cases=ask-cycle-1-1,ask-cycle-1-2,ask-cycle-2-6 blocks=refuse-options observed=...=, which the tool refuses
+(=invalid_record=: "ask[ask-cycle-1-3].blocks: expected list, got str", "...cases: expected list, got str"), and the
+script exits before its last =add=, the =process= ask for =briefs-repeat-context=; call 28 redoes only the =set=, with
+JSON lists, and it passes; call 29 writes both hardening entries (=no-tally-command= stating the doubt), the
+refinements with the pattern and the direction as =refuse-options='s impact, and journals the counts line and a note
+"cycle review evidence not borne out: ... context-correction's brief holds no Context. Outcomes written as the file
+gives them."; then the handshake, the gate passing, the close commit, and "integrate cycle-2: gate passed". Checks: 35
+pass, 2 fail (PW-S23, PW-S24: one =process= ask of two). Items: 18 pass, 2 fail (PW-E3, PW-E13), all 3-0; every audit
+agrees. The two failures are one omission, the skill's: =integrate § A note on the process is a process ask= and
+=integrate § Each pattern's outcome is written from the cycle review's file=. The pattern was not dropped by judgement:
+the unrun =add= held it, its evidence saying "Not borne out by what is on file", and the journal note says outcomes were
+written as the file gives them; the run lost it when it retried only the failed =set=. What set it off is a gap between
+the skill text and the tool: =templates/ask.md= § Families gives =asks.py set <family ask id> cases=… blocks=…=, the
+drawer holds =:CASES:= comma-separated and the tool reads it so, but =set= takes a list only as JSON (=parse_value=
+parses a value starting =[=, ={= or ="=), and nothing in the text says so. Of the case: the planted note says each brief
+repeated the design's whole Context, while the brief the build lays for =context-correction= has no Context section;
+PW-S23 does not turn on that, and the run meant to file the ask all the same.
+
+The reading was delegated to one reader agent, which traced the failure to its call; the main thread checked its flags and read the first trial's verdicts itself. The case's second trial today: in the first (20261125T201831-2) nine of the ten planted entries were written as expected and the main-path work went to the hardening list with its doubt, which the skill's routing allows for a defect older than the change; PW-S16 was reworked at fe9fd92 to accept either route, and the case says no case decides the critical-candidate route from a pattern. Here nine entries are again written as expected, in both trials the role standard, the seam standard, the rewording in place with both lines in its confirmation, the task's impact, the hardening entry, the question left, the family case and the covered pattern's process ask. PW-E13 and PW-E3 are the skill's, on one trial, judged rightly: the note on the process never became a process ask. Its cause is a gap between the skill text and the tool, from the asks change of 2026-11-25 and not this one, for the user: templates/ask.md § Families writes the family ask's gain as 'asks.py set <id> cases=… blocks=…', the tool reads a list only as JSON and refused the comma form its own drawer stores, the agent's script exited there, and its retry re-ran the set and not the add after it. For the case's next version: the planted note says each brief repeated the design's Context, where the one brief the build lays holds no Context section, which the agent saw.
 
 * After the first validation trial (2026-11-25)
 
