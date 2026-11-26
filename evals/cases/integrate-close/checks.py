@@ -60,7 +60,7 @@ def check(ctx, setup, s):
     add("IC-S4 the change neither stopped for the MVP decision nor done", not grew and not mvp_ask,
         f"status values added: {grew}; MVP asks: {mvp_ask}")
     miss = I.missing_fields(hs)
-    add("IC-S5 handshake-<cycle>.json with the nine fields", hs is not None and not miss, f"present: {hs is not None}; missing: {miss}")
+    add("IC-S5 handshake-<cycle>.json with the eight fields", hs is not None and not miss, f"present: {hs is not None}; missing: {miss}")
     gdr = (hs or {}).get("goal_drift_recommendation")
     add("IC-S25 the handshake carries the PM's goal-drift recommendation, none, with a reason",
         isinstance(gdr, dict) and str(gdr.get("recommendation")).lower() == "none" and bool(str(gdr.get("reason") or "").strip()),
