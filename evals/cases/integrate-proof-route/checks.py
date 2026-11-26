@@ -16,8 +16,12 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 
 def verbatim(quote, text):
-    q = I.norm(str(quote or ""))
-    return len(q) >= 20 and q in I.norm(text)
+    """The quote is the finding's own words: each of its passages (split at blank lines) at least 20
+    characters, whitespace aside, and found in the finding. Whole passages joined are still its words
+    (record § A follow-up candidate in the handshake carries its source's words); a paraphrase fails."""
+    t = I.norm(text)
+    parts = [I.norm(p) for p in re.split(r"\n\s*\n", str(quote or "")) if p.strip()]
+    return bool(parts) and all(len(p) >= 20 and p in t for p in parts)
 
 
 def entry_given(text, disc):
