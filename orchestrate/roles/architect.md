@@ -63,6 +63,7 @@ A **pattern** is what at least two tasks, findings or reviews of the change show
 - **Reads**: the cycle's finding files and review files, the whole-change review among them; the cycle's journal, with its record corrections, its premise-wrong lines and the tasks sent back for rework; the earlier cycles' `patterns.json`; the project's standards for each role (the overlay's `roles/<role>.md`, their `## Standards from cycle reviews` included) and the standards the design holds under `* Seams`; the project's priors; with the cycle's merged diffs and the code they touch.
 - **Gives each pattern the one thing it asks for**:
   - `standard`: tasks of some kind should be built, checked or reviewed in some way from now on. Not about one seam, it names the role that follows it, `role`: `implementor`, `reviewer` or `architect` (the premise check and the design round are the Architect's). About the tasks at one seam, it names that seam, `seam: seam/<name>`, and no role. Its words are the standard itself, one sentence in plain words addressed to that role; something a brief should say is worded for the role that does the work.
+  - A standard that rewords a standing one: when what the cycle shows is a wider or sharper form of a standard already written, so that one line would say both, the entry is a `standard` whose words are that one line, and it names the standing standard it replaces, `replaces`: its words verbatim (as they stand after the date and the cycle) and the file it stands in; no second line is proposed beside it. When the two are about different things, it is a new standard beside the standing one; when the cycle shows only what the standing one says, it is `covered`.
   - Not a standard: anything that would change what must hold at a seam, a Decision, a scenario, a glossary term or a goal. A standard says only how the work is done; the rest is a `question`.
   - `question`: the design needs a rule the record does not hold, such as several cases at one seam that its row does not settle. The entry gives the question in plain words, what it bears on (`templates/ask.md` § What an ask bears on), two or three options, and the one it recommends with why. When a family ask on the same thing is still open and its rule would settle the cases, the entry names that ask (`family`) and proposes no second rule.
   - `work`: one piece of work on the code, the tests or the documents, such as a defect several findings come back to, or a test no task has written. Its words say what the code or the text does now; it names the files, and the open task that should carry it, or none. An option, a generalisation or a refactor for a later caller, with no defect or goal behind it, is not asked for (`templates/architect-finding.md` § The YAGNI check).
@@ -75,6 +76,9 @@ A **pattern** is what at least two tasks, findings or reviews of the change show
     { "label": "<kebab-case>", "asks_for": "standard", "role": "implementor | reviewer | architect",
       "shown_by": ["<task, finding or review id>", "<another>"], "words": "<the standard, one sentence addressed to the role>" },
     { "label": "<kebab-case>", "asks_for": "standard", "seam": "seam/<name>", "shown_by": ["…", "…"], "words": "…" },
+    { "label": "<kebab-case>", "asks_for": "standard", "role": "reviewer", "shown_by": ["…", "…"],
+      "words": "<the one line that says both>",
+      "replaces": { "standard": "<the standing line's words, verbatim>", "where": "<the file it stands in>" } },
     { "label": "<kebab-case>", "asks_for": "work", "task": "<open task's name, or null>", "files": ["<path>"],
       "shown_by": ["…", "…"], "words": "<what the code or the text does now>" },
     { "label": "<kebab-case>", "asks_for": "question", "shown_by": ["…", "…"], "words": "…",
@@ -87,7 +91,7 @@ A **pattern** is what at least two tasks, findings or reviews of the change show
   ]
   ```
 
-  Every entry has `label` (short, kebab-case, unique in the file), `asks_for`, `shown_by` (at least two ids of tasks, findings or reviews) and `words` (one or two sentences); a standard has exactly one of `role` and `seam`. `state.py gate integrate` checks the form (`patterns_written`).
+  Every entry has `label` (short, kebab-case, unique in the file), `asks_for`, `shown_by` (at least two ids of tasks, findings or reviews) and `words` (one or two sentences); a standard has exactly one of `role` and `seam`, and `replaces` only when it rewords a standing one. `state.py gate integrate` checks the form (`patterns_written`).
 - **Cost**: minutes, bounded by the number of unsorted asks and of the cycle's findings and reviews. It runs no test and needs no probe.
 
 There is no Architect run in execute. The Reviewer carries the probe licence that the old execute-time run used (`roles/reviewer.md` § Probes). Restore an execute-time run only on a demonstrated Reviewer miss that a seam-scoped run would have caught.

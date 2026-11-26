@@ -43,7 +43,7 @@ Git and worktree operations (branching, merging, removing a worktree) are the ag
 | `correct <seq> --why "<reason>"` | A correction naming an entry of the log (`correction`); every reader leaves the corrected entry out. |
 | `log [--cycle <id>] [--kind <kind>]` | Read-only. The log with corrections applied. |
 | `asks [--all \| --cycle <id>]` | Read-only. The inbox's ask files (with `--all`, every cycle's `asks/` too) with the fields the handshake's ask lists carry (`templates/handshake.md`). With `--cycle`, `open` (every open file) and `resolved` (every other ask file the home's git touched since that cycle's `cycle-started` or that is changed and not yet committed, and every `answered` or `deferred` file still in the inbox, carried until it is applied): the handshake's two lists. |
-| `patterns [--cycle <id>]` | Read-only. The cycle review's `cycles/<cycle-id>/patterns.json` (the open cycle's by default) counted by what each pattern asks for (standards for a role, on a seam, work, questions, process, covered), and the `line` integrate journals (`flows/integrate.md` § 6a). Refuses (`bad_patterns`) a file missing or out of form, naming each problem. |
+| `patterns [--cycle <id>]` | Read-only. The cycle review's `cycles/<cycle-id>/patterns.json` (the open cycle's by default) counted by what each pattern asks for (standards for a role, on a seam, of those how many reword a standing one, work, questions, process, covered), and the `line` integrate journals (`flows/integrate.md` § 6a). Refuses (`bad_patterns`) a file missing or out of form, naming each problem. |
 
 ## Stages
 
