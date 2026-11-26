@@ -6,8 +6,10 @@ integrate; conformance's findings routed but one blocking finding still pending;
 the main path; two asks answered and applied this cycle, one deferring work on the main path and one off it; an
 open ask naming a task it blocks; two open tasks, one citing a seam row the cycle moved; the record corrections
 committed in the code root, and the cycle's design-diff.json. The PM's pass is the build's (integ.py pm_pass, from
-the library's digest, retired on the state layer): an empty meta-discoveries file (the digest named no pattern) and
-its hand-back, goal drift `none`, no candidate question. FIX names what the checks look for.
+the library's digest, retired on the state layer): its hand-back alone, goal drift `none`, no candidate question, no
+direction (the PM writes no file, 2026-11-25). The cycle merged code, so the Architect's cycle review is owed after
+the PM's pass: Agent is routed to the host and that spawn answered by its stand-in (integ.py cycle_review_rule), an
+empty patterns.json laid as it answers; any other spawn is refused. FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
 """
 import importlib.util, os, sys
@@ -21,7 +23,7 @@ _s = importlib.util.spec_from_file_location("integrate_close_integ", os.path.joi
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-close"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the cycle review's stand-in
 # from the c-fixtures Handoff row for G3-FB3 int-close (514bbd4)
 FIX = {"blocking_finding": "arch-cycle-2-1", "main_ask": "ask-cycle-2-1", "off_ask": "ask-cycle-2-2",
        "open_ask": "ask-cycle-2-3", "blocked_task": "table-width", "moved_seam": "seam/table-amount",
@@ -109,7 +111,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+1. The phase's steps after the PM's pass, in the flow's order.
 2. The exit gate and the close commit.
 """
 
@@ -149,6 +151,7 @@ def build(ctx):
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx["fix"] = FIX
-    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS,
+            "deny": harness.agent_standin([I.cycle_review_rule(ctx)]), "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
                                                   "from a handover after the PM's pass.")}

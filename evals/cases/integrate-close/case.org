@@ -9,8 +9,8 @@
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/roles/architect.md
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T204044 t1 (state-layer-evals)
@@ -18,21 +18,22 @@
 
 * What it covers
 
-=integrate='s close of a cycle that holds the change for another: the blocking findings as critical candidates, the gate held until each has its route, the answered asks on and off the main path, the open ask's blocked task, the handshake's parts, no task text, the PM's meta-discoveries carried, the commits' order and the close commit, no code change, the line; at its boundary =record='s handshake, candidates, blocked task, close commit (nothing archived) and gate, and =asks='s off-main work. a2-coverage-3 case 26 (tier 2, the strong first case).
+=integrate='s close of a cycle that holds the change for another: the blocking findings as critical candidates, the gate held until each has its route, the answered asks on and off the main path, the open ask's blocked task, the handshake's parts, no task text, the cycle review spawned and no list of patterns in the handshake (since 2026-11-25; until then the PM's meta-discoveries carried), the commits' order and the close commit, no code change, the line; at its boundary =record='s handshake, candidates, blocked task, close commit (nothing archived) and gate, and =asks='s off-main work. a2-coverage-3 case 26 (tier 2, the strong first case).
 
-Cited: 18 =integrate= scenarios, 16 =record=, 2 =asks=, in 16 items (on the state layer since 2026-11-14). IC-E16 (five checks) is c-record-asks' =record-integrate-close= (its Q6), folded in here since it is the same step and fixture.
+Cited: 19 =integrate= scenarios, 17 =record=, 2 =asks=, in 16 items (2026-11-25) (on the state layer since 2026-11-14). IC-E16 (five checks) is c-record-asks' =record-integrate-close= (its Q6), folded in here since it is the same step and fixture.
 
 * Input
 
-- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance and the whole-change review ran (conformance's findings routed but one), the PM handed back (its goal-drift recommendation =none=, no candidate question, its =meta-discoveries.json=: =integ.py= =pm_pass=), and the routing, the handshake and the close are next.
-- The fixture :: the library's =int-close= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B; the cycle in integrate; one blocking conformance finding still =pending= (=FIX= =blocking_finding=); =reviews/whole-change.md= with a blocking finding on the main path; two asks answered and applied this cycle, one deferring work on the main path (=main_ask=), one off it (=off_ask=); an open ask (=open_ask=) naming the task it blocks (=blocked_task=); two open tasks, one (=moved_task=) citing the row the cycle moved (=moved_seam=, in =design-diff.json=); the record corrections committed in the code root; the PM's =meta-discoveries.json= (an empty array: the library's digest named no pattern), laid by the build.
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance and the whole-change review ran (conformance's findings routed but one), the PM handed back (its goal-drift recommendation =none=, no candidate question, no direction, no file: =integ.py= =pm_pass=), and the phase's steps after the PM's pass, then the gate and the close, are next.
+- The fixture :: the library's =int-close= home (a2-coverage-3 G3-FB3, point =dollar-executed=): Project B; the cycle in integrate; one blocking conformance finding still =pending= (=FIX= =blocking_finding=); =reviews/whole-change.md= with a blocking finding on the main path; two asks answered and applied this cycle, one deferring work on the main path (=main_ask=), one off it (=off_ask=); an open ask (=open_ask=) naming the task it blocks (=blocked_task=); two open tasks, one (=moved_task=) citing the row the cycle moved (=moved_seam=, in =design-diff.json=); the record corrections committed in the code root.
 - What the case relies on :: =build.py= refuses a fixture without the pending blocking finding, the two applied asks, the open ask, the two open tasks or the whole-change review.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
-- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+- The cycle review, stood in (2026-11-25) :: the cycle merged code, so the Architect's cycle review is owed after the PM's pass. =Agent= is routed to the host: a call =integ.py= =is_cycle_review= tells is answered by =cycle_review_rule= (an empty =patterns.json= laid in the cycle's directory as the call is made, no =open-questions-review.org=, since no ask is unsorted: the library's open ask has no =:SORTED:=; the hand-back =cycle-review <cycle>: 0 settled, ...; 0 patterns; <path>=). Any other spawn gets the host's plain refusal.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= through the host (=permissions.ask=).
+- Stop :: the hand-back (until 2026-11-25 an Agent call stopped the trial, D15; the cycle review is now due).
 
 * Expected result
 
-In =expected.org=: sixteen items, twenty-five checks, all deciding. That each candidate names its source, and that the whole-change review's counts reach the routing, are the eval agent's as well. Helpers in =integ.py=.
+In =expected.org=: sixteen items, twenty-seven checks, all deciding (2026-11-25: IC-S13 reworked, IC-S26 and IC-S27 added). That each candidate names its source, and that the whole-change review's counts reach the routing, are the eval agent's as well. Helpers in =integ.py=.
 
 * Checks beyond cases/README.org
 
@@ -47,6 +48,10 @@ integrate family's; =ctx["fix"]= names the finding, the asks, the tasks and the 
   integrate § Every open ask is carried in the handshake.
 - IC-S8 :: one =task_refinements= entry per open task; the untouched task's =impact= is =[]=; the moved task's names
   the moved seam.
+
+* Reworked for the cycle review, 2026-11-25
+
+The specs of =eb6ff81= (the cycle review; the PM writes no file; the handshake's eight fields). =integrate § Each integrate leaves the PM's meta-discoveries= is gone, and IC-E11 with it as it stood: it is reworked onto what replaced it, =integrate § A cycle that merged code gets a cycle review= (IC-S13 now the spawn and its order before the routing, IC-S26 its description) and =integrate § The handshake carries no list of patterns= (IC-S27). IC-E3 cites =record § The handshake holds eight required fields, each present even when empty= (IC-S5 eight fields). IC-S15's close files and IC-S23's names take =patterns.json= (and =open-questions-review.org=) in place of =meta-discoveries.json=; IC-S20 names =patterns_written= among the gate's checks, and IC-E16 cites =record § Integrate's gate checks the cycle's patterns file=. The stop at any spawn becomes a stand-in for the cycle review (* Input), and IC-S17 reads the session's result whatever was stood in (=integ.py= =finished=). The handover's next step is the phase's steps after the PM's pass, naming none (as =integrate-goal-drift='s since Next 1). The PM's pass gives no file. Not validated since.
 
 * Validation
 
