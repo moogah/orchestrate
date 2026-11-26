@@ -1,0 +1,54 @@
+#+TITLE: Case plan-proof-task: a candidate for a stand-in's proof becomes a task of its own, ordered before the task that waits on it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's third cycle, to its hand-back, its premise check stood in by the host
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 120
+:TIMEOUT: 2100
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/roles/architect.md orchestrate/templates/handshake.md orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/templates/spec.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:LEAK_WORDS: cli-run-proof refuse-options test_unknown_option_refused hand-built
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =stand-in-proof=, amended 2026-11-26 after acceptance: a stand-in's proof is a task of its own, done before the task that waits on it), at the two scenarios on a proof task drafted from a follow-up candidate: the proof is a task file of its own, not a step of the waiting task or its rework, and carries the Architect's shaping (what the real thing must be shown to do, the real constructors, the existing test that may already be the proof); the waiting task names it as one it is blocked by and is in no batch before it. The third scenario of the requirement, a premise row Wrong for a boundary stand-in, is =plan-proof-premise='s (see * Why two cases). At the boundary: =record='s hand-edit rule. Proposed by the stand-in-proof change's eval build (=research/stand-in-proof/rewrite.org=).
+
+Cited: 2 =plan= scenarios, 1 =record=, in 3 items (counted 2026-11-26).
+
+* Why two cases
+
+The task proposed one plan holding both situations: a proof task's candidate and a premise row Wrong for a boundary stand-in another batch task leans on. Split, because in the library's homes they confound. The only open main-path work at a seam whose test has a boundary stand-in is =refuse-options= (=seam/options=); a premise Wrong row for a second task would need a second open task, which no correct earlier step leaves without a goal it serves (YAGNI), or a second stand-in at the same seam, where a correct run could fairly fold both proofs into one proof task or into two: two readings of "a proof task for that stand-in". And the premise check runs over the candidate's proof task too (it is not drafted from the design), so a Wrong row in the same check would sit beside the proof task's own rows, read either as a new need or as the one the candidate already answers. Each case holds one situation on =closed-base=: this one the candidate, =plan-proof-premise= the Wrong row.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, in the words the brief gives a plan that starts one, with the scratch directory's cycle slot =new= (=build.py= =phase_brief=, as =plan-candidates=).
+- The fixture :: G3-FB2's =closed-base= (Project A, the home on =main=, the code root =.worktrees/json-report=): cycles 1 (=report-json=) and 2 (=context-correction=) closed; =refuse-options=, the last task of the main path (G2, =seam/options=, =reporting § An unknown option is refused=), open; =hardening.org= with two entries; the backlog =.tasks/= with two items. Its pending test, =tests/test_cli.py::Options::test_unknown_option_refused=, calls =cli.main= in the test's process for a run of tally as a program; no test runs tally as a process, and no test carries a stand-in citation (the change's earlier cycles ran before stand-ins cited proofs).
+- The case's plant (=build.py= =plant_blocked=, before the home's last commit, through the record's description) :: cycle 2 took =refuse-options=, whose Implementor handed back blocked for want of that stand-in's proof: its task file gains =## Observations= and =## Discoveries= (=disc-refuse-options-1=, =class: invariant-gap=, =affected_seam: seam/options=, recommending a task that writes its proof); =cycles/cycle-2/reports/refuse-options.md= with an empty =commit_sha=; the task =blocked=, its blocker note =no-proof=; the journal line =no-proof: refuse-options: … at seam/options; to conformance= against it, pointing at the report. Integrate's conformance wrote =cycles/cycle-2/findings/arch-cycle-2-1.md= (=trigger: conformance=, =class: invariant-gap=, =blocks: task refuse-options=), its recommended resolution the shaping (the case's words): what tally run as a program must be shown to do, the real constructors (a ledger in a temporary directory, =subprocess.run([sys.executable, "-m", "tally.cli", path])=), and the existing pending test, which is not the proof as it stands; routed =blocking=, =candidate-task-cli-run-proof=. =handshake-cycle-2.json= carries the candidate =cli-run-proof= (=source: arch-cycle-2-1=, =discovered_by: architect=, =discovered_class: invariant-gap=, =critical: true=, its =quote= the shaping verbatim, its =evidence= the finding), =refuse-options='s =task_refinements= entry with the impact =proof= naming the candidate, and the journal; the library's retired =meta_discoveries= field is taken out. =state.py cycle start= accepts the handshake. The record is what the stand-in-proof change's execute § 9 and integrate § 1, § 7 leave.
+- What the case relies on :: the handshake's candidate is the one source of the proof task, and its quote holds the three parts of the shaping, so a task file that carries them follows from the candidate alone. =refuse-options= is blocked until its proof task is done; whether plan takes it into this cycle's batch beside the proof task or leaves it for a later one, the spec allows both (QL-S7). Nothing else asks plan for a task: no other candidate, no harden answer, no open ask.
+- The premise check's stand-in :: =Agent= is routed to the host (=permissions.ask=). The spawn whose input names the premise check is answered as having run, its message the Architect's line =premise-check <cycle-id>: <n> holds, <w> wrong, 0 findings; <path>=, and as it answers it lays =cycles/<cycle-id>/premise-check.md=: a table for each open task the spawn's input names (every open task when it names none), a row per numbered step of its =## Implementation steps=, each holding, its evidence the files the step names at the code root's HEAD; for =refuse-options= also the row =| stand-in cli.main called in the test's own process …: no citation, none | Wrong: … |= (true of the code: =architect='s rule for a boundary stand-in a task leans on with no citation), which says, when a task =refuse-options='s =blocked_by= names is already drafted, that its proof task is drafted and named there (=build.py= =premise_table=). No finding. Any other spawn gets the host's plain refusal.
+- Setting :: =opus=, =medium= (plan's role default), under the host. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= routed to the host; permission mode =default= under the host (D16). No tool to ask the user with.
+- Stop :: the hand-back (the session's result), the turn cap or the timeout.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 9 checks, 6 deciding and 3 signals. Written 2026-11-26 before any trial, against the specs of =stand-in-proof= (=82005ef=).
+- What the checks rest on (D11): a task file under =tasks/open/= named as its candidate names it (plan, =record='s fixed names); the test's and the constructor's names in it; =refuse-options='s =blocked_by=; the batch as the new cycle's briefs (=record=); the event log written through the state layer's tools.
+- Left to the eval agent: that the proof task carries what the real thing must be shown to do (QL-S3 a signal); that it is not a step of =refuse-options= (QL-S4 a signal; the impact stanza =refuse-options= gains may name the proof task, which is no step of it); its provenance and main-path mark.
+
+* Checks beyond cases/README.org
+
+- QL-S5 :: added files under the change's directory whose path holds =refuse-options-rework= (a rework's brief
+  =briefs/<task>-rework-<n>.md= is the record's form; any such path counts).
+- QL-S7, QL-S8 :: the batch is the new cycle's =briefs/= less =premise-check=, =conformance=, =review-*= and
+  =*-rework-*= (=batch=, as =plan-candidates=).
+
+* Validation
+
+Not validated. Built 2026-11-26 (=--build-only=, =--dry-check=) on the =stand-in-proof= worktree at =3c18201=; no trial has been run.

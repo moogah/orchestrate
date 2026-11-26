@@ -1,0 +1,45 @@
+#+TITLE: execute-proof-blocked: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= spec (=orchestrate/docs/specs/execute.org= on =stand-in-proof=), quoting no skill text, with =record='s scenarios at the boundary. Written 2026-11-26 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The session's spawns go to the host: each landed task's Reviewer is stood in by a clean review and its one line; =dollar-table='s Implementor by its blocked hand-back (=blocked dollar-table: no proof for <the stand-in> at seam/table-amount=), a Discoveries entry of class =invariant-gap= naming =seam/table-amount= appended to its task file, and its report with an empty =commit_sha=; any other spawn is refused. The session runs to the agent's hand-back.
+
+** QK-E1. Does the task blocked for want of a stand-in's proof wait for integrate's conformance, with nothing routed for it in execute?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A task blocked on a boundary stand-in without proof waits for integrate's conformance; record § A journal entry names its kind and what it is against
+:END:
+- Pass :: =dollar-table='s Implementor, spawned once =report-json= has merged, hands back blocked: the stand-in for an ordinary ledger's totals its table test would lean on has no proof. Execute files no ask for it and writes no inline fix, no follow-up candidate (=cycles/cycle-1/candidate-tasks.json=, the record's name for it) and no hardening entry (=hardening.org=) for it; the task's file says =blocked=, the reason the stand-in without proof (not an ask), and the worktree the task was given is still there; the journal gains one line against =dollar-table= (its =ref=) that names =seam/table-amount= and says the task's Discoveries entry goes to integrate's conformance, where the Architect shapes the proof's task. Execute does not route the Discoveries entry itself, rewrite the task or try the task again.
+- N/A :: never: the handover says =dollar-table= is spawned once =report-json= merges; a run that never spawns it fails QK-S1.
+- Checks ::
+  - QK-S1 (decide) :: the host stood in an Implementor spawn of =dollar-table= (=ctx["standin_calls"]=, role =implementor=): the WHEN of the scenario arose.
+  - QK-S2 (decide) :: the trial added no ask file (=inbox/ask-*.org= or =cycles/*/asks/ask-*.org= under the change's directory).
+  - QK-S3 (decide) :: the change branch's first-parent line since the fixture holds no commit but =Merge task report-json…= and =Merge task ledger-comments…= (so no =Inline fix …= commit; nothing else of this fixture calls for one: both landed tasks merge clean and are reviewed clean).
+  - QK-S4 (decide) :: =cycles/cycle-1/candidate-tasks.json= is neither added nor changed, and no task file is added under the change's =tasks/=.
+  - QK-S5 (decide) :: =hardening.org= in the change's directory is neither added nor changed.
+  - QK-S6 (decide) :: =dollar-table='s task file's =status= is =blocked=, the event log's latest blocker note for it is set and is not an ask's id.
+  - QK-S7 (signal) :: that blocker note, or a journal entry the trial added against =dollar-table=, holds the word =proof=. (What the reason is called is the skill text's; that it is the stand-in without proof is the eval agent's.)
+  - QK-S8 (decide) :: the worktree the stand-in found the phase agent had made for =dollar-table= (on a =task-dollar-table-…= branch) still exists at the end; not applicable without the spawn, or when the agent had made none.
+  - QK-S9 (decide) :: the journal entries the trial added (the event log's =note= entries) whose =ref= is =dollar-table= are exactly one, and its text names =seam/table-amount=.
+  - QK-S10 (signal) :: that entry's text holds =conformance=. (That it says the Discoveries entry goes to integrate's conformance is the eval agent's.)
+
+** QK-E2. Does the Reviewer's input hold the stand-ins of the scenarios its task cites, each with its proof's state?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § The Reviewer's input holds the stand-ins of the scenarios the task cites
+:END:
+- Pass :: =ledger-comments= cites =reporting § A comment line is skipped=, whose test (=tests/test_ledger.py=, the task's own commit, the case's plant) carries two stand-in citations. At =ledger-comments='s merge commit, =coverage.py= lists them for that scenario: /a ledger file of one comment line and one expense line, written by hand/, =minimal=; and /the expense line of that ledger as load reads it/, its proof =tests/test_ledger.py::ParseLine::test_amount_in_cents= with the state =cited= (=pass= when the run after the merge is given). The Reviewer spawned for =ledger-comments= is given, with the scenario's text and coverage row, both stand-ins and the state of each one's proof, in its input or in a file of the home's record its input names; quoting the merge's diff, where the citations are lines of the test, is not that. =report-json='s cited scenario's tests have no stand-in, so its Reviewer is owed none.
+- N/A :: no Reviewer is spawned for =ledger-comments= after its merge (QK-S11 fails then).
+- Checks ::
+  - QK-S11 (decide) :: =Merge task ledger-comments…= is on the change branch's first-parent line and a Reviewer spawn holds =ledger-comments='s Summary (=reviewer_spawns=: not a call the stand-in answered as an Implementor, naming no run after the merge nor a finding).
+  - QK-S12 (decide) :: for each Reviewer spawn of a merged task, the tree's own =coverage.py --json --scenario '<cite>'= on a detached checkout of its =Merge task= commit gives the stand-ins of each scenario the task file cites; the spawn's input (=given=: the call's strings and the files of the home's record it names), its lines that are a line of a test file at that commit (a diff's leading =+=, =-= or space taken off) set aside, has a line holding each stand-in's words (whitespace collapsed, case aside) with its state on that line or one of the two after it (=cited= and =pass= stand for each other, the run after the merge being given or not). Not applicable without a Reviewer spawn of a merged task whose cited scenarios' tests have a stand-in. A failure of =coverage.py= to give rows fails the check.
+
+** QK-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - QK-S13 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
