@@ -768,8 +768,8 @@ def test_standin_comment_above_a_definition(tmp_path):
     """Scenario: coverage § A stand-in shared by tests is read at its definition
 
     A citation on the line(s) directly above a shared definition (past its decorators in Python)
-    belongs to that definition, as one inside it does (found by the first trial of
-    implementor-proof-task, 2026-11-26)."""
+    belongs to that definition, as one inside it does (an eval trial of 2026-11-26
+    found it missed)."""
     (tmp_path / "docs" / "specs").mkdir(parents=True)
     (tmp_path / "docs" / "specs" / "rep.org").write_text(ABOVE_SPEC)
     t = tmp_path / "tests"
