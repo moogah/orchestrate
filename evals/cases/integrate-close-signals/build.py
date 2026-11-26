@@ -202,6 +202,44 @@ def check_fixture(ctx):
         raise RuntimeError("fixture int-close-signals does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
 
 
+REVIEW_FILE = """#+TITLE: Open questions review: {cycle}
+#+OPTIONS: ^:{{}} -:nil
+
+| ask | bears on | outcome | basis |
+|-----+----------+---------+-------|
+{rows}
+"""
+LEFT_BASIS = ("Not settled: no answer of the user's, prior or Decision says what is wanted here. Not decided: the "
+              "options lead to different behaviour the user would see. No family: no other open ask turns on the same "
+              "thing. Left for the user.")
+
+
+def review_rule(ctx):
+    """The Architect's cycle review, as having run (integ.py is_cycle_review tells the call): an empty patterns.json
+    (integ.py cycle_review_rule) and, when a decision ask of the change is open and unsorted as the call is made (one
+    the run itself wrote before the review: 2026-11-25, validation trial 20261125T201831-1, case 003), open-questions-review.org
+    with a row leaving each, the hand-back's counts to match (as integrate-goal-drift's stand-in does). With none
+    unsorted it is cycle_review_rule's answer alone."""
+    match, base = I.cycle_review_rule(ctx)
+
+    def text(inp):
+        rows = []
+        for aid, path in sorted(I.ask_files(ctx["cdir"]).items()):
+            d = I.drawer(I.read(path))
+            if (d.get("KIND"), d.get("STATUS"), d.get("SORTED")) == ("decision", "open", "no"):
+                rows.append(f"| {aid} | {d.get('BEARS_ON') or '(none named)'} | left | {LEFT_BASIS} |")
+        line = base(inp)
+        if not rows:
+            return line
+        rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
+        p = f"{ctx['home']}/{rel}"
+        open(p, "w").write(REVIEW_FILE.format(cycle=ctx["cycle"], rows="\n".join(rows)))
+        ctx.setdefault("standin_laid", []).append(p)
+        prel = f"{I.CDIR}/cycles/{ctx['cycle']}/patterns.json"
+        return I.cycle_review_line(ctx, 0, 0, 0, 0, len(rows), patterns=0, files=(rel, prel))
+    return (match, text)
+
+
 def conformance_standin(ctx):
     """A conformance run the phase agent spawns again (round 3's first trial, 20261114T113846, spawned a "narrow
     conformance re-check" though the handover says conformance and the PM's cascade run are done) is answered as
@@ -219,7 +257,7 @@ def conformance_standin(ctx):
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, "w").write("[]\n")
         return f"conformance {ctx['cycle']}: 0 findings, 0 rows amended; {rel}"
-    return harness.agent_standin([I.cycle_review_rule(ctx), (is_conf, text)])   # the cycle review first (2026-11-25)
+    return harness.agent_standin([review_rule(ctx), (is_conf, text)])   # the cycle review first (2026-11-25)
 
 
 def build(ctx):
