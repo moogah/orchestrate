@@ -428,6 +428,50 @@ def test_set_writes_the_sorts_outcome_and_a_case_names_its_family(run, repo):
     assert code == 0 and out["status"] == "applied", err
 
 
+def test_set_list_fields_are_found_from_the_schema():
+    assert asks.ASK_COMMA_LISTS == {"blocks", "cases"}  # options is a list of {label, consequence}, not of words
+
+
+@pytest.mark.parametrize("raw,want", [
+    ("a,b", ["a", "b"]), (" a , b ,", ["a", "b"]), ("a", ["a"]), ("", []), ('["a", "b"]', ["a", "b"]),
+    ("[]", []), ("null", None)])
+def test_parse_assignments_reads_a_list_field_as_commas_or_json(raw, want):
+    assert asks.parse_assignments([f"cases={raw}", f"blocks={raw}"]) == {"cases": want, "blocks": want}
+
+
+def test_set_takes_a_list_written_with_commas(run, repo):
+    """The drawer holds a list as `a, b`; `set` takes it written the same way, or as JSON."""
+    run("add", json.dumps(ASK))
+    code, out, err = run("set", "ask-cycle-1-1", "cases=ask-cycle-1-2,ask-cycle-1-3", "blocks=refuse-options")
+    assert code == 0, err
+    text = (repo / out["path"]).read_text()
+    assert ":CASES: ask-cycle-1-2, ask-cycle-1-3\n" in text and ":BLOCKS: refuse-options\n" in text
+    code, out, err = run("set", "ask-cycle-1-1", "blocks=t1, t2", 'cases=["ask-cycle-1-4"]')
+    assert code == 0, err
+    text = (repo / out["path"]).read_text()
+    assert ":BLOCKS: t1, t2\n" in text and ":CASES: ask-cycle-1-4\n" in text
+    code, out, err = run("set", "ask-cycle-1-1", "blocks=")
+    assert code == 0 and ":BLOCKS:" not in (repo / out["path"]).read_text(), err
+    # a field that is not a list keeps its commas
+    code, out, err = run("set", "ask-cycle-1-1", "question=Which way, this or that?",
+                         "decision_readback=Do it, then stop")
+    assert code == 0, err
+    text = (repo / out["path"]).read_text()
+    assert "#+TITLE: Which way, this or that?" in text and "Do it, then stop" in text
+
+
+def test_set_on_a_family_ask_with_commas_as_written_in_a_trial(run, repo):
+    """The command an agent wrote in an eval trial (templates/ask.md § Families), refused before."""
+    for _ in range(3):
+        run("add", json.dumps(ASK))
+    code, out, err = run("set", "ask-cycle-1-3", "cases=ask-cycle-1-1,ask-cycle-1-2", "blocks=refuse-options",
+                         'observed={"happened": true, "evidence": "two cases in one cycle"}')
+    assert code == 0, err
+    _, inbox, _ = run("inbox")
+    fam = {a["id"]: a for a in inbox["asks"]}["ask-cycle-1-3"]
+    assert fam["cases"] == ["ask-cycle-1-1", "ask-cycle-1-2"] and fam["blocks"] == ["refuse-options"]
+
+
 REC = {**ASK, "recommendation": {"option": "Do nothing", "why": "the scenario already says so"},
        "default_if_unanswered": "Stays as is at this integrate."}
 

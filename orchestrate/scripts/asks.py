@@ -166,13 +166,25 @@ def parse_value(raw):
     return raw
 
 
+# The list fields the drawer holds as `a, b` (ASK_PROPS): a list in the schema whose items are plain strings
+# (options, a list too, lives in a section as {label, consequence} items, so it is not among them).
+ASK_COMMA_LISTS = {k for k, t in {**ASK_FIELDS, **ASK_FILE_FIELDS}.items() if t is list and k.upper() in ASK_PROPS}
+
+
+def parse_list_value(raw):
+    """A list field's value: JSON as parse_value reads it, else `a,b` split on commas (`a` alone, `` empty)."""
+    if (raw and raw[0] in "[{\"") or raw in ("null", "none", "None"):
+        return parse_value(raw)
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
+
 def parse_assignments(items):
     out = {}
     for item in items:
         if "=" not in item:
             raise Refusal("bad_assignment", f"expected field=value, got {item!r}")
         k, v = item.split("=", 1)
-        out[k] = parse_value(v)
+        out[k] = parse_list_value(v) if k in ASK_COMMA_LISTS else parse_value(v)
     return out
 
 
@@ -974,7 +986,8 @@ def build_parser():
     s = sub.add_parser("add", help="write a new ask file from JSON, @file.json or @draft.org")
     s.add_argument("json")
     s.set_defaults(fn=verb_add)
-    s = sub.add_parser("set", help="set <id> field=value …: edit the file, move it when its status says so")
+    s = sub.add_parser("set", help="set <id> field=value …: edit the file, move it when its status says so; "
+                                      f"a list ({', '.join(sorted(ASK_COMMA_LISTS))}) may be written a,b or as JSON")
     s.add_argument("id")
     s.add_argument("fields", nargs="+")
     s.set_defaults(fn=verb_set)
