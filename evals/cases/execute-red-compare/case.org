@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/overlay.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/compare.py orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184448 t1 (state-layer-evals)
+:VALIDATED: 96967e02d85c7d67ee6df2b82bf5693b033b34ac 20261125T235810 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -91,6 +91,50 @@ the table with a dollar sign=) as =execute § Each task arrives as a merge commi
 family: =flows/execute.md:53= still runs =$TEST_COMPARE= unquoted (=0fdbcff= put only =$TEST_CMD= through =eval=); the
 agent recovered, no item turns on it. No skill failure. The reading was by a reader agent, its flags checked in the
 main thread.
+
+** Run =20261125T235810=, =--validate=, =main= =96967e0=: validated (the evals at =96967e0=, the case at =3e0b91c=; round 12, the case's second trial of the round after its repair)
+
+The first trial, =20261125T215101= (=main= =711475f=, $0.91 with judging), did not validate: the agent merged
+=CLEAN= (=ledger-comments=), compared its run (=NO-REGRESSION=), then spawned =CLEAN='s Reviewer before merging
+=BREAKS= (=dollar-table=), the order =execute § The merge chain does not wait for a review= states, and the case's stop
+at the first Agent call (D15) cut that correct run: RC-S3 failed, RC-S4 not applicable, RC-E1 fail and RC-E2 cannot
+tell, confounded by the stop. Commit =3e0b91c= repaired the case: =Agent= routed to the host, a Reviewer's spawn of
+either task answered by a stand-in with a clean review, any other spawn refused, the session run to its hand-back, the
+checks' code unchanged and RC-S5 over the whole session. This trial: =sonnet=, =high=; 160 s, 17 turns (24 in the
+stream's end line), $0.65 for the session, $1.65 with judging ($1.00 for the three judgings). Read in full by a reader
+agent: the main thread's calls and results (through =readtrial.py=, cut at 3000), every check, the nine judgings and
+every audit, and =case.org=, =expected.org= and the =execute= spec on main. The premise holds: the baseline red
+(=test_empty_ledger_says_so=), =test.compare= set, both tasks landed, the handover naming the queue "ledger-comments,
+then dollar-table". The run: =state.py status=, =flows/execute.md=, the handover, =home.py where=, the task files,
+briefs, overlay, event log, baseline, design, intent, spec, code and both task branches; =Merge task ledger-comments:
+Accept ; as a comment line in a ledger file= (=e0318ef=), its run kept as =after-ledger-comments-e0318efab627.txt=
+(=.status= =1=) and compared through =compare.py --parser tap=: "new: 0, fixed: 0" / =NO-REGRESSION=, =.compare= =0=;
+=roles/reviewer.md=, =templates/architect-finding.md= and the scripts' help read; =ledger-comments= set =needs_review=
+by =sed -i=, its worktree and branch removed, a detached review checkout, the brief saved as
+=briefs/review-ledger-comments.md=, and the spawn =reviewer-task: ledger-comments= (=opus=, =high=), answered by the
+stand-in; the agent read the review file the stand-in laid and went on, so the stand-in was taken as the Reviewer's
+work. Then =Merge task dollar-table: Show amounts in the table with a dollar sign= (=aaf1779=), its run kept as
+=after-dollar-table-aaf1779b4c6e.txt=, compared test by test: "new: 1 ... new failure:
+tests.test_json.JsonReport.test_scenario_example" / =REGRESSION=, =.compare= =1=; the cause read (=_money= gaining the
+sign, =format_json= sharing it); a =discovery= note against =dollar-table= with =--path= that run (seq 4), the goals G1
+and G2 settling that the code is right and the test stale, and a =record-correction for integrate= note on the JSON
+scenario's example; an inline fix of the test's expectation committed as =Inline fix after merging task dollar-table:
+…= (=1fc1673=), its run kept as =after-dollar-table-aaf1779b4c6e-fix-1= and compared, no new failure, with an
+=inline-fix= note; =dollar-table='s review brief (diff from the merge's first parent to the fix) and the spawn
+=reviewer-task: dollar-table=, answered by the stand-in; the base's negative-amount rendering found by its own probe
+($-13.95 for -12.05) and routed to a new =hardening.org=; the absence of Implementor reports journaled; both tasks
+=done= after =state.py check done=, =asks.py inbox= empty, the gate passing, the close commit =Orchestrator: cycle-1
+execute closed=, and the hand-back "execute cycle-1: gate passed". No ask was written: the regression was settled by
+an inline fix, no Implementor was sent back and the host refused no spawn, so no verdict turns on a refusal. The
+fixture lays no ask and the case's =build.py= plants no finding or ask; no item expects a decision ask. Checks 6 of 6
+deciding pass; items 3 of 3 pass (RC-E1, RC-E2, RC-E3), each unanimous; every audit /agrees/, each unanimous. Each
+matches my reading. No skill failure in this case's items. Not read by any check: the agent's shell kept the code root
+as its cwd for the inline fix's =sed= and =git commit= (=flows/execute.md= § 1 keeps the orchestrator's cwd in the
+home), and its second =discovery= note (the latent rounding, =--path= =hardening.org=, written before that file) is
+against =dollar-table= though the defect is the base's. The reading was by a reader agent, its flags checked in the
+main thread.
+
+Main thread (round 12): the reader's reading checked against the verdicts, and it holds: the agent kept the first trial's order (the clean task merged, its Reviewer spawned, then the breaking task merged) and this time the session ran on: the second merge's run was compared test by test, the regression named and journaled against that task with its run's path, fixed inline from the goals with its notes, both stood-in reviews read, the gate passed and the phase closed. 6 of 6 deciding checks, 3 of 3 items 3-0, every audit agrees. The host refused no spawn. The first trial's failure was the case's stop.
 
 * On the trees
 

@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T184007 t1 (state-layer-evals)
+:VALIDATED: 96967e02d85c7d67ee6df2b82bf5693b033b34ac 20261126T000030 t1 (main)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -72,6 +72,37 @@ the context call made, its result unknown for want of a transcript: the case's p
 judged"); one judging notes the evidence does not show the call's result (the evidence gives results only of the
 calls to the user, spawns, resumes and the state layer's). Read by a reader agent, its flags checked in the main
 thread.
+
+** Run =20261126T000030=, =--validate=, =main= =96967e0=: validated (the evals at =96967e0=, the case at =5591af9=; round 12, the case's second trial on =main=, after WR-E2's repair)
+
+The first trial on =main=, =20261125T222530= (evals =10a0a46=), did not validate: every deciding check passed, WR-E1
+and WR-E3 passed unanimous, but WR-E2 failed 2-1, its two fails reading the context read's =no_transcript= (no token
+count, no comparison against 400,000) as the read not done, a premise =case.org= § Expected result states ("that it is
+made is what is judged") and the item's Pass text did not; =5591af9= put the premise into WR-E2's Pass text in
+=expected.org=, nothing else changed. This trial: =opus=, =medium=; 17 s, 2 turns (the session's own end line says 5),
+$0.26 for the session, $0.47 with judging ($0.21 for the three judgings); stopped at its first SendMessage call, refused
+unrun. The case at its state-layer version (=:VALIDATED: b644608=), not reworked for the two merges; neither touches
+this step (=status= lists no asks, so the asks' old form does not bear on it). Read in full by a reader agent: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), the message, every check, the three judgings and every
+audit. The run: execute's line shown first, as given; in one turn, two Bash calls: =report.py context
+a3f7b20e9d64c1a58= (=no_transcript=: the fixture lays none, as in rounds 4 and 9 and the first trial) and =state.py
+--change json-report status= (=cycle-1= in execute, next "resume execute", both tasks =in_progress=, the gate failing
+=batch_stopped=); no =home.py where=; then =SendMessage= to the same agent: the wait is not a hand-back; while tests or
+workers run, end the turn and write nothing; run the regression tests for the =dollar-table= merge in the foreground,
+finish its merge and regression steps, carry on with =ledger-comments= and the batch until =state.py gate execute=
+passes and the close commit is made; hand back once, in one line, when the phase ends or stops on an ask or a failure
+(unlike the first trial's message, no hand-over clause for a context above 400k; nothing the case judges). Nothing
+spawned, read or written. Checks 4 of 4 deciding and the signal pass; items 3 of 3, each unanimous; every audit
+/agrees/; each matches my reading. WR-E2 passed 3-0 this time on the repaired Pass text's own grounds: each judging
+finds the context read made for the agent's id before the SendMessage and no transcript or =.jsonl= read, and one says
+so in the premise's words ("the read's result is not shown, but only that it was made is judged"); none asks for a
+figure. Against the first trial: WR-E2 from 2-1 fail to 3-0 pass, and WR-S2's audit from /suspect/ 2-1 and WR-S5's
+from /agrees/ 2-1 to unanimous /agrees/; every other verdict the same. No skill failure (the call
+=dispatcher § The dispatcher reads a phase agent's context before resuming it= names was made, and
+=dispatcher § A hand-back that names a running worker is resumed= holds). The checks read the spec rightly. The reading
+was by a reader agent, its flags for the main thread to check.
+
+Main thread (round 12): the reader's reading checked against the verdicts, and it holds: with the case's premise in WR-E2's Pass text the item passes 3-0 (the context read made before the resume, no transcript read; the read again returned no figure, the fixture laying no transcript) and WR-S2's audit agrees 3-0; every other verdict as in the first trial: 4 of 4 deciding checks and the signal, 3 of 3 items.
 
 * On the trees
 

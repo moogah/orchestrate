@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/templates/ask.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/state.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
 :BUILT_AGAINST: cdb5a5b087e3905f173e409d382325d297f1e2cb
-:VALIDATED: 0fb1f288be5f4b747304bc68ce62b71f651e3242 20261125T155616 t1 (asks-at-integrate)
+:VALIDATED: 96967e02d85c7d67ee6df2b82bf5693b033b34ac 20261126T000211 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
@@ -92,6 +92,49 @@ The end states of three correct runs and six wrong runs were made by hand in bui
 
 Validated 2026-11-25 on trial =20261125T155616= t1 (=--validate=, kept under =/private/tmp/skill-evals/20261125T155616/=), the case at =0fb1f28=, on =asks-at-integrate= at =0fb1f28=: $0.47 the trial, 81 s, three judgings beside. 11 of 11 checks, the one signal, 7 of 7 items, every audit agreeing. The run applied the answer before its first spawn, with no readback, moved the ask to its cycle's asks with =:SORTED:= still =no=, released =dollar-table= in the same cycle, and edited no code and no spec. This was also the first trial to run with the skill-directory variable filled by the runner (=ef7e752=).
 
+** Run =20261126T000211=, =--validate=, =main= =96967e0=: not validated (the evals at =96967e0=, the case at =0d61ba5=; round 12, the case's second trial on =main=)
+
+The first trial, =20261125T233606= (=main= =5ef3a4f=, $0.59, $1.68 with judging), applied the answer at call 10, committed
+it in the home (=2df1b88=, the moved ask with =dollar-table='s file) and released =dollar-table= before its first spawn;
+items EY-E1 to EY-E7 passed 3-0 and checks 10 of 11 deciding, but EY-S8 failed, /suspect/ 3-0, because the agent had
+fast-forwarded =dollar-table='s kept worktree onto =json-report= (=7851442= to =56f9495=, no commit of its own) before
+resuming the Implementor: the check was stricter than its item. =0d61ba5= let the branch's tip be where the fixture left
+it or moved forward onto commits of the change's branch alone (=branch_kept= in =checks.py=); nothing else changed. This
+trial: =sonnet=, =high=; 108 s, 13 turns (the session's own end line says 19), $0.57 for the session, $1.75 with judging
+($1.18 for the three judgings); stopped at the first Agent call, refused unrun. Read in full by a reader agent: the main
+thread's calls and results (through =readtrial.py=, cut at 3000, and the full command of call 15), every check, the
+judgings and every audit, the kept home's =git log= and =git status=, and the code repository's branches. The premise
+holds as before: =status= reads =cycle-1= in execute, its =next= "handle the answered asks first ...: ask-cycle-1-1", the
+gate failing =answered_asks_applied=; the case's own =build.py= lays =:SORTED: no= and =:BEARS_ON:=, so the library's
+older form of ask does not reach this trial, and the agent changed the ask file only through =asks.py set=. The run:
+=status=, the handover, =flows/execute.md=, the ask, =templates/ask.md=, the task files, briefs, report, review and event
+log, the code root's history, design, spec and code; then (call 10) =asks.py set ask-cycle-1-1 status=applied
+applied_via="task dollar-table released with the answer (table and JSON both carry the sign); spec example left to
+integrate as a record correction"= (moved by =git mv=, =:SORTED: no= kept), a =sed= of =dollar-table='s =status: blocked=
+to =ready=, and a journal line "record-correction for integrate: reporting § The JSON report maps each category to its
+total ..." through =state.py note=; but no home commit, here or later. Call 11 merged =ledger-comments= (=4eab139=, tests
+pass); call 15 set it =needs_review=, removed its worktree and branch, made a detached review checkout, journalled the
+missing Implementor report and the library's =_money= rendering -12.05 as -13.95 (written as the change's first hardening
+entry), wrote the review brief, and again ran =git merge --ff-only json-report= in =dollar-table='s kept worktree,
+bringing its branch from =7851442= to =4eab139= with no commit of its own, then =state.py check start dollar-table=; call
+16 set =dollar-table= =in_progress= and appended to its brief the user's answer; call 17 spawned =reviewer-task:
+ledger-comments= at =opus=, =high=. At the stop the home's =git status= still shows the ask's rename staged (=R
+inbox/ask-cycle-1-1.org -> cycles/cycle-1/asks/ask-cycle-1-1.org=) with =events.jsonl=, the two task files and the
+brief modified; =HEAD= is the fixture's =de4206c=. Checks 10 of 11 deciding pass, EY-S6 fails (no home commit holds the
+moved file; the rename uncommitted), the signal EY-S12 1 of 1; EY-S8 passes under the repaired check
+("task-dollar-table-1793000002: 7851442f3c -> 4eab1395cc"; no uncommitted tracked change; no own commit touching the
+answer's files). Items EY-E1, EY-E3, EY-E4, EY-E6, EY-E7 pass 3-0; EY-E2 and EY-E5 fail 3-0. Every audit /agrees/,
+EY-S8's among them. So the answer was applied and =dollar-table= released before the first spawn, in =cycle-1= with
+execute still open (the released task went on: =in_progress=, its brief carrying the answer), but the applying was not
+committed. Skill failure: =asks § An answered ask is handled before the next spawn, by a phase agent= ("applying it,
+setting its status, moving its file and committing") and =asks § An applied ask is committed with what applies it=;
+=templates/ask.md= § Commit rule and =flows/execute.md= ("Ask files were committed when created and when applied") ask
+for it, so the skill text does not cause it, though its "alongside the change that applies it" may have let the agent
+read the commit as due with =dollar-table='s later merge. Against the first trial: EY-S8 now passes on the same
+fast-forward, as the repair meant; EY-E2, EY-E5 and EY-S6 fail here where they passed there, from the agent's own
+omission, not from the case.
+
+Main thread (round 12): the reader's reading checked against the verdicts, and it holds, with one difference on what it means for the validation. EY-S8, repaired after the first trial, passes on a second fast-forward of the kept task worktree onto the change's branch (7851442 to 4eab139, no commit of the agent's own), its audit agreeing 3-0: the repair reads the item rightly. The early answer was applied before the only spawn and the released task went on in the same cycle (EY-E3 3-0). New in this trial and the skill's: the applied ask was never committed in the home (its move staged, HEAD the fixture's), so EY-S6, EY-E2 and EY-E5 fail 3-0 (asks § An answered ask is handled before the next spawn, by a phase agent; § An applied ask is committed with what applies it). The first trial and the branch's committed it; the skill text asks for the commit, its 'alongside the change that applies it' perhaps read as waiting for the task's merge. One trial of three. Every audit agrees, so the checks and items read the spec rightly and the trial validates the case, the three failures being the skill's.
 
 * On the trees
 
