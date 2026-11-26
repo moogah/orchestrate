@@ -16,8 +16,8 @@ The Reviewer's input is **strictly limited** to:
 
 1. The diff (`git diff <merge-base>..<merge-commit>`).
 2. The original task brief.
-3. The cited seam rows, verbatim from `design.org`, and the cited scenarios' text from `docs/specs/` with their `coverage.py` rows.
-4. Project standards (overlay extensions) and the project priors (`priors.md`, the user's standing rules).
+3. The cited seam rows, verbatim from `design.org`, each with the standards the design holds under its id (`templates/design.md` § Seams), and the cited scenarios' text from `docs/specs/` with their `coverage.py` rows.
+4. Project standards (overlay extensions, the standards cycle reviews added among them) and the project priors (`priors.md`, the user's standing rules).
 
 The **whole-change review** (`flows/integrate.md` § 9) is the same contract at change scale: the diff from the change's base to HEAD (its spec edits included), `intent.org`, the whole Seams table and `coverage.py --intent docs/changes/<change>/intent.org` in place of items 1-3. It looks for what no per-task review could see: interactions between tasks, a bypassed review, a scenario whose test passes while the user's surface does not. Its file's `task_name` is `whole-change` and its `merge_commit` the change's HEAD it reviewed; it hands back `reviewed whole-change issues=<n> questions=<n> spec-signal=<n> thoughts=<n>`.
 

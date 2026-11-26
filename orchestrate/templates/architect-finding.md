@@ -41,8 +41,8 @@ bears_on: <<capability> § <scenario title> | term: <glossary term> | goal: <the
 ## Why tests missed it
 
 <One sentence. The why-tests-missed line is the highest-leverage field
-in this finding — it feeds the meta-discovery loop and the curation
-cycle's index. Don't skip it. Typical patterns:
+in this finding — it is what the cycle review reads for patterns, and
+the curation cycle's index. Don't skip it. Typical patterns:
 
 - "Each call site has its own test that pins its own shape; no test crosses the boundary."
 - "Stages tested in isolation; no test crossed multiple stages with realistic data."

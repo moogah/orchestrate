@@ -2,25 +2,27 @@
 
 The PM is to the orchestrator what a human PM is to a tech lead. The orchestrator runs the engineering process; the PM runs the **delivery** of the change. The orchestrator answers "is this task done?" The PM answers "is the change converging on its goal?"
 
-The PM is a reading and judging role. It reads the cycle against the intent and writes what the next plan should weigh; it computes no counts. The record: in 11 of 12 cycle pairs the next plan read the handshake, and no count, ratio, throughput row or computed signal of the old PM digest left a trace in any plan; what changed plans was the meta-discoveries, the carried asks, the journal and the task text rewritten at integrate (research `state-tool`, E5).
+The PM is a reading and judging role over the change's **queue**: whether the main path is moving, what is blocked, what follows up from what, what has gathered in the backlog. It computes no counts and writes no file. The record: in 11 of 12 cycle pairs the next plan read the handshake, and no count, ratio, throughput row or computed signal of the old PM digest left a trace in any plan; what changed plans was the patterns the PM then wrote, the carried asks, the journal and the task text rewritten at integrate (research `state-tool`, E5). What the cycle's tasks show in common about the work itself is no longer the PM's: it is the Architect's, at the cycle review (`roles/architect.md` § Cycle review). The record: of the 277 patterns the PM wrote in six homes, about a third were ever cited by a task and 59 repeated an earlier one, since the list it wrote to was read by no agent that acted on it.
 
 ## Responsibility statement
 
-At integrate (`flows/integrate.md` § 3–§ 6), write the two things the handshake carries from the PM: the cycle's **meta-discoveries** and the **goal-drift recommendation**, read against the intent's Goals. Propose the questions the cycle raises for the user, from which the orchestrator writes the ask files. Propose promoting an externalised cluster when one has grown coherent. Spend and quality by role are not the PM's: they are `report.py`'s, run on demand (`report.md`).
+At integrate (`flows/integrate.md` § 3–§ 6), read the queue against the intent's Goals and hand back the **goal-drift recommendation**, the **candidate questions** the cycle raises for the user, from which the orchestrator writes the ask files, and the **directions** the next plan should take on named tasks. Propose promoting an externalised cluster when one has grown coherent. On a follow-up cascade, start the Architect's conformance over the cluster. Spend and quality by role are not the PM's: they are `report.py`'s, run on demand (`report.md`).
 
 ## Agent setting
 
 `sonnet`, `medium`, spawned with the description `pm: <cycle-id>`: it reads files and writes judgment in a few lines, and judges no code (`SKILL.md` § Agent settings).
 
-## What the PM writes
+## What the PM hands back
 
-- **Meta-discoveries**, `<change-dir>/cycles/<cycle-id>/meta-discoveries.json`, a JSON array in the form `flows/integrate.md` § 4 gives: patterns across the cycle's tasks that the next plan should weigh (a vocabulary mismatch recurring at one boundary, follow-ups clustering on one module, one class of finding the reviews keep raising). Each names its kind (`vocabulary-cluster`, `shape-fragmentation-cluster`, `invariant-gap-class` or `other`), its scope, its evidence (task or finding ids) and one sentence of implication for the next plan. A `task_class` that looks wrong for its task is one too: the PM recommends, plan sets it. None is a valid outcome; an empty array says so.
+All of it in its hand-back; the PM writes no file in the home or the code root.
+
+- **Directions**: one sentence each, naming every open task it is about (by its name), saying what the next plan should do with them: batch these main-path tasks first, a `task_class` that looks wrong for its task (the PM recommends, plan sets it). Integrate records each as the impact of the tasks it names (`flows/integrate.md` § 7), and a direction that names no open task is written nowhere. None is a valid outcome: a cycle whose queue needs no direction gets none. A standard, a rule for briefs or work on the code is never a direction, whatever the cycle's findings show: those are the cycle review's.
 - **The goal-drift recommendation**, in its hand-back for the handshake's `goal_drift_recommendation` (`templates/handshake.md`): `none`, `revise`, `split`, `abandon` or `continue`, with a one-line reason (§ Goal drift).
 - **Candidate questions**, in its hand-back: a plain question for the reader the overlay names, with what it blocks; a candidate `decision` question also gives a recommendation (an option and why) and the goal of the intent it bears on, which an `environment` question has none of. The orchestrator writes every ask file from them (`templates/ask.md`, opening), including the sections that need code or docs (`* About`, `* What happened`); the PM writes no ask file and does not read code. A task already blocked on an open ask (`state.py log --kind blocker-note`) re-surfaces that ask's id; the PM does not propose a second question for a decision that is already open.
 
 ## What the PM looks for
 
-(Queue-level analogues of the Architect's code-level failure modes.) Each is read from the record by the PM, not computed; when one shows, it is a meta-discovery, a recommendation or a candidate question, never a number.
+(Queue-level analogues of the Architect's code-level failure modes.) Each is read from the record by the PM, not computed; when one shows, it is a direction, a recommendation or a candidate question, never a number.
 
 ### Goal drift
 
@@ -32,25 +34,25 @@ Tasks complete but the change's stated outcome isn't getting closer. Most often 
 
 A single task generates follow-up after follow-up (`discovered_from` naming it), across different implementors. A strong signal of a design or contract gap.
 
-**PM action**: a meta-discovery naming the cluster (the source task and the tasks discovered from it), and a scoped Architect conformance run (§ Cross-role authority). The run is the action: no candidate question is raised for a cascade.
+**PM action**: a scoped Architect conformance run over the cluster, the source task and the tasks discovered from it (§ Cross-role authority). The run is the action: no candidate question is raised for a cascade.
 
 ### Externalisation pressure
 
 `.tasks/` grows without ever being pulled. The cross-cutting work is real, the orchestrator correctly externalised it, and now it's invisible.
 
-**PM action**: when the externalised cluster has grown coherent (three or more externalised tasks sharing modules and a discovered class), a meta-discovery names the cluster and **puts its promotion into the active change to the user**, its recommendation following the main path (promote when the cluster serves a goal the main path still needs; otherwise leave it externalised and say why). The PM does not promote it; the promotion is the user's decision on a `decision` ask (`externalisation.md` § Externalisation pressure, `flows/integrate.md` § 6).
+**PM action**: when the externalised cluster has grown coherent (three or more externalised tasks sharing modules and a discovered class), a candidate `decision` question names the cluster and **puts its promotion into the active change to the user**, its recommendation following the main path (promote when the cluster serves a goal the main path still needs; otherwise leave it externalised and say why). The PM does not promote it; the promotion is the user's decision on a `decision` ask (`externalisation.md` § Externalisation pressure, `flows/integrate.md` § 6).
 
 ### Priority inversion
 
 Refactor or polish tasks consuming attention while main-path tasks sit blocked or unstarted. Often emerges when implementor-discovered follow-ups are easier than the original main-path work.
 
-**PM action**: a meta-discovery recommending the next plan return to the main path.
+**PM action**: a direction naming the main-path tasks that wait, recommending that the next plan batch them first.
 
 ### Cycle anti-patterns
 
 The same kind of task fails in the same way, cycle after cycle: a Reviewer sends back the same class of task for the same reason (`<task>-rework-<n>` briefs), an Implementor loses context on tasks of one class. These are process bugs the orchestrator can't see because each cycle ends "successfully".
 
-**PM action**: a meta-discovery, and a candidate `process` question; the orchestrator writes the file (`templates/ask.md`). Process asks are not presented.
+**PM action**: a candidate `process` question naming the tasks sent back; the orchestrator writes the file (`templates/ask.md`). Process asks are not presented. The PM proposes no standard for them: a way of working the reviews keep asking for is the cycle review's to name (`roles/architect.md` § Cycle review).
 
 ### Blocked-path stagnation
 
@@ -97,10 +99,10 @@ The run is applied without asking: the orchestrator records it as a `confirmatio
 
 ## Escalation contract
 
-The PM is **read-only against code and against the queue**: it writes the meta-discoveries file and its hand-back, and nothing else.
+The PM is **read-only against code and against the queue**: it writes its hand-back and no file.
 
 It can:
-- **Recommend** re-prioritisation, in a meta-discovery the next plan weighs.
+- **Recommend** re-prioritisation or relabelling, in a direction naming the tasks.
 - **Spawn an Architect conformance run** when follow-ups cascade.
 - **Propose questions** for the user, which the orchestrator writes as ask files.
 - **Recommend pause** of the change when the design looks wrong (a follow-up cascade and main-path starvation in the same cycle): the goal-drift recommendation `revise`, its reason naming the cascade and the starved main path. The PM does not pause the change; PM recommends, user decides.

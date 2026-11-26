@@ -1,6 +1,6 @@
 # Task body template
 
-A task body is the unit-of-work document the implementor reads. It carries: what to build, which seam rows and scenarios it implements, which pending tests it promotes, what counts as a discovery, and the provenance that makes the meta-discovery loop possible.
+A task body is the unit-of-work document the implementor reads. It carries: what to build, which seam rows and scenarios it implements, which pending tests it promotes, what counts as a discovery, and the provenance by which the cycle review sees what tasks show in common.
 
 Tasks live at the home, `.orchestrator/changes/<change>/tasks/open/<task-name>.md` (active) or `…/tasks/closed/<task-name>.md` (after merge), or `.tasks/<task-name>.md` (externalised — out of scope for the active change).
 
@@ -53,7 +53,7 @@ Nothing else goes in the frontmatter; `state.py conventions` reports any other k
 One paragraph. What this task accomplishes.
 
 ### Cited seams
-For each id in `cites_seams`, the row from `design.org` quoted verbatim and a short paragraph on what the implementor should pressure-test about it. Seam rows are *reference material to pressure-test, not authority to defer to*: "This row was written before the code existed; if implementation reveals it's wrong, push back in `## Discoveries`."
+For each id in `cites_seams`, the row from `design.org` quoted verbatim, followed by the standards lines the design holds under its id (`* Seams` › `** Standards`, `templates/design.md` § Seams) verbatim when it holds any, and a short paragraph on what the implementor should pressure-test about it. Seam rows are *reference material to pressure-test, not authority to defer to*: "This row was written before the code existed; if implementation reveals it's wrong, push back in `## Discoveries`."
 
 ### Implementation steps
 Numbered list. Concrete. Names files, functions, signatures.
@@ -101,7 +101,7 @@ Discoveries are read by the orchestrator in integrate phase alongside the confor
 The orchestrator assembles the implementor's prompt by concatenating:
 
 1. The task body (this file).
-2. The cited seam rows, verbatim from `design.org`, and the cited scenarios from `docs/specs/` with their `coverage.py` rows.
+2. The cited seam rows, verbatim from `design.org`, each with its seam's standards lines, and the cited scenarios from `docs/specs/` with their `coverage.py` rows.
 3. The `design.org` decisions those rows link to.
 4. The project standards (from overlay's `roles/implementor.md` if present) and the project priors.
 

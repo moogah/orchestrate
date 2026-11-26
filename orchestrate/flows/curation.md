@@ -4,7 +4,7 @@ This file is a **placeholder**. The curation cycle is specified in the brainstor
 
 ## Why deferred
 
-The curation cycle is the slower-tempo loop that maintains the read-model projection of the corpus (the design documents, one `design.org` per change; indices; distilled meta-discoveries) so the prose corpus can grow without polluting plan-phase context.
+The curation cycle is the slower-tempo loop that maintains the read-model projection of the corpus (the design documents, one `design.org` per change; indices; distilled standards) so the prose corpus can grow without polluting plan-phase context.
 
 It only fires once corpus pollution is real. Specifying it against a hypothetical corpus produced none of the discrimination the design needs:
 
@@ -19,7 +19,7 @@ V1 ships, projects accumulate corpora through some cycles, and **then** v2 speci
 Where v1 needs a curation hook, it does the cheapest thing:
 
 - **Distill**: not done. Discoveries surfaced by integrate's conformance check remain in their findings and journal lines; a change's `design.org` is not edited beyond what conformance amends.
-- **Cluster**: PM does the simplest cluster detection (`discovered_from` clustering, written as a meta-discovery in the handshake). No cross-cycle clustering.
+- **Cluster**: the PM does the simplest cluster detection (`discovered_from` clustering: a cascade starts a scoped conformance run, an externalised cluster a candidate question), and the Architect's cycle review names what a cycle's tasks show in common, reading the earlier cycles' `patterns.json`. No other cross-cycle clustering.
 - **Compress**: not done. Cycle archives remain verbatim.
 - **Index**: not done. The per-change `design.org` seam tables are the only index v1 has.
 - **Prune**: not done. Default to keep.
@@ -65,7 +65,7 @@ These are spec'd here so v2 implementation has them at hand.
 
 ## Boundary with regular cycle (v2)
 
-- **Scope**: regular cycle's integrate operates on this cycle's outputs. Curation operates on the **historical corpus** (closed tasks, accumulated review notes, aged externalised entries, the handshakes' meta-discoveries).
+- **Scope**: regular cycle's integrate operates on this cycle's outputs. Curation operates on the **historical corpus** (closed tasks, accumulated review notes, aged externalised entries, the cycles' `patterns.json`).
 - **Tempo**: regular cycle runs once per batch. Curation runs threshold-triggered, possibly weeks apart.
 
 The two cycles communicate through shared artifacts (the design documents, the index, the externalised backlog), never by synchronous handoff. **Curation never blocks a regular cycle from proceeding; a regular cycle never blocks curation from running.**
@@ -75,7 +75,7 @@ The two cycles communicate through shared artifacts (the design documents, the i
 Revisit when:
 1. A change whose seams outgrow one `design.org`, or two changes sharing a seam.
 2. The cycle archive at any project exceeds 20 cycles.
-3. The same cluster recurs in the handshakes' meta-discoveries across ≥5 cycles (suggests durable speculation prior is needed; that's a curation operation).
+3. The same pattern recurs in the cycles' `patterns.json` as `covered` across ≥5 cycles (a standard that keeps not holding; distilling it is a curation operation).
 4. The user asks for it.
 
 Until then, this stub stands.

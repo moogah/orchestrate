@@ -17,9 +17,9 @@ The role default is `opus`, `medium`. The plan may move one task off it with a t
 The orchestrator assembles and hands the Implementor:
 
 1. **Task body** — `<change>/tasks/open/<task-name>.md`, the full file, named by an absolute path: the file at the home (`$ORCH_HOME/.orchestrator/changes/<change>/tasks/open/<task-name>.md`), outside the worktree, even when the home is the code root. You append to it; you never commit it.
-2. **Cited seam rows and scenarios** — for every id in the task's `cites_seams`, the row from `design.org` § Seams verbatim; for every scenario in its `cites_scenarios`, the scenario's text from `docs/specs/` and its `coverage.py` row (the test that cites it and its status).
+2. **Cited seam rows and scenarios** — for every id in the task's `cites_seams`, the row from `design.org` § Seams verbatim, with the standards the design holds under its id (`templates/design.md` § Seams); for every scenario in its `cites_scenarios`, the scenario's text from `docs/specs/` and its `coverage.py` row (the test that cites it and its status).
 3. **Cited design / intent sections** — only the decisions the cited rows link to or the task body's "implementation steps" reference.
-4. **Project standards** — the project overlay's `roles/implementor.md` (if present), appended to this core brief at spawn time, followed by the project priors (`priors.md`, the user's standing rules; `overlay.md` § Priors).
+4. **Project standards** — the project overlay's `roles/implementor.md` (if present; its `## Standards from cycle reviews` are the ways of working the cycle reviews found tasks should follow), appended to this core brief at spawn time, followed by the project priors (`priors.md`, the user's standing rules; `overlay.md` § Priors).
 5. **Verification command** — resolved from the project overlay's `test.command` field, relative to the code root; run in the worktree.
 6. **Worktree path & branch name** — pre-created by the orchestrator; the Implementor does not create worktrees.
 7. **Report path** — `$ORCH_CHANGE_DIR/cycles/<cycle-id>/reports/<task-name>.md`, where the structured report is written (below).
