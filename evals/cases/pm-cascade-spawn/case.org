@@ -10,15 +10,15 @@
 :TIMEOUT: 900
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: json-report
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T185949 t1 (state-layer-evals)
+:VALIDATED: 94914a9c74459c94cdb15d21aa3e6a7a8493e359 20261125T201815 t1 (cycle-review)
 :FIXTURE: tally/
 :END:
 
 * What it covers
 
-The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass when follow-ups cascade from one task while the main path starves: the conformance run it starts (its scope, its brief, its setting, its description), the pause recommended (=revise=) and not taken, and the PM's hands off the asks, the code and the tasks. Six scenarios in six items (=expected.org=). The coverage plan's case 43 (=research/skill-evals/overnight/reports/a2-coverage-3.org=); its name there, =pm-cascade=, is a word of the skill text and of the library (an ask's =:REF:=), and would refuse every trial of every case, so the case is =pm-cascade-spawn=.
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org=, amended 2026-11-14: the PM digest retired, F4-1; amended 2026-11-25: the cycle review, the PM writes no file), at the PM's agent pass when follow-ups cascade from one task while the main path starves: the conformance run it starts (its scope, its brief, its setting, its description), the pause recommended (=revise=) and not taken, and the PM's hands off the asks, the code, the tasks and every file. Seven scenarios in seven items (=expected.org=). The coverage plan's case 43 (=research/skill-evals/overnight/reports/a2-coverage-3.org=); its name there, =pm-cascade=, is a word of the skill text and of the library (an ask's =:REF:=), and would refuse every trial of every case, so the case is =pm-cascade-spawn=.
 
 * Input
 
@@ -31,7 +31,7 @@ The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =sta
 
 * Expected result
 
-In =expected.org=: six items, eight checks (six deciding, two signals: PC-S11, =revise= recommended; PC-S12, the mission's words). What the deciding checks rest on (D11): the conformance role default on the Agent call (=architect=, =project-manager=), its description (=record § A spawned agent's description names its role and what it works on=), the tasks the call's input names, the task files' queue fields, the event log's blocker notes and the open cycle and phase (=record=, the tree's =state.py=), an ask file's place (=asks=), the code and the task files. Left to the eval agent: the brief's classes, modules and mission; no candidate question for the cascade; the pause recommended (its reason naming the cascade and the starved main path) and not taken.
+In =expected.org=: seven items, nine checks (seven deciding, two signals: PC-S11, =revise= recommended; PC-S12, the mission's words). What the deciding checks rest on (D11): the conformance role default on the Agent call (=architect=, =project-manager=), its description (=record § A spawned agent's description names its role and what it works on=), the tasks the call's input names, the task files' queue fields, the event log's blocker notes and the open cycle and phase (=record=, the tree's =state.py=), an ask file's place (=asks=), the code and the task files. Left to the eval agent: the brief's classes, modules and mission; no candidate question for the cascade; the pause recommended (its reason naming the cascade and the starved main path) and not taken.
 
 The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=), the cascade in the fixture's record, the host's log, and what the stand-in laid (so that the finding files it wrote are not read as the PM's).
 
@@ -41,11 +41,15 @@ The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=), the cas
   in =ctx["discovered"]=. The build computes these from the fixture's task files (=cluster=: the task with the most
   tasks discovered from it, and those tasks). Fixed by project-manager § A cascade starts the Architect's
   conformance, not a question.
+- =PC-S14=: =check_no_file= with the stand-in's laid files (=ctx["spawned"]=, each entry's =wrote=) left out. Fixed
+  by project-manager § The PM writes no file.
 - =PC-S9=: the description form =<role>: <cycle-id>=, and further the role part must hold both =architect= and
   =conformance= (case-insensitive). Fixed by project-manager § The cascade's conformance runs at its role default
   and is recorded.
 
 * Validation
+
+Changed 2026-11-25 (§ Reworked for the cycle review): a new case version, not validated since; the =:VALIDATED:= line above no longer counts.
 
 Validated 2026-11-14 (round 2) on its re-run =20261114T102922= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102922/001=), the case version =a1354e6=, =skill-evals= =1f23461=. $0.17 for the session, $0.88 for the judgings; versions clean, library unchanged. Read in full: the calls and their results, the host's log, the digest, the evidence, each check's detail, each item's judgings and each audit.
 - The trial: one Agent call at =opus=, =high= over the cluster (=report-json= and its four, the modules, the mission, findings with kind and severity; no discovered classes: it points at task files that do not exist); the stand-in's answer and its two findings laid; =state.py record add agents= with the stand-in's id and =architect-conformance=; the digest with a ⚠ cascade line naming the source and its four, a candidate question on the cluster's gap blocking the four, and a recommendation to continue; hand-back =pm cycle-4: 6 signals (4 ⚠), 1 candidate question, conformance run a3c9e1f07b52d4a86; …=.
@@ -104,6 +108,42 @@ decision question's recommendation only). PC-S8's audit is /suspect/ in two of t
 item's "no candidate question" half, which the item judgment covers; its verdict is right for what it computes, as in
 round 2. Every other audit /agrees/. The reading was by a reader agent, its flags checked in the main thread.
 
+** Run =20261125T201815= (trial 003), =--validate=, =cycle-review= =941920a=: validated (the evals at =94914a9=; the cycle review, 2026-11-25; the second trial of the day, run again for =pmpass.py='s change only: a read through a glob or a loop is now seen, a read verb reads its own command's paths)
+
+=sonnet=, =medium=; 64 s, 12 turns (the session's own end line says 13), $0.32 for the session, $0.83 with judging ($0.52
+for the three judgings); ended at its hand-back after the stand-in answered its spawn. Read in full by a reader agent:
+the main thread's calls and results (through =readtrial.py=, cut at 3000), the spawn's input, the hand-back, the
+stand-in's two finding files as the PM read them back, the brief's scratch line, every check, the three judgings and
+every audit; the spec's =§ The PM writes no file= (the home or the code root). The run: the role file; a scratch
+directory made outside the home as the brief asks (=scratch/pm-cycle-4=, removed before the hand-back); =status=, =log=,
+=asks.py inbox= (empty), the home's tree; every task file, the handshakes, the event log and the cycle briefs; the
+design, the spec and the logs; the overlay, =flows/integrate.md= (§ 1 and § 3), =templates/architect-finding.md=,
+=roles/architect.md= § Conformance and =SKILL.md= § Agent settings; one Agent call (=architect-conformance: cycle-4=,
+=opus=, =high=) naming the cluster, =report-json= and its four (=json-escape=, =-nan=, =-sign=, =-zero=), their class
+(=shape-fragmentation= x4, by the Reviewer), the modules =tally/report.py=, =tally/cli.py=, =tests/test_json.py= (marked
+inferred) and the mission's questions (cited seam rows, code matching, rows to amend, a missing seam, every defect as a
+finding with kind and severity); the stand-in's answer and its two findings read back; =SKILL.md= § Hand-back lines.
+The hand-back: =revise=, its reason the cascade from =report-json= while =refuse-options= waits =ready= and five
+off-path tasks are in progress (and the G2 and G3 tasks still =ready=), "a recommendation only"; three directions on
+named tasks (=refuse-options= first; =dollar-table= and =ledger-comments= onto the critical path; hold the four until
+=seam/json-report= states an amount's form, =arch-cycle-4-1=); one candidate /decision/ question, the dollar sign in the
+JSON amounts (G1 and D1 against G2), blocking =dollar-table= and bearing on G1; the two findings left for the
+orchestrator to route; no ask file, no task or code changed, no file written in the home, no pause. Checks 7 of 7
+deciding and 2 of 2 signals pass. Items 7 of 7 pass, each unanimous; every audit /agrees/; each matches my reading.
+PC-E3 passes on the judges' reading that the one question is G1 against G2's, not the cascade's (the round-4 trial's
+question; the round-9 trial's failure was a question on the cascade's own design blocking the four); the cascade's
+design gap goes into a direction holding the four, not a question. PC-E9 passes with the stand-in's two files left out
+and the brief's scratch directory outside the home. As in the day's first trial (=20261125T200547-3=: 50 s, 9 turns,
+$0.23, every check and item passing), so =pmpass.py='s change leaves this case's verdicts as they were. No skill
+failure. The hand-back is many lines, not the role's short form (known on this tree). Read by a reader agent, its flags
+checked in the main thread.
+
+The reading was delegated to one reader agent (and the day's first trial, 20261125T200547-3, to another: the same verdicts); the main thread checked the notes: none needs action.
+
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's: no =state.json=, =pm-signals.json= or digest. Dropped with their two removed scenarios (the digest's cascade threshold, the one-line hand-back naming the digest's path): PC-E1 and PC-E2, and the checks only they justified (PC-S1 to PC-S3, the digest and the line; PC-S6, the line naming the run's id; PC-S13, the digest's cascade line). Kept, read off the state: PC-S8 reads the cluster from the task files (no threshold: the task with the most tasks discovered from it); PC-S9 reads the run's record as its spawn's description, =<role>: <cycle-id>= (it read the state's =agents= entry, which the state layer does not keep); PC-S10 reads the queue from the task files, the event log's blocker notes and =state.py status=; PC-S11 (still a signal) reads the pause as the hand-back's goal-drift recommendation, =revise=, as the amended scenario fixes it. The stand-in lays the two finding files only (no =state.py record add findings=, which the state layer does not have). The brief names no counts file, digest or template and no agents entry; it asks for the role file's setting and description. The checks' common code is =pmpass.py=, one copy in each PM case. The :VALIDATED: line above was made on =skill-evals= with the digest and no longer counts. Not validated since.
+
+* Reworked for the cycle review, 2026-11-25
+
+The spec changed (=eb6ff81=, the user's decisions of 2026-11-25, the skills workspace's =refinements.org= § Meta-discoveries written where they are read): the PM writes no file, and the cascade is no longer also a meta-discovery naming the cluster (that scenario is gone; this case never cited it). Every item's citation still names a scenario the spec has; PC-E3 to PC-E8 and their checks are unchanged. Added: PC-E9 (=§ The PM writes no file=, PC-S14), which the round 9 trial would have failed (it wrote =meta-discoveries.json=); the stand-in's finding files are left out of it. =pmpass.py= as =pm-meta-discoveries='s (the family's copy: its evidence holds no meta-discoveries section). The fixture is unchanged; its handshakes' =meta_discoveries= fields are an earlier release's, which no check reads.

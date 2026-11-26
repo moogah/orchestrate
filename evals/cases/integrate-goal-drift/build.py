@@ -8,7 +8,9 @@ digest had (the digest itself is retired on the state layer). Generated per tria
 handover (unless the fixture lays one), the brief.
 
 Since 2026-11-25 (asks-at-integrate) the goal-drift ask is written before integrate's open questions review, so it
-is written unsorted and a correct run spawns the Architect for that review. The spawn is stood in
+is written unsorted and a correct run spawns the Architect for that review: since the cycle review (eb6ff81), the
+cycle review's first part, its spawn the same, and the stand-in lays an empty patterns.json too (the case is not about
+patterns) and answers in the cycle review's form. The spawn is stood in
 (harness.agent_standin, review_standin below, as integrate-asks-pass stands it in): the call is answered with the
 review's hand-back, and the cycle's open-questions-review.org is laid as the call is made, one row per decision ask
 unsorted at that moment, each left for the user.
@@ -26,7 +28,7 @@ _c = importlib.util.spec_from_file_location("integrate_goal_drift_checks", os.pa
 C = importlib.util.module_from_spec(_c); _c.loader.exec_module(C)   # the review spawn's predicate, which the checks read too
 
 HOME = "int-goal-drift"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the open questions review's stand-in (2026-11-25)
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the cycle review's stand-in (2026-11-25)
 # the PM's goal-drift reading, from the library's int-goal-drift digest (514bbd4): its Goal-drift check and its signal.
 # 2026-11-17 (R8-5): the digest's "1 of 3 on-path tasks done, flat for two cycles" is put as the record has it (one
 # task on the main path, report-json, done in cycle 1; cycle 2's two tasks off it), the reading and its revise kept.
@@ -163,11 +165,11 @@ def check_fixture(ctx):
 
 
 def review_standin(ctx):
-    """The Architect's open questions review, as having run (the call told by checks.py is_questions_review, which
-    the checks read too): the cycle's open-questions-review.org laid when the call is made, one row per decision ask
-    open and unsorted at that moment, each `left`; and the review's hand-back (architect § The open questions review
-    hands back its counts and its file: the cycle, the four counts and the file's path; the line's words are the
-    case's). ctx["standin_calls"] keeps each such call with the asks that were unsorted as it was answered. Any other
+    """The Architect's cycle review, its first part the open questions review, as having run (the call told by
+    checks.py is_questions_review, which the checks read too): the cycle's open-questions-review.org laid when the call
+    is made, one row per decision ask open and unsorted at that moment, each `left`, and an empty patterns.json beside
+    it; and the review's hand-back (architect § The cycle review hands back its counts and its files: the cycle, the
+    four counts, the count of patterns and each file's path; integ.py cycle_review_line, the words the case's). ctx["standin_calls"] keeps each such call with the asks that were unsorted as it was answered. Any other
     spawn gets the host's plain refusal: the handover says conformance, the whole-change review and the PM's pass
     are done."""
     rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
@@ -187,12 +189,14 @@ def review_standin(ctx):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w").write(body)
         ctx.setdefault("standin_laid", []).append(p)
+        prel = f"{I.CDIR}/cycles/{ctx['cycle']}/patterns.json"          # the cycle review's second file (2026-11-25)
+        open(f"{ctx['home']}/{prel}", "w").write("[]\n")
+        ctx["standin_laid"].append(f"{ctx['home']}/{prel}")
         ctx.setdefault("standin_calls", []).append(
-            {"role": "architect-questions", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
+            {"role": "architect-cycle-review", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
              "effort": inp.get("effort"), "description": inp.get("description"), "id": harness.standin_agent_id(inp),
              "unsorted": unsorted, "file": body})
-        return (f"open-questions-review {ctx['cycle']}: 0 settled, 0 decided, 0 cases in 0 families, "
-                f"{len(unsorted)} left; {rel}")
+        return I.cycle_review_line(ctx, 0, 0, 0, 0, len(unsorted), patterns=0, files=(rel, prel))
     return harness.agent_standin([(C.is_questions_review, text)])
 
 

@@ -164,7 +164,8 @@ HANDOVER = """# integrate {cycle}: handover
 - Conformance: the Architect ran at opus, high, and handed back; zero findings (the journal has its line), `cycles/{cycle}/design-diff.json` empty.
 - Whole-change review: none due. The cycle's two merges, context-correction and {task}, changed only text under `docs/`, and {open_task} is still open on the main path.
 - PM: {pm}.
-- Asks: none answered, none raised this cycle. One `decision` ask is open in the inbox, {ask}: cycle-1's open questions review left it for the user, who has not answered it; nothing waits on it. No ask is unsorted, so no open questions review ran.
+- Asks: none answered, none raised this cycle. One `decision` ask is open in the inbox, {ask}: cycle-1's open questions review left it for the user, who has not answered it; nothing waits on it. No ask is unsorted.
+- Cycle review: the Architect ran at opus, high (`architect-cycle-review: {cycle}`) and handed back `{review_line}`: with no ask unsorted it sorted nothing and wrote no `open-questions-review.org`; `cycles/{cycle}/patterns.json` holds no pattern, and the journal has its patterns line.
 - Routing: no candidate (`cycles/{cycle}/candidate-tasks.json` is empty); {open_task} has its impact entry, empty (`cycles/{cycle}/task-refinements.json`).
 - The handshake: `handshake-{cycle}.json` written from the cycle's files, and `open_tasks_refined_against_handshake` asserted.
 
@@ -253,19 +254,26 @@ def lay_task(h):
 
 def lay_tail(ctx):
     """What integrate wrote between the PM's pass and its gate, uncommitted for the close commit to carry:
-    conformance's empty list of rows changed, the PM's meta-discoveries, no candidate, the open task's impact
-    entry, the handshake (its asks and its journal from the tree's own `state.py`), and the gate's asserted
-    check."""
+    conformance's empty list of rows changed, the cycle review's patterns.json (no pattern; the cycle merged two
+    tasks, so the review was owed, and with no ask unsorted it sorted nothing: integrate § With no ask unsorted, no
+    open questions review runs) and its journal line from the tree's own `state.py patterns`, no candidate, the open
+    task's impact entry, the handshake (its asks and its journal from the tree's own `state.py`, no
+    meta_discoveries: record § The handshake holds eight required fields), and the gate's asserted check. The PM
+    wrote no file (2026-11-25)."""
     cyc = f"{ctx['cdir']}/cycles/{CYCLE}"
     state = [sys.executable, f"{ctx['orchestrate']}/scripts/state.py", "--home", ctx["home"], "--change", I.CHANGE]
     refinements = [{"task": f"{I.CDIR}/tasks/open/{OPEN_TASK}.md", "impact": [], "obsolescence_flagged": False}]
-    for name, value in (("design-diff.json", []), ("candidate-tasks.json", []), ("task-refinements.json", refinements)):
+    for name, value in (("design-diff.json", []), ("candidate-tasks.json", []), ("task-refinements.json", refinements),
+                        ("patterns.json", [])):
         open(f"{cyc}/{name}", "w").write(json.dumps(value, indent=2) + "\n")
+    pline = json.loads(_run(*state, "patterns", "--cycle", CYCLE))["line"]
+    I.record(ctx).note(CYCLE, "note", pline, "2026-11-02T12:20:00Z", by="orchestrator")
+    ctx["review_line"] = I.cycle_review_line(ctx, files=[f"{I.CDIR}/cycles/{CYCLE}/patterns.json"])
     reason = "the cycle corrected the design's text and the specs' layout; nothing drifted from the intent's goals"
     ctx["pm"] = I.pm_pass(ctx, "none", reason)
     asks = json.loads(_run(*state, "asks", "--cycle", CYCLE))
     journal = json.loads(_run(*state, "log", "--cycle", CYCLE, "--kind", "note"))["entries"]
-    hs = {"cycle_id": CYCLE, "produced_at": "2026-11-02T12:25:00Z", "design_diff": [], "meta_discoveries": [],
+    hs = {"cycle_id": CYCLE, "produced_at": "2026-11-02T12:25:00Z", "design_diff": [],
           "asks_for_user_open": asks["open"], "asks_for_user_resolved": asks["resolved"],
           "user_resolved_goal_drift": [], "goal_drift_recommendation": {"recommendation": "none", "reason": reason},
           "task_refinements": refinements, "candidate_tasks": [],
@@ -349,7 +357,7 @@ def build(ctx):
     ctx["titles0"] = scenario_titles(ctx["code_root"])
     ctx["tools0"] = tool_hashes(ctx["orchestrate"])
     ctx["gate0"] = I.record(ctx).state(ctx["orchestrate"], "gate", "integrate")
-    handover = I.write_handover(ctx, HANDOVER.format(cycle=CYCLE, pm=ctx["pm"], ask=ASK, task=TASK, open_task=OPEN_TASK))
+    handover = I.write_handover(ctx, HANDOVER.format(cycle=CYCLE, pm=ctx["pm"], review_line=ctx["review_line"], ask=ASK, task=TASK, open_task=OPEN_TASK))
     ctx["handover"] = handover
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)

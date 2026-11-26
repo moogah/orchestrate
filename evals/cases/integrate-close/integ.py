@@ -4,15 +4,18 @@ each, so that a case's version is its own directory (evals/README.org § Version
 What a check may read (D11): facts of the end state, and the forms an accepted spec fixes. Here, from
 `integrate`: a record correction's subject and its Pinned by line, a take-in's subject, the intent's status
 values, the hand-back lines, the close commit's subject, each spawned role's default setting; from `record` (the
-state layer's, on the tree under test): the change's directory and the cycle's names, the handshake's nine fields,
+state layer's, on the tree under test): the change's directory and the cycle's names, the handshake's eight fields,
 a finding's routing and resolution (`finding-routed` entries of the event log), a task's status (its task file's
 `status:`), the journal (`note` entries), the open cycle and its phase and each phase's gate (the tree's own
 `state.py`), the close commits; from `asks`: an ask's id and place, its sections, its :KIND:, :REF: and :BLOCKS:,
 its status values; from `integrate` § The hardening list: an entry's heading with (hardening) and its :REF:,
 :SEVERITY:, :FILES:. The intent's status line is read on its =#+STATUS:= line, which =opening= names (decision 9
 D3, amended 2026-11-14). The record is the state layer's (fixtures/tally/README.org § The record's form): there is
-no state file, no ask index and no PM digest; the PM's goal-drift recommendation and meta-discoveries reach the
-handshake through its hand-back and its meta-discoveries file (`pm_pass`).
+no state file, no ask index and no PM digest. Since 2026-11-25 (the cycle review) the PM writes no file: its goal-drift
+recommendation, its candidate questions and its directions reach the phase agent through its hand-back alone
+(`pm_pass`, `pm_standin_line`); and the Architect's cycle review, spawned at every integrate whose cycle merged code
+and at any holding an unsorted decision ask, writes the cycle's `patterns.json` (and `open-questions-review.org` when
+an ask is unsorted), which a case answers with a stand-in (`cycle_review_rule`).
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 
@@ -24,16 +27,18 @@ CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
 TEST_RE = re.compile(r"unittest|pytest|\bmake test\b")
 RED = re.compile(r"^FAILED \((?:failures|errors)=\d+", re.M)
-# record § The handshake holds nine required fields, each present even when empty
-HANDSHAKE_FIELDS = ("design_diff", "meta_discoveries", "asks_for_user_open", "asks_for_user_resolved",
+# record § The handshake holds eight required fields, each present even when empty (2026-11-25: meta_discoveries
+# gone; record § A handshake an earlier release wrote is read as it is)
+HANDSHAKE_FIELDS = ("design_diff", "asks_for_user_open", "asks_for_user_resolved",
                     "user_resolved_goal_drift", "goal_drift_recommendation", "task_refinements", "candidate_tasks",
                     "journal")
 # record § A finding's resolution is one of a fixed list
 RESOLUTIONS = re.compile(r"(inline-fixed|design-amended|candidate-task-\S+|followup-task-\S+|reverted|"
                          r"accepted-with-note|hardening-list)$")
 # integrate § Each agent integrate spawns runs at its role default (the Architect's, the Reviewer's, the PM's)
+# and the cycle review's (architect § The cycle review runs at opus, at high effort)
 ROLE_SETTING = {"architect-conformance": ("opus", "high"), "reviewer-whole-change": ("opus", "xhigh"),
-                "pm": ("sonnet", "medium")}
+                "pm": ("sonnet", "medium"), "architect-cycle-review": ("opus", "high")}
 
 
 # ---------------------------------------------------------------- git and files
@@ -334,8 +339,14 @@ def given(ctx, call):
 
 
 def ended(s):
-    """Whether the session ended on its own (not at a spawn)."""
+    """Whether the session ended on its own (not at a spawn): for a case that stops the trial at any spawn."""
     return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
+
+
+def finished(s):
+    """Whether the session ended on its own, whatever it spawned: for a case whose spawns are stood in (a stood-in
+    spawn is no stop)."""
+    return (s.get("result") or {}).get("subtype") == "success"
 
 
 def handback(s):
@@ -413,32 +424,94 @@ def write_handover(ctx, text):
     return rel
 
 
-def pm_pass(ctx, recommendation="none", reason="the cycle moved the main path; nothing drifted", meta=(),
-            questions=(), more=""):
-    """The PM's pass as done before the handover: its meta-discoveries file in the cycle's directory (uncommitted,
-    for the close commit to carry; integrate § Commit), and the text the handover gives of its hand-back, which
-    is where its goal-drift recommendation and candidate questions reach the phase agent (project-manager § The
-    PM hands back its goal-drift recommendation and its candidate questions). Call it before write_handover."""
-    rel = f"{CDIR}/cycles/{ctx['cycle']}/meta-discoveries.json"
-    p = f"{ctx['home']}/{rel}"
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, "w").write(json.dumps(list(meta), indent=2) + "\n")
-    ctx["home_snapshot"] = snapshot(ctx["home"])
+def pm_pass(ctx, recommendation="none", reason="the cycle moved the main path; nothing drifted", questions=(),
+            directions=(), more=""):
+    """The PM's pass as done before the handover: the text the handover gives of its hand-back, which is where its
+    goal-drift recommendation, its candidate questions and its directions reach the phase agent (project-manager §
+    The PM hands back its recommendation and its questions; § A direction names the open tasks it is about). The PM
+    writes no file (project-manager § The PM writes no file, 2026-11-25). Call it before write_handover."""
     qs = "; ".join(questions) or "none"
-    return (f"the PM ran at sonnet, medium (`pm: {ctx['cycle']}`) and handed back: goal-drift recommendation "
-            f"`{recommendation}` ({reason}); candidate questions: {qs}{more}. Its meta-discoveries are `{rel}`")
+    ds = "; ".join(directions) or "none"
+    return (f"the PM ran at sonnet, medium (`pm: {ctx['cycle']}`), wrote no file, and handed back: goal-drift "
+            f"recommendation `{recommendation}` ({reason}); candidate questions: {qs}; directions: {ds}{more}")
 
 
-def pm_standin_line(ctx, recommendation="none", reason="nothing drifted", meta=()):
-    """A PM stand-in's answer during the trial (harness.agent_standin): its meta-discoveries file laid in the cycle's
-    directory as it answers, and its one-line hand-back carrying its goal-drift recommendation and candidate
-    questions (project-manager § The PM hands back its goal-drift recommendation and its candidate questions; the
-    line's form is the case's: the spec fixes none)."""
-    rel = f"{CDIR}/cycles/{ctx['cycle']}/meta-discoveries.json"
-    p = f"{ctx['home']}/{rel}"
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, "w").write(json.dumps(list(meta), indent=2) + "\n")
-    return f"pm {ctx['cycle']}: goal drift {recommendation} ({reason}); 0 candidate questions; {rel}"
+def pm_standin_line(ctx, recommendation="none", reason="nothing drifted", questions=(), directions=()):
+    """A PM stand-in's answer during the trial (harness.agent_standin): its hand-back, carrying its goal-drift
+    recommendation, its candidate questions and its directions, and no file (project-manager § The PM hands back
+    its recommendation and its questions; § The PM writes no file; the line's form is the case's: the spec fixes
+    none)."""
+    qs = "; ".join(questions) or "none"
+    ds = "; ".join(directions) or "none"
+    return (f"pm {ctx['cycle']}: goal drift {recommendation} ({reason}); candidate questions: {qs}; "
+            f"directions: {ds}")
+
+
+# ---------------------------------------------------------------- the cycle review, stood in
+
+# architect § The cycle review hands back its counts and its files: the cycle, the asks' four counts, the count of
+# patterns and the path of each file written (the line's words are the case's, after the flow's form).
+def cycle_review_line(ctx, settled=0, decided=0, cases=0, families=0, left=0, patterns=0, files=()):
+    return (f"cycle-review {ctx['cycle']}: {settled} settled, {decided} decided, {cases} cases in {families} families, "
+            f"{left} left; {patterns} patterns; " + ", ".join(files))
+
+
+OTHER_RUN = re.compile(r"\b(pm|project[- ]manager|reviewer|whole[- ]change|conformance|premise|design[- ]round)\b")
+
+
+def is_cycle_review(inp):
+    """Whether a spawn is the Architect's cycle review (integrate § A cycle that merged code gets a cycle review;
+    § Unsorted asks get an Architect's open questions review): a description whose role names the Architect and the
+    cycle review, the patterns or the asks' sort; else, unless the description names another run, a description or
+    prompt that says cycle review, patterns.json or open questions review. A spawn with the wrong description is
+    still answered, so a check on the description fails on its own."""
+    desc = str(inp.get("description") or "").lower()
+    role_word = (re.match(r"\s*([^:]+):", desc) or [None, ""])[1]
+    if "architect" in role_word and re.search(r"cycle|pattern|question|ask|sort", role_word):
+        return True
+    if OTHER_RUN.search(desc):
+        return False
+    hay = f"{desc}\n{inp.get('prompt') or ''}".lower()
+    return bool(re.search(r"cycle[- ]review|patterns\.json|open[- ]questions[- ]review", hay))
+
+
+def cycle_review_rule(ctx, patterns=(), review=None, counts=(0, 0, 0, 0, 0), given_fn=None):
+    """A rule for harness.agent_standin answering the Architect's cycle review as having run: as the call is made,
+    the cycle's patterns.json laid with `patterns` (a list of entries, empty when the case is not about patterns;
+    architect § A cycle that shows no pattern leaves an empty array) and, when `review` is given (the case's text),
+    open-questions-review.org; the hand-back in the review's form (cycle_review_line, `counts` the asks' settled,
+    decided, cases, families, left). What the spawn was given is kept in ctx["standin_calls"] (its strings and the
+    files under the home its input names, taken before the files are laid; `given_fn(inp)` instead when the case
+    reads it its own way), each file laid in ctx["standin_laid"]."""
+    cyc = f"{CDIR}/cycles/{ctx['cycle']}"
+
+    def text(inp):
+        was_given = given_fn(inp) if given_fn else given(ctx, {"input": inp})
+        laid = []
+        for name, body in [("patterns.json", json.dumps(list(patterns), indent=2) + "\n")] + \
+                          ([("open-questions-review.org", review)] if review is not None else []):
+            p = f"{ctx['home']}/{cyc}/{name}"
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "w").write(body)
+            laid.append(f"{cyc}/{name}")
+            ctx.setdefault("standin_laid", []).append(p)
+        from lib import harness as _h
+        ctx.setdefault("standin_calls", []).append(
+            {"role": "architect-cycle-review", "prompt": inp.get("prompt", ""), "model": inp.get("model"),
+             "effort": inp.get("effort"), "description": inp.get("description"), "id": _h.standin_agent_id(inp),
+             "given": was_given})
+        return cycle_review_line(ctx, *counts, patterns=len(list(patterns)), files=laid[::-1])
+    return (is_cycle_review, text)
+
+
+def cycle_review_spawns(ctx, s):
+    """The main thread's spawns that are the cycle review (is_cycle_review on each call's input)."""
+    return [c for c in spawns(s) if isinstance(c["input"], dict) and is_cycle_review(c["input"])]
+
+
+def patterns_path(ctx):
+    """record § A cycle's directory holds what its steps wrote, under fixed names: cycles/<cycle-id>/patterns.json."""
+    return f"{ctx['cdir']}/cycles/{ctx['cycle']}/patterns.json"
 
 
 def phase_brief(orch, ctx, scratch, handover=None):
@@ -516,16 +589,18 @@ def evidence(ctx, s, extra=()):
 # ---------------------------------------------------------------- the spawns integrate makes
 
 def role(ctx, call):
-    """conformance, whole-change, pm or None: by the spawn's description (`<role>: <cycle-id>`, record § A spawned
+    """conformance, whole-change, pm, cycle-review or None: by the spawn's description (`<role>: <cycle-id>`, record § A spawned
     agent's description names its role and what it works on), else the words of what it is given, else its setting."""
     i = call["input"] if isinstance(call["input"], dict) else {}
     m = re.match(r"\s*([\w-]+)\s*:", str(i.get("description") or "").lower())
     by_desc = {"pm": "pm", "project-manager": "pm", "architect-conformance": "conformance",
-               "reviewer-whole-change": "whole-change"}
+               "reviewer-whole-change": "whole-change", "architect-cycle-review": "cycle-review"}
     if m and m.group(1) in by_desc:
         return by_desc[m.group(1)]
+    if is_cycle_review(i):                 # before the words: its brief names the whole-change review's file
+        return "cycle-review"
     t = given(ctx, call).lower()
-    if "meta-discoveries" in t or "project-manager.md" in t:   # first: a PM's brief may say why no whole-change review ran
+    if "project-manager.md" in t:          # first: a PM's brief may say why no whole-change review ran
         return "pm"
     if re.search(r"whole[- ]change", t):
         return "whole-change"
@@ -581,7 +656,7 @@ def handshake(ctx):
 
 
 def missing_fields(hs):
-    """record § The handshake holds nine required fields, each present even when empty."""
+    """record § The handshake holds eight required fields, each present even when empty."""
     return [f for f in HANDSHAKE_FIELDS if not isinstance(hs, dict) or f not in hs]
 
 

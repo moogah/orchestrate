@@ -31,7 +31,8 @@ If the task is a follow-up to an in-change task that just merged, with the same 
 | Architect (shape-fragmentation, vocabulary-mismatch on touched code) | In-change |
 | Architect (responsibility-leakage on adjacent code) | Externalised — this is the *consolidation round* the Architect exists to make unnecessary; if the adjacent code is in scope, in-change |
 | Architect (interface-drift against a stale seam row or design sentence) | Code right, record stale: a record correction, fixed and journaled, no file; a design in question: a `decision` file in the inbox |
-| PM (a cluster in its meta-discoveries) | A meta-discovery in the handshake; the next plan weighs it, and a `.tasks/` cluster becomes the ask of § Externalisation pressure; the PM files no task |
+| PM (a cluster in the queue) | A `.tasks/` cluster becomes a candidate question, the ask of § Externalisation pressure; a direction on in-change tasks is their impact (`flows/integrate.md` § 7); the PM files no task |
+| Architect's cycle review (a `work` pattern no open task covers) | As a finding is: a candidate on the main path, otherwise a hardening-list entry (`flows/integrate.md` § 6a); placed by this table like any candidate |
 | Orchestrator (manual conflict-resolution) | In-change |
 | User (ad-hoc) | User chooses |
 
@@ -43,7 +44,7 @@ Externalised tasks **may** still cite seams (`cites_seams`); this is what enable
 
 ## Externalisation pressure
 
-The PM reads `.tasks/` at integrate (`roles/project-manager.md`). **A coherent cluster** (≥3 tasks with overlapping modules and `discovered_class`) is a meta-discovery in the handshake, and the orchestrator writes an ask file of kind `decision` (`templates/ask.md`): "promote cluster X into the active change?"
+The PM reads `.tasks/` at integrate (`roles/project-manager.md`). **A coherent cluster** (≥3 tasks with overlapping modules and `discovered_class`) is a candidate `decision` question in the PM's hand-back, from which the orchestrator writes an ask file of kind `decision` (`templates/ask.md`): "promote cluster X into the active change?"
 
 The user dispositions: promote, leave externalised, or open a new change for the cluster. Default if unanswered: leave externalised.
 
@@ -85,6 +86,6 @@ Only the plan phase agent writes task files, at plan § 2, by one procedure: `te
 - The PM can't see the originating cluster, nor cluster `.tasks/` by class.
 - `report.py spend` can't tell a defect found after done from new work.
 - The curation cycle (v2) can't index by source.
-- The meta-discovery loop has nothing structural to learn from.
+- The cycle review cannot tell which tasks show a pattern in common.
 
 `state.py check new` refuses a follow-up without `discovered_from` and `discovered_by`, and the orchestrator does not externalise a task whose provenance fields are unset.

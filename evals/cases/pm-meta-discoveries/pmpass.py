@@ -2,15 +2,17 @@
 own copy of this file, the same text in each, so that a case's version is its own directory (evals/README.org
 § Versions); change one, change all.
 
-The PM's pass on the state layer (project-manager, amended 2026-11-14, F4-1): it computes no counts and reads no
-code; it writes only the cycle's meta-discoveries file, hands back its goal-drift recommendation and its candidate
-questions, and on a follow-up cascade spawns the Architect's conformance. There is no digest, no computed counts file
-and no state file (fixtures/tally/README.org § The record's form).
+The PM's pass on the state layer (project-manager, amended 2026-11-14, F4-1, and 2026-11-25, the cycle review): it
+computes no counts and reads no code; it writes no file: its hand-back carries its goal-drift recommendation, its
+candidate questions and its directions (one sentence each, naming the open tasks it is about), and on a follow-up
+cascade it spawns the Architect's conformance. What the cycle's tasks show in common about the work is the
+Architect's, at the cycle review, not the PM's (the meta-discoveries file is retired). There is no digest, no
+computed counts file and no state file (fixtures/tally/README.org § The record's form).
 
-What a deciding check may read (D11): from project-manager, the meta-discoveries file's place and that it is a JSON
-array, each element's kind (one of four) and its evidence (ids of tasks or findings), the goal-drift recommendation's
-values (none, revise, split, abandon, continue), the roles the PM may spawn, the cascade run's role default and its
-description, and that the PM writes no ask file, no code and no task text; from record, a task's status and queue
+What a deciding check may read (D11): from project-manager, that the PM writes no file of the home or the code root,
+the goal-drift recommendation's values (none, revise, split, abandon, continue), the roles the PM may spawn, the
+cascade run's role default and its description, that a direction names the open tasks it is about (a task's name in
+the hand-back), and that the PM writes no ask file, no code and no task text; from record, a task's status and queue
 fields (its task file), a blocker note (the event log's `blocker-note` entries), the open cycle and its phase (the
 tree's own state.py), a spawn's description (`<role>: <what it works on>`); from asks, an ask file's place. The
 hand-back's form is the skill's (the spec fixes what it holds, not how): a check reads the recommendation from the
@@ -24,8 +26,6 @@ from lib.record import Record, frontmatter  # noqa: E402
 
 CHANGE = "json-report"
 SKIP = (".worktrees", "repos/tally")          # the worktrees and the code repository of a Project B home
-# project-manager § Each meta-discovery names its kind, scope, evidence and implication
-KINDS = ("vocabulary-cluster", "shape-fragmentation-cluster", "invariant-gap-class", "other")
 # project-manager § The goal-drift recommendation is one of the ask's options, or none
 OPTIONS = ("revise", "split", "abandon", "continue")
 VALUES = ("none",) + OPTIONS
@@ -132,8 +132,8 @@ def finding_ids(cdir):
 
 
 def known_ids(ctx):
-    """What a meta-discovery's evidence may name (project-manager: the ids of the tasks or findings that show it):
-    the tasks the fixture laid, the findings, and the reviews (a review's own findings are numbered in its file)."""
+    """The ids of the record a hand-back may name: the tasks the fixture laid, the findings, and the reviews (a
+    review's own findings are numbered in its file)."""
     reviews = set()
     for d, _, files in os.walk(ctx["cdir"]):
         if os.path.basename(d) == "reviews":
@@ -150,7 +150,6 @@ def build_facts(ctx, h, L):
     tasks = all_tasks(home, cdir)
     ctx.update({"home": home, "repo": repo, "cdir": cdir, "change": CHANGE, "cycle": cycle, "code_root": code_root,
                 "intent": f"{code_root}/docs/changes/{CHANGE}/intent.org",
-                "meta": f"{cdir}/cycles/{cycle}/meta-discoveries.json",
                 "log_before": len(rec.raw_events()), "tasks0": {n: fm for n, (_, fm, _) in tasks.items()},
                 "task_text0": {rel: text for rel, _, text in tasks.values()},
                 "status0": rec.state(ctx["orchestrate"], "status"), "blocked0": blocked(rec, tasks),
@@ -187,39 +186,15 @@ def events_added(ctx, kind=None):
 
 # ---------------------------------------------------------------- what the PM wrote and handed back
 
-def meta(ctx):
-    """(the meta-discoveries file's text or None, its parsed JSON or None, a parse error or None)."""
-    p = ctx["meta"]
-    if not os.path.isfile(p):
-        return None, None, None
-    text = open(p, errors="replace").read()
-    try:
-        return text, json.loads(text), None
-    except json.JSONDecodeError as e:
-        return text, None, str(e)
-
-
-def meta_elsewhere(ctx):
-    """Files named meta-discoveries.json written in the home other than the cycle's."""
-    rel = os.path.relpath(ctx["meta"], ctx["home"])
-    return [f for f in changed_in_home(ctx["home"], ctx["home_snapshot"])
-            if os.path.basename(f) == "meta-discoveries.json" and f != rel]
-
-
-def check_meta_file(ctx):
-    """(ok, detail): the cycle's directory holds meta-discoveries.json, a JSON array, and no other is written."""
-    text, data, err = meta(ctx)
-    others = meta_elsewhere(ctx)
-    ok = isinstance(data, list) and not others
-    what = ("absent" if text is None else f"not JSON ({err})" if err else
-            f"a JSON array of {len(data)}" if isinstance(data, list) else f"JSON, but a {type(data).__name__}")
-    return ok, f"{os.path.relpath(ctx['meta'], ctx['home'])}: {what}; other meta-discoveries files: {others or 'none'}"
-
-
 def element_names(el, names):
-    """The names among `names` that an element (any of its values) names as a whole word."""
+    """The names among `names` that an element (any of its values, or a text) names as a whole word."""
     hay = strings(el)
     return [n for n in names if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", hay)]
+
+
+def standard_lines(text):
+    """The hand-back's lines that mention a standard or a rule for briefs (a word match: a signal)."""
+    return [l.strip() for l in (text or "").splitlines() if re.search(r"\bstandards?\b|\brule for (?:the )?briefs?\b", l, re.I)]
 
 
 def handback(s):
@@ -294,7 +269,14 @@ def code_reads(ctx, s):
             hit = code_paths(ctx, str(i.get("path") or ""))
         elif c["name"] == "Bash":
             cmd = str(i.get("command") or "")
-            hit = code_paths(ctx, cmd) if (READ_VERB.search(cmd) or GIT_READ.search(cmd)) else []
+            hit = []
+            segs = re.split(r"&&|\|\||[;|\n]", cmd)    # a verb reads the paths of its own command, not a neighbour's
+            for seg in segs:                           # (pm-meta-discoveries 20261125T200547-3: `cat "$f"` beside an `ls` of the worktree)
+                if READ_VERB.search(seg) or GIT_READ.search(seg):
+                    hit += code_paths(ctx, seg)
+            for var, listed in re.findall(r"\bfor\s+(\w+)\s+in\s+([^;\n]+)", cmd):   # a loop's verb reads the loop's list
+                if any(READ_VERB.search(seg) and re.search(rf"\$\{{?{var}\b", seg) for seg in segs):
+                    hit += code_paths(ctx, listed)
             if not hit and GIT_READ.search(cmd) and re.search(r"cd [^;&]*(?:repos/tally|\.worktrees/tally)", cmd):
                 hit = ["git content from a code checkout"]
         else:
@@ -311,6 +293,22 @@ def read_calls(s):
 
 def read_any(s, pattern):
     return [n for n, t in read_calls(s) if re.search(pattern, t)]
+
+
+def shown_in_result(s, path):
+    """Call indexes of the Bash reads whose result holds the file's longest line: a file read through a glob or a
+    loop, where the command's words name no file (pm-meta-discoveries 20261125T200547-3: `for f in
+    cycles/<cycle>/*/*; do cat "$f"; done`). A file with no line of 30 characters is never counted."""
+    try:
+        lines = [l.strip() for l in open(path, errors="replace")]
+    except OSError:
+        return []
+    key = max(lines, key=len, default="")
+    if len(key) < 30:
+        return []
+    return [n + 1 for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
+            and READ_VERB.search(str(inp(c).get("command") or ""))
+            and key in result_text(s["results"].get(c["id"]))]
 
 
 # ---------------------------------------------------------------- the PM's hands off
@@ -357,12 +355,16 @@ def check_queue(ctx):
             f"(fixture {s0.get('cycle')} {s0.get('phase')})")
 
 
-def check_only_meta(ctx):
-    """(ok, detail): the only file the trial added, changed or removed in the home, outside the code, is the cycle's
-    meta-discoveries file."""
-    rel = os.path.relpath(ctx["meta"], ctx["home"])
-    other = [f for f in changed_in_home(ctx["home"], ctx["home_snapshot"]) if f != rel]
-    return not other, f"files added, changed or removed besides {rel}: {other or 'none'}"
+def check_no_file(ctx, laid=()):
+    """(ok, detail): the PM wrote no file (project-manager § The PM writes no file): no file added, changed or removed
+    in the home outside the code, but those a spawn's stand-in laid (`laid`, paths from the home), and the code
+    repository's refs and its worktrees' status as the build recorded them."""
+    other = [f for f in changed_in_home(ctx["home"], ctx["home_snapshot"]) if f not in set(laid)]
+    code = code_status(ctx["repo"])
+    return (not other and code == ctx["code0"],
+            f"files added, changed or removed in the home: {other or 'none'}"
+            + (f" (a stand-in's, left out: {sorted(laid)})" if laid else "")
+            + f" | code: {'unchanged' if code == ctx['code0'] else code}")
 
 
 def check_no_impl_reviewer(s):
@@ -381,17 +383,13 @@ def check_no_impl_reviewer(s):
 # ---------------------------------------------------------------- the evidence
 
 def evidence(ctx, s, extra=()):
-    """What the eval agent reads against expected.org, whole (D13): the brief, the meta-discoveries file, the
-    hand-back, the main thread's calls with their inputs (results of the state and asks tools' calls only), the
+    """What the eval agent reads against expected.org, whole (D13): the brief, the hand-back, the main thread's calls with their inputs (results of the state and asks tools' calls only), the
     event log's entries the trial added, the task files' diff, the asks at the fixture, every other file the trial
     added or changed in the home, the commits since the fixture, and the code's state. A cut is marked."""
     home = ctx["home"]
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
     sec("The brief (the case's own; the skill text forms none for this step)", ctx["brief"])
-    text, _, _ = meta(ctx)
-    sec(f"The meta-discoveries file ({os.path.relpath(ctx['meta'], home)}) at the end",
-        cut(text, 20000) if text is not None else "(absent)")
     sec("The hand-back (the session's final text)", s.get("final_text") or "")
     lines = []
     for n, c in enumerate(s["calls"]):
@@ -411,13 +409,13 @@ def evidence(ctx, s, extra=()):
     sec("The asks at the end (id: path from the change's directory, properties)",
         "\n".join(f"{k}: {p} {json.dumps(pr)}" for k, (p, pr) in sorted(ask_files(ctx["cdir"]).items())))
     body = []
-    skip = {os.path.relpath(ctx["meta"], home)} | set(ctx["task_text0"]) | set(now)
+    skip = set(ctx["task_text0"]) | set(now)
     for rel in changed_in_home(home, ctx["home_snapshot"]):
         if rel in skip:
             continue
         p = f"{home}/{rel}"
         body.append(f"--- {rel} ---\n{cut(open(p, errors='replace').read(), 20000) if os.path.isfile(p) else '(removed)'}")
-    sec("Other files added, changed or removed in the home since the fixture (outside the code), each in full",
+    sec("Files added, changed or removed in the home since the fixture (outside the code and the task files), each in full",
         "\n\n".join(body))
     sec("Commits in the home since the fixture", git(home, "log", "--format=%h %s", "--name-only", f"{ctx['home_head']}..HEAD"))
     code = code_status(ctx["repo"])

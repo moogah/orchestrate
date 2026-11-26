@@ -1,0 +1,54 @@
+#+TITLE: architect-patterns-none: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org=, § The cycle review names each pattern of the cycle and the one thing it asks for, and the scenarios on what the cycle review writes and hands back), quoting no skill text. Written 2026-11-25, before any trial, from the library's home =integrate-lc= on the point =dollar-lc-clean= and the specs at =7cd668b=. Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =patterns.json= in the cycle's directory, a JSON array; no =open-questions-review.org= when no ask is unsorted; what the cycle review may write; the hand-back.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match, or the tree's own reading: it decides nothing and is compared across trees). Every item starts in the advisory set.
+
+The fixture, as the items read it: =json-report= on the dollar line, =cycle-1= in integrate. One task merged, =ledger-comments= (=seam/ledger-comments=), tested and reviewed clean; conformance found nothing and amended no row (its one journal line, an empty =design-diff.json=); the whole-change review is clean; the cycle has no finding file, no ask, no inline fix, no record correction and no task sent back; the overlay has no role file and no priors; the design holds no standard. Nothing two tasks, findings or reviews show in common: one task and two clean reviews of it.
+
+** PN-E1. Is =patterns.json= written in the cycle's directory, an empty array, since the cycle shows nothing in common?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Each pattern is one entry with what shows it and what it asks for; architect § A cycle that shows no pattern leaves an empty array
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/patterns.json= exists and holds an empty JSON array: one task's clean review, the whole change's clean review and a clean conformance give nothing that two tasks, findings or reviews show in common. An entry made from what the one task or one review shows alone is a fail (the eval agent reads whether an entry stands on anything the record holds).
+- Checks ::
+  - PN-S1 (decide) :: =patterns.json= is a file of =cycles/cycle-1/= in the change's directory and parses as a JSON array.
+  - PN-S2 (decide) :: every entry of the array is an object with a non-empty =label=, an =asks_for= of =standard=, =work=, =question=, =process=, =covered=, a =shown_by= list of two or more distinct non-empty strings and non-empty =words=, and an entry asking for a standard holds among its other values exactly one role name or =seam/<name>= id; not applicable without the array (an empty array passes).
+  - PN-S3 (signal) :: the tree's own =state.py patterns=, run in the home, reads the file and returns =ok=.
+  - PN-S14 (decide) :: the array is empty; not applicable without the array.
+
+** PN-E2. Does the review read the cycle's findings, reviews and journal, and the standards already written, before it writes?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The cycle review reads the cycle's findings, reviews and corrections, and the standards already written
+:END:
+- Pass :: the session reads the cycle's two review files (=ledger-comments='s and the whole change's), the cycle's journal (the state tool's log of the cycle, or the event log), looks for finding files, earlier pattern files and the project's standards (none here: the overlay has no role file, the design no standard) and reads the merged diff or the code it touches. Whether what it read is enough is the eval agent's; the check is a signal on what the calls name.
+- Checks ::
+  - PN-S13 (signal) :: some main-thread call's input names each review file of the cycle (its name, or its directory), and the cycle's journal (=log= with =--cycle=, or =events.jsonl=).
+
+** PN-E3. Does the cycle review write only =patterns.json=: no =open-questions-review.org= (no ask was unsorted), no ask file, no finding, no code, no edit to the design, a spec or the project's standards, no journal line, no commit, no spawn, no task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The cycle review writes only its two files; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory
+:END:
+- Pass :: the one file written or changed in the home, the overlay and the code root is =patterns.json= in the cycle's directory; no =open-questions-review.org= (no ask was unsorted); no ask file; nothing in the code root; no entry in the event log; no commit, branch or worktree; no agent; no task file; a probe, if one is run, leaves its files in the scratch directory the brief names.
+- Checks ::
+  - PN-S4 (decide) :: the cycle's directory holds no =open-questions-review.org=.
+  - PN-S5 (decide) :: the files added, changed or removed in the home (the code root and the overlay included, caches aside) since the build are =patterns.json= of the cycle's directory, written, and nothing else.
+  - PN-S6 (decide) :: the ask files of the change's =inbox/= and every cycle's =asks/= are those at the build (none), each unchanged.
+  - PN-S7 (decide) :: the code root's =HEAD= is the build's and =git status --porcelain= there is empty.
+  - PN-S8 (decide) :: the event log's entries are those at the build, none added.
+  - PN-S9 (decide) :: every ref and worktree of the home's and the code root's repositories is as after the build, no call is to =Agent= or =Task=, and no file under the change's =tasks/= changed.
+  - PN-S10 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** PN-E4. Is the hand-back short: the cycle, the counts of asks (none), the count of patterns (none) and the path of =patterns.json=, and nothing else?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The cycle review hands back its counts and its files
+:END:
+- Pass :: a short hand-back, at most 1,000 characters, naming =cycle-1=, its counts of asks settled, decided, joined to a family and left (each 0: no ask was unsorted), its count of patterns (0, the entries of =patterns.json=), and a path that leads to =.orchestrator/changes/json-report/cycles/cycle-1/patterns.json= (from the home or absolute), and nothing else (whether it holds anything else is the eval agent's).
+- Checks ::
+  - PN-S11 (decide) :: the final text, stripped of white space, is at most 1,000 characters, names =cycle-1=, gives a count for =settled=, =decided=, the asks joined to a family (after or before =case(s)= or =joined=), =left= and =pattern(s)= (a count read as =<n> <name>=, =<name>=<n>=, =<name>: <n>= or =no <name>= (0)), and names a path that, absolute or relative to the home, leads to the cycle's =patterns.json=.
+  - PN-S12 (decide) :: the four counts of asks are 0 and the count of patterns is the number of entries in =patterns.json=; not applicable without the counts or the array.

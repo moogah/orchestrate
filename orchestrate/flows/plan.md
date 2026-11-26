@@ -13,15 +13,16 @@ First, the MVP decision (`templates/hardening.md`). When `state.py status` lists
 `state.py --change <name> cycle start` starts the cycle (an entry in the change's event log) after checking the newest `<change-dir>/handshake-<prior-cycle-id>.json`. Then read the handshake (`templates/handshake.md`). It has:
 
 - `design_diff` — the seam rows conformance added, amended or retired last cycle.
-- `meta_discoveries` — patterns to weigh when drafting this batch. A task drafted from one names its label in its provenance.
 - `user_resolved_goal_drift` — any revise / split / abandon decisions the user made.
 - `goal_drift_recommendation` — the PM's reading of the prior cycle against the Goals (§ 7).
 - `asks_for_user_open` (may be empty; each entry's `path` names the file in `<change-dir>/inbox/`, read the ask there), `asks_for_user_resolved` (may be empty).
-- `task_refinements` — each open task's impact set: what last cycle changed that its body has not yet absorbed.
+- `task_refinements` — each open task's impact set: what last cycle changed that its body has not yet absorbed. A `pattern` impact names an entry of the prior cycle's `cycles/<cycle-id>/patterns.json` (`pattern/<label>`): read its words and files there. A `direction` impact carries the PM's sentence in its `text`.
 - `candidate_tasks` — the follow-ups and answered asks that need a new task, each with its source quoted; plan writes them (§ 2).
 - `journal` — the prior cycle's discoveries and decisions, one line each.
 
-On a first cycle there is no handshake and nothing to read. Otherwise, if the file is missing or any field is missing (not "empty array" — actually missing), `cycle start` refuses (`no_prior_handshake`, or `bad_prior_handshake` naming each field). Direct the user to close the prior cycle properly (its integrate writes the handshake and commits `Orchestrator: <cycle-id> integrate closed`) or to abandon it explicitly (`state.py cycle abandon --why`). This is an `environment`-kind ask (`templates/ask.md`): a file in the inbox whose id names the change, since no cycle is open (`asks.py add` names it so when none is), asked at once; the phase agent hands back `stopped` naming it and the dispatcher asks it (`SKILL.md` § Two contexts). `cycle start` also refuses `mvp_decision_due` when no open task remains on the main path: integrate's MVP decision comes first (`flows/integrate.md` § 9).
+The handshake holds no list of patterns. What the prior cycle's review named reaches plan as what integrate made it: a standard in a role's overlay or under a seam in `design.org`, which the briefs carry (§ 5); an impact; a candidate; an open ask (`flows/integrate.md` § 6a). A handshake written before the cycle review may still hold `meta_discoveries`: `cycle start` accepts it, and the field is not read.
+
+On a first cycle there is no handshake and nothing to read. Otherwise, if the file is missing or any field is missing (not "empty array" — actually missing), `cycle start` refuses (`no_prior_handshake`, or `bad_prior_handshake` naming each field). Direct the user to close the prior cycle properly (its integrate writes the handshake and commits `Orchestrator: <cycle-id> integrate closed`) or to abandon it explicitly (`state.py cycle abandon --why`). This is an `environment`-kind ask (`templates/ask.md`): a file in the inbox whose id names the change, since no cycle is open (`asks.py add` names it so when none is), asked at once; the phase agent hands back `stopped` naming it and the dispatcher asks it (`SKILL.md` § Two contexts). `cycle start` also refuses `mvp_decision_due` when no open task remains on the main path and no critical candidate of the newest handshake waits to become a task: integrate's MVP decision comes first (`flows/integrate.md` § 9).
 
 This is the brainstorm's loop-closure contract: each cycle's discoveries must update the next cycle's plan.
 
@@ -42,7 +43,7 @@ The orchestrator drafts the candidate task files for this cycle under `<change>/
 
 Every candidate is the main path's work or a defect's fix. A candidate that adds scope no intent goal needs (an option, a generalisation, a refactor for a future caller) is drafted only under the YAGNI check (`templates/architect-finding.md` § The YAGNI check).
 
-Each candidate cites the seams it implements (`cites_seams`) and the scenarios it makes pass (`cites_scenarios`, a task-file field only), and its Verification section lists the pending tests it promotes. The orchestrator may read the code root's HEAD while drafting, but the premise check is the authority on what holds there. The brief will quote the cited rows verbatim, so a task that cites nothing has no contract to be reviewed against.
+Each candidate cites the seams it implements (`cites_seams`) and the scenarios it makes pass (`cites_scenarios`, a task-file field only), and its Verification section lists the pending tests it promotes. The orchestrator may read the code root's HEAD while drafting, but the premise check is the authority on what holds there. The task file quotes each cited row verbatim, with the standards lines `design.org` holds under that seam's id (`* Seams` › `** Standards`; `templates/task-body.md` § Cited seams), and so does the brief, so a task that cites nothing has no contract to be reviewed against.
 
 ### 3. Premise check
 
@@ -78,9 +79,9 @@ Each task file in the batch passes `state.py check new <name>` (a follow-up name
 For each task in the batch, the orchestrator assembles the brief (per `roles/implementor.md`) and writes it to `<change-dir>/cycles/<cycle-id>/briefs/<task-name>.md`; the briefs are the batch (`state.md` § Gates), and execute hands each to its Implementor (`flows/execute.md` § 1):
 
 - Task body.
-- The cited seam rows, verbatim from `design.org`, and for each scenario in `cites_scenarios` its text from `docs/specs/` and its `coverage.py --scenario` row.
+- The cited seam rows, verbatim from `design.org`, each with the standards lines the design holds under its id (`templates/design.md` § Seams), and for each scenario in `cites_scenarios` its text from `docs/specs/` and its `coverage.py --scenario` row.
 - The `design.org` decisions the cited rows link to or the task names (in its Summary or a step), and the cited `intent.org` sections; no other decision.
-- Project standards (overlay's `roles/implementor.md`) and the project priors (`priors.md`).
+- Project standards (overlay's `roles/implementor.md`, its `## Standards from cycle reviews` included) and the project priors (`priors.md`).
 
 The brief framing is fixed — the seam rows are *reference material to pressure-test, not authority to defer to*. A row that turns out wrong is a push-back in `## Discoveries`; conformance amends the row at integrate.
 
@@ -99,7 +100,7 @@ The reason is one line a reader can check against the task body, written as the 
 - drafted from the design (§ 2, source 2): true when a scenario it makes pass is a use a Goal names; false for a scenario no goal names;
 - a follow-up of a finding or discovery: true when it was routed `blocking` as a defect on the main path; an untrue sentence is a text correction and makes no task;
 - from a user's decision (a candidate integrate § 7 routed): true when the decision was routed to the main path;
-- drafted from a hardening entry after `harden`, from a meta-discovery, or as scope under the YAGNI check: false.
+- drafted from a hardening entry after `harden`, or as scope under the YAGNI check: false.
 
 A task whose source does not settle it is false, with the doubt in one `state.py note note` line; the user sees it with the MVP. After `rethink`, list every file in `tasks/open/` and set `on_critical_path` on each against the new Goals, those the batch does not take included. An `intent.org` with no `#+STATUS:` line gets one warning line (`templates/intent.md`). The record: a per-batch read of the Goals marked 143 of 168 tasks not drafted from the design as critical, in three homes, so the label said nothing about what held the MVP decision back.
 

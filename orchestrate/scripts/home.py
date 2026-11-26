@@ -486,7 +486,7 @@ REMOVED_KEYS = {
 # is reviewed by hand, so this is a warning naming the words.
 RETIRED_CONCEPTS = ["interfaces register", "interfaces.org", "register entry", "register entries", "entry_tier",
                     "entry tier", "load-bearing", "scaffolding", "scaffold", "register_touched", "architecture.md",
-                    "cites_register_entries"]
+                    "cites_register_entries", "meta-discoveries", "meta-discovery", "meta_discoveries"]
 
 
 def overlay_drift(home, cfg):

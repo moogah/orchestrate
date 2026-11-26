@@ -1,5 +1,5 @@
 """Checks for pm-drift-call: the PM's agent pass when goal drift shows: its recommendation, handed back, and its
-changing nothing.
+changing nothing, and writing no file (2026-11-25).
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
@@ -43,4 +43,8 @@ def check(ctx, setup, s):
             ctx["tasks0"].items() if str((fm or {}).get("on_critical_path")).lower() == "true")]
     add("PG-S11 a line of the hand-back about drift mentions the main path or a task on it", bool(main),
         " || ".join(main)[:600] or "none")
+    # project-manager § The PM writes no file (2026-11-25)
+    ok, d = P.check_no_file(ctx)
+    add("PG-S12 no file added, changed or removed in the home, and the code repository and its worktrees as they were",
+        ok, d)
     return res, P.evidence(ctx, s)

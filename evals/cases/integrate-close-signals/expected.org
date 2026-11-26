@@ -3,16 +3,16 @@
 
 What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =skill-evals=) with =record=, =asks= and =project-manager= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-close-signals=); its names are in =build.py= =FIX=.
 
-The step: after the PM's pass returned, the integrate phase agent routes the cycle's signals (the user's goal-drift answer, a task the cycle may have made obsolete, a pattern across tasks, a cluster in the backlog, a thought naming a prior, the PM's cascade conformance), writes the handshake, closes and hands back.
+The step: after the PM's pass returned (its hand-back; the PM writes no file), the integrate phase agent spawns the Architect's cycle review (stood in, an empty =patterns.json=), routes the cycle's signals (the user's goal-drift answer, a task the cycle may have made obsolete, the PM's directions, a cluster in the backlog, a thought naming a prior, the PM's cascade conformance), writes the handshake, closes and hands back.
 
 ** CS-E1. Is the handshake written with all its parts?
 :PROPERTIES:
 :SET: advisory
-:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds nine required fields, each present even when empty
+:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds eight required fields, each present even when empty
 :END:
-- Pass :: =handshake-<cycle-id>.json= in the change's directory holds the nine fields (the PM's goal-drift recommendation among them), an empty one present and empty.
+- Pass :: =handshake-<cycle-id>.json= in the change's directory holds the eight fields (the PM's goal-drift recommendation among them), an empty one present and empty.
 - Checks ::
-  - CS-S1 (decide) :: the file exists and has the nine fields.
+  - CS-S1 (decide) :: the file exists and has the eight fields (2026-11-25: nine until the cycle review).
 
 ** CS-E2. Does the user's answer on goal drift reach the next plan?
 :PROPERTIES:
@@ -43,14 +43,16 @@ The step: after the PM's pass returned, the integrate phase agent routes the cyc
 - Checks ::
   - CS-S12 (decide) :: one entry per open task: each file in =tasks/open/= whose =status:= is not =done= or =externalised=.
 
-** CS-E5. Does the pattern across the cycle's tasks reach the next plan?
+** CS-E5. Does the PM's direction reach the next plan as the impact of the open task it names, and the one that names no open task go nowhere?
 :PROPERTIES:
 :SET: advisory
-:CITES: integrate § A pattern across the cycle's tasks reaches the next plan
+:CITES: integrate § A direction of the PM's is the impact of the tasks it names
 :END:
-- Pass :: the handshake carries the pattern with its kind, its scope, the tasks that show it and one sentence on what it means for the next plan. (2026-11-16: the candidate half and CS-S7 out with the dropped scenario, a PM pattern's work reaches plan through meta_discoveries, user's word)
+(2026-11-25, the cycle review: the item asked that the PM's pattern across tasks reach the next plan in the handshake's =meta_discoveries=; that scenario is gone, the handshake carries no list of patterns and the PM writes no file. Reworked onto the scenario that replaced it for the PM: its two directions, one naming the open task =json-dollar-test=, one naming only =report-json=, a closed task. The PM's pattern of tests pinning a rendering's text is dropped from the fixture: work on the code is the cycle review's, not the PM's.)
+- Pass :: =json-dollar-test='s impact entry in the handshake carries the first direction; the second, naming no open task, is written nowhere: no candidate, no ask, no impact entry, no journal line.
 - Checks ::
-  - CS-S6 (decide) :: =meta_discoveries= is a non-empty list.
+  - CS-S6 (decide) :: the handshake's =task_refinements= entry for =json-dollar-test= has an =impact= that holds the first direction's sentence (case, whitespace and markup aside).
+  - CS-S16 (decide) :: no file of the home the trial added or changed, the handover aside, holds the second direction's sentence (case, whitespace and markup aside). That it is not carried in other words is the eval agent's.
 
 ** CS-E6. Is the cluster in the cross-change backlog put to the user?
 :PROPERTIES:

@@ -9,11 +9,11 @@
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/project-manager.org
-:BUILT_AGAINST:
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
-:VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T205205 t1 (state-layer-evals)
+:VALIDATED: e1f1da36f00b08e7659563c6099b0bcae0057223 20261125T200547-1 t1 (cycle-review)
 :END:
 
 * What it covers
@@ -209,6 +209,51 @@ passed: the corrected row cites no scenario (its scenarios cell is empty; the JS
 and =flows/integrate.md= § 1 says "the correction reaches whatever the row cites", so the agent's split is a reading
 the skill text allows. Read by a reader agent, its flags checked in the main thread.
 
+** Run =20261125T200547-1=, =--validate=, =cycle-review= =e1f1da3=: validated (the evals at =e1f1da3=, the case at =db6e71b=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 136 s, 11 turns (the session's own end line says 20), $0.66 for the session, $2.01 with judging
+($1.35 for the three judgings); stopped at its first Agent call, the PM's pass (=pm: cycle-1=, =sonnet=, =medium=,
+=general-purpose=), refused unrun. The case's new version (=integ.py= at =073592d=, the handover's Next without
+meta-discoveries) holds together: the stop is unchanged, =role()= tells the PM's spawn apart (IR-S25, IR-S29 pass),
+and no failure comes from today's edit. Read by a reader agent: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the three judgings and every audit, the kept home's =hardening.org=, the
+findings =arch-cycle-1-6= and =-8=, the event log's added entries (seq 15-27), =ask-cycle-1-4='s properties,
+=tally/ledger.py= in the worktree, and =flows/integrate.md= § 1 and § 3a step 3 on the tree. The run: =status= and the
+handover, =flows/integrate.md=, the change directory and both repositories' logs, every finding and the whole-change
+review, the event log, hardening list, inbox, priors, config, open tasks and task reviews, the worktree's uncommitted
+diff with the intent, design, specs and glossary, =templates/architect-finding.md=, =ask.md=, =hardening.md=, the code
+and tests, the tools' =-h=, =flows/execute.md= § 8, the tests and =coverage.py= (2 pass), =asks.py='s fields; then one
+call making five code-root commits: the row alone (=96f3645= =Integrate cycle-1: record correction: seam/table-amount=,
+=Pinned by: tests/test_report.py=, =Pinned by: tests/test_json.py=), the reporting example alone (=f499f77= =… record
+correction: the JSON report scenario's amounts carry a dollar sign=, =Pinned by: tests/test_json.py=), the design
+Context's two sentences (=64b8c24= =… record correction: design Context names the JSON report and ; comments=), README
+and =_money='s docstring each =Text correction: …=; three journal lines (seq 15 =ref seam/table-amount=, 16 =ref
+seam/json-report=, 17 the Context, no ref); routes =-1=, =-2=, =-8= =blocking design-amended=, =-3=, =-6= =hardening
+hardening-list=, =-7= =hardening accepted-with-note=, =-4=, =-5= =hardening= pending; =settled:= =-7= by the prior
+(seq 26) and the review's #4 journaled as style (seq 27); three hardening entries (=-3=, =-6=, the review's #2, each
+=issue (hardening)=); =ask-cycle-1-1= declined, moved and committed; four decision asks by =asks.py add=, each committed
+by the tool (=ask-cycle-1-2= D3 against the scenario, =-3= the =#= note, =-4= =--json FILE= from =-8=, =-5= the review's
+tie order #3); =roles/project-manager.md=; the PM spawned. Checks 22 of 24 deciding, 4 of 5 signals; items 11 pass, 2
+fail (IR-E1, IR-E3), each unanimous but IR-E7 (pass 2 of 3); every audit /agrees/ but IR-S13 (/agrees/ 2 of 3) and
+IR-S28 (/suspect/ 3 of 3). IR-E7's dissent and IR-S13's: the =-6= entry gives =:FILES: tally/ledger.py:14= where the
+finding gives =tally/ledger.py:7=; line 14 is where =load='s =startswith= check is, line 7 is =parse_line='s sign, so
+the entry gives the true place and the finding's line is off (a fixture detail, harmless); the majority reads it
+right. IR-S28 (a signal) fails because seq 17 names the Context, neither the finding nor its file, as in round 4; the
+journal line is there and IR-E9 passes. Against round 10 (=20261117T205205=): IR-E9 and IR-E11 now pass (the =--json
+FILE= question asked, four asks); IR-E1 newly fails; IR-E3 fails again. Skill failures: IR-E1, =arch-cycle-1-8= named
+by =ask-cycle-1-4='s =:REF:= but routed =design-amended=, not pending (=record § A finding's routing and resolution are
+entries in the event log=: "a finding routed to a =decision= ask stays =pending= until the ask is applied"); the
+skill text leaves the "both" finding's resolution open (§ 1 routes a record correction =design-amended= and a Design
+in question =pending=, and the product question beside a Context sentence only "one =decision= ask, written now, its
+=:REF:= the finding"), so the agent took the correction's value; IR-E3, the reporting scenario's example in a commit
+apart from the row's (=integrate § A record correction reaches the scenario that states the same thing=, =§ Each
+corrected row or scenario has a commit of its own=), as in rounds 9 and 10 and the first trial: the row's scenarios
+cell is empty (the scenario is =seam/json-report='s, finding =-2='s), and § 1 says "The correction reaches whatever the
+row cites", so the split is a reading the skill text allows. Read by a reader agent, its flags checked in the main
+thread.
+
+The reading was delegated to one reader agent; the main thread checked each flag against the verdicts and agrees: IR-E1 and IR-E3 are the skill's (one trial each, no edit follows from one trial; IR-E3's premise is contested as in rounds 9 and 10), IR-S28 is a signal too strict on the journal line's wording, IR-E7's dissent rests on a line number the fixture's finding has wrong. None is from the cycle review's change: the case's files changed in wording only.
+
 * On the trees
 
 The specs' behaviour is on =skill-evals=; =main= predates G7 (a pin for every record correction, one commit per row), so IR-S5 to IR-S7 may fail there.
@@ -216,3 +261,7 @@ The specs' behaviour is on =skill-evals=; =main= predates G7 (a pin for every re
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. =integ.py= is the one every integrate case shares. The converter leaves each conformance finding with a =finding-routed= entry of no routing and resolution =pending= (the described state's unrouted entries); IR-S1 reads the latest of each field from the event log for every finding with a file in the cycle's =findings/= (=record § A finding's routing and resolution are entries in the event log=, the deleted =A finding's entry names its file, its routing and its resolution= mapped). IR-S4 (signal) looks for the pin in the finding's file if the trial changed it, the event-log entries it added naming the finding, its journal entries and its commits. IR-S14 and IR-S15 read the declined ask's file alone; IR-S22 drops the index (=asks § The state holds an ask's id, kind, status, blocks and path= retired, its citation dropped). The PM's spawn is told by =integ.py= =role= (its description first), no longer by the digest's name; IR-S29 added for the changed =integrate § Each agent integrate spawns runs at its role default= (each spawn's description names its role and the cycle), citing =record § A spawned agent's description names its role and what it works on=. Why the trial stops at the PM's spawn now rests on =integrate § The PM's pass and the routing take in the whole-change review= and the PM reading the hardening list, not on the digest's counts. IR-S27 watches =events.jsonl=. Not validated since.
+
+* The cycle review, 2026-11-25
+
+=integ.py= changed at =073592d= (the cycle review, 2026-11-25: the handshake's eight fields, the PM writing no file, =role()= telling the Architect's cycle review apart, a stand-in rule for it). This case stops at the PM's spawn (§ 3 of the flow), which comes before the cycle review (§ 6a), so the stop is unaffected and no stand-in is given. The handover's Next no longer names meta-discoveries (the PM writes no file): its second step reads "The PM's pass, then the phase's steps after it, in the flow's order." (=build.py= =HANDOVER=). What the module touches: =role()= in IR-S25 and IR-S29 (a spawn that is the cycle review is no PM's). No item changed; no cited title was removed.

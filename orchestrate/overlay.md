@@ -8,7 +8,7 @@ The core skill is project-agnostic. Each project carries its own overlay at `<ho
 <home>/.claude/orchestrator/
   config.yaml              # required if the directory exists
   roles/
-    implementor.md         # OPTIONAL — appended to core implementor brief
+    implementor.md         # OPTIONAL — appended to core implementor brief; integrate appends the cycle reviews' standards
     reviewer.md            # OPTIONAL — language idioms, test idioms
     architect.md           # OPTIONAL — acceptance surfaces, drift hot spots
     project-manager.md     # OPTIONAL — project-specific PM conventions
@@ -188,6 +188,8 @@ Project overlay `<home>/.claude/orchestrator/roles/reviewer.md` adds:
 ```
 
 The orchestrator concatenates: core brief + `\n\n## Project-specific extensions\n\n` + overlay contents + `\n\n## Project priors\n\n` + `priors.md` contents (when present).
+
+**Standards from cycle reviews.** The user writes a role overlay, with one exception: integrate appends to `roles/implementor.md`, `roles/reviewer.md` or `roles/architect.md` each standard for that role the Architect's cycle review named (`flows/integrate.md` § 6a), under the heading `## Standards from cycle reviews` (the file and the heading created when absent), one line each, `- <YYYY-MM-DD> <cycle-id>: <words>`, committed in the home as `Integrate <cycle-id>: standard: <role>` and recorded by a `confirmation` ask written applied. A standard says how the role's work is done, never what must hold at a seam or what the product does. It reaches every later agent of the role through the append above. When a later cycle review finds a wider form of a line, integrate replaces that line where it stands with the one that says both, dated with the rewording's cycle, rather than adding a second. A line the user objects to, under its ask's `* Readback`, is removed or reworded as they say; the user may edit or delete any line by hand, and the next cycle review reads what stands. A way of working at one seam goes with that seam in `design.org` instead (`templates/design.md` § Seams).
 
 ## Priors
 

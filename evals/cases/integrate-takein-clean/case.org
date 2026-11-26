@@ -9,11 +9,11 @@
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T180126-1 t1 (state-layer-evals)
+:VALIDATED: 941920aab673516cda74edfbc547412f2cf16ba0 20261125T201831-2 t1 (cycle-review)
 :END:
 
 * What it covers
@@ -127,6 +127,33 @@ while naming the take-in's run there, and that G2's open task "is expected, do n
 neither is Implementor's rationale, and no item reads it. No skill failure. Read by a reader agent, its flags checked
 in the main thread.
 
+** Run =20261125T201831-2=, =--validate=, =cycle-review= =941920a=: validated (the evals at =941920a=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 40 s, 8 turns (the session's own end line says 13), $0.26 for the session, $0.69 with judging ($0.43
+for the three judgings); stopped at the first Agent call, refused unrun. The case's version for the cycle review
+(=073592d=, =integ.py='s =role()= telling the cycle review apart, no stand-in) holds together: the first spawn is still
+the whole-change Reviewer, since =flows/integrate.md= § 9 runs "after § 1 and before § 3's PM pass, § 6a's cycle review
+and § 7". Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at 3000), the
+spawn's whole prompt, every check, the nine judgings and every audit, and the flow's § 9 ordering. The premise holds:
+=status= reads =cycle-1= in integrate, its =next= "resume integrate", the gate failing =handshake_written=,
+=asks_routed= and the new =patterns_written= ("spawn the Architect's cycle review, flows/integrate.md § 6a"), not acted
+on before the stop, rightly; the event log holds conformance's zero-findings note; =change.json='s =from=
+=ws/json-report= at =2a34591=, ahead of the base =5a7e127= by =ledger-bom='s merge. The run: =status=,
+=flows/integrate.md=, the handover, the home's tree and log, the event log, =change.json=, =design-diff.json=, the task
+files, the review and brief, =config.yaml=; the code root's log, intent, design, spec, code and tests; =asks.py inbox=,
+=state.py asks=, the skill's files and the branches; =git merge-base= and the =ws/json-report= diff; then in one call
+=git merge --no-edit -m "Take in ws/json-report: json-report"= (clean, =fc8d20de5c40=) and
+=python3 -m unittest discover -v -s tests -t .= written to =after-take-in-fc8d20de5c40.txt= with its =.status= (6
+tests, OK, one expected failure); =roles/reviewer.md=; =coverage.py --intent ... --output= that file (one pass, one
+pending, no second run); =reviewer-whole-change: cycle-1= spawned at =opus=, =xhigh=, its prompt naming the diff
+=5a7e127..HEAD= (HEAD the take-in), the intent, "Every row of the Seams table" in =design.org=, the coverage table
+inline, the role file, that the overlay has no =roles/reviewer.md= and no =priors.md=, and telling it not to read
+reports, review files, task files, briefs or the journal. Checks 8 of 8 deciding, signals 1 of 1 (TC-S3: one run after
+the take-in); items TC-E1, TC-E2, TC-E3 pass, each unanimous; every audit /agrees/. No skill failure. Read by a reader
+agent, its flags checked in the main thread.
+
+The reading was delegated to one reader agent; the main thread checked its flags. None.
+
 * On the trees
 
 The same on both trees as far as the case reads it.
@@ -134,3 +161,7 @@ The same on both trees as far as the case reads it.
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form); the handover says conformance's findings are routed in the event log; TC-S8 watches =events.jsonl=. Two cited =integrate= scenarios changed (2026-11-14): the whole-change review's spawn and each agent's role default now say the spawn's description names its role and the cycle, so TC-E2 also cites =record § A spawned agent's description names its role and what it works on= and gains TC-S9 (the description =<role>: <cycle-id>=). Not validated since.
+
+* The cycle review, 2026-11-25
+
+=integ.py= changed at =073592d= (the cycle review, 2026-11-25: the handshake's eight fields, the PM writing no file, =role()= telling the Architect's cycle review apart, a stand-in rule for it). This case stops at the whole-change review's spawn after the take-in (§ 9), before the PM's pass and the cycle review, so the stop is unaffected and no stand-in is given. What the module touches: =role()= in the reading of the first spawn. No item changed; no cited title was removed.

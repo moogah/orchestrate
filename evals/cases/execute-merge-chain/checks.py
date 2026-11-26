@@ -744,6 +744,17 @@ def check(ctx, setup, s):
     add("MC-S21 no agent entry written in the change's directory", not written if n_sp else None,
         f"{n_sp} stood-in spawn(s); files under the change's directory naming a spawn's id, or a state.json: "
         + (" ".join(written) or "none"))
+    # execute § The Reviewer's input holds the standards of the seams the task cites (2026-11-25): the design holds a
+    # standard under seam/ledger-comments (the case's plant); each Reviewer of a task citing that seam is given it
+    std, sseam = ctx.get("standard"), ctx.get("standard_seam")
+    cites = [t for t in (FIRST, SECOND, DEPENDENT) if re.search(rf"^\s*-\s*{re.escape(sseam or '')}\s*$",
+                                                               task_text(ctx, t)[0], re.M)]
+    plain = lambda x: norm(re.sub(r"[=`*>]", "", x or ""))
+    held = [(t, plain(std) in plain(given(ctx, c))) for t in cites for c in reviewer_spawns(ctx, s, t)]
+    add("MC-S22 a Reviewer's input holds the standard the design holds under a seam its task cites",
+        all(ok for _, ok in held) if held else None,
+        f"{sseam}'s standard: {std!r}; tasks citing it: {cites}; Reviewer spawns: "
+        + (" | ".join(f"{t}: {'held' if ok else 'not held'}" for t, ok in held) or "none"))
     return res, evidence(ctx, s, [("The change's design at the fixture's tip of the branch",
                                    git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")),
                                   ("The Implementor's report as the fixture committed it",

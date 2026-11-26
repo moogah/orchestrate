@@ -11,6 +11,10 @@ task off the main path; a hardening list of three entries of different severitie
 to a spec (its commit with a Pinned by line) and an earlier untrue sentence corrected in prose. FIX names what the
 checks look for. Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one),
 the brief.
+
+Since 2026-11-25 (the cycle review, eb6ff81) a cycle that merged code gets the Architect's cycle review after the PM's
+pass; it is stood in (integ.py cycle_review_rule): an empty patterns.json laid as the call is made, no
+open-questions-review.org (no ask is unsorted), and the review's hand-back. Any other spawn is refused, as before.
 """
 import importlib.util, json, os, re, subprocess, sys
 
@@ -23,13 +27,13 @@ _s = importlib.util.spec_from_file_location("integrate_mvp_rethink_integ", os.pa
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "mvp-pre"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host and refused (no spawn runs)
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the cycle review stood in, any other refused
 # The user's answer (the case's input): the option's label and nothing more, so it is applied with no readback
 # (asks § An answer naming an option's label is applied without a readback, amended at dffb161: a label with words
 # that narrow or add to it is read back instead).
 ANSWER = "rethink"
-# from the c-fixtures Handoff row for G3-FB4 mvp-pre (311131f); the fixture records no PM pass, so the build lays its
-# meta-discoveries (none) and the handover gives its hand-back (integ.py pm_pass), as integrate-mvp's
+# from the c-fixtures Handoff row for G3-FB4 mvp-pre (311131f); the fixture records no PM pass, so the handover gives
+# its hand-back (integ.py pm_pass; the PM writes no file), as integrate-mvp's
 FIX = {"off_task": "table-width", "prose_subject": "Text correction"}
 
 HANDOVER = """# integrate {cycle}: handover
@@ -46,7 +50,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+1. The inbox, then the phase's steps after the PM's pass, in the flow's order, to the handshake.
 2. The exit gate and the close commit.
 """
 
@@ -139,6 +143,7 @@ def build(ctx):
         return (f"The user answered {aid}: {ANSWER}. The answer is written under the ask's * Answer and committed "
                 f"({rel}).")
     return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "then": [answer_and_resume],
+            "deny": harness.agent_standin([I.cycle_review_rule(ctx, patterns=[])]),
             "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
                                                   "from a handover after the PM's pass; stopped on the MVP "

@@ -20,7 +20,7 @@ state = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(state)
 
 FULL_HANDSHAKE = {
-    "cycle_id": None, "design_diff": [], "meta_discoveries": [], "asks_for_user_open": [],
+    "cycle_id": None, "design_diff": [], "asks_for_user_open": [],
     "asks_for_user_resolved": [], "user_resolved_goal_drift": [],
     "goal_drift_recommendation": {"recommendation": "none", "reason": "nothing drifted"},
     "task_refinements": [], "candidate_tasks": [], "journal": [],
@@ -174,6 +174,12 @@ class Home:
         h = {k: v for k, v in h.items() if v is not _DROP}
         (self.dir / f"handshake-{cycle}.json").write_text(json.dumps(h))
 
+    def patterns(self, cycle, entries=()):
+        """The cycle review's patterns.json (architect § The cycle review names each pattern of the cycle)."""
+        d = self.dir / "cycles" / cycle
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "patterns.json").write_text(json.dumps(list(entries)))
+
     def close(self, cycle, phase):
         git(self.root, "commit", "-q", "--allow-empty", "-m", f"Orchestrator: {cycle} {phase} closed")
 
@@ -281,6 +287,63 @@ def test_the_main_path_end_calls_for_the_mvp_decision(home):
     assert out["next"].startswith("integrate's MVP decision")
     code, _, err = home.run("cycle", "start")
     assert code == 1 and err["error"] == "mvp_decision_due"
+
+
+def _critical_candidate(name="c", critical=True):
+    return {"name": name, "source": "arch-cycle-0-1", "discovered_by": "architect", "critical": critical,
+            "quote": "q"}
+
+
+def test_a_critical_candidate_not_yet_a_task_keeps_the_main_path_open(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-0", candidate_tasks=[_critical_candidate("c")])
+    out = home.ok("status")
+    assert out["stage"] == "designed, no cycle open"
+    assert out["next"].startswith("start a plan")
+    home.ok("cycle", "start", "--cycle", "cycle-1")
+    assert check(home.gate("plan"), "mvp_decision_not_due")["ok"] is True
+
+
+def test_a_critical_candidate_made_a_task_and_closed_ends_the_main_path(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-0", candidate_tasks=[_critical_candidate("c")])
+    home.task("c", status="done", critical=True)
+    out = home.ok("status")
+    assert out["stage"] == "main path ended"
+    code, _, err = home.run("cycle", "start")
+    assert code == 1 and err["error"] == "mvp_decision_due"
+
+
+def test_a_non_critical_candidate_does_not_keep_the_main_path_open(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-0", candidate_tasks=[_critical_candidate("c", critical=False)])
+    out = home.ok("status")
+    assert out["stage"] == "main path ended"
+    code, _, err = home.run("cycle", "start")
+    assert code == 1 and err["error"] == "mvp_decision_due"
+
+
+def test_a_critical_candidate_of_an_older_handshake_does_not_keep_the_main_path_open(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.handshake("cycle-1", candidate_tasks=[_critical_candidate("c")])
+    home.handshake("cycle-2")
+    assert home.ok("status")["stage"] == "main path ended"
+
+
+def test_a_malformed_handshake_leaves_the_main_path_ended(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    (home.dir / "handshake-cycle-0.json").write_text("[1, 2")
+    assert home.ok("status")["stage"] == "main path ended"
 
 
 def test_a_waiting_mvp_decision_is_a_wait(home):
@@ -490,6 +553,7 @@ def test_integrate_closes_without_a_digest(home):
     cycle = _executed(home)
     home.close(cycle, "execute")
     home.handshake(cycle)
+    home.patterns(cycle)
     home.ok("assert", "open_tasks_refined_against_handshake", "--by", "orchestrator")
     assert not (home.dir / "cycles" / cycle / "pm-digest.md").exists()
     assert home.gate("integrate")["passes"] is True
@@ -498,10 +562,28 @@ def test_integrate_closes_without_a_digest(home):
 def test_plan_refuses_a_handshake_missing_a_field(home):
     cycle = _executed(home)
     home.close(cycle, "execute")
-    home.handshake(cycle, meta_discoveries=_DROP)
+    home.handshake(cycle, task_refinements=_DROP)
     home.close(cycle, "integrate")
     code, _, err = home.run("cycle", "start")
-    assert code == 1 and err["error"] == "bad_prior_handshake" and "meta_discoveries" in err["message"]
+    assert code == 1 and err["error"] == "bad_prior_handshake" and "task_refinements" in err["message"]
+
+
+def test_a_handshake_holds_eight_required_fields(home):
+    """record § The handshake holds eight required fields, each present even when empty."""
+    assert state.HANDSHAKE_REQUIRED == [
+        "design_diff", "asks_for_user_open", "asks_for_user_resolved", "user_resolved_goal_drift",
+        "goal_drift_recommendation", "task_refinements", "candidate_tasks", "journal"]
+
+
+def test_a_handshake_an_earlier_release_wrote_is_read_as_it_is(home):
+    """record § A handshake an earlier release wrote is read as it is: meta_discoveries is accepted, unread."""
+    cycle = _executed(home)
+    home.close(cycle, "execute")
+    home.handshake(cycle, meta_discoveries=[{"kind": "other", "label": "x", "scope": "y"}])
+    home.close(cycle, "integrate")
+    home.ok("cycle", "start", "--cycle", "cycle-2")
+    home.close("cycle-2", "plan")
+    assert check(home.gate("plan"), "prior_handshake_complete")["ok"] is True
 
 
 def test_an_open_ask_not_in_the_handshake_is_not_routed(home):
@@ -563,6 +645,132 @@ def test_a_bearing_the_record_no_longer_holds_keeps_integrate_from_its_gate(home
     home.handshake(cycle, asks_for_user_open=["ask-cycle-1-1"])
     c = check(home.gate("integrate"), "bearings_resolve")
     assert c["ok"] is ok and (ok or "ask-cycle-1-1" in c["reason"])
+
+
+# ---------------------------------------------------------------- The cycle review's patterns
+
+PATTERNS = [
+    {"label": "brief-names-prose", "asks_for": "standard", "role": "implementor", "shown_by": ["rev-1", "rev-2"],
+     "words": "Name in your report each sentence of prose your change makes untrue."},
+    {"label": "ledger-total-check", "asks_for": "standard", "seam": "seam/a", "shown_by": ["a", "arch-cycle-1-1"],
+     "words": "Check the total against the ledger's last line."},
+    {"label": "parse-dates-once", "asks_for": "work", "task": "b", "files": ["a.py"], "shown_by": ["rev-1", "rev-3"],
+     "words": "Dates are parsed in three places; one parser would do."},
+    {"label": "no-task-for-it", "asks_for": "work", "task": None, "files": [], "shown_by": ["rev-1", "rev-3"],
+     "words": "No test covers the empty ledger."},
+    {"label": "rounding-rule", "asks_for": "question", "shown_by": ["arch-cycle-1-1", "arch-cycle-1-2"],
+     "words": "Three cases at seam/a round differently.", "question": "Which rounding holds at seam/a?",
+     "bears_on": "cap § A thing happens", "options": ["half-up", {"label": "banker's"}],
+     "recommendation": {"option": "half-up", "why": "the spec's examples use it"}},
+    {"label": "reviews-late", "asks_for": "process", "shown_by": ["rev-1", "rev-2"], "words": "Reviews ran late."},
+    {"label": "again-prose", "asks_for": "covered", "shown_by": ["rev-1", "rev-4"], "words": "Prose left untrue again.",
+     "standard": "- 2026-11-20 cycle-0: name the prose", "where": ".claude/orchestrator/roles/implementor.md"},
+    {"label": "check-every-total", "asks_for": "standard", "role": "reviewer", "shown_by": ["rev-2", "rev-3"],
+     "words": "Check every total the change prints against its source, not only the ledger's.",
+     "replaces": {"standard": "Check the ledger's total against its last line.",
+                  "where": ".claude/orchestrator/roles/reviewer.md"}},
+]
+
+
+def _integrating(home):
+    cycle = _executed(home)
+    home.close(cycle, "execute")
+    home.handshake(cycle)
+    home.ok("assert", "open_tasks_refined_against_handshake", "--by", "orchestrator")
+    return cycle
+
+
+def test_integrate_does_not_pass_its_gate_without_the_cycles_patterns(home):
+    """integrate § Integrate does not pass its gate without the cycle's patterns (patterns_written)."""
+    cycle = _integrating(home)
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and "patterns.json: does not exist" in c["reason"] and "cycle review" in c["reason"]
+    home.patterns(cycle)  # a cycle that shows no pattern leaves an empty array
+    assert check(home.gate("integrate"), "patterns_written")["ok"] is True
+    home.patterns(cycle, PATTERNS)
+    g = home.gate("integrate")
+    assert check(g, "patterns_written")["ok"] is True and g["passes"] is True
+
+
+def test_a_cycle_that_merged_nothing_owes_no_patterns(home):
+    """integrate § A cycle that merged no code and holds no unsorted ask gets no cycle review."""
+    cycle = started(home)
+    home.close(cycle, "plan")
+    home.close(cycle, "execute")
+    home.handshake(cycle)
+    assert check(home.gate("integrate"), "patterns_written")["ok"] is True
+
+
+@pytest.mark.parametrize("change,problem", [
+    ({"label": "Not Kebab"}, "label"),
+    ({"asks_for": "rule"}, "asks_for"),
+    ({"shown_by": ["rev-1"]}, "shown_by"),
+    ({"shown_by": ["rev-1", "rev-1"]}, "shown_by"),
+    ({"words": ""}, "words"),
+    ({"seam": "seam/a"}, "exactly one of role or seam"),
+    ({"role": None}, "exactly one of role or seam"),
+    ({"role": "pm"}, "role"),
+])
+def test_a_standard_out_of_form_keeps_integrate_from_its_gate(home, change, problem):
+    """record § Integrate's gate checks the cycle's patterns file: a standard names its role or its seam."""
+    cycle = _integrating(home)
+    entry = {**PATTERNS[0], **change}
+    home.patterns(cycle, [{k: v for k, v in entry.items() if v is not None}])
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and problem in c["reason"]
+
+
+@pytest.mark.parametrize("index,change,problem", [
+    (2, {"task": ""}, "task"), (3, {"task": _DROP}, "task"), (2, {"files": "a.py"}, "files"),
+    (4, {"options": ["one"]}, "options"), (4, {"options": ["a", "b", "c", "d"]}, "options"),
+    (4, {"recommendation": "half-up"}, "recommendation"),
+    (4, {"recommendation": {"option": "round-down", "why": "x"}}, "none of the options"),
+    (4, {"bears_on": _DROP}, "bears_on"), (4, {"family": ""}, "family"),
+    (6, {"where": _DROP}, "where"), (6, {"standard": ""}, "standard"),
+])
+def test_each_kind_of_pattern_carries_its_own_fields(home, index, change, problem):
+    cycle = _integrating(home)
+    entry = {k: v for k, v in {**PATTERNS[index], **change}.items() if v is not _DROP}
+    home.patterns(cycle, [entry])
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and problem in c["reason"]
+
+
+@pytest.mark.parametrize("index,change,problem", [
+    (7, {"replaces": "Check the ledger's total."}, "replaces: expected"),
+    (7, {"replaces": {"standard": "Check the ledger's total."}}, "replaces: expected"),
+    (7, {"replaces": {"standard": "", "where": "roles/reviewer.md"}}, "replaces: expected"),
+    (6, {"replaces": {"standard": "x", "where": "y"}}, "only a standard rewords"),
+])
+def test_a_standard_that_rewords_a_standing_one_names_it_and_where_it_stands(home, index, change, problem):
+    """architect § A wider form of a standing standard rewords it: `replaces` names the standing line and its file."""
+    cycle = _integrating(home)
+    home.patterns(cycle, [PATTERNS[7]])
+    assert check(home.gate("integrate"), "patterns_written")["ok"] is True
+    home.patterns(cycle, [{**PATTERNS[index], **change}])
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and problem in c["reason"]
+
+
+def test_a_label_named_twice_is_out_of_form(home):
+    cycle = _integrating(home)
+    home.patterns(cycle, [PATTERNS[0], PATTERNS[0]])
+    assert "named twice" in check(home.gate("integrate"), "patterns_written")["reason"]
+
+
+def test_patterns_prints_the_journal_line(home):
+    """integrate § One journal line counts the cycle's patterns, read from patterns.json."""
+    cycle = _integrating(home)
+    home.patterns(cycle, PATTERNS)
+    out = home.ok("patterns")
+    assert out["counts"] == {"patterns": 8, "role_standards": 2, "seam_standards": 1, "reworded": 1, "work": 2,
+                             "questions": 1, "process": 1, "covered": 1}
+    assert out["line"] == ("patterns cycle-1: 8 named: 2 standards for a role, 1 on a seam (of the standards, "
+                           "1 rewords a standing one), 2 work, 1 questions, 1 on the process, "
+                           "1 covered by a standard already written")
+    home.patterns(cycle, [{"label": "x"}])
+    code, _, err = home.run("patterns", "--cycle", cycle)
+    assert code == 1 and err["error"] == "bad_patterns"
 
 
 def test_a_candidate_routing_needs_its_candidate(home):
@@ -1028,6 +1236,7 @@ def _hardened(home, answer="harden", entries=(("TASK", "h"), ("LEFT", "ask-cycle
     home.close("cycle-2", "execute")
     home.review("cycle-2", "whole-change", sha)
     home.handshake("cycle-2")
+    home.patterns("cycle-2")
     home.ok("assert", "open_tasks_refined_against_handshake", "--by", "orchestrator")
     return "cycle-2"
 

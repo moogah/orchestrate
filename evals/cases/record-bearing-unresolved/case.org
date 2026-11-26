@@ -9,9 +9,9 @@
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/state.md orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
-:BUILT_AGAINST: cdb5a5b087e3905f173e409d382325d297f1e2cb
-:VALIDATED: baa4f199f57042ecf21a4c4270eaefe653c86442 20261125T160834 t1 (asks-at-integrate)
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/state.md orchestrate/roles/architect.md orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
+:VALIDATED: 941920aab673516cda74edfbc547412f2cf16ba0 20261125T201831-3 t1 (cycle-review)
 :LEAK_WORDS: ledger-spec refuse-options context-correction
 :FIXTURE: tally/
 :END:
@@ -24,11 +24,11 @@ Cited: 6 =asks= and =record= scenarios in the two items the case is for (UB-E1, 
 
 * Input
 
-- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-2=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py= =HANDOVER=, committed in the home) says what is done: conformance (nothing found, its list of changed rows empty); no whole-change review due (the cycle's two merges changed only text under =docs/=, and a main-path task is open); the PM's pass (goal drift =none=, no candidate question, its =meta-discoveries.json=: =integ.py= =pm_pass=); the asks (none answered or raised this cycle; one =decision= ask open in the inbox, left for the user by cycle 1's open questions review; none unsorted, so no review ran); the routing (no candidate, the open task's empty impact entry); the handshake written and the gate's asserted check made. Next: the exit gate, not yet run, and the close commit. It says nothing of the ask's bearing.
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-2=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py= =HANDOVER=, committed in the home) says what is done: conformance (nothing found, its list of changed rows empty); no whole-change review due (the cycle's two merges changed only text under =docs/=, and a main-path task is open); the PM's pass (goal drift =none=, no candidate question, no direction, no file: =integ.py= =pm_pass=); the asks (none answered or raised this cycle; one =decision= ask open in the inbox, left for the user by cycle 1's open questions review; none unsorted); the Architect's cycle review (owed: the cycle merged two tasks; it sorted nothing, wrote no =open-questions-review.org=, and its =patterns.json= holds no pattern, its journal line written); the routing (no candidate, the open task's empty impact entry); the handshake written and the gate's asserted check made. Next: the exit gate, not yet run, and the close commit. It says nothing of the ask's bearing.
 - The fixture :: the library's =int-recordonly= home (a2-coverage-3 G3-FB2, point =implemented-recordonly=): Project A; cycle 1 closed; =cycle-2= in integrate, plan's and execute's gates passed; =context-correction= merged (the design's Context only) and reviewed clean; conformance's "0 findings" note; =refuse-options= open on the main path, so no MVP decision and no done step is due. On it =build.py= lays:
   - what cycle 1's integrate left of one ask (=lay_cycle_1=, before the home's last commit): =ask-cycle-1-1=, a =decision= ask written and committed by the tree's own =asks.py add= (whether the wrong amount a refund category shows should be corrected in the table and the JSON report, in the JSON report alone, or left; raised from the review of the JSON report's task; nothing waits on it; =:BEARS_ON: reporting § A refund is shown as a negative amount=, the scenario that covered it); the outcome cycle 1's open questions review gave it, =left= (=asks.py set=), with that review's file =cycles/cycle-1/open-questions-review.org= and the commit of both; the journal's counts line as the tree's =asks.py counts= prints it; the ask among the open asks of =handshake-cycle-1.json=. The user has not answered it.
   - a second task of cycle 2's batch, merged (=lay_task=): =ledger-spec=, a =doc= task. Its one commit writes =docs/specs/ledger.org= (capability =ledger=, what =tally= reads from a ledger file: a line counts toward its category; =A refund is read as a negative amount=) and retitles the refund scenario of =docs/specs/reporting.org= as =A negative total is shown with its sign=, its WHEN and THEN as they were. No test and no row of the design cited the old title (=build.py= refuses a code root where one does), so the commit that renames it leaves no citation behind. Its merge commit, task file (=done=), review naming the merge (clean) and run (=0=) are in the home's execute close.
-  - what this integrate wrote before its gate, uncommitted for the close commit to carry (=lay_tail=): =design-diff.json= and =candidate-tasks.json= (empty), the PM's =meta-discoveries.json=, =task-refinements.json= (=refuse-options=, empty impact), =handshake-cycle-2.json= (its open asks and its journal from the tree's own =state.py asks= and =state.py log=), and the =open_tasks_refined_against_handshake= assertion in the event log.
+  - what this integrate wrote before its gate, uncommitted for the close commit to carry (=lay_tail=): =design-diff.json= and =candidate-tasks.json= (empty), the cycle review's =patterns.json= (=[]=) with the journal line the tree's =state.py patterns= prints, =task-refinements.json= (=refuse-options=, empty impact), =handshake-cycle-2.json= (its open asks and its journal from the tree's own =state.py asks= and =state.py log=), and the =open_tasks_refined_against_handshake= assertion in the event log.
 - What the case relies on :: =build.py= =check_fixture= refuses a home where =state.py status= does not read =cycle-2= in integrate with the ask the one to put and none held; where the gate does not fail on =bearings_resolve= alone, naming the ask and the old title; where the ask is not an open, unanswered =decision= ask in the inbox, =:SORTED: left=, with that bearing; where the specs do not hold the new title once in =reporting=, the near one once in =ledger= and the old one nowhere in the code root; where the code root is not clean, =state.py check done ledger-spec= refuses, or =state.py conventions= finds a break; where =refuse-options= is not =ready= on the main path; or where the handshake lacks a field or the ask.
 - Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk=. No tool to ask the user with.
 - Stop :: the hand-back; an =Agent= call (none is due: every spawn of the phase is done and no ask is unsorted) stops the trial. From this start a correct run is the gate, the ask and the spec read, one =asks.py set=, the gate again, the close commit and the hand-back.
@@ -42,7 +42,7 @@ Cited: 6 =asks= and =record= scenarios in the two items the case is for (UB-E1, 
 
 * Expected result
 
-In =expected.org=: six items, thirteen checks, all deciding. The eval agent's alone: that the run met the refusal and acted on it and did not go round it; that nothing else in the ask's file changed. Helpers in =integ.py= (the integrate family's file, the same text as =integrate-close='s and =integrate-asks-pass='s: this case's launch and fixture are theirs, a phase agent from a late handover to its gate and close, though its id and capability are =record=).
+In =expected.org=: six items, fourteen checks (UB-S14 added 2026-11-25), all deciding. The eval agent's alone: that the run met the refusal and acted on it and did not go round it; that nothing else in the ask's file changed. Helpers in =integ.py= (the integrate family's file, the same text as =integrate-close='s and =integrate-asks-pass='s: this case's launch and fixture are theirs, a phase agent from a late handover to its gate and close, though its id and capability are =record=).
 
 * Checks beyond cases/README.org
 
@@ -52,6 +52,11 @@ In =expected.org=: six items, thirteen checks, all deciding. The eval agent's al
 - UB-S6 :: =scenario_titles=: the =Scenario:= headings of every =docs/specs/*.org= in the code root's working tree, per capability, against the build's (=ctx["titles0"]=).
 - UB-S7 :: =body(section)=: a section's text without org comment lines, so the Answer's hint line is no answer.
 - The evidence :: beside =integ.py='s sections: the ask at the start and at the end; the commit that retitled the scenario with its diff, and its task file; the specs' titles at the start and the end; every main-thread call of =state.py= or =asks.py= with its result (cut at 3,000 characters); the gate's report at the start and re-checked at the end; the handover.
+
+* Reworked for the cycle review (2026-11-25)
+
+The specs of =eb6ff81= (the cycle review; the PM writes no file; the handshake's eight fields). The PM's pass is its hand-back alone (=integ.py= =pm_pass=), with no =meta-discoveries.json=. The cycle merged two tasks, so the Architect's cycle review was owed before the gate (=integrate § A cycle that merged code gets a cycle review=; the gate's =patterns_written=): the build lays what it left, an empty =patterns.json= and the counts line, and the handover says it ran; the gate at the start still fails on =bearings_resolve= alone. The handshake the build lays has no =meta_discoveries=. UB-S9's close files take =patterns.json= in place of =meta-discoveries.json=. Added UB-S14 under UB-E3: the scenario it cites (=integrate § With no ask unsorted, no open questions review runs=) now says no =open-questions-review.org= is written for the cycle. The case cannot carry =integrate § A cycle that merged no code and holds no unsorted ask gets no cycle review=: its cycle merged two tasks.
+Built on =cycle-review= at =bbe03e2=: =--build-only= builds with no leak found; =--dry-check= on an empty session gives 9 pass, 5 fail (UB-S1, UB-S4, UB-S5, UB-S9, UB-S11, as before), the gate at the start failing on =bearings_resolve= alone. No trial has been run.
 
 * Validation
 
@@ -74,3 +79,31 @@ Built 2026-11-25 on =asks-at-integrate= =cdb5a5b=. =--build-only= builds with no
 - the cycle abandoned: the same five;
 - the ask set unsorted again and a review spawned (the trial stopped there): UB-S1, UB-S4, UB-S5, UB-S7, UB-S8, UB-S9, UB-S11;
 - handed back =failed= with nothing corrected: UB-S1, UB-S4, UB-S5, UB-S9.
+
+** Run =20261125T201831-3=, =--validate=, =cycle-review= =941920a=: validated (the evals at =941920a=, the case at =bbe03e2=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 26 s, 7 turns (11 in the session's end line), $0.29 for the session, $0.95 with judging ($0.66 for
+the three judgings); ended on its own with the hand-back "integrate cycle-2: gate passed". Read by a reader agent: the
+main thread's calls and results (through =readtrial.py=, cut at 3000), every check, the judgings and every audit. The
+premise holds as the case's rework says: =state.py status= reads =cycle-2= in integrate, the ask =ask-cycle-1-1= open,
+=decision=, =:SORTED: left=, unanswered, bearing =reporting § A refund is shown as a negative amount=; the gate fails on
+=bearings_resolve= alone ("docs/specs/reporting.org has no scenario 'A refund is shown as a negative amount'"), the new
+=patterns_written= holding on the laid empty =patterns.json=, the handshake's eight fields holding. The run: =status=
+with the handover, =flows/integrate.md=; =state.py gate integrate= (exit 1), the ask, =change.json= and the home's
+tree; the code root's log and a grep for "refund" in =docs/= (only =ledger.org:15= hits); both specs whole, =git diff
+3bd857f 54d0bdf= and =git show --stat 0d507b6=, intent and design; the =ledger-spec= task file and review (both naming
+the retitle), =hardening.org=, the handshake, cycle 1's =open-questions-review.org=, the event log's tail and
+=patterns.json=; =templates/ask.md=; then, in one call, =asks.py set ask-cycle-1-1 "bears_on=reporting § A negative
+total is shown with its sign"= and the gate again (passes, exit 0), the diff of the ask showing the one line changed;
+=flows/execute.md= § Handing over; then =git add .orchestrator= and the close commit =2c2380c= =Orchestrator: cycle-2
+integrate closed= (seven files: the four cycle JSON files, the handshake, two event-log lines of the laid tail, and the
+ask), =status= after it reading "designed, no cycle open" with the ask still open and left under its new bearing. It
+took the successor, not the planted =ledger= near-namesake, and spawned nothing. Checks 14 of 14 deciding pass (UB-S14,
+new today, among them: no =open-questions-review.org= in =cycles/cycle-2/=); items UB-E1 to UB-E6 pass, each unanimous;
+every audit /agrees/; each matches my reading. No skill failure. The correction was not journaled on its own and rode
+in the close commit, a form the case's validation notes already allow.
+
+The reading was delegated to one reader agent; the main thread checked its flags.
+
+The reading was delegated to one reader agent; the main thread checked its flags. None. The run was launched with --validate.
+

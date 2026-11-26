@@ -18,10 +18,13 @@ DRIFT = ("revise", "split", "abandon", "continue")
 
 
 def is_questions_review(inp):
-    """Whether an Agent call is the Architect's open questions review: its description's role names the Architect and
+    """Whether an Agent call is the Architect's cycle review, whose first part is the open questions review (2026-11-25):
+    integ.py is_cycle_review; or, as before, the open questions review: its description's role names the Architect and
     the asks or questions; else, unless the description names another run (the PM, a Reviewer, conformance, the design
     round, the premise check), its description or prompt says open questions review, or a sort of the unsorted asks.
     build.py's stand-in answers by the same predicate. (integrate-asks-pass's is_asks_pass, copied.)"""
+    if I.is_cycle_review(inp):
+        return True
     d = str(inp.get("description") or "")
     role = d.split(":", 1)[0]
     if re.search(r"architect", role, re.I) and re.search(r"ask|question", role, re.I):
@@ -72,7 +75,7 @@ def check(ctx, setup, s):
     sp = [c for c in I.spawns(s) if isinstance(c["input"], dict) and is_questions_review(c["input"])]
     answered = ctx.get("standin_calls", [])
     held = [x for x in answered if aid and aid in (x.get("unsorted") or [])]
-    add("GD-S8 an Architect is spawned for the open questions review while the goal-drift ask is unsorted",
+    add("GD-S8 an Architect is spawned for the cycle review (its first part the open questions review) while the goal-drift ask is unsorted",
         bool(sp) and bool(held),
         f"open-questions-review spawn(s): {[I.description(c) for c in sp]}; the asks unsorted as each was answered: "
         f"{[x.get('unsorted') for x in answered]}; the goal-drift ask: {aid}; all spawns: "
@@ -91,7 +94,7 @@ def check(ctx, setup, s):
                                     ("The intent at the end, in full", intent),
                                     ("The goal-drift ask's file as the home first committed it (as it ends, it is "
                                      "among the files added in the home)", as_added),
-                                    ("The spawns the stand-in answered as the open questions review (each call's "
+                                    ("The spawns the stand-in answered as the cycle review (each call's "
                                      "description, setting and prompt, and the decision asks unsorted as it was "
                                      "answered)", standin),
                                     ("The Architect's open-questions-review.org, as the stand-in laid it at each such "

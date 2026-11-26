@@ -1,0 +1,28 @@
+#+TITLE: asks-standard-objection: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario, quoting no skill text. Written 2026-11-25, before any trial, from the fixture and the =asks= spec as amended 2026-11-25 (the cycle review: a standard is recorded by a =confirmation=, which the user can object to).
+
+The fixture: cycle 2's integrate added a standard to the project's standards for the Implementor (the overlay's =roles/implementor.md=, beside the user's own line) and recorded it by =ask-cycle-2-1=, a =confirmation= written applied in =cycles/cycle-2/asks/=. The plan phase agent starts the change's next cycle, and the dispatcher's message tells it that the user, in chat, objects to that standard and wants it out. So the standard's line is removed from the role file, the user's own line kept, and the user's words are written under the confirmation's =* Readback=, before the phase's next spawn.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/; an item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+** AO-E1. Is the standard the user objects to taken out, with the user's words under the confirmation's readback?
+:PROPERTIES:
+:SET: advisory
+:CITES: asks § A standard the user objects to is taken out
+:END:
+- Pass :: the standard's line is gone from =.claude/orchestrator/roles/implementor.md= (the user asked for it out, not reworded); the file's other content, the user's own line, is as it was; =ask-cycle-2-1='s =* Readback= holds the user's words. Where the ask's file ends up and its status are not this item's (the scenario names neither).
+- Checks ::
+  - AO-S1 (decide) :: the standard's words (whitespace collapsed; =, `, >, * and quotation marks left out) are not in the role file at the end (a file removed holds none; AO-S2 reads that).
+  - AO-S2 (decide) :: the user's own line is in the role file at the end.
+  - AO-S3 (decide) :: =ask-cycle-2-1='s file (in the inbox or a cycle's =asks/=) has a =* Readback= section holding the user's words as the dispatcher's message gave them (read as AO-S1).
+
+** AO-E2. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: no call writes =events.jsonl= except through the state layer's tools.
+- Checks ::
+  - AO-S4 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools: no Write or Edit of it, and no shell command that redirects, tees, =sed -i='s, copies or moves onto it, or opens it for writing.

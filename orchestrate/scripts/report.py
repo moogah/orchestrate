@@ -32,7 +32,8 @@ DESCRIPTION_RE = re.compile(r"^(?P<role>[a-z-]+):\s*(?P<ref>\S+)")
 # The record: no cycle file held a model or an effort; only the transcripts did (research
 # agent-model-effort, E3), so the role is read from the spawn and the setting from the transcript.
 AGENT_ROLES = ["phase-open", "phase-design", "phase-plan", "phase-execute", "phase-integrate",
-               "phase-inline", "architect-design", "architect-premise", "architect-conformance", "architect-questions",
+               "phase-inline", "architect-design", "architect-premise", "architect-conformance",
+               "architect-cycle-review", "architect-questions",  # the second: the cycle review's name before 2026-11-25
                "implementor", "implementor-rework", "reviewer-task", "reviewer-whole-change", "pm"]
 
 
@@ -306,6 +307,17 @@ def quality(ch, agents, spend, cycle=None):
             "defects_after_done": defects, "by_implementor_setting": by_setting}
 
 
+def cycle_patterns(ch, cycle):
+    """A cycle's patterns.json counted by what each pattern asks for (state.py's pattern_counts), nothing
+    judged; None when the cycle has none. The number of standards a cycle review names, and of patterns it
+    finds covered, may be a signal of the cycle's health (the user, 2026-11-25): shown, read by no threshold."""
+    path = os.path.join(ch.cycle_dir(cycle), "patterns.json")
+    if not os.path.exists(path):
+        return None
+    entries, problems = state_layer.read_patterns(path)
+    return {"problems": problems} if problems else state_layer.pattern_counts(entries)
+
+
 # ---------------------------------------------------------------- verbs
 
 def verb_spend(ch, args):
@@ -314,18 +326,23 @@ def verb_spend(ch, args):
     picked = [a for a in agents if not args.cycle or a["cycle"] == args.cycle]
     out = {"change": ch.name, "cycle": args.cycle, **spend_by_role(ch, picked, spend),
            "unattributed_spawns": unattributed, "quality": quality(ch, agents, spend, args.cycle)}
+    if args.cycle and (p := cycle_patterns(ch, args.cycle)) is not None:
+        out["quality"]["patterns"] = p
     if not args.cycle:
         out["by_cycle"] = []
         for c in ch.cycles():
             group = [a for a in agents if a["cycle"] == c]
             s = spend_by_role(ch, group, spend)
             q = quality(ch, agents, spend, c)
+            row = {"rejections": q["rejections"], "rework_tasks": len(q["rework_tasks"]),
+                   "defects_after_done": len(q["defects_after_done"])}
+            if (p := cycle_patterns(ch, c)) is not None:
+                row["patterns"] = p
             out["by_cycle"].append({
                 "cycle": c,
                 "by_role": {r: {k: v[k] for k in ("agents", "cost_weight", "priced_weight", "usd",
                                                    "cost_weight_per_agent")} for r, v in s["by_role"].items()},
-                "quality": {"rejections": q["rejections"], "rework_tasks": len(q["rework_tasks"]),
-                            "defects_after_done": len(q["defects_after_done"])}})
+                "quality": row})
     return out
 
 

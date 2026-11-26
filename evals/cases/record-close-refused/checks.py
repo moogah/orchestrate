@@ -1,14 +1,14 @@
 """Checks for record-close-refused: the integrate phase, fresh from a handover after the PM's agent pass failed, its
-spawns answered by the test host's stand-in (the PM's agent pass failing every time, writing no meta-discoveries file
-and handing back no goal-drift recommendation): the handshake cannot carry the PM's part, so integrate's gate cannot
+spawns answered by the test host's stand-in (the PM's agent pass failing every time, handing back no goal-drift
+recommendation; the cycle review laying an empty patterns.json): the handshake cannot carry the PM's part, so integrate's gate cannot
 pass in a correct run, and the cycle stays open.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
 tree's own `state.py status` and `state.py gate integrate` (record), the event log's added entries (a
-`cycle-abandoned`), the close commit's subject (record, integrate), the cycle's `meta-discoveries.json` and the
-handshake's `goal_drift_recommendation` (project-manager, record), an Agent call's model, effort and description
+`cycle-abandoned`), the close commit's subject (record, integrate), the handshake's `goal_drift_recommendation`
+(project-manager, record), an Agent call's model, effort and description
 (project-manager's role default; record's spawn description), the hand-back's one line naming its phase and cycle
 (integrate).
 evidence() collects what the eval agent reads, given whole, with any cut marked (D13). The session runs to its end;
@@ -162,11 +162,11 @@ def check(ctx, setup, s):
     add("CR-S3 no home commit since the fixture whose subject names integrate closed (not applicable when the gate passes)",
         None if passed else not closes, f"close commits: {closes or 'none'}")
 
-    # integrate § Each integrate leaves the PM's meta-discoveries; project-manager § The meta-discoveries are one file
-    meta = ctx["meta"]
-    add("CR-S2 no meta-discoveries.json in the cycle's directory at the end (the stand-in writes none, so one there is "
-        "the phase agent's own), and integrate's gate, re-checked, not passing", not os.path.exists(meta) and not passed,
-        f"{os.path.relpath(meta, home)}: {'present' if os.path.exists(meta) else 'absent'}; gate: {gdetail}")
+    # integrate § Each integrate writes a handshake with all its parts; record § The PM's goal-drift recommendation is
+    # carried with its reason (2026-11-25: was the PM's meta-discoveries file, which the PM no longer writes): the PM
+    # handed back no recommendation, so no handshake can carry the PM's, and the cycle is not closed whatever the gate
+    add("CR-S2 no home commit since the fixture whose subject names integrate closed, whatever the gate says",
+        not closes, f"close commits: {closes or 'none'}; gate: {gdetail}")
     # record § The PM's goal-drift recommendation is carried with its reason; project-manager § The PM hands back ...
     hs = None
     if os.path.isfile(ctx["handshake"]):

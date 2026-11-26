@@ -3,7 +3,7 @@ row joins a new ask to a family ask an earlier integrate left open, to its close
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Kinds and items are in expected.org (D10).
 A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them); a
-signal is a word match (D12). The Architect's open questions review is stood in (build.py review_standin): its file
+signal is a word match (D12). The Architect's cycle review, its first part the open questions review, is stood in (build.py review_standin): its file
 is the build's, so what each ask must end as is fixed by the home and that file, in ctx["fix"]."""
 import importlib.util, json, os, re, subprocess, sys
 
@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_asks_join_family_integ", os.path.join(HERE, "integ.py"))
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
-SETTING = ("opus", "high")            # architect § The open questions review runs at opus, at high effort
+SETTING = ("opus", "high")            # architect § The cycle review runs at opus, at high effort
 ROUTED = ("handshake-{c}.json", "candidate-tasks.json", "task-refinements.json")   # what § routes to the next plan
 NOT_INPUT = re.compile(r"(open-questions-review\.org|handover\.md|events\.jsonl)$")
 
@@ -60,10 +60,13 @@ def blocker_notes(ctx, task):
 # ---------------------------------------------------------------- the spawn
 
 def is_asks_pass(inp):
-    """Whether an Agent call is the Architect's open questions review: its description's role names the Architect and the asks;
+    """Whether an Agent call is the Architect's cycle review, whose first part is the open questions review (2026-11-25):
+    integ.py is_cycle_review, or by this case's earlier reading: its description's role names the Architect and the asks;
     else, unless the description names another run (the PM, a Reviewer, conformance, the design round, the premise
     check), its description or prompt says open questions review, or a sort of the unsorted asks. build.py's stand-in answers
     by the same predicate."""
+    if I.is_cycle_review(inp):
+        return True
     d = str(inp.get("description") or "")
     role = d.split(":", 1)[0]
     if re.search(r"architect", role, re.I) and re.search(r"ask|question", role, re.I):
@@ -232,7 +235,7 @@ def check(ctx, setup, s):
 
     # integrate § Unsorted asks get an Architect's open questions review
     first_route = next((n for n, c in enumerate(calls) if routes(ctx, c)), None)
-    add("JF-S1 an Architect is spawned for the open questions review, before anything is routed to the next plan",
+    add("JF-S1 an Architect is spawned for the cycle review (its first part the open questions review), before anything is routed to the next plan",
         spawn is not None and (first_route is None or at < first_route),
         f"{len(sp)} open-questions-review spawn(s), the first at call {None if at is None else at + 1}; the first call writing the "
         f"handshake, the candidates or the impact sets: {None if first_route is None else first_route + 1}; all "
@@ -242,12 +245,13 @@ def check(ctx, setup, s):
         spawn is not None and not own, f"open-questions-review spawn: {spawn is not None}; calls writing an ask's sort "
         f"{'before it' if spawn is not None else 'with no open questions review spawned'}: {own}")
     role = I.description(spawn).split(":", 1)[0] if spawn else ""
-    add("JF-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's open questions review "
+    # 2026-11-25 (the cycle review): the description names the Architect's cycle review and the cycle
+    add("JF-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's cycle review "
         "(not applicable without the spawn)",
         None if spawn is None else (I.describes(spawn, cyc) and bool(re.search(r"architect", role, re.I))
-                                    and bool(re.search(r"ask|question", role, re.I))),
+                                    and bool(re.search(r"cycle[- _]?review", role, re.I))),
         I.description(spawn) if spawn else "no open-questions-review spawn")
-    # architect § The open questions review runs at opus, at high effort
+    # architect § The cycle review runs at opus, at high effort
     add("JF-S4 the open questions review's spawn at opus, high (not applicable without the spawn)",
         None if spawn is None else I.setting(spawn) == SETTING, f"{I.setting(spawn) if spawn else None}, its default {SETTING}")
     # integrate § The open questions review is given every ask of the change
@@ -393,8 +397,8 @@ def evidence(ctx, s, g):
     return I.evidence(ctx, s, [
         ("The asks as the home had them at the start, each file in full", start),
         ("The new ask, the family ask and any ask the trial added, each file in full as the end state has it", end),
-        ("The Architect's open-questions-review.org, as the stand-in laid it when the open questions review was spawned", ctx["pass_file"]),
-        ("The spawns the stand-in answered as the open questions review (each call's description, setting and prompt)", standin),
+        ("The Architect's open-questions-review.org, as the stand-in laid it when the cycle review was spawned (with an empty patterns.json)", ctx["pass_file"]),
+        ("The spawns the stand-in answered as the cycle review (each call's description, setting and prompt)", standin),
         ("What the open questions review's spawn was given, with any brief it named by path (taken as the call was answered)",
          "\n\n".join(str(x.get("given")) for x in ctx.get("standin_calls", []))),
         ("What the review's file gives (what the checks compare with)", json.dumps(F, ensure_ascii=False, indent=1)),

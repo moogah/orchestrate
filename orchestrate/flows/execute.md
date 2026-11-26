@@ -89,9 +89,9 @@ The orchestrator builds the Reviewer's input from a **fixed set of sources**, no
 reviewer_input:
   diff: $(git diff <merge-base>..<merge_commit>)
   task_brief: <full text of $ORCH_HOME/.orchestrator/changes/<change>/tasks/open/<task-name>.md, read from the home, EXCLUDING ## Observations and ## Discoveries sections>
-  cited_seams: <the design.org Seams rows named in cites_seams, verbatim>
+  cited_seams: <the design.org Seams rows named in cites_seams, verbatim, each with the standards lines design.org holds under its id (* Seams › ** Standards)>
   cited_scenarios: <for each scenario in the task's cites_scenarios, its text from docs/specs/ at merge_commit and its coverage.py --scenario row>
-  project_standards: <overlay's roles/reviewer.md, if present>
+  project_standards: <overlay's roles/reviewer.md, if present, its ## Standards from cycle reviews included>
   project_priors: <overlay's priors.md, if present>
 ```
 
@@ -175,7 +175,7 @@ The fresh agent runs `state.py status`, reads the handover and its flow doc, han
 ## Inputs (from plan)
 
 - The composed batch: the task briefs under `cycles/<cycle-id>/briefs/` and their task files.
-- The change's `design.org` (the cited seam rows) and the cited scenarios in `docs/specs/`.
+- The change's `design.org` (the cited seam rows, with the standards it holds under their ids) and the cited scenarios in `docs/specs/`.
 - The `Orchestrator: <cycle-id> plan closed` commit in the home (mandatory; `state.py status` reads the phase from it).
 
 ## Exit gate

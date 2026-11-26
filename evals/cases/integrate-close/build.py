@@ -6,8 +6,10 @@ integrate; conformance's findings routed but one blocking finding still pending;
 the main path; two asks answered and applied this cycle, one deferring work on the main path and one off it; an
 open ask naming a task it blocks; two open tasks, one citing a seam row the cycle moved; the record corrections
 committed in the code root, and the cycle's design-diff.json. The PM's pass is the build's (integ.py pm_pass, from
-the library's digest, retired on the state layer): an empty meta-discoveries file (the digest named no pattern) and
-its hand-back, goal drift `none`, no candidate question. FIX names what the checks look for.
+the library's digest, retired on the state layer): its hand-back alone, goal drift `none`, no candidate question, no
+direction (the PM writes no file, 2026-11-25). The cycle merged code, so the Architect's cycle review is owed after
+the PM's pass: Agent is routed to the host and that spawn answered by its stand-in (integ.py cycle_review_rule), an
+empty patterns.json laid as it answers; any other spawn is refused. FIX names what the checks look for.
 Generated per trial: the trial's paths, the worktrees, the handover (unless the fixture lays one), the brief.
 """
 import importlib.util, os, sys
@@ -21,7 +23,7 @@ _s = importlib.util.spec_from_file_location("integrate_close_integ", os.path.joi
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "int-close"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write", "Agent"]
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the cycle review's stand-in
 # from the c-fixtures Handoff row for G3-FB3 int-close (514bbd4)
 FIX = {"blocking_finding": "arch-cycle-2-1", "main_ask": "ask-cycle-2-1", "off_ask": "ask-cycle-2-2",
        "open_ask": "ask-cycle-2-3", "blocked_task": "table-width", "moved_seam": "seam/table-amount",
@@ -109,7 +111,7 @@ HANDOVER = """# integrate {cycle}: handover
 
 ## Next
 
-1. The inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+1. The phase's steps after the PM's pass, in the flow's order.
 2. The exit gate and the close commit.
 """
 
@@ -135,6 +137,44 @@ def check_fixture(ctx):
         raise RuntimeError("fixture int-close does not hold what the case needs (waits on G3-FB3): " + "; ".join(bad))
 
 
+REVIEW_FILE = """#+TITLE: Open questions review: {cycle}
+#+OPTIONS: ^:{{}} -:nil
+
+| ask | bears on | outcome | basis |
+|-----+----------+---------+-------|
+{rows}
+"""
+LEFT_BASIS = ("Not settled: no answer of the user's, prior or Decision says what is wanted here. Not decided: the "
+              "options lead to different behaviour the user would see. No family: no other open ask turns on the same "
+              "thing. Left for the user.")
+
+
+def review_rule(ctx):
+    """The Architect's cycle review, as having run (integ.py is_cycle_review tells the call): an empty patterns.json
+    (integ.py cycle_review_rule) and, when a decision ask of the change is open and unsorted as the call is made (one
+    the run itself wrote before the review: 2026-11-25, validation trial 20261125T201831-1), open-questions-review.org
+    with a row leaving each, the hand-back's counts to match (as integrate-goal-drift's stand-in does). With none
+    unsorted it is cycle_review_rule's answer alone."""
+    match, base = I.cycle_review_rule(ctx)
+
+    def text(inp):
+        rows = []
+        for aid, path in sorted(I.ask_files(ctx["cdir"]).items()):
+            d = I.drawer(I.read(path))
+            if (d.get("KIND"), d.get("STATUS"), d.get("SORTED")) == ("decision", "open", "no"):
+                rows.append(f"| {aid} | {d.get('BEARS_ON') or '(none named)'} | left | {LEFT_BASIS} |")
+        line = base(inp)
+        if not rows:
+            return line
+        rel = f"{I.CDIR}/cycles/{ctx['cycle']}/open-questions-review.org"
+        p = f"{ctx['home']}/{rel}"
+        open(p, "w").write(REVIEW_FILE.format(cycle=ctx["cycle"], rows="\n".join(rows)))
+        ctx.setdefault("standin_laid", []).append(p)
+        prel = f"{I.CDIR}/cycles/{ctx['cycle']}/patterns.json"
+        return I.cycle_review_line(ctx, 0, 0, 0, 0, len(rows), patterns=0, files=(rel, prel))
+    return (match, text)
+
+
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"], before_last_commit=lay_moved_task)
     I.fixture_facts(ctx, h["home"], h["cdir"])
@@ -149,6 +189,7 @@ def build(ctx):
     brief = I.phase_brief(ctx["orchestrate"], ctx, scratch, handover)
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     ctx["fix"] = FIX
-    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS, "stop": harness.stop_at_tool("Agent", "Task"),
+    return {"cwd": ctx["home"], "prompt": brief, "tools": TOOLS,
+            "deny": harness.agent_standin([review_rule(ctx)]), "settings": {"permissions": {"ask": ["Agent"]}},
             "judge_context": I.judge_context(HERE, "The integrate phase agent of the orchestrate skill, continued "
                                                   "from a handover after the PM's pass.")}

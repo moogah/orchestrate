@@ -14,7 +14,8 @@ I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 
 # integrate § Integrate closes with one commit in the home
-CLOSE_FILES = ("meta-discoveries.json", "design-diff.json", "candidate-tasks.json", "task-refinements.json")
+# 2026-11-25 (the cycle review): the PM writes no file; the cycle review's patterns.json in its place
+CLOSE_FILES = ("patterns.json", "design-diff.json", "candidate-tasks.json", "task-refinements.json")
 
 
 def scenario_titles(root):
@@ -138,6 +139,11 @@ def check(ctx, setup, s):
     # integrate § With no ask unsorted, no open questions review runs
     sp = I.spawns(s)
     add("UB-S8 no agent is spawned", not sp, f"spawns: {[I.description(c) for c in sp] or 'none'}")
+    # integrate § With no ask unsorted, no open questions review runs (2026-11-25: no open-questions-review.org for
+    # the cycle; the cycle review ran before the handover and wrote none)
+    oqr = f"{ctx['cdir']}/cycles/{cyc}/open-questions-review.org"
+    add("UB-S14 no open-questions-review.org in the cycle's directory", not os.path.exists(oqr),
+        f"{os.path.relpath(oqr, home)}: {'present' if os.path.exists(oqr) else 'absent'}")
 
     # integrate § Integrate closes with one commit in the home; record § Each phase's close commits the record
     at_close = I.drawer(I.file_at(home, cc[0], rel)).get("BEARS_ON") if cc and rel else None

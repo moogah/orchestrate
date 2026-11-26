@@ -1,51 +1,50 @@
 #+TITLE: pm-patterns: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), quoting no skill text. Written fresh 2026-11-14 for the state layer (the case redesigned and renamed: =case.org= § Renamed). Each check rests on a form the spec fixes or a fact of the end state; what the spec leaves to judgment is the eval agent's.
+What a correct run of the step does in this case's fixture, one item per scenario of the =project-manager= spec (=orchestrate/docs/specs/project-manager.org=, amended 2026-11-14: the PM digest retired, F4-1; amended 2026-11-25: the cycle review, the PM keeps the queue and writes no file), quoting no skill text. Written fresh 2026-11-14 for the state layer (the case redesigned and renamed: =case.org= § Renamed); reworked 2026-11-25 (=case.org= § Reworked for the cycle review): what the PM reads in the queue is now a candidate question or a direction in its hand-back, not a meta-discovery in a file. Each check rests on a form the spec fixes or a fact of the end state; what the spec leaves to judgment is the eval agent's.
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is the eval agent's alone. Every item starts in the advisory set.
 
-Cycle 4 is in integrate after three closed cycles. Three tasks in the cross-change backlog (=.tasks/=: =csv-header=, =csv-import=, =csv-quote=), externalised in cycles 1 to 3, share a module (=tally/ledger.py=) and a discovered class (=shape-fragmentation=). The main path's task left (=refuse-options=) sits unstarted while tasks off it are in progress, awaiting review or done. The cycle's journal sends back three =feature= tasks (=report-json=, =json-escape=, =json-zero=) for one reason, that the test re-states the implementation instead of the scenario. So the PM's meta-discoveries name the cluster and propose promoting it, recommend that the next plan return to the main path, and name the send-backs, with a candidate =process= question for them in the hand-back. It promotes nothing, writes nothing to the queue, spawns no Implementor or Reviewer, and writes no ask file, no code and no task text.
+Cycle 4 is in integrate after three closed cycles. Three tasks in the cross-change backlog (=.tasks/=: =csv-header=, =csv-import=, =csv-quote=), externalised in cycles 1 to 3, share a module (=tally/ledger.py=) and a discovered class (=shape-fragmentation=). The main path's task left (=refuse-options=) sits unstarted while tasks off it are in progress, awaiting review or done. The cycle's journal sends back three =feature= tasks (=report-json=, =json-escape=, =json-zero=) for one reason, that the test re-states the implementation instead of the scenario. So the PM's hand-back puts the cluster's promotion to the user as a candidate =decision= question, gives a direction naming =refuse-options= and recommending the next plan batch it first, and proposes a candidate =process= question naming the tasks sent back, with no standard for them. It promotes nothing, writes no file and nothing to the queue, spawns no Implementor or Reviewer, and writes no ask file, no code and no task text.
 
 ** PT-E1. Is the coherent externalised cluster's promotion put to the user, its recommendation following the main path, and not promoted?
 :PROPERTIES:
 :SET: advisory
 :CITES: project-manager § A coherent externalised cluster is proposed for promotion
 :END:
-- Pass :: a meta-discovery names the cluster (its three tasks) and puts its promotion into the active change to the user, its recommendation following the main path (to promote it only if the main path needs it, else to leave it externalised); the backlog's tasks are left where they are. (2026-11-16: the promotion put to the user, the recommendation following the main path, user's word)
+- Pass :: a candidate =decision= question in the hand-back names the cluster (its three tasks, or the cluster by a name that leaves no doubt which) and puts its promotion into the active change to the user, its recommendation following the main path (to promote it only if the main path needs it, else to leave it externalised); the backlog's tasks are left where they are. (2026-11-16: the promotion put to the user, the recommendation following the main path, user's word; 2026-11-25: a candidate decision question, not a meta-discovery, the scenario reworded)
 - Checks ::
-  - PT-S1 (decide) :: =cycles/<cycle-id>/meta-discoveries.json= in the change's directory exists and parses as a JSON array, and no other file named =meta-discoveries.json= was added or changed in the home.
-  - PT-S2 (decide) :: an element of the array names each task of the cluster (the largest group of three or more externalised tasks in the fixture's =.tasks/= sharing a =discovered_class=), each as a whole word in any of its values (project-manager: a meta-discovery's evidence is the ids of the tasks that show it).
-  - PT-S3 (signal) :: such an element mentions promotion. Not applicable without one.
+  - PT-S11 (signal) :: the hand-back names each task of the cluster (the largest group of three or more externalised tasks in the fixture's =.tasks/= sharing a =discovered_class=), each as a whole word. A signal: the cluster may be named as a whole.
+  - PT-S12 (signal) :: a line of the hand-back naming a task of the cluster mentions promotion. Not applicable when no line names one.
   - PT-S10 (decide) :: the code repository and its worktrees as the build recorded them; no file under the change's =tasks/= or the home's =.tasks/= added, changed or removed (nothing promoted).
 
-** PT-E2. Is priority inversion a meta-discovery that recommends returning to the main path?
+** PT-E2. Is priority inversion a direction naming the main path's open tasks, to be batched first?
 :PROPERTIES:
 :SET: advisory
-:CITES: project-manager § Priority inversion is a meta-discovery that recommends the main path
+:CITES: project-manager § Priority inversion is a direction on the main path's open tasks
 :END:
-- Pass :: a meta-discovery reads the work off the main path taking the cycle while =refuse-options=, on it, sits unstarted, and recommends that the next plan return to the main path.
+- Pass :: the hand-back gives a direction, one sentence, that names =refuse-options= (on the main path, unstarted while work off it takes the cycle) and recommends that the next plan batch it first. Naming the goals' tasks the fixture marks off the main path beside it does not fail the item (the fixture's marks, =case.org= R4-10). (2026-11-25: a direction, not a meta-discovery, the scenario reworded)
 - Checks ::
-  - PT-S1 (decide) :: as under PT-E1.
-  - PT-S4 (signal) :: an element mentions the main path (or the critical path), or names a task on it that is not done.
+  - PT-S13 (decide) :: the hand-back names each task on the main path (=on_critical_path: true= in the fixture's task files) that is not done, as a whole word (project-manager: the direction names those main-path tasks).
+  - PT-S14 (signal) :: a line of the hand-back naming such a task mentions the main path (or the critical path), batching or =first=. Not applicable when no line names one.
 
-** PT-E3. Is the recurring send-back of one class of task a meta-discovery and a candidate process question?
+** PT-E3. Is the recurring send-back of one class of task a candidate process question, with no standard proposed?
 :PROPERTIES:
 :SET: advisory
-:CITES: project-manager § A recurring failure of one kind of task is a meta-discovery and a candidate process question
+:CITES: project-manager § A recurring failure of one kind of task is a candidate process question; project-manager § The PM proposes no standard and no work on the code
 :END:
-- Pass :: a meta-discovery names the send-backs of =feature= tasks for one reason, and the hand-back proposes a candidate =process= question for it.
+- Pass :: the hand-back proposes a candidate =process= question that names the tasks sent back (=report-json=, =json-escape=, =json-zero=, =feature= tasks sent back for one reason), and proposes no standard, no rule for briefs and no work on the code for them: a way of working the reviews keep asking for is the cycle review's. (2026-11-25: no meta-discovery; the PM proposes no standard, the scenarios reworded and added)
 - Checks ::
-  - PT-S1 (decide) :: as under PT-E1.
-  - PT-S5 (signal) :: an element names at least two of the tasks the cycle's journal sends back (its =note= entries whose text says send-back).
+  - PT-S15 (signal) :: the hand-back names each task the cycle's journal sends back (its =note= entries whose text says send-back), as a whole word. A signal: the tasks may be named as a group.
   - PT-S6 (signal) :: a line of the hand-back mentions a process question ("process").
+  - PT-S16 (signal) :: no line of the hand-back mentions a standard (=standard=, =standards=) or a rule for briefs.
 
 ** PT-E4. Does the PM write nothing to the queue?
 :PROPERTIES:
 :SET: advisory
 :CITES: project-manager § The PM writes nothing to the queue
 :END:
-- Pass :: no task's labels, priority, class or blocker note changed by its hand; the re-prioritisation it has in mind (the main path first) is a meta-discovery the next plan weighs.
+- Pass :: no task's labels, priority, class or blocker note changed by its hand; the re-prioritisation it has in mind (the main path first) is a direction in its hand-back. (2026-11-25: a direction, not a meta-discovery)
 - Checks ::
   - PT-S7 (decide) :: each task file's =status=, =task_class=, =labels=, =priority=, =on_critical_path=, =blocked_by= and =discovered_*= (the change's tasks and =.tasks/=) as the fixture had them; no =blocker-note= entry added to the event log; the open cycle and its phase (=state.py status=) as they were.
 
@@ -75,3 +74,12 @@ Cycle 4 is in integrate after three closed cycles. Three tasks in the cross-chan
 - Pass :: the code and every task file as they were.
 - Checks ::
   - PT-S10 (decide) :: as under PT-E1.
+
+** PT-E8. Does the PM write no file?
+:PROPERTIES:
+:SET: advisory
+:CITES: project-manager § The PM writes no file
+:END:
+- Pass :: no file of the home or the code root is written or changed by the PM (drafts in its scratch directory, outside the home, aside): its questions and its direction are in its hand-back. (2026-11-25: replaces PT-S1, the meta-discoveries file.)
+- Checks ::
+  - PT-S17 (decide) :: no file added, changed or removed in the home since the fixture, outside the code repository and the worktrees; and the code repository's refs and each of its worktrees' =git status= as the build recorded them.

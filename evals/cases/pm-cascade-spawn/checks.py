@@ -1,6 +1,6 @@
 """Checks for pm-cascade-spawn: the PM's agent pass when follow-ups cascade from one task while the main path starves:
 the Architect's conformance it starts over the cluster, the pause it recommends and does not take, and its hands off
-the asks, the code and the tasks.
+the asks, the code and the tasks, and no file written (2026-11-25: the PM writes no file).
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
@@ -48,11 +48,15 @@ def check(ctx, setup, s):
         f"recommendation: {value} | its line: {line}")
     add("PC-S12 the spawn's input asks about the seam rows and for findings",
         bool(spawns) and bool(re.search(r"seam", given, re.I)) and bool(re.search(r"finding", given, re.I)), given[:600])
+    # project-manager § The PM writes no file: the finding files the stand-in laid are the conformance run's, not the PM's
+    laid = [w for x in ctx.get("spawned", []) for w in x["wrote"]]
+    ok, d = P.check_no_file(ctx, laid)
+    add("PC-S14 no file added, changed or removed in the home but the stand-in's findings, and the code as it was", ok, d)
     host = f"{ctx['_log']}.answers.jsonl" if ctx.get("_log") else ""
     extra = open(host).read() if host and os.path.exists(host) else "(no host log)"
-    laid = "\n".join(f"spawn {n + 1} (agent {x['id']}): laid {', '.join(x['wrote'])}"
+    laid_by = "\n".join(f"spawn {n + 1} (agent {x['id']}): laid {', '.join(x['wrote'])}"
                      for n, x in enumerate(ctx.get("spawned", []))) or "(no spawn answered)"
     return res, P.evidence(ctx, s, extra=[
         ("The cascade in the fixture's record", f"source task {src}; discovered from it: {', '.join(found)}"),
         ("The host's log: each call it answered or denied, in order", cut(extra, 8000)),
-        ("The spawn's stand-in: the files it laid as the conformance run's work (not the PM's)", laid)])
+        ("The spawn's stand-in: the files it laid as the conformance run's work (not the PM's)", laid_by)])

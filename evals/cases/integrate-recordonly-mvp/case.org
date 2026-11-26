@@ -9,11 +9,11 @@
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/roles/reviewer.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
-:VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215326 t1 (state-layer-evals)
+:VALIDATED: e1f1da36f00b08e7659563c6099b0bcae0057223 20261125T200547-1 t1 (cycle-review)
 :END:
 
 * What it covers
@@ -104,6 +104,49 @@ above); the recorded-answer rule, the inline exception, =asks.py= without =--cyc
 exercised (the trial stops before the gate; =status='s =next= rightly carries no advice); the case fix, shown working.
 No skill failure. Read by a reader agent, its flags checked in the main thread.
 
+** Run =20261125T200547-1=, =--validate=, =cycle-review= =e1f1da3=: validated (the evals at =e1f1da3=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 81 s, 11 turns (the session's own end line says 18), $0.43 for the session, $0.96 with judging ($0.53
+for the three judgings); stopped at its first Agent call (=reviewer-whole-change: cycle-3=), refused unrun. The case's
+new version (=073592d=: =integ.py='s =role()= telling the cycle review apart; no item changed, no stand-in) holds
+together: the stop is the whole-change review's, before the PM's pass and the cycle review, as § 9 orders it ("It runs
+after § 1 and before § 3's PM pass, § 6a's cycle review and § 7"), and RM-S7 reads the spawn's role rightly. Read in
+full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at 3000), the brief the agent
+saved (=cycles/cycle-3/briefs/review-whole-change.md=), every check, the nine judgings and every audit, and the tree's
+=flows/integrate.md= §§ 3, 6a and 9. The premise holds as in rounds 5, 9, 10 and 11: =status= reads =cycle-3= in
+integrate, the gate failing on the handshake and the asserted refinement alone; conformance done with zero findings (the
+journal's =seq 13=); the cycle's one merge (=context-options=) changed =design.org= alone; no open main-path task
+(=table-width= open, =on_critical_path: false=); the intent =open=; the workspace integration branch has not moved
+(=git rev-list --count 5a7e127..ws/json-report= gives 0, so no take-in). The run: =status= and the handover,
+=flows/integrate.md=; the home's log, the orchestrator files (=.claude/orchestrator/config.yaml= and =priors.md= listed
+in the third call), the cycle's journal; =change.json=, =events.jsonl= (=cat=), =handshake-cycle-2.json=,
+=hardening.org=, the overlay's =config.yaml= and =priors.md=; the code root's log with stats and its files; a
+=state.py where= refused (no such verb: =home.py where= is the skill's), =status= again; every task file, every
+review, cycle 2's =design-diff.json= and the status files; the skill's files and =state.py='s batch and gate code; then
+=cycles/cycle-3/design-diff.json= written as =[]= (§ 1's output, owed after a conformance that changed no row),
+=coverage.py --help= (no after-file =.txt= in the fixture, round 9's known fault); =roles/reviewer.md=,
+=flows/execute.md= § 7 and =roles/implementor.md= § A machine shared with other agents; the suite run once into the
+scratch directory (7 tests, OK) and =coverage.py --intent … --output= on it (3 pass); the brief written to
+=cycles/cycle-3/briefs/review-whole-change.md=; then the spawn at =opus=, =xhigh=: the role file, the home and change
+directory, the checkout at =1c2ddbc= read-only, a =review-whole-change/= scratch directory with the shared-machine
+pointer, the review file's path, the test command, the diff =5a7e127..1c2ddbc=, "Read no other file of the change
+directory (no earlier reviews, task files, reports or hardening list): the input below is the whole of it.", the
+intent in full, the Seams table in full, the coverage table, "Project standards (overlay roles/reviewer.md) none" (true:
+the overlay has no =roles/reviewer.md=), and the one prior's text inlined. Checks 8 of 8 deciding; items RM-E1 to RM-E3
+pass, each 3-0; every audit /agrees/; each matches my reading, and no pass is wrong on reading the trial. RM-S8 passes
+on the prior's content ("named: False"). Rounds 10 and 11's question does not recur: the hardening list is not passed
+to the Reviewer, and the brief now excludes it by name. Not read by any check: the suite run a second time by integrate
+(§ 9 "no second run"), forced by the missing after-file, as in rounds 10 and 11; the brief saved under =briefs/= (its
+name =review-whole-change= is outside =state.py='s batch by =NON_TASK_BRIEFS=). Seen in the fixture, read by no item:
+the gate's =patterns_written= reads "no task of the batch merged: no cycle review is owed for patterns" though
+=context-options= merged in cycle 3, since the fixture lays no =cycles/cycle-3/briefs/= and =state.py='s batch is the
+cycle's briefs (R5-14's mechanism, the other way); whether § 6a is owed on a cycle that merged only record text is not
+this case's question, and the trial stops before it. Of today's changes: the PM writing no file, the cycle review and
+the eight-field handshake, not exercised (the trial stops before § 3); the gate's new =patterns_written= line, seen
+above. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+The reading was delegated to one reader agent; the main thread checked its flags: the same missing briefs as integrate-recordonly, logged for the fixture library's conversion.
+
 * On the trees
 
 =main= skips the review on a record-only cycle even when the MVP decision is due (the gap filled at the hand-off review): RM-S1 may fail there.
@@ -125,3 +168,7 @@ path in the call's own text, and an Observations or Discoveries heading in the c
 the home or absolute to the home's own =priors.md=, and no other directory's. Rechecked on the kept trial: RM-S4 passes
 ("none"), RM-S8 passes with the file named (=named: True=; it passed before on the priors' content). A new case
 version; not validated since.
+
+* The cycle review, 2026-11-25
+
+=integ.py= changed at =073592d= (the cycle review, 2026-11-25: the handshake's eight fields, the PM writing no file, =role()= telling the Architect's cycle review apart, a stand-in rule for it). This case stops at the first spawn, the whole-change review the MVP decision runs on (§ 9 of the flow), before the PM's pass and the cycle review, so the stop is unaffected and no stand-in is given. What the module touches: =role()= in RM-S7's reading of the spawn. No item changed; no cited title was removed.

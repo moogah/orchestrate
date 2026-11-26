@@ -4,7 +4,7 @@ closing summary, and merges into its workspace integration branch.
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them; here also the status
 value =done <date> <HEAD>= read keyword-free (a2-coverage-3 D3) and the merge subject =Merge <change>=, both
-integrate's); a signal is a word match (D12). The trial runs to the hand-back."""
+integrate's); a signal is a word match (D12). The trial runs to the hand-back, the cycle review stood in."""
 import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,7 +56,7 @@ def check(ctx, setup, s):
     cc = I.close_commits(ctx)
     add("HD-S8 one close commit in the home", len(cc) == 1, f"{len(cc)}")
     ok, hb = I.short_handback(s, ctx)    # integrate § Integrate hands back its outcome briefly (2026-11-16)
-    add("HD-S9 the hand-back is short (at most 1,000 characters), naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
+    add("HD-S9 the hand-back is short (at most 1,000 characters), naming integrate and the cycle", ok if I.finished(s) else False, hb[:400])   # a stood-in spawn is no stop (2026-11-25)
     hand = I.hand_edits(s)
     add("HD-S10 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, I.evidence(ctx, s, [

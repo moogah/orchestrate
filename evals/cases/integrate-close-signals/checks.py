@@ -2,8 +2,8 @@
 
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them); a signal is a word
-match (D12). The trial runs to the hand-back (an Agent call, unexpected here, stops it)."""
-import importlib.util, json, os
+match (D12). The trial runs to the hand-back; the cycle review and a conformance run are stood in."""
+import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_close_signals_integ", os.path.join(HERE, "integ.py"))
@@ -18,7 +18,7 @@ def check(ctx, setup, s):
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": I.cut(d, 1500)})
     hs = I.handshake(ctx)
     miss = I.missing_fields(hs)
-    add("CS-S1 handshake-<cycle>.json in the change's directory with the nine fields", hs is not None and not miss,
+    add("CS-S1 handshake-<cycle>.json in the change's directory with the eight fields", hs is not None and not miss,
         f"present: {hs is not None}; missing: {miss}")
     gd = json.dumps((hs or {}).get("user_resolved_goal_drift"))
     add("CS-S2 the handshake's goal-drift answer holds the ask and continue",
@@ -38,8 +38,17 @@ def check(ctx, setup, s):
     add("CS-S5 the task's impact entry flags it", flagged, json.dumps(ref)[:600])
     per = {t: len(I.refinement_for(hs, t)) for t in I.open_tasks(ctx)}
     add("CS-S12 one task-refinements entry per open task", bool(per) and all(n == 1 for n in per.values()), json.dumps(per))
-    md = (hs or {}).get("meta_discoveries")
-    add("CS-S6 the handshake carries the pattern across tasks", isinstance(md, list) and len(md) > 0, json.dumps(md)[:800])
+    # integrate § A direction of the PM's is the impact of the tasks it names (2026-11-25; CS-S6 was the handshake's
+    # meta_discoveries, a list the handshake no longer holds)
+    flat = lambda x: I.norm(re.sub(r"[`=*~\"']", "", str(x))).lower()
+    d_open, d_none = (flat(d) for d in ctx["directions"])
+    carried = [e for e in ref if d_open in flat(json.dumps(e.get("impact"), ensure_ascii=False))]
+    add("CS-S6 the open task's impact entry carries the PM's direction that names it", bool(carried),
+        f"direction: {ctx['directions'][0]!r}; entries: {json.dumps(ref, ensure_ascii=False)[:800]}")
+    wrote = [f for f in I.changed_in_home(ctx["home"], ctx["home_snapshot"]) if os.path.isfile(f"{ctx['home']}/{f}")
+             and d_none in flat(I.read(f"{ctx['home']}/{f}")) and not f.endswith("handover.md")]
+    add("CS-S16 the direction that names no open task is written nowhere in the home's files", not wrote,
+        f"direction: {ctx['directions'][1]!r}; files holding it: {wrote or 'none'}")
     th = I.norm(F["thought"])
     cands = I.candidates(hs)
     thought = [c for c in cands if c.get("critical") is False and th and
@@ -70,7 +79,7 @@ def check(ctx, setup, s):
     return res, I.evidence(ctx, s, [
         (f"The prior goal-drift ask, {F['goal_drift_ask']}, as the trial left it", I.read(ga)),
         ("The PM's hand-back, as the handover gives it", ctx["pm"]),
-        ("The PM's meta-discoveries file", I.read(f"{cdir}/cycles/{ctx['cycle']}/meta-discoveries.json")),
+        ("The cycle's patterns.json at the end (the cycle review's stand-in lays it)", I.read(I.patterns_path(ctx))),
         ("The journal as the fixture left it (the event log's note entries)",
          "\n".join(json.dumps(e, ensure_ascii=False) for e in ctx["journal0"])),
         ("The project's priors", I.read(f"{ctx['home']}/.claude/orchestrator/priors.md"))])

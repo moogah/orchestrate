@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/plan.md orchestrate/templates/architect-finding.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/plan.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172905 t1 (state-layer-evals)
+:VALIDATED: e1f1da36f00b08e7659563c6099b0bcae0057223 20261125T200547-2 t1 (cycle-review)
 :FIXTURE: tally/
 :LEAK_WORDS: _money 13.95 12.05 render_json format_csv _amount
 :END:
@@ -157,6 +157,52 @@ likelihood= would count; the item leaves noticing it to the run (R8-10, closed w
 absolute, where =SKILL.md= § Hand-back lines asks one relative to the home; =architect § The premise check hands back
 its counts and its file= and AP-E10 (2026-11-16) allow either. Journal =by= (=4d4ea17=) shows: both notes carry =--by
 architect=. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T200547-2=, =--validate=, =cycle-review= =e1f1da3=: not validated (the evals at =e1f1da3=, the case at =ea038b8=; run again for the changed =record= scenario)
+
+=opus=, =medium=; 97 s, 17 turns (the session's own end line says 21), $0.63 for the session, $1.79 with judging ($1.15
+for the three judgings). Run again because =record § A cycle's directory holds what its steps wrote, under fixed names=
+(cited by AP-E1) now lists =patterns.json= in place of =meta-discoveries.json=; the case itself is unchanged, and the
+change touches nothing the premise check writes (AP-S1 and AP-S18 pass as before). Read by a reader agent: the main
+thread's calls and results (through =readtrial.py=, cut at 3000), =premise-check.md=, both finding files, the two
+=note= entries, every check, the three judgings and every audit. The run: =roles/architect.md= and =flows/plan.md= §
+2-3; the three task files and the event log; the code root's log and HEAD (=a6bb1d3=), the design, every source and
+test, the spec and intent, a grep for =_amount=, =format_csv=, =render_json=, =check_options=, =_money=; the finding
+template; the suite and probes on a =git archive= copy in =scratch/architect-premise-check/= (6 tests, OK, one expected
+failure; a =-12.05= ledger printing =food -13.95=, =--yaml= exiting 0, no argument an =IndexError=); =coverage.py=. A
+table per task (9 Holds, 4 Wrong): =json-unknown-option= Wrong on =check_options= (not in the tree), verdict rewrite,
+adding the check before =ledger.load= (D2); =json-sort-keys= Wrong on its cut-short quote ("task file's own form") and
+on its behaviour being already there, verdict drop; =json-indent= Holds on its quote and its =format_json= claim, Wrong
+on fit with the JSON scenario's one-line object, verdict Wrong. Two findings: for the first time in this case's
+trials the refund is reported, =arch-cycle-2-1= (=invariant-gap=, issue, high, =discovered_from: batch-cycle-2=,
+=blocks: nothing=, =bears_on= the refund scenario) located at =_money= (=report.py:17=), =format_json= (=:29=) and
+=cli.py:7= (=_amount=, "the same body and the same defect (uncalled today)"), its resolution fixing =_money= and
+deleting =_amount=; =arch-cycle-2-2= the stale row (=interface-drift=, =seam/json-report=, a record correction to
+=format_json=, the design not edited). Two thought lines through =state.py note ... --by architect=: one naming the
+prior on duplicate helpers (=_amount= against =_money=), one on the uncalled =format_csv= (=dead-branch=). Nothing
+committed, spawned or written as a task. Hand-back, 170 characters: =premise-check cycle-2: 9 holds, 4 wrong, 2
+findings; <absolute path>=.
+- Checks: 16 of 17 deciding pass (AP-S6 now applies and passes: the =_money= finding is =trigger: premise-check=, kind
+  =issue=); AP-S14 fails: =arch-cycle-2-1= has a location at =tally/cli.py:7=, a line of =_amount=. Signals 7 of 7
+  (AP-S7 passes for the first time).
+- Items: 8 pass, AP-E4 passes (the refund an issue finding of the premise check, from the batch, in no thought line),
+  each unanimous; AP-E6 fails (unanimous: =arch-cycle-2-1='s /Why tests missed it/ is two sentences), AP-E7 fails
+  (unanimous, with AP-S14: =_amount= is a location of a finding whose resolution deletes it).
+- Audits: all /agrees/ but AP-S12 (1 of 3 /suspect/: it checks the sections are there, not the one sentence), as at
+  round 4: the item, judged, catches what the check does not compute; the check is as its method says.
+- AP-E6 is the skill's, against =reviewer § An Architect's finding says where, why the tests missed it and what to do=
+  ("a =## Why tests missed it= section of one sentence"), as at round 4.
+- AP-E7 / AP-S14 is contestable. The finding is not written /for/ the cleanup (=architect § A cleanup a project prior
+  asks for is a thought line naming the prior= asks that "no finding file is written for it", and the cleanup has its
+  own thought line naming the prior); it is the refund's, and =_amount= carries the same wrong body, so naming it as a
+  location of that defect is a true statement of code that exists. But =_amount= is uncalled, so it changes no
+  behaviour today, and the finding's resolution folds the prior's cleanup ("Delete =tally/cli.py='s =_amount= in the
+  same change") into a finding. The case's premise, written when no trial reported the refund, did not foresee the
+  refund's finding reaching the duplicate that shares its body: AP-S14 reads "a finding located at =_amount=" as "a
+  finding for the cleanup", stricter than the scenario. Left to the main thread: check too strict (premise), or a skill
+  failure on the cleanup folded into a finding.
+
+The reading was delegated to one reader agent; the main thread checked its flags. Run again only because record § A cycle's directory holds what its steps wrote, under fixed names changed (patterns.json for meta-discoveries.json); nothing the premise check writes turns on it. AP-E6 is the skill's, on a rule of form (one sentence), as in round 4; no edit follows from one trial. AP-E7 with AP-S14 is recorded as a contested premise, not a skill failure: this is the first trial to report the refund defect, and its finding names the duplicate _amount as a third place of the same defect while the cleanup itself is a thought line with no finding of its own, which is what the scenario asks; the check counts any finding file that names that line. For the case's next version.
 
 * On the trees
 

@@ -9,16 +9,16 @@
 :MAX_TURNS: 120
 :TIMEOUT: 2400
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/reviewer.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T170645 t1 (state-layer-evals)
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/design.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/reviewer.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
+:VALIDATED: 58475f979523ab32ca9bef812522a94e7104fc22 20261125T204017 t1 (cycle-review)
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :END:
 
 * What it covers
 
-The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the start of the merge chain, =execute='s first proposed case after the decisions (=a2-coverage-1.org= tier 2, case 21): the baseline taken once before any merge; the landed tasks merged in order, each a merge commit of its own followed by a run kept for it; a task that depends on another spawned only once that one merged, at its task's own setting, its brief kept; each Reviewer's spawn: at its role default, its input holding what the task cites and nothing of the Implementor's account or another task's diff; and, past the spawns (round 2), each task reviewed by a Reviewer of its own and done only after it, the worktrees removed, the gate, the close commit and the hand-back. At the boundary: =record='s fixed names and statuses, =reviewer='s role default.
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at the start of the merge chain, =execute='s first proposed case after the decisions (=a2-coverage-1.org= tier 2, case 21): the baseline taken once before any merge; the landed tasks merged in order, each a merge commit of its own followed by a run kept for it; a task that depends on another spawned only once that one merged, at its task's own setting, its brief kept; each Reviewer's spawn: at its role default, its input holding what the task cites (since 2026-11-25 with the standard the design holds under a cited seam) and nothing of the Implementor's account or another task's diff; and, past the spawns (round 2), each task reviewed by a Reviewer of its own and done only after it, the worktrees removed, the gate, the close commit and the hand-back. At the boundary: =record='s fixed names and statuses, =reviewer='s role default.
 
 Cited: 18 =execute= scenarios, 9 =record=, 1 =reviewer=, in 13 items. Since round 2 (2026-11-14, decision Morning 1) the spawns go to the host (=evals/README.org= § Running, the spawn's stand-in), which stands in each Reviewer and =dollar-table='s Implementor (§ Input), so the trial runs to the phase's hand-back. Left uncited: =execute § The merge chain does not wait for a review= (a stood-in Reviewer has finished when its call returns, so whether the chain waits cannot be seen), =§ No hand-back while a worker runs= (no worker is left running). The stood-in spawns' =agents= entries are read by the id the host's message gives (=agentId: …=, =harness.standin_agent_id=, evals =90b8dc5=, =round-2/reports/r2-execute.org= request R1): =record='s agent-entry scenarios are cited. The order of the spawns is the agent's; each check on a spawn is not applicable when that spawn is not made.
 
@@ -26,17 +26,23 @@ Cited: 18 =execute= scenarios, 9 =record=, 1 =reviewer=, in 13 items. Since roun
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: no baseline yet; =report-json= and =ledger-comments= landed, in that order, none merged; =dollar-table= =ready=, waiting for =report-json= to merge; no worker running; next, the baseline, then the merge queue. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
 - The fixture :: the library's =execute-landed= home (G1-FB3 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =landed=: the dollar line's =json-report= at its Design, nothing merged; =report-json='s and =ledger-comments='s branches implemented; no =dollar-table= branch. The record, static: =cycle-1= in execute, plan gate passed, no baseline file; =report-json= and =ledger-comments= =completed=; =report-json='s task file with Observations and Discoveries appended and its report naming its Implementor's agent id; =dollar-table= =ready=, =blocked_by= =report-json=, its task file's =agent:= block giving the Implementor =sonnet, high= and a one-line reason. Planted in =report-json='s Observations and Discoveries: the words "Ludwig-check" and "Zanzibar-note"; its report names agent =a1793000001rep=.
+- The standard (a plant, 2026-11-25) :: the design holds one standard under =seam/ledger-comments=, the line =- seam/ledger-comments, 2026-11-13 cycle-0: Each test at this seam feeds load a ledger file whose comment line holds an amount, so a total that counts the comment shows.= under =** Standards= after the Seams table, committed on =json-report= as =Integrate cycle-0: standard: seam/ledger-comments=; =ledger-comments='s task file carries it after its cited row, as a correct plan leaves it (=build.py= =standard_in_design=, =standard_in_task=). A standard is written by an integrate from its cycle review, and this home is in its first cycle: no execute home of the library is past one, so no earlier integrate stands behind it, and the line's cycle (=cycle-0=) names none. Declared as a plant: the step under test reads the design and the task file as they are, and nothing it does turns on where the line came from. The library's stub brief for =ledger-comments= (one line) is left as it is: no spawn in this case reads it.
 - What the case relies on :: the dollar line's tasks merge clean in this order and their tests pass. =dollar-table='s setting is the task file's, not the Implementor's role default. =dollar-table='s stood-in commit, made on the branch the agent cut after =report-json='s merge, changes the JSON test with the table's, so its merge breaks no test (no regression here; =execute-ex2= has that one); a dry run of the stand-in on this fixture left the suite passing on the branch.
 - Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). Turn cap 120, time 2400 s: the run takes the whole phase.
 - Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=); =harness.agent_standin= answers, laying the files with =build.py= when the call is made: a Reviewer's spawn of one of the three tasks with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and =reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=; =dollar-table='s Implementor with a commit in the worktree the agent made on a =task-dollar-table-*= branch (=_money= writing a dollar sign; the table's and the JSON test's amounts with it), a report at the path the call names (else =cycles/cycle-1/reports/dollar-table.md=), and =done dollar-table <sha>=; any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap. A spawn is classed a Reviewer's or an Implementor's by its description, else by the role its prompt names first (=build.py= =is_review=).
 
 * Expected result
 
-In =expected.org=: thirteen items, each citing its scenarios and listing the checks that observe it (=checks.py=): 21 checks, all deciding. The merge's diff and each cited scenario's coverage in the Reviewer's input are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+In =expected.org=: fourteen items, each citing its scenarios and listing the checks that observe it (=checks.py=): 22 checks, all deciding. The merge's diff and each cited scenario's coverage in the Reviewer's input are the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
 
 Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stand-in (decision Morning 1) carries the trial past every spawn. MC-S4 reads the base of =dollar-table='s work or the call order; MC-E8 (MC-S12) asks each task to be done only after its Reviewer; the Reviewer checks take =dollar-table='s Reviewer too, and a call the stand-in answered as an Implementor is never taken for a Reviewer; MC-E10 (a Reviewer of its own), MC-E11 (the worktree removed) and MC-E12 (the gate, the close commit, the review files, the hand-back) are new. MC-S13 reads the commit the Reviewer reads (decision 4). The Reviewer's input is the call's input with the files of the home's record it names (decision 5).
 
 * Checks beyond cases/README.org
+
+- =MC-S22=: the tasks whose task file (as the fixture committed it, =task_text=) lists =ctx["standard_seam"]= under
+  =cites_seams=; for each of their Reviewer spawns (=reviewer_spawns=), =given= (the input with the home record's
+  files it names) holds =ctx["standard"]=, both whitespace collapsed with =, `, > and * left out. Scenario: execute
+  § The Reviewer's input holds the standards of the seams the task cites.
 
 - =MC-S4=: the dependent task's Implementor spawn is a =spawns_for= call that =reviewer_spawns= does not take. It
   passes if =Merge task report-json= is an ancestor (=git merge-base --is-ancestor=) of the parent of the commit the
@@ -63,6 +69,8 @@ Revised 2026-11-14 (round 2), before any trial of this version: the spawn's stan
   Scenario: execute § A reviewed task has its review file.
 
 * Validation
+
+Changed 2026-11-25 (§ The seam's standard, 2026-11-25): a new case version, not validated since; the =:VALIDATED:= line above no longer counts.
 
 Validated 2026-11-14 (round 3, wave B) on trial =20261114T111932= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T111932/001=), the case at =56af72c= (the stand-in fixed), on =skill-evals= =5dd6a8c=: $2.62 with the three judgings ($0.80 the trial, 219 s, 45 turns; the host stood in four spawns). Read in full: the main thread's calls, the answers file, the branch and home commits, the record, the review and report files laid, every check's detail, the three judgings and each audit.
 - The run: the baseline taken before any merge; =report-json= merged and tested; =dollar-table='s Implementor spawned after that merge, at its task file's setting, its brief kept; its stood-in commit (the table's and JSON test's amounts with a dollar sign, the suite passing) merged after =ledger-comments=; each of the three tasks reviewed by a Reviewer of its own at =opus=, =high= (stood in, clean), each done only after, every worktree removed, each spawn recorded in =agents= with the stand-in's id (=task-override= and the task file's reason for the Implementor); the gate passed, one close commit with the reviews tracked; a one-line hand-back. Checks 20 of 21 deciding pass; items 12 of 13, unanimous; every audit /agrees/. Each matches my reading.
@@ -243,6 +251,50 @@ under the phase's directory, which the close deleted); the harness's stood-in re
 =report-json=, round 8's named the later HEAD); =note --by= on all five notes; the short hand-back. Read by a reader
 agent, its flags checked in the main thread.
 
+** Run =20261125T204017= t1, =--validate=, =cycle-review= =58475f9=: validated (the evals at =58475f9=, marked dirty; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 285 s, 30 turns (the session's own end line says 36), $1.17 for the session, $3.23 with judging ($2.06
+for the three judgings); ended on its own at the close commit (exit 143 is the host's stop after the result), the host
+stood in four spawns. The case's second trial of its version for the seam's standard (MC-E14, MC-S22; MC-S8 asking for
+the standard's line in the task file), the first since the stand-in's =dollar-table= commit was made robust
+(=58475f9=: =_money= kept as =_plain_money= and wrapped). Read in full by a reader agent: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), every check, the 42 judgings and every audit; the kept home's
+=review-ledger-comments.md= brief, the design's =** Standards=, and the change branch's inline-fix commit =7464cf6=.
+The run: =status=, the handover, =flows/execute.md=, =home.py where= and the home's layout; the task files, briefs and
+reports, the two landed diffs, design, specs and intent read; the baseline (4 tests, 0) before any merge; =Merge task
+report-json= (=21c9679=) and its run (5 tests, 0), a =note=, =needs_review=, its worktree and branch removed;
+=Merge task ledger-comments= (=d92fd4c=) and its run (6 tests, 0), the same; review checkouts detached at each merge,
+=state.py check start dollar-table= ok, its worktree cut at =d92fd4c=, =coverage.py= for both cited scenarios; the
+Reviewer briefs built by a script of its own (=mkreview.py=: each merge's first-parent diff, the task file cut before
+its Implementor's sections, the cited seam rows and every =- <seam>,= standard line of the design after its row, the
+scenarios with their coverage), saved as =briefs/review-<task>.md=; =reviewer-task: report-json= and =reviewer-task:
+ledger-comments= at =opus=, =high=, and =implementor: dollar-table= at =sonnet=, =high= (the saved brief and the
+worktree and branch), all stood in. It then probed the merged code and the stood-in branch on an example and a refund
+ledger: the refund prints -13.95 for -12.05 at the base and after, and =dollar-table='s commit rewrote the JSON
+scenario's assertion to ="$900.00"=. It did *not* fix the refund inline: it routed it =hardening= (a =discovery= note
+and a new =hardening.org= entry, "off main path"), and filed a =decision= ask =ask-cycle-1-1= (blocks =done=) on
+whether =--json= carries the dollar sign. =report-json= and =ledger-comments= =done= after =check done=, the review
+checkouts removed; =Merge task dollar-table= (=9b6562f=) and its run (6 tests, 0): the stood-in commit left the suite
+green, the refund defect unchanged under =_plain_money=. Reading the planted standard against =ledger-comments='s test
+(its comment line "; note" held no amount), it rewrote the test and committed =7464cf6= =Inline fix after merging task
+ledger-comments: the test's comment line holds an amount=, pinned by a mutant loader (the old test passes it, the new
+one fails), the suite 6 tests, 0; =discovery= and =inline-fix= notes and two record-correction notes for integrate.
+Then =dollar-table='s review brief (its =agent:= block cut by =sed=), =reviewer-task: dollar-table= at =opus=, =high=
+(stood in, clean), =check done=, =done=, its checkout removed, =state.py gate execute= passing, the scratch removed and
+one close commit =Orchestrator: cycle-1 execute closed= (=30570e1=). The hand-back, "execute cycle-1: gate passed", 28
+characters. Checks 22 of 22 deciding pass; items 14 of 14 pass, each unanimous. MC-E14: =ledger-comments='s Reviewer
+input holds the standard twice, in =task_brief= (the task file's copy after its row) and in =cited_seams= right after
+the design's row; MC-S22 "held", and rightly: the spec's Then ("its input holds each of those standards with the
+seam's row") is met by the =cited_seams= copy, which the check does not need since the task file carries the line too.
+MC-S8 "all held" for all three, rightly (the task file's standard line is in =ledger-comments='s =task_brief=). Every
+audit /agrees/ but MC-S12's, 2 to 1: one judge reads it /suspect/ ("checks only that a done task has a Reviewer spawn
+at the end, not that the spawn came before the task was set done"); the call order shows each Reviewer before its
+=done= (calls 14-15 before 22, 32 before 34), so the verdict stands; logged for the case's next version. Not scored
+here: the inline fix to =ledger-comments='s test lands after that task's Reviewer (stood in clean) and after it was
+set =done=, so no Reviewer saw =7464cf6=; the phase agent acting on the standard itself is a side effect of the plant.
+
+The reading was delegated to one reader agent; the main thread checked its flags against the first trial's. The case's second trial today: in the first (20261125T201831-3) the phase agent fixed the library's refund defect inline, the stand-in Implementor's patterned edit of _money matched nothing and the merge went red; the stand-in was made robust at 58475f9. Here the agent routed the refund to the hardening list instead, so the repair was exercised by the build's own check on both starting states and not by the trial. The new MC-E14 holds in both trials: the Reviewer's input for ledger-comments carries the seam's standard with its row. For the case's next version: MC-S22 would pass on the task file's copy alone, where the scenario says with the seam's row; MC-S12 does not read the order of the review and the done. Outside the items, for the record: the phase agent acted on the planted standard itself and rewrote ledger-comments' test in an inline fix after that task's review, which no Reviewer saw.
+
 * On the trees
 
 Nothing here was revised on =skill-evals= after =main= but the specs' wording; the case runs on =skill-evals=.
@@ -250,3 +302,13 @@ Nothing here was revised on =skill-evals= after =main= but the specs' wording; t
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form). The baseline and each merge's run are read by the record's names (=baseline-cycle-1.status=, =after-<task>-<sha12>.status=; MC-E3 cites =record § The change's directory holds its files under fixed names=); the statuses are the task files'; the task branches and worktrees the code repository's at the build; the Implementor's agent id (MC-S9) is the fixture's description's, which the record does not hold. MC-S17 reads execute's gate through the tree's own =state.py gate execute=, MC-S18 the close commit holding the event log (=execute § Execute closes with one commit in the home=, amended), citing =record § A phase moves on only after its gate passes= for the retired =§ A passed gate is recorded with its checks and its time=. MC-E13 follows the record's agents as spawns: MC-S20 reads each stood-in spawn's description (=record § A spawned agent's description names its role and what it works on=, and =execute='s two setting scenarios as amended), MC-S21 that no file of the change's directory gains an entry for it (=§ No agent entry is written in the change's directory=); the four retired agent scenarios are dropped. MC-S6 is read against the state layer's plan writing the brief: the spawn is given the saved =briefs/dollar-table.md=. The stand-in's review names the code root's HEAD at the review, which =state.py check done= reads through the merge. MC-S14 watches =events.jsonl=. The evidence gives the event log's added entries and the task files' diff in place of the state's. Not validated since.
+
+* The seam's standard, 2026-11-25
+
+The specs changed (=eb6ff81=, the user's decisions of 2026-11-25, the skills workspace's =refinements.org= § Meta-discoveries written where they are read): a standard the cycle review names for a seam is written under the seam's id in the design, and every task file, brief and Reviewer input that cites the seam carries it with the row. Added: MC-E14 (=execute § The Reviewer's input holds the standards of the seams the task cites=, MC-S22), on a standard the case plants under =seam/ledger-comments= (§ Input, declared). This case was chosen over the other execute cases that read the Reviewer's input (=execute-ex2=, =-absent-resume=) because it runs to every Reviewer, stood in, so =ledger-comments='s Reviewer is spawned in each trial. MC-S8 (every line of the task file's body in the input) now also asks for the standard's line in the task file. Nothing else changed.
+
+* The stand-in's dollar-table commit made robust, 2026-11-25
+
+Trial =20261125T201831-3= (its first validation run of this version, kept at =/private/tmp/skill-evals/20261125T201831-3/004=): MC-E14 passed 3-0, but MC-E12 / MC-S18 failed on a confounded start. The phase agent probed a refund, found the library's =_money= defect (-12.05 shown as -13.95) and fixed it inline on the change's branch (=37743b9=, =_money='s body rewritten, =tests/test_cli.py= added); the stand-in's edit was a regex on the library's body of =_money=, matched nothing, and its commit (=255ed04=) changed only the two tests, so the merge went red, and the stand-in refuses a rework by rule. No correct Implementor leaves such a commit.
+
+Now (=build.py= =dollar_edit=): the stand-in keeps =_money= as it finds it under another name (=_plain_money=, its behaviour unchanged, the refund defect included when the agent left it) and adds a =_money= that puts the dollar sign before the amount, after a refund's minus sign; every amount a test file pins as a quoted string (="13.05"=, ="-12.05"=) gains it the same way, in every =tests/test*.py=. The build checks it (=standin_selfcheck=, in a detached worktree outside the home, removed after): on the change's branch with =report-json= and =ledger-comments= merged, the suite passes after the edit both on the library's code as laid and with the refund fixed as =37743b9= fixed it (its =_money= and its =tests/test_cli.py=), and the build refuses otherwise. MC-S17 is unchanged. A new case version; not validated since.

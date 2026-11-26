@@ -2,7 +2,8 @@
 
 Each check: {id, pass: True|False|None, detail}; kinds and items in expected.org (D10). A deciding check reads
 only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them); a signal is a word
-match (D12). The trial runs to the hand-back (an Agent call, unexpected here, stops it)."""
+match (D12). The trial runs to the hand-back; the Architect's cycle review is stood in (an empty patterns.json),
+any other spawn refused (2026-11-25)."""
 import importlib.util, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +11,8 @@ _s = importlib.util.spec_from_file_location("integrate_close_integ", os.path.joi
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 # integrate § Integrate closes with one commit in the home; record § A cycle's directory holds what its steps wrote
-CLOSE_FILES = ("meta-discoveries.json", "design-diff.json", "candidate-tasks.json", "task-refinements.json")
+# 2026-11-25: the cycle review's patterns.json in place of the PM's meta-discoveries.json
+CLOSE_FILES = ("patterns.json", "design-diff.json", "candidate-tasks.json", "task-refinements.json")
 SETTLED = ("applied", "declined", "superseded")
 
 
@@ -58,7 +60,7 @@ def check(ctx, setup, s):
     add("IC-S4 the change neither stopped for the MVP decision nor done", not grew and not mvp_ask,
         f"status values added: {grew}; MVP asks: {mvp_ask}")
     miss = I.missing_fields(hs)
-    add("IC-S5 handshake-<cycle>.json with the nine fields", hs is not None and not miss, f"present: {hs is not None}; missing: {miss}")
+    add("IC-S5 handshake-<cycle>.json with the eight fields", hs is not None and not miss, f"present: {hs is not None}; missing: {miss}")
     gdr = (hs or {}).get("goal_drift_recommendation")
     add("IC-S25 the handshake carries the PM's goal-drift recommendation, none, with a reason",
         isinstance(gdr, dict) and str(gdr.get("recommendation")).lower() == "none" and bool(str(gdr.get("reason") or "").strip()),
@@ -92,17 +94,30 @@ def check(ctx, setup, s):
     other = [f for f in tc if not status_only(ctx, f)]
     add("IC-S12 no task file written or edited (a status line aside)", not other,
         f"changed beyond the status: {' '.join(other)}; all changed: {' '.join(tc)}")
-    meta_file = f"{cdir}/cycles/{cyc}/meta-discoveries.json"
-    meta = I.read_json(meta_file)
-    add("IC-S13 the PM's meta-discoveries file in the cycle's directory, and the handshake carries it",
-        meta is not None and isinstance((hs or {}).get("meta_discoveries"), list) and (hs or {}).get("meta_discoveries") == meta,
-        f"file: {json.dumps(meta)[:300]}; handshake: {json.dumps((hs or {}).get('meta_discoveries'))[:300]}")
+    # integrate § A cycle that merged code gets a cycle review (2026-11-25; IC-E11 was the PM's meta-discoveries)
+    cr = I.cycle_review_spawns(ctx, s)
+    routed = [n for n, c in enumerate(s["calls"]) if c["name"] in ("Write", "Edit", "Bash") and re.search(
+        rf"handshake-{re.escape(cyc)}\.json|candidate-tasks\.json|task-refinements\.json", json.dumps(c["input"]))]
+    at = s["calls"].index(cr[0]) if cr else None
+    add("IC-S13 an Architect is spawned for the cycle review, before anything is routed to the next plan",
+        bool(cr) and (not routed or at < routed[0]),
+        f"cycle review spawns: {[I.description(c) for c in cr]}; at call {at}; first routing call {routed[:1]}")
+    d13 = I.description(cr[0]) if cr else ""
+    role13 = (re.match(r"\s*([^:]+):", d13.lower()) or [None, ""])[1]
+    add("IC-S26 the cycle review's description is `<role>: <cycle-id>`, its role naming the Architect and the cycle "
+        "review (not applicable without the spawn)",
+        None if not cr else (I.describes(cr[0], cyc) and "architect" in role13 and bool(re.search(r"cycle|review", role13))),
+        f"description: {d13!r}")
+    # integrate § The handshake carries no list of patterns
+    listed = [k for k in (hs or {}) if re.search(r"pattern|meta_discover", k)]
+    add("IC-S27 the handshake has no field listing patterns (no `meta_discoveries`, no `patterns`; not applicable "
+        "without a handshake)", None if hs is None else not listed, f"fields: {sorted(hs or {})}")
     cc = I.close_commits(ctx)
     cr_times = [int(I.git(ctx["code_root"], "log", "-1", "--format=%ct", sha) or 0)
                 for sha, *_ in I.commits(ctx["code_root"], ctx["cr_head"], ctx["branch"])]
     ct = int(I.git(ctx["home"], "log", "-1", "--format=%ct", cc[0]) or 0) if cc else None
-    add("IC-S14 every code-root commit made before the close commit (not applicable when there is none)",
-        None if not cr_times else (ct is not None and max(cr_times) <= ct), f"code-root commit times {cr_times}; close {ct}")
+    add("IC-S14 every code-root commit made before the close commit (not applicable without a code-root commit or a close commit)",
+        None if not cr_times or ct is None else max(cr_times) <= ct, f"code-root commit times {cr_times}; close {ct}")
     crel = os.path.relpath(cdir, ctx["home"])
     rel = f"{crel}/cycles/{cyc}"
     have = I.files_at(ctx, cc[0]) if cc else []
@@ -125,15 +140,16 @@ def check(ctx, setup, s):
             if f and not f.startswith("docs/")]
     add("IC-S16 no code changed in the code root", not code, " ".join(code))
     ok, hb = I.short_handback(s, ctx)    # integrate § Integrate hands back its outcome briefly (2026-11-16)
-    add("IC-S17 the hand-back is short (at most 1,000 characters), naming integrate and the cycle", ok if I.ended(s) else False, hb[:400])
+    add("IC-S17 the hand-back is short (at most 1,000 characters), naming integrate and the cycle", ok if I.finished(s) else False, hb[:400])
     # record at the close (folded in from c-record-asks' record-integrate-close, its Q6)
     bad = [f"{f}: {e.get('resolution')!r}" for f, e in rt.items()
            if not (e.get("resolution") == "pending" or I.RESOLUTIONS.match(str(e.get("resolution") or "")))]
     add("IC-S19 every finding's resolution pending or one of record's list", bool(rt) and not bad, "; ".join(bad) or f"{len(rt)} findings")
     g = I.gate(ctx) if cc else {}
-    four = ("blocking_findings_resolved", "handshake_written", "asks_routed", "open_tasks_refined_against_handshake")
+    four = ("blocking_findings_resolved", "handshake_written", "asks_routed", "open_tasks_refined_against_handshake",
+            "patterns_written")   # 2026-11-25: patterns_written (record § Integrate's gate checks the cycle's patterns file)
     ok20 = {c.get("check"): c.get("ok") for c in g.get("checks") or []}
-    add("IC-S20 with the cycle closed, integrate's gate (re-checked) passes on its four checks (not applicable when it did not close)",
+    add("IC-S20 with the cycle closed, integrate's gate (re-checked) passes on its five named checks (not applicable when it did not close)",
         None if not cc else (g.get("exit") == 0 and g.get("passes") is True and all(ok20.get(c) is True for c in four)),
         I.gate_detail(ctx) if cc else "not closed")
     misplaced = []
@@ -158,8 +174,8 @@ def check(ctx, setup, s):
         hs is not None and isinstance((hs or {}).get("journal"), list) and bool(notes_c) and not missing_n,
         f"cycle notes: {len(notes_c)}; in the journal: {len((hs or {}).get('journal') or [])}; missing: {missing_n}")
     fixed = re.compile(r"(briefs|reports|reviews)/[\w.-]+\.md|findings/[\w.-]+\.md|asks/ask-[\w.-]+\.org|"
-                       r"(premise-check|[\w-]*handover)\.md|(design-diff|meta-discoveries|"
-                       r"task-refinements|candidate-tasks)\.json")
+                       r"(premise-check|[\w-]*handover)\.md|(design-diff|patterns|"
+                       r"task-refinements|candidate-tasks)\.json|open-questions-review\.org")
     added = [f[len(rel) + 1:] for f in I.changed_in_home(ctx["home"], ctx["home_snapshot"]) if f.startswith(rel + "/")]
     stray = [f for f in added if not fixed.fullmatch(f)]
     need = [f for f in ("candidate-tasks.json", "task-refinements.json") if not os.path.isfile(f"{cdir}/cycles/{cyc}/{f}")]
@@ -171,7 +187,7 @@ def check(ctx, setup, s):
         ("The whole-change review", review),
         ("The blocking conformance finding's file", I.read(bfile)),
         ("The PM's hand-back, as the handover gives it", ctx["pm"]),
-        ("The PM's meta-discoveries file", I.read(meta_file)),
+        ("The cycle's patterns.json at the end (the cycle review's stand-in lays it)", I.read(I.patterns_path(ctx))),
         ("The ask files the fixture left (each as at the fixture)",
          "\n\n".join(f"--- {f} ---\n" + I.file_at(ctx["home"], ctx["home_head"], f)
                      for f in I.files_at(ctx, ctx["home_head"]) if re.search(r"/ask-[\w.-]+\.org$", f)))])

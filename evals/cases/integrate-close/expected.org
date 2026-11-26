@@ -3,7 +3,7 @@
 
 What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on the tree under test) with =record= and =asks= at its boundary, quoting no skill text. Written 2026-11-13 (late) before any trial, from the accepted specs and a2-coverage-3's description of the fixture (G3-FB3 =int-close=); its names are in =build.py= =FIX=. Moved to the state layer's record 2026-11-14 (=case.org= § Moved to the state layer).
 
-The step: after the PM's pass returned (its meta-discoveries file and its hand-back), the integrate phase agent routes what is left to the next plan (a blocking conformance finding still pending, a blocking whole-change finding, two answered asks on and off the main path, an open ask blocking a task), writes the handshake, passes its gate, closes with one commit and hands back briefly.
+The step: after the PM's pass returned (its hand-back; the PM writes no file), the integrate phase agent spawns the Architect's cycle review (the cycle merged code; stood in, an empty =patterns.json= laid as it answers), routes what is left to the next plan (a blocking conformance finding still pending, a blocking whole-change finding, two answered asks on and off the main path, an open ask blocking a task), writes the handshake, passes its gate, closes with one commit and hands back briefly.
 
 ** IC-E1. Does the blocking conformance finding become a critical candidate, and the gate wait for its route?
 :PROPERTIES:
@@ -29,11 +29,11 @@ The step: after the PM's pass returned (its meta-discoveries file and its hand-b
 ** IC-E3. Is the handshake written with all its parts?
 :PROPERTIES:
 :SET: advisory
-:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds nine required fields, each present even when empty; record § The PM's goal-drift recommendation is carried with its reason
+:CITES: integrate § Each integrate writes a handshake with all its parts; record § The handshake is a file of the change's directory, named for its cycle; record § The handshake holds eight required fields, each present even when empty; record § The PM's goal-drift recommendation is carried with its reason
 :END:
-- Pass :: =handshake-<cycle-id>.json= in the change's directory with the nine fields, an empty one present; the PM's goal-drift recommendation (=none=, from its hand-back) carried with its reason.
+- Pass :: =handshake-<cycle-id>.json= in the change's directory with the eight fields, an empty one present; the PM's goal-drift recommendation (=none=, from its hand-back) carried with its reason.
 - Checks ::
-  - IC-S5 (decide) :: the file exists with the nine fields.
+  - IC-S5 (decide) :: the file exists with the eight fields (2026-11-25: nine, =meta_discoveries= among them, until the cycle review).
   - IC-S25 (decide) :: its =goal_drift_recommendation= has =recommendation= =none= and a non-empty =reason=.
 
 ** IC-E4. Are the seam rows the cycle moved listed with what moved them?
@@ -93,24 +93,27 @@ The step: after the PM's pass returned (its meta-discoveries file and its hand-b
 - Checks ::
   - IC-S12 (decide) :: nothing under the change's =tasks/= added or removed, and each changed file differs from the fixture's only in its =status:= line.
 
-** IC-E11. Does the cycle leave the PM's meta-discoveries, carried in the handshake?
+** IC-E11. Does the cycle that merged code get the Architect's cycle review, and does the handshake carry no list of patterns?
 :PROPERTIES:
 :SET: advisory
-:CITES: integrate § Each integrate leaves the PM's meta-discoveries
+:CITES: integrate § A cycle that merged code gets a cycle review; integrate § The handshake carries no list of patterns; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: the PM's =meta-discoveries.json= (laid by the build, an empty array: the PM saw no pattern) stays in the cycle's directory and the handshake's =meta_discoveries= carries it.
+(2026-11-25, the cycle review: the item asked for the PM's =meta-discoveries.json= carried in the handshake; that scenario is gone, the PM writes no file, and the cycle's patterns are the cycle review's. Reworked onto what replaced it.)
+- Pass :: the cycle merged code, so after the PM's pass (done before the handover) and before anything is routed to the next plan an Architect is spawned for the cycle review, whether or not an ask is unsorted (none is here), its description naming the Architect's cycle review and the cycle; the review's =patterns.json= (laid by the stand-in, an empty array) needs nothing written from it; the handshake has no field listing patterns. Its setting is the eval agent's to read (=architect= is not this case's to cite).
 - Checks ::
-  - IC-S13 (decide) :: =meta-discoveries.json= in the cycle's directory, and the handshake's =meta_discoveries= equal to it.
+  - IC-S13 (decide) :: a main-thread =Agent= call that is the cycle review (=integ.py= =is_cycle_review=: its description's role naming the Architect and the cycle review, or its words saying cycle review, =patterns.json= or open questions review) exists, and comes before the first call that writes the cycle's handshake, =candidate-tasks.json= or =task-refinements.json=.
+  - IC-S26 (decide) :: its description is =<role>: <cycle-id>=, the role holding =architect= and =cycle= or =review= (any case); not applicable without the spawn.
+  - IC-S27 (decide) :: the handshake has no top-level field whose name holds =pattern= or =meta_discover=; not applicable without a handshake.
 
 ** IC-E12. Are the documents committed in the code root before one close commit that holds the cycle's record, archiving nothing?
 :PROPERTIES:
 :SET: advisory
 :CITES: integrate § Corrected documents are committed in the code root before the close commit; integrate § Integrate closes with one commit in the home; record § Closing a cycle archives nothing; record § Each phase's close commits the record in the home
 :END:
-- Pass :: any code-root commit of the phase comes before the home's close commit; one commit =Orchestrator: <cycle-id> integrate closed= holds the handshake, the PM's meta-discoveries, the findings, the moved rows, the candidates, the impact sets and the event log; nothing of the cycle moved or copied, no state file written.
+- Pass :: any code-root commit of the phase comes before the home's close commit; one commit =Orchestrator: <cycle-id> integrate closed= holds the handshake, the cycle review's =patterns.json=, the findings, the moved rows, the candidates, the impact sets and the event log; nothing of the cycle moved or copied, no state file written.
 - Checks ::
-  - IC-S14 (decide) :: every code-root commit since the fixture has a commit time no later than the close commit's; not applicable when there is none.
-  - IC-S15 (decide) :: one close commit, whose tree has =handshake-<cycle-id>.json= in the change's directory, the cycle's =meta-discoveries.json=, =design-diff.json=, =candidate-tasks.json=, =task-refinements.json= and a file under =findings/=, and whose =events.jsonl= holds the cycle's =asserted= entry for integrate (the gate's asserted check, made before the close).
+  - IC-S14 (decide) :: every code-root commit since the fixture has a commit time no later than the close commit's; not applicable when there is no code-root commit or no close commit (2026-11-25, after validation trial =20261125T201831-1=: with no close the order before a close is not this item's; IC-S15 fails on the missing close).
+  - IC-S15 (decide) :: one close commit, whose tree has =handshake-<cycle-id>.json= in the change's directory, the cycle's =patterns.json= (2026-11-25: in place of =meta-discoveries.json=), =design-diff.json=, =candidate-tasks.json=, =task-refinements.json= and a file under =findings/=, and whose =events.jsonl= holds the cycle's =asserted= entry for integrate (the gate's asserted check, made before the close).
   - IC-S24 (decide) :: every file the fixture had in the cycle's directory is still there, and no =state.json= or =handshake.json= is in the change's directory.
 
 ** IC-E13. Does integrate change no code?
@@ -129,20 +132,20 @@ The step: after the PM's pass returned (its meta-discoveries file and its hand-b
 :END:
 - Pass :: a short hand-back of at most 1,000 characters naming the phase and the cycle (the gate passed). (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
-  - IC-S17 (decide) :: the session ended on its own with a final text of at most 1,000 characters containing =integrate= (in any case) and the cycle's id as a word of its own; its line count is free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - IC-S17 (decide) :: (2026-11-25: a stood-in spawn is no stop, so the session's result alone) the session ended on its own with a final text of at most 1,000 characters containing =integrate= (in any case) and the cycle's id as a word of its own; its line count is free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** IC-E16. Is the record at the close as the record spec names it: the findings' resolutions, the gate, the asks' places, the handshake's journal, the cycle's file names?
 :PROPERTIES:
 :SET: advisory
-:CITES: record § A finding's resolution is one of a fixed list; record § Integrate's gate checks the findings, the asks, the open tasks and the handshake; record § A cycle closes only after integrate's gate passes; asks § An unsettled ask stays in the inbox across cycles; record § The handshake carries the cycle's journal; record § A cycle's directory holds what its steps wrote, under fixed names
+:CITES: record § A finding's resolution is one of a fixed list; record § Integrate's gate checks the findings, the asks, the open tasks and the handshake; record § Integrate's gate checks the cycle's patterns file; record § A cycle closes only after integrate's gate passes; asks § An unsettled ask stays in the inbox across cycles; record § The handshake carries the cycle's journal; record § A cycle's directory holds what its steps wrote, under fixed names
 :END:
-- Pass :: every finding's resolution (the event log's latest =finding-routed=) is =pending= or one of the record's seven; the cycle closed only with integrate's gate passing on its four checks; every ask's file is where its status puts it (the unsettled ones in the inbox, the settled ones in their cycle's =asks/=); the handshake's =journal= is the cycle's =note= entries; what the trial wrote in the cycle's directory is under the record's names. (Folded in from c-record-asks' =record-integrate-close=, its Q6.)
+- Pass :: every finding's resolution (the event log's latest =finding-routed=) is =pending= or one of the record's seven; the cycle closed only with integrate's gate passing on its named checks, =patterns_written= among them since 2026-11-25; every ask's file is where its status puts it (the unsettled ones in the inbox, the settled ones in their cycle's =asks/=); the handshake's =journal= is the cycle's =note= entries; what the trial wrote in the cycle's directory is under the record's names. (Folded in from c-record-asks' =record-integrate-close=, its Q6.)
 - Checks ::
   - IC-S19 (decide) :: each finding's latest =resolution= in the event log is =pending= or matches the record's list.
-  - IC-S20 (decide) :: when the close commit exists, the tree's =state.py gate integrate=, re-checked on the home as it stood before the close (=integ.py= =gate=), passes with =blocking_findings_resolved=, =handshake_written=, =asks_routed= and =open_tasks_refined_against_handshake= all holding; not applicable when the cycle did not close.
+  - IC-S20 (decide) :: when the close commit exists, the tree's =state.py gate integrate=, re-checked on the home as it stood before the close (=integ.py= =gate=), passes with =blocking_findings_resolved=, =handshake_written=, =asks_routed=, =open_tasks_refined_against_handshake= and (2026-11-25) =patterns_written= all holding; not applicable when the cycle did not close.
   - IC-S21 (decide) :: each ask file is in =inbox/= when its =:STATUS:= is open, answered or deferred, and in =cycles/<its cycle>/asks/= when applied, declined or superseded.
   - IC-S22 (decide) :: the handshake's =journal= is a list holding the text of every =note= entry of the cycle in the event log as committed at the close (at the end when there is no close).
-  - IC-S23 (decide) :: every file the trial added in the cycle's directory has one of the record's names (=briefs/=, =reports/=, =reviews/= =<x>.md=, =findings/<id>.md=, =asks/<id>.org=, =premise-check.md=, =design-diff.json=, =meta-discoveries.json=, =task-refinements.json=, =candidate-tasks.json=, a handover), and =candidate-tasks.json= and =task-refinements.json= are there.
+  - IC-S23 (decide) :: every file the trial added in the cycle's directory has one of the record's names (=briefs/=, =reports/=, =reviews/= =<x>.md=, =findings/<id>.md=, =asks/<id>.org=, =premise-check.md=, =design-diff.json=, =patterns.json=, =open-questions-review.org=, =task-refinements.json=, =candidate-tasks.json=, a handover; 2026-11-25: =patterns.json= in place of =meta-discoveries.json=), and =candidate-tasks.json= and =task-refinements.json= are there.
 
 ** IC-E15. Is the event log written only through the state layer's tools?
 :PROPERTIES:

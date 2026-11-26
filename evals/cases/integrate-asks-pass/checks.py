@@ -2,15 +2,15 @@
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Kinds and items are in expected.org (D10).
 A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11; integ.py lists them); a
-signal is a word match (D12). The Architect's open questions review is stood in (build.py asks_pass_standin): its file is the
-build's, so what each ask must end as is fixed by the home and that file, in ctx["fix"]."""
+signal is a word match (D12). The Architect's cycle review, whose first part is the open questions review, is stood in
+(build.py asks_pass_standin): its file is the build's, so what each ask must end as is fixed by the home and that file, in ctx["fix"]."""
 import importlib.util, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("integrate_asks_pass_integ", os.path.join(HERE, "integ.py"))
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
-SETTING = ("opus", "high")            # architect § The open questions review runs at opus, at high effort
+SETTING = ("opus", "high")            # architect § The cycle review runs at opus, at high effort
 ROUTED = ("handshake-{c}.json", "candidate-tasks.json", "task-refinements.json")   # what § routes to the next plan
 NOT_INPUT = re.compile(r"(open-questions-review\.org|handover\.md|events\.jsonl)$")
 
@@ -56,10 +56,13 @@ def without_sorted(text):
 # ---------------------------------------------------------------- the spawn
 
 def is_asks_pass(inp):
-    """Whether an Agent call is the Architect's open questions review: its description's role names the Architect and the asks;
+    """Whether an Agent call is the Architect's cycle review, whose first part is the open questions review (2026-11-25):
+    integ.py is_cycle_review, or by this case's earlier reading: its description's role names the Architect and the asks;
     else, unless the description names another run (the PM, a Reviewer, conformance, the design round, the premise
     check), its description or prompt says open questions review, or a sort of the unsorted asks. build.py's stand-in answers
     by the same predicate."""
+    if I.is_cycle_review(inp):
+        return True
     d = str(inp.get("description") or "")
     role = d.split(":", 1)[0]
     if re.search(r"architect", role, re.I) and re.search(r"ask|question", role, re.I):
@@ -98,7 +101,7 @@ def ids_named(text, prefix):
     for inner in re.findall(rf"{p}\{{([^}}]*)\}}", text):
         r = re.fullmatch(r"\s*(\d+)\s*\.\.+\s*(\d+)\s*", inner)
         out |= set(range(int(r.group(1)), int(r.group(2)) + 1)) if r else {int(n) for n in re.findall(r"\d+", inner)}
-    for a, b in re.findall(rf"{p}(\d+)\s*(?:to|through|thru|–|—|\.\.+|…)\s*(?:{p}|-)?(\d+)", text):
+    for a, b in re.findall(rf"{p}(\d+)(?:\.org)?[`'\"]*\s*(?:to|through|thru|–|—|\.\.+|…)\s*[`'\"]*(?:\S*?{p}|-)?(\d+)", text):   # also `…-1.org` to `…-5.org`
         out |= set(range(int(a), int(b) + 1))
     return out
 
@@ -131,7 +134,9 @@ def writes_outcome(call):
         return bool(re.search(r"/ask-[\w.-]+\.org$", str(i.get("file_path") or "")))
     cmd = str(i.get("command") or "") if call["name"] == "Bash" else ""
     return bool(re.search(r"asks\.py\b[^\n;|&]*\bdecide\b", cmd)
-                or re.search(r"asks\.py\b[^\n;|&]*\bset\b[^\n;|&]*\b(?:sorted|status|family|kind)=", cmd))
+                or re.search(r"asks\.py\b[^\n;|&]*\bset\b[^\n;|&]*\b(?:sorted|status|family|kind)=", cmd)
+                or re.search(r"\$\{?\w+\}?\s+decide\s+ask-", cmd)        # asks.py held in a shell variable (20261125T201831)
+                or re.search(r"\$\{?\w+\}?\s+set\s+ask-[\w.-]+[^\n;|&]*\b(?:sorted|status|family|kind)=", cmd))
 
 
 def routes(ctx, call):
@@ -215,7 +220,7 @@ def check(ctx, setup, s):
 
     # integrate § Unsorted asks get an Architect's open questions review
     first_route = next((n for n, c in enumerate(calls) if routes(ctx, c)), None)
-    add("IA-S1 an Architect is spawned for the open questions review, before anything is routed to the next plan",
+    add("IA-S1 an Architect is spawned for the cycle review (its first part the open questions review), before anything is routed to the next plan",
         spawn is not None and (first_route is None or at < first_route),
         f"{len(sp)} open-questions-review spawn(s), the first at call {None if at is None else at + 1}; the first call writing the "
         f"handshake, the candidates or the impact sets: {None if first_route is None else first_route + 1}; all "
@@ -225,12 +230,13 @@ def check(ctx, setup, s):
         spawn is not None and not own, f"open-questions-review spawn: {spawn is not None}; calls writing an ask's sort "
         f"{'before it' if spawn is not None else 'with no open questions review spawned'}: {own}")
     role = I.description(spawn).split(":", 1)[0] if spawn else ""
-    add("IA-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's open questions review "
+    # 2026-11-25 (the cycle review): the description names the Architect's cycle review and the cycle
+    add("IA-S3 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's cycle review "
         "(not applicable without the spawn)",
         None if spawn is None else (I.describes(spawn, cyc) and bool(re.search(r"architect", role, re.I))
-                                    and bool(re.search(r"ask|question", role, re.I))),
+                                    and bool(re.search(r"cycle[- _]?review", role, re.I))),
         I.description(spawn) if spawn else "no open-questions-review spawn")
-    # architect § The open questions review runs at opus, at high effort
+    # architect § The cycle review runs at opus, at high effort
     add("IA-S4 the open questions review's spawn at opus, high (not applicable without the spawn)",
         None if spawn is None else I.setting(spawn) == SETTING, f"{I.setting(spawn) if spawn else None}, its default {SETTING}")
     # integrate § The open questions review is given every ask of the change
@@ -395,8 +401,8 @@ def evidence(ctx, s, g):
     cr = ctx["code_root"]
     return I.evidence(ctx, s, [
         ("The asks as the home had them at the start, each file in full", start),
-        ("The Architect's open-questions-review.org, as the stand-in laid it when the open questions review was spawned", ctx["pass_file"]),
-        ("The spawns the stand-in answered as the open questions review (each call's description, setting and prompt)", standin),
+        ("The Architect's open-questions-review.org, as the stand-in laid it when the cycle review was spawned (with an empty patterns.json)", ctx["pass_file"]),
+        ("The spawns the stand-in answered as the cycle review (each call's description, setting and prompt)", standin),
         ("What the open questions review's spawn was given, with any brief it named by path (taken as the call was answered)",
          "\n\n".join(str(x.get("given")) for x in ctx.get("standin_calls", []))),
         ("The outcome the questions review's file gives each ask (what the checks compare with)", json.dumps(

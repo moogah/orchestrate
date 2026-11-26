@@ -19,8 +19,9 @@ Append at the bottom of the task body, after `## Out-of-scope` and before `## Ob
 ### User-resolved decisions
 - `<ask-id>` (`cycles/<cycle-id>/asks/<ask-id>.org`): <the ask file's readback, or the matched option label, verbatim>. **Implication for this task**: <one sentence>.
 
-### Meta-discoveries
-- `<kind>` / `<label>`: <implication-for-next-plan, reframed concretely for this task — one sentence>.
+### Patterns and directions
+- `pattern/<label>` (`cycles/<cycle-id>/patterns.json`): <the work the cycle review named for this task, in its words, and the files>. **Implication for this task**: <one sentence>.
+- PM direction: <the direction's `text`, verbatim>.
 
 ### Already-shipped inline fixes
 - `<finding-id>`: <one-line of what was fixed and where>. **Implication for this task**: <usually "step X is now no-op", "verify the fix held", or "this task no longer needs subtask Y">.

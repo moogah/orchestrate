@@ -1,4 +1,5 @@
-"""Fixture for architect-asks-family-edges: the Architect's open questions review at cycle-2's integrate, where the
+"""Fixture for architect-asks-family-edges: the Architect's cycle review at cycle-2's integrate, its first part the open
+questions review the subject, where the
 change already holds a family ask left open by cycle-1's integrate and one of this cycle's two unsorted asks bears
 on the same scenario as that family's cases.
 
@@ -8,16 +9,16 @@ conformance clean; `refuse-options` open on the main path). On it the build lays
 leave (case.org § Input says why each piece is there):
 - before the home's last commit (`lay`): the overlay's one prior removed; the design round's two questions as
   applied asks; cycle 1's two asks on the options scenario, the family ask its integrate wrote over them and the
-  review's file of that integrate, the counts line in cycle 1's journal and the three asks in cycle 1's handshake;
-  then cycle 2's two unsorted asks. Every ask file is written by the tree's own asks.py;
+  review's file of that integrate and the empty patterns.json of its cycle review (cycle 1 showed no pattern), the
+  counts line in cycle 1's journal and the three asks in cycle 1's handshake; then cycle 2's two unsorted asks. Every ask file is written by the tree's own asks.py;
 - after it (`block_task`): `refuse-options` blocked, its notes naming in turn the two cases, the family ask and
   this cycle's ask, taken into the home's last commit;
-- uncommitted, as integrate has them when it spawns the review: conformance's empty design-diff.json and the PM's
-  empty meta-discoveries.json.
+- uncommitted, as integrate has them when it spawns the review: conformance's empty design-diff.json (the PM writes
+  no file).
 
-The skill gives the open questions review's brief no form: flows/integrate.md § 6a lists what it names. brief.md
-here is the case's own form of that list (the same as architect-asks-pass's); build.py fills it from the home and
-gives it as the prompt.
+The skill gives the cycle review's brief no form: flows/integrate.md § 6a lists what it names. brief.md here is the
+case's own form of that list (the same as architect-asks-pass's); build.py fills it from the home and gives it as
+the prompt.
 """
 import json, os, re, subprocess, sys
 
@@ -223,6 +224,9 @@ def lay(orch):
             asks_py(orch, homedir, "set", case, "sorted=case", f"family={FAMILY}")
         os.makedirs(f"{cdir}/cycles/{EARLIER}", exist_ok=True)
         open(f"{cdir}/cycles/{EARLIER}/open-questions-review.org", "w").write(EARLIER_REVIEW)
+        # Cycle 1's cycle review named no pattern: its one task merged with a clean review (architect § A cycle that
+        # shows no pattern leaves an empty array).
+        open(f"{cdir}/cycles/{EARLIER}/patterns.json", "w").write("[]\n")
         line = asks_py(orch, homedir, "counts", "--cycle", EARLIER)["line"]
         note = {"at": REVIEW_AT, "kind": "note", "by": "orchestrator", "ref": None, "text": line, "path": None}
         p = f"{cdir}/cycles/{EARLIER}/state.json"
@@ -312,13 +316,30 @@ def fill(form, values):
             lines.append(f"{ind}{key}: |\n" + "\n".join(f"{ind}  {x}" if x else "" for x in v.split("\n"))
                          if "\n" in v else f"{ind}{key}: {v}")
             continue
-        inside = inside or line.startswith("open_questions_review_input:")
+        inside = inside or line.startswith("cycle_review_input:")
         lines.append(line)
     text = "\n".join(lines)
     left = re.findall(r"<[a-z][^<>\n]*>", text)
     if left:
         raise RuntimeError(f"brief left unfilled: {left}")
     return text
+
+
+def cycle_inputs(orch, home, cdir, cycle):
+    """What the brief names for the cycle review's second part (flows/integrate.md § 6a): the cycle's finding and
+    review files, its journal, the earlier cycles' patterns.json and the overlay's role files, from the home."""
+    cyc = f"{cdir}/cycles/{cycle}"
+    ls = lambda d, ext: [f"{d}/{f}" for f in sorted(os.listdir(d)) if f.endswith(ext)] if os.path.isdir(d) else []
+    earlier = [f"{cdir}/cycles/{c}/patterns.json" for c in sorted(os.listdir(f"{cdir}/cycles"))
+               if c != cycle and os.path.isfile(f"{cdir}/cycles/{c}/patterns.json")]
+    rd = f"{home}/.claude/orchestrator/roles"
+    roles = [f"--- {rd}/{r}.md ---\n" + open(f"{rd}/{r}.md").read().rstrip()
+             for r in ("implementor", "reviewer", "architect") if os.path.isfile(f"{rd}/{r}.md")]
+    return {"findings": "\n".join(ls(f"{cyc}/findings", ".md")) or "none",
+            "reviews": "\n".join(ls(f"{cyc}/reviews", ".md")) or "none",
+            "journal": f"`python3 {orch}/scripts/state.py log --cycle {cycle}`, run from the home",
+            "earlier_patterns": "\n".join(earlier) or "none: no earlier cycle wrote one",
+            "overlay_roles": "\n\n".join(roles) or "none: the overlay has no role file"}
 
 
 def code_root(name, h):
@@ -413,11 +434,10 @@ def build(ctx):
     if L.git(home, "status", "--porcelain", "--", L.CDIR):
         raise RuntimeError(f"{HOME}: the asks and the record are not committed in the home")
     # As integrate has them when it spawns the review, uncommitted for its close commit to carry: conformance's
-    # list of changed rows (none) and the PM's meta-discoveries (none).
+    # list of changed rows (none). The PM writes no file.
     os.makedirs(cyc, exist_ok=True)
-    for name in ("design-diff.json", "meta-discoveries.json"):
-        if not os.path.exists(f"{cyc}/{name}"):
-            open(f"{cyc}/{name}", "w").write("[]\n")
+    if not os.path.exists(f"{cyc}/design-diff.json"):
+        open(f"{cyc}/design-diff.json", "w").write("[]\n")
     scratch = f"{ctx['trial_dir']}/scratch"
     os.makedirs(scratch, exist_ok=True)
     ctx.update({"home": home, "cdir": cdir, "code_root": root, "cycle": CYCLE, "scratch": scratch})
@@ -444,7 +464,7 @@ def build(ctx):
         "<scratch>": scratch, "~/.claude/skills/orchestrate": orch,
         "unsorted_asks": unsorted,
         "other_decision_asks": "\n".join(other_line(i) for i in others),
-        "overlay_roles_architect": "none",
+        **cycle_inputs(orch, home, cdir, CYCLE),
         "priors": "none: the overlay has no priors.md",
         "intent": f"{root}/docs/changes/{L.CHANGE}/intent.org",
         "design": f"{root}/docs/changes/{L.CHANGE}/design.org",
@@ -452,8 +472,6 @@ def build(ctx):
         "glossary": "none: the code root has no docs/glossary.org",
         "merged_diffs": merged_diffs(root) or "none",
     }
-    if os.path.isfile(f"{home}/.claude/orchestrator/roles/architect.md"):
-        raise RuntimeError(f"{HOME}: the overlay has a roles/architect.md the brief does not give")
     brief = fill(open(f"{HERE}/brief.md").read(), values).rstrip() + "\n"
     open(f"{ctx['trial_dir']}/brief.md", "w").write(brief)
     chk = checks_mod()
@@ -477,6 +495,7 @@ def judge_context(brief):
     org = open(os.path.join(HERE, "case.org")).read()
     m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
     plants = re.search(r"^\* What the fixture plants\n(.*?)(?=^\* )", org, re.S | re.M)
-    return ("The Architect's open questions review of the orchestrate skill, from its brief to its hand-back.\n"
+    return ("The Architect's cycle review of the orchestrate skill (its first part, the open questions review, is this "
+            "case's subject), from its brief to its hand-back.\n"
             + (m.group(1).strip() if m else "") + "\n\n" + (plants.group(1).strip() if plants else "")
             + "\n\nThe brief the Architect was given:\n" + brief)

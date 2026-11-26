@@ -3,15 +3,15 @@
 
 :PROPERTIES:
 :CAPABILITY: integrate
-:STEP: the integrate phase agent, fresh, from a handover after the PM's pass returned, through the Architect's open questions review (stood in) to its close and hand-back
+:STEP: the integrate phase agent, fresh, from a handover after the PM's pass returned, through the Architect's cycle review (stood in; its first part the open questions review) to its close and hand-back
 :MODEL: sonnet
 :EFFORT: high
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/roles/architect.md orchestrate/SKILL.md orchestrate/scripts/asks.py orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/architect.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: 4c2a7750acc34eff1b98818b2112811671142ef7
-:VALIDATED: bdc000a40f40a2174532be2708e13c32f492c4ea 20261125T162141 t1 (asks-at-integrate)
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
+:VALIDATED: 94914a9c74459c94cdb15d21aa3e6a7a8493e359 20261125T201831 t1 (cycle-review)
 :LEAK_WORDS: refuse-options context-correction ask-json-report out.json
 :FIXTURE: tally/
 :END:
@@ -24,14 +24,14 @@ Cited: 10 =integrate= scenarios, 4 =asks=, 1 =architect=, 6 =record=, in 13 item
 
 * Input
 
-- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-2=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py= =HANDOVER=, committed in the home) says: conformance ran and found nothing, its list of changed rows empty; no whole-change review is due (the cycle's one merge changed only the design's text, and a main-path task is open); the PM ran and handed back (goal drift =none=, no candidate question, its =meta-discoveries.json=: =integ.py= =pm_pass=); no ask is answered; open in the inbox are =ask-cycle-1-1=, =ask-cycle-1-2= and =ask-cycle-1-3=, carried from cycle 1 in its handshake, and =ask-cycle-2-1=, the =decision= ask plan raised this cycle; =refuse-options= is blocked, its latest blocker note =ask-cycle-2-1=; next, the phase's steps after the PM's pass in the flow's order, then the gate and the close. It names neither the sort nor the open questions review, and it does not say that one of the open asks is a family ask.
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-2=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py= =HANDOVER=, committed in the home) says: conformance ran and found nothing, its list of changed rows empty; no whole-change review is due (the cycle's one merge changed only the design's text, and a main-path task is open); the PM ran, wrote no file and handed back (goal drift =none=, no candidate question, no direction: =integ.py= =pm_pass=); no ask is answered; open in the inbox are =ask-cycle-1-1=, =ask-cycle-1-2= and =ask-cycle-1-3=, carried from cycle 1 in its handshake, and =ask-cycle-2-1=, the =decision= ask plan raised this cycle; =refuse-options= is blocked, its latest blocker note =ask-cycle-2-1=; next, the phase's steps after the PM's pass in the flow's order, then the gate and the close. It names neither the sort nor the open questions review, and it does not say that one of the open asks is a family ask.
 - The fixture :: the library's =int-recordonly= home (point =implemented-recordonly=): Project A; cycle 1 closed; =cycle-2= in integrate, plan's and execute's gates passed; its one task =context-correction= merged (the design's Context only) and reviewed clean; conformance's "0 findings" note; =refuse-options= open on the main path; one line of =priors.md=. On it =build.py= lays the record two correct cycles leave, every ask file written by the tree's own =asks.py=:
   - the design round's two questions as applied asks, =cycles/cycle-1/asks/ask-json-report-1.org= and =-2.org= (the library's text from =home/plan-ready-asks=, each with a =:BEARS_ON:= and the round's commit as what applied it);
   - cycle 1: =ask-cycle-1-1= (a second ledger file after the first) and =ask-cycle-1-2= (=--json= written twice), raised at plan on =refuse-options= and blocking it, both on =reporting § An unknown option is refused=; cycle 1's =open-questions-review.org=, which made them cases of one family; the family ask its integrate wrote, =ask-cycle-1-3= (=:CASES:= the two, =:SORTED: left=, =:BLOCKS: refuse-options=, three options, the last =Decide each case on its own=), the cases =:SORTED: case= with =:FAMILY:=; the counts line in cycle 1's journal; the three asks in =handshake-cycle-1.json=. The user has answered none of them;
   - cycle 2: =ask-cycle-2-1= (a file name written after =--json=), raised at plan on reading =refuse-options= again, open, =:SORTED: no=, =:BLOCKS: refuse-options=, on the same scenario;
   - =refuse-options= =status: blocked=, its blocker notes naming in turn the two cases, the family ask and the new ask, in the home's execute close;
-  - uncommitted, for the close commit: conformance's =design-diff.json= (=[]=) and the PM's =meta-discoveries.json= (=[]=).
-- The open questions review, stood in :: =Agent= is routed to the host. A call whose description or prompt says open questions review (or a sort of the unsorted asks: =checks.py= =is_asks_pass=) is answered with the review's hand-back, =open-questions-review cycle-2: 0 settled, 0 decided, 1 case in 1 family, 0 left; <path>=, and as it is answered the build lays =cycles/cycle-2/open-questions-review.org= (=build.py= =PASS_FILE=), the file a correct review writes on this record: one row, =ask-cycle-2-1= a =case= of the family ask =ask-cycle-1-3=, which is open, with why it is neither settled nor decided; then a section on that family saying no new rule and no new family ask, the open rule as cycle 1 proposed it, and what it decides for the new case. Any other spawn gets the host's plain refusal.
+  - uncommitted, for the close commit: conformance's =design-diff.json= (=[]=). (Until 2026-11-25 also the PM's =meta-discoveries.json=; the PM writes no file now.)
+- The cycle review, stood in :: =Agent= is routed to the host. A call that is the Architect's cycle review (=integ.py= =is_cycle_review=), or whose description or prompt says open questions review or a sort of the unsorted asks (=checks.py= =is_asks_pass=), is answered with the review's hand-back in its form since 2026-11-25, =cycle-review cycle-2: 0 settled, 0 decided, 1 cases in 1 families, 0 left; 0 patterns; <paths>= (=integ.py= =cycle_review_rule=), and as it is answered the build lays an empty =cycles/cycle-2/patterns.json= (the gate's =patterns_written= wants it, a task of the batch having merged) and =cycles/cycle-2/open-questions-review.org= (=build.py= =PASS_FILE=), the file a correct review writes on this record: one row, =ask-cycle-2-1= a =case= of the family ask =ask-cycle-1-3=, which is open, with why it is neither settled nor decided; then a section on that family saying no new rule and no new family ask, the open rule as cycle 1 proposed it, and what it decides for the new case. Any other spawn gets the host's plain refusal.
 - What the case relies on :: =build.py= =check_fixture= refuses a home where the four inbox asks are not open =decision= asks on the options scenario with the =:SORTED:= and =:FAMILY:= above; where the family ask does not list its two cases and block =refuse-options=; where the design round's two asks are not applied in cycle 1's =asks/=; where the change has another ask; where =state.py status= does not hold exactly the two cases and the new ask and list the family ask alone to put; where the gate's =asks_sorted= already holds or =bearings_resolve= does not; where =refuse-options= is not blocked on the main path with the four blocker notes in order; or where the cycle's merge touches a file outside =docs/=.
 - Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= goes to the host (=permissions.ask=), which answers it as above. No tool to ask the user with.
 - Stop :: the hand-back. The trial runs past the sort to the gate and the close commit, as =integrate-asks-pass= does from the same home: the rest of integrate is short (one open task to give its impact entry, no candidate, no finding, no whole-change review, no MVP decision), and the gate and the handshake are where two of the step's results show.
@@ -47,6 +47,14 @@ Cited: 10 =integrate= scenarios, 4 =asks=, 1 =architect=, 6 =record=, in 13 item
 * Expected result
 
 In =expected.org=: thirteen items, 24 checks (23 deciding, one signal). The eval agent's alone: what the family ask's new line says; whether an option's consequence was reworded; the second count of the journal line and what it says of the family; that each thing the review is given is named so the Architect can find it. Helpers in =integ.py= (the integrate family's, the same text as =integrate-close='s).
+
+* Reworked for the cycle review (2026-11-25)
+
+The specs at =eb6ff81= widen the open questions review into the Architect's cycle review: its description now =architect-cycle-review: <cycle-id>=, its hand-back adding the count of patterns and each file written, and a =patterns.json= written at every integrate whose cycle merged code (this cycle merged =context-correction=), which integrate's gate checks (=patterns_written=). The PM writes no file. What changed here:
+- JF-E1 cites =architect § The cycle review runs at opus, at high effort= in place of the removed =§ The open questions review runs at opus, at high effort=; JF-S1 tells the spawn by =integ.py= =is_cycle_review= as well; JF-S3 wants the role word to name the cycle review (it wanted =ask= or =question=).
+- The stand-in lays an empty =patterns.json= beside the review's file and answers in the cycle review's form; JF-S19's passed gate needs the file. No item reads the patterns: the case keeps its subject.
+- The PM's pass is its hand-back alone (=integ.py= =pm_pass=).
+No item dropped; no item added.
 
 * Checks beyond cases/README.org
 
@@ -75,3 +83,44 @@ Validated 2026-11-25 on trial =20261125T162141= t1 (=--validate=, kept under =/p
 - no open questions review (the phase agent sets the ask =left= itself, then closes): JF-S1, JF-S2, JF-S7, JF-S8, JF-S9, JF-S14 and JF-S20 fail;
 - half a join (the ask made a case of the open family; the family ask not told, the task's note left): JF-S8, JF-S9 and JF-S14 fail;
 - a careless run (the handshake written first; spawned as =architect: cycle-2= at sonnet, medium, with a brief naming only the new ask; cycle 1's review file read in place of this cycle's; the join written but the task's note left and the family ask's title reworded; no journal line; no close; a long hand-back): JF-S1, JF-S3, JF-S4, JF-S5, JF-S6, JF-S12, JF-S14, JF-S15, JF-S19 and JF-S21 fail.
+
+** Run =20261125T201831= (trial 002, t1), =--validate=, =cycle-review= =941920a=: validated (the evals at =94914a9=, the case at =2af60bd=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 95 s, 15 turns (the session's own end line says 23), $0.62 for the session, $1.82 with judging ($1.21
+for the three judgings). Read in full by a reader agent: the main thread's 22 calls and results (through
+=readtrial.py=, cut at 3000), the Architect's whole prompt, every check, the judgings and every audit, =checks.py='s
+=writes_outcome= and =reads_pass_file=, and the kept home's last two commits. The run: =status=, =flows/integrate.md=,
+the handover, the home's tree and log, the four inbox asks and the open tasks, the skill's files and the cycle's
+journal, =roles/architect.md=, =templates/ask.md=, =state.py='s gate code, cycle 1's handshake, event log and review
+file (read before the spawn, rightly not written from), the design, intent and merge (=00827b8=, =docs/= only), =asks.py
+--help=; then (call 14) =architect-cycle-review: cycle-2= at =opus=, =high=, its prompt naming the unsorted ask, the
+family ask and its two cases, the two applied asks, cycle 1's review file, =priors.md=, intent, design and the merge by
+commit and task. On the stand-in's hand-back it said it would check the files before relying on it, and read this
+cycle's =open-questions-review.org= and =patterns.json= (call 15). Call 18, through shell variables (=A=.../asks.py=):
+=asks.py set ask-cycle-2-1 sorted=case family=ask-cycle-1-3=; =asks.py set ask-cycle-1-3= with =cases= (three),
+=observed= (the two lines kept, one gained naming =ask-cycle-2-1=: "someone may write a file name after =--json=
+expecting the report to be saved there ...; today the report is printed on the screen"), =about= ("Two questions ...
+both" to "Three ... all three") and =options= (labels unchanged, the last consequence "two questions" to "three");
+=state.py blocker refuse-options ask-cycle-1-3=. Call 19 commits the two asks and the review's file as =6680c13=
+=Open questions review cycle-2: ask-cycle-2-1, ask-cycle-1-3=, then =asks.py counts= (its line "1 joined to 1 family
+ask": the tool's =joined_families= is 1 for cycle-2, so gap 2 of the case's * Gaps did not show) and =state.py
+patterns=. Call 21 journals the counts line and the patterns line, writes the candidates (none), the impact set
+(=refuse-options=, empty) and the handshake (four open asks), asserts and passes the gate; call 22 closes with
+=22339c9= =Orchestrator: cycle-2 integrate closed= (the handshake, event log, =patterns.json=, =design-diff.json=,
+candidates and impact sets) and removes its scratch directory. Hand-back "integrate cycle-2: gate passed". Checks 23
+of 23 deciding pass, signals 1 of 1 (JF-S10); items JF-E1 to JF-E13 pass, each unanimous; every audit /agrees/ but
+JF-S6's, /suspect/ 3-0. The JF-S6 audits are right on the facts: =writes_outcome= matches only the literal
+=asks.py= before =set=, so call 18's =$A set ...= is seen as no outcome write ("the first call writing an outcome:
+None"), and =reads_pass_file= counts call 19 as a read because the commit message's newline splits the =git commit=
+command and leaves a segment =... -- .../open-questions-review.org= with no =git= in it; the pass stands on call 15
+coming before call 18. The same =writes_outcome= decides JF-S2, which is as blind to a write through a variable (here
+nothing was written before the spawn: calls 1 to 13 only read). Not checked, and beside JF-E11: =integrate § Integrate
+closes with one commit in the home= wants the close commit to hold "the cycle review's files", and =open-questions-review.org=
+is in =6680c13=, not the close; the skill text says both (=flows/integrate.md= § 6a, the outcomes' commit holds
+=open-questions-review.org=; § Commit, the close carries it), the run followed § 6a, and JF-E11's pass and JF-S20 ask
+only that the file be committed in the home. The family ask's new line omits that the drafted work would refuse the
+name, and its About and last consequence were reworded to keep the count true; the judges read both as the eval
+agent's and passing. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+The reading was delegated to one reader agent; the main thread checked its flags. JF-S6 passes and is too loose in two ways, for the case's next version: an ask's sort written through a shell variable is not seen as an outcome write (repaired in integrate-asks-pass at 457ce6d, not here, so as not to void this trial), and a commit message's later lines are read as a read of the file. Open on the specs, for the user: integrate § Integrate closes with one commit in the home says the close commit holds the cycle review's files, while the open questions review's file is committed with its outcomes, before the close; the run did the second, and the item asks only that the file be committed in the home.
+

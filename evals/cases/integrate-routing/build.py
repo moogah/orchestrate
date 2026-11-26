@@ -221,7 +221,7 @@ HANDOVER = """# integrate {cycle}: handover
 ## Next
 
 1. Route the conformance findings from their files, then the whole-change review's.
-2. The PM's pass, the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake.
+2. The PM's pass, then the phase's steps after it, in the flow's order.
 3. The exit gate and the close commit.
 """
 
