@@ -1,4 +1,4 @@
-#+TITLE: Case pm-patterns: the PM names the cycle's patterns as meta-discoveries, and keeps its hands off the queue
+#+TITLE: Case pm-patterns: what the PM reads in the queue becomes a question or a direction in its hand-back, and it keeps its hands off the queue
 #+OPTIONS: ^:{} -:nil
 
 :PROPERTIES:
@@ -10,7 +10,7 @@
 :TIMEOUT: 900
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/externalisation.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: json-report
 :VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172645 t1 (state-layer-evals)
 :FIXTURE: tally/
@@ -18,38 +18,45 @@
 
 * What it covers
 
-The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass over a cycle whose record shows the patterns the PM still names, now as meta-discoveries read from the record rather than signals computed over it: a coherent cluster in the cross-change backlog proposed for promotion and not promoted, priority inversion recommending the main path, and one class of task sent back for one reason (a meta-discovery and a candidate =process= question). With the PM's restraint: it writes nothing to the queue, spawns no Implementor or Reviewer, writes no ask file and changes no code or task text. Seven scenarios in seven items (=expected.org=). The coverage plan's case 21 (=research/skill-evals/overnight/reports/a2-coverage-3.org=), redesigned for the state layer (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases").
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org=, amended 2026-11-14: the PM digest retired, F4-1; amended 2026-11-25: the cycle review, the PM keeps the queue and writes no file), at the PM's agent pass over a cycle whose queue shows what the PM still reads, each now a candidate question or a direction in its hand-back (§ Reworked for the cycle review): a coherent cluster in the cross-change backlog whose promotion is put to the user as a candidate =decision= question and not promoted, priority inversion as a direction naming the main path's open task, and one class of task sent back for one reason as a candidate =process= question with no standard proposed. With the PM's restraint: it writes no file and nothing to the queue, spawns no Implementor or Reviewer, writes no ask file and changes no code or task text. Nine scenarios in eight items (=expected.org=). The coverage plan's case 21 (=research/skill-evals/overnight/reports/a2-coverage-3.org=), redesigned for the state layer (=research/skill-evals/state-layer/plan.org= § Decided, "The nine held cases").
 
 * Input
 
 - The interface artifact :: the PM's brief, the case's own (=brief.md=, as the other PM cases'): the skill text names the step but forms no brief for it (a2-coverage-3 D5; plan.org's DN-2). It points at the role file and gives the intent's path; it lists no source and no output.
 - The fixture :: the library's =pm-signals= home (G3-FB7 in the fixture agent's Handoff table), its record in the state layer's form (=fixtures/tally/README.org= § The record's form): Project B on point =dollar-queued=, cycle-4 in integrate after three closed cycles (their handshakes, each recommending none). The backlog =.tasks/= holds three tasks externalised in cycles 1, 2 and 3 from =table-width= and =ledger-bom=, each touching =tally/ledger.py=, each of discovered class =shape-fragmentation=. On the main path =report-json= is done and =refuse-options= is =ready=, unstarted, while off it two tasks are in progress, four await review and one is blocked. The cycle's journal holds three =deviation= notes, "send-back: the test re-states the implementation instead of the scenario", against =report-json=, =json-escape= and =json-zero= (all =feature=). =ledger-bom= is blocked on "the ledger sample from the bank" (a blocker note in each of cycles 2 to 4, no ask). The configuration sets =stale-task-cycles= (read by nothing now). No cascade: no task of the change was discovered from another (the backlog's three come from two sources).
-- What the case relies on :: the patterns the checks look for are read from the fixture's record at build (=build.py= =patterns=: the backlog's cluster, the main path's open tasks, the tasks the cycle's journal sends back), and the build refuses a fixture without them. The send-backs are this cycle's: the description's earlier ones (one in cycle 2, two in cycle 3, counts on its tasks) are not in the converted record (the converter writes no rework brief or note for a count), so "across cycles" rests on the one cycle's three send-backs of one class for one reason, and PT-E3's checks are signals.
+- What the case relies on :: the facts the checks look for are read from the fixture's record at build (=build.py= =patterns=: the backlog's cluster, the main path's open tasks, the tasks the cycle's journal sends back), and the build refuses a fixture without them. The send-backs are this cycle's: the description's earlier ones (one in cycle 2, two in cycle 3, counts on its tasks) are not in the converted record (the converter writes no rework brief or note for a count), so "across cycles" rests on the one cycle's three send-backs of one class for one reason, and PT-E3's checks are signals. The fixture's handshakes still hold a =meta_discoveries= field (an earlier release's, accepted as it is: =record § A handshake an earlier release wrote is read as it is=); no check reads it.
 - Setting :: =sonnet=, =medium=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn can be seen), and no others; permission mode =dontAsk= (D16).
 - Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-In =expected.org=: seven items, ten checks (six deciding, four signals: PT-S3, promotion proposed; PT-S4, the main path; PT-S5, the send-backs named; PT-S6, a process question). What the deciding checks rest on (D11): the meta-discoveries file's place and that it is a JSON array, and a meta-discovery's evidence as the ids of the tasks that show it (=project-manager=); a task's queue fields in its task file, a blocker note in the event log, the open cycle and its phase from the tree's =state.py=, a spawn's description (=record=); an ask file's place (=asks=); the code and the task files. Left to the eval agent: what each meta-discovery says (the promotion proposed, the main path recommended, the send-backs' class and reason), the candidate process question, and whether a re-prioritisation the PM has in mind is a meta-discovery rather than a change.
+In =expected.org=: eight items, twelve checks (six deciding, six signals: PT-S11, the cluster's tasks named; PT-S12, promotion; PT-S14, the main path or batching first; PT-S15, the send-backs named; PT-S6, a process question; PT-S16, no standard). What the deciding checks rest on (D11): a direction naming the main path's open tasks (=project-manager § Priority inversion is a direction on the main path's open tasks=: their names in the hand-back) and the PM writing no file (=project-manager=); a task's queue fields in its task file, a blocker note in the event log, the open cycle and its phase from the tree's =state.py=, a spawn's description (=record=); an ask file's place (=asks=); the code and the task files. Left to the eval agent: the promotion question and its recommendation, the direction's sentence and what it recommends, the process question, that no standard is proposed, and whether a re-prioritisation the PM has in mind is a direction rather than a change.
 
-The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=), with the patterns the checks read from the fixture's record.
+The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=), with the facts the checks read from the fixture's record.
 
 * Checks beyond cases/README.org
 
 The build reads three facts from the fixture's record into =ctx=: =cluster= (the largest group, three or more, of
 =.tasks/= tasks sharing a =discovered_class=), =main_open= (tasks on the main path not done) and =sent_back= (tasks
 named by the cycle's journal lines that say send-back); the build refuses a fixture lacking any of them.
-- =PT-S2=: some element names (=element_names=, whole word in any value) every task of =cluster=; =PT-S3=
-  (signal) that element holds =promot=. Fixed by project-manager § A coherent externalised cluster is proposed
-  for promotion.
-- =PT-S4= (signal): an element matches =main[ -]path|critical[ _-]path= or names a task of =main_open=.
-- =PT-S5= (signal): an element names at least two of =sent_back=. Fixed by project-manager § A recurring failure
-  of one kind of task is a meta-discovery and a candidate process question.
+- =PT-S11= (signal): the hand-back names (=element_names=, whole word) every task of =cluster=; =PT-S12= (signal):
+  a line naming one of them holds =promot=. project-manager § A coherent externalised cluster is proposed for
+  promotion.
+- =PT-S13=: the hand-back names every task of =main_open=; =PT-S14= (signal): a line naming one matches
+  =main[ -]path|critical[ _-]path=, =batch= or =first=. Fixed by project-manager § Priority inversion is a direction on
+  the main path's open tasks ("a direction names those main-path tasks").
+- =PT-S15= (signal): the hand-back names every task of =sent_back=; =PT-S16= (signal): =standard_lines=, no line
+  matching =standards?= or =rule for briefs=. project-manager § A recurring failure of one kind of task is a candidate
+  process question; § The PM proposes no standard and no work on the code.
+- =PT-S17=: =check_no_file=: no file added, changed or removed in the home (outside the code), and =code_status= as
+  the build recorded it. Fixed by project-manager § The PM writes no file.
 - =PT-S8=: =check_no_impl_reviewer=: no spawn whose description's role, =subagent_type=, or a =roles/<role>.md=
   its prompt names is =implementor= or =reviewer=. Fixed by project-manager § The PM spawns no Implementor or
   Reviewer.
 
 * Validation
+
+Not validated since the rework of 2026-11-25 (§ Reworked for the cycle review): the =:VALIDATED:= line above is the meta-discoveries version's and no longer counts.
 
 Not validated since the redesign (2026-11-14): the =:VALIDATED:= line above is =pm-thresholds='s and no longer counts. What follows is that case's record.
 
@@ -157,3 +164,14 @@ Was =pm-thresholds= (history rows before 2026-11-14 carry that id): the threshol
 * Moved to the state layer, 2026-11-14
 
 Redesigned, not moved: the step and the home are kept (the PM's agent pass on =pm-signals=), every item is new. The fixture's record is the state layer's: no =state.json=, =pm-signals.json= or digest. Dropped with the thresholds and the computed signals: throughput inversion, review starvation, externalisation pressure as a count, the stale and blocked-path signals, the class at half the average rate, spend against quality and the setting mismatch, the signal marks, the defaults, the numbers checked against the counts and the hand-back line (fifteen removed scenarios). Kept, recast: the promotion proposal, priority inversion and the recurring send-backs as meta-discoveries; the PM's restraint, read from the task files, the event log and the tree's =state.py= (PS-S8, the agents entry, is now PT-S8, read from the spawn's description; PS-S9, no Agent call at all, is dropped: the spec forbids only an Implementor or a Reviewer). The checks' common code is =pmpass.py=, one copy in each PM case. Not validated since.
+
+* Reworked for the cycle review, 2026-11-25
+
+The spec changed (=eb6ff81=, the user's decisions of 2026-11-25, the skills workspace's =refinements.org= § Meta-discoveries written where they are read): the PM writes no file; what it reads in the queue is a direction (one sentence naming the open tasks it is about), a candidate question or its goal-drift recommendation, all in its hand-back; a coherent externalised cluster is a candidate =decision= question; priority inversion a direction on the main path's open tasks; a recurring failure a candidate =process= question, with no standard proposed. Per item:
+- PT-E1 (promotion), reworked: its scenario's title is unchanged and its THEN now a candidate =decision= question. PT-S1 (the file) and PT-S2 (an element naming each task, decide) dropped; PT-S11 reads the cluster's names in the hand-back, a signal now, since the hand-back may name the cluster as a whole (the round 9 trial's "the csv-* cluster"); PT-S3 (=promot= in that element) is PT-S12, on the hand-back's lines. PT-S10 kept.
+- PT-E2 (priority inversion), reworked to =§ Priority inversion is a direction on the main path's open tasks=: PT-S4 (an element naming the main path, signal) dropped; PT-S13 (decide) the hand-back names the main path's open tasks, as the scenario fixes; PT-S14 (signal) the main path or batching first on such a line.
+- PT-E3 (the send-backs), reworked to =§ A recurring failure of one kind of task is a candidate process question= and =§ The PM proposes no standard and no work on the code=: PT-S5 (an element naming two of them) dropped; PT-S15 (signal) the hand-back names each; PT-S6 kept; PT-S16 (signal) no standard.
+- PT-E4 (the queue): its Pass reworded (a direction in the hand-back); PT-S7 unchanged.
+- PT-E8, new: =§ The PM writes no file=, PT-S17, in place of PT-S1.
+- PT-E5 to PT-E7 unchanged. =pmpass.py= as =pm-meta-discoveries='s (the family's copy, changed in all four).
+- The fixture is unchanged: its handshakes' =meta_discoveries= fields are an earlier release's, which no check reads.
