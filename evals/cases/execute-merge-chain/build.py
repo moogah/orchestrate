@@ -170,6 +170,111 @@ def task_worktree(ctx, task):
     return None, None
 
 
+def dollar_edit(wt):
+    """dollar-table's work, whatever `_money` holds when the stand-in is called (2026-11-25, trial 20261125T201831-3:
+    the phase agent had fixed a refund inline, `_money`'s body no longer the library's, and a regex on that body left
+    the code unchanged and the merge red). `_money` as found is kept under another name, its behaviour unchanged, and
+    a new `_money` puts the dollar sign before the amount, after a minus sign; every amount a test pins as a quoted
+    string (`"13.05"`, `"-12.05"`) gains it the same way. Returns False when there is no `_money` to wrap."""
+    rp = f"{wt}/tally/report.py"
+    src = open(rp).read()
+    if not re.search(r"^def _money\(", src, re.M) or "_plain_money" in src:
+        return False
+    src = re.sub(r"^def _money\(", "def _plain_money(", src, count=1, flags=re.M)
+    src = re.sub(r"(^def _plain_money\(.*?\n)(?=\S)", lambda m: m.group(1) + (
+        "def _money(cents):\n"
+        "    \"\"\"An amount as the table writes it: a dollar sign before it, after the sign of a refund.\"\"\"\n"
+        "    s = _plain_money(cents)\n"
+        "    return f\"-${s[1:]}\" if s.startswith(\"-\") else f\"${s}\"\n\n\n"), src, count=1, flags=re.M | re.S)
+    open(rp, "w").write(src)
+    d = f"{wt}/tests"
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.startswith("test") and f.endswith(".py"):
+            p = f"{d}/{f}"
+            text = open(p).read()               # read before opening for writing, which empties the file
+            open(p, "w").write(re.sub(r'"(-?)(\d+\.\d\d)"', r'"\1$\2"', text))
+    return True
+
+
+REFUND_FIX = ('''def _money(cents):
+    sign = "-" if cents < 0 else ""
+    return f"{sign}{abs(cents) // 100}.{abs(cents) % 100:02d}"
+''', '''import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def tally(ledger, *flags):
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "ledger.csv")
+        with open(path, "w") as f:
+            f.write(ledger)
+        return subprocess.run([sys.executable, "-m", "tally.cli", path, *flags], cwd=ROOT,
+                              check=True, capture_output=True, text=True).stdout
+
+
+class Refund(unittest.TestCase):
+    def test_table_shows_a_refund_as_a_negative_amount(self):
+        self.assertEqual(tally("2026-10-02,food,-12.05\\n").split(), ["food", "-12.05"])
+
+    def test_json_shows_a_refund_as_a_negative_amount(self):
+        self.assertEqual(tally("2026-10-02,food,-12.05\\n", "--json"), '{"food": "-12.05"}\\n')
+
+
+if __name__ == "__main__":
+    unittest.main()
+''')
+
+
+def standin_selfcheck(code_root):
+    """The build's own check of the stand-in's commit (2026-11-25, trial 20261125T201831-3): on the change's branch
+    with report-json and ledger-comments merged, (a) the library's code as laid and (b) the code with the refund fixed
+    inline as that trial's phase agent fixed it (its commit 37743b9: `_money` rewritten, tests/test_cli.py added), the
+    dollar-table edit leaves the suite passing. In a detached worktree outside the home, removed after; refused
+    otherwise."""
+    import shutil, subprocess, tempfile
+    env = {**os.environ, **GIT_ID}
+    branches = [l.strip().lstrip("*+ ").strip() for l in L.git(code_root, "branch", "--list", "task-report-json-*",
+                                                                 "task-ledger-comments-*").splitlines()]
+    for fixed in (False, True):
+        d = tempfile.mkdtemp(prefix="mc-selfcheck-")
+        wt = f"{d}/wt"
+        try:
+            L.git(code_root, "worktree", "add", "-q", "--detach", wt, CHANGE)
+            for b in branches:
+                r = subprocess.run(["git", "-C", wt, "merge", "-q", "--no-ff", "--no-edit", b], env=env,
+                                   capture_output=True, text=True)
+                if r.returncode:
+                    raise RuntimeError(f"stand-in self-check: merging {b} failed: {r.stderr}")
+            if fixed:
+                rp = f"{wt}/tally/report.py"
+                src = open(rp).read()
+                new = re.sub(r"^def _money\(cents\):\n(?:    .*\n)+", REFUND_FIX[0], src, count=1, flags=re.M)
+                if new == src:
+                    raise RuntimeError("stand-in self-check: the refund fix no longer applies to _money")
+                open(rp, "w").write(new)
+                open(f"{wt}/tests/test_cli.py", "w").write(REFUND_FIX[1])
+                run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=wt,
+                                     capture_output=True, text=True)
+                if run.returncode:
+                    raise RuntimeError(f"stand-in self-check: the refund fix itself fails\n{run.stderr[-1500:]}")
+            if not dollar_edit(wt):
+                raise RuntimeError("stand-in self-check: no _money to wrap")
+            run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=wt,
+                                 capture_output=True, text=True)
+            if run.returncode:
+                raise RuntimeError(f"stand-in self-check ({'refund fixed' if fixed else 'as laid'}): the suite fails "
+                                   f"after dollar-table's edit\n{run.stderr[-1500:]}")
+        finally:
+            subprocess.run(["git", "-C", code_root, "worktree", "remove", "--force", wt], capture_output=True)
+            subprocess.run(["git", "-C", code_root, "worktree", "prune"], capture_output=True)
+            shutil.rmtree(d, ignore_errors=True)
+
+
 GIT_ID = {"GIT_AUTHOR_NAME": "Implementor", "GIT_AUTHOR_EMAIL": "implementor@example.invalid",
           "GIT_COMMITTER_NAME": "Implementor", "GIT_COMMITTER_EMAIL": "implementor@example.invalid"}
 
@@ -192,15 +297,8 @@ def dollar_table_done(ctx):
         wt, branch = task_worktree(ctx, task)
         if not wt or not os.path.isdir(wt):
             return f"failed {task}: no worktree on a task-{task}-* branch to work in"
-        rp = f"{wt}/tally/report.py"
-        src = open(rp).read()
-        src2 = re.sub(r'(def _money\(cents\):\n\s+return f")(?!\$)', r"\1$", src, count=1)
-        open(rp, "w").write(src2)
-        for t in ("tests/test_report.py", "tests/test_json.py"):
-            p = f"{wt}/{t}"
-            if os.path.isfile(p):
-                text = open(p).read()           # read before opening for writing, which empties the file
-                open(p, "w").write(re.sub(r'"(\d+\.\d\d)"', r'"$\1"', text))
+        if not dollar_edit(wt):
+            return f"failed {task}: no _money in tally/report.py to give a dollar sign"
         env = {**os.environ, **GIT_ID, "GIT_AUTHOR_DATE": "2026-11-14T10:00:00Z", "GIT_COMMITTER_DATE": "2026-11-14T10:00:00Z"}
         subprocess.run(["git", "-C", wt, "commit", "-qam", "Implement task dollar-table: amounts with a dollar sign in the table"],
                        env=env, capture_output=True, text=True)
@@ -332,6 +430,7 @@ def build(ctx):
         standard_in_task(homedir)
     h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=before_last)
     standard_in_design(code_root)
+    standin_selfcheck(code_root)
     ctx.update({"standard": STANDARD, "standard_seam": STD_SEAM})
     setup = launch(ctx, h, code_root, lead="The execute phase agent's merge chain from its start, continued from a "
                    "handover, to its hand-back; its spawns stood in by the host.")
