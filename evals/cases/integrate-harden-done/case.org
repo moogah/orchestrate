@@ -9,8 +9,8 @@
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/roles/architect.md
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215758-1 t1 (state-layer-evals)
@@ -25,8 +25,9 @@
 - The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (=FIX= =pm_handback=), and the routing, the handshake and the close are next.
 - The fixture :: the library's =hardened= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch (=change.json='s =from=); the intent at =mvp=, its MVP ask answered =harden= and applied in an earlier cycle; the harden task merged this cycle; on the hardening list, the entry drafted into it with =:TASK:= and one the answer left with =:LEFT:=; an earlier record correction to a spec (=Pinned by:=) and a prose correction; =reviews/whole-change.md= of this cycle with no blocking finding.
 - What the case relies on :: =build.py= reads the worked and left entries and the record corrections from the fixture, and refuses one without a workspace branch, without both kinds of entry, without a record correction, with the intent not at =mvp= or already done, or without this cycle's whole-change review.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
-- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+- The cycle review, stood in (2026-11-25) :: the cycle merged code (the harden task), so the Architect's cycle review is owed after the PM's pass. =Agent= is routed to the host: a call =integ.py= =is_cycle_review= tells is answered by =cycle_review_rule= (an empty =patterns.json= laid in the cycle's directory as the call is made, no ask being unsorted; the review's hand-back). Any other spawn gets the host's plain refusal.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= through the host (=permissions.ask=).
+- Stop :: the hand-back (until 2026-11-25 an Agent call stopped the trial, D15; the cycle review is now due before the gate's =patterns_written= can hold).
 
 * Expected result
 
@@ -49,6 +50,10 @@ headings of entries with =:LEFT:=), =ctx["rc"]= (each record correction's =sha=,
 - HD-S7 :: the workspace branch's (=ctx["from"]=) tip has the subject exactly =Merge json-report=, two parents, the
   second the change branch's tip; and =git diff --name-only <main0> main=, outside =.orchestrator/=, =.claude/= and
   =.tasks/=, is empty. Scenario: integrate § A done change merges into its workspace integration branch.
+
+* Reworked for the cycle review, 2026-11-25
+
+The specs of =eb6ff81=: the PM writes no file, and the cycle review is owed at every integrate whose cycle merged code, its =patterns.json= checked at the gate (=patterns_written=). No item cited a removed scenario. The PM's pass gives its hand-back alone (=integ.py= =pm_pass=, no =meta-discoveries.json=); the handover's step 2 names no step; the stop at any spawn becomes a stand-in for the cycle review (* Input), so the close the items read can pass its gate; HD-S9 reads the session's result whatever was stood in (=integ.py= =finished=). Not validated since.
 
 * Validation
 
