@@ -442,10 +442,10 @@ def test_parse_assignments_reads_a_list_field_as_commas_or_json(raw, want):
 def test_set_takes_a_list_written_with_commas(run, repo):
     """The drawer holds a list as `a, b`; `set` takes it written the same way, or as JSON."""
     run("add", json.dumps(ASK))
-    code, out, err = run("set", "ask-cycle-1-1", "cases=ask-cycle-1-2,ask-cycle-1-3", "blocks=refuse-options")
+    code, out, err = run("set", "ask-cycle-1-1", "cases=ask-cycle-1-2,ask-cycle-1-3", "blocks=task-a")
     assert code == 0, err
     text = (repo / out["path"]).read_text()
-    assert ":CASES: ask-cycle-1-2, ask-cycle-1-3\n" in text and ":BLOCKS: refuse-options\n" in text
+    assert ":CASES: ask-cycle-1-2, ask-cycle-1-3\n" in text and ":BLOCKS: task-a\n" in text
     code, out, err = run("set", "ask-cycle-1-1", "blocks=t1, t2", 'cases=["ask-cycle-1-4"]')
     assert code == 0, err
     text = (repo / out["path"]).read_text()
@@ -464,12 +464,12 @@ def test_set_on_a_family_ask_with_commas_as_written_in_a_trial(run, repo):
     """The command an agent wrote in an eval trial (templates/ask.md § Families), refused before."""
     for _ in range(3):
         run("add", json.dumps(ASK))
-    code, out, err = run("set", "ask-cycle-1-3", "cases=ask-cycle-1-1,ask-cycle-1-2", "blocks=refuse-options",
+    code, out, err = run("set", "ask-cycle-1-3", "cases=ask-cycle-1-1,ask-cycle-1-2", "blocks=task-a",
                          'observed={"happened": true, "evidence": "two cases in one cycle"}')
     assert code == 0, err
     _, inbox, _ = run("inbox")
     fam = {a["id"]: a for a in inbox["asks"]}["ask-cycle-1-3"]
-    assert fam["cases"] == ["ask-cycle-1-1", "ask-cycle-1-2"] and fam["blocks"] == ["refuse-options"]
+    assert fam["cases"] == ["ask-cycle-1-1", "ask-cycle-1-2"] and fam["blocks"] == ["task-a"]
 
 
 REC = {**ASK, "recommendation": {"option": "Do nothing", "why": "the scenario already says so"},
