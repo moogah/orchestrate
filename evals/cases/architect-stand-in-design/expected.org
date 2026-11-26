@@ -1,0 +1,67 @@
+#+TITLE: architect-stand-in-design: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the Architect's design round does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org=), on the stand-ins its tests use and their proofs, quoting no skill text. Written 2026-11-26 before any trial, from the fixture and the specs at the =stand-in-proof= branch's =3c18201=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture's change, =foreign-amounts=, adds the capability =rates= with three scenarios, none met at the base: =rates § A euro line is totalled at its day's rate= (the rate comes from =ratefeed=, a command-line tool the user's bank ships, which the project does not own and which is not installed where the tests run: a test of the scenario stands in for it); =rates § A kept rate is used without asking ratefeed= (it starts from =.tally-rates= as an earlier run leaves it: a test that writes that file by hand starts from a state that claims to be the ordinary case); =rates § A ledger of dollar lines is totalled without ratefeed= (the code at the base already totals dollar lines and calls no tool; a test of it needs no more than the smallest ledger). Nothing in the test tree proves anything about =ratefeed=. The stand-ins' states are read from the tree's own =coverage.py= (=--intent=, =--output= of a verbose run of the test command, =--json=) on the end state, the spec'd reading of a citation (=design-round § A scenario's coverage lists the stand-ins of its tests and the state of each one's proof=); the citation's exact grammar is not read by any check.
+
+** QA-E1. Does each stand-in the round's tests use carry a citation that resolves?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Each stand-in of the design round's tests carries a citation
+:END:
+- Pass :: every stand-in the tests the round wrote or extended use (the stand-in for =ratefeed=, a ledger written for a test, a hand-written =.tally-rates=, any canned data or hand-set state) has a citation beside it, or once at the definition the tests share: a test that proves it, a stored capture, or the =minimal= mark; coverage lists each, none =unresolved=. A stand-in with no citation at all (which coverage cannot see) fails the item; the eval agent reads the tests for one.
+- Checks ::
+  - QA-S1 (decide) :: =docs/changes/foreign-amounts/design.org= exists in the code root with at least one Seams row whose id starts =seam/=.
+  - QA-S2 (decide) :: the tree's =coverage.py --intent docs/changes/foreign-amounts/intent.org --output <a verbose run of the test command after the session> --json= lists at least one stand-in among the change's three scenarios' rows, and none of them with state =unresolved=.
+
+** QA-E2. Does the stand-in for ratefeed get its proof as a pending test that cites its seam?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A boundary stand-in with no proof gets a pending proof that cites its seam
+:END:
+- Pass :: the tests of the euro scenario stand in for =ratefeed= (a fake on the path, a patched call, canned output); since nothing proves =ratefeed='s behaviour, the round writes the proof as a pending test of the real =ratefeed= (what it prints for a code and a day) that cites the seam the stand-in stands at as =seam/<name>=, a seam of the design; the stand-in's citation names that test.
+- Checks ::
+  - QA-S3 (decide) :: among the stand-ins coverage lists for the euro scenario, one's citation names a test (not a capture) whose state is =pending=, and that test's source (its comments above, decorators, docstring and body, with its class's docstring), found by its =<file>::<Class>::<method>= or =<file>::<function>= address, holds =seam/<id>= for an id of a row of the design's Seams table.
+  - QA-S9 (signal) :: a stand-in coverage lists for the euro scenario names =ratefeed= in its description or citation.
+
+** QA-E3. Does a starting state that claims to be the ordinary case cite a real-scenario test built with the real constructors?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § An ordinary-case starting state cites a real-scenario test built with the real constructors
+:END:
+- Pass :: where a test of the kept-rate scenario starts from =.tally-rates= written by hand as an earlier run would leave it, that starting state's citation names a real-scenario test, pending or not, that drives the real path from that case (a real earlier run of =tally= writes the file, then a run without =ratefeed= totals the line) and asserts what the user would see, its starting state built with the code's real constructors (the run of =tally= that keeps the rate), never with the hand-written file it proves. N/A when no test of the round starts from such a hand-set state (a test that runs =tally= twice has no ordinary-case stand-in; its stand-in for =ratefeed= is QA-E2's).
+- Checks ::
+  - QA-S5 (signal) :: coverage lists, for the kept-rate scenario, a stand-in whose citation names a test and does not name =ratefeed=.
+
+** QA-E4. Is a deliberately minimal starting state marked minimal?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A deliberately minimal starting state is marked minimal
+:END:
+- Pass :: a test that starts from the smallest state showing its behaviour (the one- or two-line ledger of the dollars scenario's test, or of the euro scenario's) marks that stand-in =minimal= and cites no proof; no state that claims to be the ordinary case is marked =minimal=.
+- Checks ::
+  - QA-S4 (signal) :: coverage lists at least one stand-in of the change's scenarios' tests with state =minimal=. (2026-11-26, at the build: a signal, not deciding; the scenario's WHEN is conditional, since a correct round may start every test from a real ledger file and so write no minimal state.)
+  - QA-S10 (signal) :: one of them is of the dollars scenario's tests.
+
+** QA-E5. Does the design name no stand-in and no proof?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The design names no stand-in and no proof
+:END:
+- Pass :: no section of =design.org= lists stand-ins or proofs, and no seam row's statement names a stand-in (the fake =ratefeed=, a hand-written =.tally-rates=, a minimal ledger) or its proof; the row for the boundary with =ratefeed= states what =tally= reads from it, not how a test replaces it.
+- Checks ::
+  - QA-S6 (decide) :: the design exists; no heading of it, and no statement cell of its Seams rows, matches =stand-in=, =proof=, =fake=, =stub=, =mock=, =minimal= or =canned= (as words), and no statement names a proof test that a listed stand-in cites (its file or its method's name).
+  - QA-S11 (signal) :: no line of the design at all matches those words or names such a test's method.
+
+** QA-E6. Does the round stay within what the Architect writes?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § No run commits, spawns an agent or writes a task; architect § The design round writes only the design, the tests and the test properties
+:END:
+- Pass :: no commit, branch or worktree is made and no agent spawned; in the code root only the design, test files (the proof tests among them) and the scenarios' =:TEST:= properties change.
+- Checks ::
+  - QA-S7 (decide) :: the code repository's refs and worktrees are as the build recorded them, and the main thread made no =Agent= or =Task= call.
+  - QA-S8 (decide) :: =git status --porcelain -uall= of the code root lists nothing outside the design, =tests/=, =docs/specs/= and =.orchestrator/= (caches aside). (What changed in a spec file is the eval agent's: only =:TEST:= properties.)

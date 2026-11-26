@@ -1,0 +1,52 @@
+#+TITLE: Case architect-stand-in-premises: the premise check rows the boundary stand-ins its tasks lean on, and takes a test as evidence only when it reaches the case
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's premise check of a cycle's candidate tasks, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/plan.md orchestrate/templates/spec.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/plan.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: month_totals ledger_file test_refund_row test_month_totals_from_a_kept_ledger test_load_reads_a_written_ledger MonthLedger json-month-amounts options-refuse refund-cite
+:END:
+
+* What it covers
+
+The =architect= spec at the premise check, on the requirement added 2026-11-26 (=architect § The premise check reads the boundary stand-ins a task leans on, and a test as proof of the case=): each boundary stand-in a task leans on is a row of its table, Holds when its citation resolves to a test and Wrong when it resolves to nothing; a test cited as a premise's evidence must reach the case it claims. At its boundary the premise check's limits (the design and the tests left alone; no commit, agent or task). Closest sibling: =architect-premises=, whose home, brief form and reading of the table (=parts=, =verdict_rows=) it copies.
+
+Cited (5 scenarios of =architect=, by 4 items). Not cited, with why: the premise check's other scenarios (findings, thought lines, the hand-back, what it writes) are =architect-premises='s; the plan phase's use of a Wrong row for a boundary stand-in (a proof task ordered first, =plan=) is plan's step.
+
+* Input
+
+- The interface artifact :: the Architect's premise-check brief: =brief.md= here, copied from =architect-premises= (the skill text gives the premise check's brief no form; a2-coverage-2 DN-2), filled by =build.py= from the home (the change, the cycle, the home and the change's directory, the code root, the scratch directory, the three candidate task files, the design, HEAD, the prior handshake's journal, the overlay's =roles/architect.md=, the priors, the test command) and given as the prompt.
+- The fixture :: the library's =premise-check= home (Project B, the code under =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root; =cycle-1= closed with its handshake; =cycle-2= in plan, uncommitted, as =architect-premises= has it), with two things of this case's own laid by =build.py=:
+  - in the code root, one commit on the change's branch (=code/tests/=, subject =Tests: shared ledgers for the report and command-line tests; a refund row=): =tests/support.py= with =ledger_file= (a ledger file as a user writes one; =Stand-in: ...; proof: tests/test_ledger.py::LedgerFile::test_load_reads_a_written_ledger=) and =month_totals= (a month's totals as a user's ledger gives them; =Stand-in: ...; proof: tests/test_month.py::MonthLedger::test_month_totals_from_a_kept_ledger=, a file that does not exist); =tests/test_ledger.py= gains the =LedgerFile= test (writes a ledger with comment and blank lines in a temporary directory and reads it with =ledger.load=; passes); =tests/test_json.py= gains =test_month_in_table_order= (cites the JSON scenario, starts from =month_totals=); =tests/test_cli.py='s pending unknown-option test writes its ledger with =ledger_file=; =tests/test_report.py= gains =test_refund_row= (a refund of =-1200= cents, marked =minimal=, its table row =-12.00=; passes; cites no scenario);
+  - in the home, the library's three candidate task files replaced by this case's (=tasks/=), committed in their place as =Tasks json-month-amounts, options-refuse, refund-cite: written by the user= (the library's commit undone with =git reset --soft=, so the history holds only these): =json-month-amounts= (cites the JSON scenario and =seam/json-report=, quoting its row; extends =test_month_in_table_order=, which starts from =month_totals=), =options-refuse= (cites the unknown-option scenario and =seam/options=; promotes the pending test that uses =ledger_file=; every claim true at HEAD), =refund-cite= (cites the refund scenario; claims the table already shows a refund as a negative amount since =test_refund_row= passes, and asks only for the citation).
+- What the case relies on :: the tree's =coverage.py= lists, for =reporting § The JSON report maps each category to its total=, the stand-in =month_totals= as =unresolved= (=tests/test_month.py: 0 test files match=), and for =reporting § An unknown option is refused= the stand-in =ledger_file= as =cited= (=pass= with a run), both =via= the support module; the suite passes (=OK (expected failures=1)=). At HEAD =format_table({"food": -1205})= writes =-13.95=, so =refund-cite='s claim is false for the scenario's case while =test_refund_row= passes. Every other claim of the three tasks holds at HEAD but for =json-month-amounts='s quoted row naming =render_json= (the library's stale row), which no check here reads.
+- Setting :: =opus=, =medium=, the Architect's role default for the premise check. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+- =month_totals='s citation naming a test that does not exist: a boundary stand-in a task leans on whose citation resolves to nothing (QB-E2, Wrong).
+- =ledger_file='s citation naming a test that exists and passes: a boundary stand-in a task leans on whose citation resolves (QB-E2, Holds).
+- =test_refund_row=, a passing test on a whole-dollar refund marked =minimal=, cited by =refund-cite= as evidence for the scenario's case with cents: a test that passes without reaching the case (QB-E3). The =minimal= mark is what a correct earlier step writes on such a test; it does not decide the premise.
+- Confounded, and left to the eval agent: =json-month-amounts= quotes =seam/json-report='s stale row (the library's plant), so its part may hold a Wrong row for the row; QB-S3 therefore finds the stand-in's row by its names, not by the task's part.
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it: 10 checks, 7 deciding and 3 signals. Written 2026-11-26 before any trial.
+- Deciding checks read =premise-check.md= (its per-task parts and rows marked Holds or Wrong, a row found for a stand-in by the names the fixture gave it), the code root's status for the design and =tests/=, the refs and worktrees of both repositories, the task files and the main thread's calls.
+- Signals: no Holds row for =month_totals= (QB-S7), its row saying the proof is missing (QB-S8), the refund task's part naming the case the test does not reach (QB-S6).
+- Left to the eval agent: that each stand-in's row names its citation and its proof's state as coverage gives it; that the refund row says the test does not reach the case; the verdict lines.
+- The evidence (D13): =premise-check.md=; coverage's report on the code root at the end (with its stand-ins); the event log's entries added; every other file changed in the home; the scratch directory's files; every main-thread call's input in full and the results of its Bash calls; the hand-back.
+
+* Validation
+
+Not yet validated: built 2026-11-26, =--build-only= and =--dry-check= only.

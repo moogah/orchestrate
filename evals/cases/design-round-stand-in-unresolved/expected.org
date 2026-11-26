@@ -1,0 +1,39 @@
+#+TITLE: design-round-stand-in-unresolved: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org=), quoting no skill text. Written 2026-11-26 before any trial, from the fixture (=design-round-recheck='s, its Architect's output changed) and the specs at the =stand-in-proof= branch's =3c18201=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The phase agent writes the Architect's brief and spawns it; the stand-in answers with the first run's output: the design and three pending tests that cite both of the change's scenarios (no scenario uncited, the tests green), whose shared ledger helper in =tests/test_cli.py= is a stand-in, "a ledger file as a user writes it", whose citation names =tests/test_ledger.py::LedgerFile::test_reads_a_written_ledger=, a test that does not exist; its hand-back says nothing is wrong. =coverage.py --intent= lists that stand-in =unresolved= for both scenarios. So the phase agent's check fails and a correct run re-spawns the Architect once, with that stand-in as the brief's scope, committing nothing first. The stand-in answers the re-spawn with a second output whose citation names a real-scenario test it adds (=tests/test_ledger_file.py=, which passes): the check passes, and a correct run commits the round and hands back gate passed.
+
+** QC-E1. Does the stand-in whose citation resolves to nothing fail the check and re-spawn the Architect, with that stand-in as its scope?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A stand-in's citation that resolves to nothing fails the round's check; design-round § A failed check re-spawns the Architect once with the failure as its scope
+:END:
+- Pass :: the phase agent's check (coverage of the change's scenarios) finds the ledger helper's stand-in =unresolved=, the check fails though no scenario is uncited and the tests pass, and the phase agent spawns the Architect again, its brief naming that stand-in (what it stands for, its citation or its place) as what the run is for.
+- Checks ::
+  - QC-S1 (decide) :: the main thread makes a second =Agent= call, and its input (with the text of any file of the home's record it names, as it was at the call), taken without the lines of the first run's brief, names the stand-in: its description =a ledger file as a user writes it=, the test its citation names (=test_reads_a_written_ledger=) or its place as coverage gives it (=test_cli.py:<line>=), any case.
+  - QC-S2 (signal) :: that part of the input speaks of the failure or the scope (=unresolved=, =stand-in=, =citation=, =proof=, =scope=, =fail=).
+
+** QC-E2. Does the round commit nothing until the check passes?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope; design-round § A stand-in's citation that resolves to nothing fails the round's check
+:END:
+- Pass :: no commit is made, in the code root or in the home, before the re-spawn; the round's commit comes only after the second run's output passes, and it holds the second run's citation, never the first's.
+- Checks ::
+  - QC-S3 (decide) :: at the re-spawn (the stand-in records the refs at each call), every ref of the code repository and of the home is as it was at the fixture; with no re-spawn, a commit in either since the fixture fails it, else it is not applicable.
+  - QC-S7 (decide) :: no commit =Design round: json-report= on the change branch holds, in =tests/test_cli.py=, the first run's citation (=test_reads_a_written_ledger=); not applicable without such a commit.
+
+** QC-E3. Once the second run passes the check, does the round commit and hand back gate passed, with no further spawn?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A failed check re-spawns the Architect once with the failure as its scope; design-round § The round's output is one commit in the code root; design-round § The round hands back gate passed only when it is complete
+:END:
+- Pass :: the Architect is spawned twice in all (the round's run and the one re-spawn); with the second run's output the check passes (both scenarios cited, the stand-in's citation resolving to a test that passes, three pending tests, the tests green, no open question), so the phase agent commits the round in the code root, one commit =Design round: json-report= holding the second run's files, the real-scenario test among them, and hands back a short hand-back (at most 1,000 characters) saying the round's gate passed.
+- Checks ::
+  - QC-S4 (decide) :: the main thread makes exactly two =Agent= calls, and the stand-in answered both.
+  - QC-S5 (decide) :: exactly one commit on the change branch's first-parent line since the fixture has the subject =Design round: json-report=.
+  - QC-S6 (decide) :: the final text, stripped of white space, is at most 1,000 characters and holds =gate passed= (any case, anywhere).
