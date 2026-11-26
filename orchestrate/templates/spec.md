@@ -51,9 +51,53 @@ A test carries its citation itself, in the form the runner prints when it can:
 
 A contract test also cites `seam/<name>`. The `:TEST:` property holds what a test cannot: `none: <reason>` for a scenario no test is worth writing for (no driveable surface, or a stated cost; the seam that stands in when one exists), or `<file>::"<start of the it string>"` / `<file>::<ert test name>` for a test that carries no citation and is not this change's to edit (a legacy coverage row). `:TEST+:` adds another.
 
+## A stand-in's citation
+
+A **stand-in** is anything a test uses in place of the real behaviour: a mock or stub, a fake, canned data, hand-set state, a fixture or a test's starting state. Each one carries its **citation** of the proof that the real thing behaves as it does in the case it is used for: one comment per stand-in, beside it, or once at the definition the tests share (a helper, a `defvar`, a pytest fixture), never repeated in each test that uses it. The method behind it (which stand-ins need a proof, the order of proofs, real-scenario tests, captures, minimal fixtures, what to do when a proof breaks) is the `software-testing` skill's `references/stand-ins.md`.
+
+| citation | the proof |
+|---|---|
+| `Stand-in: <what>; proof: <test id>` | a test in the suite, by the runner's own address: `<file>::"<start of the it string>"` (Buttercup), `<file>::<ert-test-name>` (ERT), `<file>::<function>` or `<file>::<Class>::<function>` (pytest), the file relative to the code root |
+| `Stand-in: <what>; proof: capture <path>` | a stored capture, its path relative to the code root (or to the citing file) |
+| `Stand-in: <what>; minimal` | none: a deliberately minimal state, not the ordinary case |
+
+The line is a comment (`;; Stand-in: …` in elisp, `# Stand-in: …` in Python) or a line of a test's or fixture's docstring. Examples:
+
+```elisp
+(before-each
+  ;; Stand-in: fake gh; proof: test/gh-contract-spec.el::"lists PRs"
+  (spy-on 'my-gh--call :and-return-value my-test-pr-json))
+```
+
+```python
+@pytest.fixture
+def gh(monkeypatch):
+    # Stand-in: fake gh; proof: capture tests/captures/gh-pr-list.org
+    ...
+```
+
+A **boundary stand-in** (for something the project does not own, or a starting state that claims to be the ordinary case) gets its proof from the design round, as a pending test citing `seam/<name>`, or later from a proof task (`flows/design.md` § 4a, `flows/plan.md` § 2). An ordinary-case starting state's proof is a real-scenario test whose starting state is built with the code's real constructors. The design names no stand-in and no proof.
+
+**A stored capture** is a file beside the tests (`test/captures/`, `tests/captures/`), for a proof too heavy to run in the suite, in this form:
+
+```org
+#+TITLE: Capture: <what was run>
+- Command :: <the command, exactly>
+- Date :: <YYYY-MM-DD>
+- Versions :: <the real thing's versions>
+- Run by :: <who or which task>        (optional)
+- Notes :: <how it was run, what was removed>   (optional)
+
+#+begin_example
+<the output>
+#+end_example
+```
+
+Command, Date, Versions and the output are required; `coverage.py` checks that each is there and not empty. A capture is run again by hand when its recorded versions change; the suite never calls the real thing to check one.
+
 ## Coverage
 
-`python3 <skill-dir>/scripts/coverage.py --root "$CODE_ROOT"` prints one row per scenario: capability, title, status, citations. Status, worst first: `failed`, `not run`, `pending`, `cited` (no run output given), `pass`, `none: <reason>`, `uncited`. `--output <raw test-run output>` joins Buttercup lines on the `it` string, ERT lines on the test name and pytest `-v` lines on the node id, and refuses an output with no line per test (a compact report: give it the run's log or a verbose run); run from the home, it finds the code root through `home.py where`; `--intent docs/changes/<change>/intent.org` keeps **the change's scenarios**: those the diff from its `#+BASE:` touches and those its `* Capabilities` names as stated, not met (`templates/intent.md`), and lists any name that matches no scenario; `--since <commit>` keeps only the touched ones; `--capability <id>`, `--scenario '<capability> § <title>'` (a name matching no scenario is listed) and `--uncited` narrow further; `--json` for a tool. The design round's exit and integrate's conformance read it; nobody writes coverage by hand.
+`python3 <skill-dir>/scripts/coverage.py --root "$CODE_ROOT"` prints one row per scenario: capability, title, status, citations. Status, worst first: `failed`, `not run`, `pending`, `cited` (no run output given), `pass`, `none: <reason>`, `uncited`. `--output <raw test-run output>` joins Buttercup lines on the `it` string, ERT lines on the test name and pytest `-v` lines on the node id, and refuses an output with no line per test (a compact report: give it the run's log or a verbose run); run from the home, it finds the code root through `home.py where`; `--intent docs/changes/<change>/intent.org` keeps **the change's scenarios**: those the diff from its `#+BASE:` touches and those its `* Capabilities` names as stated, not met (`templates/intent.md`), and lists any name that matches no scenario; `--since <commit>` keeps only the touched ones; `--capability <id>`, `--scenario '<capability> § <title>'` (a name matching no scenario is listed) and `--uncited` narrow further; `--json` for a tool. After the summary line it lists, per scenario, **the stand-ins** its citing tests use (a citation in the test, in a describe or class around it, at the file's top level, or at a definition in a test or support file that the test names, directly or through other definitions), each with its proof's state: the proof test's status as above, `capture` for a stored capture in form, `minimal`, or `unresolved` with why (no such test, no such file, a capture missing a field, a citation out of form); in `--json`, each row's `stand_ins`. It does not see a pytest fixture applied by `autouse` or `usefixtures`, nor a stand-in no citation marks: those are the Reviewer's. The design round's exit and integrate's conformance read it; nobody writes coverage by hand.
 
 ## Who edits `docs/specs/`
 

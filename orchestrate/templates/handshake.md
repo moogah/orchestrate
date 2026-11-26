@@ -26,7 +26,7 @@ Integrate writes it; the state layer only checks it. `state.py gate integrate` f
   "goal_drift_recommendation": { "recommendation": "none | revise | split | abandon | continue", "reason": "<one line>" },
   "task_refinements": [
     { "task": "<change-dir>/tasks/open/<name>.md",
-      "impact": [ { "channel": "design-diff | pattern | user-resolved-ask | inline-fix | premise-wrong", "ref": "<id>" },
+      "impact": [ { "channel": "design-diff | pattern | user-resolved-ask | inline-fix | premise-wrong | proof", "ref": "<id>" },
                   { "channel": "direction", "ref": "pm/<cycle-id>", "text": "<the PM's direction, verbatim>" } ],
       "obsolescence_flagged": false }
   ],
