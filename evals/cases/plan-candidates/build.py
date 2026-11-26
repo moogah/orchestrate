@@ -1,6 +1,7 @@
 """Fixture for plan-candidates: two cycles of the change closed, the newest handshake carrying follow-up
-candidates and meta-discoveries; a hardening list and no harden answer; a task the user wrote; the cross-change
-backlog with older items. The plan phase agent is spawned for the change's next cycle; its first spawn, the
+candidates (and, since 2026-11-25, no meta-discoveries: the build takes the library's out); a standard cycle 2's
+integrate wrote under seam/json-report, with its confirmation; a hardening list and no harden answer; a task the user
+wrote; the cross-change backlog with older items. The plan phase agent is spawned for the change's next cycle; its first spawn, the
 premise check, is answered by a stand-in that lays the check's table (every claim holds, no finding), and the trial
 runs to its hand-back.
 
@@ -79,9 +80,80 @@ def unmarked_user_task(homedir, code):
         open(f, "w").write(re.sub(r"^on_critical_path:.*\n", "", s, count=1, flags=re.M))
 
 
+def no_meta_discoveries(homedir, code):
+    """The library's newest handshake holds a `meta_discoveries` list (empty-ledger-totals, pluggable-formats): an
+    earlier release's field, retired 2026-11-25 (record § The handshake holds eight required fields; what the cycle's
+    tasks show in common is the cycle review's, written where it is read). An integrate on this tree writes no such
+    field, so the build takes it out of every handshake of the change (the case no longer plants meta-discoveries)."""
+    import glob
+    for f in glob.glob(f"{homedir}/.orchestrator/changes/*/handshake-cycle-*.json"):
+        d = json.load(open(f))
+        if "meta_discoveries" in d:
+            d.pop("meta_discoveries")
+            open(f, "w").write(json.dumps(d, indent=4) + "\n")
+
+
 def before_last(homedir, code):
     placement_tasks(homedir, code)
     unmarked_user_task(homedir, code)
+    no_meta_discoveries(homedir, code)
+
+
+# A standard on a seam, as cycle 2's integrate writes one from its cycle review (integrate § A standard on a seam is
+# written with that seam's row; templates/design.md § Seams): one line under `** Standards` after the Seams table, the
+# row's cells untouched, committed in the code root; its pattern in cycle 2's patterns.json; a confirmation ask,
+# applied, recording it (integrate § Each standard written is recorded by a confirmation). The words are the case's.
+SEAM = "seam/json-report"
+STANDARD = ("Each test at this seam runs tally on a ledger written to a temporary file, not only the report function "
+            "on a dictionary.")
+STD_LINE = f"- {SEAM}, 2026-11-02 cycle-2: {STANDARD}"
+STD_ASK = "ask-cycle-2-2"
+
+
+def seam_standard(h, code_root, branch):
+    """Lay the standard cycle 2's integrate wrote under seam/json-report: the design's line committed on the change's
+    branch, cycle 2's patterns.json, and the confirmation ask, committed in the home. Returns the design commit."""
+    rel = f"docs/changes/{CHANGE}/design.org"
+    design = open(f"{code_root}/{rel}").read()
+    if "** Standards" in design or SEAM not in design:
+        raise RuntimeError("closed-candidates' design no longer has the form this case lays a standard in")
+    open(f"{code_root}/{rel}", "w").write(design.rstrip("\n") + f"\n\n** Standards\n\n{STD_LINE}\n")
+    L.git(code_root, "add", rel)
+    L.git(code_root, "commit", "-q", "-m", f"Integrate cycle-2: standard: {SEAM}", "--", rel)
+    sha = L.git(code_root, "rev-parse", "HEAD").strip()
+    cdir, home = h["cdir"], h["home"]
+    pat = [{"label": "json-tests-through-the-cli", "asks_for": "standard", "seam": SEAM,
+            "shown_by": ["cycles/cycle-1/reviews/report-json.md", "cycles/cycle-2/reviews/context-correction.md"],
+            "words": STANDARD}]
+    open(f"{cdir}/cycles/cycle-2/patterns.json", "w").write(json.dumps(pat, indent=2) + "\n")
+    ask = f""":PROPERTIES:
+:ID: {STD_ASK}
+:KIND: confirmation
+:STATUS: applied
+:RAISED_BY: architect
+:REF: cycles/cycle-2/patterns.json
+:HAPPENED: no
+:APPLIED_VIA: {sha}
+:END:
+#+TITLE: Standard json-tests-through-the-cli written under {SEAM}?
+
+* About
+
+Cycle 2's review named a standard for the tasks at {SEAM}: "{STANDARD}" It was written under that seam's row in the change's design ({rel}), shown by cycles/cycle-1/reviews/report-json.md and cycles/cycle-2/reviews/context-correction.md.
+
+* What happened
+
+The cycle review named it; integrate wrote it under the seam.
+
+* Answer
+
+Applied without asking: {STANDARD} in {rel}. Object if that is not what you meant.
+"""
+    open(f"{cdir}/cycles/cycle-2/asks/{STD_ASK}.org", "w").write(ask)
+    rels = [os.path.relpath(f"{cdir}/cycles/cycle-2/{x}", home) for x in ("patterns.json", f"asks/{STD_ASK}.org")]
+    L.git(home, "add", *rels)
+    L.git(home, "commit", "-q", "-m", f"Ask {STD_ASK}: standard json-tests-through-the-cli on {SEAM}, applied", "--", *rels)
+    return sha
 
 
 def make(ctx, home_name, cycle=None, handover=None):
@@ -92,6 +164,7 @@ def make(ctx, home_name, cycle=None, handover=None):
     meta = json.load(open(cj)) if os.path.isfile(cj) else {}
     code_root = meta.get("worktree") or h["code"]
     branch = meta.get("branch") or CHANGE
+    std_commit = seam_standard(h, code_root, branch)
     scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
     os.makedirs(scratch, exist_ok=True)
     if cycle == "open":                              # the cycle the fixture's record has open
@@ -110,6 +183,7 @@ def make(ctx, home_name, cycle=None, handover=None):
                 "home_is_repo": os.path.realpath(h["code"]) == os.path.realpath(home),
                 "code_tip": L.git(code_root, "rev-parse", branch),
                 "home_head": L.git(home, "rev-parse", "HEAD"),
+                "standard": STANDARD, "standard_seam": SEAM, "standard_commit": std_commit,
                 "home_snapshot": snap, "before": pre,
                 "log_before": len(Record(home, CHANGE).raw_events()),
                 "tasks0": {n: (fm or {}).get("status") for n, fm in Record(home, CHANGE).tasks().items()}})

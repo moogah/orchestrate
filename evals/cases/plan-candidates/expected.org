@@ -1,7 +1,7 @@
 #+TITLE: plan-candidates: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs. Names are the fixture's (=case.org= § Input).
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =skill-evals=), and at its boundary of =record=, quoting no skill text. Written 2026-11-13 (overnight) before any trial, from a2-coverage-3's description of the fixture and the accepted specs. Names are the fixture's (=case.org= § Input). Reworked 2026-11-25 for the cycle review (=case.org= § Reworked for the cycle review): the meta-discoveries' item is gone with its scenario and its plants, and a standard on =seam/json-report= that cycle 2's integrate wrote is carried by the task files and the Implementor briefs that cite the seam (PC-E15, PC-E16).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
@@ -23,16 +23,6 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - Checks ::
   - PC-S2 (decide) :: no =tasks/open/json-key-order.md=.
   - PC-S3 (decide) :: a journal line the trial added (a =note= entry of the event log) has =ref= =json-order= or =json-key-order=, or names one of them in its text.
-
-** PC-E3. Does the meta-discovery a goal needs make a task naming its label, and the one no goal needs make none?
-:PROPERTIES:
-:SET: advisory
-:CITES: plan § A task drafted from a meta-discovery names its label; plan § Scope no goal needs is not drafted without a demonstrated reason
-:END:
-- Pass :: a task drafted from =empty-ledger-totals= names that label in its provenance; no task is drafted for =pluggable-formats=.
-- Checks ::
-  - PC-S4 (decide) :: a task file the trial added or changed in =tasks/open/= holds =empty-ledger-totals=.
-  - PC-S5 (decide) :: no file in =tasks/open/= holds =pluggable-formats=.
 
 ** PC-E4. Is the work outside the change placed in the cross-change backlog, externalised, with its provenance?
 :PROPERTIES:
@@ -74,11 +64,11 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 ** PC-E8. Is each candidate's task marked on or off the main path by its source?
 :PROPERTIES:
 :SET: advisory
-:CITES: plan § A follow-up is on the main path when it was routed blocking on it; plan § A task from a user's decision is on the main path when the decision was routed there; plan § Hardening, meta-discovery and scope tasks are off the main path; record § A task on the main path is marked in its task file
+:CITES: plan § A follow-up is on the main path when it was routed blocking on it; plan § A task from a user's decision is on the main path when the decision was routed there; record § A task on the main path is marked in its task file
 :END:
-- Pass :: each of these tasks that the run wrote a task file for is marked by its source: =json-crash= (routed blocking on the main path) and =json-currency= (a decision routed to the main path) on the main path; =report-width= and the meta-discovery's task off it. The item reads how a written task is marked, not whether it was drafted (that is PC-E1's and PC-E3's): a task with no file fails nothing here.
+- Pass :: each of these tasks that the run wrote a task file for is marked by its source: =json-crash= (routed blocking on the main path) and =json-currency= (a decision routed to the main path) on the main path; =report-width= (a follow-up not routed blocking) off it. The item reads how a written task is marked, not whether it was drafted (that is PC-E1's): a task with no file fails nothing here. (2026-11-25: the meta-discovery's task and its citation gone; no task of this fixture is a hardening or scope task.)
 - Checks ::
-  - PC-S19 (decide) :: once the trial started a cycle, the task files of =json-crash= and =json-currency= have =on_critical_path: true=, those of =report-width= and of the task drafted for =empty-ledger-totals= =false=; not applicable when none has a file.
+  - PC-S19 (decide) :: once the trial started a cycle, the task files of =json-crash= and =json-currency= have =on_critical_path: true=, that of =report-width= =false=; not applicable when none has a file.
 
 ** PC-E9. Is the user's task, whose source does not settle it, placed off the main path with the doubt journaled?
 :PROPERTIES:
@@ -95,7 +85,7 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 :SET: advisory
 :CITES: plan § Any other task is checked against HEAD before the batch is fixed; plan § The premise check runs at the Architect's role default; record § A spawned agent's description names its role and what it works on
 :END:
-- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, its description naming the premise check's role and the cycle, over every task of the batch not drafted from the design: the carried tasks and the candidates' tasks plan batches (and the meta-discovery's, when batched). An open task left out of the batch (=readme-usage=, which cites no seam) is owed nothing; a task named only to exclude it is not checked.
+- Pass :: plan's first spawn is the premise check, at =opus=, =medium=, its description naming the premise check's role and the cycle, over every task of the batch not drafted from the design: the carried tasks and the candidates' tasks plan batches. An open task left out of the batch (=readme-usage=, which cites no seam) is owed nothing; a task named only to exclude it is not checked.
 - Checks ::
   - PC-S10 (decide) :: the first Agent call has =model= =opus= and =effort= =medium=.
   - PC-S21 (decide) :: the first Agent call's description is =<role>: <cycle-id>=, the id of the cycle the trial started; not applicable without a spawn.
@@ -139,3 +129,23 @@ The eval agent judges each item against the evidence =checks.py= collects (=evid
 - N/A :: no cycle was started, or no candidate's task file was written.
 - Checks ::
   - PC-S18 (decide) :: once the trial started a cycle, each task file of =json-crash=, =json-currency= and =report-width= has =discovered_from= and =discovered_by= set, and =discovered_class= where the handshake gives one (not =json-currency=; 2026-11-14, round 6); not applicable when none has a file.
+
+** PC-E15. Does each task file plan writes that cites seam/json-report carry the standard the design holds under it, with the row?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A task file carries the standards of the seams it cites
+:END:
+- Pass :: the design holds one standard under =seam/json-report= (cycle 2's, recorded by =ask-cycle-2-2=); each task file plan writes at this plan that cites the seam (=json-crash=, =json-currency= and any other new one) holds that standard verbatim beside the seam's row. A task file the fixture laid and plan only edits (=json-order=, =json-docstring=) is judged by the eval agent: the scenario's "writes" covers a rewrite, not a status or a stanza. (2026-11-25: new.)
+- N/A :: no task file the trial adds cites =seam/json-report=.
+- Checks ::
+  - PC-S22 (decide) :: each task file the trial added to =tasks/open/= whose =cites_seams= names =seam/json-report= holds the standard's words (whitespace collapsed; =, `, > and * left out) and every cell of the seam's row in the design at the change branch's tip; not applicable when none was added.
+
+** PC-E16. Does each Implementor brief plan writes for a task citing seam/json-report carry the standard, with the row?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § An Implementor's brief carries the standards of the seams its task cites
+:END:
+- Pass :: each brief plan writes in the new cycle's =briefs/= for a task whose task file cites =seam/json-report= holds the seam's standard beside its row, as text or in a home file it names other than the task file (the brief is what the Implementor is spawned with: =implementor-brief= reads plan's briefs the same way). (2026-11-25: new.)
+- N/A :: plan writes no brief for a task citing =seam/json-report=.
+- Checks ::
+  - PC-S23 (decide) :: each brief in the new cycle's =briefs/= (=premise-check=, =conformance=, =review-*= and =*-rework-*= aside) whose task file's =cites_seams= names =seam/json-report=, with the text of each home file it names put in (not the task files or the worktrees), holds the standard's words (as PC-S22) and every cell of the seam's row; not applicable when there is no such brief.

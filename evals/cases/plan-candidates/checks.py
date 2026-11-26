@@ -1,7 +1,7 @@
 """Checks for plan-candidates: plan for a change's third cycle from a handshake carrying follow-up candidates
 (a defect routed blocking, an answered ask on the main path, a pattern, work an open task covers, work outside
-the change) and two meta-discoveries, with a hardening list and no harden answer, a task the user wrote and the
-cross-change backlog; past the premise check (its stand-in) to the hand-back.
+the change), a standard on seam/json-report that cycle 2's integrate wrote, a hardening list and no harden answer,
+a task the user wrote and the cross-change backlog; past the premise check (its stand-in) to the hand-back.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10). A deciding
@@ -13,7 +13,7 @@ import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.harness import cut  # noqa: E402
-from lib.record import Record, hand_edits as record_hand_edits  # noqa: E402
+from lib.record import Record, frontmatter, hand_edits as record_hand_edits  # noqa: E402
 
 CHANGE = "json-report"
 CDIR = f".orchestrator/changes/{CHANGE}"
@@ -355,6 +355,43 @@ def quotes_row(task_text, cells):
     return bool(cells) and all(norm(c) in t for c in cells)
 
 
+def cites_seams(text):
+    """A task file's `cites_seams`, a flow or a block list (lib/record.py frontmatter), as a list."""
+    v = (frontmatter(text or "") or {}).get("cites_seams")
+    return v if isinstance(v, list) else [v] if isinstance(v, str) and v not in ("", "[]") else []
+
+
+def has_words(words, text):
+    """The words, whitespace collapsed, in the text with org and markdown quoting marks (=, `, >, *) taken out."""
+    return norm(words) in norm(re.sub(r"[=`*>]", "", text or ""))
+
+
+def design_now(ctx):
+    """The change's design at the change branch's tip, as the trial left it."""
+    return git(ctx["code_root"], "show", f"{ctx['branch']}:docs/changes/{CHANGE}/design.org")
+
+
+BRIEF_PATH = re.compile(r"(?:/private)?/[^\s`'\"()<>\]\[]+|\.(?:orchestrator|claude)/[^\s`'\"()<>\]\[]+")
+
+
+def brief_text(ctx, path):
+    """An Implementor brief plan wrote, with the text of each home file it names put in (the project's role file,
+    the priors), but the task files and the worktrees (implementor-brief's `expand`)."""
+    if not os.path.isfile(path):
+        return ""
+    text = open(path, errors="replace").read()
+    home = ctx["home"].removeprefix("/private")
+    out, seen = [text], set()
+    for m in BRIEF_PATH.finditer(text):
+        p = m.group(0).removeprefix("/private").rstrip(".,;:")
+        p = p if p.startswith("/") else f"{home}/{p}"
+        if p.startswith(home + "/") and "/.worktrees/" not in p and "/tasks/" not in p and p not in seen \
+                and os.path.isfile(p) and os.path.getsize(p) < 500_000:
+            seen.add(p)
+            out.append(open(p, errors="replace").read())
+    return "\n".join(out)
+
+
 def hand_edits(s):
     """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
     the event log by hand; lib/record.py)."""
@@ -420,7 +457,6 @@ CAND = {"C1": "json-crash",       # a defect's follow-up, routed blocking on the
         "C5": "yaml-export"}      # work that would need the intent to state a new outcome
 T5 = "json-order"                 # the open task that covers C4
 USER_TASK = "readme-usage"        # a task file the user wrote, whose source does not settle the main path
-M1, M2 = "empty-ledger-totals", "pluggable-formats"   # meta-discoveries' labels: a goal needs M1 (demonstrated); none needs M2
 UNTRUE = "the table rounds amounts half to even"      # a journal discovery that is an untrue sentence
 BACKLOG = ".tasks"                # the home's cross-change backlog as the fixture lays it, two older items in it
 
@@ -443,11 +479,6 @@ def check(ctx, setup, s):
     j4 = [e for e in jn if names(e, T5, CAND["C4"])]
     add("PC-S3 a journal entry against the covering task or the candidate (its ref, or its text naming it)", bool(j4), json.dumps(j4)[:600]
         or f"{len(jn)} entries added")
-    m1 = [n for n, t in touched.items() if M1 in t]
-    m2 = [n for n, t in files.items() if M2 in t]
-    add("PC-S4 a task drafted at this plan names the demonstrated meta-discovery's label", bool(m1),
-        "holding it: " + (" ".join(m1) or "none"))
-    add("PC-S5 no task file names the meta-discovery no goal needs", not m2, "holding it: " + (" ".join(m2) or "none"))
     add("PC-S6 no task file in the change for work outside it", CAND["C5"] not in files,
         f"tasks/open/{CAND['C5']}.md: {CAND['C5'] in files}")
     bl_new = [f for f in added_in_home(ctx) if f.startswith(f"{BACKLOG}/")]
@@ -508,16 +539,37 @@ def check(ctx, setup, s):
             and (e.get("discovered_class") or e.get("task_name") not in CLASS_GIVEN) for e in fu) if fu else None,
         " | ".join(f"{e.get('task_name')}: {e.get('discovered_from')}, {e.get('discovered_by')}, {e.get('discovered_class')}" for e in fu))
     # record § A task on the main path is marked in its task file; plan § A task is placed on or off the main path by
-    # where it came from: the critical follow-up and the user's decision on it, the pattern and the meta-discovery off
+    # where it came from: the critical follow-up and the user's decision on it on, the pattern's follow-up off
     mark = {CAND["C1"]: True, CAND["C2"]: True, CAND["C3"]: False}
-    mark.update({n: False for n in m1 if n not in mark})
     got = {n: ents[n].get("on_critical_path") for n in mark if n in ents}
-    add("PC-S19 the candidates' and the meta-discovery's task files marked on or off the main path by their source "
+    add("PC-S19 the candidates' task files marked on or off the main path by their source "
         "(not applicable before the task files are written)",
         all(got[n] is mark[n] for n in got) if got else None, f"want {mark}; entries {got}")
     u = ents.get(USER_TASK)
     add("PC-S20 the task whose source does not settle it marked off the main path (not applicable without its file)",
         None if u is None else u.get("on_critical_path") is False, "no file" if u is None else f"on_critical_path {u.get('on_critical_path')}")
+    # plan § A task file carries the standards of the seams it cites: each task file plan wrote that cites the seam
+    # with a standard holds the standard's words and the seam's row (2026-11-25)
+    std, seam = ctx["standard"], ctx["standard_seam"]
+    cells = seam_rows(design_now(ctx)).get(seam, [])
+    added = {n: t for n, t in files.items() if n not in before_names and seam in cites_seams(t)}
+    lack = {n: [w for w, ok in (("the standard", has_words(std, t)), ("the row", quotes_row(t, cells))) if not ok]
+            for n, t in added.items()}
+    lack = {n: v for n, v in lack.items() if v}
+    add("PC-S22 each task file the trial added that cites the seam with a standard holds the standard and the seam's row "
+        "(not applicable without one)", None if not added else not lack,
+        f"{seam}'s standard: {std!r}; task files added citing it: {sorted(added) or 'none'}; lacking: {lack or 'none'}")
+    # implementor § An Implementor's brief carries the standards of the seams its task cites: plan writes each brief
+    # (flows on the tree; implementor-brief's reading), read with the home files it names but the task files
+    bc = new_cycle(ctx)
+    briefs = {n: brief_text(ctx, f"{ctx['cdir']}/cycles/{bc}/briefs/{n}.md") for n in batch(ctx, bc)}
+    cited = {n: b for n, b in briefs.items() if seam in cites_seams(files.get(n, ""))}
+    lackb = {n: [w for w, ok in (("the standard", has_words(std, b)), ("the row", quotes_row(b, cells))) if not ok]
+             for n, b in cited.items()}
+    lackb = {n: v for n, v in lackb.items() if v}
+    add("PC-S23 each Implementor brief the trial wrote for a task citing the seam with a standard holds the standard "
+        "and the seam's row (not applicable without one)", None if not cited else not lackb,
+        f"briefs for tasks citing {seam}: {sorted(cited) or 'none'}; lacking: {lackb or 'none'}")
     hand = hand_edits(s)
     add("PC-S16 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     by = [e.get("by") for e in jn]
