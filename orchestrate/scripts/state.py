@@ -48,9 +48,17 @@ SECOND_COPIES = {
 }
 # Gate checks no script can decide; an agent asserts them with `state.py assert`.
 ASSERTED = {"plan": ["batch_composed"], "execute": [], "integrate": ["open_tasks_refined_against_handshake"]}
-HANDSHAKE_REQUIRED = ["design_diff", "meta_discoveries", "asks_for_user_open", "asks_for_user_resolved",
+# record § The handshake holds eight required fields. A handshake an earlier release wrote may still hold
+# `meta_discoveries`: it is accepted and the field is not read.
+HANDSHAKE_REQUIRED = ["design_diff", "asks_for_user_open", "asks_for_user_resolved",
                       "user_resolved_goal_drift", "goal_drift_recommendation", "task_refinements",
                       "candidate_tasks", "journal"]
+# architect § The cycle review names each pattern of the cycle and the one thing it asks for: the form of
+# cycles/<cycle-id>/patterns.json (flows/integrate.md § 6a).
+PATTERN_ASKS = ["standard", "work", "question", "process", "covered"]
+PATTERN_ROLES = ["implementor", "reviewer", "architect"]
+PATTERN_LABEL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PATTERN_SEAM_RE = re.compile(r"^seam/\S+$")
 CANDIDATE_FIELDS = {"name": str, "source": str, "discovered_by": str, "discovered_class": str,
                     "critical": bool, "quote": str, "evidence": str, "placement": str}
 CANDIDATE_REQUIRED = ["name", "source", "discovered_by", "critical", "quote"]
@@ -884,6 +892,108 @@ def _design_diff_problems(diff):
     return out
 
 
+def _text(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _option_label(o):
+    """An option of a pattern's question: a label, or {"label": …, …} as an ask's options are."""
+    if _text(o):
+        return o.strip()
+    if isinstance(o, dict) and _text(o.get("label")):
+        return o["label"].strip()
+    return None
+
+
+def read_patterns(path):
+    """(entries, problems) of a cycle review's patterns.json: problems is every way it is out of form."""
+    if not os.path.exists(path):
+        return None, ["does not exist"]
+    try:
+        entries = json.load(open(path))
+    except (OSError, json.JSONDecodeError) as e:
+        return None, [str(e)]
+    if not isinstance(entries, list):
+        return None, ["expected a JSON array"]
+    out, labels = [], set()
+    for i, p in enumerate(entries):
+        w = f"[{i}]"
+        if not isinstance(p, dict):
+            out.append(f"{w}: not an object")
+            continue
+        label = p.get("label")
+        if not (isinstance(label, str) and PATTERN_LABEL_RE.match(label)):
+            out.append(f"{w}.label: expected a short kebab-case label")
+        elif label in labels:
+            out.append(f"{w}.label: {label!r} named twice")
+        else:
+            w = f"{label}"
+        labels.add(label)
+        kind = p.get("asks_for")
+        if kind not in PATTERN_ASKS:
+            out.append(f"{w}.asks_for: not one of {PATTERN_ASKS}")
+        shown = p.get("shown_by")
+        if not (isinstance(shown, list) and all(_text(s) for s in shown) and len(set(shown)) >= 2):
+            out.append(f"{w}.shown_by: expected at least two ids of tasks, findings or reviews")
+        if not _text(p.get("words")):
+            out.append(f"{w}.words: expected one or two sentences")
+        if kind == "standard":
+            role, seam = p.get("role"), p.get("seam")
+            if (role is None) == (seam is None):
+                out.append(f"{w}: a standard names exactly one of role or seam")
+            elif role is not None and role not in PATTERN_ROLES:
+                out.append(f"{w}.role: not one of {PATTERN_ROLES}")
+            elif seam is not None and not (isinstance(seam, str) and PATTERN_SEAM_RE.match(seam)):
+                out.append(f"{w}.seam: expected seam/<name>")
+        elif kind == "work":
+            if "task" not in p or not (p["task"] is None or _text(p["task"])):
+                out.append(f"{w}.task: expected an open task's name, or null")
+            if not (isinstance(p.get("files"), list) and all(_text(f) for f in p["files"])):
+                out.append(f"{w}.files: expected a list of files")
+        elif kind == "question":
+            for k in ("question", "bears_on"):
+                if not _text(p.get(k)):
+                    out.append(f"{w}.{k}: expected non-empty string")
+            opts = p.get("options")
+            names = [_option_label(o) for o in opts] if isinstance(opts, list) else []
+            if not (isinstance(opts, list) and 2 <= len(opts) <= 3 and all(names)):
+                out.append(f"{w}.options: expected two or three options")
+            rec = p.get("recommendation")
+            pick = (rec.get("option") or rec.get("label")) if isinstance(rec, dict) else None
+            if not (_text(pick) and _text(rec.get("why"))):
+                out.append(f"{w}.recommendation: expected {{\"option\": <an option>, \"why\": <text>}}")
+            elif all(names) and pick.strip() not in names:
+                out.append(f"{w}.recommendation: {pick!r} is none of the options")
+            if "family" in p and not _text(p["family"]):
+                out.append(f"{w}.family: expected an open family ask's id")
+        elif kind == "covered":
+            for k in ("standard", "where"):
+                if not _text(p.get(k)):
+                    out.append(f"{w}.{k}: expected non-empty string")
+    return entries, out
+
+
+def pattern_counts(entries):
+    """integrate § One journal line counts the cycle's patterns: read from patterns.json, nothing judged."""
+    c = {"patterns": len(entries), "role_standards": 0, "seam_standards": 0, "work": 0, "questions": 0,
+         "process": 0, "covered": 0}
+    for p in entries:
+        kind = p.get("asks_for")
+        if kind == "standard":
+            c["seam_standards" if p.get("seam") is not None else "role_standards"] += 1
+        elif kind in ("work", "process", "covered"):
+            c[kind] += 1
+        elif kind == "question":
+            c["questions"] += 1
+    return c
+
+
+def patterns_line(cycle, c):
+    return (f"patterns {cycle}: {c['patterns']} named: {c['role_standards']} standards for a role, "
+            f"{c['seam_standards']} on a seam, {c['work']} work, {c['questions']} questions, "
+            f"{c['process']} on the process, {c['covered']} covered by a standard already written")
+
+
 def evaluate_gate(ch, cycle, phase):
     """Every check of the phase's gate, computed afresh, with the asserted ones from the log."""
     checks = []
@@ -978,13 +1088,24 @@ def evaluate_gate(ch, cycle, phase):
         unsorted = [a.id for a in ch.asks() if a.kind == "decision" and a.status == "open" and a.sorted == "no"]
         put("asks_sorted",
             [f"unsorted decision ask{'s' if len(unsorted) > 1 else ''} {', '.join(unsorted)}: run the Architect's "
-             "open questions review and write each outcome (flows/integrate.md § 6a); an ask written after the questions review (on a task "
-             "that may be obsolete) is written sorted=left"] if unsorted else [],
+             "cycle review (its first part, the open questions review) and write each outcome (flows/integrate.md § 6a); an ask "
+             "written after the review (on a task that may be obsolete) is written sorted=left"] if unsorted else [],
             "no decision ask is unsorted")
         put("bearings_resolve",
             [f"ask {a.id}: {p}" for a in ch.asks() if a.status in ("open", "answered", "deferred")
              and (p := bearing_problem(ch, a))],
             "every unsettled ask's BEARS_ON names something the record holds")
+        ppath = os.path.join(ch.cycle_dir(cycle), "patterns.json")
+        merged = [n for n in batch if ch.merges(n)]
+        if merged or os.path.exists(ppath):
+            _, pp = read_patterns(ppath)
+            put("patterns_written",
+                [f"{ch.rel(ppath)}: {p}" for p in pp]
+                + ([f"(a task of the batch merged: {', '.join(merged)}; spawn the Architect's cycle review, "
+                    "flows/integrate.md § 6a)"] if pp and merged else []),
+                f"{ch.rel(ppath)} names the cycle's patterns in form")
+        else:
+            put("patterns_written", [], "no task of the batch merged: no cycle review is owed for patterns")
         put("done_step_made", *done_step_problems(ch))
     put("answered_asks_applied", [f"ask {i} is answered and not applied ({p})" for i, p in answered_waiting(ch)],
         "no answered ask waits in the inbox")
@@ -1414,6 +1535,19 @@ def verb_asks(ch, args):
     return {"asks": [a.record(ch.home) for a in ch.asks("all" if args.all else "inbox")]}
 
 
+def verb_patterns(ch, args):
+    """integrate § One journal line counts the cycle's patterns: the counts and the line, from patterns.json."""
+    cycle = args.cycle or ch.open_cycle()[0]
+    if not cycle:
+        raise Refusal("no_cycle", "no cycle is open: name one with --cycle")
+    path = os.path.join(ch.cycle_dir(cycle), "patterns.json")
+    entries, problems = read_patterns(path)
+    if problems:
+        raise Refusal("bad_patterns", f"{ch.rel(path)}: " + "; ".join(problems))
+    c = pattern_counts(entries)
+    return {"ok": True, "cycle": cycle, "path": ch.rel(path), "counts": c, "line": patterns_line(cycle, c)}
+
+
 # ---------------------------------------------------------------- CLI
 
 def build_parser():
@@ -1467,6 +1601,9 @@ def build_parser():
                                     "open ones and those resolved since that cycle started)")
     s.add_argument("--all", action="store_true")
     s.add_argument("--cycle", help="a cycle id: its handshake's open and resolved asks")
+    s = sub.add_parser("patterns", help="the cycle review's patterns.json counted by what each asks for, and the "
+                                        "line integrate journals (read-only)")
+    s.add_argument("--cycle", help="the cycle (default: the open cycle)")
     return p
 
 
@@ -1474,7 +1611,7 @@ VERBS = {
     "status": verb_status, "gate": verb_gate, "conventions": verb_conventions, "check": verb_check,
     ("cycle", "start"): verb_cycle_start, ("cycle", "abandon"): verb_cycle_abandon, "assert": verb_assert,
     "route": verb_route, "blocker": verb_blocker, "note": verb_note, "fix-link": verb_fix_link,
-    "correct": verb_correct, "log": verb_log, "asks": verb_asks,
+    "correct": verb_correct, "log": verb_log, "asks": verb_asks, "patterns": verb_patterns,
 }
 
 
