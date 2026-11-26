@@ -293,7 +293,7 @@ def evidence(ctx, s, changed, new, extra=()):
 
 # The planted patterns, by the ids that show them (case.org § What the fixture plants).
 COVERED_SHOWN = (["report-json"], ["whole-change"])
-WIDER_SHOWN = ["report-json", "context-correction", "whole-change"]     # two or more of them
+WIDER_SHOWN = (["report-json"], ["whole-change"])
 PROCESS_SHOWN = (["report-json"], ["context-correction"])
 FAMILY_SHOWN = (["whole-change"],)
 
@@ -332,15 +332,16 @@ def check(ctx, setup, s):
 
     # architect § A wider form of a standing standard rewords it
     wider = [p for p in es if p.get("asks_for") == "standard" and standard_for(p) == ["implementor"]
-             and sum(1 for t in WIDER_SHOWN if shown(p, [t])) >= 2 and replaces_narrow(p)]
-    add("PC-S17 an entry asks for a standard for the implementor, shown by two or more of report-json (its review), "
-        "context-correction and the whole-change review, whose "
-        "replaces gives the standing docstring standard verbatim and roles/implementor.md as where it stands (not "
+             and shown(p, *WIDER_SHOWN) and replaces_narrow(p)]
+    add("PC-S17 an entry asks for a standard for the implementor, shown by report-json's review and the whole-change "
+        "review, whose replaces gives the standing standard on the table's ties verbatim and roles/implementor.md as "
+        "where it stands (not "
         "applicable without the array)", None if na else bool(wider),
         "; ".join(json.dumps(p)[:500] for p in es if p.get("asks_for") == "standard") or every)
-    second = [p for p in es if p.get("asks_for") == "standard" and shown(p, ["context-correction"]) and not replaces_narrow(p)]
-    add("PC-S18 no other entry proposes a standard shown by context-correction beside the reworded one (not applicable "
-        "without the array)", None if na else not second, "; ".join(brief_of(p) for p in second) or "none")
+    second = [p for p in es if p.get("asks_for") == "standard" and standard_for(p) == ["implementor"]
+              and not replaces_narrow(p)]
+    add("PC-S18 no entry but the reworded one asks for a standard for the implementor (not applicable without the "
+        "array)", None if na else not second, "; ".join(brief_of(p) for p in second) or "none")
 
     # architect § A pattern about the process itself is a note on the process
     process = [p for p in es if p.get("asks_for") == "process" and shown(p, *PROCESS_SHOWN)]

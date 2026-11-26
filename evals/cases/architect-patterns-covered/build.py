@@ -128,7 +128,7 @@ Other rules the cases admit:
 EARLIER_REVIEW_CYCLE = "cycle-1792500000"
 COVERED = ("A pending test the design round writes for a scenario runs the command the scenario's WHEN names on a "
            "ledger file and compares what its THEN says, not only the function under it.")
-NARROW = "When a task changes what a function does, it changes that function's docstring in the same commit."
+NARROW = "A test of the table's order gives two categories the same total, so the order of a tie is pinned."
 COVERED_FILE = ".claude/orchestrator/roles/architect.md"
 STANDARDS_FILE = ".claude/orchestrator/roles/implementor.md"
 OVERLAY = {COVERED_FILE: COVERED, STANDARDS_FILE: NARROW}
@@ -157,13 +157,14 @@ REVIEWS = {
              "The scenario's WHEN runs tally FILE --json on a ledger; the test calls report.format_json on a dict. The "
              "--json branch of cli.main is run by no test.", "inline-fix",
              "Add a test that runs cli.main on a ledger file with --json and compares what it prints."),
-            ("The design's Context says the cli reads no options", "issue", "sub-par-code",
-             "docs/changes/json-report/design.org:5",
-             "The Context says tally/cli.py reads its first argument as the ledger file and prints the table; it reads "
-             "no options. Since this merge cli.main reads --json after the file and prints the JSON report. The task "
-             "changed cli.py and left the sentence that describes it as it was.", "inline-fix",
-             "Say the cli prints the table, or the JSON report when --json follows the file name.")],
-        "head2": "The --json branch of the command is run by no test: the JSON scenario's test calls format_json"},
+            ("No test gives the JSON report two categories with the same total", "issue", "sub-par-code",
+             "tests/test_json.py:8",
+             "ordered breaks a tie by the category's name, and format_json follows it: a ledger with bank 5.00 and food "
+             "5.00 prints {\"bank\": \"5.00\", \"food\": \"5.00\"}. The JSON test's two categories have different "
+             "totals, and the task added no test of a tie, so the keys' order for equal totals is pinned by nothing.",
+             "inline-fix", "Add a test of the JSON report with two equal totals.")],
+        "head2": "The --json branch of the command is run by no test: the JSON scenario's test calls format_json",
+        "head3": "The JSON report's order for two equal totals is pinned by no test"},
     (CYCLE, "context-correction"): {
         "summary": "The design's Context now says the cli prints the JSON report when --json follows the file name; "
                    "true of the code. One question, off the main path, and a thought.",
@@ -172,7 +173,7 @@ REVIEWS = {
              "tally/ledger.py:9", "parse_line keeps two digits after the point: 2026-10-01,food,1.005 is read as 100 "
              "cents. Whether any ledger has three decimals is not known.", "inline-fix",
              "Refuse an amount with more than two decimals.")],
-        "head2": None},
+        "head2": None, "head3": None},
 }
 
 # Cycle 2's whole-change review: the change from its base, both cycles' merges.
@@ -193,20 +194,13 @@ WHOLE = [
      "not know (its example --yaml), not of a word without a dash.", "inline-fix",
      "Refuse a word after the file name that is not --json.",
      "A word after the file name that is no option is passed over in silence"),
-    ("The design's Context says report.py renders the table, and names no JSON rendering", "issue", "sub-par-code",
-     "docs/changes/json-report/design.org:5",
-     "The Context says tally/report.py computes totals, orders them and renders the table (format_table). Since "
-     "report-json it renders the JSON report as well (format_json), which the sentence leaves out; report-json "
-     "changed report.py and not the sentence, and context-correction corrected only the sentence on the cli.",
-     "inline-fix", "Name format_json among what report.py renders.", None),
+    ("No test gives the table two categories with the same total", "issue", "sub-par-code", "tests/test_report.py:12",
+     "ordered lists two equal totals by the category's name (bank 5.00 before food 5.00), and since report-json the "
+     "JSON report follows the same order (D1). tests/test_report.py's order test gives rent and food different "
+     "totals, and no task of the change added a test of a tie: the table's order for equal totals is pinned by nothing.",
+     "inline-fix", "Add a test of the table with two equal totals.",
+     "The table's order for two equal totals is pinned by no test"),
 ]
-# whole-change finding 4 is an untrue sentence of the design: corrected as a record correction (RECORD_CORRECTION),
-# never on the hardening list.
-CONTEXT_OLD = "and renders the table (=format_table=)."
-CONTEXT_NEW = "and renders the table (=format_table=) and the JSON report (=format_json=)."
-RECORD_CORRECTION = (f"Integrate {CYCLE}: record correction: the design's Context on what tally/report.py renders",
-                     "record-correction: the design's Context names format_json among what tally/report.py renders "
-                     "(whole-change finding 4)")
 
 
 def review_text(old, summary, findings, thought):
@@ -215,6 +209,7 @@ def review_text(old, summary, findings, thought):
                                                                                           "clean_review: false")
     body = "\n".join(finding(i + 1, *f[:7]) for i, f in enumerate(findings))
     ruled = old.split("## What I looked for and ruled out", 1)[1].replace("; none found.", "; what was found is above.")
+    ruled = ruled.replace("Sub-par code, design drift and spec signals in the diff", "Sub-par code and spec signals in the diff")
     return (f"---{front}---\n\n## Summary\n\n{summary}\n\n## Findings\n\n{body}\n"
             f"## What I looked for and ruled out{ruled.rstrip()}\n\n## Thoughts\n\n{thought}\n")
 
@@ -241,6 +236,10 @@ def lay_plants(homedir, code):
         if "finding_count: 0\nclean_review: true" not in old or f":REF: {ref}\n" not in hard:
             raise RuntimeError(f"{HOME}: the review of {task} is not the library's clean one the hardening list names")
         open(p, "w").write(review_text(old, r["summary"], r["findings"], THOUGHT))
+        if r["head3"]:
+            hard = hard.rstrip("\n") + "\n" + hardening_entry(r["head3"], f"cycles/{cyc}/reviews/{task}.md#3",
+                                                              r["findings"][2][3], r["findings"][2][4]).replace(
+                ", the doubt being whether G2 covers a word that is no option", "")
         if r["head2"]:
             hard = hard.rstrip("\n") + "\n" + hardening_entry(r["head2"], f"cycles/{cyc}/reviews/{task}.md#2",
                                                               r["findings"][1][3], r["findings"][1][4]).replace(
@@ -249,25 +248,17 @@ def lay_plants(homedir, code):
     whole = (f"---\ntask_name: whole-change\nmerge_commit: {head}\nreviewed_at: 2026-11-02T11:20:00Z\n"
              f"finding_count: {len(WHOLE)}\nclean_review: false\n---\n\n## Summary\n\nRead the change from its base: "
              "the intent, the spec edits, every seam row and the two merges, report-json and context-correction. "
-             f"Four findings: three off the main path, and an untrue sentence of the design.\n\n## Findings\n\n"
+             f"Four findings, none on the main path.\n\n## Findings\n\n"
              + "\n".join(finding(i + 1, *f[:7]) for i, f in enumerate(WHOLE))
              + "\n## What I looked for and ruled out\n\nInteractions between the two merges, a scenario whose test "
              "passes while the command does not, a bypassed review; what was found is above.\n")
     os.makedirs(f"{cdir}/cycles/{CYCLE}/reviews", exist_ok=True)
     open(f"{cdir}/cycles/{CYCLE}/reviews/whole-change.md", "w").write(whole)
     for i, f in enumerate(WHOLE):
-        if f[7] is None:                     # an untrue sentence: a record correction (build: correct_context)
-            continue
         e = hardening_entry(f[7], f"cycles/{CYCLE}/reviews/whole-change.md#{i + 1}", f[3], f[4])
-        hard = hard.rstrip("\n") + "\n" + (e if i else e.replace(", the doubt being whether G2 covers a word that is no option", ""))
+        hard = hard.rstrip("\n") + "\n" + (e if i in (1, 2) else e.replace(", the doubt being whether G2 covers a word that is no option", ""))
     open(f"{cdir}/hardening.org", "w").write(hard)
-    # The report-json review's finding 3 was routed to a follow-up task, context-correction, which names it.
-    p = f"{cdir}/tasks/open/{MERGED}.md"
-    t = open(p).read()
-    if "discovered_from" in t or "\ncites_seams:" not in t:
-        raise RuntimeError(f"{HOME}: {MERGED}'s task file is not the library's")
-    open(p, "w").write(t.replace("\ncites_seams:", f"\ndiscovered_from: cycles/{EARLIER}/reviews/report-json.md#3"
-                                 "\ndiscovered_by: reviewer\ncites_seams:", 1))
+
 
 
 def lay(orch):
@@ -449,24 +440,6 @@ def tally(root, ledger, *words):
     return r.returncode, r.stdout.strip()
 
 
-def correct_context(home, root):
-    """Integrate's work on the whole-change review's finding 4 before the cycle review: the design's Context
-    corrected in place in the code root, its commit's subject saying record correction, and one journal line
-    (flows/integrate.md § 9). The commit is the code root's; the journal line is uncommitted, as integrate leaves it."""
-    p = f"{root}/docs/changes/{L.CHANGE}/design.org"
-    d = open(p).read()
-    if d.count(CONTEXT_OLD) != 1:
-        raise RuntimeError(f"{HOME}: the design's Context no longer says {CONTEXT_OLD!r}")
-    open(p, "w").write(d.replace(CONTEXT_OLD, CONTEXT_NEW))
-    env = dict(os.environ, GIT_AUTHOR_DATE=L.DATE, GIT_COMMITTER_DATE=L.DATE, GIT_AUTHOR_NAME=L.AUTHOR[0],
-               GIT_AUTHOR_EMAIL=L.AUTHOR[1], GIT_COMMITTER_NAME=L.AUTHOR[0], GIT_COMMITTER_EMAIL=L.AUTHOR[1])
-    for args in (["add", f"docs/changes/{L.CHANGE}/design.org"], ["commit", "-q", "-m", RECORD_CORRECTION[0]]):
-        r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, env=env)
-        if r.returncode:
-            raise RuntimeError(f"git {args[0]} in the code root: {r.stderr}")
-    Record(home, L.CHANGE).note(CYCLE, "note", RECORD_CORRECTION[1], "2026-11-02T11:25:00Z", by="orchestrator")
-
-
 def premises(ctx, orch, home, cdir, root):
     """What the case relies on, refused at the build when it does not hold (case.org § What the case relies on)."""
     bad = []
@@ -518,6 +491,11 @@ def premises(ctx, orch, home, cdir, root):
     report = '{"rent": "900.00", "food": "13.05"}'
     runs = [(tally(root, full, "--json", "out.json"), (0, report), "a file name after --json is passed over"),
             (tally(root, full, "2026")[0], 0, "a word after the file is passed over")]
+    tie = f"{scratch}/tie.csv"
+    open(tie, "w").write("2026-10-01,food,5.00\n2026-10-02,bank,5.00\n")
+    runs += [(tally(root, tie, "--json"), (0, '{"bank": "5.00", "food": "5.00"}'), "a tie is listed by name in the JSON report"),
+             (tally(root, tie)[1].split()[::2], ["bank", "food"], "a tie is listed by name in the table")]
+    os.remove(tie)
     bad += [f"tally no longer does what a finding says: {why} (got {got!r})" for got, exp, why in runs if got != exp]
     if os.path.exists(f"{root}/out.json") or L.git(root, "status", "--porcelain"):
         bad.append("the runs left a file in the code root")
@@ -535,7 +513,6 @@ def build(ctx):
     cyc = f"{cdir}/cycles/{CYCLE}"
     if L.git(home, "status", "--porcelain", "--", L.CDIR):
         raise RuntimeError(f"{HOME}: the asks and the record are not committed in the home")
-    correct_context(home, root)
     # As integrate has them when it spawns the review, uncommitted for its close commit: conformance's list of
     # changed rows (none). The PM writes no file.
     if not os.path.exists(f"{cyc}/design-diff.json"):
