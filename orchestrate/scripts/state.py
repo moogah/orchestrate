@@ -1130,8 +1130,14 @@ def evaluate_gate(ch, cycle, phase):
             if entries is not None and not pp:
                 known = set(tasks) | set(ch.findings()) | {
                     os.path.basename(r)[:-3] for r in glob.glob(os.path.join(ch.dir, "cycles", "*", "reviews", "*.md"))}
-                pp = [f"{p['label']}.shown_by: {i!r} is no task, finding id or review file's name"
-                      for p in entries for i in p["shown_by"] if i not in known]
+                def holds(i):
+                    if i in known:
+                        return True
+                    path = i.split("#")[0]
+                    return any(os.path.isfile(os.path.join(base, path + ext))
+                               for base in (ch.dir, ch.cycle_dir(cycle), ch.home) for ext in ("", ".md"))
+                pp = [f"{p['label']}.shown_by: {i!r} is no task, finding id or review the change holds "
+                      "(a name, an id, or a path to the file)" for p in entries for i in p["shown_by"] if not holds(i)]
             put("patterns_written",
                 [f"{ch.rel(ppath)}: {p}" for p in pp]
                 + ([f"(a task of the batch merged: {', '.join(merged)}; spawn the Architect's cycle review, "

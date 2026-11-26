@@ -756,13 +756,14 @@ def test_a_standard_that_rewords_a_standing_one_names_it_and_where_it_stands(hom
 
 def test_a_shown_by_id_the_change_does_not_hold_keeps_integrate_from_its_gate(home):
     """record § Integrate's gate checks the cycle's patterns file: each id a pattern is shown by is a task,
-    a finding or a review the change holds (round 12 triage point 6, architect-asks-pass's
-    'reviews/dollar-table')."""
+    a finding or a review the change holds, by its name, its id or a path to its file (round 12 triage point 6)."""
     cycle = _integrating(home)
-    home.patterns(cycle, [{**PATTERNS[1], "shown_by": ["rev-1", "reviews/dollar-table"]}])
+    home.patterns(cycle, [{**PATTERNS[1], "shown_by": ["rev-1", "whole-change-cycle-1"]}])
     c = check(home.gate("integrate"), "patterns_written")
-    assert c["ok"] is False and "'reviews/dollar-table' is no task, finding id or review" in c["reason"]
+    assert c["ok"] is False and "'whole-change-cycle-1' is no task, finding id or review" in c["reason"]
     assert "rev-1" not in c["reason"]
+    home.patterns(cycle, [{**PATTERNS[1], "shown_by": [f"cycles/{cycle}/reviews/rev-1.md#1", "reviews/rev-2"]}])
+    assert check(home.gate("integrate"), "patterns_written")["ok"] is True
 
 
 def test_a_label_named_twice_is_out_of_form(home):
