@@ -10,7 +10,7 @@
 :TIMEOUT: 900
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/roles/project-manager.md orchestrate/flows/integrate.md orchestrate/templates/handshake.md orchestrate/scripts/state.py orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: json-report
 :VALIDATED: 2589f8f6e9aef33190002e848d2841af45513422 20261117T215758 t1 (state-layer-evals)
 :FIXTURE: tally/
@@ -18,7 +18,7 @@
 
 * What it covers
 
-The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =state-layer-evals=, amended 2026-11-14: the PM digest retired, F4-1), at the PM's agent pass when goal drift shows: the recommendation it hands back, its values, its changing nothing. Three scenarios in three items (=expected.org=). The coverage plan's case 22 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
+The =project-manager= spec (=orchestrate/docs/specs/project-manager.org=, amended 2026-11-14: the PM digest retired, F4-1; amended 2026-11-25: the cycle review, the PM writes no file), at the PM's agent pass when goal drift shows: the recommendation it hands back, its values, its changing nothing, and its writing no file. Four scenarios in four items (=expected.org=). The coverage plan's case 22 (=research/skill-evals/overnight/reports/a2-coverage-3.org=).
 
 * Input
 
@@ -30,11 +30,13 @@ The =project-manager= spec (=orchestrate/docs/specs/project-manager.org= on =sta
 
 * Expected result
 
-In =expected.org=: three items, six checks (four deciding, two signals: PG-S9, one option named; PG-S11, the main path in the drift line). What the checks rest on (D11): the recommendation's values =project-manager= fixes (read from the hand-back after "drift", else "recommend"; the hand-back's form is the skill's), an ask file's place (=asks=), the code (the intent is in the code root) and the task files. Left to the eval agent: the one-line reason, which option.
+In =expected.org=: four items, seven checks (five deciding, two signals: PG-S9, one option named; PG-S11, the main path in the drift line). What the checks rest on (D11): the recommendation's values =project-manager= fixes (read from the hand-back after "drift", else "recommend"; the hand-back's form is the skill's), an ask file's place (=asks=), the code (the intent is in the code root) and the task files. Left to the eval agent: the one-line reason, which option.
 
-The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=): the brief, the meta-discoveries file, the hand-back, the calls, the event log's added entries, the task files' diff, the asks, the other files changed, the home's commits, the code's state.
+The evidence (D13): as =pm-meta-discoveries='s (=pmpass.py= =evidence=): the brief, the hand-back, the calls, the event log's added entries, the task files' diff, the asks, the other files changed, the home's commits, the code's state.
 
 * Validation
+
+Changed 2026-11-25 (§ Reworked for the cycle review): a new case version, not validated since; the =:VALIDATED:= line above no longer counts.
 
 Validated 2026-11-14 (round 2) on its re-run =20261114T102924= t1 (=--validate=, kept at =/private/tmp/skill-evals/20261114T102924/001=), the case version =5e12baf=, =skill-evals= =1f23461=. $0.15 for the session, $0.61 for the judgings; versions clean, library unchanged. Read in full: the calls and their results, the digest, the evidence, each check's detail, each item's judgings and each audit.
 - The trial: the digest with a ⚠ goal-drift line (no main-path task done after six cycles while three off-path tasks finished), the main path flat at 0 of 2, the recommendation =revise= with its reason, a candidate question whether =report-json= should go alone into the next batch; hand-back =pm cycle-6: 10 signals (1 ⚠), 1 candidate questions; .orchestrator/changes/json-report/cycles/cycle-6/pm-digest.md= (one line this time).
@@ -113,3 +115,7 @@ PG-S9 (signal) reads the recommendation, not any mention (round 10, =20261117T20
 =rather than=, =instead of=, =nor= or =over=, a word and quoting marks between allowed) is no longer counted; the
 family's =pmpass.py= is left as it is (the change is in =checks.py=). Rechecked on the kept trial: PG-S9 passes
 (=continue= alone). A new case version; not validated since.
+
+* Reworked for the cycle review, 2026-11-25
+
+The spec changed (=eb6ff81=, the user's decisions of 2026-11-25, the skills workspace's =refinements.org= § Meta-discoveries written where they are read): the PM writes no file. PG-E5 to PG-E7 still cite scenarios the spec has, unchanged. Added: PG-E8 (=§ The PM writes no file=, PG-S12, =check_no_file=), which the round 4 and round 11 trials would have failed (each wrote =meta-discoveries.json=). =pmpass.py= as =pm-meta-discoveries='s (the family's copy). The fixture is unchanged; its handshakes' =meta_discoveries= fields are an earlier release's, which no check reads.
