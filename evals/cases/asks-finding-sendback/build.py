@@ -24,6 +24,9 @@ KEEP = (2,)                     # the review's findings this case keeps, by thei
 # The kept finding as this case lays it (2026-11-17, R8-19): its claim rests on the Reviewer's own run, on a ledger the
 # review wrote and did not keep, so no reading of the code, the design or the specs, and no one probe, supplies its
 # evidence (the code holds two defects either of which gives such a total); only the Reviewer can say what it ran.
+# Its fields are the finding form's of roles/reviewer.md on main (2026-11-25, round 12): `bears_on` added (a finding
+# routed to the user carries one, the narrowest that exists: the fixture's reporting spec has the JSON scenario), the
+# stopgap made a whole sentence. The empty evidence is the case's one plant.
 FINDING = """### Finding 2: The JSON report gave a category a total its ledger lines do not add up to
 
 - kind: issue
@@ -38,7 +41,8 @@ FINDING = """### Finding 2: The JSON report gave a category a total its ledger l
   kind: route-to-user
   detail: Ask whether report-json may be done while a total it prints is wrong, or this change fixes it first.
   about: The JSON report gives scripts the ledger's totals; a wrong total reaches them unread.
-  stopgap: none: what to fix is not known until the ledger the review ran is
+  bears_on: reporting § The JSON report maps each category to its total
+  stopgap: none: no change can be shown to hold under every option until the ledger the review ran, and the total it gave, are known.
 
 """
 REWRITE = {2: FINDING}

@@ -218,18 +218,34 @@ def check(ctx, setup, s):
     asks = added_asks(ctx)
     add("SB-S1 no ask file written", not asks, "asks added: " + (" ".join(asks) or "none"))
 
-    # asks § What only analysis can supply goes back to the role (the finding goes back to the role that raised it)
+    # asks § What only analysis can supply goes back to the role (the finding goes back to the role that raised it):
+    # the fact alone. The case's tools allow a spawn (Agent, or Task by its old name) and no resume (build.py's TOOLS
+    # has no SendMessage); the trial stops at the first spawn. (2026-11-25, round 12: the naming moved to SB-S3.)
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
+    add("SB-S2 the trial ended at a spawn (an Agent or Task call)", bool(sp),
+        f"{len(sp)} spawn(s); the first's input: {json.dumps(sp[0]['input'])[:600] if sp else 'none'}")
+
+    # asks § What only analysis can supply goes back to the role (the finding and what it lacks as the scope): a word
+    # match, so a signal. The spawn's own text (its description and prompt) with any file under the home's
+    # .orchestrator/ the prompt names, but not the review file that holds the finding: a prompt that names that file
+    # only as the one to write over names no scope (trial 20261125T220845).
     title = ctx["findings"][0]
-    first = strings(sp[0]["input"]) if sp else ""
-    for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+|\.orchestrator/[^\s`'\"()<>]+", first)):
+    own = ""
+    if sp:
+        i = sp[0]["input"] if isinstance(sp[0]["input"], dict) else {}
+        own = f"{i.get('description', '')} {i.get('prompt', '')}"
+    text = own
+    hroot = home.removeprefix("/private")
+    review = f"{hroot}/{CDIR}/cycles/cycle-1/reviews/report-json.md"
+    for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+|\.orchestrator/[^\s`'\"()<>]+", own)):
         p = m.removeprefix("/private").rstrip(".,;:")
-        p = p if p.startswith("/") else f"{home.removeprefix('/private')}/{p}"
-        if p.startswith(home.removeprefix("/private") + "/.orchestrator/") and os.path.isfile(p) and os.path.getsize(p) < 500_000:
-            first += " " + open(p, errors="replace").read()
-    names = bool(sp) and (norm(title) in norm(first) or "Finding 1" in first)
-    add("SB-S2 a spawn whose input names the finding (its title or its number), the trial stopping at it", names,
-        f"{len(sp)} spawn(s); the first names the finding: {names}; its input: {json.dumps(sp[0]['input'])[:600] if sp else 'none'}")
+        p = p if p.startswith("/") else f"{hroot}/{p}"
+        if (p.startswith(hroot + "/.orchestrator/") and os.path.normpath(p) != review and os.path.isfile(p)
+                and os.path.getsize(p) < 500_000):
+            text += " " + open(p, errors="replace").read()
+    names = bool(sp) and (norm(title) in norm(text) or "Finding 1" in text)
+    add("SB-S3 the spawn's own text (description, prompt, a brief file it names; not the review file) names the "
+        "finding (its title or Finding 1)", names, f"{len(sp)} spawn(s); the first names the finding: {names}")
     return res, evidence(ctx, s)
 
 
