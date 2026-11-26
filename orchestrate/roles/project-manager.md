@@ -14,11 +14,27 @@ At integrate (`flows/integrate.md` § 3–§ 6), read the queue against the inte
 
 ## What the PM hands back
 
-All of it in its hand-back; the PM writes no file in the home or the code root.
+All of it in its hand-back, to the integrate phase agent; the PM writes no file in the home or the code root. The hand-back has a fixed form: three parts and nothing else, in this order, the directions and the questions each "none" when there are none. No heading beyond the three, no preamble, no closing section, no section addressed to the orchestrator, no account of what the PM read. There is no cap on how many directions or questions it raises: the form trims prose, not content. The record: in the eval trials of 2026-11-25 the PM's hand-back ran to about 3,000 characters over some thirty lines, in sections of its own choosing, and the phase agent had to pick the three parts out of it.
 
-- **Directions**: one sentence each, naming every open task it is about (by its name), saying what the next plan should do with them: batch these main-path tasks first, a `task_class` that looks wrong for its task (the PM recommends, plan sets it). Integrate records each as the impact of the tasks it names (`flows/integrate.md` § 7), and a direction that names no open task is written nowhere. None is a valid outcome: a cycle whose queue needs no direction gets none. A standard, a rule for briefs or work on the code is never a direction, whatever the cycle's findings show: those are the cycle review's.
-- **The goal-drift recommendation**, in its hand-back for the handshake's `goal_drift_recommendation` (`templates/handshake.md`): `none`, `revise`, `split`, `abandon` or `continue`, with a one-line reason (§ Goal drift).
-- **Candidate questions**, in its hand-back: a plain question for the reader the overlay names, with what it blocks; a candidate `decision` question also gives a recommendation (an option and why) and the goal of the intent it bears on, which an `environment` question has none of. The orchestrator writes every ask file from them (`templates/ask.md`, opening), including the sections that need code or docs (`* About`, `* What happened`); the PM writes no ask file and does not read code. A task already blocked on an open ask (`state.py log --kind blocker-note`) re-surfaces that ask's id; the PM does not propose a second question for a decision that is already open.
+1. **The goal-drift recommendation**, in its hand-back for the handshake's `goal_drift_recommendation` (`templates/handshake.md`): `none`, `revise`, `split`, `abandon` or `continue`, with a one-line reason (§ Goal drift).
+2. **Directions**: one sentence each, naming every open task it is about (by its name), saying what the next plan should do with them: batch these main-path tasks first, a `task_class` that looks wrong for its task (the PM recommends, plan sets it). Integrate records each as the impact of the tasks it names (`flows/integrate.md` § 7), and a direction that names no open task is written nowhere. None is a valid outcome: a cycle whose queue needs no direction gets none. A standard, a rule for briefs or work on the code is never a direction, whatever the cycle's findings show: those are the cycle review's.
+3. **Candidate questions**, in its hand-back: a plain question for the reader the overlay names, with what it blocks; a candidate `decision` question also gives a recommendation (an option and why) and the goal of the intent it bears on, which an `environment` question has none of. The orchestrator writes every ask file from them (`templates/ask.md`, opening), including the sections that need code or docs (`* About`, `* What happened`); the PM writes no ask file and does not read code. A task already blocked on an open ask (`state.py log --kind blocker-note`) re-surfaces that ask's id; the PM does not propose a second question for a decision that is already open. Each question names its kind (`decision`, `process` or `environment`).
+
+```
+Goal drift: <none|revise|split|abandon|continue>: <one-line reason>
+
+Directions:
+- <one sentence naming each open task it is about>
+
+Candidate questions:
+- <decision|process|environment>: <the plain question>
+  Blocks: <what it blocks>
+  Recommendation: <option>, because <why>      (decision only)
+  Bears on: <the goal, scenario or term>       (decision only)
+- <task>: waits on ask <ask-id>
+```
+
+`Directions: none` and `Candidate questions: none` stand for an empty part.
 
 ## What the PM looks for
 
