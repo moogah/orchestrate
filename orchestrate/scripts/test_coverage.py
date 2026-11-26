@@ -750,3 +750,54 @@ def test_python_standins_in_fixtures_and_tests(tmp_path):
                                                      "state": "minimal", "where": "tests/test_q.py:3"}}
     g = _si(rows, "Uses gh")["fake gh"]
     assert (g["state"], g["via"], g["where"]) == ("pass", "gh", "tests/conftest.py:5")
+
+
+ABOVE_SPEC = """#+TITLE: rep
+
+* Requirements
+
+** Requirement: R
+*** Scenario: Totals by month
+- *WHEN* a
+*** Scenario: Restores the layout
+- *WHEN* a
+"""
+
+
+def test_standin_comment_above_a_definition(tmp_path):
+    """Scenario: coverage § A stand-in shared by tests is read at its definition
+
+    A citation on the line(s) directly above a shared definition (past its decorators in Python)
+    belongs to that definition, as one inside it does (found by the first trial of
+    implementor-proof-task, 2026-11-26)."""
+    (tmp_path / "docs" / "specs").mkdir(parents=True)
+    (tmp_path / "docs" / "specs" / "rep.org").write_text(ABOVE_SPEC)
+    t = tmp_path / "tests"
+    t.mkdir()
+    (t / "helpers.py").write_text(
+        "import pytest\n\n"
+        "# Stand-in: an ordinary month's ledger; proof: tests/test_proof.py::test_real_month\n"
+        "def month_entries():\n    return []\n\n"
+        "# Stand-in: a fake clock; minimal\n"
+        "@pytest.fixture\ndef clock():\n    return 0\n")
+    (t / "test_month.py").write_text(
+        "from helpers import month_entries\n\n"
+        "def test_totals(clock):\n    \"\"\"Scenario: rep § Totals by month\"\"\"\n"
+        "    assert month_entries() == []\n")
+    (t / "test_proof.py").write_text("def test_real_month():\n    assert True\n")
+    el = tmp_path / "test"
+    el.mkdir()
+    (el / "test-helper.el").write_text(
+        ";; Stand-in: an owning workspace; proof: test/ws-spec.el::\"builds a real workspace\"\n"
+        "(defun my-test--ws () nil)\n")
+    (el / "ws-spec.el").write_text(
+        "(describe \"ws\"\n"
+        "  (it \"builds a real workspace\" (expect t :to-be t))\n"
+        "  (it \"restores (Scenario: rep § Restores the layout)\" (my-test--ws)))\n")
+    rows, _, _ = cov.compute(str(tmp_path), str(tmp_path / "docs/specs"))
+    got = _si(rows, "Totals by month")
+    assert got["an ordinary month's ledger"]["via"] == "month_entries"
+    assert got["an ordinary month's ledger"]["where"] == "tests/helpers.py:3"
+    assert got["a fake clock"]["state"] == "minimal" and got["a fake clock"]["via"] == "clock"
+    got = _si(rows, "Restores the layout")
+    assert got["an owning workspace"]["via"] == "my-test--ws"

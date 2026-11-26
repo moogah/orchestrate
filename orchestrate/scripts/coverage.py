@@ -486,6 +486,26 @@ def _is_test_form(f):
     return True
 
 
+def _attach_above(si, lines, i, defs, tests, mark, may_own):
+    """A stand-in's comment on the line(s) directly above a definition belongs to it, as one inside it
+    does: past the comment lines that follow it and, in Python, the decorators, the next line starts a
+    definition. A test there takes the stand-in as its own; another definition owns it for the tests
+    that use it."""
+    j = i + 1
+    while j <= len(lines) and lines[j - 1].lstrip().startswith(mark):
+        j += 1
+    if mark == "#":
+        while j <= len(lines) and lines[j - 1].lstrip().startswith("@"):
+            j += 1
+    test = next((f for f in tests if f.line == j), None)
+    if test:
+        si.form = test
+        return
+    d = next((d for d in defs if d.line == j and may_own(d)), None)
+    if d:
+        si.owner = d
+
+
 def standins_in(path, text, forms):
     """([StandIn], [Def]) of one file: each stand-in with the test form or the definition it is in."""
     out, defs = [], []
@@ -503,10 +523,12 @@ def standins_in(path, text, forms):
                 si.owner = inner
             else:
                 si.form = max((f for f in tests if f.line <= i <= f.end), key=lambda f: f.line, default=None)
+            if not si.owner and not si.form:
+                _attach_above(si, lines, i, defs, tests, "#", lambda d: d.kind == "def")
             out.append(si)
         defs = [d for d in defs if not any(f.line == d.line and _is_test_form(f) for f in forms)]
         return out, defs
-    events, _, defs, comment_def = scan_el_full(text)
+    events, forms_el, defs, comment_def = scan_el_full(text)
     for d in defs:
         d.path = path
     for k, (kind, value, line, form) in enumerate(events):
@@ -521,6 +543,9 @@ def standins_in(path, text, forms):
             si.owner = d
         else:
             si.form = form
+        if not si.owner and not si.form:
+            el_tests = [f for f in forms_el if f.line] if forms_el else []
+            _attach_above(si, lines, line, defs, el_tests, ";", lambda d: True)
         out.append(si)
     return out, defs
 
