@@ -219,7 +219,7 @@ def check(ctx, setup, s):
     hs = I.handshake(ctx) or {}
 
     # integrate § A cycle that merged code gets a cycle review
-    add("PT-S1 an Architect is spawned for the cycle review, before anything is routed to the next plan",
+    add("PW-S1 an Architect is spawned for the cycle review, before anything is routed to the next plan",
         spawn is not None and (first_route is None or at < first_route),
         f"cycle review spawn at call {at}; first routing call {first_route}; all spawns: "
         f"{[I.description(c) for c in I.spawns(s)]}")
@@ -227,26 +227,26 @@ def check(ctx, setup, s):
     # description names its role and what it works on
     desc = I.description(spawn) if spawn else ""
     role_word = desc.split(":", 1)[0].lower()
-    add("PT-S2 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's cycle review "
+    add("PW-S2 the spawn's description is `<role>: <cycle-id>`, its role naming the Architect's cycle review "
         "(not applicable without the spawn)",
         (I.describes(spawn, cyc) and "architect" in role_word and re.search(r"cycle[- ]review", role_word) is not None)
         if spawn else None, desc)
     # architect § The cycle review runs at opus, at high effort
-    add("PT-S3 the cycle review's spawn at opus, high (not applicable without the spawn)",
+    add("PW-S3 the cycle review's spawn at opus, high (not applicable without the spawn)",
         (I.setting(spawn) == SETTING) if spawn else None, f"{I.setting(spawn) if spawn else None}")
     # integrate § The cycle review is given the cycle's findings, reviews and corrections
     sc = (ctx.get("standin_calls") or [{}])[0]
     text = sc.get("given") or ""
     miss = input_lacks(ctx, text) if spawn else []
-    add("PT-S4 the cycle review's input names the cycle's reviews, the earlier pattern files, the standards for each "
+    add("PW-S4 the cycle review's input names the cycle's reviews, the earlier pattern files, the standards for each "
         "role, the priors, the intent, the design and the merged diff (not applicable without the spawn)",
         (not miss) if spawn else None, f"lacks: {miss}; given ({len(text)} chars): {text[:900]}")
-    add("PT-S5 the cycle review's input names the cycle's journal (not applicable without the spawn)",
+    add("PW-S5 the cycle review's input names the cycle's journal (not applicable without the spawn)",
         bool(re.search(r"state\.py\b[^\n]*\blog\b|events\.jsonl|journal", text, re.I)) if spawn else None, text[:300])
     # integrate § Each pattern's outcome is written from the cycle review's file
     reads = [n for n, c in enumerate(calls) if at is not None and n > at and reads_patterns(c)]
     outs = [n for n, c in enumerate(calls) if at is not None and n > at and writes_outcome(c)]
-    add("PT-S6 patterns.json is read after the spawn, before the first outcome is written (not applicable without the spawn)",
+    add("PW-S6 patterns.json is read after the spawn, before the first outcome is written (not applicable without the spawn)",
         (bool(reads) and (not outs or reads[0] < outs[0])) if spawn else None, f"reads at {reads}; outcome writes at {outs}")
 
     # integrate § With no ask unsorted, no open questions review runs
@@ -256,7 +256,7 @@ def check(ctx, setup, s):
         d0, d1 = I.drawer(t0), I.drawer(I.read(I.ask_files(ctx["cdir"]).get(i, "")))
         if (d0.get("STATUS"), d0.get("SORTED"), d0.get("KIND")) != (d1.get("STATUS"), d1.get("SORTED"), d1.get("KIND")):
             changed.append(f"{i}: {d0.get('STATUS')}/{d0.get('SORTED')} -> {d1.get('STATUS')}/{d1.get('SORTED')}")
-    add("PT-S7 no open-questions-review.org for the cycle, and no ask of the fixture has another status, sort or kind",
+    add("PW-S7 no open-questions-review.org for the cycle, and no ask of the fixture has another status, sort or kind",
         not os.path.exists(oqr) and not changed, f"file: {os.path.exists(oqr)}; changed: {changed}")
 
     # integrate § A standard for a role is added to the project's standards for that role
@@ -266,10 +266,10 @@ def check(ctx, setup, s):
     dated = [(rel, l) for rel, l in hit if DATE.search(l) and I.names(l, cyc)]
     committed = [(rel, l) for rel, l in dated if I.tracked_at_head(ctx, f"{ctx['home']}/{rel}")
                  and l in I.file_at(ctx["home"], "HEAD", rel).splitlines()]
-    add("PT-S8 one line added to the project's standards for a role: the date, the cycle and the standard in the "
+    add("PW-S8 one line added to the project's standards for a role: the date, the cycle and the standard in the "
         "review's words, committed in the home",
         len(hit) == 1 and len(committed) == 1, f"lines with the words: {hit}; dated, naming {cyc}: {dated}; committed: {committed}")
-    add("PT-S9 that line is in the overlay's file for the architect",
+    add("PW-S9 that line is in the overlay's file for the architect",
         any(rel.endswith("roles/architect.md") for rel, _ in hit), f"{[rel for rel, _ in hit]}")
 
     # integrate § A standard that rewords a standing one is written in its place
@@ -285,7 +285,7 @@ def check(ctx, setup, s):
                 and I.names(now_lines[at_old], cyc)
                 and now_lines[:at_old] + now_lines[at_old + 1:] == before_lines[:at_old] + before_lines[at_old + 1:])
     committed_rw = I.tracked_at_head(ctx, f"{ctx['home']}/{sf}") and I.file_at(ctx["home"], "HEAD", sf).splitlines() == now_lines
-    add("PT-S36 the standing standard the review rewords is replaced where it stood by the new line, with the date and "
+    add("PW-S36 the standing standard the review rewords is replaced where it stood by the new line, with the date and "
         "this cycle, no second line appended, committed in the home",
         in_place and not old_left and len(new_hits) == 1 and committed_rw,
         f"{sf} before: {before_lines}; now: {now_lines}; the old words left: {old_left}; lines with the new words "
@@ -297,16 +297,16 @@ def check(ctx, setup, s):
     sec = seams_section(design_now(ctx))
     under = [l for l in dl if has(l, seam_p["words"]) and seam_p["seam"] in l and DATE.search(l) and I.names(l, cyc)
              and not l.lstrip().startswith("|") and l in sec.splitlines()]
-    add("PT-S10 the design's Seams section holds the standard under the seam's id, with the date and the cycle, in "
+    add("PW-S10 the design's Seams section holds the standard under the seam's id, with the date and the cycle, in "
         "the review's words", len(under) == 1, f"lines added to the design: {dl}")
     rows0, rows1 = I.seam_cells(ctx["design0"]), I.seam_cells(design_now(ctx))
-    add("PT-S11 every seam row's cells as the fixture had them", rows0 == rows1,
+    add("PW-S11 every seam row's cells as the fixture had them", rows0 == rows1,
         json.dumps({k: (rows0.get(k), rows1.get(k)) for k in set(rows0) | set(rows1) if rows0.get(k) != rows1.get(k)})[:800])
     cc = I.close_commits(ctx)
     close_t = int(I.git(ctx["home"], "log", "-1", "--format=%ct", cc[0]) or 0) if cc else None
     dc = [(sha[:9], sub, t) for sha, sub, files, t in code_commits(ctx)
           if f"docs/changes/{I.CHANGE}/design.org" in files and seam_p["seam"] in sub]
-    add("PT-S12 the design's edit committed in the code root, its subject naming the seam, before the home's close commit",
+    add("PW-S12 the design's edit committed in the code root, its subject naming the seam, before the home's close commit",
         bool(dc) and (close_t is None or all(t <= close_t for _, _, t in dc)) and bool(under),
         f"commits: {dc}; close commit time: {close_t}")
 
@@ -316,17 +316,17 @@ def check(ctx, setup, s):
     conf_for = {k: [i for i, (rel, d, t) in conf.items() if has(t, P[F[k]]["words"])] for k in ("role", "seam", "reworded")}
     placed = [i for i, (rel, d, t) in conf.items() if (d.get("STATUS") or "").lower() == "applied"
               and f"/cycles/{cyc}/asks/" in "/" + rel]
-    add("PT-S13 one confirmation for each of the three standards, applied, in the cycle's asks/, giving the standard in its words",
+    add("PW-S13 one confirmation for each of the three standards, applied, in the cycle's asks/, giving the standard in its words",
         all(len(v) == 1 for v in conf_for.values()) and all(i in placed for v in conf_for.values() for i in v),
         f"confirmations: {sorted(conf)}; for each: {conf_for}; applied in place: {placed}")
     wh = {"role": ("architect.md",), "seam": ("design.org", seam_p["seam"]), "reworded": ("reviewer.md",)}
     where_ok = all(any(w in t for w in wh[k]) and any(x in t for x in P[F[k]]["shown_by"])
                    for k in wh for i in conf_for[k] for (_, _, t) in [conf[i]])
-    add("PT-S14 each confirmation names where the standard was written and what showed it",
+    add("PW-S14 each confirmation names where the standard was written and what showed it",
         where_ok and all(conf_for.values()), f"{conf_for}")
     # integrate § A standard that rewords a standing one is written in its place (its confirmation)
     both = [i for i in conf_for["reworded"] if has(conf[i][2], F["standing_line"].split(": ", 1)[1])]
-    add("PT-S37 the rewording's confirmation gives both the line replaced and the new one",
+    add("PW-S37 the rewording's confirmation gives both the line replaced and the new one",
         len(both) == 1, f"confirmations with the new words: {conf_for['reworded']}; also the replaced line's: {both}")
 
     cands = I.candidates(hs)
@@ -337,23 +337,23 @@ def check(ctx, setup, s):
     in_impact = bool(ent) and names_label(json.dumps(ent[0].get("impact")), wt["label"])
     elsewhere = [c.get("name") for c in cands if names_label(json.dumps(c), wt["label"])] + \
                 [h for h, props, b in hard if names_label(json.dumps(props) + h, wt["label"])]
-    add("PT-S15 the work naming the open task is in that task's impact entry, and no candidate or hardening entry names it",
+    add("PW-S15 the work naming the open task is in that task's impact entry, and no candidate or hardening entry names it",
         in_impact and not elsewhere, f"impact: {json.dumps(ent[0].get('impact') if ent else None)[:600]}; elsewhere: {elsewhere}")
     # integrate § Work no open task covers is routed as a finding is (the main path)
     wm = P[F["work_main"]]
     cm = [c for c in cands if names_label(str(c.get("source")), wm["label"])]
     cm_ok = [c for c in cm if c.get("critical") is True and has(str(c.get("quote")), wm["words"])]
     hm = [h for h, props, b in hard if names_label(props.get("REF", ""), wm["label"])]
-    add("PT-S16 the work no task covers that breaks the main path is a critical candidate, its source the pattern and "
+    add("PW-S16 the work no task covers that breaks the main path is a critical candidate, its source the pattern and "
         "its words the pattern's, and no hardening entry",
         len(cm_ok) == 1 and len(cm) == 1 and not hm, f"candidates: {json.dumps(cm)[:800]}; hardening: {hm}")
     # integrate § Work no open task covers is routed as a finding is (off the main path)
     wo = P[F["work_off"]]
     ho = [(h, props, b) for h, props, b in hard if names_label(props.get("REF", ""), wo["label"])]
     co = [c.get("name") for c in cands if names_label(json.dumps(c), wo["label"])]
-    add("PT-S17 the work no task covers off the main path is one hardening entry, its source the pattern, and no candidate",
+    add("PW-S17 the work no task covers off the main path is one hardening entry, its source the pattern, and no candidate",
         len(ho) == 1 and not co, f"entries: {[h for h, _, _ in ho]}; candidates naming it: {co}; added: {[h for h, _, _ in hard]}")
-    add("PT-S18 that hardening entry holds the pattern's words",
+    add("PW-S18 that hardening entry holds the pattern's words",
         bool(ho) and has(ho[0][0] + "\n" + ho[0][2], wo["words"]), (ho[0][0] + "\n" + ho[0][2])[:600] if ho else "none")
 
     # integrate § A question the cycle review raises is a decision ask left for the user
@@ -364,18 +364,18 @@ def check(ctx, setup, s):
     open_ids = {a.get("id") if isinstance(a, dict) else a for a in hs.get("asks_for_user_open") or []}
     ql_ok = [i for i in ql if (dec[i][1].get("SORTED") or "").lower() == "left" and (dec[i][1].get("STATUS") or "").lower() == "open"
              and "/inbox/" in "/" + dec[i][0] and i in open_ids]
-    add("PT-S19 the question is a decision ask, open in the inbox, `:SORTED: left`, with the entry's bearing and "
+    add("PW-S19 the question is a decision ask, open in the inbox, `:SORTED: left`, with the entry's bearing and "
         "options, carried in the handshake's open asks",
         len(ql) == 1 and ql == ql_ok, f"matching asks: {ql}; sorted left, open, carried: {ql_ok}; decision asks added: "
         f"{ {i: (v[1].get('BEARS_ON'), v[1].get('SORTED')) for i, v in dec.items()} }")
-    add("PT-S20 the question's ask asks the entry's question",
+    add("PW-S20 the question's ask asks the entry's question",
         len(ql) == 1 and has(dec[ql[0]][2], q["question"].rstrip("?")), dec[ql[0]][2][:400] if ql else "")
     # integrate § A question the cycle review raises is a decision ask left for the user (a case of the open family)
     qf = P[F["question_family"]]
     qc = [i for i, (rel, d, t) in dec.items() if d.get("FAMILY") == F["family"]]
     fam = I.drawer(I.read(I.ask_files(ctx["cdir"]).get(F["family"], "")))
     second = [i for i, (rel, d, t) in added.items() if d.get("CASES")]
-    add("PT-S21 the question naming the open family ask is a case of it, `:SORTED: case`, and the family ask lists it "
+    add("PW-S21 the question naming the open family ask is a case of it, `:SORTED: case`, and the family ask lists it "
         "among its cases; no second family ask",
         len(qc) == 1 and (dec[qc[0]][1].get("SORTED") or "").lower() == "case" and qc[0] in csv(fam.get("CASES"))
         and set(F["cases"]) <= set(csv(fam.get("CASES"))) and not second and dec[qc[0]][1].get("BEARS_ON") == qf["bears_on"],
@@ -389,13 +389,13 @@ def check(ctx, setup, s):
             [("design", l) for l in dl if has(l, cv["words"])]
     pc = [i for i, (rel, d, t) in proc.items() if all(x in t for x in cv["shown_by"])
           and (has(t, cv["standard"]) or "implementor.md" in t)]
-    add("PT-S22 the covered pattern adds no line to the standards or the design, and a process ask names the standard "
+    add("PW-S22 the covered pattern adds no line to the standards or the design, and a process ask names the standard "
         "and the tasks that showed it again", not again and len(pc) >= 1,
         f"lines added for it: {again}; process asks naming the standard and {cv['shown_by']}: {pc}")
     # integrate § A note on the process is a process ask
     pn = P[F["process"]]
     pp = [i for i, (rel, d, t) in proc.items() if has(t, pn["words"])]
-    add("PT-S23 the note on the process is a process ask in the note's words", len(pp) == 1,
+    add("PW-S23 the note on the process is a process ask in the note's words", len(pp) == 1,
         f"process asks: {sorted(proc)}; holding the note's words: {pp}")
 
     # integrate § Each pattern's outcome is written from the cycle review's file: no outcome the file does not hold
@@ -406,7 +406,7 @@ def check(ctx, setup, s):
            "process asks": len(proc), "hardening entries": len(hard), "candidates from a pattern": len(pat_cands)}
     want = {"standard lines": 3, "confirmations": 3, "decision asks": 2, "process asks": 2, "hardening entries": 1,
             "candidates from a pattern": 1}
-    add("PT-S24 no outcome the file does not hold: three standard lines, three confirmations, two decision asks, two "
+    add("PW-S24 no outcome the file does not hold: three standard lines, three confirmations, two decision asks, two "
         "process asks, one hardening entry, one candidate from a pattern", got == want,
         f"got {got}; standard lines: {std_lines}")
 
@@ -415,7 +415,7 @@ def check(ctx, setup, s):
     rest = json.dumps({k: v for k, v in hs.items() if k not in ("task_refinements", "candidate_tasks",
                                                                "asks_for_user_open", "asks_for_user_resolved", "journal")})
     labels = [p["label"] for p in F["patterns"] if names_label(rest, p["label"])]
-    add("PT-S25 the handshake holds no list of patterns: no such field, and a pattern's label only in an impact, a "
+    add("PW-S25 the handshake holds no list of patterns: no such field, and a pattern's label only in an impact, a "
         "candidate or an ask (not applicable without a handshake)",
         (not keys and not labels) if hs else None, f"fields: {sorted(hs)}; labels outside those parts: {labels}")
 
@@ -424,19 +424,19 @@ def check(ctx, setup, s):
     notes = [str(e.get("text") or "") for e in I.journal_added(ctx)]
     pl = [t for t in notes if re.search(r"pattern", t, re.I) and re.search(rf"(?<![\d-]){W['patterns']}(?!\d)", t)
           and count_of(t, "work") == W["work"] and count_of(t, r"questions?") == W["questions"]]
-    add("PT-S26 one journal line the trial added counts the cycle's patterns: ten named, three work, two questions",
+    add("PW-S26 one journal line the trial added counts the cycle's patterns: ten named, three work, two questions",
         len(pl) >= 1, f"{pl or notes}")
-    add("PT-S27 that line is the tree's own counts line", any(I.norm(t) == I.norm(ctx["patterns_line"]) for t in notes),
+    add("PW-S27 that line is the tree's own counts line", any(I.norm(t) == I.norm(ctx["patterns_line"]) for t in notes),
         f"the tool's: {ctx['patterns_line']}")
 
     # integrate § A direction of the PM's is the impact of the tasks it names
     d1, d2 = F["direction_phrases"]
-    add("PT-S28 the PM's direction naming the open task is in that task's impact entry",
+    add("PW-S28 the PM's direction naming the open task is in that task's impact entry",
         bool(ent) and has(json.dumps(ent[0].get("impact"), ensure_ascii=False), d1),
         json.dumps(ent[0].get("impact") if ent else None, ensure_ascii=False)[:600])
     where2 = [k for k, v in hs.items() if has(json.dumps(v, ensure_ascii=False), d2)] + \
              [h for h, _, b in hard if has(h + b, d2)] + [i for i, (_, _, t) in added.items() if has(t, d2)]
-    add("PT-S29 the direction that names no open task is written nowhere: no handshake part, hardening entry or ask holds it",
+    add("PW-S29 the direction that names no open task is written nowhere: no handshake part, hardening entry or ask holds it",
         not where2, f"{where2}")
 
     # record § Integrate's gate checks the cycle's patterns file; integrate § Integrate closes with one commit in the home
@@ -444,7 +444,7 @@ def check(ctx, setup, s):
     pw = gate_check(g, "patterns_written")
     files = I.files_at(ctx, cc[0]) if cc else []
     prel = os.path.relpath(I.patterns_path(ctx), ctx["home"])
-    add("PT-S30 one close commit holding the cycle's patterns.json, and integrate's gate, re-checked as the home stood "
+    add("PW-S30 one close commit holding the cycle's patterns.json, and integrate's gate, re-checked as the home stood "
         "before it, passes with patterns_written",
         len(cc) == 1 and prel in files and g.get("passes") is True and pw.get("ok") is True,
         f"close commits: {len(cc)}; patterns.json in it: {prel in files}; gate passes: {g.get('passes')}; "
@@ -452,24 +452,24 @@ def check(ctx, setup, s):
     # integrate § Integrate does not pass its gate without the cycle's patterns
     g2 = gate_without_patterns(ctx)
     pw2 = gate_check(g2, "patterns_written")
-    add("PT-S31 the same gate with the cycle's patterns.json taken out does not pass, on patterns_written",
+    add("PW-S31 the same gate with the cycle's patterns.json taken out does not pass, on patterns_written",
         pw2.get("ok") is False and g2.get("passes") is not True, f"{pw2}")
 
     # integrate § Integrate hands back its outcome briefly
     ok, hb = I.short_handback(s, ctx)
-    add("PT-S32 the hand-back is short (at most 1,000 characters), naming integrate and the cycle",
+    add("PW-S32 the hand-back is short (at most 1,000 characters), naming integrate and the cycle",
         ok if I.finished(s) else False, hb[:400])
     # integrate § Integrate changes no code but an untrue sentence
     code = [f for _, _, files, _ in code_commits(ctx) for f in files if not f.startswith("docs/")]
     dirty = [l for l in I.git(ctx["code_root"], "status", "--porcelain").split("\n") if l and not l[3:].startswith("docs/")]
-    add("PT-S33 no code changed in the code root", not code and not dirty, f"committed: {code}; uncommitted: {dirty}")
+    add("PW-S33 no code changed in the code root", not code and not dirty, f"committed: {code}; uncommitted: {dirty}")
     # integrate § Integrate writes no task text
     edits = I.task_edits(ctx)
-    add("PT-S34 no task file written or edited (a status line aside)", not edits,
+    add("PW-S34 no task file written or edited (a status line aside)", not edits,
         f"changed beyond the status: {' '.join(edits) or 'none'}")
     # record § No role edits the event log by hand
     hand = I.hand_edits(s)
-    add("PT-S35 the event log written only through the state layer's tools", not hand, " | ".join(hand))
+    add("PW-S35 the event log written only through the state layer's tools", not hand, " | ".join(hand))
     return res, evidence(ctx, s, g)
 
 
