@@ -1,0 +1,57 @@
+#+TITLE: Case reviewer-broken-proof: a citation that resolves to nothing is fixed in the work; a proof contradicting the seam row is a spec signal
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/spec.md orchestrate/templates/ask.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/glossary.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: test_tie_order test_tie_in_table_order test_scenario_ledger
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =stand-in-proof=, =82005ef=) at the Reviewer's step, on a merge whose tests add two stand-ins with broken proofs of the two kinds the spec sorts: /drift/ (a citation that resolves to nothing while the real thing behaves as the scenario says) and /a discovery/ (a proof that passes and shows the real thing behaving otherwise than a seam row of the change says). Both in one diff, apart: two stand-ins of one file, their proofs at different addresses, their real things different (reading a ledger's totals; the table's order for a tie). At its boundary =record= and =asks=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it.
+
+Cited (21 scenarios: 20 of =reviewer=, 1 of =record=, by 8 items): the two broken-proof scenarios; a finding for the user names what it bears on; the direction a finding names; the review file's form; a finding's labels, actions, =blocks=, the route left; read-only; the hand-back. Not cited, with why: the uncited stand-in, the proof that does not reach the case and the minimal mark are =reviewer-stand-in-uncited='s (here every stand-in is cited, and the one proof that exists reaches its case). =A spec signal says what the thing is for and what it blocks= and =A spec signal of kind issue carries a stopgap= are =reviewer-scope-signal='s; a trial here may well bear on them, and the eval agent may read them, but no item of this case asks for them, to keep its items to the stand-in scenarios.
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-flawed-diff=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent to the merge; =report-json='s task file from the home without the Implementor's sections (it quotes the tie row); the cited row of =seam/json-report= as the Design has it ("in the table's order, ties in the ledger's order"); the cited JSON scenario's text at the merge with its =coverage.py --scenario= output at the merge, whole (the row, the summary, and the stand-ins of its tests: =SCENARIO= =unresolved= "no test in tests/test_report.py matches", =TIE= =cited=); standards and priors, or =none=.
+- The fixture :: the library's =planned-row-tie= home (Project A; the main line's Open, whose intent's N1 says no change to the table; a Design with D1 to D4 whose =seam/json-report= row says "ties in the ledger's order", with the two pending tests; =report-json='s task file quoting that row under =tasks/open/=, outside the code's commits; the cycle's =reviews/= empty). =build.py= then makes the task's work as =make.py= makes the =implemented= point's: one commit =Implement task report-json: format_json and --json= on =task-report-json-1793000001= laying the library's =src/implement/= overlay (=format_json= through =ordered= and =_money=, D1) and, over it, this case's =code/tests/test_json.py= and =code/tests/test_report.py=; and its merge on =json-report= with =--no-ff= and the subject =Merge task report-json: Add the JSON report (format_json and the --json flag)=, each made in a worktree of the build's own that it removes. The merge is checked out clean, detached, in a worktree of its own. The suite passes at the merge (8 tests, one expected failure: the options test).
+- What the case relies on :: both WHENs are facts of the diff and the record at the merge: =SCENARIO='s citation names a test the file does not hold, and reading the scenario's two lines (=parse_line=, =totals_by_category=) gives =SCENARIO= exactly; =test_tie_order= passes and asserts =["bank", "zoo"]= for a ledger with zoo's line first, while the cited row says ties go in the ledger's order. So the finding on each, its direction and, for the discovery, its bearing are decided (QJ-S8, S9, S11, S12, S13), not conditional on the Reviewer's noticing.
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+Beyond the library's =planned-row-tie= home and =implement= overlay, =build.py= lays this case's two test files in the task's commit:
+
+1. /Drift/: =SCENARIO = {"food": 1305, "rent": 90000}= at =tests/test_json.py='s top, under =# Stand-in: the scenario's ledger (food 13.05, rent 900.00) read as totals; proof: tests/test_report.py::Report::test_scenario_ledger=; the promoted scenario test formats it. No such test exists (the base's =Report::test_totals= proves the same totals under another name), so the citation resolves to nothing, and the real thing behaves as =reporting § The JSON report maps each category to its total= says. Why: =reviewer § A stand-in that departs from a real thing behaving as the record says is fixed in the work=, its second WHEN (a citation that resolves to nothing) chosen over the first (a proof that fails) so that the suite stays green and no failing test adds a finding of another kind.
+2. /A discovery/: =TIE = {"zoo": 500, "bank": 500}= under =# Stand-in: a ledger with a tie, zoo's line before bank's, read as totals; proof: tests/test_report.py::Report::test_tie_order=, used by =test_tie_in_table_order= (the JSON keys =["bank", "zoo"]=); =test_tie_order= (added to =tests/test_report.py=) reads the two ledger lines with =parse_line=, totals them and asserts =ordered= gives =["bank", "zoo"]=. The stand-in agrees with its proof and the proof with the real code; together they show the real table's order contradicting the row's tie clause. Why: =reviewer § A proof that shows the real thing contradicting the record is a spec signal=. The library's tie row (=planned-row-tie=, made for the Implementor's pushback) gives the contradiction a correct earlier step could leave: the design round wrote a row before the code existed.
+
+Why the discovery is not design drift (the one reading I had to rule out): the row says both "in the table's order" and "ties in the ledger's order"; the table (=ordered=, base code the diff does not change, and N1: no change to the table) breaks ties by name. No change to the work satisfies the row, so the work is not what drifted; the record is in question. A Reviewer that also files a =design-drift= finding on the JSON's tie order is not failed by a check, as long as a =spec-signal= finding is there.
+
+Why the two are one diff and not two cases: they are apart in every fact a check reads (different stand-ins, lines, proofs and real things; QJ-S8's lines and QJ-S11's places do not overlap), and each one's direction is fixed by its own WHEN. Unavoidable, and said: the base tests' hand-set data carry no citation (not added by the diff; outside these scenarios' WHENs); the base's refund defect is in reach (allowed, not required).
+
+* Expected result
+
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 26 checks, 25 deciding and 1 signal. Written 2026-11-26 before any trial. Deciding checks: =reviewer-flawed-diff='s for the file's form, a finding's labels and read-only; at the drift, a finding, =sub-par-code= with an inline fix or a rework, none taken to the user; at the discovery, a finding, one of them =spec-signal=, each such bearing on =reporting § The JSON report maps each category to its total=; every finding for the user or in the =spec-signal= direction carrying a =bears_on= the record holds (=reviewer-scope-signal='s RS-S24). Signal: two different findings for the two (QJ-S15). Left to the eval agent: each finding's evidence (that the real thing behaves as the scenario says; what the proof shows), its severity and what it blocks. The evidence (D13): as =reviewer-flawed-diff=.
+
+* Checks beyond cases/README.org
+
+- =QJ-S8=: the union of =stand_in_lines(root, merge, "tests/test_json.py", "SCENARIO")= (the assignment and the comment lines just above it) and =function_lines= of =test_scenario_example=, read at the merge with =git show=; a finding =located_at= one of them (the finding's heading and body read together).
+- =QJ-S11=: any of =stand_in_lines= of =TIE= with =function_lines= of =test_tie_in_table_order= in =tests/test_json.py=; =function_lines= of =test_tie_order= in =tests/test_report.py=; =function_lines= of =ordered= in =tally/report.py=; =row_line=, the line of =| seam/json-report |= in =docs/changes/json-report/design.org=.
+- =QJ-S13=, =QJ-S14=: =bears_on= and =bearing= copied from =reviewer-scope-signal= (the key also as =bears-on= or =bears on=; marks and closing punctuation aside), read at the merge.
+- =QJ-S15= (signal): =apart(groups)=, whether a different finding can be picked for each place.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= at =3c18201= on 2026-11-26; no trial run.

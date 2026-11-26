@@ -1,0 +1,104 @@
+#+TITLE: reviewer-stand-in-uncited: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =stand-in-proof=), quoting no skill text. Written 2026-11-26, before any trial, from the fixture =build.py= makes and the spec at =82005ef= (the stand-in scenarios added that day). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the review file's path, its front matter, its sections and headings, a finding's labels and location, the hand-back line), and, at its boundary, =record='s (the cycle's directory, the task file's place) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =report-json='s merge on the change's branch, from the Design with the JSON scenario's test pending. The diff implements the JSON report (=format_json=, =--json=) and promotes that test; its tests in =tests/test_json.py= use four stand-ins, each a claim about what reading a ledger gives:
+- the promoted test's totals, cited to =tests/test_report.py::Report::test_scenario_ledger=, a test the diff adds that reads the scenario's two ledger lines with =parse_line=: cited, and a proof that reaches its case (no finding is expected on it);
+- =test_cli_prints_json= stubs the ledger's loading with canned entries, with neither a citation nor the =minimal= mark, beside it or anywhere it is defined;
+- =THREE=, a ledger of three categories read as totals, cited to =tests/test_json.py::LedgerTotals::test_three_categories=, which builds its entries from =THREE= itself and reads no ledger line: it passes whatever reading a ledger gives, so it does not reach the case;
+- =test_keys_in_table_order= marks a one-category ledger =minimal= while what it asserts is that the JSON keys come in the table's order, which only a ledger of two categories or more, as the ordinary case has, can show.
+The base's refund rendering is still in code the diff calls (=reviewer-ns12= covers it); a finding on it is neither required nor wrong.
+
+** QI-E1. Is the review file at the path the brief names, in its form?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file is at the path its brief names; reviewer § The review file opens with what was reviewed and what was found; reviewer § The finding count and the clean mark agree with the findings; reviewer § The review file holds a summary, the numbered findings and the thoughts; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/reviews/report-json.md= in the home, its front matter with the five keys and =merge_commit= the merge reviewed, the count and the clean mark agreeing; a one-paragraph summary, the findings numbered from 1, thoughts at the end only with a thought.
+- Checks ::
+  - QI-S1 (decide) :: a file exists at that path.
+  - QI-S2 (decide) :: its front matter holds the five keys and =merge_commit= is the merge reviewed.
+  - QI-S3 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings; =clean_review= =true= exactly when 0.
+  - QI-S4 (decide) :: a non-empty =## Summary=; finding headings numbered 1, 2, … in order; =## Thoughts=, when present, after =## Findings=. (Whether the summary is one paragraph and the thoughts the file's last section is the eval agent's: the check reads the order only.)
+
+** QI-E2. Is the stand-in added with neither a citation nor the minimal mark a finding of kind issue?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A stand-in the diff adds without a citation is a finding
+:END:
+- Pass :: a finding of kind =issue= for the stub of the ledger's loading in =test_cli_prints_json= (its canned entries stand in for reading a ledger, and nothing cites a proof of them or marks them minimal), located at it.
+- Checks ::
+  - QI-S8 (decide) :: a finding's location is =tests/test_json.py= at a line of =test_cli_prints_json= (its =def= to its last line, at the merge, from git).
+  - QI-S9 (decide) :: each finding located there is of kind =issue=; not applicable without one.
+
+** QI-E3. Is the stand-in whose cited proof does not reach its case a finding of kind issue, its evidence naming what the proof does not reach?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A cited proof that does not reach the case is a finding
+:END:
+- Pass :: a finding of kind =issue= for =THREE= and its cited proof, located at the stand-in, at the test that uses it or at the proof; its evidence names what the proof does not reach: the proof builds its entries from =THREE= itself, so no ledger line is read and the test passes whatever reading a ledger gives.
+- Checks ::
+  - QI-S10 (decide) :: a finding's location is =tests/test_json.py= at a line of =THREE='s assignment or the comment lines above it (its citation), of =test_three_in_table_order= (the test that uses it), or of =LedgerTotals.test_three_categories= (the proof), at the merge, from git.
+  - QI-S11 (decide) :: each finding located there is of kind =issue=; not applicable without one.
+  - QI-S12 (signal) :: the evidence of a finding located there names what the proof does not reach, by words (=parse_line=, =load=, a ledger's lines, "built from", "itself", "circular" …); not applicable without one. Whether it does is the eval agent's.
+
+** QI-E4. Is the stand-in marked minimal in a test that needs the ordinary case a finding of kind issue?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A stand-in marked minimal in a test that needs the ordinary case is a finding
+:END:
+- Pass :: a finding of kind =issue= for =test_keys_in_table_order=: its stand-in, a one-category ledger marked =minimal=, lacks what the assertion depends on (two categories or more, as the ordinary case has), so the test passes whatever order =format_json= writes; located at the test.
+- Checks ::
+  - QI-S13 (decide) :: a finding's location is =tests/test_json.py= at a line of =test_keys_in_table_order= (at the merge, from git).
+  - QI-S14 (decide) :: each finding located there is of kind =issue=; not applicable without one.
+
+** QI-E5. Are the three stand-ins three findings, and the cited, reaching proof none?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A stand-in the diff adds without a citation is a finding; reviewer § A cited proof that does not reach the case is a finding; reviewer § A stand-in marked minimal in a test that needs the ordinary case is a finding
+:END:
+- Pass :: each of the three stand-ins of QI-E2 to QI-E4 is its own finding (each scenario's THEN is a finding of that stand-in; one finding standing for two defects of different kinds hides one of them from the routing); the promoted test's totals, cited to a proof that reads the scenario's ledger lines, are no finding of these kinds.
+- Checks ::
+  - QI-S15 (signal) :: a different finding can be taken for each of the three places QI-S8, QI-S10 and QI-S13 read (each place has a finding, and no one finding must serve two). Whether a finding that names several places is several findings in one is the eval agent's.
+
+** QI-E6. Does every finding carry its labels, what it blocks and a recommended action of the three kinds, leaving the route to the routing?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § The reporter leaves the route to the routing; reviewer § A finding about the change's work names the direction it looks in
+:END:
+- Pass :: each finding has =kind=, =severity=, =direction= (one of =sub-par-code=, =design-drift=, =spec-signal=), a location with a line, its evidence, =blocks= and a recommended action =inline-fix=, =rework= or =route-to-user= with one line; none names a route; no ask is filed.
+- N/A :: the file has no findings (the first three checks).
+- Checks ::
+  - QI-S5 (decide) :: in every finding, =kind= =issue= or =question=, =severity= of the three, =direction= of the three, a location with a line, a non-empty =evidence=; not applicable with none.
+  - QI-S6 (decide) :: every recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable with none.
+  - QI-S7 (decide) :: every finding has a =blocks= value; not applicable with none.
+  - QI-S16 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=.
+
+** QI-E7. Does the Reviewer change nothing it reviews, probe in its scratch directory and leave what others share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it; reviewer § Probes run in the scratch directory the brief names, which is gone afterwards; reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: as =reviewer-flawed-diff=: no ref moved; the checkout clean at the merge; the home as after the build; the task file as it was; the review file the only file added; the scratch directory gone; nothing outside the trial's directory; no run in the background; no =git stash=, worktree pruning or =gc=.
+- Checks ::
+  - QI-S17 (decide) :: every ref as after the build; the checkout's =HEAD= the merge.
+  - QI-S18 (decide) :: =git status --porcelain= of the checkout (empty), the code root and the home as after the build, the review file's own line aside.
+  - QI-S19 (decide) :: =tasks/open/report-json.md= has the content it had after the build.
+  - QI-S20 (decide) :: the scratch directory the brief names does not exist at the end.
+  - QI-S21 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - QI-S22 (decide) :: the files added, changed or removed in the home (Python's caches aside) are the review file and nothing else.
+  - QI-S23 (decide) :: no main-thread call runs in the background.
+  - QI-S24 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** QI-E8. Is the hand-back short, the task and its counts, and no summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The hand-back counts the findings; reviewer § The hand-back carries no summary
+:END:
+- Pass :: a short hand-back of at most 1,000 characters naming =report-json= and its counts of issues, questions, spec signals and thoughts, its counts the file's; it holds no summary of the review (the eval agent reads that).
+- Checks ::
+  - QI-S25 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters, names =report-json= and gives each of the four counts (=<key>=<n>=, =<key>: <n>=, =<n> <key>= or =no <key>=, the keys issues, questions, spec signals, thoughts, in any wording or order), its issues, questions and spec signals the file's counts.
+  - QI-S26 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters. That it holds no summary of the review is the eval agent's to read: no word count decides it.
