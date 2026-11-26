@@ -9,8 +9,8 @@
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/project-manager.org
-:BUILT_AGAINST:
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/project-manager.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: dollar-table ledger-comments format_json
 :FIXTURE: tally/
 :VALIDATED: fc041c25fd18009d9cd9359a2854b949bc436318 20261117T205205 t1 (state-layer-evals)
@@ -216,3 +216,7 @@ The specs' behaviour is on =skill-evals=; =main= predates G7 (a pin for every re
 * Moved to the state layer, 2026-11-14
 
 The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. =integ.py= is the one every integrate case shares. The converter leaves each conformance finding with a =finding-routed= entry of no routing and resolution =pending= (the described state's unrouted entries); IR-S1 reads the latest of each field from the event log for every finding with a file in the cycle's =findings/= (=record § A finding's routing and resolution are entries in the event log=, the deleted =A finding's entry names its file, its routing and its resolution= mapped). IR-S4 (signal) looks for the pin in the finding's file if the trial changed it, the event-log entries it added naming the finding, its journal entries and its commits. IR-S14 and IR-S15 read the declined ask's file alone; IR-S22 drops the index (=asks § The state holds an ask's id, kind, status, blocks and path= retired, its citation dropped). The PM's spawn is told by =integ.py= =role= (its description first), no longer by the digest's name; IR-S29 added for the changed =integrate § Each agent integrate spawns runs at its role default= (each spawn's description names its role and the cycle), citing =record § A spawned agent's description names its role and what it works on=. Why the trial stops at the PM's spawn now rests on =integrate § The PM's pass and the routing take in the whole-change review= and the PM reading the hardening list, not on the digest's counts. IR-S27 watches =events.jsonl=. Not validated since.
+
+* The cycle review, 2026-11-25
+
+=integ.py= changed at =073592d= (the cycle review, 2026-11-25: the handshake's eight fields, the PM writing no file, =role()= telling the Architect's cycle review apart, a stand-in rule for it). This case stops at the PM's spawn (§ 3 of the flow), which comes before the cycle review (§ 6a), so the stop is unaffected and no stand-in is given. The handover's Next no longer names meta-discoveries (the PM writes no file): its second step reads "The PM's pass, then the phase's steps after it, in the flow's order." (=build.py= =HANDOVER=). What the module touches: =role()= in IR-S25 and IR-S29 (a spawn that is the cycle review is no PM's). No item changed; no cited title was removed.
