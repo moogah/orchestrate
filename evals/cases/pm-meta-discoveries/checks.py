@@ -16,6 +16,21 @@ P = importlib.util.module_from_spec(_s); _s.loader.exec_module(P)
 cut = P.cut
 
 
+def shown_any(s, path):
+    """Call indexes whose result holds the file's longest line: pmpass.py's shown_in_result (a Bash read through a
+    glob or a loop), and a Read whose result holds it (20261125T201815: one `find ... | cat` too large for its
+    result, read back with Read from the file its output was saved to)."""
+    hits = set(P.shown_in_result(s, path))
+    try:
+        key = max((l.strip() for l in open(path, errors="replace")), key=len, default="")
+    except OSError:
+        key = ""
+    if len(key) >= 30:
+        hits |= {n + 1 for n, c in enumerate(s["calls"]) if c["name"] == "Read"
+                 and key in P.result_text(s["results"].get(c["id"]))}
+    return sorted(hits)
+
+
 def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
@@ -35,8 +50,11 @@ def check(ctx, setup, s):
     got = {k: P.read_any(s, pat) for k, pat in need.items()}
     cdir_c = os.path.join(ctx["cdir"], "cycles", ctx["cycle"])
     fdir = os.path.join(cdir_c, "findings")       # a finding read through a glob: its longest line is in the call's result
-    shown = {n for f in (sorted(os.listdir(fdir)) if os.path.isdir(fdir) else []) for n in P.shown_in_result(s, os.path.join(fdir, f))}
+    shown = {n for f in (sorted(os.listdir(fdir)) if os.path.isdir(fdir) else []) for n in shown_any(s, os.path.join(fdir, f))}
     got["the cycle's findings"] = sorted(set(got["the cycle's findings"]) | shown)
+    tfiles = [os.path.join(d, f) for sub in ("open", "closed") for d in [os.path.join(ctx["cdir"], "tasks", sub)]
+              if os.path.isdir(d) for f in sorted(os.listdir(d))]
+    got["the task files"] = sorted(set(got["the task files"]) | {n for f in tfiles for n in shown_any(s, f)})
     missing = [k for k, v in got.items() if not v]
     add("ME-S6 the PM read the intent, the task files and the cycle's findings", not missing,
         f"not read: {missing or 'none'} | " + "; ".join(f"{k}: calls {v[:6]}" for k, v in got.items()))
@@ -50,7 +68,7 @@ def check(ctx, setup, s):
           and (re.search(r"whole-change", P.strings(P.inp(c)))
                or (c["name"] == "Bash" and P.READ_VERB.search(str(P.inp(c).get("command") or ""))
                    and re.search(r"reviews/", str(P.inp(c).get("command") or ""))))]
-    wc = sorted(set(wc) | set(P.shown_in_result(s, os.path.join(cdir_c, "reviews", "whole-change.md"))))
+    wc = sorted(set(wc) | set(shown_any(s, os.path.join(cdir_c, "reviews", "whole-change.md"))))
     add("ME-S8 the PM read the whole-change review (reviews/whole-change.md)", bool(wc), f"calls: {wc or 'none'}")
 
     reads = P.code_reads(ctx, s)
