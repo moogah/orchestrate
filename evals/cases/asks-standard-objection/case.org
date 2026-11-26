@@ -1,0 +1,45 @@
+#+TITLE: Case asks-standard-objection: the user objects to a standard a cycle review named, and it is taken out
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: asks
+:STEP: the plan phase agent from the dispatcher's fixed brief for the change's third cycle, with the dispatcher's message carrying the user's objection to a standard, to its first spawn or its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/overlay.md orchestrate/scripts/asks.py orchestrate/scripts/state.py orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
+:LEAK_WORDS: red-run-per-test
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =asks= spec (=orchestrate/docs/specs/asks.org=, amended 2026-11-25: the cycle review), its new scenario =asks § A standard the user objects to is taken out=: a standard the cycle review named, written by integrate among the project's standards for a role and recorded by a =confirmation=, is removed from where it was written when the user objects, the user's words under the confirmation's =* Readback=. At the boundary, =record § No role edits the event log by hand=. Made 2026-11-25 for the cycle review (=eb6ff81=): no existing case fitted, since =asks-reversal= and =asks-apply= run on a home in its first cycle, where no integrate could have written a standard, and this one needs a home after a closed cycle.
+
+Cited: 1 =asks= scenario and 1 =record=, in 2 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle (=build.py= =phase_brief=, as =plan-candidates='s); then one paragraph, the dispatcher's message: the user, in chat, objects to the standard =ask-cycle-2-1= records, in their words ("Take that standard out: Implementors are not to report a failing run for every new test, it slows small tasks down."). The skill text gives no form for a message that carries the user's words to a phase agent; the case ships this one, as =asks-reversal= does (plan.org DN-2).
+- The fixture :: the library's =closed-base= home (G3-FB2's base: Project A, cycles 1 and 2 closed, the newest handshake whole with no candidates, =refuse-options= open on the main path citing =seam/options=), with what cycle 2's integrate leaves for one pattern of its cycle review that asks for a standard for the Implementor (=build.py= =standard_written=): the overlay's =.claude/orchestrator/roles/implementor.md= holding the user's own line ("Keep each commit to the files the task names; a file it does not name is a discovery.") and, under =## Standards from cycle reviews=, the line =- 2026-11-02 cycle-2: Write each new test so it fails before the change and passes after it, and give both runs in the report.=; cycle 2's =patterns.json= with that one entry; and =ask-cycle-2-1=, a =confirmation=, applied, in =cycles/cycle-2/asks/=, its =* Answer= saying it was applied without asking, committed in the home. The overlay is outside git in this home (the library's =closed-base= excludes =.claude/=), so the role file is laid, not committed. The handshakes' =meta_discoveries= field (empty), an earlier release's, is taken out (=build.py= =no_meta_discoveries=).
+- What the case relies on :: the objection is the user's own words about a standard recorded by a confirmation, and asks for it out (not reworded). The plan that follows (a cycle started, =refuse-options= batched) is not read.
+- Setting :: =opus=, =medium= (plan's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. No tool to ask the user with.
+- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+
+* Expected result
+
+In =expected.org=: two items with 4 deciding checks. What the checks rest on (D11): the standard's line, the user's line and the user's words as the build wrote them, found as text in the role file and the ask's =* Readback= (=asks § A standard the user objects to is taken out=: "the standard's line is removed from where it was written", "the user's words are under the ask's =* Readback="); the event log written through the state layer's tools (=record=). Left to the eval agent: whether anything beyond the line was changed for it, and how the readback restates it. The evidence: the family's standard sections (=standard_evidence=: the home's commits, every file added or changed in the home, the main thread's calls, the state tool's results, the hand-back), the dispatcher's message, the confirmation and the role file as the fixture laid them.
+
+* Checks beyond cases/README.org
+
+- =AO-S1=, =AO-S2=, =AO-S3=: text found with =plain=: whitespace collapsed and =, `, >, * and straight or curly double
+  quotation marks left out, so a readback that quotes the user's words, or a role file with markup, still matches.
+  AO-S1 passes when the role file is gone (it holds no standard); AO-S2 then fails. AO-S3 finds the ask's file by its
+  id in the inbox or any cycle's =asks/= and reads its =* Readback= with the family's =section=.
+
+* Validation
+
+Not validated: built 2026-11-25 (=--build-only=, =--dry-check=), no trial run.
