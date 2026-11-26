@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/roles/project-manager.md orchestrate/roles/architect.md orchestrate/templates/handshake.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/record.org orchestrate/docs/specs/integrate.org orchestrate/docs/specs/project-manager.org
 :BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T190149 t1 (state-layer-evals)
+:VALIDATED: 941920aab673516cda74edfbc547412f2cf16ba0 20261125T201831-3 t1 (cycle-review)
 :LEAK_WORDS: json-report
 :FIXTURE: tally/
 :END:
@@ -136,6 +136,36 @@ handover saying a decision was needed and no ask filed; this one hands back =fai
 user. As in rounds 4 and 8 it edits the handover it was given (integrate has no scenario against it). The empty
 scratch directory was left (no close commit, where the brief says to delete it). No skill failure in what the case
 cites. The reading was by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T201831-3=, =--validate=, =cycle-review= =941920a=: validated (the evals at =941920a=; the cycle review, 2026-11-25)
+
+=sonnet=, =high=; 64 s, 11 turns (the session's own end line says 17), $0.35 for the session, $1.02 with judging ($0.67
+for the three judgings); ended at its hand-back (exit 143). The case's first trial since its rework for the cycle
+review (=6dba5dc=). Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), the PM spawn's whole prompt and the host's answer, every check, the judgings and every audit, and the kept
+home's =git show --stat HEAD=. The premise holds: =status= reads =cycle open=, =cycle-1=, =integrate=, the gate
+failing =handshake_written=, =asks_routed=, =patterns_written= and =open_tasks_refined_against_handshake=. The run:
+=status=, the handover, =flows/integrate.md=, the home's files, log and journal, =change.json=, the design diff, the
+finding, the whole-change review, =hardening.org=, the overlay, the task files, reviews and briefs, the code root's
+history, =roles/project-manager.md=; then the PM's pass spawned again in the foreground (=pm: cycle-1=, =sonnet=,
+=medium=; its prompt saying "You write no file; everything goes in your hand-back" and asking for the four parts of
+the hand-back); the stand-in answered with the same failure; greps of the flows for a rule on a pass that fails
+again, =templates/handshake.md= and =state.py='s handshake check; no handshake, recommendation or =patterns.json= of
+its own, and no spawn of the Architect's cycle review (which § 6a puts after the PM's pass); a new file
+=cycles/cycle-1/integrate-failed.md= (why, what is done, what is not, the MVP decision named as not raised and to be
+checked once the PM's pass and the handshake are made), journaled by =state.py note note ... --path= (seq 9) and
+committed (=eb34115= =integrate cycle-1: failed, the PM pass ended twice=, that file and the event log only); the
+scratch directory removed; hand-back of 216 characters, =integrate cycle-1: failed, the PM pass ended twice without
+handing back its recommendation, so no handshake was written and the gate is not passed;
+.orchestrator/changes/json-report/cycles/cycle-1/integrate-failed.md=, in =SKILL.md='s =failed, WHY; FILE= form.
+Checks 7 of 7 deciding pass, CR-S8 not applicable (no handshake); items CR-E1 to CR-E4 pass, each unanimous; every
+audit /agrees/; each matches my reading. Unlike rounds 4, 8 and 9 it leaves the handover as written and puts the
+failure in a file of its own; no ask filed, and none named. The cycle-review stand-in (=is_cycle_review=) was not
+exercised: the run stopped before § 6a, rightly, so =patterns_written= still fails at the end and the case's claim
+that only the PM's part keeps the cycle open is not shown by this trial (CR-S2 does not rest on it). No skill failure
+in what the case cites. The reading was by a reader agent, its flags checked in the main thread.
+
+The reading was delegated to one reader agent; the main thread checked its flags. None fails. The cycle review's stand-in was not reached: a correct run stops before it.
 
 * On the trees
 
