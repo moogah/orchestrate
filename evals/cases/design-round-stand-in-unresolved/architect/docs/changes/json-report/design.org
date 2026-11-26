@@ -1,0 +1,15 @@
+#+TITLE: json-report: design
+
+* Context
+=tally/report.py= sums a ledger's entries per category (=totals_by_category=), orders the categories by descending total, ties by name (=ordered=), and renders the table (=format_table=), each amount written in dollars and cents. =tally/cli.py= is the entry point: =main= reads its first argument as the ledger file and prints the table; every other argument is ignored, so =tally FILE --yaml= prints the table as if the option were not there. Nothing drives =tally/cli.py= in the tests today; =tests/test_report.py= and =tests/test_ledger.py= call the modules directly.
+
+* Decisions
+- D1. The JSON report reuses the table's ordering and amount rendering (=seam/json-report=), so the two forms cannot disagree; its amounts are strings, as the table writes them, and =--json= comes after the ledger file, as the scenario writes it.
+- D2. Options are checked in one place, before the ledger is read (=seam/options=), so an unknown option never reaches the file reader. This replaces =main='s reading of the command line, which took the first argument as the ledger file and ignored the rest. Kept: the ledger file is the first argument. Dropped: an argument after the ledger file is no longer ignored; one =tally= does not know ends the run.
+
+* Seams
+
+| id               | statement                                                                                                                          | owning symbols                                           | scenarios                                                    | tests                |
+|------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+--------------------------------------------------------------+----------------------|
+| seam/json-report | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it                   | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_cli.py=  |
+| seam/options     | An option =tally= does not know ends the run with the usage status and a message on standard error, and nothing on standard output | =tally/cli.py=: =main=                                   | reporting § An unknown option is refused                     | =tests/test_cli.py=  |

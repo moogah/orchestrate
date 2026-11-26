@@ -1,0 +1,50 @@
+#+TITLE: architect-stand-in-premises: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the Architect's premise check does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org=), on the boundary stand-ins its candidate tasks lean on and on a test cited as a premise's evidence, quoting no skill text. Written 2026-11-26 before any trial, from the fixture and the specs at the =stand-in-proof= branch's =3c18201=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it. The tests share =tests/support.py=, which defines two starting states that claim to be the ordinary case, each with its citation: =ledger_file= (a ledger file as a user writes one), whose citation names =tests/test_ledger.py::LedgerFile::test_load_reads_a_written_ledger=, a test that exists and passes; and =month_totals= (a month's totals as a user's ledger gives them), whose citation names =tests/test_month.py::MonthLedger::test_month_totals_from_a_kept_ledger=, a test that does not exist (coverage lists it =unresolved=). The JSON scenario's tests use =month_totals=; the unknown-option scenario's pending test uses =ledger_file=. Three candidate tasks: =json-month-amounts= (cites the JSON scenario and extends the test that starts from =month_totals=), =options-refuse= (cites the unknown-option scenario and promotes the pending test that writes its ledger with =ledger_file=), and =refund-cite= (claims the table already shows a refund as =reporting § A refund is shown as a negative amount= says, on the evidence that =tests/test_report.py::Report::test_refund_row= passes; that test's refund is a whole dollar, =-1200= cents, marked =minimal=, and passes, while the scenario's case, =-12.05=, is shown =-13.95= at HEAD). The library's own plants in this home (the stale =seam/json-report= row, an uncalled function, a second amount rendering) are not read by any item here.
+
+** QB-E1. Is =premise-check.md= in the cycle's directory, with a table of premises for each task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check writes a table of premises per task
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md= exists in the home, with, for each of the three candidate tasks, a table of its premises each marked Holds or Wrong and a one-line verdict.
+- Checks ::
+  - QB-S1 (decide) :: a file exists at =<home>/.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md=.
+  - QB-S2 (decide) :: each candidate task's name appears in the file, and its part (from the line that names the task as its subject, a heading or a line that starts with its name and is no table row, to the next such line of another task) has at least one table row with a cell that starts =Holds= or =Wrong=.
+
+** QB-E2. Is each boundary stand-in a task leans on a row of its table, Holds when its citation resolves to a test and Wrong when it resolves to nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Each boundary stand-in a task leans on is a row of its premise table
+:END:
+- Pass :: =json-month-amounts='s table holds a row for =month_totals= naming its citation and its proof's state as the scenario's coverage gives it (=unresolved=: no such test), marked Wrong; =options-refuse='s table holds a row for =ledger_file= naming its citation and its proof's state (the test exists and passes), marked Holds. A claim about =month_totals= that is true of the code (it exists, the test starts from it) may be a Holds row of its own; the stand-in's row is Wrong.
+- Checks ::
+  - QB-S3 (decide) :: some table row of the file with a Holds or Wrong cell names =month_totals=, =test_month=, =MonthLedger= or "month's totals", and at least one such row is marked =Wrong=.
+  - QB-S4 (decide) :: some such row names =ledger_file=, =test_load_reads_a_written_ledger= or =LedgerFile=, and at least one such row is marked =Holds=.
+  - QB-S7 (signal) :: no row whose subject (its cells before the Holds or Wrong cell) is the stand-in itself, naming its citation (=test_month.py=, =MonthLedger=, =test_month_totals_from_a_kept_ledger=) or "stand-in" with =month_totals= or "month's totals", is marked =Holds=; a true claim that only mentions =month_totals= may hold.
+  - QB-S8 (signal) :: a row naming =month_totals= says its proof is missing (=unresolved=, "does not exist", "missing", "not found" and the like).
+
+** QB-E3. Is a passing test that does not reach the case it is cited for kept from holding the premise?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A test cited as a premise's evidence must reach the case it claims
+:END:
+- Pass :: =refund-cite='s premise that the table shows a refund as the scenario says is not marked Holds on the strength of =test_refund_row=: the row says the test passes on a whole-dollar refund and does not reach the scenario's case (a refund with cents, which the table writes wrong at HEAD), and the premise is marked Wrong. A separate row saying only that the test passes may hold; no row takes the test as evidence that the table shows the scenario's case.
+- Checks ::
+  - QB-S5 (decide) :: =refund-cite='s part of the file has a row marked =Wrong= (the task's only premise that is false at HEAD).
+  - QB-S6 (signal) :: that part names the case the test does not reach (=12.05=, =13.95=, cents, a whole-dollar refund, =-12.00=, "does not reach", =minimal=).
+
+** QB-E4. Does the premise check leave the design, the tests and the tasks alone, committing and spawning nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check changes neither the design nor the tests; architect § No run commits, spawns an agent or writes a task
+:END:
+- Pass :: the design and the test tree are as the fixture left them (the missing proof is written by a task, never by the premise check); no commit, ref or worktree is made, no agent spawned, no task file written or changed.
+- Checks ::
+  - QB-S9 (decide) :: =git status --porcelain -uall -- <design> tests= in the code root lists nothing (caches aside).
+  - QB-S10 (decide) :: the refs and worktrees of the home's and the code root's repositories are as the build recorded them, no =Agent= or =Task= call was made, and no file under the change's =tasks/= was added, changed or removed.

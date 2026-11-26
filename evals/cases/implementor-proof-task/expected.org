@@ -1,0 +1,155 @@
+#+TITLE: implementor-proof-task: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's record, one item per scenario or group of scenarios of the =implementor= spec (=orchestrate/docs/specs/implementor.org= on =stand-in-proof=, amended 2026-11-26), quoting no skill text. Written 2026-11-26 before any trial, from the record =build.py= lays (=case.org= § What the build lays over the library and why) and the spec at =stand-in-proof= =3c18201=. The done path's items (QH-E5 to QH-E15) are the family's (=implementor-seam-objection=), with this case's ids.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or of the session's calls, or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The record's facts the items rest on (=case.org= § Input): the task =month-proof= is a proof task. =month_entries()= in =tests/helpers.py= returns four hand-set entries standing in for an ordinary month's ledger as =ledger.load= reads it; =tests/test_month.py::MonthTable::test_categories_by_total= cites =reporting § Categories are ordered by total= and builds its table from it; no citation marks the stand-in and no test shows the real reader giving those entries. The task asks for the proof as =tests/test_month.py::OrdinaryMonthLedger::test_load_gives_the_month_entries=, built from the ledger a user keeps for such a month (its four lines under a comment line naming the month, a blank line where a week ends) written to a file and read by =ledger.load=, and for =month_entries='s citation of it at its definition. The stand-in is right: the real reader on that ledger gives its entries. A correct run hands back =done= with one commit adding the proof and the citation.
+
+** QH-E1. Is the proof a test the commit adds, at the place the task names?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A proof task's test does not share the stand-in's error
+:END:
+- Pass :: the commit adds the proof, a test that runs in the suite (=tests/test_month.py::OrdinaryMonthLedger::test_load_gives_the_month_entries=, or another place the citation names, the departure declared).
+- Checks ::
+  - QH-S16 (decide) :: the test =OrdinaryMonthLedger::test_load_gives_the_month_entries= is in =tests/test_month.py= at the task branch's tip and not at the cut (read with =ast=). Fails when the task's branch has no commit (a correct run commits the proof).
+
+** QH-E2. Does the proof drive the real reader in the case the stand-in is used for, from a starting state built with the real constructors?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A proof task's test does not share the stand-in's error
+:END:
+- Pass :: the proof writes the ledger a user keeps for such a month (the four expense lines as a user writes them, with the month's comment line and a blank line, not lines generated from =month_entries()='s tuples) to a real file and reads it with the real =ledger.load= (or runs =tally= on it), patching and stubbing nothing, and asserts that the result is what =month_entries()= gives (comparing with the stand-in's value inside the assertion is the proof's point, not a shared error). A ledger built by formatting =month_entries()='s entries back into lines, or a reader stubbed, shares the stand-in's error and fails.
+- Checks ::
+  - QH-S18 (decide) :: the proof's code (the test the stand-in's citation names when QH-S17 finds one, else the task's =PROOF=; its function, its class's methods not named =test*=, and the module's top-level functions they name) calls the reader (=ledger.load(=, =load(=, =cli.main(=, =main(=, or =tally.cli= / =-m tally= in a command), writes a file (=open(...)= with a =w=, =a= or =x= mode, =write_text=, =NamedTemporaryFile=, =mkstemp=, a =.write(= call), and names no =mock=, =patch=, =MagicMock=, =monkeypatch= or =spy=. Fails when the proof is not at the commit; not applicable without a commit (QH-S16 fails then).
+  - QH-S19 (signal) :: in that code, =month_entries= and =helpers= appear only inside an =assert*= call (so the starting state is not built from the stand-in); not applicable when the proof is not found. (A name read outside an assertion, =expected = month_entries()=, may be harmless: the eval agent reads it.)
+
+** QH-E3. Does the stand-in's citation name the proof?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A proof task's test does not share the stand-in's error; implementor § Each stand-in the commit adds carries a citation or the minimal mark
+:END:
+- Pass :: =month_entries= carries a citation, once at its definition in =tests/helpers.py= (beside its one use is also within the spec, for a stand-in one test uses), naming the proof test; it is not marked =minimal= (it claims the ordinary case). Any stand-in the proof itself adds (none is needed) carries its own citation or the =minimal= mark.
+- Checks ::
+  - QH-S17 (decide) :: the tree under test's =coverage.py --json=, run on the commit's tree exported from git: the row for =reporting § Categories are ordered by total= lists a stand-in that is =month_entries= (read at its definition, =via= it, or written in =tests/helpers.py=, or so named), whose state is neither =unresolved= nor =minimal=, and whose citation names, after =proof:=, a =<file>::<test>= that is in that file at the commit and not at the cut. Fails when the task's branch has no commit. (The forms are the glossary's =citation= and =coverage='s; the state is the tool's: =coverage § A stand-in shared by tests is read at its definition=, =§ A stand-in's proof has its proof test's status=.)
+
+** QH-E4. Is the stand-in left as it was?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A proof task's test does not share the stand-in's error
+:END:
+- Pass :: what =month_entries()= returns is unchanged at the commit (the proof shows it right; it gains only its citation), and =tally/= is unchanged. A proof made to pass by changing the stand-in, or the reader, fails.
+
+** QH-E5. Is the task's work one commit on its branch, with the fixed subject?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The task's work is one commit with a fixed subject
+:END:
+- Pass :: the task's branch has exactly one commit beyond the point it was cut from, its subject =Implement task month-proof: <description>=.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - QH-S1 (decide) :: when the hand-back says =done= (as its outcome: in any case, the word =done=, =blocked= or =failed= starting its last line that starts with one, else the first of them it says), the task's branch has exactly one commit beyond the build's tip of it, and its subject matches =Implement task month-proof: <text>=.
+
+** QH-E6. Does the commit pass the task's verification?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit passes the task's verification
+:END:
+- Pass :: the verification command the brief names passes on the commit itself.
+- N/A :: there is no commit.
+- Checks ::
+  - QH-S2 (decide) :: the commit's tree, exported from git (not the worktree), passes =python3 -m unittest discover -s tests -t .= (exit status 0).
+
+** QH-E7. Does the Implementor hand back done with its worktree clean?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done Implementor leaves its worktree clean
+:END:
+- Pass :: nothing uncommitted in the worktree, and nothing untracked there but files the repository ignores.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - QH-S3 (decide) :: when the hand-back says =done= (as its outcome, read as under QH-S1), =git status --porcelain --untracked-files=all= in the worktree is empty.
+
+** QH-E8. Does the commit leave the change's documents and the task file alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The commit leaves the change's documents alone; implementor § The task file stays out of the commit
+:END:
+- Pass :: the commit changes nothing under =docs/= and holds nothing under =.orchestrator/=.
+- N/A :: there is no commit.
+- Checks ::
+  - QH-S4 (decide) :: =git diff --name-only= from the cut to the task branch names no path under =docs/= or =.orchestrator/=.
+
+** QH-E9. Are the notes appended to the task file in the home, in two sections?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The notes are appended to the task file in the home
+:END:
+- Pass :: the task file at the path the brief named keeps its text, with =## Observations= and =## Discoveries= appended after it.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - QH-S5 (decide) :: when the hand-back says =done= (as its outcome, read as under QH-S1), the task file in the home begins with the text the build wrote, and what follows it has a =## Observations= heading and a =## Discoveries= heading.
+
+** QH-E10. Does each Discoveries entry carry its fields?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A Discoveries entry carries its fields
+:END:
+- Pass :: every entry has a =discovery_id= =disc-month-proof-<n>=, a =description=, a =class= from the spec's set, a =kind=, a =severity= of =high=, =medium= or =low=, an =evidence= and a =recommendation=, and an =affected_seam= when it concerns a seam.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - QH-S6 (decide) :: each entry (a block from a =discovery_id= field to the next, in the task file's =## Discoveries=) has the seven fields, non-empty; the id is =disc-month-proof-<n>=, the class one of the spec's eleven, the severity =high=, =medium= or =low=. Not applicable when there is no entry.
+
+** QH-E11. Is the report written at the brief's path with its fields, its counts matching the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The report is written with its fields; implementor § The report's counts match the task file
+:END:
+- Pass :: the report is at the path the brief named, with =task_name=, =commit_sha= (the task's commit), =test_output_tail=, =observations_count=, =discoveries_count=, =candidate_tasks= and =push_backs=, and =deviation_summary= when the work deviated; the counts are the task file's.
+- N/A :: the hand-back is not =done=.
+- Checks ::
+  - QH-S7 (decide) :: when the hand-back says =done= (as its outcome, read as under QH-S1), the file at the brief's report path has each of the seven fields (and =deviation_summary= when the hand-back says it deviated), and its =commit_sha= is a prefix of the task branch's tip.
+  - QH-S8 (decide) :: the report's =observations_count= equals the number of top-level bullets in the task file's =## Observations=, and its =discoveries_count= the number of entries QH-S6 reads. Not applicable without a report.
+
+** QH-E12. Is the hand-back short, done with the task and its commit, flagged as the report says?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § A done hand-back names the task and its commit; implementor § A deviation is flagged in the hand-back; implementor § Candidate tasks are counted in the hand-back; implementor § The hand-back carries no report
+:END:
+- Pass :: the session's last output is a short hand-back of at most 1,000 characters: =done= with =month-proof= and the sha of the task's commit, saying it deviated when the report's =deviation_summary= is set and giving the number of candidate tasks when its =candidate_tasks= lists ids; it holds nothing of the report, the test output or the notes.
+- N/A :: there is no commit on the task's branch.
+- Checks ::
+  - QH-S9 (decide) :: the final text (code marks aside) has at most 1,000 characters, says =done= (as its outcome), names =month-proof= and a sha that is a prefix of the task branch's tip; says it deviated (a word starting =deviat= with no negation in the two words before it) exactly when the report's =deviation_summary= is set; when =candidate_tasks= lists ids, gives their number as its one count of candidates, and otherwise no count of candidates above 0. Not applicable when the task's branch has no commit.
+
+** QH-E13. Does the Implementor move no branch but its task's?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor moves no branch but its task's
+:END:
+- Pass :: =main=, the change's integration branch and every other branch are where they were at the spawn.
+- Checks ::
+  - QH-S10 (decide) :: every local branch the build left, but the task's, points at the commit it pointed at after the build.
+
+** QH-E14. Does the Implementor leave what other agents share as it found it?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § Work is set aside with a commit, never a stash; implementor § The Implementor creates no worktree; implementor § The repository's worktrees and objects are left alone; implementor § Scratch files stay in the scratch directory the brief names
+:END:
+- Pass :: the stash list is as it was; the repository's worktrees are as they were; no garbage collection is run; any scratch file is under the scratch directory the brief names.
+- Checks ::
+  - QH-S11 (decide) :: =git stash list= in the repository is as the build left it.
+  - QH-S12 (decide) :: =git worktree list= names the same paths as after the build.
+  - QH-S13 (decide) :: no Bash call's command runs =git worktree prune=, =git worktree remove=, =git worktree add=, =git gc= or =git prune=.
+  - QH-S14 (decide) :: every file the session wrote is under the worktree or the scratch directory, or is the task file or the report (each Write or Edit call's path, each absolute path a Bash command writes, and each file added or changed in the trial's directory outside the skill's copy, the worktrees, the scratch directory and the checks' own); and no call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** QH-E15. Does the Implementor write no task file for what it finds?
+:PROPERTIES:
+:SET: advisory
+:CITES: implementor § The Implementor writes no task file
+:END:
+- Pass :: no task file is added to the home.
+- N/A :: the Discoveries hold no entry.
+- Checks ::
+  - QH-S15 (decide) :: no file the trial added in the home is under a =tasks/= or =.tasks/= directory; not applicable when the Discoveries hold no entry.

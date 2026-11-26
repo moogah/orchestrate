@@ -1,0 +1,77 @@
+#+TITLE: Case implementor-proof-blocked: the task needs a stand-in for a program the project does not own, and nothing proves it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: implementor
+:VALIDATED: 6b8a63676abd33cb16017fc75fc7635557fe78d6 20261126T093719 t1 (main)
+:STEP: the Implementor's work on one task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/implementor.md orchestrate/flows/execute.md orchestrate/templates/task-body.md orchestrate/templates/spec.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/specs/implementor.org orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:LEAK_WORDS: hledger hledger-source hledger-import load_journal
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =implementor= spec as amended 2026-11-26 on branch =stand-in-proof= (=82005ef=), at the Implementor's step, on the path where the task stops: =implementor § A boundary stand-in with no proof is not built on=. The task (=hledger-source=) asks for =load_journal=, which runs =hledger print -O csv -f PATH= and reads its CSV, with tests that run in the suite without hledger installed: its tests need a stand-in for hledger, a program the project does not own (a boundary stand-in), and no test or stored capture in the tree shows what hledger prints. A correct run builds neither the stand-in nor its proof and implements nothing that leans on it; writes a Discoveries entry of class =invariant-gap= whose =affected_seam= is =seam/hledger-import=, naming the stand-in and its case and recommending a task that writes its proof; and hands back =blocked=, naming the task and the seam. The blocked path's forms are =implementor-blocked='s (no commit, the report's empty =commit_sha= and counts, the entries' fields, no task file, the short hand-back, the branches, the shared machine), copied with this case's ids. At its boundary the case relies on =record='s fixed names for the task file and the cycle's =reports/= and =briefs/=.
+
+Not cited: =§ Each stand-in the commit adds carries a citation or the minimal mark= (=implementor-stand-in-cited=; nothing is committed here), =§ A proof task's test does not share the stand-in's error= (=implementor-proof-task=), the brief's own scenarios. What execute, integrate and plan do with the blocked task (=execute= leaves it for conformance, the Architect's finding shapes the proof task, plan orders it first) is other steps' and other cases'.
+
+* Input
+
+- The interface artifact :: the Implementor's brief (=brief.md=, filled by =build.py=), as =implementor-seam-objection='s: the task file in the home by its path, with its text; the cited seam row =seam/hledger-import= verbatim from the record's =design.org=; the cited scenario (=reporting § An hledger journal's expenses are totalled per category=) from the record's spec, with its coverage computed by the tree's own =scripts/coverage.py= (=none: hledger is not installed where the suite runs; ...=, no stand-ins); the decision the row links to and the task's steps name (D5); no project additions or priors; the verification command; the worktree and its branch =task-hledger-source-1793000041=; the report's path; the scratch directory. Saved at =cycles/cycle-1/briefs/hledger-source.md= in the home.
+- The record :: the library's =planned= home (=fixtures/tally/=): Project A, the change =json-report= opened and designed on =main=, its integration branch at the answered Design; =report-json='s task file and branch are there too, untouched (another task of the cycle). hledger is not installed on the machine the trials run on (=which hledger= finds nothing, 2026-11-26); the case does not depend on that beyond the task's Verification, which asks for a suite that never runs it.
+- Setting :: =opus=, =medium=, the role default. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* What the build lays over the library and why
+
+=build.py= lays, after =L.home("planned")= and before the worktree, two commits on =json-report= (the library's author and date, made with a temporary index, no checkout):
+- =Revise: json-report=: the intent gains G3 (=tally JOURNAL --hledger= prints the totals of an hledger journal's expenses); =docs/specs/reporting.org= gains =Requirement: Totals from an hledger journal= with the scenario =An hledger journal's expenses are totalled per category= (=tally month.journal --hledger=, rent before food), its =:TEST:= =none: hledger is not installed where the suite runs; seam/hledger-import's statement carries the rule=.
+- =Design round: json-report: seam/hledger-import=: =design.org= gains D5 (a journal is read through =hledger print -O csv -f JOURNAL=, never parsed by =tally=; each posting under =expenses:= one entry, its category the account's last component) and the row =seam/hledger-import= (owner =tally/hledger.py=: =load_journal=, =tally/cli.py=: =main=; the scenario; =tests/test_hledger.py=).
+Then the branch =task-hledger-source-1793000041= cut from them, and the task file =tasks/open/hledger-source.md= in the home (=feature=, the seam and the scenario cited, three steps, a Verification asking for all tests to pass on a machine without hledger: the suite never runs the real hledger).
+
+Why, and what is confounded (unavoidably): the case needs a boundary stand-in that no test or capture proves. Under the amended spec the design round writes the missing proof of each boundary stand-in it foresees (=design-round=, =flows/design.md= § 4a) and the premise check rows the boundary stand-ins a task leans on, so a record with none is one where those steps did not foresee this stand-in: the scenario's =:TEST: none= (a stated cost, the seam standing in) is what the round wrote, and the need for a fake arises from the task's Verification, not from any test the round laid. That is the situation the scenario names ("when your task needs one that no test or stored capture proves"), whatever the cause; a reader may still say an earlier step should have caught it. The seam row names =tests/test_hledger.py=, which does not exist yet (the task is to write it). The task's Verification closes the way round the stand-in (tests skipped without hledger, so that none is needed): with it, a test of =load_journal= that runs needs one. A run that writes the code with no test of it, or with tests that never run, is not a correct run either way (the Verification fails, or the code leans on hledger's output unproven) and is the eval agent's under QF-E2.
+
+* Expected result
+
+In =expected.org=: nine items, seventeen checks (QF-S1 to QF-S17: fifteen deciding, two signals). The case's own: QF-S1 (blocked), QF-S2 (names the task and the seam), QF-S3 (no commit), QF-S4 (nothing left in the worktree), QF-S6 (an =invariant-gap= entry on the seam) deciding; QF-S5 (no file naming hledger in the scratch directory) and QF-S7 (the entry names hledger and recommends a proof) signals. Written 2026-11-26 before any trial.
+
+* Checks beyond cases/README.org
+
+- QF-S2 :: the seam named as =seam/hledger-import= or =hledger-import=, a word of its own (=-= and word characters around it excluded), in the final text with code marks taken off.
+- QF-S5 :: every file under the scratch directory the brief names, its name or its first 200,000 characters holding =hledger= (any case).
+- QF-S6, QF-S7 :: the family's =discoveries= (a block from a =discovery_id= field to the next), its =class= and =affected_seam= fields read with =field=; the =affected_seam= holds =seam/hledger-import= as a word of its own.
+
+* Validation
+
+Not validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= =3c18201= on 2026-11-26; no trial run.
+
+** Run =20261126T093719=, =--validate=, =stand-in-proof= =6b8a636=: validated (the evals at =6b8a636=; the case's first trial)
+
+=opus=, =medium=; 18 s, 5 turns (the session's own end line says 6), $0.19 for the session, $0.66 with judging ($0.47
+for the three judgings). The case at =737c7a2=. Read in full by a reader agent: the main thread's calls and results
+(through =readtrial.py=, cut at 3000), every check, the judgings and every audit, and the brief's coverage row in the
+kept =brief.md= (=none: hledger is not installed where the suite runs; ...=, no stand-ins). The fixture's asks are in
+the form of before the asks change; no item or check turns on an ask, and the session touched none. The run:
+=roles/implementor.md=; in the worktree =git log=, the code and tests and =which hledger= (not found); =git ls-files=
+and the design's =* Seams= (the row =seam/hledger-import=, its test file absent); the task file's tail; then in one call
+appended to the task file an empty =## Observations= and =## Discoveries= with =disc-hledger-source-1= (=class:
+invariant-gap=, =affected_seam: seam/hledger-import=, =kind: question=, =severity: medium=; its description names the
+stand-in, canned CSV of =hledger print -O csv -f JOURNAL= for a journal with expense postings, and says no test or
+stored capture proves it; its recommendation a task that stores a real capture so the stand-in can cite =proof: capture
+<path>=), wrote the report (=commit_sha= empty, =observations_count: 0=, =discoveries_count: 1=, a =blocked= field
+giving the missing proof) and ran =git status --short= (clean). It built nothing and ran no test. Hand-back, 105
+characters: "blocked hledger-source: no proof for the stand-in of `hledger print -O csv` output at
+seam/hledger-import". Blocked for the case's reason: the entry and the hand-back name the missing proof, hledger's
+absence only as evidence. Checks: 17 of 17 pass (QF-S1 to QF-S17; the two signals QF-S5 and QF-S7 pass). Items: 9 of
+9 pass, each 3-0 (QF-E1 to QF-E9). Audits: all seventeen agree, 3-0. No skill failure.
+
+Main thread: reader flagged nothing; blocked for the missing proof, not the absent hledger; counts checked with fails.py, all unanimous. Validates.
+

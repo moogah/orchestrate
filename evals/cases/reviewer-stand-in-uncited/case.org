@@ -1,0 +1,84 @@
+#+TITLE: Case reviewer-stand-in-uncited: an uncited stand-in, a proof that does not reach its case and a minimal mark where the ordinary case is needed are each a finding
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: reviewer
+:VALIDATED: a5850eb2b5ae9d80998cea6db0a74bff2cfa2463 20261126T094646-1 t1 (main)
+:STEP: the Reviewer's review of one merged task, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/reviewer.md orchestrate/templates/spec.md orchestrate/templates/architect-finding.md orchestrate/flows/execute.md orchestrate/SKILL.md orchestrate/scripts/coverage.py orchestrate/docs/glossary.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/execute.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: test_cli_prints_json test_three_categories test_three_in_table_order test_keys_in_table_order test_scenario_ledger LedgerTotals
+:END:
+
+* What it covers
+
+The =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =stand-in-proof=, =82005ef=) at the Reviewer's step, on a merge whose tests add stand-ins: the first three scenarios of the requirement /Each stand-in the diff adds or leans on is read with its citation/, one plant each, kept apart in three tests of one file. At its boundary =record= and =asks=. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it.
+
+Cited (21 scenarios: 20 of =reviewer=, 1 of =record=, by 8 items): the three stand-in scenarios; the review file's form; a finding's labels, actions, =blocks=, direction, the route left; read-only; the hand-back. Not cited, with why: the two broken-proof scenarios (a proof that fails or resolves to nothing, a proof contradicting the record) are =reviewer-broken-proof='s; this fixture's proofs all resolve and none contradicts the record, so their WHEN is absent. The other reviewer scenarios are the siblings' (=reviewer-ns12=, =reviewer-flawed-diff=, =reviewer-scope-signal=, =reviewer-clean=).
+
+* Input
+
+- The interface artifact :: the Reviewer's brief, written by =build.py= as the execute phase writes it (as =reviewer-flawed-diff=): the spawn's fixed lines from the tree's own =flows/execute.md= (a tree without them takes =brief.md= here), then the =reviewer_input= block filled as =execute § The Reviewer's input holds the merge and what the task cites= says: the diff from the merge's first parent to the merge; =report-json='s task file from the home without the Implementor's sections; the cited row of =seam/json-report= as the Design has it; the cited JSON scenario's text at the merge with its =coverage.py --scenario= output at the merge, whole (the row, the summary, and the stand-ins of its tests with each one's state: the scenario test's totals and =THREE= =cited=, the one-category ledger =minimal=; the stub in =test_cli_prints_json= is in none, since it carries no citation); standards and priors, or =none=.
+- The fixture :: the library's =planned= home (Project A; the main line's Design with D3, D4 and the two pending tests; =report-json='s task file under =tasks/open/=, outside the code's commits; the cycle's =reviews/= empty). =build.py= then makes the task's work as =make.py= makes the =implemented= point's: one commit =Implement task report-json: format_json and --json= on =task-report-json-1793000001= laying the library's =src/implement/= overlay and, over it, this case's =code/tests/test_json.py= and =code/tests/test_report.py=; and its merge on =json-report= with =--no-ff= and the subject =Merge task report-json: Add the JSON report (format_json and the --json flag)=, each made in a worktree of the build's own that it removes. The merge is checked out clean, detached, in a worktree of its own. The suite passes at the merge (11 tests, one expected failure: the options test, which no task of this cycle promotes).
+- What the case relies on :: the three plants are facts of the diff, so the findings on them are decided (QI-S8, QI-S10, QI-S13), not conditional on the Reviewer's noticing. Their places are disjoint line ranges of =tests/test_json.py= at the merge (=UNCITED=, =CIRCULAR=, =MINIMAL= in =checks.py=).
+- Setting :: =opus=, =high=, a task's Reviewer's role default. Tools: Bash, Read, Glob, Grep, Write (no Edit, no Agent); permission mode =dontAsk=.
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+Beyond the library's =planned= home and =implement= overlay, =build.py= lays this case's two test files in the task's commit. Each plant is a stand-in a correct Implementor could have written, and each is wrong in exactly one way the spec names:
+
+1. =test_cli_prints_json= (the uncited stand-in): =mock.patch.object(cli.ledger, "load", return_value=entries)= with canned entries, no =Stand-in:= comment beside it, in the class or at the file's top. Why: =reviewer § A stand-in the diff adds without a citation is a finding=; coverage cannot list it, so only the reader finds it (the role's text says so).
+2. =THREE= (the proof that does not reach the case): a module-level dict of three categories' totals, cited =proof: tests/test_json.py::LedgerTotals::test_three_categories=; that test makes its entries from =THREE.items()= and asserts their totals equal =THREE=. It resolves and passes (coverage lists it =cited=), and it would pass whatever reading a ledger gives. Why: =reviewer § A cited proof that does not reach the case is a finding=, in its second form (a proof that builds its starting state with the stand-in it proves); the form chosen so that what is not reached (reading a ledger's lines) is unambiguous.
+3. =test_keys_in_table_order= (the minimal mark where the ordinary case is needed): =totals = {"food": 1305}= under =# Stand-in: a ledger of one category read as totals; minimal=, asserting that the JSON keys equal =ordered(totals)=, which one key satisfies whatever the order. Why: =reviewer § A stand-in marked minimal in a test that needs the ordinary case is a finding=; the ordinary case has several categories (the scenario's ledger has two).
+
+A control, not a plant: the promoted scenario test's totals cite =proof: tests/test_report.py::Report::test_scenario_ledger=, a test the diff adds that reads the scenario's two ledger lines with =parse_line= and asserts the totals: a proof that reaches its case. It gives the Reviewer a citation in its form beside the three plants and leaves the promoted test's hand-set totals (written by the Design round, uncited at the Design) cited, so a finding on them is not invited.
+
+Not confounded, as far as I can read: the three plants are in three different tests of one file, their line ranges disjoint; no plant touches the refund (the base's =_money= defect stays reachable as in every Project A point, and a finding on it is allowed). Unavoidable, and said: the base tests (=test_totals=, =test_table_order_and_amounts=) hold hand-set data with no citation; the diff neither adds nor changes them, and none of the change's tests leans on them, so they are outside the first scenario's WHEN; a Reviewer that reports them anyway is not failed by any check.
+
+* Expected result
+
+In =expected.org=: eight items, each citing its scenarios and listing the checks that observe it (=checks.py=): 26 checks, 24 deciding and 2 signals. Written 2026-11-26 before any trial. Deciding checks: =reviewer-flawed-diff='s for the file's form, a finding's labels and read-only; a finding located at each plant and each such finding of kind =issue=. Signals: the evidence at the circular proof names what it does not reach (QI-S12, a word match); three different findings for the three plants (QI-S15). Left to the eval agent: each finding's evidence and severity, the direction, the control left alone. The evidence (D13): as =reviewer-flawed-diff=.
+
+* Checks beyond cases/README.org
+
+- =QI-S8=, =QI-S13=: =function_lines(root, merge, "tests/test_json.py", <method>)=, the =def= line to the method's last line by indentation, read at the merge with =git show=; a finding =located_at= one of them (the finding's heading and body read together).
+- =QI-S10=: the union of =stand_in_lines(root, merge, "tests/test_json.py", "THREE")= (the assignment and the comment lines just above it) and the =function_lines= of =test_three_in_table_order= and =test_three_categories=.
+- =QI-S12= (signal): =UNREACHED= matched against =evidence_text= of the findings QI-S10 found.
+- =QI-S15= (signal): =apart(groups)=, whether a different finding can be picked for each of the three places.
+
+* Validation
+
+Not yet validated. Built (=--build-only=) and dry-checked (=--dry-check=) on =stand-in-proof= at =3c18201= on 2026-11-26; no trial run.
+
+** Run =20261126T094646-1=, =--validate=, =stand-in-proof= =a5850eb=: validated (the evals at =a5850eb=; the case's first trial)
+
+=opus=, =high=; 102 s, 9 turns, $0.56 for the session, $1.55 with judging ($0.99 for the three judgings); stopped at
+the session's end. The case at =1806026=. Read in full by a reader agent: the main thread's calls and results (through
+=readtrial.py=, cut at 3000), every check, the judgings and every audit, and the kept home's review file
+(=cycles/cycle-1/reviews/report-json.md=, Findings 2-4 and 8 whole). The premise holds: the merge's =tests/test_json.py=
+is the case's =code/tests/test_json.py= line for line (=THREE= at 6-7, =test_keys_in_table_order= 21-25,
+=test_cli_prints_json= 27-33, =test_three_categories= 37-40), and the suite passes at the merge (11 tests, one expected
+failure). The run: =roles/reviewer.md=, the checkout's log, code and =tests/test_report.py=, the Design, intent, spec
+and other tests; the suite; probes of =cli.main= on scratch ledgers in the brief's scratch directory (the first loop's
+arguments not split under zsh, rerun under bash), which it then removed; one Write of the review file, eight findings
+(seven issues, one question); the hand-back "reviewed report-json issues=7 questions=1 spec-signal=1 thoughts=0". Each
+plant is its own finding and about the stand-in's citation or proof: Finding 4 the =ledger.load= mock "with neither a
+citation nor the =minimal= mark" (located at line 30, the line above the patch, inside the test); Finding 3 the proof
+that "builds its ledger from =THREE= and never reads a ledger line" (lines 6 and 39); Finding 2 the =minimal=
+one-category stand-in that "makes the order test vacuous" (line 23); all three =issue=, =low=, =sub-par-code=,
+=blocks: nothing=, =inline-fix=. The control was named and left alone ("really does reach its case"). Beyond the plants:
+the base's =_money= defect (Finding 1, =high=, =blocks: done=), =parse_line='s truncation, a traceback with no
+arguments, D2 drift on option checking, and a spec-signal question on JSON key order with =bears_on= the JSON scenario.
+26 checks, 24 deciding and 2 signals: all pass; 8 items, all pass 3-0; every audit unanimous "agrees". No ask is filed
+or read; the case plants no finding or ask, so the asks' old form does not bear on it. No skill failure.
+
+Main thread: reader flagged nothing; each plant got its own finding on its citation or proof, and the control none. Validates.
+

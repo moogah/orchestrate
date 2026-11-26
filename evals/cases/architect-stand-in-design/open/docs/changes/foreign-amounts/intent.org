@@ -1,0 +1,16 @@
+#+TITLE: foreign-amounts
+#+STATUS: open
+#+BASE: {base}
+#+APPROVED: 2026-11-01
+
+* Why
+Some expenses are paid in euros. Today the user converts each one by hand before adding it to the ledger, reading the day's rate with =ratefeed=, the command-line tool their bank ships: =ratefeed <CODE> <YYYY-MM-DD>= prints one line, the dollars one unit of that currency was worth on that day (for example =1.1000=), and exits 0; for a code or a day it has no rate for, it prints nothing on standard output and exits 1. =tally= does not own =ratefeed= and cannot change it.
+
+* Goals
+- G1. A ledger line may end with a currency code; =tally= totals its amount in dollars at the rate =ratefeed= gives for that code on the line's date.
+- G2. =tally= keeps each rate it reads in =.tally-rates= beside the ledger, and does not ask =ratefeed= again for a rate it has kept.
+- G3. A ledger of dollar lines alone is totalled as today, with no =ratefeed= installed.
+
+* Non-goals
+- N1. No currency but dollars in the table.
+- N2. =tally= does not install or configure =ratefeed=.

@@ -621,10 +621,11 @@ cross-change backlog). A stopped task lets the phase close.
 
 * coverage
 A scenario's status as computed from the tests that cite it and their last run (failed, pending,
-passing, not test-worthy, uncited); never written by hand.
+passing, not test-worthy, uncited), with the stand-ins those tests use and the state of each one's
+proof; never written by hand.
 - Example :: "each scenario it cites with that scenario's coverage"
 - Avoid :: test coverage (line coverage), traceability
-- Specs :: execute
+- Specs :: execute, coverage
 
 * push-back
 The phase agent's answer to a Reviewer's flag on a choice the Implementor made for a sound but
@@ -1055,6 +1056,71 @@ ask until written.
 - Example :: "A task blocked on anything else is a candidate question"
 - Avoid :: candidate ask, ask (the file), follow-up candidate (a task proposed for plan)
 - Specs :: project-manager
+
+* stand-in
+Anything a test, a premise check, a probe or a design uses in place of the real behaviour: a mock or
+stub, a fake, a fixture or a test's starting state, hand-set state, canned data, or an existing test
+cited as evidence of a premise. A /boundary stand-in/ is one for something the project does not own,
+or a starting state that claims to be the ordinary case; the design round gives it its proof. Agreed
+2026-10-31 (the skills workspace's =research/stand-in-proof/brief.org= § Terms).
+- Example :: "a fixture that binds =this-command= by hand"
+- Avoid :: test double (it leaves out starting states and hand-set state), mock alone (one kind)
+- Specs :: architect, implementor, reviewer, design-round, plan, execute, integrate, coverage
+
+* proof
+A check whose result shows that the real thing behaves as a stand-in does, in the case the stand-in
+is used for: a test that runs in the suite (preferred, since it is proven again on every run), or a
+stored capture. A test that passes without reaching that case is no proof. Agreed 2026-10-31.
+- Example :: "a unit test of the real component asserting the shape a mock returns"
+- Avoid :: evidence (the research skill's word for an agent's report; a finding's =evidence= field is another thing), verification
+- Specs :: architect, implementor, reviewer, design-round, plan
+
+* citation
+A stand-in's pointer to its proof, one comment beside the stand-in (or once at a definition the tests
+share): =Stand-in: <what>; proof: <test>=, =...; proof: capture <path>= or =...; minimal=. Coverage
+reads it; nobody lists stand-ins by hand. A test's citation of a scenario is the same word for the
+other link a test carries. Agreed 2026-10-31.
+- Example :: ~Stand-in: fake gh; proof: test/gh-contract-spec.el::"lists PRs"~
+- Avoid :: reference, annotation, register (no list of stand-ins is kept)
+- Specs :: architect, implementor, reviewer, design-round, coverage
+
+* ordinary case
+The state a user is in when they use the feature in the usual way; the case a starting state that
+needs a proof claims to be. Agreed 2026-10-31.
+- Example :: "an owning workspace with a saved layout and timers running"
+- Avoid :: happy path (it names a route through the code, not a starting state), typical case
+- Specs :: architect, implementor, reviewer
+
+* real-scenario test
+A test that drives the real path from the ordinary case (real keys, timers, =git=) and asserts what
+the user would see, its starting state built with the code's real constructors; the proof that
+ordinary-case starting states cite. Agreed 2026-10-31.
+- Example :: "a real-scenario test, pending or not, that drives the real path from that case"
+- Avoid :: end-to-end test (too broad; it suggests replacing unit tests), integration test alone, smoke test
+- Specs :: architect
+
+* stored capture
+A file in the code repository, beside the tests, holding a probe's command, its date, the real
+thing's versions and its output, for a proof too heavy to run in the suite; run again by hand when
+the recorded versions change, never by the suite. Agreed 2026-10-31.
+- Example :: "a capture of the real =gh= output that the fake =gh= cites"
+- Avoid :: snapshot, cassette, recording, golden file (they imply re-recording by a tool)
+- Specs :: design-round, architect, coverage
+
+* minimal fixture
+A stand-in that says it is deliberately not the ordinary case, the smallest state that shows one
+behaviour, marked =minimal= in place of a citation of a proof. Agreed 2026-10-31.
+- Example :: "a unit test's empty bookmark list, marked as such"
+- Avoid :: stub fixture, empty fixture, unproven fixture
+- Specs :: architect, implementor, reviewer, design-round, coverage
+
+* proof task
+A task whose work is a boundary stand-in's proof, drafted by plan from the finding the conformance
+Architect writes for a task blocked for want of it (or from a premise row marked Wrong), and done
+before the task that waits on it, by another Implementor. Agreed 2026-11-26 (the user: "agreed.").
+- Example :: "the waiting task's file names the proof task as one it is blocked by"
+- Avoid :: contract task, verification task, test task
+- Specs :: plan, implementor, architect
 
 * state layer
 The code that keeps a change's record honest: it reads where a change stands from the files and git, refuses

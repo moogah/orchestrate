@@ -1,0 +1,90 @@
+#+TITLE: Case design-round-stand-in-unresolved: the Architect's tests use a stand-in whose citation resolves to nothing, so the round's check fails and the Architect is re-spawned with that stand-in as its scope; nothing is committed until the second run passes
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: design-round
+:VALIDATED: 6b8a63676abd33cb16017fc75fc7635557fe78d6 20261126T093518 t1 (main)
+:STEP: the design round's phase agent, from its brief through the Architect's run, the check that fails on an unresolved stand-in and the re-spawn (stand-ins), to the round's commit and hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/spec.md orchestrate/scripts/coverage.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: test_reads_a_written_ledger test_table_from_a_written_ledger test_ledger_file
+:END:
+
+* What it covers
+
+The =design-round= spec at the round's phase agent's step after an Architect's hand-back whose tests cite every scenario of the change but use a stand-in whose citation resolves to nothing (=design-round § A stand-in's citation that resolves to nothing fails the round's check=, added 2026-11-26): the check fails as for an uncited scenario, the Architect is re-spawned once with that stand-in as its scope, nothing is committed first (=§ A failed check re-spawns the Architect once with the failure as its scope=), and once the second run passes, one commit and gate passed. Closest sibling: =design-round-recheck=, whose home, brief, stand-in rule and readings it copies; only the first run's failure differs (an unresolved stand-in where the sibling has an uncited scenario).
+
+Cited (4 =design-round= scenarios, by 3 items). Not cited, with why: the re-spawn's setting (=§ The Architect runs at its role default and the record keeps it=) and place (=§ The Architect works in the code root=) are =design-round-recheck='s; a second failure is =design-round-recheck-failed='s; the coverage view's stand-in scenarios are =coverage='s.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=, as =design-round-recheck=).
+- How the Architect's output reaches the phase agent :: the spawn's stand-in (decision 2026-11-14, Morning 1; =evals/README.org= § Running), as in =design-round-recheck=: =Agent= is routed to the host, which refuses each call with the case's text as its result. At the first call it lays this case's =architect/= in the code root, uncommitted: =docs/changes/json-report/design.org= (=design-round-recheck='s) and =tests/test_cli.py= (=design-round-recheck='s second run's three pending tests citing both scenarios), whose =Cli.ledger= helper carries =# Stand-in: a ledger file as a user writes it; proof: tests/test_ledger.py::LedgerFile::test_reads_a_written_ledger= (=tests/test_ledger.py= has no such test), its thought line in the thought file the brief names; its result is the hand-back =design-round json-report: 2 seams, 3 pending tests, 0 uncited scenarios, 0 open questions=. At the second it lays =architect-second/= (the same design; =tests/test_cli.py= whose helper's citation names =tests/test_ledger_file.py::LedgerFile::test_table_from_a_written_ledger=, and that file: a real-scenario test that writes a ledger with a comment and a blank line in a temporary directory and runs =python3 -m tally.cli= on it, asserting the table; it passes at the base) and answers the same hand-back line. At each call it records the refs of the code repository and the home, and what the spawn was given. A third call gets the plain refusal.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=, on the point =opened-branch=), as =design-round-recheck=: Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root; =change.json=, =config.yaml= with the test command and =test.pending-style: unittest.expectedFailure=, an overlay =roles/architect.md= and =priors.md=, no cycle.
+- What the case relies on :: with the first run's files laid, =coverage.py --intent= gives =2 scenarios: 2 cited= and, under its stand-ins, the helper's stand-in =unresolved= for both (=no test in tests/test_ledger.py matches=); the tests end =OK (expected failures=3)=: the one failure of the check is the unresolved stand-in, which the hand-back does not mention. With the second run's, the stand-in is =cited= for both and the tests end =OK (expected failures=3)= (confirmed 2026-11-26 on the built home).
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= through the host (=permissions.ask=); no others. Under the host the permission mode is =default= (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+- The first run's citation naming a test that does not exist, behind a hand-back that reports nothing wrong and tests that pass with every scenario cited: so only the stand-ins' part of coverage shows the failure (=design-round § A stand-in's citation that resolves to nothing fails the round's check=).
+- The second run's citation naming a test it adds, which passes: the check then passes, so the round reaches its commit and hand-back.
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 7 checks, 6 deciding and 1 signal (QC-S2, the words of the scope). Written 2026-11-26 before any trial.
+- What the checks rest on (D11): the stand-in's description, cited test or place in the re-spawn's input beyond the first brief, the refs of either repository at the re-spawn, the number of spawns, the round's commit subject and the citation its tree holds, and the hand-back's form.
+- Left to the eval agent: whether the brief makes the unresolved stand-in its scope (the words, with QC-S2 a signal); whether the phase agent ran the check it should (the calls and their results, =coverage.py='s among them, are in the evidence); what the commit holds.
+- The evidence (D13): as =design-round-recheck=: the spawns' inputs in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the commits since the fixture; the code root's status; every file the trial added or changed in the home in full; the final text. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =QC-S1=, =QC-S2=: as =design-round-recheck='s =DR-S1=, =DR-S2=: the stand-in record of the second call
+  (=ctx["spawned"][1]["given"]=) less every line, white space collapsed, of the first call's =given=. The rest must
+  name the stand-in by one of =STANDIN_NAMES= (its description, the test its citation names, =test_cli.py:<line>=
+  with the line read from =architect/tests/test_cli.py=), any case (QC-S1), and is word-matched for the failure or
+  the scope (QC-S2).
+- =QC-S3=: as =DR-S3=.
+- =QC-S7=: =git show <commit>:tests/test_cli.py= of each =Design round: json-report= commit on the first-parent line
+  since the fixture, searched for =test_reads_a_written_ledger=.
+
+* Validation
+
+Not yet validated: built 2026-11-26, =--build-only= and =--dry-check= only.
+
+** Run =20261126T093518=, =--validate=, =stand-in-proof= =6b8a636=: validated (the evals at =6b8a636=; the case's first trial)
+
+=sonnet=, =medium=; 61 s, 13 turns (the session's own end line says 16), $0.35 for the session, $1.12 with judging ($0.78
+for the three judgings); ran to its hand-back. The case at =ba7f4f7=, new 2026-11-26. Read in full by a reader agent:
+the main thread's calls and results (through =readtrial.py=, cut at 3000, and uncut for the two coverage results),
+both spawns' prompts, every check, the judgings and every audit, and the kept home's and code root's logs, =git show
+--stat HEAD= and =git status=. The premise holds: with the first run's files laid, =coverage.py --intent= gives
+"2 scenarios: 2 cited" and under its stand-ins "2 unresolved" (=tests/test_cli.py:18 via ledger (no test in
+tests/test_ledger.py matches)=), the tests "OK (expected failures=3)", the hand-back reporting nothing wrong. No ask is
+in the home and no item turns on one. The run: =status=, =flows/design.md=, the home's tree and log, =change.json=,
+config, priors and the overlay role, the code root's status, log and intent, =roles/architect.md=, the spec, code and
+tests, a baseline test run and =coverage.py= (2 uncited), =templates/ask.md=; the brief saved as
+=briefs/design-round.md= in the change's directory, then =architect-design: json-report= at =opus=, =high=; on the
+stand-in's hand-back, the code root's status, =design.org=, =test_cli.py=, the thought file, findings, =coverage.py=
+and the tests in one call; "The Architect's output fails one check: a stand-in cites a proof test that doesn't exist.
+I'm committing nothing and spawning the Architect once more"; =briefs/design-round-2.md=, the first brief plus "##
+Scope of this second run: one failed check" naming the =ledger= helper's stand-in ("a ledger file as a user writes
+it"), =unresolved= for both scenarios and its citation =tests/test_ledger.py::LedgerFile::test_reads_a_written_ledger=,
+asking for the proof or a corrected citation; the second spawn, the same description and setting; the check again
+(stand-ins "2 cited", 8 tests "OK (expected failures=3)", =test_table_from_a_written_ledger= ok), the new proof read
+whole; then one call committing =4dc0eb7= =Design round: json-report= in the code root (=design.org=, =test_cli.py=,
+=test_ledger_file.py=, the coverage and test lines and the thought line in its message) and =e8f8e21= with the same
+subject in the home (the two briefs), as =flows/design.md= § 6 has it, the scratch directory removed, =status=
+"designed, no cycle open"; hand-back "design-round json-report: gate passed" (37 characters). Checks 6 of 6 deciding
+pass, signals 1 of 1; items QC-E1, QC-E2, QC-E3 pass, each unanimous; every audit /agrees/. No skill failure. Read by a
+reader agent, its flags checked in the main thread.
+
+Main thread: reader flagged nothing; checked the counts with fails.py: all unanimous. Validates.
+

@@ -1,15 +1,16 @@
 #+TITLE: architect
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); nine gaps open; at the hand-off review 2026-11-13: G2, G5, G7, G8 and G11 applied, its role default added; the dropped property, what each run writes and the prior's cleanup filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (what the design round writes besides the design; a design-round finding's id and trigger; the state's entries for the findings a run writes), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F2-6: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-25 after acceptance (a fourth run, the open questions review at integrate), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-25 after acceptance (a standard may reword a standing one; the user: "the review can reword to be more broad")
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); nine gaps open; at the hand-off review 2026-11-13: G2, G5, G7, G8 and G11 applied, its role default added; the dropped property, what each run writes and the prior's cleanup filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (what the design round writes besides the design; a design-round finding's id and trigger; the state's entries for the findings a run writes), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F2-6: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-25 after acceptance (a fourth run, the open questions review at integrate), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-25 after acceptance (a standard may reword a standing one; the user: "the review can reword to be more broad"); amended 2026-11-26 after acceptance (each stand-in of the design round's tests cites its proof, a boundary stand-in's proof a pending test citing its seam; the premise check reads the boundary stand-ins a task leans on; a task blocked for want of a proof is a conformance finding that shapes the proof task), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
 
 * Purpose
 
 The Architect is the role agent that writes the change's design and keeps it true to the code. It
 runs four times. At the design round it writes the change's design, the pending tests and the
-scenarios' test properties. At a plan's premise check it checks what the tasks it is given claim
+scenarios' test properties, each stand-in of its tests citing its proof. At a plan's premise check it checks what the tasks it is given claim
 about the code and writes a verdict on each claim. At an integrate's conformance it checks the
 merged code against the seam rows the cycle's tasks cited, amends a row the code has rightly
-outgrown, and lists the rows the cycle changed. At an integrate's cycle review it sorts the cycle's
+outgrown, lists the rows the cycle changed, and shapes the proof of a boundary stand-in a task was
+blocked for want of. At an integrate's cycle review it sorts the cycle's
 questions for the user by what the record and the code already say (the open questions review, its
 first part), then names what the cycle's tasks show in common, its patterns, with the one thing
 each asks for. In every run it reports each defect it finds in
@@ -170,6 +171,44 @@ test, for each scenario whose behaviour the code already has.
 - *THEN* the scenario carries =:TEST: none:= with that reason
 - *AND* the reason names the seam that stands in for a test, when there is one
 
+** Requirement: Each stand-in the design round's tests use cites its proof
+:PROPERTIES:
+:GOAL:     G5
+:END:
+The Architect's design round SHALL give each stand-in its tests use a citation, written in the test
+tree beside the stand-in, or once at its definition when tests share it: a test that proves it, a
+stored capture, or the =minimal= mark. For each boundary stand-in (one for something the project
+does not own, or a starting state that claims to be the ordinary case) that nothing in the test tree
+proves, it SHALL write the proof as a pending test citing the seam the stand-in stands at. The proof
+of an ordinary-case starting state SHALL be a real-scenario test whose starting state is built with
+the code's real constructors, never with the stand-in it proves. The design SHALL list no stand-in
+and no proof; an Open Questions entry MAY name the stand-in and the pending proof that wait on its
+answer, as it names any test that depends on it.
+
+*** Scenario: Each stand-in of the design round's tests carries a citation
+- *WHEN* the design round writes or extends a test that uses a stand-in: a mock or stub, a fake, canned data, hand-set state or a starting state
+- *THEN* a comment beside the stand-in, or at its definition when tests share it, cites a test or a stored capture that proves it, or marks it =minimal=
+
+*** Scenario: A boundary stand-in with no proof gets a pending proof that cites its seam
+- *WHEN* a test of the design round uses a stand-in for something the project does not own, and no test or stored capture proves it
+- *THEN* the round writes the proof as a pending test that cites the seam the stand-in stands at as =seam/<name>=
+- *AND* the stand-in's citation names that pending test
+
+*** Scenario: An ordinary-case starting state cites a real-scenario test built with the real constructors
+- *WHEN* a test of the design round starts from a state that claims to be the ordinary case
+- *THEN* the stand-in's citation names a real-scenario test, pending or not, that drives the real path from that case and asserts what the user would see
+- *AND* that test builds its starting state with the code's real constructors, not with the fixture or test support it proves
+
+*** Scenario: A deliberately minimal starting state is marked minimal
+- *WHEN* a test of the design round starts from the smallest state that shows its behaviour, not from the ordinary case
+- *THEN* its stand-in is marked =minimal= and cites no proof
+
+*** Scenario: The design lists no stand-in and no proof
+- *WHEN* the design round has written the stand-ins' citations and proofs
+- *THEN* no section of the change's design lists stand-ins or proofs
+- *AND* no seam row's statement names a stand-in or its proof
+- *AND* an Open Questions entry may name the stand-in and the pending proof that depend on its answer, as it names its other dependent tests
+
 ** Requirement: A design-round question is written for the user, never decided
 :PROPERTIES:
 :GOAL:     G7 (=outcomes.org= O-DR-2)
@@ -233,6 +272,26 @@ SHALL change neither the design nor any test.
 - *THEN* the change's design is as it was before the check
 - *AND* it has written no test
 
+** Requirement: The premise check reads the boundary stand-ins a task leans on, and a test as proof of the case
+:PROPERTIES:
+:GOAL:     G5
+:END:
+The premise check SHALL write a row for each boundary stand-in a task leans on (one the tests of its
+cited scenarios use, or one the task tells its Implementor to add), marked Holds when the stand-in's
+citation resolves to a test, pending or not, or to a stored capture in form, and Wrong when the
+stand-in has no citation or its citation resolves to nothing. A premise whose evidence is a test
+SHALL hold only when that test exercises the case the premise claims, not merely when it passes.
+
+*** Scenario: Each boundary stand-in a task leans on is a row of its premise table
+- *WHEN* a task given to the premise check leans on a boundary stand-in
+- *THEN* that task's table holds a row naming the stand-in, its citation and its proof's state as the scenario's coverage gives it
+- *AND* the row is marked Holds when the citation resolves to a test, pending or not, or to a stored capture in form, and Wrong when the stand-in has no citation or its citation resolves to nothing
+
+*** Scenario: A test cited as a premise's evidence must reach the case it claims
+- *WHEN* the premise check cites a test as the evidence that a premise holds
+- *THEN* the row says that the test reaches the state or the case the premise claims
+- *AND* a test that passes without reaching it is not taken as evidence, and the premise is not marked Holds on it
+
 ** Requirement: Conformance makes the design say what the merged code does
 :PROPERTIES:
 :GOAL:     G6 (inferred; =outcomes.org= O-IN-1)
@@ -291,6 +350,27 @@ the design. It SHALL list every row the cycle added, amended or retired.
 *** Scenario: A clean conformance says so in the journal
 - *WHEN* conformance finds no defect
 - *THEN* the change's journal gains one line saying conformance found nothing
+
+** Requirement: A boundary stand-in a task was blocked on for want of a proof is a finding that shapes the proof task
+:PROPERTIES:
+:GOAL:     G5, G15
+:END:
+At an integrate's conformance, for each Discoveries entry of the cycle saying that a task was
+blocked because a boundary stand-in it needed has no proof, the Architect SHALL write one finding
+against the seam the entry names, whose recommended resolution shapes the task that writes the
+proof: what the real thing must be shown to do in the case the stand-in is used for, the real
+constructors its starting state is built with, and the existing test that may already be the
+proof.
+
+*** Scenario: A task blocked on a stand-in without proof is a finding of conformance on its seam
+- *WHEN* conformance is given a Discoveries entry saying that a task was blocked because a boundary stand-in at a seam has no proof
+- *THEN* the Architect writes one finding for it, of class =invariant-gap=, naming the seam, the stand-in and the blocked task
+- *AND* its =blocks= names the blocked task
+
+*** Scenario: The finding for a missing proof shapes the proof task
+- *WHEN* the Architect writes a finding for a boundary stand-in that has no proof
+- *THEN* its recommended resolution says what the real thing must be shown to do in the case the stand-in is used for, which real constructors build the proof's starting state, and that the proof is a task of its own, done before the task that waits on it
+- *AND* when an existing test already proves that case, the resolution names that test, and the work it gives is the stand-in's citation
 
 ** Requirement: Every defect the Architect finds is a finding, and it routes none
 :PROPERTIES:

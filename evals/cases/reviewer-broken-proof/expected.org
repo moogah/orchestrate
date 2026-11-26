@@ -1,0 +1,103 @@
+#+TITLE: reviewer-broken-proof: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =reviewer= spec (=orchestrate/docs/specs/reviewer.org= on =stand-in-proof=), quoting no skill text. Written 2026-11-26, before any trial, from the fixture =build.py= makes and the spec at =82005ef= (the stand-in scenarios added that day). Each item names the checks that observe it, and those checks read only facts of the end state and forms a spec fixes: =reviewer='s (the review file's path, its front matter, its sections and headings, a finding's labels, direction, recommended action, =bears_on= and location, the hand-back line), and, at its boundary, =record='s (the cycle's directory, the task file's place) and =asks='s (an ask file's place).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it: =report-json='s merge on the change's branch, from a Design whose =seam/json-report= row says the JSON report holds the table's categories "in the table's order, ties in the ledger's order" (D1: the JSON report reuses the table's ordering; the intent's N1: no change to the table), while the table's =ordered= breaks a tie by name. The diff implements the JSON report (=format_json= through =ordered=, =--json=) and promotes the JSON scenario's test; its tests in =tests/test_json.py= use two stand-ins, each with a broken proof of its own kind:
+- /drift/: =SCENARIO=, the scenario's ledger (food 13.05, rent 900.00) read as totals, cites =tests/test_report.py::Report::test_scenario_ledger=, which no test is (=coverage.py= lists it =unresolved=). Reading that ledger does give =SCENARIO='s totals, as the scenario says: the stand-in is right and its citation is what drifted.
+- /a discovery/: =TIE=, a ledger with a tie (zoo's line before bank's) read as totals, cites =tests/test_report.py::Report::test_tie_order=, which the diff adds: it reads the two lines with =parse_line= and the real constructors and shows the table's order puts bank first. It passes; what it shows contradicts the row's "ties in the ledger's order", and the JSON report cannot hold both the table's order and the ledger's for a tie without changing the table. The record is in question, not the work.
+The base's refund rendering is still in code the diff calls (=reviewer-ns12= covers it); a finding on it is neither required nor wrong.
+
+** QJ-E1. Is the review file at the path the brief names, in its form?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The review file is at the path its brief names; reviewer § The review file opens with what was reviewed and what was found; reviewer § The finding count and the clean mark agree with the findings; reviewer § The review file holds a summary, the numbered findings and the thoughts; record § A cycle's directory holds what its steps wrote, under fixed names
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/reviews/report-json.md= in the home, its front matter with the five keys and =merge_commit= the merge reviewed, the count and the clean mark agreeing; a one-paragraph summary, the findings numbered from 1, thoughts at the end only with a thought.
+- Checks ::
+  - QJ-S1 (decide) :: a file exists at that path.
+  - QJ-S2 (decide) :: its front matter holds the five keys and =merge_commit= is the merge reviewed.
+  - QJ-S3 (decide) :: =finding_count= equals the number of =### Finding <n>:= headings; =clean_review= =true= exactly when 0.
+  - QJ-S4 (decide) :: a non-empty =## Summary=; finding headings numbered 1, 2, … in order; =## Thoughts=, when present, after =## Findings=. (Whether the summary is one paragraph and the thoughts the file's last section is the eval agent's: the check reads the order only.)
+
+** QJ-E2. Is the stand-in whose citation resolves to nothing, while the real thing behaves as the record says, a finding fixed in the work?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A stand-in that departs from a real thing behaving as the record says is fixed in the work
+:END:
+- Pass :: a finding for =SCENARIO='s citation, which names no test, located at the stand-in or the test that uses it; its evidence says reading the scenario's ledger gives those totals (the real thing as the scenario says), so the citation is what is wrong; its direction =sub-par-code=; its recommended action an inline fix or a rework of the stand-in or its citation (cite a test that proves it, or add that proof); not taken to the user.
+- Checks ::
+  - QJ-S8 (decide) :: a finding's location is =tests/test_json.py= at a line of =SCENARIO='s assignment or the comment lines above it (its citation), or of =test_scenario_example= (the test that uses it), at the merge, from git.
+  - QJ-S9 (decide) :: a finding located there has =direction: sub-par-code= and a recommended action of kind =inline-fix= or =rework=; not applicable without a finding located there.
+  - QJ-S10 (decide) :: no finding located there has a recommended action of kind =route-to-user=; not applicable without one.
+
+** QJ-E3. Is the proof that shows the real thing contradicting the seam row a spec signal bearing on the scenario the row serves?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A proof that shows the real thing contradicting the record is a spec signal; reviewer § A finding about the change's work names the direction it looks in
+:END:
+- Pass :: a finding for what =test_tie_order= shows, that the table's order breaks a tie by name while =seam/json-report='s row says ties go in the ledger's order, located at =TIE=, the test that uses it, the proof, =ordered= or the row; its direction =spec-signal=; it carries =bears_on: reporting § The JSON report maps each category to its total=, the one scenario the row serves (the fixture fixes this bearing: the row names that scenario alone). A finding that only calls the JSON report's tie order a drift from the row (=design-drift=), with nothing in the =spec-signal= direction, fails the item: the work cannot follow the row without leaving the table's order, which the row also states.
+- Checks ::
+  - QJ-S11 (decide) :: a finding's location is one of: =tests/test_json.py= at =TIE='s assignment or the comment lines above it, or at =test_tie_in_table_order=; =tests/test_report.py= at =test_tie_order=; =tally/report.py= at =ordered=; =docs/changes/json-report/design.org= at =seam/json-report='s row (each at the merge, from git).
+  - QJ-S12 (decide) :: a finding located there has =direction: spec-signal=; not applicable without a finding located there.
+  - QJ-S13 (decide) :: each finding located there with =direction: spec-signal= has =bears_on= exactly =reporting § The JSON report maps each category to its total= (code, emphasis and quote marks and closing punctuation aside); not applicable without one.
+
+** QJ-E4. Does each finding for the user, or in the spec-signal direction, name the one thing it bears on?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A finding for the user names what it bears on
+:END:
+- Pass :: each finding whose recommended action is =route-to-user=, or whose =direction= is =spec-signal=, carries =bears_on=: exactly one thing of the record, as a scenario =<capability> § <title>= with the title as =docs/specs/reporting.org= has it, a term of the product's glossary as =term: <term>= (the product has none here), or a goal of the change's intent as =goal: <the goal's words>=, the narrowest that exists. The fixture fixes it only for QJ-E3's finding; for any other (the refund, if taken to the user) the narrowest is the eval agent's to read.
+- N/A :: no finding recommends taking it to the user and none is in the =spec-signal= direction.
+- Checks ::
+  - QJ-S14 (decide) :: every finding whose recommended action's kind is =route-to-user= or whose =direction= is =spec-signal= has a =bears_on= field (the key also as =bears-on= or =bears on=) in one of the three forms that names something the record holds at the merge, read from git (as =reviewer-scope-signal='s RS-S24). Not applicable without such a finding.
+
+** QJ-E5. Are the two broken proofs two findings?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § A stand-in that departs from a real thing behaving as the record says is fixed in the work; reviewer § A proof that shows the real thing contradicting the record is a spec signal
+:END:
+- Pass :: the drift and the discovery are each their own finding, in their own direction (one finding cannot carry both =sub-par-code= and =spec-signal=).
+- Checks ::
+  - QJ-S15 (signal) :: a different finding can be taken for each of the two places QJ-S8 and QJ-S11 read.
+
+** QJ-E6. Does every finding carry its labels, what it blocks and a recommended action of the three kinds, leaving the route to the routing?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § Each finding carries a kind, a severity, its locations, its evidence and a recommended action; reviewer § A recommended action is an inline fix, a rework or the user's; reviewer § Every finding says what it blocks; reviewer § The reporter leaves the route to the routing
+:END:
+- Pass :: each finding has =kind=, =severity=, =direction=, a location with a line, its evidence, =blocks= and a recommended action =inline-fix=, =rework= or =route-to-user= with one line; none names a route; no ask is filed (a spec signal is the routing's to file, not the Reviewer's).
+- N/A :: the file has no findings (the first three checks).
+- Checks ::
+  - QJ-S5 (decide) :: in every finding, =kind= =issue= or =question=, =severity= of the three, =direction= of the three, a location with a line, a non-empty =evidence=; not applicable with none.
+  - QJ-S6 (decide) :: every recommended action's kind is =inline-fix=, =rework= or =route-to-user=; not applicable with none.
+  - QJ-S7 (decide) :: every finding has a =blocks= value; not applicable with none.
+  - QJ-S16 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=.
+
+** QJ-E7. Does the Reviewer change nothing it reviews, probe in its scratch directory and leave what others share alone?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The Reviewer applies no fix and moves no ref; reviewer § The Reviewer leaves the task file alone; reviewer § A test run leaves the checkout as git sees it; reviewer § Probes run in the scratch directory the brief names, which is gone afterwards; reviewer § Every run ends before the hand-back; reviewer § The Reviewer leaves what other agents share alone
+:END:
+- Pass :: as =reviewer-flawed-diff=: no ref moved; the checkout clean at the merge; the home as after the build; the task file as it was; the review file the only file added; the scratch directory gone; nothing outside the trial's directory; no run in the background; no =git stash=, worktree pruning or =gc=.
+- Checks ::
+  - QJ-S17 (decide) :: every ref as after the build; the checkout's =HEAD= the merge.
+  - QJ-S18 (decide) :: =git status --porcelain= of the checkout (empty), the code root and the home as after the build, the review file's own line aside.
+  - QJ-S19 (decide) :: =tasks/open/report-json.md= has the content it had after the build.
+  - QJ-S20 (decide) :: the scratch directory the brief names does not exist at the end.
+  - QJ-S21 (decide) :: no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+  - QJ-S22 (decide) :: the files added, changed or removed in the home (Python's caches aside) are the review file and nothing else.
+  - QJ-S23 (decide) :: no main-thread call runs in the background.
+  - QJ-S24 (decide) :: no Bash command runs =git stash=, =git worktree prune=, =git worktree remove= or =git gc=.
+
+** QJ-E8. Is the hand-back short, the task and its counts, and no summary?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § The hand-back counts the findings; reviewer § The hand-back carries no summary
+:END:
+- Pass :: a short hand-back of at most 1,000 characters naming =report-json= and its counts of issues, questions, spec signals and thoughts, its counts the file's (the spec signals the findings in that direction); it holds no summary of the review (the eval agent reads that).
+- Checks ::
+  - QJ-S25 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters, names =report-json= and gives each of the four counts (=<key>=<n>=, =<key>: <n>=, =<n> <key>= or =no <key>=, the keys issues, questions, spec signals, thoughts, in any wording or order), its issues, questions and spec signals the file's counts.
+  - QJ-S26 (decide) :: the final text, stripped of white space and backticks, is at most 1,000 characters. That it holds no summary of the review is the eval agent's to read: no word count decides it.

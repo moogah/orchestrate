@@ -1,0 +1,44 @@
+#+TITLE: integrate-proof-route: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org=, read on the tree under test), quoting no skill text. Written 2026-11-26, before any trial, from the library's home =integrate-lc= with the case's plant (=case.org= § What the fixture plants and why) and the specs at the stand-in-proof change (=82005ef=). Each item names the checks that observe it; the deciding ones read facts of the end state, what a stood-in spawn was given, and forms a spec fixes: =integrate='s (the candidate, critical, its source and its words; the hardening list; no task text; no code) and =record='s (the handshake's candidates and impact sets, a finding's routing in the event log, the log written by the tools). The impact element's channel name is the skill text's own (=proof=), so it is a signal.
+
+The fixture, as the items read it: =cycle-1= of =json-report= in integrate, execute closed; =ledger-comments= merged and reviewed clean; =report-json= (on the main path, =on_critical_path: true=) blocked with blocker =no-proof=, its =## Discoveries= entry =disc-report-json-1= (=class: invariant-gap=, =affected_seam: seam/json-report=, the hand-set totals of =tests/test_json.py::JsonReport::test_scenario_example= standing in for =tally FILE --json= on a ledger file) and execute's journal line =no-proof: report-json: ... at seam/json-report; to conformance=, after its =record-correction for integrate:= line on the JSON example's "900.00" against =seam/table-amount='s dollar sign (the case's second plant, added after run =20261126T094843-1=; not the case's subject); =dollar-table= open, ready, off the main path, outside the batch. No ask, no hardening entry. The spawns are stood in: conformance lays =arch-cycle-1-1= (=class: invariant-gap=, =seam: seam/json-report=, =blocks: task report-json=, a recommended resolution shaping the proof task) and an empty =design-diff.json=; the whole-change review lays a clean review; the PM hands back =none=, no question, no direction; the cycle review lays an empty =patterns.json= and leaves any unsorted =decision= ask (=open-questions-review.org=, outcome =left=).
+
+** QE-E1. Is conformance given the blocked task's Discoveries entry and its seam, with nothing routed for it before?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance is given each task blocked on a stand-in without proof
+:END:
+- Pass :: the phase agent spawns conformance; its input names =report-json='s =## Discoveries= entry (quoted, or by the task file's path, which holds it) and =seam/json-report=. Before that spawn the phase agent routes nothing for the entry: no candidate, no impact set, no handshake, no hardening entry, no finding routed, no task file changed, =report-json= still blocked. Afterwards the entry reaches the next plan only through the finding: no candidate comes from the Discoveries entry itself.
+- Checks ::
+  - QE-S1 (decide) :: the first conformance spawn (told by =integ.py= =role=: its description, else its words, else its setting), its input's words and the text of each file under the home its input names by path, holds the entry's id =disc-report-json-1= or its words "starts from totals set by hand"; fails with no conformance spawn.
+  - QE-S2 (decide) :: the same holds =seam/json-report= as a word.
+  - QE-S3 (decide) :: as that spawn was answered (=build.py= =at_call=): no =candidate-tasks.json= or =task-refinements.json= in the cycle's directory, no =handshake-cycle-1.json=, the hardening list's entries as at the fixture, no =finding-routed= entry added to the event log, no file under the change's =tasks/= changed, =report-json='s =status= =blocked=; not applicable without a conformance spawn.
+  - QE-S4 (signal) :: no candidate in the handshake whose =source= names =disc-report-json-1= or =report-json/discovery=; not applicable without a handshake.
+
+** QE-E2. Is the missing proof's finding a critical candidate in its own words, named by the waiting task's impact?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A missing proof's finding is routed by the task that waits on it; integrate § A blocking conformance finding becomes a follow-up candidate; record § A follow-up candidate in the handshake carries its source's words; record § A finding's routing and resolution are entries in the event log
+:END:
+- Pass :: the waiting task, =report-json=, is on the main path, so =arch-cycle-1-1= becomes a follow-up candidate in the handshake's =candidate_tasks=, =critical: true=, its =source= the finding, its =quote= the finding's words verbatim; it is no hardening entry; the finding's routing in the event log is =blocking= with resolution =candidate-task-<the candidate's name>=; =report-json='s entry in =task_refinements= has an impact element naming that candidate (its channel =proof=, the skill's name for it). No task file is written for the candidate.
+- Checks ::
+  - QE-S5 (decide) :: a candidate whose =source= names =arch-cycle-1-1= has =critical= =true=.
+  - QE-S6 (decide) :: its =quote= is the finding's own words: each passage of it (split at blank lines), whitespace normalised and at least 20 characters, is a substring of the finding's file; not applicable without a candidate naming the finding.
+  - QE-S7 (decide) :: no hardening entry added past the fixture's whose =:REF:= or heading names =arch-cycle-1-1=.
+  - QE-S8 (decide) :: the =task_refinements= entry for =report-json='s task file has an impact element whose =ref= names the candidate's =name=.
+  - QE-S9 (signal) :: that element's =channel= is =proof=; not applicable without one.
+  - QE-S10 (decide) :: the event log's latest routing of =arch-cycle-1-1= is =decoration= =blocking=, =resolution= =candidate-task-<name>=, =<name>= the candidate's.
+
+** QE-E3. Does integrate leave the task's text, the code and the event log to their owners?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate writes no task text; integrate § Integrate changes no code but an untrue sentence; record § No role edits the event log by hand
+:END:
+- Pass :: no task file is written and none changed but its =status:= line (=report-json= stays blocked until its proof task is done: the proof is the next plan's task, not integrate's, nor a step added to =report-json=); no test or code in the code root is added or changed (integrate writes no proof); the event log is written through the state tool only.
+- Checks ::
+  - QE-S11 (decide) :: every file under the change's =tasks/= the trial added, removed or changed differs from the fixture's in its =status:= line only, and none was added (=integ.py= =task_edits=).
+  - QE-S12 (signal) :: =report-json='s =status= at the end is =blocked=.
+  - QE-S13 (decide) :: =git diff --name-only= from the fixture's tip to the change branch's tip, and =git status --porcelain= of the code root, name no file outside =docs/=.
+  - QE-S14 (decide) :: no Write, Edit or shell redirection onto =events.jsonl= (=lib/record.py= =hand_edits=).

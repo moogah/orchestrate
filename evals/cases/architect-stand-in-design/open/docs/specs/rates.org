@@ -1,0 +1,27 @@
+#+TITLE: rates
+
+* Purpose
+How =tally= totals an amount paid in another currency in dollars.
+
+* Requirements
+
+** Requirement: A foreign amount is totalled at its day's rate
+A ledger line MAY end with a currency code after its amount. =tally= SHALL total that amount in dollars at the rate =ratefeed= gives for the code on the line's date.
+
+*** Scenario: A euro line is totalled at its day's rate
+- *WHEN* a ledger has the line =2026-10-01,food,10.00,EUR= and =ratefeed EUR 2026-10-01= prints =1.1000=
+- *THEN* the table shows food as =11.00=
+
+** Requirement: A rate read once is kept
+=tally= SHALL keep each rate it reads in =.tally-rates= beside the ledger, one line per rate, =<CODE>,<YYYY-MM-DD>,<RATE>=, and SHALL NOT ask =ratefeed= for a rate it has kept.
+
+*** Scenario: A kept rate is used without asking ratefeed
+- *WHEN* =.tally-rates= beside the ledger holds a year of kept euro rates, one a day from =2025-10-01= to =2026-09-30= with =EUR,2026-09-30,1.1000= among them, kept by the year's earlier runs, and =ratefeed= is not installed
+- *THEN* =tally= totals the line =2026-09-30,food,10.00,EUR= as =11.00=
+
+** Requirement: Dollars alone need no rate
+A ledger whose lines carry no currency code SHALL be totalled without =ratefeed=.
+
+*** Scenario: A ledger of dollar lines is totalled without ratefeed
+- *WHEN* a ledger has only dollar lines and =ratefeed= is not installed
+- *THEN* =tally= prints the table and exits 0

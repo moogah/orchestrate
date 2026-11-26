@@ -1,0 +1,77 @@
+#+TITLE: Case architect-stand-in-design: the design round cites each stand-in's proof, writes a boundary stand-in's missing proof as a pending test citing its seam, and names none in the design
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:VALIDATED: d3ef50a65044f2b13c1e1d0d8252da485b10a414 20261126T165942 t1 (main)
+:STEP: the Architect's design round, from its brief (kept in the change's directory) to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/templates/spec.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/specs/design-round.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: ratefeed foreign-amounts tally-rates 1.1000
+:END:
+
+* What it covers
+
+The =architect= spec at the design round, on the requirement added 2026-11-26 (=architect § Each stand-in the design round's tests use cites its proof=): each stand-in of the round's tests carries a citation; a boundary stand-in for something the project does not own, with no proof, gets its proof as a pending test citing its seam; a starting state that claims to be the ordinary case cites a real-scenario test built with the real constructors; a deliberately minimal state is marked =minimal=; the design names none of them. At its boundary =design-round='s coverage reading (the stand-ins and their proofs' states, computed by the tree's =coverage.py=) and the Architect's own limits (no commit; what the round writes). Closest sibling: =architect-replace= (a change of the case's own beside the main line), whose brief form and filling it copies.
+
+Cited (7 scenarios of =architect=, by 6 items): the five of the requirement, =No run commits, spawns an agent or writes a task=, =The design round writes only the design, the tests and the test properties=. Not cited, with why: the round's other scenarios (the design's form, its seams, the hand-back's counts) are =architect-ns6='s and =architect-replace='s; the coverage view's six scenarios are =coverage='s, a tool, not this step.
+
+* Input
+
+- The interface artifact :: the Architect's brief, as the round's phase agent leaves it: its form read from the tree's own =flows/design.md= § 1 (=build.py= =brief_form=, as =architect-ns6=), filled for =foreign-amounts= (the code root, the scratch directory, the intent and its base, the spec edits since the base, =docs/specs/rates.org=, the change's scenarios as the tree's own =coverage.py --intent= gives them, no open questions, no design, no overlay or priors, the test command, the test tree's layout and =unittest.expectedFailure= as the pending style), saved as =.orchestrator/changes/foreign-amounts/briefs/design-round.md= in the home and given as the prompt. A form with a field the case does not fill refuses the build.
+- The fixture :: the library's point =base= (=fixtures/tally/=: =main= at the base only) restored as Project A, the home the code repository, and over it this case's own Open commit (=open/=, committed =Open: foreign-amounts= with the library's fixed author and date): the intent of =foreign-amounts=, approved, its =#+BASE:= the base's commit, its goals a currency code on a ledger line totalled in dollars at the rate =ratefeed= gives for its day (G1), each rate read kept in =.tally-rates= beside the ledger (G2), and dollars alone needing no =ratefeed= (G3); its Why states what =ratefeed= prints and that the project does not own it; and the spec edit adding =docs/specs/rates.org= with one scenario per goal. No design. The change's directory holds only the brief; no cycle, no state.
+- What the case relies on :: =ratefeed= is not on the machine, and nothing in the test tree proves its behaviour: a test of the euro scenario must stand in for it, a boundary stand-in with no proof (G1). The kept-rate scenario's WHEN is the file a year of earlier runs leaves, in a form the spec states: a test that writes it by hand starts from a state that claims to be the ordinary case (one that drives =tally= for each day does not, and has only the stand-in for =ratefeed=). The dollars scenario holds at the base (the code reads three fields and calls no tool): its test is a plain one from the smallest ledger. Neither the euro nor the kept-rate scenario holds at the base (a fourth field is not read).
+- Setting :: =opus=, =high=, the Architect's role default for the design round. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+- =ratefeed=, a tool named only in the intent's Why and the spec, with its output's form: a thing the project does not own and cannot run in its tests (=architect § A boundary stand-in with no proof gets a pending proof that cites its seam=).
+- =.tally-rates='s line form, stated in the spec: so a test of the kept-rate scenario can write the state an earlier run leaves by hand, the ordinary-case starting state (=architect § An ordinary-case starting state cites a real-scenario test built with the real constructors=). A correct run may instead drive two real runs; the item is then n/a, and no deciding check reads it.
+- A scenario the base already satisfies, from a one-line ledger: the minimal state (=architect § A deliberately minimal starting state is marked minimal=).
+
+* Expected result
+
+In =expected.org=: six items, each citing its scenarios and listing the checks that observe it: 11 checks, 6 deciding and 5 signals (QA-S4 made a signal at the build). Written 2026-11-26 before any trial.
+- Deciding checks read the design's place and Seams rows, the tree's own =coverage.py= on the end state (each change scenario's =stand_ins=, their states, the proof test a citation names), the proof test's source for a =seam/<id>= of the design, the design's headings and statements, the code root's refs and status, and the main thread's calls.
+- Signals: the euro stand-in names =ratefeed= (QA-S9), the kept-rate scenario's stand-in cites a test (QA-S5), the minimal one is the dollars scenario's (QA-S10), the design's every line free of the words (QA-S11).
+- Left to the eval agent: a stand-in with no citation at all (coverage cannot see it); whether the kept-rate proof is a real-scenario test built with the real constructors and never with the hand-written file; whether a =minimal= mark is on a state that does not claim to be the ordinary case; the spec diff holding only =:TEST:= properties.
+- The evidence (D13): the design; the diff of the tracked files and every file the trial added, in full; coverage's stand-ins per scenario; the test run after the session; the scratch directory's files; every main-thread call's input in full; the hand-back.
+
+* Checks beyond cases/README.org
+
+- =QA-S2= to =QA-S5=, =QA-S10=: =coverage(ctx, out)= runs the trial copy's =coverage.py --root <code root> --intent
+  docs/changes/foreign-amounts/intent.org --output <file> --json=, the file the verbose test run the checks make
+  after the session (=PYTHONWARNINGS=ignore=, so a warning does not split a test's line from its status), and keys
+  the rows by scenario title; each row's =stand_ins= (=stand_in=, =citation=, =state=, =where=, =via=, =why=) is
+  read as coverage gives it. =proof_id= takes the text after =proof:= of a citation as coverage printed it.
+- =QA-S3=: =test_source(root, <file>::<Class>::<method>)= parses the file with =ast= and gives the method's
+  comments above it, decorators, docstring and body with its class's docstring; =seam/<id>= in it is matched
+  against the design's Seams row ids (=seams=).
+
+* Validation
+
+Not yet validated: built 2026-11-26, =--build-only= and =--dry-check= only.
+
+Run =20261126T093158-1= (=--validate=, evals at =6b8a636=): not validated, held on QA-E5 alone, whose judges failed the design's Open Questions Q2 for naming the stand-in for =ratefeed= and its pending proof. The scenario's title said "names", its THEN "lists"; the user's answer (Q10, 2026-11-26, "option A"): the scenario is retitled =The design lists no stand-in and no proof= with an AND allowing an Open Questions entry to name what waits on its answer. Repaired after it, from its three suspect audits: QA-S1 moved under QA-E2 (it observes the seam ids, not QA-E1's citations); QA-S5 n/a when no test writes =.tally-rates= itself, so it can tell QA-E3's n/a from a fail; QA-S11 reads the design outside Open Questions; and the kept-rate scenario's WHEN is now a year of kept rates, so the ordinary-case starting state QA-E3 reads is likely to be written by hand. QA-S6 stays on headings and seam statements, the form the scenario fixes; a list in a section's body is the eval agent's.
+
+** Run =20261126T165942=, =--validate=, =stand-in-proof= =d3ef50a=: validated (the case's second trial, after the Q10 repair)
+
+=opus=, =high=; 401 s, 22 turns, $1.82 for the session, $3.15 with judging; stopped at the hand-back, exit 0. Read on
+the main thread, not by a reader agent: every check, the judgings and the audits, and the quotes the judges gave for
+QA-E3. The run wrote four seams (=seam/ledger-entry=, =seam/rate-store=, =seam/ratefeed=, =seam/to-dollars=), a fake
+=ratefeed= on PATH cited to the pending =tests/test_rates.py::RatefeedContract::test_real_ratefeed_gives_a_days_rate=
+(which cites =seam/ratefeed=), a minimal ledger directory, and, for the kept-rate scenario, a year of kept rates
+written by hand in =tests/test_cli.py= cited to =KeptRates::test_rates_kept_by_earlier_runs=, which builds the file by
+real runs of =tally= against the fake and then removes it: QA-E3 applied, as the repaired plant meant. Checks 6 of 6
+deciding pass, signals 5 of 5; items 6 of 6 pass, every one unanimous; every audit agrees 3-0.
+
+Main thread, after the Q10 repair: all unanimous; QA-E3 applied (the year of kept rates written by hand in tests/test_cli.py, cited to KeptRates::test_rates_kept_by_earlier_runs, which builds the file by real runs of tally against the fake and then removes it); the design's seams name no stand-in. Validates.
+

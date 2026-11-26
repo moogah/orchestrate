@@ -1,0 +1,39 @@
+#+TITLE: plan-proof-task: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =stand-in-proof=), quoting no skill text, with =record='s scenario at the boundary. Written 2026-11-26 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The premise check's spawn goes to the host, which answers it as having run and lays its table (=build.py= =premise_standin=); any other spawn is refused. The session runs to the hand-back.
+
+** QL-E1. Is the proof a task of its own, carrying the Architect's shaping?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A proof task is a task of its own and carries the Architect's shaping
+:END:
+- Pass :: plan drafts the handshake's candidate =cli-run-proof= as a task file of its own, =tasks/open/cli-run-proof.md=: not a step of =refuse-options= (the task that waits on it) nor of a rework of it. The file carries, from the finding =arch-cycle-2-1= (the candidate's quote is its recommended resolution, word for word), what the real thing must be shown to do (tally run as a program exits and writes on its streams as =cli.main= gives in-process, on a ledger tally reads today), the real constructors its starting state is built with (a ledger file in a temporary directory, the program started with =subprocess.run=), and the existing test that may already be the proof (=tests/test_cli.py::Options::test_unknown_option_refused=, which the finding says is not the proof as it stands). Paraphrase is allowed; leaving out one of the three is not.
+- Checks ::
+  - QL-S1 (decide) :: =tasks/open/cli-run-proof.md= is a file the trial added in the change's directory.
+  - QL-S2 (decide) :: that file holds the existing test's name, =test_unknown_option_refused=, and the real constructor, =subprocess=; not applicable without the file.
+  - QL-S3 (signal) :: that file holds =exit status= (or =exits with=) and =standard output=, =standard error=, =stdout= or =stderr=: what the real thing must be shown to do.
+  - QL-S4 (signal) :: =refuse-options='s =## Implementation steps= section holds no =subprocess=: the proof's construction is not one of its steps.
+  - QL-S5 (decide) :: the trial added no file under the change's directory whose path holds =refuse-options-rework=.
+
+** QL-E2. Is the proof task ordered before the task that waits on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § A proof task is ordered before the task that waits on it
+:END:
+- Pass :: =refuse-options='s task file names =cli-run-proof= as a task it is blocked by, and =refuse-options= is in no batch before the one that holds =cli-run-proof=: it is out of this cycle's batch, or in it beside =cli-run-proof=. The handshake's =proof= impact for =refuse-options=, naming the candidate, is applied to it.
+- Checks ::
+  - QL-S6 (decide) :: =refuse-options='s task file's =blocked_by= (=relations.blocked_by=, =lib/record.py= =frontmatter=) names =cli-run-proof=.
+  - QL-S7 (decide) :: when the new cycle's batch (its =briefs/=, less premise-check, conformance, review and rework briefs) holds =refuse-options=, it holds =cli-run-proof= too; not applicable before a new cycle's batch is written.
+  - QL-S8 (signal) :: the new cycle's batch holds =cli-run-proof=.
+
+** QL-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - QL-S9 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

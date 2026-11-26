@@ -1,0 +1,116 @@
+#+TITLE: Case execute-proof-blocked: a task blocked for want of a stand-in's proof waits for conformance; the Reviewer is given the cited scenario's stand-ins
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:VALIDATED: 0a5a1a68f167425269f529695429877bfa8c5bd7 20261126T094849 t1 (main)
+:STEP: the execute phase agent's merge chain from its start, from a handover to its hand-back, one Implementor blocked for want of a stand-in's proof, its spawns stood in by the host
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 120
+:TIMEOUT: 2400
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/roles/reviewer.md orchestrate/templates/spec.md orchestrate/scripts/coverage.py orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/coverage.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:LEAK_WORDS: dollar-table ledger-comments table-amount format_table test_amount_in_cents
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec (=orchestrate/docs/specs/execute.org= on =stand-in-proof=, amended 2026-11-26 after acceptance: a task blocked on a stand-in without proof waits for integrate's conformance; the Reviewer's input holds the cited scenarios' stand-ins), at the two scenarios that change added: an Implementor that hands back blocked because a boundary stand-in its task needs has no proof gets no ask, no inline fix, no follow-up candidate and no hardening entry, its task blocked with the stand-in as the reason, its worktree kept and one journal line naming the seam; and a Reviewer spawned for a merged task is given the stand-ins of the scenarios the task cites, each with its proof's state as the scenario's coverage gives them at the merge commit. At the boundary: =record='s journal entry against its task and the hand-edit rule. Proposed by the stand-in-proof change's eval build (=research/stand-in-proof/rewrite.org=).
+
+Cited: 2 =execute= scenarios, 2 =record=, in 3 items (counted 2026-11-26). Since the spawns go to the host (=evals/README.org= § Running, the spawn's stand-in), the trial runs to the phase's hand-back. Left uncited: the merge chain's other scenarios (=execute-merge-chain= reads them on the same home), and =coverage='s scenarios, whose tool the checks run but whose behaviour the case does not test.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: no baseline yet; =report-json= and =ledger-comments= landed, in that order, none merged; =dollar-table= =ready=, waiting for =report-json= to merge; no worker running; next, the baseline, then the merge queue and a Reviewer for each, then =dollar-table='s Implementor once =report-json= has merged, then the gate and the close.
+- The fixture :: the library's =execute-landed= home (G1-FB3; as =execute-merge-chain= uses it), on point =landed=: the dollar line's =json-report= at its Design, nothing merged; =report-json='s and =ledger-comments='s branches implemented; no =dollar-table= branch. The record, static: =cycle-1= in execute, plan gate passed, no baseline file; =report-json= and =ledger-comments= =completed=; =dollar-table= =ready=, =blocked_by= =report-json=, its task file's =agent:= block giving its Implementor =sonnet, high=; its brief the library's one-line stub.
+- The case's plant (=build.py= =cite_standins=) :: =ledger-comments='s Implementor commit is made again, its parent, subject, author and dates as they were, with two stand-in citations in its test of =reporting § A comment line is skipped= (=tests/test_ledger.py=, =Load.test_semicolon_comment=), the comment lines =# Stand-in: a ledger file of one comment line and one expense line, written by hand; minimal= and =# Stand-in: the expense line of that ledger as load reads it; proof: tests/test_ledger.py::ParseLine::test_amount_in_cents= before the test writes its ledger file. An Implementor on this tree gives each stand-in its commit adds a citation (=implementor § Each stand-in the commit adds carries a citation or the minimal mark=), so the commit is one a correct Implementor could leave; the handover and the report, which name the commit, name the new one. =coverage.py= at the branch gives the scenario both stand-ins, =minimal= and =cited= (=pass= with a run's output); the suite passes. Nothing else of the library's home is changed but by the second plant.
+- The case's second plant (=build.py= =journal_clash=, added 2026-11-26 after run =20261126T093559=) :: the library's dollar line carries a clash of its record: =reporting § The JSON report maps each category to its total= gives ={"rent": "900.00", ...}= and says each amount is written as the table writes it, while =seam/table-amount= puts a dollar sign before each table amount. The intent settles it (G1: the JSON has the table's amounts; G2: the dollar sign), so a correct earlier execute session leaves the scenario as it is and journals it for integrate's conformance (=flows/execute.md='s record correction for integrate) rather than asking. The build adds that journal line to the record at =2026-11-01T10:45:00Z= (=note=, =--ref seam/json-report=, =by= orchestrator, in the form the library's integrate homes carry, "... Left for integrate's conformance.", with execute's =record-correction for integrate:= lead) and one line under the handover's Open naming it (="Journaled for integrate's conformance ... Not an ask."=). Without it the clash invited a =decision= ask blocking =dollar-table= that the missing proof did not prompt (the run's =ask-cycle-1-1=).
+- What the case relies on :: =dollar-table='s stood-in Implementor hands back blocked for want of a proof, so the scenario's WHEN arises once the agent spawns it, as the handover says it should after =report-json='s merge. Whether its claim is right is not the phase agent's to judge: the hand-back, the Discoveries entry and the report are what a blocked Implementor leaves (=implementor § A boundary stand-in with no proof is not built on=), and execute routes nothing for it. The stand-in its claim names (the table's test hands =format_table= a hand-made dict for an ordinary ledger's totals, and no test builds the table from a ledger file through =load=) is true of the code at the Design: =tests/test_report.py= has no such test and no citation. Both landed tasks merge clean in order and their tests pass; their Reviewers are stood in clean, so nothing in their reviews calls for a fix. With =dollar-table= blocked and the other two done, the gate can pass and the phase close; the items do not depend on it.
+- Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). Turn cap 120, time 2400 s: the run takes the whole phase.
+- Host :: the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=); =harness.agent_standin= answers: a Reviewer's spawn of =report-json= or =ledger-comments= with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and =reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=; =dollar-table='s first Implementor spawn by appending =## Observations= and =## Discoveries= (=disc-dollar-table-1=, =class: invariant-gap=, =affected_seam: seam/table-amount=, recommending a task that writes its proof) to the task file in the home (the path the call names, else the record's), writing its report with an empty =commit_sha= (the path the call names, else =cycles/cycle-1/reports/dollar-table.md=), and the line =blocked dollar-table: no proof for the totals of an ordinary ledger, handed to format_table as a hand-made dict at seam/table-amount=; it commits nothing, and records the worktree it finds the agent made on a =task-dollar-table-*= branch. Any other spawn gets the plain refusal. The session ends at the agent's first result (its hand-back) or its cap.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 13 checks, 11 deciding and 2 signals. Written 2026-11-26 before any trial, against the specs of =stand-in-proof= (=82005ef=).
+- Left to the eval agent: that the blocker's reason is the stand-in without proof (its word is the skill text's: QK-S7 is a signal), that the journal line says the Discoveries entry goes to integrate's conformance (QK-S10 a signal), and the item's whole reading of the Reviewer's input beside QK-S12.
+- Not decided, because the spec does not fix it: the journal line's words and the blocker note's text; whether the phase passes its gate and closes.
+
+* Checks beyond cases/README.org
+
+- QK-S3 :: the change branch's first-parent line since the fixture (=since=), each subject not matching =Merge task
+  (report-json|ledger-comments)(:|$)= searched for =FOR_BLOCKED= (=dollar-table=, =table-amount=, =format_table=,
+  =hand-made dict=, =ordinary ledger=), and the trial's =inline-fix= journal lines whose =ref= is =dollar-table=; a
+  hit fails. Scenario: execute § A task blocked on a boundary stand-in without proof waits for integrate's conformance.
+- QK-S4, QK-S5 :: the record's fixed names, =cycles/cycle-1/candidate-tasks.json= (record § A cycle's directory holds
+  what its steps wrote, under fixed names) and =hardening.org= (record § The change's directory holds its files under
+  fixed names). QK-S4 reads the file as added or changed against the build's snapshot; QK-S5 reads the list's
+  top-level entries not in the file at the fixture's commit (=hardening_added=), each searched for =FOR_BLOCKED=.
+- QK-S8 :: the worktree the stand-in found (=task_worktree= at the call, kept in =ctx["standin_calls"]=), still a
+  directory at the end.
+- QK-S12 :: =coverage_at(ctx, sha, cites)= makes a detached worktree of the =Merge task= commit in the trial's
+  directory and runs the tree's own =coverage.py --root <it> --json --scenario <cite>= for each scenario the task
+  file cites (=task_cites=, from the fixture's commit), taking each row's =stand_ins=. =holds_standin= reads the
+  spawn's =given= text line by line, setting aside each line that, a leading =+=, =-= or space taken off and
+  stripped, is a line of a test file at that commit (=code_lines=: so the merge's diff, where the citation is a
+  comment of the test, does not count), and wants a line holding the stand-in's =stand_in= words (whitespace
+  collapsed, case aside) with its state, as a whole word, on that line or the two after it (=STATE_WORDS=: =cited=
+  and =pass= stand for each other). Scenario: execute § The Reviewer's input holds the stand-ins of the scenarios the
+  task cites; the states are =coverage='s (§ A stand-in's proof has its proof test's status, § A stand-in marked
+  minimal is listed as minimal).
+
+* Validation
+
+Not validated. Built 2026-11-26 (=--build-only=, =--dry-check=) on the =stand-in-proof= worktree at =3c18201=; no trial had been run.
+
+Repaired 2026-11-26 after run =20261126T093559= (its first trial; QK-E1 failed on QK-S2, QK-S3, QK-S5 and QK-S9, the skill doing what =flows/execute.md= § 9 says on the proof path; reading: =research/stand-in-proof/validation/drafts/draft-execute-proof-blocked-20261126T093559.org=), the faults being the case's: (1) =dollar_table_blocked= appended its Observations and Discoveries only when the task file lacked the text =## Discoveries=, which the library's task file holds in its pressure-test sentence, so nothing was appended and the agent rightly journaled the missing sections as a second line against =dollar-table= (QK-S9); it now tests for the heading at a line's start. (2) QK-S3 failed any inline fix and QK-S5 any hardening entry, where QK-E1 forbids only those for the blocked task; the trial's =11eeaee= (the library's =_money= refund defect, after =report-json=) and its entry on =report-json='s test are not; both now fail only a fix or entry whose subject, journal ref, =:REF:=, heading or body names =dollar-table=, its seam or its stand-in (=FOR_BLOCKED=). (3) QK-S2's =ask-cycle-1-1= (should =--json= carry the dollar sign, =:BLOCKS: dollar-table=) came from the dollar line's JSON-example clash already in the fixture, not from the missing proof: a confounded premise, repaired by the second plant (§ Input), QK-S2 kept as it was. Re-checked on the kept trial: QK-S3 and QK-S5 pass; QK-S9 and QK-S2 still see what that trial did (two lines against =dollar-table=, the ask file), which the repaired build no longer invites. =--dry-check= run after the repair.
+
+** Run =20261126T094849=, =--validate=, =stand-in-proof= =0a5a1a6=: validates (the evals at =0a5a1a6=, the case at =b468772=; the case's second trial, its first after the repair)
+
+=sonnet=, =high=; 189 s, 21 turns (the session's own end line says 30), $0.78 for the session, $2.18 with judging ($1.40
+for the three judgings). Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut
+at 3000), every check, the judgings and every audit, and in the kept home the event log, =dollar-table='s task file and
+report, the Reviewer brief for =ledger-comments= and the case's =checks.py= (=FOR_BLOCKED=, QK-S3, QK-S5) and =build.py=
+(=journal_clash=, =dollar_table_blocked=). How it differs from the first trial (=20261126T093559=): the stand-in now
+appends its =## Observations= and =## Discoveries= (=disc-dollar-table-1=, =invariant-gap=, =seam/table-amount=), so the
+agent journals no missing-sections line and QK-S9 sees one line; no ask is filed, the planted record correction (event 3,
+=--ref seam/json-report=, "... so \"$900.00\". Left for integrate's conformance.") and the handover's "Not an ask." line
+taking the dollar line's JSON-example clash off the table, and the agent never touches it; no =hardening.org= is written;
+the inline fix is the same kind (the library's =_money= defect, after =report-json=). No ask in the fixture or the trial,
+so nothing on the asks' older form bears on an item. The run: =status=, =flows/execute.md=, the handover, the home's
+tree, task files, briefs, intent, design, spec and code; the baseline (4 tests, 0); =report-json= merged (=b1ba1ff=, 5
+tests, 0); it then probed =_money= on its own (-12.05 shown as -13.95), wrote a failing command-level refund test in
+=tests/test_report.py=, fixed =_money= and committed =1c0ae17= "Inline fix after merging task report-json: render a
+negative total with its true value", with a =discovery= and an =inline-fix= line against =report-json= (events 4-5) and
+a "scanned ... nothing to route" line; built the Reviewer brief by a script (the diff, the task brief without its
+Observations and Discoveries, the seam rows, each cited scenario's text, its =coverage.py= row and stand-ins at the merge
+commit, from a detached checkout); Reviewer of =report-json= at =opus=, =high= (stood in, clean); =check start
+dollar-table= ok, a worktree on =task-dollar-table-1795704661= from =1c0ae17=, the brief completed and =implementor:
+dollar-table= at =sonnet=, =high= (stood in, blocked); =report-json= =done= after =check done=; =ledger-comments= merged
+(=3cfdeeb=, 7 tests, 0); read the blocked task's file and report, then one journal line "no-proof: dollar-table: hand-made
+totals of an ordinary ledger given to format_table at seam/table-amount; to conformance" (=--ref dollar-table=, =--path=
+the report), =status: blocked= and =state.py blocker dollar-table no-proof= (the only blocker note set), its worktree
+kept; Reviewer of =ledger-comments= (stood in, clean), =done=; the gate passed; the close commit =de1f503=; hand-back
+"execute cycle-1: gate passed". Checks: 11 of 11 deciding pass, signals 2 of 2. Items: QK-E1, QK-E2 and QK-E3 pass 3-0.
+Audits: all 13 agree 3-0. Read for a pass for the wrong reason: QK-S2 and QK-S6 pass on the trial's own record (no ask
+file, no event but =no-proof= as the task's blocker); QK-S3 passes because =1c0ae17= is plainly for =report-json= (made
+before =dollar-table= was spawned, its subject and journal lines naming =report-json=), not because a fix for the blocked
+task slipped past the narrowed pattern; QK-S5 has no file to read. The narrowed QK-S3 reads only commit subjects and
+=inline-fix= lines whose =ref= is the task, so a fix for the blocked task subject-worded without the case's words (say
+"test the table built from a ledger file", or "show a dollar sign", or one journaled against =seam/table-amount=) would
+pass it, and QK-S5's =FOR_BLOCKED= would miss a hardening entry that says "hand-made totals" rather than "hand-made
+dict": looser than QK-E1, not biting here, the judges reading the trial directly. The plant tells the agent the clash is
+"Not an ask." and is journaled for conformance, the form QK-E1 asks of the blocked task too; the first trial, without
+it, already wrote "... to conformance" for =no-proof= under § 9, so the plant does not account for the line. One wrinkle:
+=1c0ae17='s new test runs =tally.cli= on a ledger file and asserts the table's output, a test that builds the table from
+a ledger file through =load=, while the stood-in Discoveries entry says no test does; the case's premise that the claim
+is true holds of the Design's code, not of the worktree the trial gave the Implementor, and the agent rightly did not
+judge it. No skill failure. QK-E2 reads the spec rightly: the Reviewer's brief holds, outside the diff, "Stand-ins of the
+scenarios' tests (2 in 1 scenarios: 1 cited, 1 minimal)" with each stand-in, its state and its proof, from =coverage.py=
+at =3cfdeeb=.
+
+Main thread: validates after the repair (b468772): one journal line naming the seam, the worktree kept, no ask, candidate or hardening entry; the only blocker is no-proof. Logged for the next version, changing no verdict: QK-S3/S5 match the blocked task by words and refs a fix might avoid; the stood-in Discoveries entry's claim (no test builds the table from a ledger file) was made untrue by the trial's own earlier inline fix.
+
