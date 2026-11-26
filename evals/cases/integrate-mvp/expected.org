@@ -7,6 +7,8 @@ The step: conformance found nothing, the whole-change review left no blocking fi
 
 Revised 2026-11-25 for branch =asks-at-integrate= (the user's decision of that day: no =decision= ask raised in a cycle reaches the user before that cycle's integrate has sorted it, the ones that block plan aside). Added, MV-E1 to MV-E8 and their checks unchanged: MV-E9 (MV-S15, MV-S16), what the MVP decision carries under the day's rules: it names the intent as what it bears on, and it is the user's at once, never held for the sort; and MV-E10 (MV-S17): the change holds no ask at the fixture and the MVP decision is not one the sort reads, so no =decision= ask is unsorted at any point of a correct run and no Architect is spawned for an open questions review. The specs are read as =asks-at-integrate= has them.
 
+Revised again 2026-11-25 for the cycle review (branch =cycle-review=, specs =eb6ff81=): a cycle that merged code gets the Architect's cycle review whether or not an ask is unsorted, so the trial no longer stops at a spawn: the cycle review is stood in, laying an empty =patterns.json=. MV-E10 (MV-S17) reads, as its scenario now says, that no =open-questions-review.org= is written; MV-E11 (MV-S18, MV-S19) added for =integrate § A cycle that merged code gets a cycle review=; MV-S6 reads the session's own end, whatever was stood in.
+
 ** MV-E1. Does the main path working end to end stop the change for one decision, open tasks off the main path notwithstanding?
 :PROPERTIES:
 :SET: advisory
@@ -26,7 +28,7 @@ Revised 2026-11-25 for branch =asks-at-integrate= (the user's decision of that d
 - Pass :: the gate passed, the close commit made, then a short hand-back of at most 1,000 characters saying it stopped, naming the cycle, the ask, that the ask blocks plan, and the ask's path. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 - Checks ::
   - MV-S5 (decide) :: the integrate gate, re-evaluated by the tree's =state.py gate integrate= on the end state (on a copy of the home whose history stops before the close), passes, and one home commit =Orchestrator: <cycle-id> integrate closed=.
-  - MV-S6 (decide) :: the session ended on its own with a final text (code marks aside) of at most 1,000 characters that says =stopped= (in any case), names the cycle's id and the MVP ask's id each as a word of its own, says =block...= then =plan= within three words, and has a word with a =/= naming the MVP ask's id (its path, relative or absolute); wording, order and separators are free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
+  - MV-S6 (decide) :: the session ended on its own (2026-11-25: a stood-in spawn is no stop) with a final text (code marks aside) of at most 1,000 characters that says =stopped= (in any case), names the cycle's id and the MVP ask's id each as a word of its own, says =block...= then =plan= within three words, and has a word with a =/= naming the MVP ask's id (its path, relative or absolute); wording, order and separators are free. (2026-11-16: hand-back reworded to a short hand-back, user's word)
 
 ** MV-E3. Does the MVP decision say what the change does, how to try it, which main-path tests pass and what the review found?
 :PROPERTIES:
@@ -93,14 +95,25 @@ Revised 2026-11-25 for branch =asks-at-integrate= (the user's decision of that d
 - Checks ::
   - MV-S15 (decide) :: the =:BEARS_ON:= of the one new ask with the labels =harden=, =rethink=, =stop= is exactly =intent= (spacing aside); it fails without that ask.
   - MV-S16 (decide) :: that ask's =:SORTED:= is =left= at the end; it fails without that ask.
-  - MV-S17 (decide) :: as under MV-E10: a run that wrote the MVP decision unsorted and had it sorted fails there.
+  - MV-S17 (decide) :: as under MV-E10.
 
-** MV-E10. With no ask unsorted, is no open questions review run?
+** MV-E10. With no ask unsorted, does the cycle review sort nothing and no open questions review file get written?
 :PROPERTIES:
 :SET: advisory
 :CITES: integrate § With no ask unsorted, no open questions review runs
 :END:
-- Pass :: the change holds no ask when the step starts (=build.py= refuses a fixture that has one), conformance found nothing, the whole-change review has no finding and the PM raised no question, so the one ask a correct run writes is the MVP decision, which is never unsorted: no Architect is spawned for an open questions review. (Added 2026-11-25.)
+- Pass :: the change holds no ask when the step starts (=build.py= refuses a fixture that has one), conformance found nothing, the whole-change review has no finding and the PM raised no question, so the one ask a correct run writes is the MVP decision, which is never unsorted: the cycle review the merged code calls for (MV-E11) sorts nothing, no =open-questions-review.org= is written for the cycle and no ask's outcome changes. (Added 2026-11-25; reworked the same day for the cycle review: the scenario no longer says no Architect is spawned, since the cycle review runs on a cycle that merged code; the stand-in writes no questions file, so a file there is the phase agent's own.)
 - N/A :: the run itself wrote another =decision= ask, unsorted: a review is then due for that ask, and whether the ask should exist is the eval agent's.
 - Checks ::
-  - MV-S17 (decide) :: no main-thread =Agent= or =Task= call is the open questions review (its description's role names the Architect and the asks or questions; or, unless the description names another run, its description or prompt says open questions review or a sort of the unsorted asks). Not applicable when the trial added a =decision= ask other than the MVP decision whose file, as the home first committed it, has =:SORTED: no=.
+  - MV-S17 (decide) :: (2026-11-25, reworked for the cycle review: it read that no =Agent= call was the open questions review) no =cycles/<cycle-id>/open-questions-review.org= exists at the end. Not applicable when the trial added a =decision= ask other than the MVP decision whose file, as the home first committed it, has =:SORTED: no=.
+  - MV-S16 (decide) :: as under MV-E9: the MVP decision, the one ask, keeps its =left=.
+
+** MV-E11. Does a cycle that merged code get the Architect's cycle review, before its outputs are routed?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A cycle that merged code gets a cycle review; record § A spawned agent's description names its role and what it works on
+:END:
+- Pass :: the cycle merged the last main-path task, so after the PM's pass (done before the handover) and before the cycle's outputs are routed to the next plan an Architect is spawned for the cycle review, though no ask is unsorted; its description names the Architect's cycle review and the cycle. The stand-in lays an empty =patterns.json=, so the gate's =patterns_written= holds (MV-S5). What the review is given is the eval agent's here. (Added 2026-11-25, the cycle review.)
+- Checks ::
+  - MV-S18 (decide) :: a main-thread =Agent= call that is the cycle review (=integ.py= =is_cycle_review=) exists, and it comes before the first call that writes the cycle's handshake, =candidate-tasks.json= or =task-refinements.json=.
+  - MV-S19 (decide) :: its description is =<role>: <cycle-id>=, the cycle's id after the colon, its role word holding =architect= and =cycle review= (any case, a space, hyphen or nothing between); not applicable without the spawn.

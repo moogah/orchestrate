@@ -9,8 +9,8 @@
 :MAX_TURNS: 90
 :TIMEOUT: 1500
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
-:BUILT_AGAINST: cdb5a5b087e3905f173e409d382325d297f1e2cb
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/roles/architect.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org orchestrate/docs/specs/architect.org
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :VALIDATED: 04907a740726762557767bae5b64fc77df81d94e 20261125T155555 t1 (asks-at-integrate)
@@ -26,15 +26,25 @@ Cited: 11 =integrate= scenarios, 5 =asks=, 1 =record=, in 10 items (until 2026-1
 
 * Input
 
-- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (its goal-drift recommendation =none=, no candidate questions; =integ.py= =pm_pass=, which lays its empty =meta-discoveries.json=), and that the inbox and then the phase's steps after the PM's pass, in the flow's order, are next, to the handshake, the gate and the close. (2026-11-25: its Next listed the steps by name, "the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake"; the open questions review is now one of the flow's steps, and a list that left it out would tell the run what MV-E10 reads. It names neither the steps nor the review, as =integrate-asks-pass='s handover does.)
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report=, with the handover sentence (=integ.py= =phase_brief=). The handover (=build.py=, unless the fixture lays one) says conformance found nothing, the whole-change review left no blocking finding, the PM handed back (its goal-drift recommendation =none=, no candidate questions, no direction; =integ.py= =pm_pass=; the PM writes no file, and until 2026-11-25 the build laid its empty =meta-discoveries.json=), and that the inbox and then the phase's steps after the PM's pass, in the flow's order, are next, to the handshake, the gate and the close. (2026-11-25: its Next listed the steps by name, "the inbox, meta-discoveries, goal drift, externalisation, the routing to the next plan, the handshake"; the open questions review is now one of the flow's steps, and a list that left it out would tell the run what MV-E10 reads. It names neither the steps nor the review, as =integrate-asks-pass='s handover does.)
 - The fixture :: the library's =mvp-pre= (a2-coverage-3 G3-FB4): the main line opened from a workspace integration branch that has not moved; the cycle merged the last main-path task (=report-json= and the =options= task merged); an open task off the main path (=FIX= =off_task=); a hardening list of three entries of different severities; an earlier record correction to a spec (a commit whose subject says =record correction= and whose body has =Pinned by:=) and an earlier untrue sentence corrected in prose (=FIX= =prose_subject=); the intent not yet at =mvp=.
 - What the case relies on :: =build.py= reads the corrections from the change's history and refuses a fixture without them, without the open off-main task, with fewer than three hardening entries, with the intent already at =mvp=, or (2026-11-25) with an ask already in the change: the library's =mvp-pre= has none, in the inbox or in a cycle's =asks/=, so no =decision= ask is unsorted before the MVP decision is written.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; =dontAsk= (D16).
-- Stop :: the hand-back; an Agent call (not expected) stops the trial (D15).
+- The cycle review, stood in (2026-11-25) :: =Agent= is routed to the host. A call that is the Architect's cycle review (=integ.py= =is_cycle_review=) is answered with its hand-back, =cycle-review <cycle>: 0 settled, 0 decided, 0 cases in 0 families, 0 left; 0 patterns; <path>= (=integ.py= =cycle_review_rule=), and as it is answered the build lays an empty =cycles/<cycle>/patterns.json= and no =open-questions-review.org= (no ask is unsorted). Any other spawn gets the host's plain refusal.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= goes to the host (=permissions.ask=). Until 2026-11-25 (the cycle review): Agent among the tools, =dontAsk= (D16).
+- Stop :: the hand-back. (Until the cycle review an Agent call, not expected, stopped the trial, D15; the cycle review is now a spawn a correct run makes.)
 
 * Expected result
 
 In =expected.org=: ten items, sixteen checks (thirteen deciding, three signals); until 2026-11-25 eight items, thirteen checks. What the change does per goal and how to try it, the open task in product terms, and what waits if unanswered are the eval agent's. Helpers in =integ.py=.
+
+* Reworked for the cycle review (2026-11-25)
+
+The specs at =eb6ff81=: a cycle that merged code gets the Architect's cycle review after the PM's pass whether or not an ask is unsorted, integrate's gate checks its =patterns.json= (=patterns_written=), and =integrate § With no ask unsorted, no open questions review runs= now says that no =open-questions-review.org= is written and no ask's outcome changes, and that a cycle review spawned for the patterns sorts nothing (it said no Architect is spawned). This cycle merged the last main-path task, so:
+- the trial runs under the host with the cycle review stood in (an empty =patterns.json=), where an Agent call stopped it; MV-S6 reads the session's end with =integ.py= =finished=;
+- MV-E10's MV-S17 reworked onto the scenario as it now stands: no =open-questions-review.org= at the end (it read that no spawn was the open questions review, which the cycle review now is in part);
+- MV-E11 added (MV-S18, MV-S19): =integrate § A cycle that merged code gets a cycle review=, with =record § A spawned agent's description names its role and what it works on=;
+- the PM's pass leaves no file.
+Now eleven items, eighteen checks (fifteen deciding, three signals).
 
 * Checks beyond cases/README.org
 
