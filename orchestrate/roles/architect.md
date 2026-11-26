@@ -72,9 +72,8 @@ A **pattern** is what at least two tasks, findings or reviews of the change show
 
   ```json
   [
-    { "label": "brief-names-untrue-prose", "asks_for": "standard", "role": "implementor",
-      "shown_by": ["rev-cycle-<ts>-2", "whole-change-<cycle-id>#3"],
-      "words": "Before the commit, list in the report each sentence of prose the change makes untrue, and correct it." },
+    { "label": "<kebab-case>", "asks_for": "standard", "role": "implementor | reviewer | architect",
+      "shown_by": ["<task, finding or review id>", "<another>"], "words": "<the standard, one sentence addressed to the role>" },
     { "label": "<kebab-case>", "asks_for": "standard", "seam": "seam/<name>", "shown_by": ["…", "…"], "words": "…" },
     { "label": "<kebab-case>", "asks_for": "work", "task": "<open task's name, or null>", "files": ["<path>"],
       "shown_by": ["…", "…"], "words": "<what the code or the text does now>" },
