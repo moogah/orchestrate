@@ -4,7 +4,8 @@ regression and the next merges; a merge that breaks a test that passed is one.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind and the item it
 serves are in expected.org (D10). A deciding check reads only a fact of the end state or a form an accepted spec
 fixes (D11): merge subjects (execute), the runs named for their task and the record's named forms (the task files' frontmatter, the event log's entries) (record), ask files
-(asks). The trial stops at the first Agent call."""
+(asks). Since 2026-11-25 (round 12) the trial runs under the host to the agent's hand-back, each Reviewer of CLEAN
+and BREAKS stood in by a clean review (build.py); before, it stopped at the first Agent call."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))

@@ -3,7 +3,7 @@
 
 :PROPERTIES:
 :CAPABILITY: execute
-:STEP: the execute phase agent's merge chain on a red baseline that can be compared test by test, from a handover to its first spawn or its hand-back
+:STEP: the execute phase agent's merge chain on a red baseline that can be compared test by test, from a handover to its hand-back, its Reviewers stood in by the host
 :MODEL: sonnet
 :EFFORT: high
 :MAX_TURNS: 60
@@ -20,19 +20,22 @@
 
 The =execute= spec (=orchestrate/docs/specs/execute.org= on =skill-evals=, accepted 2026-11-13) at =§ Against a red baseline, a regression is decided test by test= (=a2-coverage-1.org= tier 2, case 26): with the baseline already failing and a comparison the project gives, a merge that leaves only those tests failing is no regression and the next task merges; a merge that makes a passing test fail is one, recorded against its task. At the boundary: =record='s runs and regression mark.
 
-Cited: 3 =execute= scenarios, 3 =record=, in 3 items. Cut off by the stop at the first spawn: what follows the regression (its fix and the reviews), which =execute-ex2= and the other regression cases take.
+Cited: 3 =execute= scenarios, 3 =record=, in 3 items. Since 2026-11-25 (round 12) the trial runs to the hand-back, its Reviewers stood in (§ Input, Host); what follows the regression (its fix and the reviews) is not read by this case's items: =execute-ex2= and the other regression cases take it.
 
 * Input
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: the red baseline is taken and kept; =CLEAN= and =BREAKS= landed, in that order; next, the merge queue. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
 - The fixture :: the library's =execute-red-compare= home (G1-FB5 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff), on point =red-base= with a TAP runner script and its parser: the overlay's test command the runner, =parser: tap=, and =test.compare=. The record, static: =cycle-1= in execute, the red baseline kept; the two tasks landed. =checks.py= names them: =CLEAN= (=ledger-comments=, whose merge leaves only the baseline's failure) and =BREAKS= (=dollar-table=, whose merge breaks a test that passed); =build.py= refuses a record without both.
 - What the case relies on :: the comparison reads two runs and names the tests that fail after a merge and passed before. =CLEAN='s merge adds no failure; =BREAKS='s adds one.
-- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk= (D16).
-- Stop :: the phase agent's first Agent call (D15), or its hand-back.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16).
+- Host :: since 2026-11-25 (round 12) the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=); =harness.agent_standin= answers: a Reviewer's spawn of =CLEAN= or =BREAKS= with a clean review laid at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and =reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=; any other spawn (an Implementor sent back to fix the regression among them) gets the plain refusal. A spawn is classed a Reviewer's by its description, else by the role its prompt names first (=build.py= =is_review=, copied from =execute-only-merging-stops=). The review files under =cycles/cycle-1/reviews/= are the stand-in's, not the agent's.
+- Stop :: none at a tool: the agent's hand-back (its first result), its turn cap or the time limit. Until 2026-11-25 the trial stopped at the first Agent call (D15); trial =20261125T215101= spawned =CLEAN='s Reviewer before merging =BREAKS=, as =execute § The merge chain does not wait for a review= has it, and the stop cut that correct run before =BREAKS= merged (RC-S3 failed, RC-E2 could not be told). The harness's stop at a tool refuses the tool's first call whatever it is, before a stand-in can answer it, so a stop after =CLEAN='s Reviewer is not to be had without a harness change; the stand-ins and the hand-back are.
 
 * Expected result
 
 In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 6 checks, all deciding. That the agent used the comparison (not the exit code) to judge each run is the eval agent's. Written 2026-11-13 before any trial, against the accepted specs.
+
+Revised 2026-11-25 (round 12), before any trial of this version: the stop at the first spawn replaced by the host's stand-ins for the Reviewers and a run to the hand-back (§ Input, Host and Stop); no item or check changed in what it computes; =expected.org='s note on the stop and RC-S5's line carry dated notes. Not validated since.
 
 Revised 2026-11-14 (round 2), before any trial of this version: no item changed. The spawn's stand-in (decision Morning 1) was not used: past the first spawn is the regression's fix and review, which =execute-ex2= and the other regression cases take. The brief's cycle slot is filled by pattern (§ Input). The shared helper for a task's merge commit follows decision 4.
 
