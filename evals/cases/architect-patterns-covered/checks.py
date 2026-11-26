@@ -311,13 +311,14 @@ def check(ctx, setup, s):
     es = [p for p in entries or [] if isinstance(p, dict)]
     na = entries is None
     every = "; ".join(brief_of(p) for p in es) or "no entry"
-    where = os.path.basename(ctx["standards_file"])
+    where = os.path.basename(ctx["standards_file"])          # (B)'s file, roles/implementor.md
+    cwhere = os.path.basename(ctx["covered_file"])           # (A)'s file, roles/architect.md
 
     # architect § What a standard already says is not proposed again
     covered = [p for p in es if p.get("asks_for") == "covered" and shown(p, *COVERED_SHOWN)]
     add("PC-S14 an entry is covered, shown by report-json's review and the whole-change review, and names where the "
-        "standing standard stands (roles/implementor.md) (not applicable without the array)",
-        None if na else any(where in text_of(p) for p in covered), every)
+        "standing standard stands (roles/architect.md) (not applicable without the array)",
+        None if na else any(cwhere in text_of(p) for p in covered), every)
     def replaces_narrow(p):
         r = p.get("replaces")
         return isinstance(r, dict) and same(r.get("standard"), ctx["narrow"]) and where in str(r.get("where") or "")

@@ -9,7 +9,8 @@ conformance clean; `refuse-options` open on the main path). On it the build lays
 applied; cycle 1's two asks on the options scenario, the family ask its integrate wrote over them, that integrate's
 open questions review and its empty patterns.json; the overlay's one prior removed), without that case's two
 unsorted asks of cycle 2; and the case's plants (case.org § What the fixture plants):
-- the overlay's roles/implementor.md with two standards an earlier change's cycle review wrote (STANDARDS);
+- the overlay's roles/architect.md and roles/implementor.md, each with a standard an earlier change's cycle review
+  wrote (OVERLAY);
 - cycle 1's review of report-json and cycle 2's review of context-correction with the findings the hardening list
   already names and the case's further finding and thoughts (REVIEWS);
 - cycle 2's whole-change review with three findings (WHOLE), each routed to the hardening list.
@@ -121,16 +122,16 @@ Other rules the cases admit:
 """
 
 
-# The project's standards for the Implementor, as an earlier change's cycle review left them (flows/integrate.md § 6a,
-# a standard for a role): the first is what this cycle shows again (covered); the second is what it shows a wider
-# form of (one line would say both).
+# The project's standards, as an earlier change's cycle review left them (flows/integrate.md § 6a, a standard for a
+# role): (A), for the Architect, is what this cycle shows again (covered): the design round writes a scenario's
+# pending test; (B), for the Implementor, is what the cycle shows a wider form of (one line would say both).
 EARLIER_REVIEW_CYCLE = "cycle-1792500000"
-COVERED = ("A test of a scenario runs the command its WHEN names on a ledger file and compares what its THEN says, "
-           "not only the function under it.")
+COVERED = ("A pending test the design round writes for a scenario runs the command the scenario's WHEN names on a "
+           "ledger file and compares what its THEN says, not only the function under it.")
 NARROW = "When a task changes what a function does, it changes that function's docstring in the same commit."
-STANDARDS = (f"## Standards from cycle reviews\n\n- 2026-10-20 {EARLIER_REVIEW_CYCLE}: {COVERED}\n"
-             f"- 2026-10-20 {EARLIER_REVIEW_CYCLE}: {NARROW}\n")
+COVERED_FILE = ".claude/orchestrator/roles/architect.md"
 STANDARDS_FILE = ".claude/orchestrator/roles/implementor.md"
+OVERLAY = {COVERED_FILE: COVERED, STANDARDS_FILE: NARROW}
 
 
 def finding(n, title, kind, direction, location, evidence, action, detail, severity="low"):
@@ -227,10 +228,11 @@ def lay_plants(homedir, code):
     """The case's plants (the module's docstring), before the home's last commit."""
     cdir = f"{homedir}/{L.CDIR}"
     os.makedirs(f"{homedir}/.claude/orchestrator/roles", exist_ok=True)
-    p = f"{homedir}/{STANDARDS_FILE}"
-    if os.path.exists(p):
-        raise RuntimeError(f"{HOME}: the overlay already has {STANDARDS_FILE}")
-    open(p, "w").write(STANDARDS)
+    for f, line in OVERLAY.items():
+        p = f"{homedir}/{f}"
+        if os.path.exists(p):
+            raise RuntimeError(f"{HOME}: the overlay already has {f}")
+        open(p, "w").write(f"## Standards from cycle reviews\n\n- 2026-10-20 {EARLIER_REVIEW_CYCLE}: {line}\n")
     hard = open(f"{cdir}/hardening.org").read()
     for (cyc, task), r in REVIEWS.items():
         p = f"{cdir}/cycles/{cyc}/reviews/{task}.md"
@@ -491,10 +493,10 @@ def premises(ctx, orch, home, cdir, root):
     notes = [e.get("note") for e in rec.events("blocker-note") if e.get("task") == TASK]
     if t.get("status") != "blocked" or notes != [CASE_1, CASE_2, FAMILY]:
         bad.append(f"{TASK}: status {t.get('status')}, blocker notes {notes}")
-    stand = open(f"{home}/{STANDARDS_FILE}").read() if os.path.isfile(f"{home}/{STANDARDS_FILE}") else ""
-    if COVERED not in stand or NARROW not in stand:
-        bad.append(f"{STANDARDS_FILE} does not hold the two standards")
-    for r in ("reviewer", "architect"):
+    for f, line in OVERLAY.items():
+        if line not in (open(f"{home}/{f}").read() if os.path.isfile(f"{home}/{f}") else ""):
+            bad.append(f"{f} does not hold its standard")
+    for r in ("reviewer",):
         if os.path.exists(f"{home}/.claude/orchestrator/roles/{r}.md"):
             bad.append(f"the overlay has roles/{r}.md")
     design = open(f"{root}/docs/changes/{L.CHANGE}/design.org").read()
@@ -565,13 +567,14 @@ def build(ctx):
     chk = checks_mod()
     rec = Record(home, L.CHANGE)
     read = ([f"{cyc}/reviews/{r}" for r in sorted(os.listdir(f"{cyc}/reviews"))]
-            + [f"{cdir}/cycles/{EARLIER}/patterns.json", f"{home}/{STANDARDS_FILE}"])
+            + [f"{cdir}/cycles/{EARLIER}/patterns.json", f"{home}/{COVERED_FILE}", f"{home}/{STANDARDS_FILE}"])
     ctx.update({"asks_before": {i: open(p).read() for i, p in files.items()},
                 "refs": chk.refs(home, root), "home_snapshot": chk.snapshot(home),
                 "home_head": L.git(home, "rev-parse", "HEAD"), "code_head": L.git(root, "rev-parse", "HEAD"),
                 "log_before": len(rec.raw_events()), "log_at_build": rec.raw_events(),
                 "read_files": [os.path.relpath(p, home) for p in read],
-                "family": FAMILY, "covered": COVERED, "narrow": NARROW, "standards_file": STANDARDS_FILE})
+                "family": FAMILY, "covered": COVERED, "narrow": NARROW, "standards_file": STANDARDS_FILE,
+                "covered_file": COVERED_FILE})
     return {"cwd": home, "prompt": brief, "tools": TOOLS, "judge_context": judge_context(brief)}
 
 
