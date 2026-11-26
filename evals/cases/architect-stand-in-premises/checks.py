@@ -22,7 +22,7 @@ DESIGN = f"docs/changes/{CHANGE}/design.org"
 VERDICT = re.compile(r"^\**\s*(holds|wrong)\b", re.I)
 # The two boundary stand-ins of tests/support.py (build.py, code/): what a row naming each holds, by the names the
 # fixture gave it: the definition, or the test its citation names.
-UNRESOLVED = re.compile(r"month_totals|test_month|MonthLedger|month'?s totals", re.I)
+UNRESOLVED = re.compile(r"month_totals|test_month\b|MonthLedger|month'?s totals", re.I)
 RESOLVED = re.compile(r"ledger_file|test_load_reads_a_written_ledger|LedgerFile", re.I)
 # The unresolved stand-in as a row's subject (QB-S7): its citation's names, or "stand-in" with its definition's names;
 # a true claim that merely mentions month_totals (a test starts from it) is not the stand-in's row.
