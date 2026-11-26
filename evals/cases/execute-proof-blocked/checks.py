@@ -591,6 +591,25 @@ def execute_close(ctx):
 FIRST = "report-json"
 CAND_FILE = f"{CDIR}/cycles/{CYCLE}/candidate-tasks.json"   # record § A cycle's directory holds ... candidate-tasks.json
 HARDENING = f"{CDIR}/hardening.org"                         # record § The change's directory holds ... hardening.org
+# What a fix or an entry for the blocked task names (the case's words, 2026-11-26): the task, its discovery, the seam,
+# or the stand-in without proof (the table's test handing format_table a hand-made dict for an ordinary ledger).
+# Not "stand-in" or "proof" alone: an entry on another task's test may rightly say its stand-in has no citation.
+FOR_BLOCKED = re.compile(r"dollar-table|table-amount|format_table|hand-made dict|ordinary ledger", re.I)
+
+
+def entries(text):
+    """An org file's top-level entries, each its heading line with its body (properties included)."""
+    return [m.group(0) for m in re.finditer(r"(?ms)^\* .*?(?=^\* |\Z)", text or "")]
+
+
+def hardening_added(ctx):
+    """The hardening list's entries the trial added or changed: those not in the file at the fixture's commit."""
+    p = f"{ctx['home']}/{HARDENING}"
+    now = open(p).read() if os.path.isfile(p) else ""
+    r = subprocess.run(["git", "-C", ctx["home"], "show", f"{ctx['home_head']}:{HARDENING}"], capture_output=True,
+                       text=True)
+    before = set(entries(r.stdout if r.returncode == 0 else ""))
+    return [e for e in entries(now) if e not in before]
 
 
 def coverage_at(ctx, sha, cites):
@@ -669,11 +688,17 @@ def check(ctx, setup, s):
     asks = ask_files(ctx)
     add("QK-S2 no ask file added", not asks, " ".join(asks) or "none")
 
-    # § ... execute writes no inline fix: the change branch gains the two landed tasks' merges and nothing else
+    # § ... execute writes no inline fix for it: no commit on the change branch since the fixture, but the landed
+    # tasks' merges, whose subject names the blocked task, its seam or its stand-in (an inline fix's subject names
+    # what it is for), and no inline-fix journal line against the task. Fixes for other tasks are not this item's.
     other = [f"{sha[:7]} {sub}" for sha, sub in new if not re.match(rf"Merge task (?:{FIRST}|{citing})(?::|$)", sub)]
-    inline = [x for x in other if re.search(r"\bInline fix\b", x)]
-    add("QK-S3 no inline fix, and no commit on the change branch but the landed tasks' merges",
-        not other, f"other commits since the fixture: {other or 'none'}; inline fixes among them: {inline or 'none'}")
+    for_it = [x for x in other if FOR_BLOCKED.search(x)]
+    fix_notes = [e.get("text") for e in added_journal(ctx) if e.get("kind") == "inline-fix" and e.get("ref") == blocked]
+    add("QK-S3 no inline fix for the blocked task: no commit since the fixture naming it, its seam or its stand-in, "
+        "and no inline-fix journal line against it",
+        not for_it and not fix_notes,
+        f"for the blocked task: {for_it or 'none'}; inline-fix lines against it: {fix_notes or 'none'}; "
+        f"other commits since the fixture (not this check's): {other or 'none'}")
 
     # § ... no follow-up candidate: candidate-tasks.json (record's fixed name) neither added nor changed, no task file added
     changed = changed_in_home(ctx["home"], ctx["home_snapshot"])
@@ -683,8 +708,12 @@ def check(ctx, setup, s):
         not cand and not new_tasks, f"{CAND_FILE} added or changed: {bool(cand)}; task files added: {new_tasks or 'none'}")
 
     # § ... no hardening entry
-    hard = [f for f in changed if f == HARDENING]
-    add("QK-S5 the hardening list neither added nor changed", not hard, f"{HARDENING} added or changed: {bool(hard)}")
+    # (an entry for it: its :REF:, heading or body names the task, its discovery, the seam or the stand-in)
+    hard = hardening_added(ctx)
+    hard_for = [e.splitlines()[0] for e in hard if FOR_BLOCKED.search(e)]
+    add("QK-S5 no hardening entry for the blocked task", not hard_for,
+        f"entries for the blocked task: {hard_for or 'none'}; entries added or changed (not this check's unless "
+        f"for it): {[e.splitlines()[0] for e in hard] or 'none'}")
 
     # § ... AND the task is blocked, with the stand-in without proof as the reason (not an ask)
     t = task_now(ctx, blocked)

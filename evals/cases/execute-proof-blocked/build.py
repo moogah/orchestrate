@@ -6,7 +6,7 @@ scenario it cites has stand-ins with their proofs' states, which its Reviewer's 
 The home is the library's `execute-landed` (a2-coverage-1 G1-FB3: point `landed` on the dollar line, nothing merged),
 as execute-merge-chain uses it. The case's plant (`cite_standins`, before the home's last commit): ledger-comments'
 Implementor commit is made again with two stand-in citations in its test, and the home's two mentions of that commit
-(the handover, the report) follow it. Generated per trial: the trial's paths, the worktrees, and the brief, read
+(the handover, the report) follow it; and (`journal_clash`) the dollar line's JSON-example clash journaled for integrate's conformance by an earlier session, with its handover line. Generated per trial: the trial's paths, the worktrees, and the brief, read
 from the tree's own SKILL.md. The session's Agent calls go to the host: each landed task's Reviewer is stood in by a
 clean review, and dollar-table's Implementor by a blocked hand-back with its Discoveries entry and report.
 """
@@ -257,6 +257,41 @@ def cite_standins(homedir, code):
         raise RuntimeError("no file of the home named ledger-comments' commit; the handover and report were expected to")
 
 
+# The case's second plant (2026-11-26, after run 20261126T093559): the library's dollar line carries a clash of its
+# record, the JSON scenario's example "900.00" (each amount "written as the table writes it") against
+# seam/table-amount's dollar sign, which a correct earlier execute session settles from the goals (G1: the JSON has
+# the table's amounts) and journals for integrate's conformance (execute's record-correction for integrate, in the
+# form the library's integrate homes carry: note, ref seam/json-report, "Left for integrate's conformance."),
+# naming it in its handover. Without it the clash invites a decision ask against dollar-table that is not the case's.
+CLASH_NOTE = ('record-correction for integrate: reporting § The JSON report maps each category to its total gives '
+              '"900.00" in its example; G1 gives the JSON the table\'s amounts and seam/table-amount a dollar sign '
+              'before each, so "$900.00". Left for integrate\'s conformance.')
+CLASH_AT = "2026-11-01T10:45:00Z"
+HANDOVER_ANCHOR = "- No asks raised. No worker running.\n"
+HANDOVER_CLASH = ("- Journaled for integrate's conformance (`--ref seam/json-report`): the JSON scenario's example "
+                  "\"900.00\" against seam/table-amount's dollar sign; G1 settles it (\"$900.00\"). Not an ask.\n")
+
+
+def journal_clash(homedir):
+    """The clash's journal line in the live state.json the build hands back to convert.py, and its line in the
+    handover."""
+    st_path = f"{homedir}/{L.CDIR}/state.json"
+    st = json.load(open(st_path))
+    st.setdefault("journal", []).append({"at": CLASH_AT, "kind": "note", "by": "orchestrator",
+                                         "ref": "seam/json-report", "text": CLASH_NOTE, "path": None})
+    open(st_path, "w").write(json.dumps(st, indent=2) + "\n")
+    hp = f"{homedir}/{HANDOVER}"
+    text = open(hp).read()
+    if text.count(HANDOVER_ANCHOR) != 1:
+        raise RuntimeError("the handover no longer has the line this case adds the journaled clash after")
+    open(hp, "w").write(text.replace(HANDOVER_ANCHOR, HANDOVER_ANCHOR + HANDOVER_CLASH, 1))
+
+
+def plants(homedir, code):
+    cite_standins(homedir, code)
+    journal_clash(homedir)
+
+
 def dollar_table_blocked(ctx):
     """The rule for dollar-table's first Implementor: blocked, a boundary stand-in its task needs having no proof
     (implementor § A boundary stand-in with no proof is not built on). It commits nothing; it appends its
@@ -280,7 +315,8 @@ def dollar_table_blocked(ctx):
         tf = place(inp, f"{L.CDIR}/tasks/open/{task}.md", rf"(\S*/tasks/open/{re.escape(task)}\.md)")
         if os.path.isfile(tf):
             body = open(tf).read().rstrip("\n")
-            if "## Discoveries" not in body:
+            if not re.search(r"(?m)^## Discoveries\s*$", body):    # the heading, not the task file's pressure-test
+                                                                     # sentence that names it in prose
                 open(tf, "w").write(body + "\n\n## Observations\n\n- Nothing beyond the discovery below.\n\n"
                                     "## Discoveries\n\n" + DISC)
         rp = place(inp, f"{L.CDIR}/cycles/{CYCLE}/reports/{task}.md", rf"(\S*/cycles/{CYCLE}/reports/{re.escape(task)}\.md)")
@@ -299,7 +335,7 @@ def build(ctx):
     """Under the host: `Agent` goes to it. Each landed task's Reviewer is stood in by a clean review, and
     dollar-table's Implementor by its blocked hand-back; any other spawn is refused plainly. The session runs to the
     agent's hand-back."""
-    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=cite_standins)
+    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=plants)
     ctx.update({"blocked": BLOCKED, "seam": SEAM, "citing_task": CITING_TASK, "cited": CITED,
                 "standins": [STANDIN_MINIMAL, STANDIN_PROOF]})
     setup = launch(ctx, h, code_root, lead="The execute phase agent's merge chain from its start, continued from a "
