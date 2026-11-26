@@ -136,6 +136,23 @@ def test_quality_reads_rework_briefs_findings_and_follow_ups(home, capsys):
     assert q["by_implementor_setting"]["whole change"]["defects_after_done"] == 1
 
 
+def test_quality_shows_each_cycles_pattern_counts(home, capsys):
+    """The cycle review's patterns.json counted per cycle that has one (state.py's pattern_counts), nothing judged."""
+    out = run(home, capsys, "spend")[1]
+    assert "patterns" not in out["by_cycle"][0]["quality"]
+    std = {"asks_for": "standard", "shown_by": ["rev-1", "rev-2"], "words": "w"}
+    (home / CH / "cycles" / "cycle-1" / "patterns.json").write_text(json.dumps([
+        {**std, "label": "p1", "role": "reviewer"},
+        {**std, "label": "p2", "seam": "seam/a", "replaces": {"standard": "old", "where": "design.org"}},
+        {"label": "p3", "asks_for": "covered", "shown_by": ["a", "b"], "words": "w", "standard": "s", "where": "x"}]))
+    want = {"patterns": 3, "role_standards": 1, "seam_standards": 1, "reworded": 1, "work": 0, "questions": 0,
+            "process": 0, "covered": 1}
+    assert run(home, capsys, "spend")[1]["by_cycle"][0]["quality"]["patterns"] == want
+    assert run(home, capsys, "spend", "--cycle", "cycle-1")[1]["quality"]["patterns"] == want
+    (home / CH / "cycles" / "cycle-1" / "patterns.json").write_text("{}")
+    assert run(home, capsys, "spend")[1]["by_cycle"][0]["quality"]["patterns"] == {"problems": ["expected a JSON array"]}
+
+
 def test_context_reads_the_last_call_of_an_agent_transcript(home, capsys):
     sub = pathlib.Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects" / "-home" / "sess-1" / "subagents"
     sub.mkdir(parents=True)

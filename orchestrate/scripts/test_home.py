@@ -315,13 +315,14 @@ thresholds:
 """)
     roles = repo / ".claude" / "orchestrator" / "roles"
     roles.mkdir()
-    (roles / "architect.md").write_text("Check the interfaces register and interfaces.org for load-bearing entries.\n")
+    (roles / "architect.md").write_text("Check the interfaces register and interfaces.org for load-bearing entries.\n"
+                                        "Write the cycle's meta-discoveries.\n")
     home_py.main(["--home", str(repo), "where"])
     w = "\n".join(_parse(capsys.readouterr().out)["warnings"])
     for needle in ("no overlay-version", "scaffolding:", "artifacts.register:", "architect.interfaces-document:",
                    "roles-overlay:", "worktree.parent:", "mystery:", "thresholds.nope:",
                    "thresholds.history-window: the PM digest", "test.compare climbs",
-                   "roles/architect.md names retired concepts (interfaces register, interfaces.org, load-bearing)"):
+                   "roles/architect.md names retired concepts (interfaces register, interfaces.org, load-bearing, meta-discoveries)"):
         assert needle in w, needle
     assert "phase-agent-context" not in w
     cfg.write_text("overlay-version: 1\nproject: p\ntest:\n  command: ./t\n")

@@ -54,7 +54,8 @@ HANDSHAKE_REQUIRED = ["design_diff", "asks_for_user_open", "asks_for_user_resolv
                       "user_resolved_goal_drift", "goal_drift_recommendation", "task_refinements",
                       "candidate_tasks", "journal"]
 # architect § The cycle review names each pattern of the cycle and the one thing it asks for: the form of
-# cycles/<cycle-id>/patterns.json (flows/integrate.md § 6a).
+# cycles/<cycle-id>/patterns.json (flows/integrate.md § 6a). A standard may carry `replaces`
+# ({"standard": <the standing line's words>, "where": <its file>}): it rewords a standing one.
 PATTERN_ASKS = ["standard", "work", "question", "process", "covered"]
 PATTERN_ROLES = ["implementor", "reviewer", "architect"]
 PATTERN_LABEL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -945,6 +946,11 @@ def read_patterns(path):
                 out.append(f"{w}.role: not one of {PATTERN_ROLES}")
             elif seam is not None and not (isinstance(seam, str) and PATTERN_SEAM_RE.match(seam)):
                 out.append(f"{w}.seam: expected seam/<name>")
+            if "replaces" in p:
+                r = p["replaces"]
+                if not (isinstance(r, dict) and _text(r.get("standard")) and _text(r.get("where"))):
+                    out.append(f"{w}.replaces: expected {{\"standard\": <the standing line's words>, "
+                               f"\"where\": <the file it stands in>}}")
         elif kind == "work":
             if "task" not in p or not (p["task"] is None or _text(p["task"])):
                 out.append(f"{w}.task: expected an open task's name, or null")
@@ -970,17 +976,20 @@ def read_patterns(path):
             for k in ("standard", "where"):
                 if not _text(p.get(k)):
                     out.append(f"{w}.{k}: expected non-empty string")
+        if "replaces" in p and kind != "standard":
+            out.append(f"{w}.replaces: only a standard rewords a standing one")
     return entries, out
 
 
 def pattern_counts(entries):
     """integrate § One journal line counts the cycle's patterns: read from patterns.json, nothing judged."""
-    c = {"patterns": len(entries), "role_standards": 0, "seam_standards": 0, "work": 0, "questions": 0,
-         "process": 0, "covered": 0}
+    c = {"patterns": len(entries), "role_standards": 0, "seam_standards": 0, "reworded": 0, "work": 0,
+         "questions": 0, "process": 0, "covered": 0}
     for p in entries:
         kind = p.get("asks_for")
         if kind == "standard":
             c["seam_standards" if p.get("seam") is not None else "role_standards"] += 1
+            c["reworded"] += "replaces" in p
         elif kind in ("work", "process", "covered"):
             c[kind] += 1
         elif kind == "question":
@@ -990,8 +999,9 @@ def pattern_counts(entries):
 
 def patterns_line(cycle, c):
     return (f"patterns {cycle}: {c['patterns']} named: {c['role_standards']} standards for a role, "
-            f"{c['seam_standards']} on a seam, {c['work']} work, {c['questions']} questions, "
-            f"{c['process']} on the process, {c['covered']} covered by a standard already written")
+            f"{c['seam_standards']} on a seam (of the standards, {c['reworded']} rewords a standing one), "
+            f"{c['work']} work, {c['questions']} questions, {c['process']} on the process, "
+            f"{c['covered']} covered by a standard already written")
 
 
 def evaluate_gate(ch, cycle, phase):

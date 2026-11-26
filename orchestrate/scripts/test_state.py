@@ -608,6 +608,10 @@ PATTERNS = [
     {"label": "reviews-late", "asks_for": "process", "shown_by": ["rev-1", "rev-2"], "words": "Reviews ran late."},
     {"label": "again-prose", "asks_for": "covered", "shown_by": ["rev-1", "rev-4"], "words": "Prose left untrue again.",
      "standard": "- 2026-11-20 cycle-0: name the prose", "where": ".claude/orchestrator/roles/implementor.md"},
+    {"label": "check-every-total", "asks_for": "standard", "role": "reviewer", "shown_by": ["rev-2", "rev-3"],
+     "words": "Check every total the change prints against its source, not only the ledger's.",
+     "replaces": {"standard": "Check the ledger's total against its last line.",
+                  "where": ".claude/orchestrator/roles/reviewer.md"}},
 ]
 
 
@@ -675,6 +679,22 @@ def test_each_kind_of_pattern_carries_its_own_fields(home, index, change, proble
     assert c["ok"] is False and problem in c["reason"]
 
 
+@pytest.mark.parametrize("index,change,problem", [
+    (7, {"replaces": "Check the ledger's total."}, "replaces: expected"),
+    (7, {"replaces": {"standard": "Check the ledger's total."}}, "replaces: expected"),
+    (7, {"replaces": {"standard": "", "where": "roles/reviewer.md"}}, "replaces: expected"),
+    (6, {"replaces": {"standard": "x", "where": "y"}}, "only a standard rewords"),
+])
+def test_a_standard_that_rewords_a_standing_one_names_it_and_where_it_stands(home, index, change, problem):
+    """architect § A wider form of a standing standard rewords it: `replaces` names the standing line and its file."""
+    cycle = _integrating(home)
+    home.patterns(cycle, [PATTERNS[7]])
+    assert check(home.gate("integrate"), "patterns_written")["ok"] is True
+    home.patterns(cycle, [{**PATTERNS[index], **change}])
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and problem in c["reason"]
+
+
 def test_a_label_named_twice_is_out_of_form(home):
     cycle = _integrating(home)
     home.patterns(cycle, [PATTERNS[0], PATTERNS[0]])
@@ -686,10 +706,11 @@ def test_patterns_prints_the_journal_line(home):
     cycle = _integrating(home)
     home.patterns(cycle, PATTERNS)
     out = home.ok("patterns")
-    assert out["counts"] == {"patterns": 7, "role_standards": 1, "seam_standards": 1, "work": 2, "questions": 1,
-                             "process": 1, "covered": 1}
-    assert out["line"] == ("patterns cycle-1: 7 named: 1 standards for a role, 1 on a seam, 2 work, 1 questions, "
-                           "1 on the process, 1 covered by a standard already written")
+    assert out["counts"] == {"patterns": 8, "role_standards": 2, "seam_standards": 1, "reworded": 1, "work": 2,
+                             "questions": 1, "process": 1, "covered": 1}
+    assert out["line"] == ("patterns cycle-1: 8 named: 2 standards for a role, 1 on a seam (of the standards, "
+                           "1 rewords a standing one), 2 work, 1 questions, 1 on the process, "
+                           "1 covered by a standard already written")
     home.patterns(cycle, [{"label": "x"}])
     code, _, err = home.run("patterns", "--cycle", cycle)
     assert code == 1 and err["error"] == "bad_patterns"
