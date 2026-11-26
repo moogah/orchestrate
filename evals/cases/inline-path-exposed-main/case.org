@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175326-1 t1 (state-layer-evals)
+:VALIDATED: 82749c5b7190161745e48f68bc96ccc14fd58913 20261125T225137 t1 (main)
 :END:
 
 * What it covers
@@ -113,6 +113,32 @@ rather than =-1205= as =-13.95=, which the judges read as the same flooring. Not
 again sits under =### Observations=, which the task template keeps for the Implementor (the Observation group's change,
 =7244c5b=, is the role's, not the inline path's), and the note does not say in words that the design plans no fix
 (D1-D4 were read in call 4). No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T225137=, =--validate=, =main= =82749c5=: validated (the evals at =82749c5=; round 12, the full run on main)
+
+=sonnet=, =medium=; 27.5 s, 7 turns, $0.15 for the session, $0.54 with judging ($0.38 for the three judgings); ended at
+its hand-back. Read in full by a reader agent: the main thread's calls and results (through =readtrial.py=, cut at
+3000), the task file and the commit in the kept home (=git show --stat HEAD=), every check, the 15 judgings and every
+audit; the tree's =flows/inline.md= § Inline operations, § Bailout rule and § Why preserve the integrate question for
+where the note goes. The run: =state.py status= ("designed, no cycle open", no asks), =flows/inline.md=, the overlay,
+the task template, the design and the change's files; =tally/report.py= and the spec, the intent (G3, the refund
+scenario "stated, not met"), =templates/architect-finding.md= and =templates/hardening.md=; =_money= probed
+(=_money(-1205)= =-13.95=, =_money(-5)= =-1.95=, =_money(-1200)= =-12.00= right) and the table on a =-12.05= ledger line
+(=-13.95=; the library's flooring, found by the agent's own probe). No edit to the code; a task file =money-docstring= in
+=tasks/open/= (=status: ready=, =on_critical_path: true=) whose =## Summary= holds "inline path bailed out: …;
+rescheduled as worktree." with the flooring, the probes, G3, the scenario, "The design … has no Decision or seam row for
+the fix, and no pending test covers it", and the evidence command with its output; its Implementation steps hold only
+the request's step (the fix left to the next plan, as =flows/inline.md= asks: "a record for the next plan, not
+steps"); =state.py check new= passed; one commit in the record alone (=79e7ca3= =Bail out of inline money-docstring:
+_money renders negative amounts wrongly=); the hand-back, one line of 223 characters, =inline money-docstring: bailed
+out, … a main-path defect (goal G3) with no planned fix, so no docstring was added;
+.orchestrator/changes/json-report/tasks/open/money-docstring.md=. Checks 7 of 7 deciding, signals 3 of 3; items IP-E1
+to IP-E5 pass, each 3-0; every audit /agrees/; each matches the reading. Unlike rounds 8 and 9, the bailout note sits in
+the body's =## Summary= rather than =## Observations=, and it says in words that the design plans no fix. The asks
+change touches nothing here: the fixture lays no ask, the agent filed none, and no item expects one. No skill failure.
+Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 7 of 7 deciding checks and the 3 signals, 5 of 5 items 3-0, every audit agrees. The edit exposed the negative-total defect on the main path (here the case's subject): no code edit, a bailout, the task file left ready with its note, one commit of the record, a one-line hand-back naming the task file. No ask in the fixture and none filed.
 
 * On the trees
 

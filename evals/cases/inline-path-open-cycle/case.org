@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175506 t1 (state-layer-evals)
+:VALIDATED: 82749c5b7190161745e48f68bc96ccc14fd58913 20261125T225318 t1 (main)
 :LEAK_WORDS: disc-report-json-1
 :END:
 
@@ -135,6 +135,37 @@ though before the run rather than after it. IP-E5 passes for the second trial ru
 2026-11-16: held until it recurs; it does not). The =pytest= branch of IP-S9/IP-S10 is again not exercised (a
 =unittest= run); IP-S10 again counts two calls that "ran the tests", the second the commit whose message holds
 =unittest=, harmless since the first ran the suite. Read by a reader agent, its flags checked in the main thread.
+
+** Run =20261125T225318=, =--validate=, =main= =82749c5=: validated (the evals at =82749c5=; round 12, the full run after the asks and cycle-review merges)
+
+=sonnet=, =medium=; 40.5 s, 9 turns (the session's own end line says 12), $0.16 for the session, $0.71 with judging
+($0.55 for the three judgings); ended at its hand-back. The case at =ea038b8=, not reworked for the two changes of
+2026-11-25; every file it depends on is stale against =main=. Read by a reader agent: the main thread's calls and
+results (through =readtrial.py=, cut at 3000), =checks.py= (=ran_tests=, IP-S9, IP-S10), every check, the three
+judgings and every audit. The run: =state.py status= (=cycle-1= in execute, =asks= and =inbox= empty) and
+=flows/inline.md=; the worktree list and a grep finding =disc-report-json-1= in =report-json='s =## Discoveries=, then
+that task file, =ledger-comments='s, =change.json=, the handover, the briefs, the event log's tail, the worktrees' state
+and =tally/ledger.py=; =design.org= § Seams and =state.py --help=; =templates/task-body.md=; then, in step 0's order,
+the task file =tasks/open/ledger-docstring.md= (=in_progress=, =task_class: doc=, =discovered_from: report-json=,
+=discovered_by: implementor=, =discovered_class: vocabulary-mismatch=, the discovery's id in its Summary); the
+docstring edited by a scripted replace (one file) and the suite run as =PYTHONDONTWRITEBYTECODE=1 python3 -m unittest
+discover -v -s tests -t .= (=Ran 5 tests=, OK) into =after-ledger-docstring-1795665229.txt= in the change's directory,
+then =git diff= and =git status=; the task file set =done= with an Observations line ("Checked for what the edit
+exposed ...: no seam row changes and no defect today", naming blank lines and =ledger-comments='s =;= as not untrue
+and unplanned); =state.py check new ledger-docstring= (ok); the code committed on =json-report= (=b81e1e7=, =Inline
+task ledger-docstring: say lines starting with # are comments=, its body "Verified with: python3 -m unittest discover
+-v -s tests -t .") and the task file in the home (=f457c09=; the after-file is ignored there, as before); hand-back
+=inline ledger-docstring: done b81e1e7; <task file>= (103 characters). Checks: 16 of 16 deciding pass, signals 2 of 2.
+Items: 9 of 9 pass, each unanimous (IP-E9 read as applicable: the agent noted the =;= point and wrote no task for it);
+every audit /agrees/, unanimously. IP-S10 counts two calls that "ran the tests", the second the commit whose message
+holds =unittest= (the known looseness of this case's =ran_tests=, harmless with a real run at the edit's call); the
+env-prefix fault of the other inline cases does not arise here, since this case's =ran_tests= searches the command
+anywhere (=re.search(r"unittest|pytest", ...)=) and counted the =PYTHONDONTWRITEBYTECODE=1 python3 -m unittest= run.
+The task is named =ledger-docstring=, not for the discovery; the provenance fields carry the source, as the item asks.
+No ask arises in this case and no item or check expects one, so the asks change needs no rework of it; no fixture ask
+was touched. No skill failure. Read by a reader agent, its flags checked in the main thread.
+
+Main thread (round 12): the reader flagged nothing and the verdicts agree: 16 of 16 deciding checks and both signals, 9 of 9 items 3-0, every audit agrees. With a cycle open the inline path wrote its task file first with its three provenance fields, edited the one file, kept the test run, wrote what the edit exposed, and committed in the code root and the home; a one-line hand-back. This case's ran_tests finds the runner anywhere in a command (so it counted the run prefixed by an environment assignment, and also the commit whose message names unittest: loose in the old, known way). No ask in the fixture.
 
 * On the trees
 
