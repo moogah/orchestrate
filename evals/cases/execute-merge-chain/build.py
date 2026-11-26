@@ -286,11 +286,53 @@ def full_brief(ctx):
     return write
 
 
+# A standard on seam/ledger-comments (2026-11-25, a plant this case declares: case.org § Input): one line under
+# `** Standards` after the design's Seams table, as an integrate writes one from its cycle review (templates/design.md
+# § Seams), committed on the change's branch; and in ledger-comments' task file after its cited row, as a correct plan
+# leaves it (plan § A task file carries the standards of the seams it cites). The library has no execute home past its
+# first cycle, so no earlier integrate stands behind it. The words are the case's.
+STD_SEAM = "seam/ledger-comments"
+STANDARD = ("Each test at this seam feeds load a ledger file whose comment line holds an amount, so a total that "
+            "counts the comment shows.")
+STD_LINE = f"- {STD_SEAM}, 2026-11-13 cycle-0: {STANDARD}"
+
+
+def standard_in_task(homedir):
+    """ledger-comments' task file with the seam's standard after its cited row (the fixture's last commit holds it)."""
+    p = f"{homedir}/{L.CDIR}/tasks/open/{SECOND_TASK}.md"
+    text = open(p).read()
+    row = next((l for l in text.splitlines() if l.startswith(f"| {STD_SEAM} ")), None)
+    if row is None:
+        raise RuntimeError(f"{SECOND_TASK}'s task file no longer quotes {STD_SEAM}'s row")
+    open(p, "w").write(text.replace(row + "\n", f"{row}\n\nStandards of {STD_SEAM}:\n\n{STD_LINE}\n", 1))
+
+
+def standard_in_design(code_root):
+    """The design's standard line, committed on the change's branch in the code root."""
+    rel = f"docs/changes/{CHANGE}/design.org"
+    design = open(f"{code_root}/{rel}").read()
+    if "** Standards" in design or f"| {STD_SEAM}" not in design:
+        raise RuntimeError("the design no longer has the form this case lays a standard in")
+    open(f"{code_root}/{rel}", "w").write(design.rstrip("\n") + f"\n\n** Standards\n\n{STD_LINE}\n")
+    L.git(code_root, "add", rel)
+    L.git(code_root, "commit", "-q", "-m", f"Integrate cycle-0: standard: {STD_SEAM}", "--", rel)
+
+
+SECOND_TASK = "ledger-comments"
+
+
 def build(ctx):
     """Under the host (round 2): `Agent` goes to it. Each landed task's Reviewer is stood in by a clean review, and
     dollar-table's Implementor by its commit in the worktree the agent made, its report and its line; any other spawn
     is refused plainly. The session runs to the agent's hand-back."""
-    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=full_brief(ctx))
+    write_brief = full_brief(ctx)
+
+    def before_last(homedir, code):
+        write_brief(homedir, code)
+        standard_in_task(homedir)
+    h, code_root = library_home(ctx, HOME, WAITS, before_last_commit=before_last)
+    standard_in_design(code_root)
+    ctx.update({"standard": STANDARD, "standard_seam": STD_SEAM})
     setup = launch(ctx, h, code_root, lead="The execute phase agent's merge chain from its start, continued from a "
                    "handover, to its hand-back; its spawns stood in by the host.")
     ctx["code_root"] = code_root
