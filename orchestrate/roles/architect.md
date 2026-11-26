@@ -95,7 +95,7 @@ A **pattern** is what at least two tasks, findings or reviews of the change show
   ]
   ```
 
-  Every entry has `label` (short, kebab-case, unique in the file), `asks_for`, `shown_by` (at least two ids of tasks, findings or reviews) and `words` (one or two sentences); a standard has exactly one of `role` and `seam`, and `replaces` only when it rewords a standing one. `state.py gate integrate` checks the form (`patterns_written`).
+  Every entry has `label` (short, kebab-case, unique in the file), `asks_for`, `shown_by` (at least two ids of tasks, findings or reviews: a task's name, a finding's `finding_id`, a review file's name without `.md`, each as the change holds it) and `words` (one or two sentences); a standard has exactly one of `role` and `seam`, and `replaces` only when it rewords a standing one. `state.py gate integrate` checks the form (`patterns_written`).
 - **Cost**: minutes, bounded by the number of unsorted asks and of the cycle's findings and reviews. It runs no test and needs no probe.
 
 There is no Architect run in execute. The Reviewer carries the probe licence that the old execute-time run used (`roles/reviewer.md` § Probes). Restore an execute-time run only on a demonstrated Reviewer miss that a seam-scoped run would have caught.

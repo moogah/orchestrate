@@ -652,13 +652,13 @@ def test_a_bearing_the_record_no_longer_holds_keeps_integrate_from_its_gate(home
 PATTERNS = [
     {"label": "brief-names-prose", "asks_for": "standard", "role": "implementor", "shown_by": ["rev-1", "rev-2"],
      "words": "Name in your report each sentence of prose your change makes untrue."},
-    {"label": "ledger-total-check", "asks_for": "standard", "seam": "seam/a", "shown_by": ["a", "arch-cycle-1-1"],
+    {"label": "ledger-total-check", "asks_for": "standard", "seam": "seam/a", "shown_by": ["a", "rev-2"],
      "words": "Check the total against the ledger's last line."},
     {"label": "parse-dates-once", "asks_for": "work", "task": "b", "files": ["a.py"], "shown_by": ["rev-1", "rev-3"],
      "words": "Dates are parsed in three places; one parser would do."},
     {"label": "no-task-for-it", "asks_for": "work", "task": None, "files": [], "shown_by": ["rev-1", "rev-3"],
      "words": "No test covers the empty ledger."},
-    {"label": "rounding-rule", "asks_for": "question", "shown_by": ["arch-cycle-1-1", "arch-cycle-1-2"],
+    {"label": "rounding-rule", "asks_for": "question", "shown_by": ["a", "rev-1"],
      "words": "Three cases at seam/a round differently.", "question": "Which rounding holds at seam/a?",
      "bears_on": "cap § A thing happens", "options": ["half-up", {"label": "banker's"}],
      "recommendation": {"option": "half-up", "why": "the spec's examples use it"}},
@@ -674,6 +674,8 @@ PATTERNS = [
 
 def _integrating(home):
     cycle = _executed(home)
+    for r in ("rev-1", "rev-2", "rev-3", "rev-4"):  # review files the patterns' shown_by names
+        home.review(cycle, r, "0" * 40)
     home.close(cycle, "execute")
     home.handshake(cycle)
     home.ok("assert", "open_tasks_refined_against_handshake", "--by", "orchestrator")
@@ -689,7 +691,7 @@ def test_integrate_does_not_pass_its_gate_without_the_cycles_patterns(home):
     assert check(home.gate("integrate"), "patterns_written")["ok"] is True
     home.patterns(cycle, PATTERNS)
     g = home.gate("integrate")
-    assert check(g, "patterns_written")["ok"] is True and g["passes"] is True
+    assert check(g, "patterns_written")["ok"] is True and g["passes"] is True, [c for c in g["checks"] if not c["ok"]]
 
 
 def test_a_cycle_that_merged_nothing_owes_no_patterns(home):
@@ -750,6 +752,17 @@ def test_a_standard_that_rewords_a_standing_one_names_it_and_where_it_stands(hom
     home.patterns(cycle, [{**PATTERNS[index], **change}])
     c = check(home.gate("integrate"), "patterns_written")
     assert c["ok"] is False and problem in c["reason"]
+
+
+def test_a_shown_by_id_the_change_does_not_hold_keeps_integrate_from_its_gate(home):
+    """record § Integrate's gate checks the cycle's patterns file: each id a pattern is shown by is a task,
+    a finding or a review the change holds (round 12 triage point 6, architect-asks-pass's
+    'reviews/dollar-table')."""
+    cycle = _integrating(home)
+    home.patterns(cycle, [{**PATTERNS[1], "shown_by": ["rev-1", "reviews/dollar-table"]}])
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and "'reviews/dollar-table' is no task, finding id or review" in c["reason"]
+    assert "rev-1" not in c["reason"]
 
 
 def test_a_label_named_twice_is_out_of_form(home):

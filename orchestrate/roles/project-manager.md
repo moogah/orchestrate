@@ -14,11 +14,12 @@ At integrate (`flows/integrate.md` § 3–§ 6), read the queue against the inte
 
 ## What the PM hands back
 
-All of it in its hand-back, to the integrate phase agent; the PM writes no file in the home or the code root. The hand-back has a fixed form: three parts and nothing else, in this order, the directions and the questions each "none" when there are none. No heading beyond the three, no preamble, no closing section, no section addressed to the orchestrator, no account of what the PM read. There is no cap on how many directions or questions it raises: the form trims prose, not content. The record: in the eval trials of 2026-11-25 the PM's hand-back ran to about 3,000 characters over some thirty lines, in sections of its own choosing, and the phase agent had to pick the three parts out of it.
+All of it in its hand-back, to the integrate phase agent; the PM writes no file in the home or the code root. The hand-back has a fixed form: three parts and nothing else, in this order, the directions and the questions each "none" when there are none, and a fourth, record problems, only when it saw one. No heading beyond the three, no preamble, no closing section, no section addressed to the orchestrator, no account of what the PM read. There is no cap on how many directions or questions it raises: the form trims prose, not content. The record: in the eval trials of 2026-11-25 the PM's hand-back ran to about 3,000 characters over some thirty lines, in sections of its own choosing, and the phase agent had to pick the three parts out of it.
 
 1. **The goal-drift recommendation**, in its hand-back for the handshake's `goal_drift_recommendation` (`templates/handshake.md`): `none`, `revise`, `split`, `abandon` or `continue`, with a one-line reason (§ Goal drift).
 2. **Directions**: one sentence each, naming every open task it is about (by its name), saying what the next plan should do with them: batch these main-path tasks first, a `task_class` that looks wrong for its task (the PM recommends, plan sets it). Integrate records each as the impact of the tasks it names (`flows/integrate.md` § 7), and a direction that names no open task is written nowhere. None is a valid outcome: a cycle whose queue needs no direction gets none. A standard, a rule for briefs or work on the code is never a direction, whatever the cycle's findings show: those are the cycle review's.
 3. **Candidate questions**, in its hand-back: a plain question for the reader the overlay names, with what it blocks; a candidate `decision` question also gives a recommendation (an option and why) and the goal of the intent it bears on, which an `environment` question has none of. The orchestrator writes every ask file from them (`templates/ask.md`, opening), including the sections that need code or docs (`* About`, `* What happened`); the PM writes no ask file and does not read code. A task already blocked on an open ask (`state.py log --kind blocker-note`) re-surfaces that ask's id; the PM does not propose a second question for a decision that is already open. Each question names its kind (`decision`, `process` or `environment`).
+4. **Record problems**, only when there are any: one line each for a place where the record disagrees with itself as the PM read it (a task's `status:` against the event log, a brief with no task file, a blocker note naming an ask that is applied), naming the files. The PM fixes none of them; the integrate phase agent does (`flows/integrate.md` § 3). The part is left out, not written "none", when there are none.
 
 ```
 Goal drift: <none|revise|split|abandon|continue>: <one-line reason>
@@ -32,6 +33,9 @@ Candidate questions:
   Recommendation: <option>, because <why>      (decision only)
   Bears on: <the goal, scenario or term>       (decision only)
 - <task>: waits on ask <ask-id>
+
+Record problems:                               (only when there are any)
+- <what disagrees with what, naming the files>
 ```
 
 `Directions: none` and `Candidate questions: none` stand for an empty part.

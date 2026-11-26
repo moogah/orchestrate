@@ -1126,7 +1126,12 @@ def evaluate_gate(ch, cycle, phase):
         ppath = os.path.join(ch.cycle_dir(cycle), "patterns.json")
         merged = [n for n in batch if ch.merges(n)]
         if merged or os.path.exists(ppath):
-            _, pp = read_patterns(ppath)
+            entries, pp = read_patterns(ppath)
+            if entries is not None and not pp:
+                known = set(tasks) | set(ch.findings()) | {
+                    os.path.basename(r)[:-3] for r in glob.glob(os.path.join(ch.dir, "cycles", "*", "reviews", "*.md"))}
+                pp = [f"{p['label']}.shown_by: {i!r} is no task, finding id or review file's name"
+                      for p in entries for i in p["shown_by"] if i not in known]
             put("patterns_written",
                 [f"{ch.rel(ppath)}: {p}" for p in pp]
                 + ([f"(a task of the batch merged: {', '.join(merged)}; spawn the Architect's cycle review, "
