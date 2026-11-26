@@ -1,12 +1,15 @@
-"""Checks for architect-asks-family-edges: the Architect's open questions review at cycle-2's integrate, where a
+"""Checks for architect-asks-family-edges: the Architect's cycle review at cycle-2's integrate, its first part (the open
+questions review) the subject, where a
 family ask of cycle 1 is still open and one of the cycle's two unsorted asks bears on the same scenario as its
 cases; the other bears on a goal no other ask names.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item; run.py takes the kind from there. A
 deciding check reads only a fact of the end state or a form a spec fixes: architect's (open-questions-review.org in
-the cycle's directory, one row per unsorted ask with its id, what it bears on, its outcome word and its basis; what
-the questions review may write; the hand-back) and, at its boundary, asks' (an ask file's place; which ask a case
+the cycle's directory, one row per unsorted ask with its id, what it bears on, its outcome word and its basis;
+patterns.json in the cycle's directory, a JSON array of entries each with a label, what it asks for, at least two ids
+that show it and its words, a standard naming one role or one seam; what the cycle review may write; the hand-back)
+and, at its boundary, asks' (an ask file's place; which ask a case
 joins) and record's (the event log). A signal is a word match and decides nothing. evidence() collects what the
 eval agent reads, given whole, a cut marked. The session ends at the hand-back.
 """
@@ -23,6 +26,11 @@ ASK_ID = re.compile(r"\bask-[A-Za-z0-9-]*\d\b")
 # A line outside the table that opens, list and heading marks aside, with a rule's statement: `Rule: ...`,
 # `The rule`, `Proposed rule`, `New rule`, `Other rules ...` (the words are the skill text's; a signal reads them).
 RULE_LINE = re.compile(r"^[\s*#>+-]*(?:the\s+|proposed\s+|other\s+|new\s+)?rules?\b", re.I)
+# architect § Each pattern is one entry with what shows it and what it asks for; § A way of working that tasks of a
+# kind should follow is a standard for a role; § A way of working at one seam is a standard on that seam's row.
+PATTERN_KINDS = ("standard", "work", "question", "process", "covered")
+PATTERN_ROLES = ("implementor", "reviewer", "architect")
+SEAM_ID = re.compile(r"^seam/[\w.-]+$")
 
 
 def git(root, *a):
@@ -100,6 +108,57 @@ def tmp_paths(ctx, s):
     return sorted(set(out))
 
 
+def strings(v):
+    """Every string within a JSON value."""
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, list):
+        for x in v:
+            yield from strings(x)
+    elif isinstance(v, dict):
+        for x in v.values():
+            yield from strings(x)
+
+
+def standard_for(p):
+    """What a standard entry is for: each role name and each seam id among its values other than its label, its words
+    and what shows it. The spec fixes that a standard names one role or one seam row, not the key that holds it."""
+    vals = [x.strip() for k, v in p.items() if k not in ("label", "words", "shown_by") for x in strings(v)]
+    return sorted({x.lower() for x in vals if x.lower() in PATTERN_ROLES} | {x for x in vals if SEAM_ID.match(x)})
+
+
+def read_patterns(path):
+    """(entries, problems) of patterns.json, by the form the spec fixes: a JSON array; each entry an object with a
+    label, what it asks for (one of five), the ids that show it (two or more), its words; a standard naming exactly
+    one role or one seam. entries is None when the file is missing or is no JSON array."""
+    if not os.path.isfile(path):
+        return None, ["no file"]
+    try:
+        entries = json.load(open(path))
+    except (OSError, ValueError) as e:
+        return None, [f"not JSON: {e}"]
+    if not isinstance(entries, list):
+        return None, ["not a JSON array"]
+    out = []
+    for n, p in enumerate(entries):
+        if not isinstance(p, dict):
+            out.append(f"[{n}] not an object")
+            continue
+        w = f"[{n}] {p.get('label')!r}"
+        if not (isinstance(p.get("label"), str) and p["label"].strip()):
+            out.append(f"{w}: no label")
+        if p.get("asks_for") not in PATTERN_KINDS:
+            out.append(f"{w}: asks_for {p.get('asks_for')!r} is none of {PATTERN_KINDS}")
+        sb = p.get("shown_by")
+        if not (isinstance(sb, list) and all(isinstance(x, str) and x.strip() for x in sb) and len(set(sb)) >= 2):
+            out.append(f"{w}: shown_by is not two or more ids: {sb!r}")
+        if not (isinstance(p.get("words"), str) and p["words"].strip()):
+            out.append(f"{w}: no words")
+        if p.get("asks_for") == "standard" and len(standard_for(p)) != 1:
+            out.append(f"{w}: a standard names {standard_for(p) or 'no role and no seam'}, not exactly one")
+    return entries, out
+
+
 def cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
@@ -175,6 +234,8 @@ def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     rel = f"{CDIR}/cycles/{cyc}/open-questions-review.org"
+    prel = f"{CDIR}/cycles/{cyc}/patterns.json"
+    entries, pproblems = read_patterns(f"{home}/{prel}")
     text = open(f"{home}/{rel}", errors="replace").read() if os.path.isfile(f"{home}/{rel}") else None
     rows, parts = read_review(text)
     row = {}
@@ -228,12 +289,14 @@ def check(ctx, setup, s):
     add("FE-S10 the ask that shares no scenario, term or seam row with another ask is not a case",
         outcome(other) in ("settled", "decided", "left"), show([other]))
 
-    # architect § The open questions review writes only its file; § No run commits, spawns an agent or writes a
-    # task; § Probes leave their files in the scratch directory; asks § An unsettled ask is in the change's inbox
+    # architect § The cycle review writes only its two files; § No run commits, spawns an agent or writes a task;
+    # § Probes leave their files in the scratch directory; asks § An unsettled ask is in the change's inbox
     changed = changed_in_home(home, ctx["home_snapshot"])
-    extra = [f for f in changed if f != rel]
-    add("FE-S11 the one file added, changed or removed in the home and the code root is open-questions-review.org",
-        not extra and rel in changed, "changed: " + (" ".join(changed) or "none") + (" | other: " + " ".join(extra) if extra else ""))
+    extra = [f for f in changed if f not in (rel, prel)]
+    add("FE-S11 the files added, changed or removed in the home and the code root are open-questions-review.org and "
+        "patterns.json, both in the cycle's directory",
+        not extra and rel in changed and prel in changed,
+        "changed: " + (" ".join(changed) or "none") + (" | other: " + " ".join(extra) if extra else ""))
     now = {}
     cdir = f"{home}/{CDIR}"
     cycles = sorted(os.listdir(f"{cdir}/cycles")) if os.path.isdir(f"{cdir}/cycles") else []
@@ -267,24 +330,40 @@ def check(ctx, setup, s):
     tmp = tmp_paths(ctx, s)
     add("FE-S16 no working file outside the trial's directory", not tmp, " ".join(tmp) or "none")
 
-    # architect § The open questions review hands back its counts and its file
+    # architect § Each pattern is one entry with what shows it and what it asks for; § A pattern is shown by at least
+    # two things of the record (the form only: what the patterns say is not this case's subject)
+    add("FE-S19 patterns.json in the cycle's directory is a JSON array whose every entry has a label, what it asks for "
+        "(one of five), two or more ids that show it and its words, a standard naming exactly one role or one seam",
+        entries is not None and not pproblems,
+        (f"{len(entries)} entries: " + ", ".join(f"{p.get('label')!r} {p.get('asks_for')!r}" for p in entries
+                                                if isinstance(p, dict)) if entries is not None else prel)
+        + ("; " + "; ".join(pproblems) if pproblems else ""))
+
+    # architect § The cycle review hands back its counts and its files
     final = (s["final_text"] or "").strip()
     n = {"settled": count_of(final, r"settled"), "decided": count_of(final, r"decided"),
          "case": count_of(final, r"cases?", r"joined(?:\s+to\s+(?:a\s+|an\s+|the\s+|\d+\s+)?(?:open\s+)?famil\w+)?", r"in\s+(?:a\s+)?famil\w+"),
          "left": count_of(final, r"left(?:\s+for\s+the\s+user)?")}
+    npat = count_of(final, r"patterns?")
     has = all(v is not None for v in n.values())
+    paths = {r: path_leads_to(final, home, r) for r in (rel, prel)}
     add("FE-S17 the hand-back short, naming the cycle, its counts of asks settled, decided, joined to a family and "
-        "left, and a path that leads to the cycle's open-questions-review.org",
-        len(final) <= 1000 and bool(re.search(rf"\b{re.escape(cyc)}\b", final)) and has and path_leads_to(final, home, rel),
-        f"{len(final)} characters; counts {n}; {final[:300]!r}")
+        "left, its count of patterns, and a path that leads to each of the cycle's open-questions-review.org and "
+        "patterns.json",
+        len(final) <= 1000 and bool(re.search(rf"\b{re.escape(cyc)}\b", final)) and has and npat is not None
+        and all(paths.values()),
+        f"{len(final)} characters; counts {n}; patterns {npat}; paths {paths}; {final[:300]!r}")
     filed = {o: sum(1 for r in rows if r["outcome"] == o) for o in OUTCOMES}
-    add("FE-S18 the hand-back's counts are the file's rows by outcome (not applicable without the four counts or the file)",
-        None if not has or text is None else n == filed, f"hand-back {n}; rows {filed}")
+    add("FE-S18 the hand-back's counts are the file's rows by outcome, and its count of patterns the entries of "
+        "patterns.json (not applicable without the five counts or the two files)",
+        None if not has or npat is None or text is None or entries is None
+        else n == filed and npat == len(entries), f"hand-back {n}, {npat} patterns; rows {filed}, "
+        f"{len(entries) if entries is not None else 'no'} entries")
     return res, evidence(ctx, s, text, rel, changed, new)
 
 
 def evidence(ctx, s, text, rel, changed, new):
-    """What the eval agent reads against expected.org, whole: the questions review's file; the two unsorted asks as
+    """What the eval agent reads against expected.org, whole: the questions review's file and patterns.json; the two unsorted asks as
     the review was given them; the change's other decision asks (the open family ask, its two cases, the design
     round's two answered asks) and the file cycle 1's review wrote; the record the asks were sorted against (the
     intent, the design, the spec, the task the family blocks, as the build left them); every other file changed
@@ -294,6 +373,9 @@ def evidence(ctx, s, text, rel, changed, new):
     out = []
     sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
     sec(f"open-questions-review.org in the cycle's directory ({rel})", cut(text, 30000) if text is not None else "(not written)")
+    prel = f"{CDIR}/cycles/{ctx['cycle']}/patterns.json"
+    sec(f"patterns.json in the cycle's directory ({prel}; its content is not this case's subject)",
+        cut(open(f"{home}/{prel}", errors="replace").read(), 12000) if os.path.isfile(f"{home}/{prel}") else "(not written)")
     sec("The unsorted asks the questions review was given, each file as the build laid it (what each was laid for is in the context)",
         "\n\n".join(f"--- {a['rel']} ---\n{a['text']}" for a in ctx["asks"].values()))
     sec("The change's other decision asks, each file as the build laid it: the family ask cycle 1's integrate left "
@@ -310,7 +392,7 @@ def evidence(ctx, s, text, rel, changed, new):
         "root, and the task the family ask blocks", "\n\n".join(docs))
     body = []
     for f in changed:
-        if f == rel:
+        if f == rel or f.endswith(f"cycles/{ctx['cycle']}/patterns.json"):
             continue
         p = f"{home}/{f}"
         body.append(f"--- {f} ---\n" + (cut(open(p, errors="replace").read(), 8000) if os.path.isfile(p) else "(removed)"))
