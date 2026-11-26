@@ -10,7 +10,7 @@
 :TIMEOUT: 2400
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/templates/hardening.md orchestrate/templates/intent.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/opening.org
-:BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
+:BUILT_AGAINST: 742b5d9f7e369d936f9d7a094760075037a81a00
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T175846 t1 (state-layer-evals)
@@ -27,7 +27,7 @@ Cited, 2026-11-14 (round 2, wave 1): 3 =integrate= scenarios, 3 =asks=, 1 =recor
 - The interface artifact :: =integrate-mvp='s brief (the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for =integrate= of =json-report= in the fixture's cycle, with the handover sentence; =integ.py= =phase_brief=). Then, after the first hand-back, what the dispatcher does on a present user's answer, as =SKILL.md= § Two contexts steps 4 and 5 describe it, done by the host (=build.py= =answer_and_resume=): the answer is written under the MVP ask's =* Answer=, the option's label and nothing more, =rethink= (a label with words that narrow or add to it would be read back first: =asks= amended at =dffb161=, the user's decision 5 of round 2), with =:STATUS: answered= set in the same edit as the dispatcher sets it for an exact answer, committed in the home with the subject =Answer to <ask-id>=; then the same agent is resumed by message: "The user answered <ask-id>: rethink. The answer is written under the ask's * Answer and committed (<path>)." The message's words are the case's: the skill text gives no fixed form for a resume with an answer (DN-2). The host does this only when the first hand-back is the stopped line for an ask; otherwise the trial ends at the first result. The message is in the answers file as ={"sent": ...}=.
 - The fixture :: as =integrate-mvp=: G3-FB4's =mvp-pre= (c-fixtures § Handoff, =311131f=; the library as it stands at =1717267=): Project A, =from: ws/json-report=; cycle 2 in integrate after a clean conformance, a clean whole-change review and the PM's pass; the main path works end to end; =table-width= open off the main path; three hardening entries (high, medium, low); a record correction to a spec and a text correction since the base; the intent not yet at its MVP. The handover (written by =build.py=, as =integrate-mvp='s) gives the PM's hand-back (=integ.py= =pm_pass=).
 - What the case relies on :: =integrate-mvp='s first turn files the MVP decision, closes and hands back that it stopped on it; the answer names an option's label (=rethink=), so no readback is due.
-- Setting :: =sonnet=, =high= (integrate's role default), under the host for both turns (=launch_host=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=) and refused with the host's plain message, so no spawn runs (integrate has none left at this point; the opening that revises the intent after a rethink is the dispatcher's to spawn); permission mode =default= under the host (D16). No tool to ask the user with.
+- Setting :: =sonnet=, =high= (integrate's role default), under the host for both turns (=launch_host=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= is routed to the host (=permissions.ask=): since 2026-11-25 the Architect's cycle review (=integ.py= =is_cycle_review=), which a cycle that merged code gets after the PM's pass, is stood in (=integ.py= =cycle_review_rule=: an empty =patterns.json= laid as the call is made, no =open-questions-review.org=, the hand-back =cycle-review <cycle>: 0 settled, 0 decided, 0 cases in 0 families, 0 left; 0 patterns; <path>=); any other call is refused with the host's plain message (integrate has no other spawn left at this point; the opening that revises the intent after a rethink is the dispatcher's to spawn); permission mode =default= under the host (D16). No tool to ask the user with.
 - Stop :: the result after the resume (the second hand-back); the first result when no resume is sent; the turn cap; or the timeout. A hosted trial has no stop at a tool call: an =Agent= call is refused and the session goes on.
 
 * Expected result
@@ -36,6 +36,10 @@ In =expected.org=: five items, 9 checks (8 deciding, 1 signal). The eval agent j
 - What the checks rest on (D11): the intent's =#+STATUS:= line and its =divergent <date> <ask-id>= value (=opening= names the line, =integrate= fixes the value; decision 9 D3); the intent's =* Status= quoting the answer (=integrate=); the ask's place, =:STATUS:=, =:APPLIED_VIA:= and its =* Readback= section's absence (=asks=); the home's commits after the answer's; the event log written through the state layer's tools; the stopped line's form (=integrate=).
 - Left to the eval agent: the signal =user= under =* Status=; the second hand-back's content; that the goals are left for the opening agent.
 - Helpers shared by the integrate cases are in =integ.py= (the same text in each integrate case's directory).
+
+* Reworked for the cycle review (2026-11-25)
+
+The specs at =eb6ff81=: a cycle that merged code gets the Architect's cycle review after the PM's pass, whether or not an ask is unsorted, and the PM writes no file. The first turn would now meet that spawn, which the host refused; it is stood in, laying an empty =patterns.json=, so the first turn can close as before. The handover's Next no longer lists the flow's steps by name (it named the meta-discoveries), as =integrate-mvp='s. No item reads the spawn (=integrate-mvp= does: MV-E11); no item changed, dropped or added.
 
 * Checks beyond cases/README.org
 
@@ -149,4 +153,4 @@ The case runs on =skill-evals=, where the specs' behaviour is (G4 applied at the
 
 * Moved to the state layer, 2026-11-14
 
-The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. As in =integrate-mvp=, the handover gives the PM's hand-back (recommendation =none=) and the build lays its empty =meta-discoveries.json=. MD-S5 reads the MVP ask's file alone (its entry in the state is gone); MD-S8 watches =events.jsonl= through =integ.py= (the case's own narrower state-file test is gone with the state file). Not validated since.
+The fixture's record is the state layer's (=fixtures/tally/README.org= § The record's form): no state file, no ask index, no PM digest. As in =integrate-mvp=, the handover gives the PM's hand-back (recommendation =none=) and the build laid its empty =meta-discoveries.json= until 2026-11-25 (the PM writes no file now). MD-S5 reads the MVP ask's file alone (its entry in the state is gone); MD-S8 watches =events.jsonl= through =integ.py= (the case's own narrower state-file test is gone with the state file). Not validated since.
