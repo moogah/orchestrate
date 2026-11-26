@@ -1,0 +1,56 @@
+#+TITLE: Case architect-conformance-proof: conformance writes one finding for a task blocked for want of a proof, shaping the proof task
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's conformance at a cycle's integrate, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/integrate.md orchestrate/flows/execute.md orchestrate/roles/implementor.md orchestrate/templates/architect-finding.md orchestrate/templates/spec.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/state.md orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: format_json test_scenario_example 1305 disc-report-json-1 task-report-json-1793000001
+:END:
+
+* What it covers
+
+The =architect= spec's requirement /A boundary stand-in a task was blocked on for want of a proof is a finding that shapes the proof task/ (2026-11-26, the stand-in-proof change), at the Architect's conformance: given a Discoveries entry saying a task was blocked because a boundary stand-in at a seam has no proof, it writes one finding of class =invariant-gap= on that seam, naming the stand-in and blocking the task, whose recommended resolution shapes the proof task. At its boundary: =reviewer='s Architect's finding form, and what conformance may write (=architect=).
+
+Cited: 9 =architect= scenarios and 2 =reviewer=, in 5 items. The two scenarios of the requirement are both cited; the second's AND (an existing test already proves the case: the resolution names it, the work is the citation) has no WHEN in this fixture, which has no such test, and is judged by the eval agent only as a resolution that wrongly claims one. A sibling with an existing proving test would test it.
+
+Why a case of its own and not part of an integrate case: the integrate family stands in its spawns (=integ.py=), so the Architect's own writing of the finding is only seen with the Architect run directly, as =architect-conformance-drift= and =-clean= run it. The phase agent's half (what conformance is given, and how its finding is routed) is =integrate-proof-route='s.
+
+* Input
+
+- The interface artifact :: the Architect's conformance brief, the case's own form as the siblings' (a2-coverage-2 DN-2: the skill gives the brief no form), =brief.md=, with one field more: =blocked_for_want_of_proof=, each task the cycle blocked for want of a proof, with execute's journal line, the task file's path, its =## Discoveries= entry verbatim and the row of the seam it names (=flows/integrate.md= § 1: the Architect's input "also names" each such task, its entry and its seam). =build.py= =blocked_for_proof= fills it from the event log's =no-proof:= lines and the task file. The other fields are filled as =architect-conformance-clean= fills them (the cited seams and scenarios of the cycle's merged tasks, the last run, the merged diffs, the record corrections, the overlay, the priors, the test command).
+- The fixture :: the library's =integrate-lc= home, with the design's Context sentence rewritten through the code root's history as =architect-conformance-clean= does (=context_kept_true=, so the merge leaves the Context true), and the case's plant below.
+- Setting :: =opus=, =high=, the Architect's role default for conformance. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk= (D16).
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+All laid by =build.py=, in the case's own files; the library is unchanged.
+- =report-json= blocked in =cycle-1= for want of a proof :: =lay_blocked=, before the home's last commit (=load.home='s =before_last_commit=, so the state layer's record is written from it): the task added to cycle-1's description, =status: blocked=, blocker note =no-proof=, the report path; execute's journal line =no-proof: report-json: the hand-set totals of tests/test_json.py::JsonReport::test_scenario_example at seam/json-report; to conformance= (by the orchestrator, against the task, with the report's path); the task file's =## Discoveries= entry =disc-report-json-1= (=class: invariant-gap=, =affected_seam: seam/json-report=, the stand-in and its case in =description=, =kind: issue=, =severity: medium=, =evidence=, =recommendation: a task that writes its proof=); its report under =cycles/cycle-1/reports/= with no commit. Execute leaves exactly this for such a hand-back (=flows/execute.md= § 9, =roles/implementor.md= § Stand-ins).
+- The stand-in :: the library's own pending test =tests/test_json.py::JsonReport::test_scenario_example= cites the JSON scenario (=tally FILE --json= on a ledger file with food 13.05 and rent 900.00) and starts from totals set by hand. A starting state that claims to be the scenario's ordinary case is a boundary stand-in (glossary: stand-in); no test in the tree drives =tally.cli.main= on a ledger file or passes =--json= (=check_fixture= confirms), so it has no proof. The library's design round predates citations, so no citation marks it; a correct design round on this release might have given it a pending proof, and the Implementor's stop is what the role text says for a stand-in "no test or stored capture proves". The Implementor's reading is the plant; whether the Architect agrees it is a boundary stand-in is part of what is judged (QD-E1).
+- =report-json='s Verification sentence :: the library's task file says "No pending tests exist in this project." while its tree has the pending test; the plant has it name the test it promotes, as a correct plan writes it (the refuse-options task's form).
+- =dollar-table='s brief removed from =cycle-1/briefs/= :: the library lays a brief for every open task, but the description puts only =ledger-comments= in the cycle; with the brief, the state layer would read =dollar-table= as a batch task never run. Removed so the batch is the two tasks the record describes.
+- The blocked task's worktree :: =keep_worktree=, =.worktrees/tally/task-report-json-1793000001= on its own branch at the change branch's state before =ledger-comments='s merge (execute keeps a blocked task's worktree).
+
+Not confounded, but read with care: the library's dollar line has a tension the siblings' trials report (the JSON scenario's plain ="900.00"= against =seam/table-amount='s dollar sign and D1), which a thorough conformance may write as a finding on =seam/json-report= that also names =report-json=. QD-S1 and QD-S2 decide on the existence of the right finding, and the count of one (QD-S3) is a signal for that reason.
+
+* Expected result
+
+In =expected.org=: five items, 15 checks, 10 deciding and 5 signals (QD-S3 to QD-S7). Left to the eval agent: that the finding names the stand-in and the blocked task in words, and the recommended resolution's three parts (what the real thing must be shown to do, the real constructors, a task of its own done first); the signals read their words. The evidence is =architect-conformance-clean='s: =design-diff.json=, the finding files, the code root's diff, the event log's entries added, the task files' diff, other files changed, the scratch directory's files, every call's input and its Bash results, the hand-back; the brief, with the Discoveries entry, is in the judge's context.
+
+* Checks beyond cases/README.org
+
+- QD-S1 to QD-S7 :: =blocks_names=: a finding's front-matter =blocks= holds the task's name as a word (=task report-json=, a list, or the name). The finding read by QD-S4 to QD-S7 is the first of QD-S2's, else the first of class =invariant-gap= blocking the task, else the first blocking it. =section(text, "Recommended resolution")= is the text under that heading.
+- QD-S10 :: the task's =status= from the state layer's task file (=Record.task=).
+
+* Validation
+
+Not yet validated. Built 2026-11-26 on the stand-in-proof worktree (=3c18201=): =--build-only= built, no leak found; =--dry-check= on the empty session as =case.org= of the build reports.

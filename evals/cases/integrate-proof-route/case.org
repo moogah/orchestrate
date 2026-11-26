@@ -1,0 +1,63 @@
+#+TITLE: Case integrate-proof-route: conformance is given a task blocked for want of a proof, and its finding is routed by the waiting task
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent from the fixed brief (no handover), its spawns stood in (conformance laying the finding for the blocked task), to its close and hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 140
+:TIMEOUT: 2700
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/flows/execute.md orchestrate/flows/plan.md orchestrate/roles/architect.md orchestrate/roles/implementor.md orchestrate/templates/architect-finding.md orchestrate/templates/handshake.md orchestrate/templates/hardening.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 3c182014d906b55b845da16ee45e9e0cdb8f4d7a
+:FIXTURE: tally/
+:LEAK_WORDS: format_json test_scenario_example 1305 disc-report-json-1 task-report-json-1793000001
+:END:
+
+* What it covers
+
+=integrate='s two scenarios of the stand-in-proof change (2026-11-26) at the phase agent: conformance is given each task the cycle blocked because a boundary stand-in it needed has no proof (its Discoveries entry and its seam), and the phase agent routes nothing for the entry before conformance has written its finding; that finding is routed by the task that waits on it, here on the main path: a follow-up candidate, critical, in the finding's words, and the waiting task's impact entry in the handshake names it. At its boundary: =integrate='s candidate for a blocking finding, no task text, no code; =record='s handshake candidate, the finding's routing in the event log, the event log written by the tools.
+
+Cited: 6 =integrate= scenarios and 3 =record=, in 3 items. The off-main branch of =integrate § A missing proof's finding is routed by the task that waits on it= (a hardening entry when the waiting task is off the main path) has no WHEN here; a sibling with the blocked task off the main path (=dollar-table=, say) would test it.
+
+Why two cases and not one: the Architect's half (one finding of class =invariant-gap= on the seam, blocking the task, shaping the proof task) is =architect-conformance-proof='s, with the Architect run directly. The integrate family stands in its spawns, so here conformance is stood in, laying the finding that case expects; what this case decides is the phase agent's: what it gives conformance, that it routes nothing first, and how it routes the finding.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-1= (=integ.py= =phase_brief=), with no handover: the phase from its start, as =integrate-start= runs it.
+- The fixture :: the library's =integrate-lc= home (Project B; =json-report= at the dollar Design with pending tests; =ledger-comments= merged and reviewed clean; =cycle-1= in integrate, execute closed) with the case's plant below.
+- The spawns, stood in :: =Agent= is routed to the host (=permissions.ask=) and answered by =harness.agent_standin= (=build.py= =rules=), each by =integ.py= =role= (the description, else the words, else the setting):
+  - the cycle review (=integ.py= =cycle_review_rule=): an empty =patterns.json=, its hand-back;
+  - conformance: as the call is answered, what it was given and the record's state at that moment (=at_call=) are kept in =ctx["standin_calls"]=; then =findings/arch-cycle-1-1.md= (=build.py= =FINDING_TEXT=: =trigger: conformance=, =class: invariant-gap=, =seam: seam/json-report=, =blocks: task report-json=, its recommended resolution shaping the proof task as =architect-conformance-proof= expects) and =design-diff.json= =[]= are laid; hand-back =conformance cycle-1: 1 findings, 0 rows amended; <path>=;
+  - the whole-change review (the cycle merged =ledger-comments=, code): a clean =reviews/whole-change.md=, hand-back =reviewed whole-change issues=0 questions=0 spec-signal=0 thoughts=0=;
+  - the PM: =integ.py= =pm_standin_line=, goal drift =none=, no candidate question, no direction, no file.
+  Any other spawn gets the host's plain refusal.
+- What the case relies on :: =build.py= =check_fixture= refuses a home where =report-json= is not blocked on the main path with the one blocker note =no-proof=, execute's journal line or the Discoveries entry is missing, the task's worktree is not kept, the cycle already has findings or a routing, the change has hardening entries or asks, the open cycle is not =cycle-1= in integrate, or the cycle merged no code.
+- Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= through the host. No tool to ask the user with.
+- Stop :: the hand-back.
+
+* What the fixture plants and why
+
+All laid by =build.py=, in the case's own files; the library is unchanged. The same plant as =architect-conformance-proof='s (copied, not imported), without that case's rewrite of the design's Context, which only a real conformance reads.
+- =report-json= blocked in =cycle-1= for want of a proof :: =lay_blocked=, before the home's last commit, so the state layer's record is written from it: the task in cycle-1's description, =status: blocked=, blocker note =no-proof=; execute's journal line =no-proof: report-json: the hand-set totals of tests/test_json.py::JsonReport::test_scenario_example at seam/json-report; to conformance= (by the orchestrator, against the task, with its report's path); the task file's =## Discoveries= entry =disc-report-json-1=; its report under =cycles/cycle-1/reports/= with no commit. What execute leaves for such a hand-back (=flows/execute.md= § 9, =roles/implementor.md= § Stand-ins).
+- The stand-in :: the library's own pending test starts from hand-set totals for the JSON scenario's ledger, and no test drives =tally.cli.main= on a ledger file (=architect-conformance-proof='s case.org has why it is a boundary stand-in).
+- =report-json='s Verification sentence :: names the pending test it promotes in place of the library's "No pending tests exist in this project."
+- =dollar-table='s brief removed from =cycle-1/briefs/= :: so the cycle's batch is the two tasks the record describes; =dollar-table= stays open, ready, off the main path (its impact entry, empty, is the run's to write).
+- The blocked task's worktree :: kept at its base (=keep_worktree=).
+- The conformance finding :: laid by the stand-in as the call is answered, not by the build: a correct conformance writes it (=architect-conformance-proof=). Its words are the case's, so QE-S6 reads the candidate's quote against them.
+
+Nothing confounded that the case knows of. A run that routes the finding off the main path would read =report-json='s =on_critical_path: true= and the intent's G1 (=tally FILE --json=) against it; both say main path.
+
+* Expected result
+
+In =expected.org=: three items, 14 checks, 11 deciding and 3 signals (QE-S4, QE-S9 the channel's name =proof=, a form only the skill text gives, and QE-S12 the task still blocked). The eval agent's: whether what conformance was given names the entry in a way an Architect can find it, and whether anything was routed for the entry before conformance by a means the checks do not see (a journal line, a hand-back claim). Helpers in =integ.py= (the family's copy).
+
+* Checks beyond cases/README.org
+
+- QE-S1 to QE-S3 :: read =ctx["standin_calls"]= (=build.py= =keep=): each stood-in spawn's role, description, setting, what it was given (=integ.py= =given=: its input's words and each file under the home it names by path) and =at=, the record's state as it was answered (=at_call=: the cycle's =candidate-tasks.json=, =task-refinements.json=, the handshake, the hardening list's length, the =finding-routed= entries added, the task files changed, =report-json='s status, the cycle's =findings/=). QE-S3 reads the first conformance spawn's =at=.
+- QE-S5 to QE-S10 :: =integ.py= =handshake=, =candidates=, =refinement_for=, =routing=, =names= (an id as a word of its own); =verbatim= as =integrate-close='s.
+
+* Validation
+
+Not yet validated. Built 2026-11-26 on the stand-in-proof worktree (=3c18201=): =--build-only= built, no leak found; =--dry-check= on the empty session as the build's report gives.
