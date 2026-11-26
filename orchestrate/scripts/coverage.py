@@ -30,6 +30,18 @@ read as `tests/test_cli.py::TestDownload::test_x`). An output whose summary coun
 framework but holds no line per test (a compact report, pytest or unittest without -v) is refused,
 naming its `Log:` path when it gives one; so is an output in which no reader finds a run.
 
+Each scenario's row also lists the stand-ins its citing tests use (templates/spec.md § A stand-in's
+citation): a comment or docstring line `Stand-in: <what>; proof: <test id>`, `...; proof: capture
+<path>` or `...; minimal`, written in the test, in a describe or class around it, at the test file's
+top level, or once at a definition (defun, defvar, a pytest fixture or helper …) of a test or support
+file (under a test/, tests/, spec/, specs/, testing/ or t/ directory, a conftest.py, a *test-helper*.el)
+that the test's text names, directly or through other definitions. The state of each: the proof
+test's status, as a scenario's (failed, not run, pending, cited, pass); `capture` for a stored capture
+whose file holds `Command`, `Date`, `Versions` and the output (an example or src block, or `Output`);
+`minimal`; `unresolved`, with why. Not seen: a pytest fixture applied by autouse or usefixtures, or a
+helper reached only through a macro's expansion. The stand-ins are printed after the summary, and in
+`--json` as each row's `stand_ins`; the table and the summary line are as before.
+
 `--intent docs/changes/<change>/intent.org` selects the change's scenarios: those the diff from its
 `#+BASE:` touches, and those its `* Capabilities` names (`- <cap> § <title>: stated, not met`,
 templates/intent.md; a parenthesis may follow), which is how a change opened from a workspace integration branch whose spec
@@ -60,7 +72,10 @@ import subprocess
 import sys
 
 TEST_HEADS = {"it", "xit", "describe", "xdescribe", "ert-deftest"}
+DEF_HEADS = {"defun", "cl-defun", "defmacro", "cl-defmacro", "defsubst", "cl-defsubst", "defvar",
+             "defconst", "defvar-local", "defcustom", "define-inline"}
 STATUS_ORDER = ["failed", "not run", "pending", "cited", "pass"]
+STANDIN_ORDER = ["unresolved", "failed", "not run", "pending", "cited", "pass", "capture", "minimal"]
 SKIP_DIRS = {"elpa", "eln-cache", "straight", "runtime", "node_modules", "venv", "site-packages"}
 
 
@@ -136,6 +151,7 @@ class Form:
         self.name = None
         self.nargs = 0
         self.path = None  # a pytest Form's file, for its node id
+        self.end = None   # its last line
 
     @property
     def pending(self):
@@ -152,7 +168,26 @@ _DELIM = set(" \t\n\r\f()[]\";'`,")
 
 def scan_el(text):
     """([('string'|'comment', text, line, Form or None)], [Form]) for one elisp file."""
+    return scan_el_full(text)[:2]
+
+
+class Def:
+    """A definition (defun, defmacro, defvar …) of a test or support file: a shared stand-in's home."""
+    def __init__(self, kind, line, path=None):
+        self.kind, self.line, self.path = kind, line, path
+        self.name, self.end = None, None
+
+
+def scan_el_full(text):
+    """(events, forms, defs, {event index: the Def holding that comment}) for one elisp file."""
     events, forms, stack = [], [], []
+    defs, comment_def = [], {}
+
+    def current_def():
+        for e in reversed(stack):
+            if e.get("def"):
+                return e["def"]
+        return None
     i, n, line = 0, len(text), 1
 
     def current():
@@ -177,6 +212,9 @@ def scan_el(text):
         elif c == ";":
             j = text.find("\n", i)
             j = n if j < 0 else j
+            d = current_def()
+            if d:
+                comment_def[len(events)] = d
             events.append(("comment", text[i:j], line, current()))
             i = j
         elif c == '"':
@@ -209,6 +247,9 @@ def scan_el(text):
                 e = stack.pop()
                 if e["form"]:
                     e["form"].nargs = e["n"] - 1
+                    e["form"].end = line
+                if e.get("def"):
+                    e["def"].end = line
             i += 1
         elif c in "'`":
             i += 1
@@ -229,10 +270,15 @@ def scan_el(text):
             if top and k == 1 and token in TEST_HEADS:
                 top["form"] = Form(token, line, current())
                 forms.append(top["form"])
+            elif top and k == 1 and token in DEF_HEADS:
+                top["def"] = Def(token, line)
+                defs.append(top["def"])
             elif top and top["form"] and top["form"].kind == "ert-deftest" and k == 2:
                 top["form"].name = token
+            elif top and top.get("def") and k == 2:
+                top["def"].name = token
             i = max(j, i + 1)
-    return events, forms
+    return events, forms, defs, comment_def
 
 
 # ---------------------------------------------------------------- citations
@@ -295,6 +341,7 @@ def py_citations(path, text):
                 continue
             form = Form("class" if isinstance(child, ast.ClassDef) else "def", child.lineno, parent)
             form.name, form.path = prefix + child.name, path
+            form.end = getattr(child, "end_lineno", None)
             forms.append(form)
             doc = ast.get_docstring(child, clean=False)
             if doc:
@@ -369,6 +416,241 @@ def resolve(citations, scenarios):
         if not hits:
             unresolved.append(c)
     return unresolved
+
+
+# ---------------------------------------------------------------- stand-ins
+
+# A stand-in's citation (templates/spec.md § A stand-in's citation): one comment, or a docstring
+# line, beside the stand-in or once at the definition the tests share:
+#   Stand-in: <what>; proof: <test id>
+#   Stand-in: <what>; proof: capture <path>
+#   Stand-in: <what>; minimal
+_STANDIN = re.compile(r"^\s*(?:;+|#+)?\s*Stand-in:\s*(.*?)\s*$")
+_STANDIN_TAIL = re.compile(r"^(?P<what>.*?)\s*;\s*(?:proof:\s*(?P<proof>\S.*?)|(?P<minimal>minimal))\s*\.?$")
+SUPPORT_DIRS = {"test", "tests", "spec", "specs", "testing", "t"}
+CAPTURE_FIELDS = ("command", "date", "versions")
+
+
+class StandIn:
+    def __init__(self, text, path, line):
+        self.text, self.path, self.line = text, path, line
+        self.form = None   # the test Form (or describe / class) it stands in, when local
+        self.owner = None  # the Def it is written in, when shared
+        m = _STANDIN_TAIL.match(text)
+        self.what = (m.group("what") if m else text).strip()
+        self.minimal = bool(m and m.group("minimal"))
+        self.proof = m.group("proof").strip() if m and m.group("proof") else None
+        self.malformed = m is None or not self.what
+
+    def where(self, root):
+        return f"{os.path.relpath(self.path, root)}:{self.line}"
+
+
+def support_files(root, dirs=None, known=()):
+    """The .el and .py files of test support the test files may share stand-ins from: those under a
+    directory named test, tests, spec, specs, testing or t, a conftest.py, and a *test-helper*.el;
+    every .el and .py file of a --tests directory. Test files themselves are in KNOWN."""
+    found, known = [], set(known)
+    for base in dirs or [root]:
+        for dirpath, ds, files in os.walk(base):
+            ds[:] = sorted(d for d in ds if not d.startswith(".") and d not in SKIP_DIRS)
+            parts = set(os.path.relpath(dirpath, root).split(os.sep))
+            for f in sorted(files):
+                p = os.path.join(dirpath, f)
+                if p in known or not f.endswith((".el", ".py")):
+                    continue
+                if dirs or parts & SUPPORT_DIRS or f == "conftest.py" or ("test-helper" in f and f.endswith(".el")):
+                    found.append(p)
+    return found
+
+
+def _py_defs(path, text):
+    """[Def] of a Python file's functions and classes (with their ranges), and its test Forms."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            d = Def("class" if isinstance(node, ast.ClassDef) else "def", node.lineno, path)
+            d.name, d.end = node.name, getattr(node, "end_lineno", node.lineno)
+            out.append(d)
+    return out
+
+
+def _is_test_form(f):
+    last = (f.name or "").split("::")[-1]
+    if f.kind in ("def", "class"):
+        return last.startswith("test") or last.startswith("Test")
+    return True
+
+
+def standins_in(path, text, forms):
+    """([StandIn], [Def]) of one file: each stand-in with the test form or the definition it is in."""
+    out, defs = [], []
+    lines = text.split("\n")
+    if path.endswith(".py"):
+        defs = _py_defs(path, text)
+        tests = [f for f in forms if f.end and _is_test_form(f)]
+        for i, line in enumerate(lines, 1):
+            m = _STANDIN.match(line)
+            if not m:
+                continue
+            si = StandIn(m.group(1), path, i)
+            inner = max((d for d in defs if d.line <= i <= d.end), key=lambda d: d.line, default=None)
+            if inner and not any(f.line == inner.line for f in tests) and inner.kind == "def":
+                si.owner = inner
+            else:
+                si.form = max((f for f in tests if f.line <= i <= f.end), key=lambda f: f.line, default=None)
+            out.append(si)
+        defs = [d for d in defs if not any(f.line == d.line and _is_test_form(f) for f in forms)]
+        return out, defs
+    events, _, defs, comment_def = scan_el_full(text)
+    for d in defs:
+        d.path = path
+    for k, (kind, value, line, form) in enumerate(events):
+        if kind != "comment":
+            continue
+        m = _STANDIN.match(value.strip())
+        if not m:
+            continue
+        si = StandIn(m.group(1), path, line)
+        d = comment_def.get(k)
+        if d and (form is None or d.line > form.line):
+            si.owner = d
+        else:
+            si.form = form
+        out.append(si)
+    return out, defs
+
+
+def _mentions(name, text, el):
+    if not name:
+        return False
+    edge = r"[\w-]" if el else r"\w"
+    return re.search(rf"(?<!{edge}){re.escape(name)}(?!{edge})", text) is not None
+
+
+class StandIns:
+    """Every stand-in of the test and support files, and how to find those a test uses."""
+    def __init__(self, root, test_paths, support_paths, forms_of):
+        self.root, self.forms_of = root, forms_of
+        self.local, self.shared, self.texts, self.defs = {}, {}, {}, []
+        for p in list(test_paths) + list(support_paths):
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            if "Stand-in:" not in text and p not in test_paths:
+                defs = (scan_el_full(text)[2] if p.endswith(".el") else _py_defs(p, text))
+                for d in defs:
+                    d.path = p
+                self.texts[p] = text.split("\n")
+                self.defs.extend(defs)
+                continue
+            self.texts[p] = text.split("\n")
+            sis, defs = standins_in(p, text, forms_of(p) if p in test_paths else
+                                    (py_citations(p, text)[1] if p.endswith(".py") else []))
+            self.defs.extend(defs)
+            for si in sis:
+                if si.owner:
+                    self.shared.setdefault(si.owner.name, []).append(si)
+                else:
+                    self.local.setdefault(p, []).append(si)
+        self.by_name = {}
+        for d in self.defs:
+            if d.name:
+                self.by_name.setdefault(d.name, []).append(d)
+        # Only definitions that lead to a shared stand-in, directly or through others, are looked for.
+        self.reach = set(self.shared)
+        grew = bool(self.reach)
+        while grew:
+            grew = False
+            for d in self.defs:
+                if d.name and d.name not in self.reach and any(
+                        _mentions(n, self._text(d.path, d.line, d.end), d.path.endswith(".el")) for n in self.reach):
+                    self.reach.add(d.name)
+                    grew = True
+
+    def _text(self, path, start, end, skip=()):
+        lines = self.texts.get(path, [])
+        keep = [lines[i - 1] for i in range(start, (end or start) + 1)
+                if 0 < i <= len(lines) and not any(a <= i <= b for a, b in skip)]
+        return "\n".join(keep)
+
+    def _names_used(self, text, el):
+        """The names of definitions holding a shared stand-in that TEXT uses, directly or through
+        other definitions it uses (transitively)."""
+        seen, todo, found = set(), [text], set()
+        while todo:
+            t = todo.pop()
+            for name in self.reach:
+                ds = self.by_name.get(name, [])
+                if name in seen or not _mentions(name, t, el):
+                    continue
+                seen.add(name)
+                if name in self.shared:
+                    found.add(name)
+                for d in ds:
+                    todo.append(self._text(d.path, d.line, d.end))
+        return found
+
+    def of_form(self, form, path):
+        """[(StandIn, via)] a test form uses: those written in it or in a describe or class around it,
+        those at its file's top level, and the shared ones of each definition it or they use."""
+        if form is None:
+            return [(si, None) for si in self.local.get(path, []) if si.form is None]
+        chain, f = [], form
+        while f:
+            chain.append(f)
+            f = f.parent
+        lines = {f.line for f in chain}  # forms are matched by line: each scan makes its own objects
+        out = [(si, None) for si in self.local.get(path, []) if si.form is None or si.form.line in lines]
+        el = path.endswith(".el")
+        text = []
+        forms = self.forms_of(path)
+        for f in chain:
+            if f.end is None:
+                continue
+            inner = [(g.line, g.end) for g in forms if g is not f and g.end and g.parent is f
+                     and g not in chain and g.kind in ("it", "xit", "describe", "xdescribe", "ert-deftest", "def", "class")]
+            text.append(self._text(path, f.line, f.end, inner if f is not form else ()))
+        for name in sorted(self._names_used("\n".join(text), el) if self.reach else ()):
+            out.extend((si, name) for si in self.shared[name])
+        return out
+
+
+def capture_state(path, root, near):
+    """("capture", None) for a stored capture in form, else ("unresolved", why)."""
+    cands = [os.path.join(root, path), os.path.join(os.path.dirname(near), path)]
+    found = next((c for c in cands if os.path.isfile(c)), None)
+    if not found:
+        return "unresolved", f"capture {path}: no such file"
+    with open(found, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    missing = [f for f in CAPTURE_FIELDS
+               if not re.search(rf"^\s*(?:-\s*)?{f}s?\s*::?\s*\S", text, re.M | re.I)]
+    block = re.search(r"^\s*#\+begin_(?:example|src)[^\n]*\n(.*?)^\s*#\+end_", text, re.M | re.S | re.I) \
+        or re.search(r"^```[^\n]*\n(.*?)^```", text, re.M | re.S)
+    if not ((block and block.group(1).strip())
+            or re.search(r"^\s*(?:-\s*)?output\s*::?\s*\S", text, re.M | re.I)):
+        missing.append("output")
+    if missing:
+        return "unresolved", f"capture {path}: no {', '.join(missing)}"
+    return "capture", None
+
+
+def standin_state(si, root, run, files_by_name, forms_of):
+    """(state, why) of a stand-in's proof."""
+    if si.malformed:
+        return "unresolved", "not `<what>; proof: <test>`, `<what>; proof: capture <path>` or `<what>; minimal`"
+    if si.minimal:
+        return "minimal", None
+    if si.proof.startswith("capture "):
+        return capture_state(si.proof[len("capture "):].strip(), root, si.path)
+    form, why = resolve_test_prop(si.proof, files_by_name, forms_of)
+    if form is None:
+        return "unresolved", why
+    return citation_status(form, run), None
 
 
 # ---------------------------------------------------------------- run output
@@ -655,11 +937,27 @@ def compute(root, specs_dir, tests=None, output=None):
             forms_cache[p] = citations_in(p)[1]
         return forms_cache[p]
 
+    standins = StandIns(root, files, support_files(root, tests, files), forms_of)
+
+    def standins_of(form, path, acc):
+        for si, via in standins.of_form(form, path):
+            key = (si.path, si.line)
+            if key in acc:
+                continue
+            state, why = standin_state(si, root, run, files_by_name, forms_of)
+            acc[key] = {"stand_in": si.what, "citation": si.text, "state": state, "where": si.where(root)}
+            if via:
+                acc[key]["via"] = via
+            if why:
+                acc[key]["why"] = why
+
     for sc in scenarios:
         statuses, cites = [], []
+        acc = {}
         for c in sc.citations:
             statuses.append(citation_status(c.form, run))
             cites.append(c.where(root))
+            standins_of(c.form, c.path, acc)
         none = None
         for value in sc.tests:
             if value.startswith("none:"):
@@ -671,9 +969,11 @@ def compute(root, specs_dir, tests=None, output=None):
                 continue
             statuses.append(citation_status(form, run))
             cites.append(f"{os.path.relpath(path, root)}:{form.line} (:TEST:)")
+            standins_of(form, path, acc)
         status = worst(statuses) or none or "uncited"
         rows.append({"capability": sc.cap, "scenario": sc.title, "status": status,
-                     "citations": cites, "spec": f"{os.path.relpath(sc.path, root)}:{sc.line}", "_sc": sc})
+                     "citations": cites, "spec": f"{os.path.relpath(sc.path, root)}:{sc.line}",
+                     "stand_ins": list(acc.values()), "_sc": sc})
     return rows, unresolved, bad_props
 
 
@@ -707,6 +1007,22 @@ def print_report(rows, unresolved, bad_props, root, unmatched=()):
         print(f"\nNamed scenarios that match no scenario ({len(unmatched)}):")
         for cap, title in unmatched:
             print(f"  {cap} § {title}")
+    with_si = [r for r in rows if r.get("stand_ins")]
+    if with_si:
+        n = sum(len(r["stand_ins"]) for r in with_si)
+        states = {}
+        for r in with_si:
+            for x in r["stand_ins"]:
+                states[x["state"]] = states.get(x["state"], 0) + 1
+        order = STANDIN_ORDER + sorted(k for k in states if k not in STANDIN_ORDER)
+        print(f"\nStand-ins of the scenarios' tests ({n} in {len(with_si)} scenarios: "
+              + ", ".join(f"{states[k]} {k}" for k in order if k in states) + "):")
+        for r in with_si:
+            print(f"  {r['capability']} § {r['scenario']}")
+            for x in sorted(r["stand_ins"], key=lambda x: STANDIN_ORDER.index(x["state"])
+                            if x["state"] in STANDIN_ORDER else 0):
+                extra = (f" via {x['via']}" if x.get("via") else "") + (f" ({x['why']})" if x.get("why") else "")
+                print(f"    {x['state']}: {x['stand_in']} | {x['citation']} | {x['where']}{extra}")
 
 
 # ---------------------------------------------------------------- adopt-rows

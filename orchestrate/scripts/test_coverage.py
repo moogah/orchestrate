@@ -528,3 +528,225 @@ def test_adopt_rows_writes_properties(tree, capsys):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------- stand-ins
+
+SI_SPEC = """#+TITLE: gh
+
+* Requirements
+
+** Requirement: R
+*** Scenario: Lists open PRs
+- *WHEN* a
+*** Scenario: Restores the layout
+- *WHEN* a
+*** Scenario: Empty list is idle
+- *WHEN* a
+*** Scenario: Broken citations
+- *WHEN* a
+*** Scenario: No stand-in here
+- *WHEN* a
+"""
+
+SI_TESTS = r'''
+(describe "pr-list (seam/gh)"
+  (before-each
+    ;; Stand-in: fake gh; proof: test/gh-contract-spec.el::"lists PRs from the real gh"
+    (spy-on 'my-gh--call :and-return-value my-test-pr-json))
+  (it "shows one line per PR (Scenario: gh § Lists open PRs)"
+    (expect 1 :to-be 1))
+  (it "restores the layout (Scenario: gh § Restores the layout)"
+    (let ((ws (my-test-owning-workspace)))
+      (expect ws :to-be ws))))
+
+(it "is idle with nothing (Scenario: gh § Empty list is idle)"
+  ;; Stand-in: bookmark list; minimal
+  (let ((bookmarks nil)) (expect bookmarks :to-be nil)))
+
+(it "has broken citations (Scenario: gh § Broken citations)"
+  ;; Stand-in: fake clock; proof: test/gone-spec.el::"nothing"
+  ;; Stand-in: gh pr view; proof: capture test/captures/gh-pr-view.org
+  ;; Stand-in: gh api; proof: capture test/captures/missing.org
+  ;; Stand-in: a thing with no proof named
+  (expect 1 :to-be 1))
+
+(it "has none (Scenario: gh § No stand-in here)"
+  (expect 1 :to-be 1))
+'''
+
+SI_CONTRACT = '''
+(describe "gh contract"
+  (it "lists PRs from the real gh"
+    (expect 1 :to-be 1))
+  (it "restores the saved layout (real scenario)"
+    (expect 1 :to-be 1)))
+'''
+
+SI_HELPER = '''
+(defun my-test--base-workspace ()
+  ;; Stand-in: an owning workspace with a saved layout; proof: test/gh-contract-spec.el::"restores the saved layout"
+  (list 'ws))
+
+(defun my-test-owning-workspace ()
+  (my-test--base-workspace))
+
+(defun my-test-unused ()
+  ;; Stand-in: never used; minimal
+  nil)
+'''
+
+CAPTURE_OK = """#+TITLE: Capture: gh pr view
+- Command :: gh pr view 41 --json title
+- Date :: 2026-11-26
+- Versions :: gh 2.62.0
+- Run by :: a task
+
+#+begin_example
+{"title": "x"}
+#+end_example
+"""
+
+CAPTURE_BAD = """#+TITLE: Capture: gh api
+- Command :: gh api /repos
+- Date :: 2026-11-26
+
+#+begin_example
+#+end_example
+"""
+
+SI_RUN = ("  shows one line per PR (Scenario: gh § Lists open PRs) (1.0ms)\n"
+          "  restores the layout (Scenario: gh § Restores the layout) (1.0ms)\n"
+          "  is idle with nothing (Scenario: gh § Empty list is idle) (1.0ms)\n"
+          "  has broken citations (Scenario: gh § Broken citations) (1.0ms)\n"
+          "  has none (Scenario: gh § No stand-in here) (1.0ms)\n"
+          "  lists PRs from the real gh  FAILED (1.0ms)\n"
+          "  restores the saved layout (real scenario) (1.0ms)\n"
+          "Ran 7 specs, 1 failed, in 0.1s.\n")
+
+
+@pytest.fixture
+def sitree(tmp_path):
+    (tmp_path / "docs" / "specs").mkdir(parents=True)
+    (tmp_path / "docs" / "specs" / "gh.org").write_text(SI_SPEC)
+    t = tmp_path / "test"
+    (t / "captures").mkdir(parents=True)
+    (t / "pr-list-spec.el").write_text(SI_TESTS)
+    (t / "gh-contract-spec.el").write_text(SI_CONTRACT)
+    (t / "test-helper.el").write_text(SI_HELPER)
+    (t / "captures" / "gh-pr-view.org").write_text(CAPTURE_OK)
+    (t / "captures" / "missing.org").write_text(CAPTURE_BAD)
+    (tmp_path / "run.txt").write_text(SI_RUN)
+    return tmp_path
+
+
+def _si(rows, title):
+    return {x["stand_in"]: x for x in rows_by_title(rows)[title]["stand_ins"]}
+
+
+def test_standin_citation_grammar():
+    a = cov.StandIn("fake gh; proof: test/x-spec.el::\"lists\"", "f", 1)
+    assert (a.what, a.proof, a.minimal, a.malformed) == ("fake gh", 'test/x-spec.el::"lists"', False, False)
+    b = cov.StandIn("gh view; proof: capture test/captures/v.org", "f", 1)
+    assert b.proof == "capture test/captures/v.org"
+    c = cov.StandIn("empty list; minimal", "f", 1)
+    assert c.minimal and not c.malformed
+    assert cov.StandIn("no tail at all", "f", 1).malformed
+
+
+def test_standin_takes_its_proof_tests_status(sitree):
+    """Scenario: design-round § A stand-in's proof has its proof test's status"""
+    rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=str(sitree / "run.txt"))
+    got = _si(rows, "Lists open PRs")
+    assert got["fake gh"]["state"] == "failed"
+    assert got["fake gh"]["where"] == "test/pr-list-spec.el:4"
+    rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"))
+    assert _si(rows, "Lists open PRs")["fake gh"]["state"] == "cited"
+
+
+def test_shared_standin_is_read_at_its_definition(sitree):
+    """Scenario: design-round § A stand-in shared by tests is read at its definition"""
+    rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=str(sitree / "run.txt"))
+    got = _si(rows, "Restores the layout")
+    x = got["an owning workspace with a saved layout"]
+    assert x["state"] == "pass" and x["via"] == "my-test--base-workspace"
+    assert x["where"] == "test/test-helper.el:3"
+    assert "fake gh" in got  # the describe's before-each reaches it too
+    assert "never used" not in str(rows)
+    assert "an owning workspace with a saved layout" not in _si(rows, "Lists open PRs")
+
+
+def test_minimal_standin(sitree):
+    """Scenario: design-round § A stand-in marked minimal is listed as minimal"""
+    rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"))
+    assert _si(rows, "Empty list is idle") == {"bookmark list": {
+        "stand_in": "bookmark list", "citation": "bookmark list; minimal", "state": "minimal",
+        "where": "test/pr-list-spec.el:13"}}
+
+
+def test_unresolved_citations_and_captures(sitree):
+    """Scenario: design-round § A citation that names no test is unresolved
+    Scenario: design-round § A stored capture is checked for its provenance"""
+    rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=str(sitree / "run.txt"))
+    got = _si(rows, "Broken citations")
+    assert got["fake clock"]["state"] == "unresolved" and "gone-spec.el" in got["fake clock"]["why"]
+    assert got["gh pr view"]["state"] == "capture" and "why" not in got["gh pr view"]
+    assert got["gh api"]["state"] == "unresolved"
+    assert got["gh api"]["why"] == "capture test/captures/missing.org: no versions, output"
+    assert got["a thing with no proof named"]["state"] == "unresolved"
+    (sitree / "test/captures/gh-pr-view.org").unlink()
+    rows, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"))
+    assert "no such file" in _si(rows, "Broken citations")["gh pr view"]["why"]
+
+
+def test_standins_change_nothing_coverage_gave_before(sitree, capsys):
+    """Scenario: design-round § The stand-ins add to coverage and change nothing it gave before"""
+    out = str(sitree / "run.txt")
+    with_si, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=out)
+    for p in (sitree / "test").glob("*.el"):
+        p.write_text("\n".join(";;" if "Stand-in:" in l else l for l in p.read_text().split("\n")))
+    without, _, _ = cov.compute(str(sitree), str(sitree / "docs/specs"), output=out)
+    strip = lambda rows: [{k: v for k, v in r.items() if k not in ("_sc", "stand_ins")} for r in rows]
+    assert strip(with_si) == strip(without)
+    assert all(r["stand_ins"] == [] for r in without)
+
+
+def test_standins_report_and_json(sitree, capsys):
+    cov.main(["--root", str(sitree), "--output", str(sitree / "run.txt")])
+    out = capsys.readouterr().out
+    table, _, rest = out.partition("\n\n")
+    assert "Stand-in" not in table
+    summary = rest.split("\n")[0]
+    assert summary.startswith("5 scenarios: ")
+    assert "Stand-ins of the scenarios' tests (" in rest
+    assert "    failed: fake gh | fake gh; proof: test/gh-contract-spec.el::\"lists PRs from the real gh\"" in rest
+    assert "via my-test--base-workspace" in rest
+    cov.main(["--root", str(sitree), "--json"])
+    data = json.loads(capsys.readouterr().out)
+    row = next(r for r in data["rows"] if r["scenario"] == "No stand-in here")
+    assert row["stand_ins"] == [] and row["status"] == "cited"
+
+
+def test_python_standins_in_fixtures_and_tests(tmp_path):
+    (tmp_path / "docs" / "specs").mkdir(parents=True)
+    (tmp_path / "docs" / "specs" / "q.org").write_text(
+        "* Requirements\n** Requirement: R\n*** Scenario: Idle queue\n- *WHEN* a\n"
+        "*** Scenario: Uses gh\n- *WHEN* a\n")
+    t = tmp_path / "tests"
+    t.mkdir()
+    (t / "conftest.py").write_text(
+        "import pytest\n\n@pytest.fixture\ndef gh(monkeypatch):\n"
+        "    # Stand-in: fake gh; proof: tests/test_contract.py::test_real_gh\n"
+        "    return 1\n")
+    (t / "test_contract.py").write_text("def test_real_gh():\n    assert True\n")
+    (t / "test_q.py").write_text(
+        'def test_idle():\n    """Scenario: q § Idle queue"""\n    # Stand-in: job queue; minimal\n    assert True\n\n'
+        'def test_gh(gh):\n    """Scenario: q § Uses gh"""\n    assert gh\n')
+    (tmp_path / "run.txt").write_text(
+        "tests/test_q.py::test_idle PASSED\ntests/test_q.py::test_gh PASSED\n"
+        "tests/test_contract.py::test_real_gh PASSED\n=== 3 passed in 0.01s ===\n")
+    rows, _, _ = cov.compute(str(tmp_path), str(tmp_path / "docs/specs"), output=str(tmp_path / "run.txt"))
+    assert _si(rows, "Idle queue") == {"job queue": {"stand_in": "job queue", "citation": "job queue; minimal",
+                                                     "state": "minimal", "where": "tests/test_q.py:3"}}
+    g = _si(rows, "Uses gh")["fake gh"]
+    assert (g["state"], g["via"], g["where"]) == ("pass", "gh", "tests/conftest.py:5")
