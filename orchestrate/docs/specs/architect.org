@@ -1,6 +1,6 @@
 #+TITLE: architect
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); nine gaps open; at the hand-off review 2026-11-13: G2, G5, G7, G8 and G11 applied, its role default added; the dropped property, what each run writes and the prior's cleanup filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (what the design round writes besides the design; a design-round finding's id and trigger; the state's entries for the findings a run writes), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F2-6: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-25 after acceptance (a fourth run, the open questions review at integrate), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); nine gaps open; at the hand-off review 2026-11-13: G2, G5, G7, G8 and G11 applied, its role default added; the dropped property, what each run writes and the prior's cleanup filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (what the design round writes besides the design; a design-round finding's id and trigger; the state's entries for the findings a run writes), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F2-6: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-25 after acceptance (a fourth run, the open questions review at integrate), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read)
 
 * Purpose
 
@@ -9,8 +9,10 @@ runs four times. At the design round it writes the change's design, the pending 
 scenarios' test properties. At a plan's premise check it checks what the tasks it is given claim
 about the code and writes a verdict on each claim. At an integrate's conformance it checks the
 merged code against the seam rows the cycle's tasks cited, amends a row the code has rightly
-outgrown, and lists the rows the cycle changed. At an integrate's open questions review it sorts the cycle's
-questions for the user by what the record and the code already say. In every run it reports each defect it finds in
+outgrown, and lists the rows the cycle changed. At an integrate's cycle review it sorts the cycle's
+questions for the user by what the record and the code already say (the open questions review, its
+first part), then names what the cycle's tasks show in common, its patterns, with the one thing
+each asks for. In every run it reports each defect it finds in
 code or text that exists as a finding and routes none. Each run hands back a short hand-back. This spec
 states what each run writes. When a run happens, what it is given and what is done with its output
 are stated by =design-round=, =plan= and =integrate=; the labels a finding carries are stated by
@@ -413,6 +415,70 @@ sorted, § A family of asks is one ask).
 - *WHEN* an unsorted ask is not settled, not decided and not a case
 - *THEN* its outcome is =left=
 
+** Requirement: The cycle review names each pattern of the cycle and the one thing it asks for
+:PROPERTIES:
+:GOAL:     G15
+:END:
+At an integrate's cycle review, once the unsorted asks are sorted (the open questions review, its
+first part), the Architect SHALL read what the cycle's findings, reviews and corrections show in
+common, and SHALL write each such pattern in one file with what shows it and the one thing it asks
+for: a standard for a role or on a seam row, work, a question for the user, a note on the process,
+or nothing new where a standard already written covers it. It SHALL propose and never apply: the
+phase agent writes each outcome (=integrate= § Each pattern the cycle review names is written
+where it is read).
+
+*** Scenario: Each pattern is one entry with what shows it and what it asks for
+- *WHEN* the cycle review ends
+- *THEN* =patterns.json= in the cycle's directory is a JSON array with one entry for each pattern: a label, what it asks for (=standard=, =work=, =question=, =process= or =covered=), the ids of the tasks, findings and reviews that show it, and its words in one or two sentences
+
+*** Scenario: A cycle that shows no pattern leaves an empty array
+- *WHEN* the cycle review finds nothing that two tasks, findings or reviews show in common
+- *THEN* =patterns.json= holds an empty array
+
+*** Scenario: A pattern is shown by at least two things of the record
+- *WHEN* the cycle review writes a pattern
+- *THEN* its entry names at least two tasks, findings or reviews of the change that show it, at least one of them of this cycle
+- *AND* what one task or finding shows alone is no pattern: it is that finding's, routed as it was
+
+*** Scenario: The cycle review reads the cycle's findings, reviews and corrections, and the standards already written
+- *WHEN* the cycle review looks for patterns
+- *THEN* what it reads is the cycle's finding files and review files, the whole-change review among them, the cycle's journal with its record corrections and the tasks sent back, the earlier cycles' pattern files, the project's standards for each role and the standards the design holds, with the cycle's merged diffs and the code they touch
+
+*** Scenario: A way of working that tasks of a kind should follow is a standard for a role
+- *WHEN* a pattern shows that tasks of some kind should be built, checked or reviewed in some way from now on, and it is not about one seam
+- *THEN* its entry asks for a =standard= and names the role that follows it: =implementor=, =reviewer= or =architect=, the premise check and the design round being the Architect's
+- *AND* its words are the standard itself, one sentence in plain words addressed to that role
+- *AND* something a brief should say is worded for the role that does the work
+
+*** Scenario: A way of working at one seam is a standard on that seam's row
+- *WHEN* a pattern shows that the tasks at one seam should be built, checked or reviewed in some way from now on
+- *THEN* its entry asks for a =standard= and names that seam row, and no role
+
+*** Scenario: A standard changes no contract and no promise
+- *WHEN* what a pattern asks for would change what must hold at a seam, a Decision, a scenario, a glossary term or a goal
+- *THEN* its entry does not ask for a standard: it asks for a =question=
+- *AND* a standard says only how the work is done
+
+*** Scenario: A pattern that puts the design in question asks for a question, with its options
+- *WHEN* a pattern shows that the design needs a rule the record does not hold: several cases at one seam that its row does not settle
+- *THEN* its entry asks for a =question= and gives the question in plain words, what it bears on, two or three options, and the one it recommends with why
+- *AND* when a family ask on the same thing is still open and its rule would settle the cases, the entry names that ask and proposes no second rule
+
+*** Scenario: One piece of work several tasks show is asked for as work
+- *WHEN* a pattern shows one piece of work on the code, the tests or the documents: a defect several findings come back to, a test no task has written
+- *THEN* its entry asks for =work=, says in its words what the code or the text does now, names the files, and names the open task that should carry it, or none
+- *AND* an option, a generalisation or a refactor for a later caller, with no defect or goal behind it, is not asked for
+
+*** Scenario: What a standard already says is not proposed again
+- *WHEN* what the cycle shows is what a standard already written says, among the project's standards for a role or with a seam's row
+- *THEN* its entry is =covered= and names that standard and where it stands
+- *AND* no new standard is proposed for it
+
+*** Scenario: A pattern about the process itself is a note on the process
+- *WHEN* a pattern concerns how a phase runs its own steps or what the skill asks of a role, not how this project's work is done
+- *THEN* its entry is =process=, its words the note
+- *AND* no standard is proposed for it
+
 ** Requirement: Each run hands back its counts and leaves the rest to its spawner
 :PROPERTIES:
 :GOAL:     none stated
@@ -451,15 +517,15 @@ round it MAY run the test suite in the code root, changing no file there.
 - *THEN* the files it has written or changed are its finding files and =design-diff.json= in the cycle's directory, and the seam rows and spec sentences it amended
 - *AND* besides them it has added only thought lines to the change's journal
 
-*** Scenario: The open questions review hands back its counts and its file
-- *WHEN* the open questions review ends
-- *THEN* it hands back the cycle, its counts of asks settled, decided, joined to a family and left, and the path of its =open-questions-review.org=, and nothing else
+*** Scenario: The cycle review hands back its counts and its files
+- *WHEN* the cycle review ends
+- *THEN* it hands back the cycle, its counts of asks settled, decided, joined to a family and left, its count of patterns, and the path of each file it wrote, and nothing else
 - *AND* the hand-back is at most 1,000 characters
 
-*** Scenario: The open questions review writes only its file
-- *WHEN* the open questions review hands back
-- *THEN* the one file it has written or changed is =open-questions-review.org= in the cycle's directory
-- *AND* it has written no ask file, no finding, no code, and no edit to the design or a spec
+*** Scenario: The cycle review writes only its two files
+- *WHEN* the cycle review hands back
+- *THEN* the files it has written or changed are =patterns.json= and, when an ask was unsorted, =open-questions-review.org=, both in the cycle's directory
+- *AND* it has written no ask file, no finding, no code, and no edit to the design, a spec or the project's standards
 
 *** Scenario: No run commits, spawns an agent or writes a task
 - *WHEN* any run of the Architect hands back
@@ -488,8 +554,8 @@ Each run of the Architect SHALL be at its role default; a task override SHALL NO
 - *THEN* it runs at =opus=, at =high= effort for the design round and for conformance
 - *AND* at =medium= for the premise check
 
-*** Scenario: The open questions review runs at opus, at high effort
-- *WHEN* the Architect is spawned for the open questions review
+*** Scenario: The cycle review runs at opus, at high effort
+- *WHEN* the Architect is spawned for the cycle review
 - *THEN* it runs at =opus=, at =high= effort
 
 * Gaps

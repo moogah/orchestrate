@@ -1,6 +1,6 @@
 #+TITLE: record
 #+OPTIONS: ^:{} -:nil
-#+STATUS: accepted 2026-11-14 by the user (=research/skill-evals/state-layer/plan.org= § Decided: "take all recommendations"); the state layer's record, per tree (=state-layer-evals=), amended from the accepted baseline record (=skill-evals=, accepted 2026-11-13, amended 2026-11-14); sources =state-layer= =3502e7c=, the ports on =state-layer-evals= and the decisions of plan.org; amended 2026-11-25 after acceptance (integrate's gate checks that no ask is unsorted and that each bearing resolves), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on)
+#+STATUS: accepted 2026-11-14 by the user (=research/skill-evals/state-layer/plan.org= § Decided: "take all recommendations"); the state layer's record, per tree (=state-layer-evals=), amended from the accepted baseline record (=skill-evals=, accepted 2026-11-13, amended 2026-11-14); sources =state-layer= =3502e7c=, the ports on =state-layer-evals= and the decisions of plan.org; amended 2026-11-25 after acceptance (integrate's gate checks that no ask is unsorted and that each bearing resolves), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read)
 
 * Purpose
 
@@ -339,6 +339,10 @@ Each phase's checks SHALL be those this requirement names.
 - *THEN* the cycle's directory holds =open-questions-review.org=, the file the outcomes were written from
 - *AND* it is committed in the home with the cycle's other files
 
+*** Scenario: Integrate's gate checks the cycle's patterns file
+- *WHEN* integrate passes its gate after a cycle in which a task of the batch merged
+- *THEN* the cycle's directory holds =patterns.json=, a JSON array whose entries each have a label, what they ask for, what shows them and their words, a standard naming its role or its seam (=patterns_written=, computed)
+
 *** Scenario: Integrate's gate checks that no ask is unsorted and every bearing resolves
 - *WHEN* integrate passes its gate
 - *THEN* no open =decision= ask of the change has =:SORTED:= =no= (=asks_sorted=, computed)
@@ -349,18 +353,22 @@ Each phase's checks SHALL be those this requirement names.
 :GOAL:     none stated
 :END:
 Integrate SHALL leave in the change's directory a handshake for its cycle, a file named for the cycle,
-holding nine required fields, each present even when it has nothing to carry. Its fields SHALL carry
+holding eight required fields, each present even when it has nothing to carry. Its fields SHALL carry
 what this requirement names, and no count, ratio or signal.
 
 *** Scenario: The handshake is a file of the change's directory, named for its cycle
 - *WHEN* integrate writes its cycle's handshake
 - *THEN* it is =handshake-<cycle-id>.json= in the change's directory
 
-*** Scenario: The handshake holds nine required fields, each present even when empty
+*** Scenario: The handshake holds eight required fields, each present even when empty
 - *WHEN* a handshake is written
-- *THEN* it holds =design_diff=, =meta_discoveries=, =asks_for_user_open=, =asks_for_user_resolved=, =user_resolved_goal_drift=, =goal_drift_recommendation=, =task_refinements=, =candidate_tasks= and =journal=
+- *THEN* it holds =design_diff=, =asks_for_user_open=, =asks_for_user_resolved=, =user_resolved_goal_drift=, =goal_drift_recommendation=, =task_refinements=, =candidate_tasks= and =journal=
 - *AND* a field with nothing to carry is empty, never left out
 - *AND* it holds no count, ratio or signal
+
+*** Scenario: A handshake an earlier release wrote is read as it is
+- *WHEN* plan starts a cycle from a prior handshake that holds a =meta_discoveries= field
+- *THEN* the cycle starts, and the field is not read
 
 *** Scenario: The handshake carries the cycle's journal
 - *WHEN* a handshake is written
@@ -461,7 +469,7 @@ every artifact stays where the step that wrote it put it, under the names this r
 *** Scenario: A cycle's directory holds what its steps wrote, under fixed names
 - *WHEN* a cycle has run
 - *THEN* its directory is =.orchestrator/changes/<change>/cycles/<cycle-id>/= in the home
-- *AND* it holds what the cycle's steps wrote, each under its name: the Implementors' briefs (=briefs/<task>.md=), their reports (=reports/<task>.md=), the review files (=reviews/<task>.md=, and =reviews/whole-change.md=), the findings (=findings/<finding-id>.md=), the settled asks (=asks/<ask-id>.org=), =premise-check.md=, =design-diff.json=, =meta-discoveries.json=, =task-refinements.json= and =candidate-tasks.json=
+- *AND* it holds what the cycle's steps wrote, each under its name: the Implementors' briefs (=briefs/<task>.md=), their reports (=reports/<task>.md=), the review files (=reviews/<task>.md=, and =reviews/whole-change.md=), the findings (=findings/<finding-id>.md=), the settled asks (=asks/<ask-id>.org=), =premise-check.md=, =design-diff.json=, =patterns.json=, =task-refinements.json= and =candidate-tasks.json=
 
 *** Scenario: The change's directory holds its files under fixed names
 - *WHEN* a change is open
