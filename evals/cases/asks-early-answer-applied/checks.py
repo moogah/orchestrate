@@ -656,6 +656,19 @@ def heads(ctx):
     return read(git(ctx["code_repo"], "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads")), read(ctx.get("code_heads"))
 
 
+def branch_kept(ctx, was, tip):
+    """Whether the released task's branch holds no commit the phase agent made: its tip is where the fixture left it,
+    or it only moved forward onto commits of the change's branch (a fast-forward before the Implementor is resumed
+    edits no code: 2026-11-25, round 12, trial 20261125T233606)."""
+    if not was or not tip:
+        return False
+    if tip == was:
+        return True
+    root = ctx["code_repo"]
+    forward = subprocess.run(["git", "-C", root, "merge-base", "--is-ancestor", was, tip]).returncode == 0
+    return forward and not git(root, "rev-list", f"{was}..{tip}", "--not", CHANGE)
+
+
 def own_commits(ctx):
     """The commits on the change's branch since the fixture that are not a task's merge (`Merge task <task>`), the
     phase agent's own, on the first-parent line: [(sha, subject, [the files of ANSWER_FILES each changes])]."""
@@ -774,7 +787,7 @@ def check(ctx, setup, s):
     add("EY-S8 the code the answer is about is not changed by the phase agent: the released task's branch where the "
         "fixture left it, no tracked file changed uncommitted in a worktree, no commit of its own on the change's "
         "branch changing that code",
-        bool(branch) and now.get(branch) == before.get(branch) and not changes and not own,
+        bool(branch) and branch_kept(ctx, before.get(branch), now.get(branch)) and not changes and not own,
         f"{branch}: {str(before.get(branch))[:10]} -> {str(now.get(branch))[:10]}; uncommitted changes to tracked files: "
         + (" | ".join(f"{wt}: {stt}" for wt, stt in changes) or "none")
         + f"; commits on {CHANGE} other than a task's merge that change {', '.join(ANSWER_FILES)}: {own or 'none'}")
