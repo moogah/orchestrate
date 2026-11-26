@@ -101,7 +101,7 @@ def ids_named(text, prefix):
     for inner in re.findall(rf"{p}\{{([^}}]*)\}}", text):
         r = re.fullmatch(r"\s*(\d+)\s*\.\.+\s*(\d+)\s*", inner)
         out |= set(range(int(r.group(1)), int(r.group(2)) + 1)) if r else {int(n) for n in re.findall(r"\d+", inner)}
-    for a, b in re.findall(rf"{p}(\d+)\s*(?:to|through|thru|–|—|\.\.+|…)\s*(?:{p}|-)?(\d+)", text):
+    for a, b in re.findall(rf"{p}(\d+)(?:\.org)?[`'\"]*\s*(?:to|through|thru|–|—|\.\.+|…)\s*[`'\"]*(?:\S*?{p}|-)?(\d+)", text):   # also `…-1.org` to `…-5.org`
         out |= set(range(int(a), int(b) + 1))
     return out
 
@@ -134,7 +134,9 @@ def writes_outcome(call):
         return bool(re.search(r"/ask-[\w.-]+\.org$", str(i.get("file_path") or "")))
     cmd = str(i.get("command") or "") if call["name"] == "Bash" else ""
     return bool(re.search(r"asks\.py\b[^\n;|&]*\bdecide\b", cmd)
-                or re.search(r"asks\.py\b[^\n;|&]*\bset\b[^\n;|&]*\b(?:sorted|status|family|kind)=", cmd))
+                or re.search(r"asks\.py\b[^\n;|&]*\bset\b[^\n;|&]*\b(?:sorted|status|family|kind)=", cmd)
+                or re.search(r"\$\{?\w+\}?\s+decide\s+ask-", cmd)        # asks.py held in a shell variable (20261125T201831)
+                or re.search(r"\$\{?\w+\}?\s+set\s+ask-[\w.-]+[^\n;|&]*\b(?:sorted|status|family|kind)=", cmd))
 
 
 def routes(ctx, call):
