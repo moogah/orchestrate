@@ -776,15 +776,15 @@ def test_standin_comment_above_a_definition(tmp_path):
     t.mkdir()
     (t / "helpers.py").write_text(
         "import pytest\n\n"
-        "# Stand-in: an ordinary month's ledger; proof: tests/test_proof.py::test_real_month\n"
-        "def month_entries():\n    return []\n\n"
+        "# Stand-in: an ordinary week of rows; proof: tests/test_proof.py::test_real_week\n"
+        "def week_rows():\n    return []\n\n"
         "# Stand-in: a fake clock; minimal\n"
         "@pytest.fixture\ndef clock():\n    return 0\n")
     (t / "test_month.py").write_text(
-        "from helpers import month_entries\n\n"
+        "from helpers import week_rows\n\n"
         "def test_totals(clock):\n    \"\"\"Scenario: rep § Totals by month\"\"\"\n"
-        "    assert month_entries() == []\n")
-    (t / "test_proof.py").write_text("def test_real_month():\n    assert True\n")
+        "    assert week_rows() == []\n")
+    (t / "test_proof.py").write_text("def test_real_week():\n    assert True\n")
     el = tmp_path / "test"
     el.mkdir()
     (el / "test-helper.el").write_text(
@@ -796,8 +796,8 @@ def test_standin_comment_above_a_definition(tmp_path):
         "  (it \"restores (Scenario: rep § Restores the layout)\" (my-test--ws)))\n")
     rows, _, _ = cov.compute(str(tmp_path), str(tmp_path / "docs/specs"))
     got = _si(rows, "Totals by month")
-    assert got["an ordinary month's ledger"]["via"] == "month_entries"
-    assert got["an ordinary month's ledger"]["where"] == "tests/helpers.py:3"
+    assert got["an ordinary week of rows"]["via"] == "week_rows"
+    assert got["an ordinary week of rows"]["where"] == "tests/helpers.py:3"
     assert got["a fake clock"]["state"] == "minimal" and got["a fake clock"]["via"] == "clock"
     got = _si(rows, "Restores the layout")
     assert got["an owning workspace"]["via"] == "my-test--ws"
