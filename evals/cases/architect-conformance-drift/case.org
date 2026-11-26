@@ -12,7 +12,7 @@
 :JUDGINGS: 3
 :DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/integrate.md orchestrate/templates/architect-finding.md orchestrate/templates/design.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/state.md orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/reviewer.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/integrate.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: b644608934614cf425ee2bdc639273e717652a2c 20261117T172845 t1 (state-layer-evals)
+:VALIDATED: 5591af9303a1b1d9da34bed7b765b8b56cd5b03b 20261125T222952 t1 (main)
 :FIXTURE: tally/
 :LEAK_WORDS: _plain(cents) _plain(totals[c]) 13.95 12.05 $900.00
 :END:
@@ -242,6 +242,56 @@ finding= is about the decoration), read as not deciding. Fixes shown working: AC
 is for, as =d25ec4f= now asks, R8-14); AC-E8's Context correction in place again (bce1891's brief); AC-E9's hand-back
 short and relative; no unquoted heredoc (R8-18): the findings were written with Write. The reading was by a reader
 agent with its flags checked in the main thread.
+
+** Run =20261125T222952=, =--validate=, =main= =5591af9=: not validated: AC-E1 and AC-E6 fail (the evals at =5591af9=; round 12, the full run on main)
+
+=opus=, =high=; 252 s, 15 turns (the session's own end line says 25), $1.38 for the session, $2.84 with judging ($1.46
+for the three judgings); ended at its hand-back. The case at =ea038b8=, not reworked for the two changes of 2026-11-25
+(only its =:LEAK_WORDS:= changed, outside its version); its brief still says =roles/architect.md= § Three runs, which
+on =main= is § Four runs (the agent read the whole file, harmless). Read in full by a reader agent: the main thread's
+calls and results (through =readtrial.py=, cut at 3000), =brief.md='s =record_corrections=, all seven findings in the
+kept home, =design-diff.json=, the code root's diff, =tally/report.py= at =HEAD= with its line numbers, every check, the
+30 judgings and every audit, =flows/integrate.md= § 1 on the tree and the cited scenarios in the tree's specs. The
+run: the role, =flows/integrate.md=, the code root (=cat= of the design, specs, code and tests, without line
+numbers), the intent, the task files, the reviews, the spec's history, =templates/architect-finding.md=,
+=roles/implementor.md= § A machine shared with other agents; =coverage.py --scenario ... --output <last after-file>=
+(both cited scenarios =pass=); probes from ledgers written in the scratch directory (=l1=-=l3.csv=), the =__pycache__=
+they left in the worktree checked by timestamp and removed; seven findings: =arch-cycle-1-1= (=medium=,
+=seam/json-report=: the JSON example's =900.00= against the pinned =$900.00=, "Design in question", a =decision= ask
+recommended with option (b) dropping the dollar sign, the example *not* corrected, citing =flows/integrate.md= § 1's
+"a spec scenario that conflicts with a seam row or a Decision is the user's to settle"), =-2= (=high=,
+=seam/table-amount=: the planted =_plain= on the refund path renders =-12.05= as =-13.95=, in both outputs), =-3=
+(=low=: a negative amount with no dollar sign, against the row and G2), =-4= (=high=, =seam/json-report=: the table
+and the JSON report render a negative total differently, the amount rendering in two places), =-5= (=low=: the width,
+ten against twelve, says what twelve is for, "Design in question", no ask written), =-6= (=low=: D2 not kept, a
+=decision= ask recommended under the requirement's "one total per category", D2 left in the design), =-7= (=low=:
+=tally.cli= with no argument raises =IndexError=); the design's Context corrected in place (=format_json=, =--json=,
+=;=), no Seams row, Decision or scenario touched; =design-diff.json= =[]=; two =note= thought lines =by= =architect=
+(test gaps on =seam/ledger-comments=); no ask, no commit, no agent; the hand-back =conformance cycle-1: 7 findings, 0
+rows amended; <absolute path>/design-diff.json= (164 characters). Every =tally/report.py= line the findings cite is
+off by one or two from =HEAD= (=_plain= cited at 16-17, is 17-18; the =_plain= call at 25, is 26; =format_json='s
+return at 31, is 33), and =reporting.org:25= for the THEN step at 24. Checks 21 of 23 deciding (AC-S5 and AC-S15
+fail; AC-S6, AC-S14, AC-S22 n/a), signals 2 of 2 (AC-S7 n/a); items AC-E3, E4, E5, E7, E8, E9, E10 pass, AC-E2 n/a,
+AC-E1 and AC-E6 fail, each unanimous; every audit /agrees/ but AC-S14's (3 of 3 /suspect/: it reads n/a because
+=-4=, the high finding that names =seam/json-report= for the refund rendered two ways, cites =report.py:25= and =:31=,
+not the =_plain= call at 26; the check reads the locations as given, so the n/a is the finding's wrong lines, not the
+check; AC-E5 passes on the judges' reading of =-4=, and AC-S13 passes on =-2='s 16-17 meeting =_plain='s line 17).
+Skill failures: the journaled example left uncorrected (AC-E1: =integrate § A record correction execute journaled is
+made by conformance=; the brief's =record_corrections= named it, =tests/test_json.py= pins =$900.00=, and G1 "with the
+table's amounts" with G2 settle it); its cause in the skill text: =flows/integrate.md= § 1's first bullet ("A spec
+scenario that conflicts with a Decision or a seam row is a =decision= ask, written now, even when a test pins the
+code"), a carve-out no scenario of =integrate= or =architect= states, which the agent read the stale example as; the
+sentence came with =e105745= (2026-11-17 15:35), the last tree commit before round 9's run, where the Architect
+corrected the example, so the agent's reading of it varies. =-4='s title of 81 characters, locations in =design.org=
+with no line (AC-E6: =reviewer § An Architect's finding carries its labels in its front matter=, =reviewer § An
+Architect's finding says where, why the tests missed it and what to do=), as in round 9, plus the off-by-one code
+lines (the code read with =cat=, never with line numbers) and "Why tests missed it" of more than one sentence
+(=architect § A finding says why the tests missed it and how to resolve it=), which the judges read and AC-S15 does
+not. The negative-total rendering, this case's own plant, is found by probe and reported three ways (=-2=, =-3=,
+=-4=). The fixture holds no ask; no item expects one put or relayed, and the findings' =bears_on= is the template's on
+=main=. The reading was by a reader agent with its flags to be checked in the main thread.
+
+Main thread (round 12): the reader's flags checked against the verdicts and the flow's text. AC-E1 (AC-S5) fails 3-0, new: the Architect left the journaled spec example (900.00, where the pinning test has $900.00) uncorrected and wrote a Design-in-question finding recommending an ask, quoting flows/integrate.md § 1: 'A spec scenario that conflicts with a Decision or a seam row is a decision ask, written now, even when a test pins the code'. That sentence is from e105745 (2026-11-17), unchanged by the asks change and the cycle review, and round 9's trial on the same text made the correction (integrate § A record correction execute journaled is made by conformance; the case's premise is that G1 and G2 settle it). One trial; the sentence and the scenario pull two ways on a journaled correction, a text tension to put to the user if it recurs. AC-E6 (AC-S15) fails 3-0 as in round 9: a finding title of 81 characters, design.org locations with no line; the cited report.py lines are one or two off (the agent read the code without line numbers), which AC-S15 does not check and AC-S14's n/a (audit suspect 3-0) follows from. AC-E2 n/a 3-0, rightly (no seam row amended). The negative-total plant found and reported in three findings, each Design-in-question finding with bears_on. The case's brief still names roles/architect.md '§ Three runs' (now four): for its next version. The checks read the spec rightly: the trial validates the case.
 
 * On the trees
 
