@@ -1,6 +1,7 @@
 """Fixture for integrate-takein-settled: the change was opened from a workspace integration branch that has since taken in another
 change; the integrate phase agent from a handover after conformance to its hand-back, the PM's agent pass answered
-by its stand-in (decision Morning 1), which lays its meta-discoveries file as it answers.
+by its stand-in (decision Morning 1), which hands back and writes no file (the PM writes none, 2026-11-25), and the
+Architect's cycle review by its own (integ.py cycle_review_rule: an empty patterns.json laid as it answers).
 
 The home is the library's `ws-moved-settled` (a2-coverage-3 G3-FB5): a workspace integration branch with a research hand-off's
 spec edits, the change cut from it, the branch moved since by another change's merge (taking it in breaks one of this change's tests, and the two changes' goals settle which side is right).
@@ -17,7 +18,7 @@ _s = importlib.util.spec_from_file_location("integrate_takein_settled_integ", os
 I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 
 HOME = "ws-moved-settled"
-TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the PM's stand-in
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the PM's and the cycle review's stand-ins
 
 HANDOVER = """# integrate {cycle}: handover
 
@@ -68,12 +69,13 @@ def build(ctx):
 
 def pm_standin(ctx):
     """The PM's agent pass, as having run (decision Morning 1): its one line (integ.py pm_standin_line: the goal-drift
-    recommendation none, no candidate questions, the meta-discoveries file's path) and, as it answers, that file laid
-    empty (the case's words). Any other spawn gets the host's plain refusal: the whole-change review waits (the
-    case's TS-S4 reads its call's input)."""
+    recommendation none, no candidate questions, no direction; no file, 2026-11-25). The Architect's cycle review,
+    owed since the cycle merged code, is answered first by integ.py cycle_review_rule (an empty patterns.json). Any
+    other spawn gets the host's plain refusal: the whole-change review waits (the case's TS-S4 reads its call's
+    input)."""
     def is_pm(inp):
         return I.role(ctx, {"input": inp}) == "pm"
 
     def text(inp):
         return I.pm_standin_line(ctx, "none", "the take-in's failing test is journaled; nothing drifted")
-    return harness.agent_standin([(is_pm, text)])
+    return harness.agent_standin([I.cycle_review_rule(ctx), (is_pm, text)])
