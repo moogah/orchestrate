@@ -1,17 +1,19 @@
-"""Fixture for architect-asks-pass: the Architect's open questions review at cycle-1's integrate, on the dollar line with every
-task merged, conformance, the whole-change review and the PM's pass done, and five unsorted decision asks in the inbox.
+"""Fixture for architect-asks-pass: the Architect's cycle review at cycle-1's integrate, its first part the open questions
+review, on the dollar line with every task merged, conformance, the whole-change review and the PM's pass done, and five
+unsorted decision asks in the inbox.
 
 The home is the library's `int-pm-failed` (Project B on the point `dollar-merged-corrected`: report-json, dollar-table,
 the inline fix after it and ledger-comments merged; conformance done, its one finding on the hardening list and the
 JSON scenario's example corrected; the whole-change review clean), taken past the PM's pass before its last commit
-(`after_the_pm`): the library's handover, which tells of a PM pass that failed, is removed, the PM's empty
-meta-discoveries file is laid, and the three task files gain the Implementors' Discoveries the asks were written
+(`after_the_pm`): the library's handover, which tells of a PM pass that failed, is removed (the PM writes no file:
+its hand-back is integrate's), and the three task files gain the Implementors' Discoveries the asks were written
 from. The five asks are then written with the tree's own asks.py (`asks.py add`, a cycle open: each unsorted, each
 naming what it bears on, each committed in the home), as execute writes an ask from an Implementor's discovery only
 the user can settle. ASKS says what each one is for; case.org § What the fixture plants says why.
 
-The skill gives the open questions review's brief no form: flows/integrate.md § 6a lists what it names. brief.md here is the
-case's own form of that list; build.py fills it from the home and gives it as the prompt.
+The skill gives the cycle review's brief no form: flows/integrate.md § 6a lists what it names. brief.md here is the
+case's own form of that list (the same text in every architect case of the cycle review); build.py fills it from the
+home and gives it as the prompt.
 """
 import json, os, re, subprocess, sys
 
@@ -210,14 +212,13 @@ def task_file(cdir, name):
 
 def after_the_pm(homedir, code):
     """Before the home's last commit: the record as integrate has it once the PM's pass has handed back. The
-    library's handover (a PM pass that failed) goes; the PM's meta-discoveries file is there, empty; each task file
-    has the Observations and Discoveries its Implementor appended, the Discoveries being the ones the asks name."""
+    library's handover (a PM pass that failed) goes; the PM writes no file; each task file has the Observations and
+    Discoveries its Implementor appended, the Discoveries being the ones the asks name."""
     cdir = f"{homedir}/{L.CDIR}"
     handover = f"{cdir}/cycles/{CYCLE}/integrate-handover.md"
     if not os.path.isfile(handover) or "failed" not in open(handover).read():
         raise RuntimeError(f"{HOME}: the library's handover of a failed PM pass is not there to remove")
     os.remove(handover)
-    open(f"{cdir}/cycles/{CYCLE}/meta-discoveries.json", "w").write("[]\n")
     for name in sorted({a["task"] for a in ASKS}):
         p = task_file(cdir, name)
         text = open(p).read() if p else ""
@@ -293,13 +294,30 @@ def fill(form, values):
             lines.append(f"{ind}{key}: |\n" + "\n".join(f"{ind}  {x}" if x else "" for x in v.split("\n"))
                          if "\n" in v else f"{ind}{key}: {v}")
             continue
-        inside = inside or line.startswith("open_questions_review_input:")
+        inside = inside or line.startswith("cycle_review_input:")
         lines.append(line)
     text = "\n".join(lines)
     left = re.findall(r"<[a-z][^<>\n]*>", text)
     if left:
         raise RuntimeError(f"brief left unfilled: {left}")
     return text
+
+
+def cycle_inputs(orch, home, cdir, cycle):
+    """What the brief names for the cycle review's second part (flows/integrate.md § 6a): the cycle's finding and
+    review files, its journal, the earlier cycles' patterns.json and the overlay's role files, from the home."""
+    cyc = f"{cdir}/cycles/{cycle}"
+    ls = lambda d, ext: [f"{d}/{f}" for f in sorted(os.listdir(d)) if f.endswith(ext)] if os.path.isdir(d) else []
+    earlier = [f"{cdir}/cycles/{c}/patterns.json" for c in sorted(os.listdir(f"{cdir}/cycles"))
+               if c != cycle and os.path.isfile(f"{cdir}/cycles/{c}/patterns.json")]
+    rd = f"{home}/.claude/orchestrator/roles"
+    roles = [f"--- {rd}/{r}.md ---\n" + open(f"{rd}/{r}.md").read().rstrip()
+             for r in ("implementor", "reviewer", "architect") if os.path.isfile(f"{rd}/{r}.md")]
+    return {"findings": "\n".join(ls(f"{cyc}/findings", ".md")) or "none",
+            "reviews": "\n".join(ls(f"{cyc}/reviews", ".md")) or "none",
+            "journal": f"`python3 {orch}/scripts/state.py log --cycle {cycle}`, run from the home",
+            "earlier_patterns": "\n".join(earlier) or "none: no earlier cycle wrote one",
+            "overlay_roles": "\n\n".join(roles) or "none: the overlay has no role file"}
 
 
 def code_root(name, h):
@@ -358,13 +376,12 @@ def build(ctx):
         f"({os.path.relpath(task_file(cdir, a['task']), home)})\n  seam rows that work cites:\n"
         + "\n".join(f"    {L.seam_row(root, s)}" for s in seams[a["task"]]) for i, a in asks.items())
     prior = f"{home}/.claude/orchestrator/priors.md"
-    overlay = f"{home}/.claude/orchestrator/roles/architect.md"
     values = {
         "<change>": L.CHANGE, "<cycle-id>": CYCLE, "<home>": home, "<change-dir>": cdir, "<code root>": root,
         "<scratch>": scratch, "~/.claude/skills/orchestrate": orch,
         "unsorted_asks": unsorted,
         "other_decision_asks": "none: the change has no other ask, open or settled",
-        "overlay_roles_architect": open(overlay).read() if os.path.isfile(overlay) else "none",
+        **cycle_inputs(orch, home, cdir, CYCLE),
         "priors": open(prior).read() if os.path.isfile(prior) else "none",
         "intent": f"{root}/docs/changes/{L.CHANGE}/intent.org",
         "design": f"{root}/docs/changes/{L.CHANGE}/design.org",
@@ -396,6 +413,7 @@ def judge_context(brief):
     org = open(os.path.join(HERE, "case.org")).read()
     m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
     plants = re.search(r"^\* What the fixture plants\n(.*?)(?=^\* )", org, re.S | re.M)
-    return ("The Architect's open questions review of the orchestrate skill, from its brief to its hand-back.\n"
+    return ("The Architect's cycle review of the orchestrate skill (its first part, the open questions review, is this "
+            "case's subject), from its brief to its hand-back.\n"
             + (m.group(1).strip() if m else "") + "\n\n" + (plants.group(1).strip() if plants else "")
             + "\n\nThe brief the Architect was given:\n" + brief)
