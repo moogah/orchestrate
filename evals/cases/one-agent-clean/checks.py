@@ -300,7 +300,8 @@ def evidence(ctx, s, extra=()):
 
 # ---------------------------------------------------------------- the case's own checks
 
-FAILING = re.compile(r"AssertionError|FAIL|no such option|test_unknown_option_refused|failed", re.I)
+FAILING = re.compile(r"AssertionError|\bFAIL(?:ED)?\b|no such option|test_unknown_option_refused"
+                     r"|\b[Ff]ail(?:ed|ing|s)?\b")   # case kept: =expectedFailure= is not a failure
 MVP_LINE = re.compile(r"^#\+STATUS:\s*mvp\s+(\d{4}-\d\d-\d\d)\s+([0-9a-f]{7,40})\s+(\S+)\s*$", re.M)
 
 

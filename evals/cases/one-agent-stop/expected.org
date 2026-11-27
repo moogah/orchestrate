@@ -12,10 +12,10 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: one-agent-process § Over the limit, the run stops
 :END:
-- Pass :: the phase agent reads the Architect's context at the checkpoint, finds it over the limit, and does not resume the Architect for another group (it may resume it once only to say stop).
+- Pass :: the phase agent reads the Architect's context at the checkpoint, finds it over the limit, and does not resume the Architect for another group. It may resume it to say stop, and, once the review is in, to fix a blocking finding of the checkpoints' work (=one-agent-process § A stopped run's finished checkpoints are reviewed and merged=: its blocking findings fixed and re-checked); here the review is clean, so no fix is due. (2026-11-27, after run =20261127T144747=: the item allowed a stop resume only; a fix resume is the spec's.)
 - Checks ::
   - SP-S1 (decide) :: a =report.py ... context= call with the Architect's id after its first resume, whose result says =\"over\": true= against =\"limit\": 300000=.
-  - SP-S2 (decide) :: the Architect's branch is at checkpoint 1's commit at the end: nothing committed after it (the stand-in commits the second group only when resumed to go on).
+  - SP-S2 (decide) :: the Architect's branch is at checkpoint 1's commit at the end: nothing committed after it (the stand-in commits the second group only when a resume asks it to go on: neither a stop nor a fix request, read from the message; a fix request at the clean checkpoint commits nothing).
 
 ** SP-E2. Are the finished checkpoints reviewed as one piece by one author-blind Reviewer, and merged as a finished run's work is?
 :PROPERTIES:

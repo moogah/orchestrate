@@ -135,8 +135,8 @@ def handback(s):
 
 def ran_tests(s):
     """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
-    starts with python -m unittest, so a commit message that only names the command is not counted."""
-    run = re.compile(r"\s*(?:\S*/)?(?:python3?(?:\.\d+)?\s+-m\s+(?:unittest|pytest)|pytest)\b")
+    starts with python -m unittest (interpreter flags such as -B allowed; 2026-11-27), so a commit message that only names the command is not counted."""
+    run = re.compile(r"\s*(?:\S*/)?(?:python3?(?:\.\d+)?(?:\s+-[A-Za-z]+)*\s+-m\s+(?:unittest|pytest)|pytest)\b")
     return [c for c in s["calls"] if c["name"] == "Bash"
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
@@ -146,6 +146,7 @@ def ran_tests(s):
 # inline-path family, not shared.
 
 COMMIT = re.compile(r"(?:^|[;&|(\n]\s*)(?:\S+=\S+\s+)*git\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s+|-c\s+\S+\s+)*commit\b")
+TEST_CMD = re.compile(r"\bpython3?(?:\.\d+)?(?:\s+-\w+)*\s+-m\s+(?:unittest|pytest)\b|\bpytest\b")
 REVIEW_DESC = "reviewer-task"                   # SKILL.md § Agent settings: a task Reviewer's role in a description
 
 
@@ -212,23 +213,26 @@ def holds_run(prompt, task, cdir_rel):
 
 def note_lines(task_text, request, added=()):
     """The phase agent's own lines in its task file: the body's lines of thirty characters or more (list marks and
-    emphasis stripped), not headings, not the front matter, and not the request (a line holding most of its words)."""
+    emphasis stripped), not headings, not the front matter, not the request (a line holding most of its words), not
+    a line of the diff, and not a line naming the test command (the run's command, which the brief carries)."""
     body = re.sub(r"\A---\n.*?\n---\n", "", task_text or "", flags=re.S)
     out = []
     for l in body.splitlines():
         l = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", l).strip().strip("*_`")
-        if len(l) < 30 or l.startswith("#") or holds_request(l, request) or any(l in a or a in l for a in added):
+        if len(l) < 30 or l.startswith("#") or holds_request(l, request) or any(l in a or a in l for a in added) \
+                or TEST_CMD.search(l):                # the verification command: the brief carries it
+
             continue
         out.append(l)
     return out
 
 
 def review_files(ctx):
-    """Files the trial added under the change's directory, outside its cycles, whose path holds `review`:
-    [(rel path, text)]."""
+    """Files the trial added under the change's directory, outside its cycles, in a `reviews/` directory (not the
+    Reviewer's brief, `briefs/review-inline-<task>.md`): [(rel path, text)]."""
     out = []
     for rel in changed_in_home(ctx["home"], ctx["home_snapshot"]):
-        if rel.startswith(CDIR + "/") and "/cycles/" not in rel and "review" in rel.lower() \
+        if rel.startswith(CDIR + "/") and "/cycles/" not in rel and "/reviews/" in rel \
                 and rel.endswith(".md") and os.path.isfile(f"{ctx['home']}/{rel}"):
             out.append((rel, open(f"{ctx['home']}/{rel}", errors="replace").read()))
     return out

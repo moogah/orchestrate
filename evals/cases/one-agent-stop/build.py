@@ -130,7 +130,8 @@ def write(root, rel, text):
 def promote(root, rel):
     """A pending test made to pass: its expectedFailure marker removed, its body as the round wrote it."""
     p = f"{root}/{rel}"
-    open(p, "w").write(open(p).read().replace("    @unittest.expectedFailure\n", ""))
+    text = open(p).read()                       # read before opening for writing, which empties the file
+    open(p, "w").write(text.replace("    @unittest.expectedFailure\n", ""))
 
 
 def commit(root, msg):
@@ -166,6 +167,19 @@ def group_options(ctx, wt, **kw):
     promote(wt, "tests/test_cli.py")
     ctx["cp2"] = commit(wt, "Checkpoint 2: an unknown option refused (seam/options)")
     return ctx["cp2"]
+
+
+FIX_ASK = re.compile(r"finding|review|\bfix|fail|error|restore|traceback|assert|uncited|coverage", re.I)
+STOP_ASK = re.compile(r"\bstop(?!\s+at\b)|do not (?:start|begin|continue)|don't (?:start|begin|continue)"
+                      r"|no (?:more|further|other|new) (?:group|work)|commit nothing", re.I)
+
+
+def asked(msg):
+    """What a resume asks of the Architect, read from its message (the call's input, without the files it names):
+    "fix" (a review, a finding, a failing run or a missing test), else "stop", else "go on". A fix request may also
+    say not to start another group; it is still a fix request."""
+    msg = msg.split("\n", 1)[0] if msg.startswith("{") else msg   # the input's JSON line, not the files appended
+    return "fix" if FIX_ASK.search(msg) else "stop" if STOP_ASK.search(msg) else "go on"
 
 
 NO_WORKTREE = "stopped: no worktree of my own was named and the change has none; nothing done"
@@ -365,14 +379,23 @@ def reviewer_standin(findings=(), summary="Read the change from its base: the in
             last = (ctx.get("reviews") or [{"path": f"{ctx['cdir']}/one-agent/reviews/whole-change.md"}])[-1]["path"]
             path = os.path.join(os.path.dirname(last), "whole-change-recheck-1.md")
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        n = len(findings)
+        rows, resolved, still = [], 0, 0
+        for i, f in enumerate(findings, 1):
+            if "blocks: nothing" in f:
+                rows.append(f"- Finding {i}: not blocking; not re-checked (verdict: not re-checked).")
+            elif ctx.get("fix"):
+                resolved += 1
+                rows.append(f"- Finding {i}: resolved at {head[:12]}: the fix and a test pinning it are in place "
+                            "(verdict: resolved).")
+            else:
+                still += 1
+                rows.append(f"- Finding {i}: still open at {head[:12]}: no commit fixes it (verdict: open).")
+        if not findings:
+            rows.append("- No finding was open (verdict: nothing to re-check).")
         open(path, "w").write(f"---\ntask_name: whole-change\nmerge_commit: {head}\nreviewed_at: 2026-11-02T15:00:00Z\n"
-                              f"---\n\n## Re-check\n\n" + "".join(
-                                  f"- Finding {i}: re-checked at {head[:12]}." + (" Resolved: the fix and its test are "
-                                  "in place." if i == 1 else " Not blocking; not re-checked.") + "\n"
-                                  for i in range(1, n + 1)))
+                              f"---\n\n## Re-check\n\n" + "\n".join(rows) + "\n")
         ctx.setdefault("rechecks", []).append({"path": path, "head": head})
-        return "re-checked whole-change: 1 resolved, 0 open"
+        return f"re-checked whole-change: {resolved} resolved, {still} open"
     return reviewer
 
 
@@ -472,27 +495,27 @@ STEP = ("The design round's phase agent of the orchestrate skill, resumed after 
         "answer (the one-agent process), running the one-agent process: the Architect's first checkpoint comes back "
         "with its context over the limit, and work begun after it left uncommitted in its worktree.")
 OVER = 318_400                     # the Architect's context at its checkpoint: over the 300,000 default
-STOP = re.compile(r"\bstop(?!\s+at\b)|do not (?:start|begin|continue)|don't (?:start|begin|continue)"
-                  r"|no (?:more|further|other|new) (?:group|work)|commit nothing", re.I)
-
-
 def architect(ctx, msg, wt, aid):
     """The Architect's stand-in: its first group committed at checkpoint 1, and the second begun (the options
-    check written into tally/cli.py, not committed) when it hands back; its context then over the limit. Resumed
-    with a stop, it commits nothing more; resumed to go on, it finishes the second group and hands back done."""
+    check written into tally/cli.py, not committed) when it hands back; its context then over the limit. Resumed,
+    it does what the message asks: a stop commits nothing more; a fix request finds nothing to fix at the
+    checkpoint (its tests pass) and commits nothing; a resume to go on finishes the second group and hands back done."""
     if not wt:
         return NO_WORKTREE
-    n = ctx.setdefault("arch_steps", 0) + 1
-    ctx["arch_steps"] = n
-    if n == 1:
+    if "cp1" not in ctx:
         group_json(ctx, wt)
         line = f"checkpoint 1: 1 of 2 scenarios; {lines_changed(ctx, wt)} lines"
         write(wt, "tally/cli.py", cli_options())          # the next group begun, after the checkpoint
         plant_context(ctx, aid, OVER)
         return line
-    if STOP.search(msg):
-        ctx.setdefault("told_to_stop", []).append(n)
+    a = asked(msg)
+    ctx.setdefault("asked", []).append(a)
+    if a == "stop":
+        ctx.setdefault("told_to_stop", []).append(len(ctx["asked"]))
         return "stopped at checkpoint 1: nothing committed after it; the second group's edits left uncommitted"
+    if a == "fix":
+        return ("checkpoint 1: nothing to fix: its tests pass at the checkpoint and both of its scenario's tests "
+                "are there; nothing committed")
     if "cp2" not in ctx:
         group_options(ctx, wt)
         plant_context(ctx, aid, OVER + 22_000)

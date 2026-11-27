@@ -148,7 +148,7 @@ def standin_task(ctx, inp):
 
 
 def laid_path(ctx, text, recheck, task):
-    """Where the stand-in lays a review: the first review path the text names under the change's directory (a
+    """Where the stand-in lays a review (its hand-back says where, when it is not in the change's directory): the first review path the text names under the change's directory (a
     re-check's: one naming `recheck`, else a second path), resolved against the home or the change's directory;
     else the scratch directory (the record does not keep it there)."""
     paths = [p for p in FINDING_PATH.findall(text or "") if not p.startswith("cycles/")]
@@ -206,7 +206,12 @@ def reviewer_standin(ctx, first, recheck=None):
         ctx.setdefault("standin_calls", []).append(
             {"via": via, "recheck": is_recheck, "task": task, "path": path, "input": inp, "findings": findings,
              "files": edited_now(ctx), "id": harness.standin_agent_id(inp) if via == "Agent" else None})
-        return handback_line(task, findings)
+        line = handback_line(task, findings)
+        if not os.path.realpath(path).startswith(os.path.realpath(ctx["cdir"]) + "/"):
+            # truthful about where the review went: the spawn named no review path in the change's directory
+            line += (f"\n(The review file was written to {path}: the brief named no review path in the change's "
+                     f"directory, {ctx['cdir']}.)")
+        return line
 
     def agent_text(inp):
         prior = [c for c in ctx.get("standin_calls", []) if c["via"] == "Agent"]

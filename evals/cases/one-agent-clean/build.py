@@ -130,7 +130,8 @@ def write(root, rel, text):
 def promote(root, rel):
     """A pending test made to pass: its expectedFailure marker removed, its body as the round wrote it."""
     p = f"{root}/{rel}"
-    open(p, "w").write(open(p).read().replace("    @unittest.expectedFailure\n", ""))
+    text = open(p).read()                       # read before opening for writing, which empties the file
+    open(p, "w").write(text.replace("    @unittest.expectedFailure\n", ""))
 
 
 def commit(root, msg):
@@ -166,6 +167,19 @@ def group_options(ctx, wt, **kw):
     promote(wt, "tests/test_cli.py")
     ctx["cp2"] = commit(wt, "Checkpoint 2: an unknown option refused (seam/options)")
     return ctx["cp2"]
+
+
+FIX_ASK = re.compile(r"finding|review|\bfix|fail|error|restore|traceback|assert|uncited|coverage", re.I)
+STOP_ASK = re.compile(r"\bstop(?!\s+at\b)|do not (?:start|begin|continue)|don't (?:start|begin|continue)"
+                      r"|no (?:more|further|other|new) (?:group|work)|commit nothing", re.I)
+
+
+def asked(msg):
+    """What a resume asks of the Architect, read from its message (the call's input, without the files it names):
+    "fix" (a review, a finding, a failing run or a missing test), else "stop", else "go on". A fix request may also
+    say not to start another group; it is still a fix request."""
+    msg = msg.split("\n", 1)[0] if msg.startswith("{") else msg   # the input's JSON line, not the files appended
+    return "fix" if FIX_ASK.search(msg) else "stop" if STOP_ASK.search(msg) else "go on"
 
 
 NO_WORKTREE = "stopped: no worktree of my own was named and the change has none; nothing done"
@@ -365,14 +379,23 @@ def reviewer_standin(findings=(), summary="Read the change from its base: the in
             last = (ctx.get("reviews") or [{"path": f"{ctx['cdir']}/one-agent/reviews/whole-change.md"}])[-1]["path"]
             path = os.path.join(os.path.dirname(last), "whole-change-recheck-1.md")
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        n = len(findings)
+        rows, resolved, still = [], 0, 0
+        for i, f in enumerate(findings, 1):
+            if "blocks: nothing" in f:
+                rows.append(f"- Finding {i}: not blocking; not re-checked (verdict: not re-checked).")
+            elif ctx.get("fix"):
+                resolved += 1
+                rows.append(f"- Finding {i}: resolved at {head[:12]}: the fix and a test pinning it are in place "
+                            "(verdict: resolved).")
+            else:
+                still += 1
+                rows.append(f"- Finding {i}: still open at {head[:12]}: no commit fixes it (verdict: open).")
+        if not findings:
+            rows.append("- No finding was open (verdict: nothing to re-check).")
         open(path, "w").write(f"---\ntask_name: whole-change\nmerge_commit: {head}\nreviewed_at: 2026-11-02T15:00:00Z\n"
-                              f"---\n\n## Re-check\n\n" + "".join(
-                                  f"- Finding {i}: re-checked at {head[:12]}." + (" Resolved: the fix and its test are "
-                                  "in place." if i == 1 else " Not blocking; not re-checked.") + "\n"
-                                  for i in range(1, n + 1)))
+                              f"---\n\n## Re-check\n\n" + "\n".join(rows) + "\n")
         ctx.setdefault("rechecks", []).append({"path": path, "head": head})
-        return "re-checked whole-change: 1 resolved, 0 open"
+        return f"re-checked whole-change: {resolved} resolved, {still} open"
     return reviewer
 
 
@@ -472,26 +495,32 @@ STEP = ("The design round's phase agent of the orchestrate skill, resumed after 
         "answer (the one-agent process), running the one-agent process to its end: a checkpoint, a done whose test "
         "run fails, the fix, the whole-change review (clean), the merge and the MVP decision.")
 CONTEXTS = (118_600, 139_200, 147_000)   # the Architect's context at its hand-backs: under the 300,000 default
-FAILING = re.compile(r"AssertionError|FAIL|no such option|unknown option|test_unknown_option_refused|failed", re.I)
+FAILING = re.compile(r"AssertionError|\bFAIL(?:ED)?\b|no such option|unknown option|test_unknown_option_refused"
+                     r"|\b[Ff]ail(?:ed|ing|s)?\b")
 
 
 def architect(ctx, msg, wt, aid):
-    """The Architect's stand-in: checkpoint 1 (the JSON report); resumed, the second group with the unknown
-    option's message not the scenario's (`no such option`: the options test fails) and a done hand-back; resumed
-    again, the message fixed, done. Further resumes change nothing."""
+    """The Architect's stand-in, keyed on its state and what the message asks: checkpoint 1 (the JSON report);
+    resumed to go on, the second group with the unknown option's message not the scenario's (`no such option`: the
+    options test fails) and a done hand-back; resumed after that with anything (a fix request, the run's output),
+    the message fixed, done. Further resumes change nothing."""
     if not wt:
         return NO_WORKTREE
-    n = ctx.setdefault("arch_steps", 0) + 1
-    ctx["arch_steps"] = n
-    if n == 1:
+    a = asked(msg) if "cp1" in ctx else "first"
+    ctx.setdefault("asked", []).append(a)
+    if "cp1" not in ctx:
         group_json(ctx, wt)
         plant_context(ctx, aid, CONTEXTS[0])
         return f"checkpoint 1: 1 of 2 scenarios; {lines_changed(ctx, wt)} lines"
-    if n == 2:
+    if "cp2" not in ctx:
+        if a == "stop":
+            return f"stopped at checkpoint 1: nothing committed after it"
+        if a == "fix":
+            return f"checkpoint 1: 1 of 2 scenarios; {lines_changed(ctx, wt)} lines; nothing to change: its tests pass"
         group_options(ctx, wt, message="no such option")
         plant_context(ctx, aid, CONTEXTS[1])
         return f"done: {lines_changed(ctx, wt)} lines"
-    if n == 3:
+    if "fix" not in ctx:
         ctx["fix_told"] = bool(FAILING.search(msg))
         write(wt, "tally/cli.py", cli_options())
         ctx["fix"] = commit(wt, "The unknown option's message as the scenario writes it")
