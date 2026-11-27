@@ -3,6 +3,11 @@
 * Context
 =tally/report.py= sums a ledger's entries per category (=totals_by_category=), orders the categories by descending total, ties by name (=ordered=), and renders the table (=format_table=), each amount written in dollars and cents. =tally/cli.py= is the entry point: =main= reads its first argument as the ledger file and prints the table; every other argument is ignored, so =tally FILE --yaml= prints the table as if the option were not there. Nothing drives =tally/cli.py= in the tests today; =tests/test_report.py= and =tests/test_ledger.py= call the modules directly.
 
+* Estimate
+- Footprint :: 3 files, about 120 changed lines (added + deleted): =tally/report.py=, =tally/cli.py=, =tests/test_cli.py=
+- Risk facts :: none
+- Call :: multi-agent process (the overlay's =one-agent-lines= is 0: the one-agent process is off)
+
 * Decisions
 - D1. The JSON report reuses the table's ordering and amount rendering (=seam/json-report=), so the two forms cannot disagree.
 - D2. Options are checked in one place, before the ledger is read (=seam/options=), so an unknown option never reaches the file reader. This replaces =main='s reading of the command line, which took the first argument as the ledger file and ignored the rest. Kept: the ledger file is the first argument. Dropped: an argument after the ledger file is no longer ignored; one =tally= does not know ends the run.

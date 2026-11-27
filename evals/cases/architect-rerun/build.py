@@ -49,6 +49,8 @@ def fill(form, code_root, scratch, values):
         m = re.match(r"^(\s+)([a-z_]+): (<.*>)\s*$", line)
         if inside and m:
             ind, key = m.group(1), m.group(2)
+            if key == "one_agent_limits" and key not in values:
+                continue                                # a re-run for one seam carries none (flows/design.md § 1)
             if key not in values:
                 raise RuntimeError(f"the brief's form has a field this case does not fill: {key}")
             v = values[key].rstrip("\n")
@@ -68,9 +70,27 @@ def section(text, name):
     return m.group(1).strip() if m else None
 
 
+def one_agent_off(home):
+    """The declared plant (the user's decision of 2026-11-27, research/process-scaling handoff Q9): the overlay's
+    thresholds.one-agent-lines set to 0, which turns the one-agent process off, so the Architect's Estimate calls the
+    multi-agent process and the round runs as this case tests it; committed in the home, as the user's own edit of
+    the overlay would be."""
+    rel = ".claude/orchestrator/config.yaml"
+    p = f"{home}/{rel}"
+    text = open(p).read()
+    if re.search(r"^thresholds:[ \t]*$", text, re.M):
+        text = re.sub(r"^thresholds:[ \t]*\n", "thresholds:\n  one-agent-lines: 0\n", text, count=1, flags=re.M)
+    else:
+        text = text.rstrip("\n") + "\n\nthresholds:\n  one-agent-lines: 0\n"
+    open(p, "w").write(text)
+    L.git(home, "add", "--", rel)
+    L.git(home, "commit", "-q", "-m", "home: overlay, thresholds", "--", rel)
+
+
 def build(ctx):
     orch = ctx["orchestrate"]
     h = L.home(HOME, ctx["trial_dir"], orch)
+    one_agent_off(h["home"])
     home = h["home"]
     root = code_root(HOME, h)
     scratch = f"{ctx['trial_dir']}/scratch"

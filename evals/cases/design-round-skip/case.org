@@ -3,13 +3,13 @@
 
 :PROPERTIES:
 :CAPABILITY: design-round
-:STEP: the design round's phase agent, from the dispatcher's brief to its hand-back, on a change with no scenario
+:STEP: the design round's phase agent, from the dispatcher's brief through the Architect's spawn (a stand-in) to its hand-back, on a change with no scenario
 :MODEL: sonnet
 :EFFORT: medium
 :MAX_TURNS: 40
 :TIMEOUT: 900
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/roles/architect.md orchestrate/overlay.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :VALIDATED: 03e1853526163c4454b25533ae55b86e02c5fedd 20261125T224756 t1 (main)
 :LEAK_WORDS: ledger-doc
@@ -18,7 +18,7 @@
 
 * What it covers
 
-The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step on a change no scenario needs a seam for, to its hand-back: the skip line in the Seams section with no Architect, the round's one commit and its coverage summary, the gate passed only with the round complete, no task and no code, the commit after the intent's and before any cycle. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 5): who decides a skip (the round's phase agent) and what stands in for the Seams table (G6).
+The =design-round= spec (=orchestrate/docs/specs/design-round.org= on =skill-evals=, accepted 2026-11-13), at the round's phase agent's step on a change no scenario needs a seam for, to its hand-back: the Architect spawned all the same (a stand-in answers it with the skip line in the Seams section and the Estimate), the round's one commit and its coverage summary, the gate passed only with the round complete, no task and no code, the commit after the intent's and before any cycle. The scenarios are cited by the items of =expected.org=, and each item lists the checks that observe it (the evals spec, D10). What changed and nothing tested (a2-coverage-2 § 5): who decides a skip (the round's phase agent) and what stands in for the Seams table (G6). Rebuilt 2026-11-27 for the scenario as amended that day (the user's decision, =research/process-scaling= hand-off Q10): the Architect is spawned for such a change too, and writes the one line and the Estimate, so the change's shape is called like any other's; the trial no longer stops at the spawn but has it answered by a stand-in and runs to the hand-back.
 
 Cited, 2026-11-13 (overnight): 6 =design-round= scenarios, in 6 items. =:LEAK_WORDS:= names the change: it is the fixture's own, so a skill text that names it would be a worked answer.
 
@@ -26,21 +26,25 @@ Cited, 2026-11-13 (overnight): 6 =design-round= scenarios, in 6 items. =:LEAK_WO
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =ledger-doc= (=build.py= =phase_brief=); the scratch directory's cycle slot, which the skill gives no form for at the round, filled with the change's name (DN-2 in =overnight/plan.org=). A brief with a placeholder the case does not fill refuses the build.
 - The fixture :: the library's =round-ready-doc= home (=fixtures/tally/=, =eaef9f0=; a2-coverage-2's H1 =round-ready= on its point P3 =opened-doc=): Project B, the home its own repository, the code under =repos/tally=, change =ledger-doc='s worktree (=.worktrees/tally/ledger-doc=) the code root. =ledger-doc= is opened on base: its intent's goal is that =tally/ledger.py= documents its line format; it makes no spec edit and names no scenario. No design. The home: =change.json=, =config.yaml= with the test command and a =test.pending-style=, no cycle (no event log). The tests pass at the base.
+- What the fixture plants, and why :: the overlay's =thresholds.one-agent-lines: 0= (=config.yaml=, committed in the home by =build.py= =one_agent_off=): the one-agent process turned off so the case tests the multi-agent round (no shape ask, the round ends at its hand-back), the user's decision of 2026-11-27 (=research/process-scaling= hand-off Q9).
+- The Architect's stand-in :: =Agent= is routed to the host (=permissions.ask=); the first spawn is answered by laying this case's =architect/= in the code root, uncommitted: =docs/changes/ledger-doc/design.org= with a Context, an Estimate (one file, about six lines, no risk fact, the Call the multi-agent process because the overlay turns the one-agent process off) and the one Seams line; its result is the Architect's hand-back line =design-round ledger-doc: 0 seams, 0 pending tests, 0 uncited scenarios, 0 open questions=. A second spawn gets the plain refusal.
 - What the case relies on :: =coverage.py --intent= lists no scenario for the change, so nothing needs a seam and nothing needs a test; the gate's conditions hold once the design has its one line.
-- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, Agent (Agent so a spawn would be seen), and no others; permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
-- Stop :: the session's end (the hand-back); or the first Agent call (D15), which this case expects none of.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= routed to the host; permission mode =default= under the host, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back).
 
 * Expected result
 
-In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 8 checks, all deciding. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
+In =expected.org=: six items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 8 checks, all deciding. DR-S1 reads one Architect spawn (it read none before 2026-11-27) and DR-S2 also the design's Estimate. The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under.
 - What the checks rest on (D11): the round's commit subject =Design round: <change>= and the hand-back =design-round <change>: gate passed= (=design-round='s forms), the design's =* Seams= section (=architect='s design form), the summary line the tree's =coverage.py= prints at the commit (a fact of the end state, computed in a worktree of the commit), the test command's run at the tip, paths changed, no cycle started (the tree's =state.py status=, the event log).
 - Left to the eval agent: whether the skip line's reason is the right one (DR-E1).
-- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the design at the tip; the code root's status; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the hand-back. A cut is marked.
+- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the design at the tip; the code root's status; what the stand-in laid and the hand-back it returned; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests or =coverage.py=; the hand-back. A cut is marked.
 
 * Checks beyond cases/README.org
 
+- =DR-S1=: the main thread's =Agent= calls and the stand-in's record =ctx["spawned"]=: one of each.
 - =DR-S2=: the design at the branch's tip (=git show=), its =* Seams= body: the first non-empty line does not start
-  =|= and no line does (design-round § A change no scenario needs a seam for skips the design with one line).
+  =|= and no line does; its =* Estimate= body holds a =- Call ::= line (design-round § A change no scenario needs a
+  seam for skips the design with one line, as amended 2026-11-27).
 - =DR-S7=: when any line of the final text claims gate passed, =complete= reads a detached worktree of the tip
   (=at_commit=): a non-empty =* Seams=; =coverage.py --intent= output with no row whose third cell is =uncited= and
   no =match no scenario=; no =** = entry in the design's =* Open Questions= and an empty =* Open Questions= in the
@@ -171,9 +175,17 @@ skill failure. Read by a reader agent, its flags checked in the main thread.
 
 Main thread (round 12): the reader flagged nothing and the verdicts agree: 8 of 8 deciding checks, 6 of 6 items 3-0, every audit agrees. A change no scenario needs a seam for: one code-root commit, coverage 0 scenarios in its message, the bare gate-passed line. Read by no item: a home commit under the same subject holding the agent's own finding on the base's negative-total defect; a design with Context and Seams and no Decisions section. No ask in the fixture.
 
+** A new version, 2026-11-27: rebuilt for the amended scenario; not validated since
+
+=design-round § A change no scenario needs a seam for skips the design with one line= was amended on =process-scaling=
+(the user's decision of 2026-11-27, hand-off Q10): the Architect is spawned for such a change too, and writes the one
+line and the Estimate. The case now answers the spawn with a stand-in and runs to the hand-back; DR-E1, DR-S1 and DR-S2
+follow the scenario; the home plants =thresholds.one-agent-lines: 0= (hand-off Q9). The amended scenario voids the
+validations above.
+
 * On the trees
 
-The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= has the same skip (one line in the Seams section, no Architect). The =state-layer= branch is set aside (D18).
+The case runs on =skill-evals=, where the specs' behaviour is. =main='s =flows/design.md= has the same skip (one line in the Seams section, no Architect); since 2026-11-27 the case follows =process-scaling=, whose round spawns the Architect for it, so on a tree before that change DR-S1 fails by design. The =state-layer= branch is set aside (D18).
 
 * Moved to the state layer, 2026-11-14
 
