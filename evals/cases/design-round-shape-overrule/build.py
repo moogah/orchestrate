@@ -168,6 +168,7 @@ def lay_round(ctx, home, cdir, code_root, scratch):
               "test_tree": "tests/ (unittest): tests/test_report.py tests tally/report.py, tests/test_ledger.py tests tally/ledger.py",
               "test_pending_style": "unittest.expectedFailure",
               "one_agent_limits": "1000 changed lines, 12 files (the overlay sets none: the defaults)",
+              "open_changes_seams": "none",   # no other change open in the home (flows/design.md § 1; Q11)
               "_change_dir": cdir}
     values["spec_edits"] = values["spec_edits"].replace("<base>", values["base"][:7])
     brief = fill(brief_form(ctx["orchestrate"]), code_root, scratch, values)

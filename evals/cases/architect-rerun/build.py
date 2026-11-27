@@ -49,7 +49,7 @@ def fill(form, code_root, scratch, values):
         m = re.match(r"^(\s+)([a-z_]+): (<.*>)\s*$", line)
         if inside and m:
             ind, key = m.group(1), m.group(2)
-            if key == "one_agent_limits" and key not in values:
+            if key in ("one_agent_limits", "open_changes_seams") and key not in values:
                 continue                                # a re-run for one seam carries none (flows/design.md § 1)
             if key not in values:
                 raise RuntimeError(f"the brief's form has a field this case does not fill: {key}")

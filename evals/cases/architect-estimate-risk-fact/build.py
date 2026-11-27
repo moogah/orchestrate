@@ -103,6 +103,7 @@ def build(ctx):
                      "tally/ledger.py; no test drives tally/cli.py",
         "test_pending_style": "unittest.expectedFailure",
         "one_agent_limits": LIMITS_TEXT,
+        "open_changes_seams": "none",   # no other change open in the home (flows/design.md § 1; Q11)
         "_change_dir": cdir,
     }
     brief = fill(brief_form(ctx["orchestrate"]), code_root, scratch, values)
