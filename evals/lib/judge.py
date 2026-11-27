@@ -13,6 +13,13 @@ MODEL, EFFORT = "claude-opus-5-5", "high"
 JUDGE_SETTINGS = {**harness.skill_overrides_off(), "permissions": {"defaultMode": "dontAsk"}}
 
 
+def parse_json(text):
+    """The JSON object in a judge's final text, {} when there is none. Read with strict=False: a judge that quotes
+    the trial's text may carry a raw tab or newline inside a string, which strict JSON refuses (round 12: three
+    judgings lost in 171 trials)."""
+    m = re.search(r"\{.*\}", text or "", re.S)
+    return json.loads(m.group(0), strict=False) if m else {}
+
 def load_rubric(path):
     """An org rubric: each `** <id>. <question>` heading with a property drawer and a `- Pass ::` line."""
     text = open(path).read()
@@ -68,10 +75,9 @@ def judge_once(items, artifact, context, log):
     shutil.rmtree(cwd, ignore_errors=True)
     s = harness.read_stream(log)
     text = s["final_text"] or ""
-    m = re.search(r"\{.*\}", text, re.S)
     got = {}
     try:
-        got = {x["id"]: x for x in json.loads(m.group(0))["items"]} if m else {}
+        got = {x["id"]: x for x in parse_json(text)["items"]}
     except Exception:
         got = {}
     out = [{"id": it["id"], "verdict": got.get(it["id"], {}).get("verdict", "unparsed"),
@@ -161,9 +167,8 @@ def evaluate_once(items, evidence, context, checks, log, responses=()):
                        settings=JUDGE_SETTINGS)
     shutil.rmtree(cwd, ignore_errors=True)
     s = harness.read_stream(log)
-    m = re.search(r"\{.*\}", s["final_text"] or "", re.S)
     try:
-        got = json.loads(m.group(0)) if m else {}
+        got = parse_json(s["final_text"] or "")
     except Exception:
         got = {}
     gi = {x.get("id"): x for x in got.get("items", [])}
