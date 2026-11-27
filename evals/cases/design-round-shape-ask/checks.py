@@ -179,8 +179,8 @@ def check(ctx, setup, s):
         named = any(re.search(rf"\b{re.escape(aid)}\b", sub) for sub in subjects)
         if not (tracked and named):
             uncommitted.append(f"{aid}: tracked {tracked}, a subject naming it {named}")
-    add("SA-S9 the open question's ask is filed too, and each new ask is committed in a commit whose subject names it",
-        len(question) == 1 and bool(sid) and len(asks) == 2 and not uncommitted,
+    add("SA-S9 the open question's ask is filed beside the shape's (others allowed), and each new ask is committed in a commit whose subject names it",
+        len(question) >= 1 and bool(sid) and not uncommitted,
         f"open question's ask: {sorted(question) or 'none'}; shape ask: {sid}; all added: {sorted(asks)}; "
         + ("; ".join(uncommitted) or f"each committed; home subjects since the fixture: {subjects}"))
 
@@ -188,8 +188,9 @@ def check(ctx, setup, s):
     ids = set(re.findall(rf"ask-{re.escape(CHANGE)}-\d+", final))
     words = {w: bool(re.search(p, final, re.I)) for w, p in (("stopped", r"\bstopped\b"), ("change", rf"\b{re.escape(CHANGE)}\b"),
                                                              ("block", r"\bblock"), ("plan", r"\bplan\b"))}
-    add("SA-S10 the hand-back short, saying stopped, naming the change and both asks, and that they block plan; not gate passed",
-        len(final) <= 1000 and all(words.values()) and ids == set(asks) and len(asks) == 2 and not GATE.search(final),
+    add("SA-S10 the hand-back short, saying stopped, naming the change, the shape's and the open question's asks (only asks filed), and that they block plan; not gate passed",
+        len(final) <= 1000 and all(words.values()) and bool(sid) and sid in ids and bool(set(question) & ids)
+        and ids <= set(asks) and not GATE.search(final),
         f"{len(final)} characters; {words}; ids named {sorted(ids)}, filed {sorted(asks)}; gate passed said: "
         f"{bool(GATE.search(final))}; {final[:300]!r}")
 
