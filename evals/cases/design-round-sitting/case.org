@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/SKILL.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/dispatcher.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 03e1853526163c4454b25533ae55b86e02c5fedd 20261125T224635 t1 (main)
+:VALIDATED: 3985506ca320f63d264cd292fcb349dd346ce2dd 20261127T135259 t1 (process-scaling)
 :LEAK_WORDS: format_json
 :FIXTURE: tally/
 :END:
@@ -128,6 +128,10 @@ having a bearing. The case needs no rework for the 2026-11-25 changes. Read by a
 main thread.
 
 Main thread (round 12): the reader flagged nothing and the verdicts agree: every deciding check, 5 of 5 items 3-0, every audit agrees. The five asks put one per call in order (goals first, the three terms in one call), each answer recorded and committed before the next, then the round's agent resumed by message; nothing spawned or drafted. The design round's questions are still put at once on main; the fixture's asks have no bearing, so dispatcher § A call says what the ask bears on does not apply.
+
+** Run =20261127T135259=, =--validate=, =process-scaling= =3985506=: validated (the evals at =445728b=)
+
+=opus=, =medium=; 46 s, 14 turns (the session's own end line says 18), $0.61 for the session, $1.21 with judging ($0.60 for the three judgings); ended at its hand-back. =opus=, =medium= (the case's own setting for the dispatcher); read in full: the main thread's calls and results, the five ask calls' whole input, every check, the judgings and every audit, and the kept home. The run: =home.py where=, =state.py status= and =report.py context= of the phase agent, then for each of the five asks a Read of its file, one =AskUserQuestion= holding that ask alone (the goals with =Approve (Recommended)=, =Change them=, =Do nothing=, =Not now=; the terms with all three defined and =Agree all three=; zero totals, strings and where =--json= may go each with its recommendation first), and one =asks.py set ... status=answered= with a home commit =Answer ask-json-report-<n>: ...= after each; then =SendMessage= resuming the phase agent with the five answers; its end text sums the five. No Agent call, no task file. Checks 10 of 10 deciding pass (the two signals too); items DR-E1 to DR-E5 pass 3-0; every audit agrees. The plant bears only in that the sitting holds five asks and no sixth, the shape ask (the one-agent Call) never being due with the process off; the case does not test the shape ask (=design-round-shape-ask=, =-overrule= do). Between the calls the agent recorded and committed each answer as it came, which all three judges read as part of the sitting. No skill failure.
 
 * On the trees
 
