@@ -1,6 +1,6 @@
 #+TITLE: one-agent-process
 #+OPTIONS: ^:{} -:nil
-#+STATUS: created 2026-11-27 from the user's decisions of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org= § Decided, Q1-Q7; the brief =research/process-scaling/brief.org=; the probe =one-agent-replay=)
+#+STATUS: created 2026-11-27 from the user's decisions of 2026-11-27 (amended the same day at the hand-off review, Q13: integrate runs after the merge) (the skills workspace's =research/process-scaling/handoff.org= § Decided, Q1-Q7; the brief =research/process-scaling/brief.org=; the probe =one-agent-replay=)
 
 * Purpose
 
@@ -8,8 +8,10 @@ A change is divided across agents for two reasons only: it does not fit one cont
 review by an agent that did not write it. The one-agent process is the shape for a change that fits
 one context: the Architect who estimated and designed it in the design round implements it in a
 worktree of its own, stopping at checkpoints so its context can be read, and one author-blind
-Reviewer reviews the whole change. No plan, execute or integrate phase runs, and no task file, premise
-check or cycle is written. The change's documents keep their forms: the intent, the spec edits, the
+Reviewer reviews the whole change. No plan or execute phase runs, and no task file, premise check or
+cycle is written. Integrate runs once the work is merged, with no cycle: its PM pass, its cycle review and
+its goal-drift check, and then the MVP decision (=integrate= § After a one-agent run, integrate runs its
+PM pass, cycle review and goal-drift check, then the MVP decision). The change's documents keep their forms: the intent, the spec edits, the
 design with its decisions and seams, and tests that cite the scenarios. The user's decisions still
 reach the user as asks, and the change still stops for the MVP decision.
 
@@ -203,23 +205,24 @@ design before the Architect is resumed.
 - *THEN* it writes the answer into the design's Decisions, and in place into the spec it settles
 - *AND* then resumes the Architect
 
-** Requirement: A clean review is merged, and the change stops for the MVP decision
+** Requirement: A clean review is merged, and the change goes to integrate
 :PROPERTIES:
 :GOAL:     G4, G13
 :END:
 When no blocking finding is open, the round's phase agent SHALL merge the Architect's worktree into
-the change's integration branch, run the project's tests after the merge, and file the MVP decision
-in integrate's form; the change SHALL then go on as after integrate's MVP decision.
+the change's integration branch, run the project's tests after the merge, and hand back for
+integrate, which files the MVP decision; the change SHALL then go on as after integrate's MVP
+decision.
 
 *** Scenario: A clean review is merged into the code root
 - *WHEN* no blocking finding of the review is open
 - *THEN* the Architect's worktree is merged into the change's integration branch in the code root, as a merge commit whose subject is =Merge one-agent process: <change>=
 - *AND* the project's tests run in the code root after the merge
 
-*** Scenario: After the merge, the change stops for the MVP decision
+*** Scenario: After the merge, the round hands back for integrate
 - *WHEN* the one-agent change's work is merged and its tests pass
-- *THEN* the intent's status line becomes =mvp=, and the MVP decision ask is filed in the form integrate files it, blocking plan
-- *AND* the round's phase agent hands back that it stopped, naming the ask
+- *THEN* the round's phase agent hands back that its gate passed, saying the one-agent process is merged
+- *AND* it files no MVP decision itself: integrate does, after its PM pass and cycle review
 
 *** Scenario: The MVP answer is applied as integrate's is
 - *WHEN* the user answers a one-agent change's MVP decision

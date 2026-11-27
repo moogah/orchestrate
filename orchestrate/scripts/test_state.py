@@ -990,7 +990,7 @@ def test_a_design_whose_seams_section_is_one_line_is_designed(home):
 
 
 def test_a_one_agent_change_not_yet_at_its_mvp_resumes_the_design_round(home):
-    """Scenario: record § A one-agent change not yet at its MVP resumes the design round"""
+    """Scenario: record § A one-agent change not yet merged resumes the design round"""
     home.designed()
     d = home.record / "design.org"
     body = d.read_text()
@@ -1007,6 +1007,18 @@ def test_a_one_agent_change_not_yet_at_its_mvp_resumes_the_design_round(home):
     d.write_text(body.replace("* Seams", est.replace("one-agent process", "multi-agent process (a risk fact)")
                               + "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
     assert home.ok("status")["stage"] == "one-agent process under way"
+
+
+def test_a_merged_one_agent_change_goes_to_integrate(home):
+    """Scenario: record § A merged one-agent change goes to integrate"""
+    home.designed()
+    d = home.record / "design.org"
+    d.write_text(d.read_text().replace("* Seams", "* Estimate\n- Call :: one-agent process\n"
+                                       "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
+    assert home.ok("status")["stage"] == "one-agent process under way"
+    git(home.wt, "commit", "-q", "--allow-empty", "-m", "Merge one-agent process: chg")
+    out = home.ok("status")
+    assert out["stage"] == "one-agent process merged" and out["next"].startswith("integrate")
 
 
 def test_a_seamless_change_passes_the_seam_check_with_tasks_citing_none(home):

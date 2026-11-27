@@ -1265,10 +1265,17 @@ def where(ch):
         out.update(stage="intent, no design", next="the design round (flows/design.md)")
     elif (ch.design_shape(answered=True) == "one-agent" and not cycle and not ch.cycles()
           and status[:1] not in (["mvp"], ["divergent"])):
-        # one-agent-process: no cycle; the design round's phase agent runs it to the MVP decision (record § A
-        # one-agent change not yet at its MVP resumes the design round).
-        out.update(stage="one-agent process under way",
-                   next="the design round, whose phase agent runs the one-agent process (flows/one-agent.md)")
+        # one-agent-process: no cycle; the design round's phase agent runs it to its merge (record § A one-agent
+        # change not yet merged resumes the design round), then integrate runs for it with no cycle (record § A
+        # merged one-agent change goes to integrate).
+        merged = any(subj == f"Merge one-agent process: {ch.name}" for _, _, subj in ch.first_parent())
+        closed = any(subj == f"Orchestrator: one-agent {ch.name} integrate closed" for _, subj in ch.home_subjects())
+        if merged and not closed:
+            out.update(stage="one-agent process merged",
+                       next="integrate, for the one-agent change, with no cycle (flows/integrate.md § After a one-agent run)")
+        else:
+            out.update(stage="one-agent process under way",
+                       next="the design round, whose phase agent runs the one-agent process (flows/one-agent.md)")
     elif cycle:
         gate = evaluate_gate(ch, cycle, phase)
         out.update(stage="cycle open", cycle=cycle, phase=phase, gate=gate)
