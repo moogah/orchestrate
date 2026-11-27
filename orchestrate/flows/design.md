@@ -45,9 +45,10 @@ design_round_input:
   test_tree: <the test tree's layout: which file tests which module>
   test_pending_style: <test.pending-style>
   one_agent_limits: <thresholds.one-agent-lines and thresholds.one-agent-files from the overlay, default 1000 and 12; 0 lines: the one-agent process is off>
+  open_changes_seams: <for each other change `home.py where` lists as open in the same repository: its name and its design's Seams table (in its own code root), or "no design yet"; none when there is no other open change>
 ```
 
-A re-run for one seam carries no `one_agent_limits`: the Estimate is written once.
+A re-run for one seam carries no `one_agent_limits` and no `open_changes_seams`: the Estimate is written once. A done change's design is not listed: its contracts are the code's now, and the Architect judges them as contracts other code depends on.
 
 ### 2. Seams
 
