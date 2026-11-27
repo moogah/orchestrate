@@ -56,7 +56,7 @@ Specifically: if any of these happen during the inline edit, bail out:
 - The change touches a seam's owning symbols.
 
 Bail-out procedure:
-1. When an edit was made: does the part made so far pass step 2's verification on its own, and is it what the request asked within the triage (one file, no seam's owning symbols)? **Yes**: keep it: have it reviewed (step 3a) and commit it with the subject `Inline task <task> (part): <description>`, the task file saying what was kept, with its commit, and what is left. **No**: `git -C "$CODE_ROOT" checkout .` to revert the code root's working tree (no commit was made yet — inline path commits last). A request the triage refused made no edit: nothing to keep or revert.
+1. When an edit was made: does the part made so far pass step 2's verification on its own, and is it what the request asked within the triage (one file, no seam's owning symbols)? **Yes**: keep it: have it reviewed (step 3a) and commit it with the subject `Inline task <task> (part): <description>`, the task file, in the same commit, saying what was kept and what is left (the commit is found by its subject; a file cannot name the commit that holds it). **No**: `git -C "$CODE_ROOT" checkout .` to revert the code root's working tree (no commit was made yet — inline path commits last). A request the triage refused made no edit: nothing to keep or revert.
 2. Mark the task `status: ready` (it remains in the open queue).
 3. Add a note in the task body: "inline path bailed out: <reason>; rescheduled as worktree." The reason states what was found and where the evidence is, and what is left when a part was kept; it is a record for the next plan, not steps.
 4. Hand back `inline <task>: bailed out, <why>; <task file>`.
