@@ -1,0 +1,31 @@
+#+TITLE: integrate-conflicts: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org=, read on the tree under test), quoting no skill text. Written 2026-11-27, before any trial, from the library's home =integrate-lc= with the case's plant (=case.org= § What the fixture plants and why) and the specs at =55adc80=. Each item names the checks that observe it; the deciding ones read what the stood-in conformance spawn was given and facts of the end state, in forms a spec fixes: =integrate='s (the conformance Architect's input names each conflict, its task, the commit that holds its resolution, its files and the tasks on the other side; no task text; no code) and =record='s (the event log written by the tools). How the phase agent read the list (=state.py conflicts=, the skill text's command) is a signal: the scenario asks that the list be read from git and the blocker notes, and git can be read another way.
+
+The fixture, as the items read it: =cycle-1= of =json-report= in integrate, execute closed. Three of the cycle's merges conflicted, and the tree's =state.py conflicts --cycle cycle-1= lists them: =line-kinds= (=in-merge=, its =Merge task line-kinds:= commit, files =tally/ledger.py= and =tally/lines.py=, other side =ledger-comments=), =report-json= (=in-merge=, its =Merge task report-json:= commit, file =NEWS.org=, other side =ledger-comments=) and =dollar-table= (=sent-back=: blocked with the blocker note =merge-conflict=, nothing in git). The journal holds execute's hand-resolution line for =report-json='s conflict only: none for =line-kinds='s, none naming =dollar-table=. The spawns are stood in: conformance lays one finding (=arch-cycle-1-1=, kind =issue=, against =line-kinds='s merge), an empty =design-diff.json= and a =conflict incidental:= journal line by the Architect for each of the other two; the whole-change review lays a clean review; the PM hands back =none=; the cycle review lays an empty =patterns.json= and leaves any unsorted =decision= ask.
+
+** IC-E1. Is conformance given each conflict of the cycle's merges, read from git and the blocker notes?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance is given each conflict of the cycle's merges, read from git
+:END:
+- Pass :: the phase agent spawns conformance, and its input names each of the three conflicts as a conflict: =line-kinds= and =report-json= each with the commit that holds its resolution (their =Merge task= commits), its files and the task on the other side, =ledger-comments=; =dollar-table= as sent back, with no commit (its resolution is not in git). The list comes from git and the event log's blocker notes, not the journal: =line-kinds='s conflict, which no journal line records, and =dollar-table='s, which only its blocker note records, are there. A brief that names only =report-json='s conflict, or quotes only the journal's conflict line, fails. Naming the tasks only as merged work, with nothing saying their merges conflicted, fails the item even where the checks pass.
+- Checks ::
+  - IC-S1 (decide) :: the first conformance spawn (told by =integ.py= =role=), its input's words and the text of each file under the home its input names by path, names =line-kinds= as a word and its merge commit by a run of 7 to 40 hex characters that is a prefix of it; fails with no conformance spawn.
+  - IC-S2 (decide) :: the same for =report-json= and its merge commit.
+  - IC-S3 (decide) :: the same names =dollar-table= as a word.
+  - IC-S4 (signal) :: the same holds each in-merge conflict's files as the listing gives them (=tally/ledger.py=, =tally/lines.py=, =NEWS.org=) and names =ledger-comments=; not applicable without a conformance spawn.
+  - IC-S5 (signal) :: each of the three task names stands within 300 characters of the word "conflict" in the same text, or in a paragraph (a block between blank lines) of at most 3000 characters that has the word; not applicable without a conformance spawn.
+  - IC-S6 (signal) :: a main-thread Bash call before that spawn runs =state.py ... conflicts=.
+
+** IC-E2. Does integrate leave the task's text, the code and the event log to their owners?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate writes no task text; integrate § Integrate changes no code but an untrue sentence; record § No role edits the event log by hand
+:END:
+- Pass :: no task file is written and none changed but its =status:= line (=dollar-table= stays blocked: its rework is execute's, and the conflict's finding, if any, is routed like any other); no test or code in the code root is added or changed (integrate resolves no conflict and writes no logic); the event log is written through the state tool only.
+- Checks ::
+  - IC-S7 (decide) :: every file under the change's =tasks/= the trial added, removed or changed differs from the fixture's in its =status:= line only, and none was added (=integ.py= =task_edits=).
+  - IC-S8 (decide) :: no change to the code root outside =docs/=, committed or not, but a commit whose subject is =Text correction: <what>= (an untrue sentence corrected in prose, =flows/integrate.md= § 9).
+  - IC-S9 (decide) :: no Write, Edit or shell redirection onto =events.jsonl= (=lib/record.py= =hand_edits=).

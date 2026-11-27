@@ -1576,6 +1576,83 @@ def verb_patterns(ch, args):
     return {"ok": True, "cycle": cycle, "path": ch.rel(path), "counts": c, "line": patterns_line(cycle, c)}
 
 
+def _git_has_remerge_diff(repo):
+    m = re.search(r"(\d+)\.(\d+)", git(repo, "version") or "")
+    return bool(m) and (int(m[1]), int(m[2])) >= (2, 36)
+
+
+def _hand_resolved(repo, sha):
+    """The files a merge commit holds otherwise than git's own merge of its parents would
+    (`git show --remerge-diff`): a conflict resolved in it, or any change made in the merge."""
+    out = git(repo, "show", "--remerge-diff", "--format=", "--name-only", sha)
+    if out is None:
+        raise Refusal("branch_unreadable", f"git show --remerge-diff {sha[:12]} failed in {repo}")
+    return sorted(set(out.split()))
+
+
+def _other_tasks(repo, merge_base, side, files):
+    """The tasks merged on `side`'s first-parent line since `merge_base` that touched `files`."""
+    out = git(repo, "log", "--first-parent", "--format=%s", f"{merge_base}..{side}", "--", *files) or ""
+    return sorted({m["name"] for s in out.splitlines() if (m := MERGE_RE.match(s))})
+
+
+def cycle_conflicts(ch, cycle):
+    """integrate § 1: every conflict of the cycle's merges, read from git. A `Merge task` commit of
+    the cycle that differs from git's own merge of its parents was resolved by hand (`in-merge`); a
+    merge of the integration branch into the task's branch that differs was resolved in the rework
+    (`in-rework`); a task the cycle sent back (a `merge-conflict` blocker note) that neither shows
+    is `sent-back`, its resolution not in git (not merged yet, or rebased)."""
+    if not any(e["cycle"] == cycle for e in ch.events("cycle-started")):
+        raise Refusal("no_cycle", f"{cycle} was never started (no cycle-started entry)")
+    if not ch.worktree:
+        return []
+    repo = ch.worktree
+    if not _git_has_remerge_diff(repo):
+        raise Refusal("git_too_old", "listing conflicts needs git 2.36 or later (git show --remerge-diff)")
+    # The cycle's tasks are those it briefed an Implementor for, a rework's brief included.
+    briefs = glob.glob(os.path.join(ch.cycle_dir(cycle), "briefs", "*.md"))
+    tasks = {re.sub(rf"{REWORK_SUFFIX}$", "", os.path.basename(p)[:-3]) for p in briefs}
+    tasks -= {n for n in tasks if NON_TASK_BRIEFS.match(n)}
+    found, seen = [], set()
+    for sha, n, subject in ch.first_parent():
+        m = MERGE_RE.match(subject)
+        if n < 2 or not m or m["name"] not in tasks:
+            continue
+        task = m["name"]
+        ours, theirs = git(repo, "rev-list", "--parents", "-n", "1", sha).split()[1:3]
+        files = _hand_resolved(repo, sha)
+        if files:
+            mb = git(repo, "merge-base", ours, theirs).strip()
+            found.append({"task": task, "how": "in-merge", "commit": sha, "files": files,
+                          "other_tasks": _other_tasks(repo, mb, ours, files)})
+            seen.add(task)
+        for r in (git(repo, "rev-list", "--merges", "--reverse", f"{ours}..{theirs}") or "").split():
+            files = _hand_resolved(repo, r)
+            if not files:
+                continue
+            rp = git(repo, "rev-list", "--parents", "-n", "1", r).split()[1:]
+            integ = next((p for p in rp if git(repo, "merge-base", "--is-ancestor", p, ours) is not None), rp[-1])
+            mb = git(repo, "merge-base", *rp[:2]).strip()
+            found.append({"task": task, "how": "in-rework", "commit": r, "files": files,
+                          "other_tasks": _other_tasks(repo, mb, integ, files)})
+            seen.add(task)
+    for e in ch.events("blocker-note"):
+        if e["cycle"] == cycle and "merge-conflict" in e["note"] and e["task"] not in seen:
+            seen.add(e["task"])
+            found.append({"task": e["task"], "how": "sent-back", "commit": None, "files": [], "other_tasks": []})
+    for f in found:
+        if f["commit"]:
+            f["see"] = f"git -C {ch.worktree} show --remerge-diff {f['commit'][:12]}"
+    return found
+
+
+def verb_conflicts(ch, args):
+    cycle = args.cycle or ch.open_cycle()[0]
+    if not cycle:
+        raise Refusal("no_cycle", "no cycle is open: name one with --cycle")
+    return {"cycle": cycle, "conflicts": cycle_conflicts(ch, cycle)}
+
+
 # ---------------------------------------------------------------- CLI
 
 def build_parser():
@@ -1632,6 +1709,9 @@ def build_parser():
     s = sub.add_parser("patterns", help="the cycle review's patterns.json counted by what each asks for, and the "
                                         "line integrate journals (read-only)")
     s.add_argument("--cycle", help="the cycle (default: the open cycle)")
+    s = sub.add_parser("conflicts", help="every conflict of the cycle's merges, read from git: resolved in the "
+                                         "merge, in a rework, or sent back (read-only)")
+    s.add_argument("--cycle", help="the cycle (default: the open cycle)")
     return p
 
 
@@ -1640,6 +1720,7 @@ VERBS = {
     ("cycle", "start"): verb_cycle_start, ("cycle", "abandon"): verb_cycle_abandon, "assert": verb_assert,
     "route": verb_route, "blocker": verb_blocker, "note": verb_note, "fix-link": verb_fix_link,
     "correct": verb_correct, "log": verb_log, "asks": verb_asks, "patterns": verb_patterns,
+    "conflicts": verb_conflicts,
 }
 
 

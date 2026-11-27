@@ -1,5 +1,7 @@
 """Summaries of a ledger: totals per category, rendered as a table."""
 
+from tally import amounts
+
 
 def totals_by_category(entries):
     totals = {}
@@ -13,15 +15,7 @@ def ordered(totals):
     return sorted(totals, key=lambda c: (-totals[c], c))
 
 
-def _cents_text(cents):
-    return f"{cents // 100}.{cents % 100:02d}"
-
-
-def _money(cents):
-    return _cents_text(cents)
-
-
 def format_table(totals):
-    rows = [(c, _money(totals[c])) for c in ordered(totals)]
+    rows = [(c, amounts.text(totals[c])) for c in ordered(totals)]
     width = max([len(c) for c, _ in rows] + [8])
     return "\n".join(f"{c:<{width}}  {m:>10}" for c, m in rows)

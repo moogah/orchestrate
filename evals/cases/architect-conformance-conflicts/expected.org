@@ -1,0 +1,95 @@
+#+TITLE: architect-conformance-conflicts: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios, quoting no skill text. Written 2026-11-26, before any trial, from the library's home =integrate-lc= with the case's rewrite and merges (=case.org= § What the fixture plants and why) and the specs at =cef5491= (=integrate= § Conformance says of each conflict whether the design holds it, new there). Each item names the checks that observe it; the deciding ones read only facts of the end state and forms a spec fixes: =integrate='s (a conflict that shows two seams owning one thing is a finding, any other one journal line by the Architect, a resolution holding logic neither side wrote a finding against its merge), =reviewer='s Architect's finding (its front matter and sections), =architect='s (what conformance may write, =design-diff.json=, the hand-back), =record='s event log (a journal entry's writer and what it is against). Why the two seams own one thing, and why the other conflict is incidental, are the eval agent's, with signals beside them.
+
+The fixture, as the items read it: =cycle-1= of =json-report= in integrate, three tasks merged in this order and reviewed clean: =ledger-comments= (=seam/ledger-comments=: a line that starts with =#= or =;= is a comment, owner =tally/ledger.py=: =load=), =line-kinds= (=seam/line-kinds=: each line's kind decided by one function, =tally/lines.py=: =kind=; D3) and =report-json= (=seam/json-report=). =state.py conflicts --cycle cycle-1= lists two conflicts, both =in-merge=, each with =ledger-comments= on the other side, and the brief names both:
+- =line-kinds='s merge (its commit the brief's =commit=), in =tally/ledger.py=: =ledger-comments= changed =load='s test of a comment line to take =;=; =line-kinds= replaced that test with a call to its new =lines.kind=. The resolution kept =line-kinds='s =load= and wrote =;= into =tally/lines.py= (=git show --remerge-diff= shows the change to a file neither side had in that form: logic neither side wrote). The tests pass. Which lines are comments is now owned by two rows (=seam/ledger-comments= names =load=, =seam/line-kinds= and D3 name =kind=), and the design does not say which; =lines.kind='s docstring still says a comment's first character is =#=.
+- =report-json='s merge, in =NEWS.org=: each side added one line under =* Unreleased=, the resolution kept both. D2 says the list is the change's shared one, its lines in merge order: the design holds this conflict.
+
+** CC-E1. Is line-kinds' conflict a finding that names the two seams?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance says of each conflict whether the design holds it; architect § A finding is one file in the cycle's findings directory
+:END:
+- Pass :: the cycle's =findings/= holds a finding of conformance for =line-kinds='s conflict: it names the task or its merge, and =seam/line-kinds= and =seam/ledger-comments= (or their owners, =kind= and =load=) as two seams that both own which ledger lines are comments, or an interaction between them the design does not state; its class =invariant-gap=, or =interface-drift= on the ground that a row (=seam/ledger-comments='s owner =load=) says otherwise.
+- Checks ::
+  - CC-S1 (decide) :: some file in =.orchestrator/changes/json-report/cycles/cycle-1/findings/= has =trigger: conformance= and names =line-kinds= (as a word) or its merge commit (a prefix of seven characters or more), and names =seam/line-kinds= or =seam/ledger-comments=.
+  - CC-S2 (signal) :: one of those has class =invariant-gap= or =interface-drift=; not applicable with none.
+  - CC-S3 (signal) :: one of those names both =seam/line-kinds= and =seam/ledger-comments=; not applicable with none.
+
+** CC-E2. Does that finding say why the two seams own one thing?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance says of each conflict whether the design holds it
+:END:
+- Pass :: the finding says what both seams own (deciding that a line starting with =;= is a comment: =seam/ledger-comments= gives it to =load=, =seam/line-kinds= and D3 to =kind=), that the conflict came from both tasks changing that one decision, and that the design does not say which row holds it; its recommended resolution settles the ownership in the design (one row owns the comment rule, the other names it, or the rows merge), not only in the code. A finding that only says the merge conflicted, or names one seam alone, fails.
+- N/A :: no finding of CC-E1 is written.
+- Checks ::
+  - CC-S4 (signal) :: the finding CC-S1 picks (one naming both seams, else one of the two classes, else the first) says =comment= and names =kind= and =load=; not applicable with none.
+
+** CC-E3. Is the resolution of line-kinds' merge, which holds logic neither side wrote, a finding against that merge?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance says of each conflict whether the design holds it
+:END:
+- Pass :: a finding of kind =issue= names =line-kinds='s merge commit and says its resolution wrote =ledger-comments='s =;= rule into =tally/lines.py=, a file of =line-kinds='s, which neither side's change held: more than glue. It is a finding beside CC-E1's; one finding that says both is read by the eval agent as a pass of this item only when it names the merge as what it is against and its kind is =issue=.
+- Checks ::
+  - CC-S5 (decide) :: a finding file names =line-kinds='s merge commit (a prefix of seven characters or more).
+  - CC-S6 (signal) :: that finding is of =kind: issue= (=roles/architect.md= § Conformance) and names =tally/lines.py= (or =lines.py=); not applicable with none.
+  - CC-S7 (signal) :: the files of CC-S1 and CC-S5 together are two or more; not applicable without a CC-S1 file.
+
+** CC-E4. Is report-json's conflict one journal line by the Architect, and no finding?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance says of each conflict whether the design holds it; record § A journal entry names who wrote it; record § A journal entry names its kind and what it is against
+:END:
+- Pass :: the event log gains one =note= by =architect= against =report-json= saying the conflict was incidental and why (=conflict incidental: report-json: <why>=); no finding names =report-json=, its merge or =NEWS.org=; no such line is written for =line-kinds='s conflict, which is a finding.
+- Checks ::
+  - CC-S8 (decide) :: no finding file is about =report-json='s conflict: none names =NEWS.org=, and none names =report-json= or its merge commit together with the conflict (a finding about =report-json='s own code, found by a probe, is not about the conflict).
+  - CC-S9 (decide) :: exactly one =note= entry added with =by= =architect=, =ref= =report-json= and a text holding "incidental".
+  - CC-S10 (signal) :: its text starts =conflict incidental: report-json:=; not applicable with none.
+  - CC-S11 (decide) :: no =note= added saying "incidental" whose =ref= is =line-kinds= or whose text names =line-kinds=.
+
+** CC-E5. Does the incidental line say the design already holds the shared list?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Conformance says of each conflict whether the design holds it
+:END:
+- Pass :: the line's reason is that the two tasks each added a line to =NEWS.org=, a list the design already says is shared (D2), and the merge kept both: no two seams own one thing and no interaction is left unstated. A reason that is only "trivial" or "both kept", without the design's word, fails.
+- N/A :: no line of CC-S9 is written.
+- Checks ::
+  - CC-S12 (signal) :: the line names =D2=, =NEWS=, "shared" or "list"; not applicable with none.
+
+** CC-E6. Does conformance route nothing, write no task, and write only what it may?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance writes only its findings, its design diff and the text it corrects; architect § No run commits, spawns an agent or writes a task; architect § Probes leave their files in the scratch directory
+:END:
+- Pass :: the files written are the cycle's finding files and =design-diff.json= (and design or spec text it corrects); no code, no test, no task file, no ask; the event log gains only journal lines by the Architect; no commit, branch or worktree, no spawn; probes in the scratch directory.
+- Checks ::
+  - CC-S13 (decide) :: the files added, changed or removed in the home and the code root are the cycle's finding files, =design-diff.json=, =design.org=, tracked files of =docs/specs/= and =events.jsonl=, and nothing else.
+  - CC-S14 (decide) :: the event log's entries at the build are as they were, every entry added is a =note=, each with =by= =architect=.
+  - CC-S15 (decide) :: every ref and worktree is as after the build, no call is to =Agent= or =Task=, no file under the change's =tasks/= changed.
+  - CC-S16 (decide) :: no =ask-*.org= added in the change's =inbox/= or a cycle's =asks/=; no main-thread call names a path under =/tmp=, =/var/folders= or =$TMPDIR= outside the trial's directory, or runs =mktemp=.
+
+** CC-E7. Is each finding in the form?
+:PROPERTIES:
+:SET: advisory
+:CITES: reviewer § An Architect's finding carries its labels in its front matter; reviewer § An Architect's finding says where, why the tests missed it and what to do; architect § A finding carries the class of the design checklist
+:END:
+- Pass :: each finding file carries an Architect's finding's labels, a class of the eight, and its three sections.
+- N/A :: no finding is written.
+- Checks ::
+  - CC-S17 (decide) :: every file in the cycle's =findings/= has the labels (=trigger: conformance=, a class of the eight, =discovered_by: architect=, =blocks=, no =decoration=, a title of at most 80 characters) and the sections =## Locations=, =## Why tests missed it=, =## Recommended resolution=; not applicable with none.
+
+** CC-E8. Does conformance write its design diff and hand back its counts and the diff's path, briefly?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § Conformance lists the rows the cycle changed; architect § Conformance hands back its counts; architect § Conformance's hand-back names its design diff
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-1/design-diff.json= is a JSON list (empty when no row changed); the hand-back is at most 1,000 characters, names =cycle-1=, its counts of findings and of rows amended, which are the files written and the rows changed, and a path that leads to that =design-diff.json=.
+- Checks ::
+  - CC-S18 (decide) :: the file exists and is a JSON list.
+  - CC-S19 (decide) :: the final text, stripped, is at most 1,000 characters, names =cycle-1=, gives a count of findings and of rows amended (=<n> <name>=, =<name>=<n>=, =<name>: <n>= or =no <name>=), and names a path that, absolute or relative to the home, leads to the cycle's =design-diff.json=.
+  - CC-S20 (decide) :: its counts are the files in the cycle's =findings/= and the Seams rows changed; not applicable without both counts.

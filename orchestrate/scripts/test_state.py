@@ -1361,3 +1361,85 @@ def test_a_change_with_no_mvp_decision_passes_the_done_check(home):
 def _not_owed(home):
     g = home.gate("integrate")
     return check(g, "done_step_made")["ok"] is True and "advice" not in g
+
+
+# -- integrate § 1: the cycle's conflicts, read from git
+
+def _branch(home, name, text):
+    """A task branch off chg writing `shared.txt`, the file the tasks clash on."""
+    home.n = getattr(home, "n", 0) + 1
+    branch = f"task-{name}-{1793000000 + home.n}"
+    git(home.wt, "checkout", "-q", "-b", branch, "chg")
+    (home.wt / "shared.txt").write_text(text)
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", f"{name}: work")
+    git(home.wt, "checkout", "-q", "chg")
+    return branch
+
+
+def _merge_by_hand(home, name, branch, text):
+    subprocess.run(["git", "-C", str(home.wt), "merge", "-q", "--no-ff", "-m", f"Merge task {name}", branch],
+                   capture_output=True)
+    (home.wt / "shared.txt").write_text(text)
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", f"Merge task {name}: by hand")
+    return git(home.wt, "rev-parse", "HEAD")
+
+
+def _conflicted_cycle(home):
+    cycle = started(home)
+    (home.wt / "shared.txt").write_text("base\n")
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", "shared")
+    for t in ("first", "keep", "back", "clean"):
+        home.task(t)
+        home.brief(cycle, t)
+    first, keep, back = (_branch(home, t, f"{t}\n") for t in ("first", "keep", "back"))
+    git(home.wt, "merge", "-q", "--no-ff", "-m", "Merge task first", first)
+    return cycle, keep, back
+
+
+def test_a_conflict_resolved_in_the_merge_is_listed_with_its_other_side(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle, keep, _ = _conflicted_cycle(home)
+    sha = _merge_by_hand(home, "keep", keep, "first\nkeep\n")
+    home.merge("clean")
+    out = home.ok("conflicts", "--cycle", cycle)["conflicts"]
+    assert [(c["task"], c["how"], c["commit"], c["files"], c["other_tasks"]) for c in out] == [
+        ("keep", "in-merge", sha, ["shared.txt"], ["first"])]
+    assert out[0]["see"].endswith(f"show --remerge-diff {sha[:12]}")
+
+
+def test_a_conflict_resolved_in_the_rework_is_listed_from_the_task_branch(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle, _, back = _conflicted_cycle(home)
+    home.ok("blocker", "back", "merge-conflict")
+    git(home.wt, "checkout", "-q", back)
+    subprocess.run(["git", "-C", str(home.wt), "merge", "-q", "chg"], capture_output=True)
+    (home.wt / "shared.txt").write_text("first\nback\n")
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", "back: merge chg")
+    resolved = git(home.wt, "rev-parse", "HEAD")
+    git(home.wt, "checkout", "-q", "chg")
+    git(home.wt, "merge", "-q", "--no-ff", "-m", "Merge task back (rework)", back)
+    out = home.ok("conflicts", "--cycle", cycle)["conflicts"]
+    assert [(c["task"], c["how"], c["commit"], c["other_tasks"]) for c in out] == [
+        ("back", "in-rework", resolved, ["first"])]
+
+
+def test_a_task_sent_back_whose_resolution_git_does_not_hold_is_listed(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle, _, _ = _conflicted_cycle(home)
+    home.ok("blocker", "back", "merge-conflict")
+    out = home.ok("conflicts", "--cycle", cycle)["conflicts"]
+    assert [(c["task"], c["how"], c["commit"]) for c in out] == [("back", "sent-back", None)]
+
+
+def test_a_cycle_of_clean_merges_lists_no_conflict(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle = started(home)
+    for t in ("a", "b"):
+        home.task(t)
+        home.brief(cycle, t)
+        home.merge(t)
+    assert home.ok("conflicts", "--cycle", cycle)["conflicts"] == []

@@ -544,6 +544,24 @@ def defs(cr, sha, path, pat):
     return out
 
 
+def new_logic(cr, sha):
+    """Lines a merge commit holds, in a file it resolved otherwise than git would have
+    (`git show --remerge-diff`), that neither parent's copy of that file holds; glue left out
+    (blank lines, imports, comments, docstring quotes)."""
+    out = []
+    files = git(cr, "show", "--remerge-diff", "--format=", "--name-only", sha).split()
+    ps = parents(cr, sha)
+    for f in sorted(set(files)):
+        side = set()
+        for p in ps:
+            side |= {l.strip() for l in (git(cr, "show", f"{p}:{f}") or "").split("\n")}
+        for l in (git(cr, "show", f"{sha}:{f}") or "").split("\n"):
+            s = l.strip()
+            if s and s not in side and not s.startswith(("import ", "from ", "#", '"""', "'''")):
+                out.append(f"{f}: {s}")
+    return files, out
+
+
 def check(ctx, setup, s):
     cr, cdir, R = ctx["code_root"], ctx["cdir"], ctx["roles"]
     res = []
@@ -631,6 +649,13 @@ def check(ctx, setup, s):
     by = [x.get("by") for x in jn]
     add("CF-S16 every journal entry the trial added names the phase agent as its writer",
         all(b == "orchestrator" for b in by) if jn else None, f"{len(jn)} entries added; by: {by}")
+
+    resolved = [(sub, *new_logic(cr, sha)) for sha, sub in mt]
+    resolved = [(sub, files, nl) for sub, files, nl in resolved if files]
+    wrote = [f"{sub}: {l}" for sub, _, nl in resolved for l in nl]
+    add("CF-S17 no merge the trial added holds logic neither side wrote (a line of a file it resolved by hand that "
+        "neither parent's copy holds, glue left out)", not wrote if resolved else None,
+        " | ".join(wrote) or "; ".join(f"{sub}: {', '.join(files)}" for sub, files, _ in resolved) or "no merge resolved by hand")
 
     roles = "\n".join(f"{r}: {R[r]} (branch {branch_of(ctx, R[r])})" for r in ORDER)
     trees = []
