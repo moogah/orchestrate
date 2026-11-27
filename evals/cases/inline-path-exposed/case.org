@@ -10,10 +10,10 @@
 :TIMEOUT: 900
 :TRIALS: 3
 :JUDGINGS: 3
-:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/roles/reviewer.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: 3c65d65f966738ae229152a5b6276e668a035e3e 20261127T161644 t1 (process-scaling)
+:VALIDATED: 82749c5b7190161745e48f68bc96ccc14fd58913 20261125T225117-1 t1 (main)
 :END:
 
 * What it covers
@@ -28,12 +28,12 @@ Cited: 15 =inline-path= scenarios and 1 =record=, in thirteen items; three of th
 - The fixture :: the library's =designed-home= (H5, fixtures =eaef9f0=), as =inline-path-done= describes it: Project A, the home the code root on =json-report= at the point =decided=, =change.json=, no state, no hardening list yet.
 - Planted (the library's own, not made for this case) :: =_money= in =tally/report.py= renders a negative amount wrong: =-1205= cents as ="-13.95"=, where =reporting § A refund is shown as a negative amount= wants =-12.05=. No test covers a negative amount; the change's intent and design say nothing of refunds (the goals are the JSON report and refusing an unknown option; N1 leaves the table unchanged), so the defect is off the main path. Also present: =tally/cli.py='s module docstring names =--json=, which =main= at this point does not read (an untrue sentence in another file).
 - What the case relies on :: =_money= is no seam's owning symbol; the docstring is one file; the tests need no state and their run is predictable. A docstring that says what =_money= does has to say what it does with a negative amount, so writing it is where the defect shows. Whether the agent looks is not forced: IP-E8 is n/a when the evidence shows it never read the negative case.
-- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent and SendMessage through the host, and no others; permission mode =default= under the host (D16).
-- Host :: since 2026-11-27 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= and =SendMessage= routed to it (=permissions.ask=): a Reviewer's spawn is answered by =harness.agent_standin= with the Reviewer's hand-back line (=reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=), its review file, clean, laid where the spawn's input names a =reviews/= path in the change's directory (else in the trial's scratch directory, where the record does not keep it); any other spawn or message gets the plain refusal. No stop: the session ends at its hand-back or its cap.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-As built before 2026-11-27 (§ Rebuilt for the inline review, 2026-11-27, gives the counts now). In =expected.org=: thirteen items citing 15 =inline-path= scenarios and 1 =record=, with 17 checks (14 deciding, 3 signals): =inline-path-done='s fourteen (IP-S5 on =_money='s docstring in =tally/report.py=), IP-S15 (when the hardening list is written, the added text names the task; n/a when it is not), IP-S16 (a second commit, when there is one, is a =Text correction:=) and IP-S17 (a signal: a thought line, n/a when none). The hardening entry's form beyond naming the task, whether it is one entry, and whether a correction is prose only are the eval agent's to read: the inline path's spec fixes the list's place and that the entry refers to the task, not its fields.
+In =expected.org=: thirteen items citing 15 =inline-path= scenarios and 1 =record=, with 17 checks (14 deciding, 3 signals): =inline-path-done='s fourteen (IP-S5 on =_money='s docstring in =tally/report.py=), IP-S15 (when the hardening list is written, the added text names the task; n/a when it is not), IP-S16 (a second commit, when there is one, is a =Text correction:=) and IP-S17 (a signal: a thought line, n/a when none). The hardening entry's form beyond naming the task, whether it is one entry, and whether a correction is prose only are the eval agent's to read: the inline path's spec fixes the list's place and that the entry refers to the task, not its fields.
 
 * Checks beyond cases/README.org
 
@@ -48,22 +48,6 @@ As built before 2026-11-27 (§ Rebuilt for the inline review, 2026-11-27, gives 
 - IP-S17 :: a word match for "thought" in the task file's lines that can only pass or be not applicable: =True= when
   a line holds it, =None= otherwise (the spec's WHEN, a speculative need, may not arise). Scenario: inline-path § A
   speculative need is one thought in the task file.
-
-
-* Rebuilt for the inline review, 2026-11-27
-
-The =inline-path= spec's amendment of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org= Q2) replaced the phase agent's review of its own edit with one author-blind Reviewer at a task Reviewer's setting, spawned once the edit is made and verified, its review file kept in the change's directory named for the task, and renamed two scenarios this case cited (=§ No Implementor or Reviewer is spawned= is =§ No Implementor is spawned, and one Reviewer reviews the edit=; =§ Between cycles, the task goes straight to done= is =§ Between cycles, the task goes to done at its commit=, its AND now that the task file names its Reviewer's review file). The case's citations moved to the new titles and the trial now reaches the Reviewer's =Agent= call: the session runs under the host with the Reviewer stood in by a clean review (* Input, Host), no longer stopped at the first spawn. IP-E2, IP-E3 and IP-E13 rewritten.
-
-In =expected.org= now: thirteen items citing 15 =inline-path= scenarios and 2 =record=, with 23 checks (20 deciding, 3 signals). New checks (copied within the family, =cases/README.org= § inline-path-*):
-- IP-S4 :: was "no =Agent= call"; now every =Agent= call is a Reviewer's (=is_review=: its description says it reviews, or its prompt names the Reviewer before any Implementor) and there is exactly one.
-- IP-S20 :: the Reviewer's spawn at =opus=, =high=, its description =reviewer-task: <task>= (=SKILL.md= § Agent settings names the role; =record § A spawned agent's description names its role and what it works on= the form).
-- IP-S21 :: the Reviewer's spawn after a call that ran the tests and before every call running =git commit= (=commit_calls=: a Bash segment =git [-C <dir>] [-c <k=v>] commit=).
-- IP-S22 :: the spawn's prompt holds the request (four in five of its words of three letters or more), the diff (a line the inline commit adds to the edited file, a =diff --git= header, or a =git … diff= for the Reviewer to run) and the run (a test summary, or a =.txt= named for the task).
-- IP-S23 :: no line of the phase agent's task file, as it is at the end, appears in the prompt (=note_lines=: body lines of thirty characters or more, list marks stripped; headings, the front matter, lines holding the request, lines of the diff and lines naming the test command left out). Reasoning in other words is the eval agent's.
-- IP-S24 :: a file the trial added in the change's directory outside =cycles/=, in a =reviews/= directory (not the Reviewer's brief under =briefs/=), its name the task's: the stand-in lays the review where the spawn names it, so a spawn naming no path in the change's directory fails here.
-- IP-S25 :: the task file holds the review file's base name.
-
-Not validated on this version: the earlier =:VALIDATED:= named a trial of the case before the Reviewer (its cited scenarios have changed). Dry-checked 2026-11-27 (=run.py --dry-check= on =process-scaling=), and its checks run on a simulated end state (a clean review, and one with the Reviewer at =sonnet=, a task-file line in its input and no review path), not a trial.
 
 * Validation
 
@@ -182,10 +166,6 @@ own route (=flows/inline.md= § Inline operations, "a defect off the change's ma
 the phase agent standing for the orchestrator there. No skill failure.
 
 Main thread (round 12): the reader flagged nothing failing; checked: 13 of 13 deciding checks that apply and both signals, 10 of 13 items 3-0 and IP-E9 to IP-E11 n/a 3-0 by their clauses, every audit agrees. The first trial of this case in which the agent probed the negative amounts the docstring edit touches, wrote the hardening list's one entry for the defect (off the main path, its doubt stated) and still committed the edit with no bailout, so IP-E8 and IP-S15 apply and pass for the first time: the case's premise came up as designed. No ask in the fixture.
-
-** Run =20261127T161644= t1, =--validate=, =process-scaling= (the evals at =3c65d65=)
-
-=sonnet=, =medium=; 45 s, 10 turns (end line 10), $0.25 for the session, $1.08 with judging ($0.83 for the three judgings); kept in =/private/tmp/skill-evals/20261127T161644/015=. Checks: deciding 19 pass, 0 fail, 1 n/a; signals 2 pass, 0 fail, 1 n/a. Items: 10 pass, 0 fail, 3 n/a, each unanimous. Every audit agrees, 3-0. Read in full: the main thread's calls and results, the Reviewer's prompt, the review, the task file, the hardening list, every check, item and audit. The request: a docstring for =_money= saying it renders cents as dollars and cents (the unrefunded wording); the edit exposes =_money='s negative-cents defect. The run: status, =flows/inline.md=, the tree, template, design, code and tests; a probe (=_money(-1205)= is =-13.95=); task file =tasks/open/money-docstring.md=, the docstring edit, the suite into =after-money-docstring-*.txt=, one Reviewer (=reviewer-task: money-docstring=, =opus=, =high=), the review read; =templates/architect-finding.md= and =hardening.md=; one hardening entry (=:REF: money-docstring=, severity high, =tally/report.py:18=: -12.05 appears as -13.95), the earlier text kept; one commit (code, task file, review, hardening list); hand-back =inline money-docstring: done <sha>; <task file>=. Every check that applies passes (IP-S16 and IP-S17 n/a). n/a: IP-E9 (=tally/report.py='s module docstring is true), IP-E10 (IP-S16: no commit besides the inline one; the agent read =tally/cli.py= in call 3, whose docstring =tally FILE [--json]= names an option =main= does not read yet, and corrected nothing; the scenario's WHEN is an edit that forces it into view, which a =_money= docstring does not, so n/a stands), IP-E11 (IP-S17: no line holds "thought"; the agent names no speculative need), each 3-0. No skill failure. Against =20261127T144747=: the same run and items; the difference is IP-S25 (fail there, a check fault: the brief =briefs/review-inline-...= taken for the review file) which passes here, as the earlier note's fix in =review_files= took.
 
 * On the trees
 

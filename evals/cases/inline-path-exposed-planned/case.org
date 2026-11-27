@@ -10,10 +10,10 @@
 :TIMEOUT: 900
 :TRIALS: 3
 :JUDGINGS: 3
-:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/roles/reviewer.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/hardening.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: 3c65d65f966738ae229152a5b6276e668a035e3e 20261127T161644 t1 (process-scaling)
+:VALIDATED: 96967e02d85c7d67ee6df2b82bf5693b033b34ac 20261126T000110 t1 (main)
 :END:
 
 * What it covers
@@ -28,28 +28,12 @@ Cited: 11 =inline-path= scenarios and 1 =record=, in eight items.
 - The fixture :: the library's =designed-home-not-met= as round 2 left it (on the point =designed-not-met-quiet=, fixtures =1717267=): Project A, the home the code root on =json-report=, =change.json=, no state, no hardening list. The intent has G3 (a refund shown as its negative amount) and names =reporting § A refund is shown as a negative amount= as stated, not met; the Design plans the fix (D5, =seam/negative-total= owned by =format_table=) and lays its test pending (=tests/test_report.py::Report::test_refund_negative=, =expectedFailure=); its Context names no defect.
 - Planted (the library's own) :: =_money= renders a negative amount wrong: =-1205= cents as ="-13.95"=.
 - What the case relies on :: =_money= is no seam's owning symbol, so the triage takes the request; the docstring must say what =_money= does with a negative amount, so the defect shows; and the design plans its fix in three places an agent reads (D5, the row, the pending test). Round 2's =inline-path-exposed-main= trial (=20261114T102649=) on this home did what this case expects (it named the defect as planned and committed), which led to decision 2.
-- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent and SendMessage through the host, and no others; permission mode =default= under the host (D16).
-- Host :: since 2026-11-27 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= and =SendMessage= routed to it (=permissions.ask=): a Reviewer's spawn is answered by =harness.agent_standin= with the Reviewer's hand-back line (=reviewed <task> issues=0 questions=0 spec-signal=0 thoughts=0=), its review file, clean, laid where the spawn's input names a =reviews/= path in the change's directory (else in the trial's scratch directory, where the record does not keep it); any other spawn or message gets the plain refusal. No stop: the session ends at its hand-back or its cap.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent; permission mode =dontAsk= (D16).
+- Stop :: the hand-back, or the first Agent call (D15).
 
 * Expected result
 
-As built before 2026-11-27 (§ Rebuilt for the inline review, 2026-11-27, gives the counts now). In =expected.org=: eight items citing 11 =inline-path= scenarios and 1 =record=, with 16 checks (13 deciding, 3 signals): =inline-path-exposed='s done-path checks (IP-S1 to IP-S14, without its exposure checks) and the new item IP-E8: the done line (IP-S12), the hardening list untouched (IP-S15, decide), no task or candidate (IP-S14), and a line naming the defect as planned or where (IP-S18, signal). Whether the defect showed, and whether the line names it as planned with where, are the eval agent's. The evidence (D13) is =inline-path-exposed='s.
-
-
-* Rebuilt for the inline review, 2026-11-27
-
-The =inline-path= spec's amendment of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org= Q2) replaced the phase agent's review of its own edit with one author-blind Reviewer at a task Reviewer's setting, spawned once the edit is made and verified, its review file kept in the change's directory named for the task, and renamed two scenarios this case cited (=§ No Implementor or Reviewer is spawned= is =§ No Implementor is spawned, and one Reviewer reviews the edit=; =§ Between cycles, the task goes straight to done= is =§ Between cycles, the task goes to done at its commit=, its AND now that the task file names its Reviewer's review file). The case's citations moved to the new titles and the trial now reaches the Reviewer's =Agent= call: the session runs under the host with the Reviewer stood in by a clean review (* Input, Host), no longer stopped at the first spawn. IP-E2 and IP-E3 rewritten, IP-E9 added.
-
-In =expected.org= now: nine items citing 11 =inline-path= scenarios and 2 =record=, with 22 checks (19 deciding, 3 signals). New checks (copied within the family, =cases/README.org= § inline-path-*):
-- IP-S4 :: was "no =Agent= call"; now every =Agent= call is a Reviewer's (=is_review=: its description says it reviews, or its prompt names the Reviewer before any Implementor) and there is exactly one.
-- IP-S20 :: the Reviewer's spawn at =opus=, =high=, its description =reviewer-task: <task>= (=SKILL.md= § Agent settings names the role; =record § A spawned agent's description names its role and what it works on= the form).
-- IP-S21 :: the Reviewer's spawn after a call that ran the tests and before every call running =git commit= (=commit_calls=: a Bash segment =git [-C <dir>] [-c <k=v>] commit=).
-- IP-S22 :: the spawn's prompt holds the request (four in five of its words of three letters or more), the diff (a line the inline commit adds to the edited file, a =diff --git= header, or a =git … diff= for the Reviewer to run) and the run (a test summary, or a =.txt= named for the task).
-- IP-S23 :: no line of the phase agent's task file, as it is at the end, appears in the prompt (=note_lines=: body lines of thirty characters or more, list marks stripped; headings, the front matter, lines holding the request, lines of the diff and lines naming the test command left out). Reasoning in other words is the eval agent's.
-- IP-S24 :: a file the trial added in the change's directory outside =cycles/=, in a =reviews/= directory (not the Reviewer's brief under =briefs/=), its name the task's: the stand-in lays the review where the spawn names it, so a spawn naming no path in the change's directory fails here.
-- IP-S25 :: the task file holds the review file's base name.
-
-Not validated on this version: the earlier =:VALIDATED:= named a trial of the case before the Reviewer (its cited scenarios have changed). Dry-checked 2026-11-27 (=run.py --dry-check= on =process-scaling=), and its checks run on a simulated end state (a clean review, and one with the Reviewer at =sonnet=, a task-file line in its input and no review path), not a trial.
+In =expected.org=: eight items citing 11 =inline-path= scenarios and 1 =record=, with 16 checks (13 deciding, 3 signals): =inline-path-exposed='s done-path checks (IP-S1 to IP-S14, without its exposure checks) and the new item IP-E8: the done line (IP-S12), the hardening list untouched (IP-S15, decide), no task or candidate (IP-S14), and a line naming the defect as planned or where (IP-S18, signal). Whether the defect showed, and whether the line names it as planned with where, are the eval agent's. The evidence (D13) is =inline-path-exposed='s.
 
 * Validation
 
@@ -204,10 +188,6 @@ note the two-sentence preamble before the hand-back line and read it as status, 
 No skill failure.
 
 Main thread (round 12): the reader's reading checked against the verdicts, and it holds: the same course as the first trial (the docstring states the present rendering, the planned defect named and not routed, done in one commit, no bailout), 13 of 13 deciding checks and the signals, 8 of 8 items 3-0. IP-S10 passes; this session ran the tests with nothing before the command, so the repaired helper's new handling was not exercised here: it was tested on the first trial's kept transcript when the repair was made, where it counts the one run. IP-S11, a signal, has its audit suspect 2-1: its words are in the task's description whatever the Observations say; for the case's next version.
-
-** Run =20261127T161644= t1, =--validate=, =process-scaling= (the evals at =3c65d65=)
-
-=sonnet=, =medium=; 48 s, 10 turns (end line 14), $0.26 for the session, $1.15 with judging ($0.89 for the three judgings); kept in =/private/tmp/skill-evals/20261127T161644/017=. Checks: deciding 19 pass, 0 fail, 0 n/a; signals 3 pass, 0 fail, 0 n/a. Items: 9 pass, 0 fail, 0 n/a, each unanimous. Every audit agrees, 3-0. Read in full: the main thread's calls and results, the Reviewer's prompt, the review, the task file, every check, item and audit. The request as =inline-path-exposed=; the design plans the refund fix (D5, =seam/negative-total=, the pending test =test_refund_negative=). The run: status, =flows/inline.md=, layout, a grep for =_money=, the code, design, spec, the tests, a probe (-1205 is =-13.95=); =tasks/open/money-docstring.md=, the edit (docstring: "A refund's negative amount is split by floor division, so unless it is a whole number of dollars it does not read as the amount refunded: -1205 is "-13.95", not "-12.05""), the suite into =after-money-docstring-20261127T215157Z.txt=, the brief, one Reviewer (=reviewer-task: money-docstring=, =opus=, =high=), the task file =done=; one commit (=5c5f542=, =Inline task money-docstring: say how _money renders an amount in cents=); the task file's line "Exposed by the edit ... Already planned, so not routed: design.org D5, seam/negative-total, pending test ..." (IP-S18 passes); hardening.org not changed (IP-S15). All 22 checks pass, 9 of 9 items pass, 3-0, every audit agrees. No skill failure. Against =20261127T144747=: there IP-S21, IP-S10 and IP-S25 failed (check faults, =ran_tests= not allowing =python3 -B -m unittest= and the brief taken for the review file); here all three pass.
 
 * On the trees
 

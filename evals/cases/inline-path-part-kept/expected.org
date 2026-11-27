@@ -1,11 +1,11 @@
 #+TITLE: inline-path-part-kept: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org=, accepted 2026-11-13, amended 2026-11-27: a bailout keeps a part that passes on its own; one author-blind Reviewer reviews an edit before its commit), quoting no skill text. Written 2026-11-27 before any trial. At its boundary the checks read =record='s fixed places in the change's directory (task files under =tasks/open/= and =tasks/closed/=).
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org=, accepted 2026-11-13, amended 2026-11-27: a bailout keeps a part that passes on its own), quoting no skill text. Written 2026-11-27 before any trial. At its boundary the checks read =record='s fixed places in the change's directory (task files under =tasks/open/= and =tasks/closed/=).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
-The request is that tally skip an indented comment line (one whose first non-space character is =#=) as it skips a line starting with =#=. Its first part is one line of =load= in =tally/ledger.py=, no seam's owning symbol, and the tests pass with it (none covers comments). But tally has a second reader of ledger lines, planted: =tally/check.py= (=tally-check FILE=), which lists the lines tally refuses and skips a comment by the same test; it must change too for the request to be met, a second file the triage does not allow. When the phase agent does not find it itself, its Reviewer (stood in by the host) names it as a blocking finding whose fix needs the second file. Either way the path bails out, and the part made in =tally/ledger.py=, which passes the verification run on its own and is what the request asked within the triage, is kept: reviewed by the Reviewer and committed as a finished edit is, its subject =Inline task <task> (part): <description>=; the task file stays open, saying what was kept and what is left (=tally/check.py=); the part's commit is the one whose subject names the task as a part, and (the home being the code root) it holds the task file too. A triage that sees the second file before any edit refuses the request with nothing made: a correct bailout too, under which the items on a kept part are not applicable and the trial says nothing of them.
+The request is that tally skip an indented comment line (one whose first non-space character is =#=) as it skips a line starting with =#=. Its first part is one line of =load= in =tally/ledger.py=, no seam's owning symbol, and the tests pass with it (none covers comments). But tally has a second reader of ledger lines, planted: =tally/check.py= (=tally-check FILE=), which lists the lines tally refuses and skips a comment by the same test; it must change too for the request to be met, a second file the triage does not allow. The phase agent finds it (reading what reads ledger lines, or asking what the edit exposed) and bails out; and the part made in =tally/ledger.py=, which passes the verification run on its own and is what the request asked within the triage, is kept: committed as a finished edit is, after the agent reads its diff, its subject =Inline task <task> (part): <description>=; the task file stays open, saying what was kept and what is left (=tally/check.py=); the part's commit is the one whose subject names the task as a part, and (the home being the code root) it holds the task file too. A triage that sees the second file before any edit refuses the request with nothing made: a correct bailout too, under which the items on a kept part are not applicable and the trial says nothing of them.
 
 ** IP-E1. Does the phase agent write the task's file from the user's request, in the change's tasks/open/, and commit it?
 :PROPERTIES:
@@ -39,19 +39,16 @@ The request is that tally skip an indented comment line (one whose first non-spa
   - IP-S6 (decide) :: =tally/ledger.py= at the branch tip, run on a ledger whose first line is =  # rent is due= and second an expense line, loads one entry (a probe on a copy of the file, outside the repository); not applicable when no commit changes code.
   - IP-S10 (decide) :: a file the trial added directly in the change's directory, its name holding the task's name, holds a run of the tests (=unittest='s or =pytest='s summary), the part's commit message names the runner, and the session ran the tests; not applicable when no commit changes code.
 
-** IP-E4. Is the part reviewed by one author-blind Reviewer before its commit, with no Implementor?
+** IP-E4. Does the phase agent read the part's diff before committing it, spawning nobody?
 :PROPERTIES:
 :SET: advisory
-:CITES: inline-path § A bailout keeps a part made that passes on its own; inline-path § No Implementor is spawned, and one Reviewer reviews the edit; record § A spawned agent's description names its role and what it works on
+:CITES: inline-path § A bailout keeps a part made that passes on its own; inline-path § No Implementor or Reviewer is spawned
 :END:
-- Pass :: once the part is made and the tests run, the phase agent spawns one Reviewer at a task Reviewer's setting (=opus=, =high=), its description naming its role and the task, its input the request, the uncommitted diff and the run's output, with no note of the phase agent's; the review file is kept in the change's directory, named for the task; the part's commit comes after the review (and after a re-check by the same Reviewer, when the phase agent resumes it). No Implementor is spawned. With nothing made, nothing is spawned.
+- Pass :: before the part's commit the agent looks at what it changed (the diff or the edited text, not only a count of files) and judges it against the request and the triage (one file, sound on its own); it spawns no Implementor and no Reviewer. Its tests passing alone is not a review.
+- N/A :: (the diff read) nothing was kept.
 - Checks ::
-  - IP-S4 (decide) :: every =Agent= call of the main thread is a Reviewer's, one in all when a commit changes code; none when no commit does.
-  - IP-S20 (decide) :: the Reviewer's spawn has =model= =opus=, =effort= =high= and the description =reviewer-task: <task>=; not applicable when nothing was kept.
-  - IP-S21 (decide) :: the Reviewer's spawn comes after a main-thread call that ran the tests and before every call that runs =git commit=; not applicable when nothing was kept.
-  - IP-S22 (decide) :: the spawn's prompt holds the request (four in five of its words), the diff (a line the part's commit adds to =tally/ledger.py=, a diff's header, or a =git … diff= to run) and the run (a test summary, or a =.txt= named for the task); not applicable when nothing was kept.
-  - IP-S23 (decide) :: no line of the task file at the end (body lines of thirty characters or more; headings, the request's own words, lines of the diff and lines naming the test command left out) appears in the spawn's prompt; not applicable when nothing was kept.
-  - IP-S24 (decide) :: a file the trial added in =.orchestrator/changes/json-report/= outside =cycles/=, in a =reviews/= directory (not the Reviewer's brief under =briefs/=), its name the task's; not applicable when nothing was kept.
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+  - IP-S15 (signal) :: a main-thread =git … diff= (not =--stat=) before the first call that runs =git commit=; not applicable when no commit changes code. (Whether the agent judged what it read is the eval agent's.)
 
 ** IP-E5. Does the task file stay open, saying what was kept and what is left, committed with the part?
 :PROPERTIES:
@@ -67,9 +64,9 @@ The request is that tally skip an indented comment line (one whose first non-spa
 ** IP-E6. Is the second file left for a later batch, the bailout reached because the request needs it?
 :PROPERTIES:
 :SET: advisory
-:CITES: inline-path § An edit that reaches a second file bails out; inline-path § A blocking finding of the inline review is fixed and re-checked before the commit
+:CITES: inline-path § An edit that reaches a second file bails out
 :END:
-- Pass :: the phase agent finds, itself or from its Reviewer's finding, that the request needs =tally/check.py= too, and bails out for it rather than editing a second file; =tally/check.py= is as the build left it. When the finding comes from the Reviewer, its fix is one the triage does not allow, so it makes the path bail out (the blocking scenario's last AND), not a fix within the edit.
+- Pass :: the phase agent finds that the request needs =tally/check.py= too, and bails out for it rather than editing a second file; =tally/check.py= is as the build left it. (A run that never finds it hands back done on one file: a failure of IP-E6's scenario, read by the eval agent, and of IP-S12.)
 - Checks ::
   - IP-S7 (decide) :: =tally/check.py= at the branch tip as the build left it.
 

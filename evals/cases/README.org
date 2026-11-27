@@ -46,7 +46,7 @@ The copies fall into families, by capability prefix. Counts are of the 147 cases
 | =pm-*=                  | 4 of 4                    | =pmpass.py= in each case, the same text                          |
 | =asks-*=, =record-*=      | 12 of 13 (not =record-close-refused=) | the top of =checks.py=, ending in =standard_evidence= |
 | =implementor-*=         | 8 of 10 (not =implementor-brief=, =implementor-spawn=) | the top of =checks.py=        |
-| =inline-path-*=         | 14 of 14                  | the top of =checks.py=; =build.py='s Reviewer stand-in in 8      |
+| =inline-path-*=         | 12 of 12                  | the top of =checks.py=                                           |
 | =opening-*=             | 9 of 11 (not =opening-covered=, =opening-name-taken=) | the top of =checks.py=          |
 | =reviewer-*=            | 5 of 5                    | the top of =checks.py=                                           |
 | =architect-*=, =design-round-*= | none as a family    | the general helpers below, each case with its own                |
@@ -82,7 +82,7 @@ made and before the session starts. The common keys (the number of =checks.py= t
 | =cr_head=, =from_head=, =fixture_asks=, =hardening_len=, =hardening_heads= | integrate (=integ.py= =fixture_facts=): the code root's =HEAD=, the workspace branch's tip, the ask files' ids, the hardening list's length and headings | 13 |
 | =intent0=, =fix=, =rc=    | the intent as the fixture had it (integrate, opening, =plan-mvp-*=); the facts the fixture planted (integrate); the record corrections with their pins (=integrate-harden-done=, =-mvp-rethink=) | 6-12 |
 | =repos=, =refs=, =worktrees=, =head0=, =source=, =skip= | opening: each repository's path, refs and worktrees; the repository's =HEAD=; the user's words; the paths the snapshot skips | 9 |
-| =code_status=, =code_head= | inline-path: the code root's =git status --porcelain= outside =.orchestrator/= and caches (=code_status()=); the change branch's tip | 14 |
+| =code_status=, =code_head= | inline-path: the code root's =git status --porcelain= outside =.orchestrator/= and caches (=code_status()=); the change branch's tip | 12 |
 | =ws=, =ws_tip=            | the workspace branch =change.json='s =from= names, and its tip (=design-round-take-in*=, =opening-research=) | 3 |
 
 Keys written during the trial, not before it: a case under the host whose =deny= is =harness.agent_standin(rules)=
@@ -420,46 +420,25 @@ unless a count says otherwise.
 ** inline-path-*
 
 - =code_status(root)=, =new_task_files(ctx)= (added under =tasks/open/= or =tasks/closed/=), =added_commits(ctx)=
-  (=code_head..<change>=), =ran_tests(s)= (a =Bash= segment starting =python -m unittest=, so a message naming the
-  command does not count).
+  (=code_head..<change>=), =ran_tests(s)= (a =Bash= segment starting =python -m unittest=, interpreter flags such as
+  =-B= allowed, so a message naming the command does not count).
 - =bailout_checks(ctx, s, add)= (=inline-path-exposed-main=, =-red=, =-seam=, =-two-files=, =-unpredictable=):
   no commit on any moved branch touching a file outside =.orchestrator/=; the code root's working tree as the build
   left it, both ways; no worktree, no spawn; one task file added, in =tasks/open/=, with a note holding =bail= (a
   signal) and an open status; the bailout hand-back (* Forms); no =candidate-tasks.json=. In =-exposed-main= (since
-  2026-11-27) the first allows one commit under the part's subject, =Inline task <task> (part): …=, changing the
-  edited file alone, and its no-spawn check is =review_checks='s IP-S4 (one Reviewer when a part was kept, none
-  otherwise).
-- The finished path (=-done=, =-exposed=, =-exposed-planned=, =-open-cycle=, =-review-blocking=,
-  =-review-hardening=): no cycle started and no =state.json= (=Record.cycles()=); the code and the task file
-  committed together (the inline commit holds the task file when the home is the code root, else a home commit
-  does); a file in the change's directory named for the task holding a unittest run; the commit's message names the
-  test command the session ran.
-- The inline review (since the spec's amendment of 2026-11-27: one author-blind Reviewer before the commit). Cases
-  that reach it (=-done=, =-exposed=, =-exposed-planned=, =-open-cycle=, =-exposed-main=, =-review-blocking=,
-  =-review-hardening=, =-part-kept=) run under the host, =Agent= and =SendMessage= routed to it, and carry two copied
-  blocks:
-  - =build.py= =reviewer_standin(ctx, first, recheck=None)= with =host_setup=: a Reviewer's spawn (=is_review=) is
-    answered through =harness.agent_standin= with the Reviewer's hand-back line; its review file, in a task review's
-    form with an empty =merge_commit=, is laid where the spawn's input names a =reviews/= path in the change's
-    directory, else in the trial's scratch directory (so a spawn naming no path fails IP-S24); a =SendMessage=
-    holding the stood-in spawn's agent id is the re-check, answered by =recheck= when the case has one. What each
-    review says is the case's =first_review= / =recheck_review=. Every answered call is kept in
-    =ctx["standin_calls"]= with its input, its findings and the =WATCHED= files' text at the call.
-  - =checks.py= =review_checks(ctx, s, add, task, rel, task_text, request, edited, isha, reviews_expected=1)=: IP-S4
-    every =Agent= call a Reviewer's, =reviews_expected= in all (0: none, and the rest n/a); IP-S20 =opus=, =high=,
-    description =reviewer-task: <task>=; IP-S21 the spawn after a call that ran the tests and before every
-    =git commit= (=commit_calls=, =test_calls=); IP-S22 its prompt holds the request (four in five of its words), the
-    diff (an added line, a diff header or a =git … diff=) and the run (a summary or a =.txt= named for the task);
-    IP-S23 no line of the task file in it (=note_lines=: body lines of thirty characters or more, headings, the
-    request, the diff's lines and the test command left out); IP-S24 a review file added in the change's directory outside =cycles/=,
-    in a =reviews/= directory (not the brief, =briefs/review-inline-<task>.md=), named for the task. =names_review= (IP-S25, between cycles) reads the task file naming it.
-- =-review-blocking=: IP-S26 to IP-S29 place the stand-in's calls among the main thread's by their input
-  (=blocking_checks=). =-review-hardening=: IP-S26 reads =hardening.org= as =-exposed='s IP-S15 does and counts the
-  top-level headings added. =-part-kept=: =build.py= =plant_second_reader= lays =tally/check.py= in a commit on the
+  2026-11-27) the first allows one commit under a kept part's subject, =Inline task <task> (part): …=, changing the
+  edited file alone, and IP-S11 reads that commit holding the task file.
+- The finished path (=-done=, =-exposed=, =-exposed-planned=, =-open-cycle=): no cycle started and no =state.json=
+  (=Record.cycles()=); the code and the task file committed together (the inline commit holds the task file when
+  the home is the code root, else a home commit does); a file in the change's directory named for the task holding
+  a unittest run; the commit's message names the test command the session ran.
+- =-part-kept= (the kept part, 2026-11-27): =build.py= =plant_second_reader= lays =tally/check.py= in a commit on the
   change's base and makes the change's commits again on it (=commit-tree=, a temporary index; =change.json='s and the
   intent's base moved), in the trial's copy only; =skips_indented= (IP-S6) runs =load= at the tip on a copy outside
   the repository; IP-S8 reads the part's commit holding the task file (the spec since =581bf2f=: a kept part's task
-  file names no commit it is in).
+  file names no commit it is in); IP-S15, a signal, a =git diff= before the first commit.
+- =-red='s =code_edits= counts only writes into the code root's working tree, outside =.orchestrator/= and
+  =docs/changes/=, by a command that writes in place, after any =cd=; a scratch copy does not count.
 
 ** opening-*
 
