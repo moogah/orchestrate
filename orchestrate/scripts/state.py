@@ -741,11 +741,25 @@ def waiting_critical_candidates(ch):
             and c.get("name") not in tasks]
 
 
+def redirected(ch, status):
+    """(stage, next) when the user's answer has taken the change off its main path: `rethink` on the MVP
+    decision (the line `divergent <date> <ask-id>`, that ask answered rethink) or `abandon` on goal drift
+    (`reconciled <date> abandon`); else None. Either way the main path's end asks for no MVP decision."""
+    if status[:1] == ["reconciled"] and len(status) >= 3 and status[2].casefold() == "abandon":
+        return "abandoned", "nothing: the user abandoned the change (templates/intent.md § Lifecycle)"
+    if status[:1] == ["divergent"] and len(status) >= 3 and (a := ch.find_ask(status[2])) is not None \
+            and (a.answer_label() or "").casefold() == "rethink":
+        return "rethink", ("an opening revises the change in place from the answer (flows/open.md), then the "
+                           "design round; not another plan, and no MVP decision")
+    return None
+
+
 def main_path_ended(ch, intent=None):
-    """No open task on the main path, at least one on it, no mvp or done status, and no critical candidate of
-    the newest handshake still waiting to become a task (integrate's MVP rule, flows/integrate.md § 9)."""
+    """No open task on the main path, at least one on it, no mvp or done status, the user's answer has not
+    taken the change off it (rethink, abandon), and no critical candidate of the newest handshake still waiting
+    to become a task (integrate's MVP rule, flows/integrate.md § 9)."""
     intent = intent or ch.intent()
-    if intent["status"][:1] in (["mvp"], ["done"]):
+    if intent["status"][:1] in (["mvp"], ["done"]) or redirected(ch, intent["status"]):
         return False
     on_path = [t for t in ch.tasks().values() if _truthy(t["fm"].get("on_critical_path"))]
     return (bool(on_path) and all(t["fm"].get("status") in CLOSED for t in on_path)
@@ -1254,6 +1268,8 @@ def where(ch):
                            f"then {after}")
         else:
             out["next"] = f"resume {phase} (flows/{phase}.md)"
+    elif off := redirected(ch, status):
+        out.update(stage=off[0], next=off[1])
     elif main_path_ended(ch, intent):
         out.update(stage="main path ended",
                    next="integrate's MVP decision (flows/integrate.md § 9), not another plan")

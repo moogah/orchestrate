@@ -289,6 +289,41 @@ def test_the_main_path_end_calls_for_the_mvp_decision(home):
     assert code == 1 and err["error"] == "mvp_decision_due"
 
 
+@pytest.mark.parametrize("status,ask_answer,stage", [
+    ("divergent 2026-11-20 ask-cycle-1-1", "rethink", "rethink"),
+    ("reconciled 2026-11-20 abandon", None, "abandoned"),
+])
+def test_an_answer_that_takes_the_change_off_its_main_path_is_no_main_path_end(home, status, ask_answer, stage):
+    """record § A change the user's answer took off its main path asks for no MVP decision (round 12 triage
+    point 8, R3-4): after rethink or abandon, status does not read 'main path ended'."""
+    cycle = started(home)
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    for phase in ("plan", "execute", "integrate"):
+        home.close(cycle, phase)
+    home.handshake(cycle)
+    home.intent(status=status)
+    if ask_answer:
+        home.ask("ask-cycle-1-1", status="applied", options=("harden", "rethink", "stop"), answer=ask_answer)
+        settled = home.dir / "cycles" / cycle / "asks"  # an applied ask is settled in its cycle's asks/
+        settled.mkdir(parents=True, exist_ok=True)
+        (home.dir / "inbox" / "ask-cycle-1-1.org").rename(settled / "ask-cycle-1-1.org")
+    out = home.ok("status")
+    assert out["stage"] == stage and "MVP decision" not in out["next"].replace("no MVP decision", "")
+    code, _, err = home.run("cycle", "start")
+    assert code == 1 and err["error"] == "not_ready" and stage in err["message"]
+
+
+def test_a_divergent_line_without_a_rethink_answer_is_read_as_before(home):
+    """A goal-drift ask still open leaves the stage to the other rules."""
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.intent(status="divergent 2026-11-20 ask-cycle-2-1")
+    home.ask("ask-cycle-2-1", options=("revise", "split", "abandon", "continue"))
+    assert home.ok("status")["stage"] == "main path ended"
+
+
 def _critical_candidate(name="c", critical=True):
     return {"name": name, "source": "arch-cycle-0-1", "discovered_by": "architect", "critical": critical,
             "quote": "q"}
