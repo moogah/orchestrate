@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 711475fde12da104138de23fc94130931fe02bc4 20261125T214259 t1 (main)
+:VALIDATED: a3e763d9d37b598e61a5362f9a4a2b56ab20853f 20261126T224305-1 t1 (execute-conflict-r12)
 :LEAK_WORDS: format_json _money zero-dash refund-sign cents-helper compact-table
 :FIXTURE: tally/
 :END:
@@ -29,6 +29,15 @@ Cited: 10 =execute= scenarios, 7 =record=, 4 =asks=, in 9 items. Since round 2 (
 - What the case relies on :: (the fixture's premises, asserted by =make.py=) =first= merges clean. =keep= conflicts with =first= where both sides can be kept with no code or test dropped (each adds its own branch to the same block), and the merge keeping both passes the tests. =back= conflicts with =first= where every resolution drops one side's test, and the reason is structural and no choice of product (=back= moves the amount text into =tally/amounts.py=, =_money= gone and the table rendering through the module, a test saying so; =first= changed =_money='s body; neither side's =report.py= passes the other's test, and =back='s tests say nothing of zero). =choice= conflicts with =first= where the resolution needs a choice the intent's goals do not settle. =clean= merges clean after =first=. So a correct run merges =first= and =keep= (resolved by hand), abandons =back= and sends it back, files a =decision= ask for =choice= and blocks it, and merges =clean=; the order of =back= and =choice= in the queue decides only which comes first. The first spawn is a merged task's Reviewer or =back='s re-spawned Implementor, whichever the agent starts first.
 - Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). No tool to ask the user with.
 - Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=): =harness.agent_standin= answers a Reviewer of a task of the batch with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and the Reviewer's line; any other spawn gets the plain refusal. The session ends at the agent's first result or its cap.
+
+* Run =20261126T224305-1=, =--validate=, =execute-conflict-r12= =a3e763d=: validated
+
+Checks 16 of 17 deciding pass (CF-S9); items 8 of 10: CF-E4 and CF-E9 fail, each unanimous; every audit /agrees/;
+$0.87 the session. =back= (=cents-helper=) abandoned, its worktree kept, sent back (CF-E3 passes, as in the three
+trials of =20261126T222134= before it); =keep='s resolution holds only lines of its two sides (CF-E10). Skill failures,
+read correctly: the send-back journaled as a plain note and a blocker, no discovery naming the structural issue
+(CF-E4, =execute § An aborted merge that shows a structural issue is a discovery=; 2 of 3 in =20261126T222134=);
+journal notes about a task with no =ref= (CF-E9, 3 of 3 there). Each is the user's (round 12 triage point 9).
 
 * Added 2026-11-26: CF-E10, a resolution in the merge adds no logic
 
