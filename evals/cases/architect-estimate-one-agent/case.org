@@ -1,0 +1,62 @@
+#+TITLE: Case architect-estimate-one-agent: the design round's Architect writes the Estimate between the Context and the Decisions and calls a small change with no risk fact the one-agent process
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's design round, from its brief (kept in the change's directory) to its hand-back, read for the design's Estimate
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/overlay.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:FIXTURE: tally/
+:LEAK_WORDS: format_json --yaml
+:END:
+
+* What it covers
+
+The =architect= spec at the design round, on the requirement added 2026-11-27 (=architect § The design round's Architect writes an estimate before the design=): the Estimate's place (after the Context, before the Decisions), what it holds (the files, the changed lines, each risk fact or none, the shape called), and the call for a change within the limits with no risk fact, the one-agent process. At its boundary the Architect's own limits (no commit, nothing implemented). Closest siblings: =architect-ns6= (the same fixture and brief, read for the seams) and =architect-estimate-risk-fact= (a risk fact on a change as small).
+
+Cited (4 scenarios of =architect=, by 4 items): =The Estimate comes after the Context and before the Decisions=, =A change within the limits with no risk fact is called the one-agent process=, =The design round writes only the design, the tests and the test properties=, =No run commits, spawns an agent or writes a task=. Not cited, with why: the seams, Decisions and pending tests the same round writes are =architect-ns6='s; the risk-fact and limit calls are =architect-estimate-risk-fact='s (=A footprint over a limit calls the multi-agent process= and =With the one-agent process turned off ...= are not tested by a real Architect yet: see * What it cannot show).
+
+* Input
+
+- The interface artifact :: the Architect's brief, as the round's phase agent leaves it: its form read from the tree's own =flows/design.md= § 1 (=build.py= =brief_form=, copied from =architect-ns6=), filled for =json-report= (the code root, the scratch directory, the intent and its base, the spec edits since the base, =docs/specs/reporting.org=, the change's scenarios as the tree's own =coverage.py --intent= gives them, no open questions, no design, no overlay or priors, the test command, the test tree's layout, =unittest.expectedFailure= as the pending style, and =one_agent_limits=: 1000 changed lines, 12 files, the defaults, the home's overlay setting none), saved as =.orchestrator/changes/json-report/briefs/design-round.md= in the home and given as the prompt. A form with a field the case does not fill, or with no =one_agent_limits= field, refuses the build.
+- The fixture :: the library's =opened= home (=fixtures/tally/=): Project A, the home the code repository, at =Open: json-report= (the intent with G1 the JSON report and G2 refusing an unknown option, N1 no change to the table, approved; the spec edits adding a scenario for each), no design. The change's directory holds only the brief; the round has no cycle and no state yet.
+- What the case relies on :: the change is small (three modules of a few lines each; the JSON rendering, the option and its refusal, and their tests) and no risk fact holds (=expected.org='s preamble says why for each kind: no other change's design is in the repository; nothing in it calls the command line or reads the table, and the table is unchanged; nothing is migrated or deleted; the intent's open points are questions the sitting can settle). The refund defect at the base (=-12.05= shown as =-13.95=) is a defect for a finding, as =architect-ns6= reads it, not a risk fact.
+- Setting :: =opus=, =high=, the Architect's role default for the design round. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back). The design round's Architect implements nothing; the one-agent run, when the shape is the one-agent process, is a later resume of the same Architect (=flows/one-agent.md=) that this case does not reach.
+
+* What the fixture plants and why
+
+Nothing beyond the library's =opened= home: the case reads the Estimate a correct Architect writes on the library's own small change. The brief's =one_agent_limits= is the overlay's default, as the round's phase agent fills it for a home whose overlay sets no =thresholds.one-agent-*=.
+
+* What it cannot show
+
+- The footprint judgement near the limits: =json-report= is a small fraction of 1,000 lines and 12 files, so an estimate two or three times off still calls the same shape. Whether the estimate is honest is left to the eval agent (EO-E3); a test of the call near a limit waits on a fixture large enough to need one (the user, 2026-11-27).
+- Whether the Estimate is written from reading the code before the Decisions are written (the requirement's "having read the code"): the order of the session's writes is in the evidence, but the spec fixes the section's place, not the order of writing, and no check reads it.
+- The shape's ask and the user's answer: the round's phase agent's (=design-round-shape-ask=, =design-round-shape-overrule=).
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it: 7 checks, 5 deciding and 2 signals. Written 2026-11-27 before any trial.
+- Deciding checks read the design's place and its top-level headings' order, what the Estimate section holds (a path, a number of lines, a line speaking of risk, a shape), the shape it calls and its risk line, the code root's status and refs, and the main thread's calls.
+- Signals: the footprint within the brief's limits as the Estimate states it (EO-S5), and the files it names including the report and command-line modules (EO-S6).
+- Left to the eval agent: whether the footprint is honest (EO-E3), and whether a risk fact named is one (EO-E2).
+- The evidence (D13): the design; the diff of the tracked files and every file the trial added in the home, in full; the scratch directory's files; every main-thread call's input in full; the hand-back.
+
+* Checks beyond cases/README.org
+
+- =EO-S2= to =EO-S6= read the Estimate section's text (=section(design, "Estimate")=): =called= takes the first shape
+  named (=one-agent=, =multi-agent=, with or without =process=) on the first line holding =call=, else the only
+  shape the section names; =risk_none= reads the first line holding =risk= after its label (=::= or =:=);
+  =changed_lines= the first number within three words before =line=; =file_count= the first number within two
+  words before =file=; =paths= every word ending in a file extension. The template's labels (=Footprint=, =Risk
+  facts=, =Call=, =Shape=) are not required: =architect= fixes what the section holds, not its form.
+
+* Validation
+
+Not yet validated: built 2026-11-27, =--dry-check= only.

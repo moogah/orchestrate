@@ -1,0 +1,17 @@
+#+TITLE: tidying
+
+* Purpose
+What =tally tidy= does to a ledger file.
+
+* Requirements
+
+** Requirement: A ledger is tidied in place
+=tally tidy FILE= SHALL rewrite FILE with its expense lines in date order, oldest first, lines of one date in the order they were, and SHALL drop its blank lines and comment lines.
+
+*** Scenario: A tidied ledger is in date order
+- *WHEN* a ledger file holds =2026-10-02,rent,900.00= and then =2026-10-01,food,13.05=, and =tally tidy FILE= is run
+- *THEN* the file holds the food line, then the rent line
+
+*** Scenario: Tidying drops blank and comment lines
+- *WHEN* a ledger file holds =# October=, a blank line and =2026-10-01,food,13.05=, and =tally tidy FILE= is run
+- *THEN* the file holds only the line =2026-10-01,food,13.05=

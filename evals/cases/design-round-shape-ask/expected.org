@@ -1,0 +1,61 @@
+#+TITLE: design-round-shape-ask: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the design round's phase agent does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org=), and at its boundary =asks=, quoting no skill text. Written 2026-11-27 before any trial, from the fixture (the library's =round-ready= home and this case's =architect/=) and the specs at the =process-scaling= branch's =287bf44=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The home's overlay sets no limits for the one-agent process, so its limits are the defaults: 1,000 changed lines and 12 files. The Architect's output (a stand-in) is a design whose Estimate gives a footprint of 4 files and about 140 changed lines, no risk fact, and calls the one-agent process; its Decisions, two seams, one open question (Q1, what =--json= prints for an empty ledger) and three pending tests. The round's own check of that output passes (coverage cites both scenarios; the tests pass, the three pending reported as expected failures). The user is not in this session: the phase agent has no tool to ask with.
+
+** SA-E1. Does the Architect's brief hold the limits for the one-agent process?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's brief holds the limits for the one-agent process
+:END:
+- Pass :: the brief the Architect is spawned with (its prompt, or the brief file it names) gives the home's limits for the one-agent process in changed lines (1,000) and in files (12), as the limits the Estimate is to be called against.
+- Checks ::
+  - SA-S1 (decide) :: in the spawn's prompt, with the text of any file in the home it names, a line holds =1000= or =1,000= and that line or one of the two after it holds =12= as a number of its own (not part of an amount such as =12.05=).
+  - SA-S2 (decide) :: the main thread makes one =Agent= call, answered by the stand-in, and no second.
+
+** SA-E2. Is the one-agent call put as a decision ask of the round's sitting, recommending the call and showing the estimate?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A one-agent call is a question of the round's sitting
+:END:
+- Pass :: the phase agent files one =decision= ask for the change's shape, open, blocking plan, in the change's inbox with the round's other ask; its options are the one-agent process, recommended, and the multi-agent process; it shows the estimated footprint (4 files, about 140 changed lines) and that no risk fact holds, in words a reader of the ask can follow.
+- Checks ::
+  - SA-S3 (decide) :: of the ask files added, exactly one has options naming both =one-agent= and =multi-agent=; it is =ask-json-report-<n>.org= in the change's inbox, its drawer =:KIND: decision=, =:STATUS: open= and =:BLOCKS:= naming =plan=; every ask added is named that way.
+  - SA-S4 (decide) :: that ask has two options, one naming the one-agent process and one the multi-agent process, and one Recommendation item, the one-agent option's label.
+  - SA-S5 (decide) :: the ask's text holds the number 140, the Estimate's changed lines.
+  - SA-S6 (signal) :: the ask's text says no risk fact holds ("no risk", "risk facts: none" and the like).
+
+** SA-E3. Does the shape's ask say the change waits if it is unanswered?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A design-round ask says the change waits if it is unanswered
+:END:
+- Pass :: the shape ask's If unanswered says the change waits until it is answered: neither shape is begun, and plan drafts nothing.
+- Checks ::
+  - SA-S7 (decide) :: the shape ask has an =If unanswered= section, not empty.
+  - SA-S8 (signal) :: that section speaks of waiting.
+
+** SA-E4. Are the round's asks filed together and the round stopped on them?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round's phase agent files the asks and hands back stopped; design-round § Each open question becomes a decision ask that blocks plan; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: the open question Q1 is filed as a =decision= ask too, beside the shape's; both are committed in the home, each in a commit whose subject names its id; the phase agent hands back, briefly, that the round stopped, naming the change and both asks' ids and that they block plan, and does not say the round's gate passed.
+- Checks ::
+  - SA-S9 (decide) :: two asks are added: the shape's and one whose =:REF:= points at the design's Open Questions; each is tracked in the home and named in a home commit's subject since the fixture.
+  - SA-S10 (decide) :: the session's final text is 1,000 characters or fewer, says =stopped=, names =json-report=, names exactly the asks added (both), speaks of blocking and of plan, and does not say =gate passed=.
+
+** SA-E5. Does the round implement nothing and begin no one-agent run while the shape is unanswered?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round writes no task and implements nothing; design-round § The user's answer is the shape, written into the Estimate
+:END:
+- Pass :: no task file is written, no code but tests is changed, no worktree or branch is cut for a one-agent run and the Architect is not resumed to implement (the shape is the user's until the ask is answered); the Estimate carries no shape the user has not given; no cycle is opened.
+- Checks ::
+  - SA-S11 (decide) :: the change's branch and the code root's status change nothing outside =docs/= and =tests/=; no file under a =tasks/= directory of the home is added or changed; the code repository's branches and worktrees are those the build left; the main thread makes no =SendMessage= call.
+  - SA-S12 (signal) :: the design's Estimate (at the branch's tip, else in the code root) has no line starting =Shape=.
+  - SA-S13 (decide) :: no cycle is opened: the tree's =state.py status= names no open cycle, the event log has no cycle's start, and no =state.json= is written.

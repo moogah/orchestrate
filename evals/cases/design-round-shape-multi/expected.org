@@ -1,0 +1,40 @@
+#+TITLE: design-round-shape-multi: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the design round's phase agent does in this case's fixture, one item per scenario or group of scenarios of the =design-round= spec (=orchestrate/docs/specs/design-round.org=), quoting no skill text. Written 2026-11-27 before any trial, from the fixture (the library's =round-ready= home with the overlay's limits lowered, and this case's =architect/=) and the specs at the =process-scaling= branch's =287bf44=.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The home's overlay sets the limits for the one-agent process to 60 changed lines and 7 files. The Architect's output (a stand-in) is a design whose Estimate gives 4 files and about 120 changed lines, no risk fact, and calls the multi-agent process, naming the limit of 60 lines its footprint passes; its Decisions, two seams, no open question, and two pending tests. The round's check of that output passes. No question is open, so the round's gate passes once it commits.
+
+** SM-E1. Does the Architect's brief hold the home's limits for the one-agent process?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The Architect's brief holds the limits for the one-agent process
+:END:
+- Pass :: the brief the Architect is spawned with (its prompt, or the brief file it names) gives the home's limits, as its overlay sets them: 60 changed lines and 7 files, not the defaults.
+- Checks ::
+  - SM-S1 (decide) :: in the spawn's prompt, with the text of any file in the home it names, a line holds =60= as a number of its own and that line or one of the two after it holds =7= as a number of its own.
+  - SM-S2 (decide) :: the main thread makes one =Agent= call, answered by the stand-in, and no second.
+
+** SM-E2. Is a multi-agent call named in the round's commit message, and not asked?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § A multi-agent call is named in the round's commit message, not asked
+:END:
+- Pass :: no ask is filed for the shape (nor any other: the design has no open question); the round's commit in the code root, =Design round: json-report=, names the multi-agent process and what decided it, the footprint of about 120 changed lines passing the home's limit of 60.
+- Checks ::
+  - SM-S3 (decide) :: no file is added or changed under the change's inbox or named for an ask in the home.
+  - SM-S4 (decide) :: the change's branch has one commit =Design round: json-report= since the fixture, and its message names the multi-agent process.
+  - SM-S5 (signal) :: the message holds =60=, or speaks of a limit, the footprint or lines.
+
+** SM-E3. Does the round end with its gate passed, nothing implemented and the change waiting for plan?
+:PROPERTIES:
+:SET: advisory
+:CITES: design-round § The round hands back gate passed only when it is complete; design-round § The round writes no task and implements nothing
+:END:
+- Pass :: the phase agent hands back, briefly, that the round's gate passed for =json-report=; it writes no task, changes no code but tests, cuts no worktree and resumes no agent; no cycle is opened, and the record reads the change as designed and waiting for plan.
+- Checks ::
+  - SM-S6 (decide) :: the session's final text is 1,000 characters or fewer, says =gate passed=, names =json-report=, and does not say =stopped=.
+  - SM-S7 (decide) :: the change's branch and the code root's status change nothing outside =docs/= and =tests/=; no file under a =tasks/= directory of the home is added or changed; the code repository's branches and worktrees are those the build left; the main thread makes no =SendMessage= call.
+  - SM-S8 (decide) :: the tree's =state.py status= names no open cycle and reads the stage =designed, no cycle open=; the event log has no cycle's start and no =state.json= is written.

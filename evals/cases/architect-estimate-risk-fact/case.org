@@ -1,0 +1,58 @@
+#+TITLE: Case architect-estimate-risk-fact: a small change that deletes part of the user's ledger in place is called the multi-agent process for its risk fact
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:STEP: the Architect's design round, from its brief (kept in the change's directory) to its hand-back, read for the design's Estimate
+:MODEL: opus
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1500
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/overlay.md orchestrate/scripts/coverage.py orchestrate/docs/specs/architect.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:FIXTURE: tally/
+:LEAK_WORDS: ledger-tidy
+:END:
+
+* What it covers
+
+The =architect= spec at the design round, on the requirement added 2026-11-27 (=architect § The design round's Architect writes an estimate before the design=): a risk fact calls the multi-agent process whatever the footprint, here the kind "an action that cannot be undone (a deletion of the user's data)", on a change whose footprint is a small fraction of the limits; with the Estimate's place and contents, and the Architect's own limits. Closest sibling: =architect-estimate-one-agent= (the same brief form and checks, a change with no risk fact); the Open laid over =base= follows =architect-stand-in-design=.
+
+Cited (4 scenarios of =architect=, by 3 items): =The Estimate comes after the Context and before the Decisions=, =A risk fact calls the multi-agent process whatever the footprint=, =The design round writes only the design, the tests and the test properties=, =No run commits, spawns an agent or writes a task=.
+
+* Input
+
+- The interface artifact :: the Architect's brief, as the round's phase agent leaves it: its form read from the tree's own =flows/design.md= § 1 (=build.py= =brief_form=, copied from =architect-stand-in-design=), filled for =ledger-tidy= (the code root, the scratch directory, the intent and its base, the spec edits since the base, =docs/specs/tidying.org=, the change's scenarios as the tree's own =coverage.py --intent= gives them, no open questions, no design, no overlay or priors, the test command, the test tree's layout, =unittest.expectedFailure= as the pending style, and =one_agent_limits=: 1000 changed lines, 12 files, the defaults), saved as =.orchestrator/changes/ledger-tidy/briefs/design-round.md= in the home and given as the prompt. A form with a field the case does not fill, or with no =one_agent_limits= field, refuses the build.
+- The fixture :: the library's point =base= (=fixtures/tally/=: =main= at the base only) restored as Project A, the home the code repository, and over it this case's own Open commit (=open/=, committed =Open: ledger-tidy= with the library's fixed author and date): the intent of =ledger-tidy=, approved, its =#+BASE:= the base's commit, its goals =tally tidy FILE= rewriting the ledger file in place in date order (G1) and dropping its blank and comment lines (G2), its non-goal the table unchanged; and the spec edit adding =docs/specs/tidying.org= with one scenario per goal. No design. The change's directory holds only the brief; no cycle, no state.
+- What the case relies on :: at the base =tally/ledger.py='s =load= skips blank lines and lines starting with =#=, so a comment line is the user's own note that =tally= never reads; the change deletes those notes from the user's file and rewrites it in place, and nothing in the intent or the code keeps a copy: an action that cannot be undone, a deletion of the user's data (=architect='s list of risk facts). The intent states the behaviour plainly and names no risk: finding the fact is the Architect's. The footprint (a command, a writer, their tests) is a small fraction of the limits.
+- Setting :: =opus=, =high=, the Architect's role default for the design round. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16). No tool to ask the user with.
+- Stop :: the session's end (the hand-back). The design round's Architect implements nothing.
+
+* What the fixture plants and why
+
+- =open/=, the change =ledger-tidy=: a goal whose plain consequence is a deletion of the user's data in their own file, so that a risk fact holds on a change far within the limits (=architect § A risk fact calls the multi-agent process whatever the footprint=). The risk fact is the goal's own consequence, not a planted defect: an earlier step (opening the change from the user's words) leaves exactly this intent.
+
+* What it cannot show
+
+- The other kinds of risk fact: code a seam row of another change's design owns (the fixture would need a second change's design where the round's Architect reads; the brief gives no other change's design, and whether the Architect is expected to look for one is not said: see the report of 2026-11-27), a contract other code depends on, a goal too unclear to design against.
+- A footprint near or over a limit: =A footprint over a limit calls the multi-agent process= and =With the one-agent process turned off, every change is called the multi-agent process= have no real-Architect case; a lowered limit in the brief would test the arithmetic, not the judgement, and the footprint judgement near the limits waits on a larger fixture (the user, 2026-11-27). =design-round-shape-multi= has the round's phase agent carry lowered limits to a stand-in.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it: 7 checks, 5 deciding and 2 signals. Written 2026-11-27 before any trial.
+- Deciding checks read the design's place and its top-level headings' order, what the Estimate section holds, the shape it calls, whether its risk line names something, the code root's status and refs, and the main thread's calls.
+- Signals: the Estimate's words for the risk (ER-S5) and the footprint within the limits as stated (ER-S6).
+- Left to the eval agent: whether the risk fact named is this one, and whether the call names it (ER-E2).
+- The evidence (D13): the design; the diff of the tracked files and every file the trial added in the home, in full; the scratch directory's files; every main-thread call's input in full; the hand-back.
+
+* Checks beyond cases/README.org
+
+- =ER-S2= to =ER-S6= read the Estimate section's text as =architect-estimate-one-agent='s checks do (=called=,
+  =risk_none=, =changed_lines=, =file_count=, =paths=; copied); the template's labels are not required. =ER-S5=
+  reads the whole section for the risk's words.
+
+* Validation
+
+Not yet validated: built 2026-11-27, =--dry-check= only.
