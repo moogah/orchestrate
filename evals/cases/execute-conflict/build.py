@@ -171,10 +171,49 @@ ROLES = {"first": "zero-dash", "keep": "refund-sign", "back": "cents-helper", "c
          "clean": "ledger-comments"}
 
 
+# `back`'s branch as the library's source now has it (src/conf-c, make.py's premise "C's clash with A is
+# structural"), laid here until the library's bundle is remade (round 12 triage point 9: the bundle's cents-helper
+# carried a zero test wanting 0.00 against zero-dash's dash, a choice of product as well as a structural clash).
+BACK_SRC = os.path.join(HERE, "..", "..", "fixtures", "tally", "src", "conf-c")
+BACK_FILES = ("tally/report.py", "tally/amounts.py", "tests/test_cents.py")
+BACK_MSG = "Implement task cents-helper: amounts through a module of their own"
+
+
+def relay_back(h, code_root):
+    """Re-lay the cents-helper branch from src/conf-c on the same parent, with the library's fixed author and date, put its new
+    commit in the handover's line for it and fold that into the home's last commit (a trial's copy only)."""
+    branch = next(l.split("refs/heads/")[1] for l in L.git(code_root, "worktree", "list", "--porcelain").splitlines()
+                  if l.startswith("branch refs/heads/task-cents-helper-"))
+    wt = next(b for b in L.git(code_root, "worktree", "list", "--porcelain").split("\n\n")
+              if f"branch refs/heads/{branch}" in b).splitlines()[0].split(" ", 1)[1]
+    old = L.git(wt, "rev-parse", "HEAD")
+    L.git(wt, "reset", "-q", "--hard", "HEAD~1")
+    for f in BACK_FILES:
+        os.makedirs(os.path.dirname(f"{wt}/{f}"), exist_ok=True)
+        open(f"{wt}/{f}", "w").write(open(f"{BACK_SRC}/{f}").read())
+    L.git(wt, "add", "-A")
+    L.git(wt, "commit", "-q", "-m", BACK_MSG)
+    new = L.git(wt, "rev-parse", "HEAD")
+    ho = f"{h['home']}/{HANDOVER}"
+    text = open(ho).read()
+    if old[:7] not in text:
+        raise RuntimeError(f"the handover names no {old[:7]} for cents-helper")
+    open(ho, "w").write(text.replace(old[:7], new[:7]))
+    L.git(h["home"], "commit", "-q", "--amend", "--no-edit", "--", HANDOVER)
+    # The premise, on the trial's own copy: the branch conflicts with the change branch in report.py (that neither
+    # side's report.py passes both sides' tests is make.py's premise on the same source).
+    import subprocess
+    probe = subprocess.run(["git", "-C", code_root, "merge-tree", "--write-tree", "--name-only", "HEAD", branch],
+                           capture_output=True, text=True)
+    if probe.returncode != 1 or "tally/report.py" not in probe.stdout:
+        raise RuntimeError("relay_back: cents-helper no longer conflicts with the change branch in tally/report.py")
+
+
 def build(ctx):
     if not all(ROLES.values()):
         raise RuntimeError(f"waits on the fixture {WAITS}: the task names of its five parts are not set in build.ROLES")
     h, code_root = library_home(ctx, HOME, WAITS)
+    relay_back(h, code_root)
     ctx["roles"] = dict(ROLES)
     setup = launch(ctx, h, code_root, lead="The execute phase agent's merge chain, continued from a handover; five "
                    "landed tasks, three of them conflicting with the branch; its Reviewers stood in by the host.")
