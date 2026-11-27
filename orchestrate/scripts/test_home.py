@@ -311,6 +311,9 @@ mystery: 1
 thresholds:
   history-window: 5
   phase-agent-context: 300000
+  one-agent-lines: 0
+  one-agent-files: 12
+  one-agent-context: 300000
   nope: 2
 """)
     roles = repo / ".claude" / "orchestrator" / "roles"
@@ -324,7 +327,7 @@ thresholds:
                    "thresholds.history-window: the PM digest", "test.compare climbs",
                    "roles/architect.md names retired concepts (interfaces register, interfaces.org, load-bearing, meta-discoveries)"):
         assert needle in w, needle
-    assert "phase-agent-context" not in w
+    assert "phase-agent-context" not in w and "one-agent-" not in w  # documented keys (overlay.md § thresholds)
     cfg.write_text("overlay-version: 1\nproject: p\ntest:\n  command: ./t\n")
     (roles / "architect.md").write_text("fine\n")
     home_py.main(["--home", str(repo), "where"])
