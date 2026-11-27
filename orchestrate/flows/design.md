@@ -48,7 +48,7 @@ design_round_input:
   open_changes_seams: <for each other change `home.py where` lists as open in the same repository: its name and its design's Seams table (in its own code root), or "no design yet"; none when there is no other open change>
 ```
 
-A re-run for one seam carries no `one_agent_limits` and no `open_changes_seams`: the Estimate is written once. A done change's design is not listed: its contracts are the code's now, and the Architect judges them as contracts other code depends on.
+A re-run for one seam carries no `one_agent_limits` and no `open_changes_seams`: the Estimate is written once, at the round's first run, and a re-run neither writes one nor asks for one. A design with no Estimate (written before the Estimate existed, as in a change already under way when this text was installed) is the multi-agent process: nothing is asked of it, its round's checks do not look for one, and its commit message says `no Estimate: multi-agent process`. A done change's design is not listed: its contracts are the code's now, and the Architect judges them as contracts other code depends on.
 
 ### 2. Seams
 
