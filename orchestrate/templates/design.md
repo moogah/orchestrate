@@ -12,7 +12,7 @@ A change's design is `docs/changes/<change>/design.org` in the code root, beside
 
 * Estimate
 - Footprint :: <n> files, about <n> changed lines (added + deleted): <the files>
-- Risk facts :: <none, or each: a seam row of another open change's design, a contract other code depends on, an action that cannot be undone, a goal too unclear to design against>
+- Risk facts :: <none, or each: a seam row of another open change's design, a contract other code depends on, data overwritten or deleted with no copy to go back to, a goal too unclear to design against>
 - Call :: <one-agent process | multi-agent process (<the limit passed or the risk fact>)>
 - Shape :: <one-agent process | multi-agent process> (<who and when: the user, <date>, <ask-id>; or <date>: the run stopped, <why>>)
 
