@@ -86,6 +86,9 @@ taxonomy:
 # OPTIONAL: thresholds
 thresholds:
   phase-agent-context: 400000             # the dispatcher's: a phase agent past it hands over (SKILL.md; report.py context)
+  one-agent-lines: 1000                   # the Architect's Estimate calls the one-agent process within these (templates/design.md § Estimate); 0 turns it off
+  one-agent-files: 12
+  one-agent-context: 300000               # the one-agent process's Architect is stopped at a checkpoint past it (flows/one-agent.md § 2; report.py context --for one-agent)
 
 # OPTIONAL: critical-path declaration
 critical-path:
@@ -159,6 +162,7 @@ If no overlay is found, the orchestrator warns explicitly and falls back to:
 | `test.pending-style`: `xfail-strict` (pytest) or `xit` (buttercup), else error when the design round needs it |
 | `taxonomy`: `[feature, test, doc, refactor, bug, contract, infrastructure]` |
 | `thresholds.phase-agent-context`: 400000 tokens |
+| `thresholds.one-agent-lines`, `one-agent-files`, `one-agent-context`: 1000 lines, 12 files, 300000 tokens |
 | `asks.reader`: "technical product manager who has not watched development and has a shallow view of the internals" |
 | `priors`: none appended |
 

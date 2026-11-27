@@ -989,6 +989,24 @@ def test_a_design_whose_seams_section_is_one_line_is_designed(home):
     assert home.ok("status")["stage"] == "intent, no design"
 
 
+def test_a_one_agent_change_not_yet_at_its_mvp_resumes_the_design_round(home):
+    """Scenario: record § A one-agent change not yet at its MVP resumes the design round"""
+    home.designed()
+    d = home.record / "design.org"
+    body = d.read_text()
+    est = ("* Estimate\n- Footprint :: 3 files, about 120 changed lines\n- Risk facts :: none\n"
+           "- Call :: one-agent process\n\n")
+    d.write_text(body.replace("* Seams", est + "* Seams", 1))
+    out = home.ok("status")
+    assert out["stage"] == "one-agent process under way" and out["next"].startswith("the design round")
+    d.write_text(body.replace("* Seams", est + "- Shape :: multi-agent process (2026-11-27: the run stopped)\n\n"
+                              "* Seams", 1))
+    assert home.ok("status")["stage"] == "designed, no cycle open"
+    d.write_text(body.replace("* Seams", est.replace("one-agent process", "multi-agent process (a risk fact)")
+                              + "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
+    assert home.ok("status")["stage"] == "one-agent process under way"
+
+
 def test_a_seamless_change_passes_the_seam_check_with_tasks_citing_none(home):
     """plan § A change no scenario needs a seam for passes the gate with tasks citing none (R4-9)."""
     cycle = started(home)
