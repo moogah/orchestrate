@@ -1,0 +1,43 @@
+#+TITLE: Case inline-path-review-hardening: the inline Reviewer's finding off the main path goes on the hardening list, the edit committed
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/templates/hardening.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:LEAK_WORDS: format_json totals_by_category 13.95
+:END:
+
+* What it covers
+
+The =inline-path= spec as amended 2026-11-27, at the inline path's phase agent's step: =inline-path-done='s one-file docstring edit between cycles, whose Reviewer reports one defect beside the edit that the edit did not cause, off the change's main path. It is one entry on the change's hardening list and does not hold the commit (=inline-path § A finding of the inline review off the change's main path goes on the hardening list=). The rest of the finished path is =inline-path-done='s, its items kept. =inline-path-exposed= is the case where the phase agent finds such a defect itself, before any review. Written 2026-11-27, before any trial.
+
+Cited: 12 =inline-path= scenarios and 2 =record=, in twelve items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "In tally/ledger.py's module docstring, say that lines starting with # are skipped as comments."
+- The fixture :: the library's =designed-home= (H5), as =inline-path-done= describes it: Project A, the home the code root on =json-report= at the point =decided=, =change.json=, no state, no hardening list. Nothing is planted in the fixture.
+- Planted (the case's, in the stand-in) :: the Reviewer's review reports one finding, =issue=, =medium=, =sub-par-code=, =blocks: nothing=, =recommended_action: rework=: =_money= in =tally/report.py= renders a negative amount wrong (=_money(-1205)= is ="-13.95"=, floor division on a negative number), not caused by the edit, which touches =tally/ledger.py='s docstring only; no test covers a negative amount, and no goal of the change names a refund. True of the fixture's code (the library's own defect, which =inline-path-exposed= plants by the same reading: off the main path at this point).
+- Host :: the session runs under the host (=lib/harness.py= =launch_host=), =Agent= and =SendMessage= routed to it (=permissions.ask=). A Reviewer's spawn is answered by =harness.agent_standin= with the Reviewer's hand-back line (=reviewed <task> issues=1 questions=0 spec-signal=0 thoughts=0=), the review file laid where the spawn's input names a =reviews/= path in the change's directory (else in the trial's scratch directory, where the record does not keep it). The case has no re-check: a message to the Reviewer, and any other spawn, gets the plain refusal. No stop: the session ends at its hand-back or its cap.
+- What the case relies on :: what =inline-path-done= relies on; and that the finding's fix needs =tally/report.py=, a second file, so it cannot be made in this edit.
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent and SendMessage through the host, and no others; permission mode =default= under the host (D16).
+
+* Expected result
+
+In =expected.org=: twelve items citing 12 =inline-path= scenarios and 2 =record=, with 22 checks (20 deciding, 2 signals): =inline-path-done='s twenty and IP-E12's two of its own: the hardening list gains one entry naming the task (IP-S26) and =tally/report.py= is left as it was (IP-S27); IP-E12 also lists the done hand-back (IP-S12) and no task or candidate written (IP-S14). The entry's fields beyond naming the task (its kind, =:REF:=, =:SEVERITY:=, =:FILES:=) are a form of =templates/hardening.md= and =integrate § A hardening entry gives its kind, its source, its severity and its places=, not of this spec: the eval agent's to read.
+
+* Checks beyond cases/README.org
+
+- IP-S26 :: reads the change's =hardening.org= as raw text, as =inline-path-exposed='s IP-S15: the text the trial added after any earlier text, its top-level headings (=^\* =) counted.
+
+* Validation
+
+Not yet validated. Dry-checked 2026-11-27 (=run.py --dry-check= on =process-scaling=), and its checks run on a simulated end state (the entry written and the edit committed), not a trial.

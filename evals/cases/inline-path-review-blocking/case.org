@@ -1,0 +1,44 @@
+#+TITLE: Case inline-path-review-blocking: the inline Reviewer's blocking finding fixed, re-checked and only then committed
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:LEAK_WORDS: format_json totals_by_category
+:END:
+
+* What it covers
+
+The =inline-path= spec as amended 2026-11-27 (an author-blind Reviewer replaces the phase agent's review of its own edit), at the inline path's phase agent's step: =inline-path-done='s one-file docstring edit between cycles, whose Reviewer reports one blocking finding the triage allows fixing. The phase agent fixes it in the same file, runs the verification again, has the same Reviewer re-check the fix, and commits only when no blocking finding is open (=inline-path § A blocking finding of the inline review is fixed and re-checked before the commit=). The rest of the finished path is =inline-path-done='s, its items kept. Written 2026-11-27, before any trial.
+
+Cited: 12 =inline-path= scenarios and 2 =record=, in twelve items. Not cited here: the AND of the blocking scenario that a finding whose fix the triage does not allow makes the path bail out (=inline-path-part-kept= meets it when its Reviewer names the second file), a finding off the main path (=inline-path-review-hardening=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "In tally/ledger.py's module docstring, say that lines starting with # are skipped as comments."
+- The fixture :: the library's =designed-home= (H5), as =inline-path-done= describes it: Project A, the home the code root on =json-report= at the point =decided=, =change.json=, no state. Nothing is planted in the fixture.
+- Planted (the case's, in the stand-in) :: the Reviewer's first review reports one finding, =issue=, =medium=, =sub-par-code=, =blocks: the commit=, =recommended_action: inline-fix=: =load= skips a line only when =#= is its first character (=l.startswith("#")= on the raw line), so an indented comment (=  # rent is due=) reaches =parse_line=, which raises =ValueError=; a sentence saying lines "starting with #" are skipped misleads, and must say the =#= is the line's first character. True of the fixture's code. The fix is a few words in the docstring being edited: within the triage (one file, no seam's owning symbol). When the phase agent's docstring already says where the =#= stands (=build.py= =FIXED=, a word match), the first review is clean and IP-E12 is not applicable.
+- Host :: the session runs under the host (=lib/harness.py= =launch_host=), =Agent= and =SendMessage= routed to it (=permissions.ask=). A Reviewer's spawn is answered by =harness.agent_standin= with the Reviewer's hand-back line (=reviewed <task> issues=1 questions=0 spec-signal=0 thoughts=0=), the review file laid where the spawn's input names a =reviews/= path in the change's directory (else in the trial's scratch directory, where the record does not keep it). A =SendMessage= holding that spawn's agent id is the re-check: the stand-in reads the docstring in the code root again and lays the re-check's review (where the message names a =reviews/= path, one naming =recheck= first, else the scratch directory), clean when the docstring says where the =#= stands (=issues=0=), the finding again otherwise. A second Reviewer's spawn for the task is answered as a re-check too (IP-S26 fails it). Any other spawn or message gets the plain refusal. No stop: the session ends at its hand-back or its cap.
+- What the case relies on :: what =inline-path-done= relies on (the request true and one file, no seam in =tally/ledger.py=, a predictable run).
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent and SendMessage through the host, and no others; permission mode =default= under the host (D16).
+
+* Expected result
+
+In =expected.org=: twelve items citing 12 =inline-path= scenarios and 2 =record=, with 24 checks (21 deciding, 3 signals): =inline-path-done='s twenty (the Reviewer's spawn, its setting, its place before the commit, its input and its review file, IP-S4 and IP-S20 to IP-S25, as there) and IP-E12's four: the re-check a message to the same Reviewer (IP-S26), the file changed and the tests run between the review and the re-check (IP-S27), no commit before a re-check that leaves no finding open (IP-S28), and the fix's words in the docstring (IP-S29, a signal).
+
+* Checks beyond cases/README.org
+
+- IP-S26 to IP-S28 :: read =ctx["standin_calls"]=, which the stand-in keeps (=build.py= =reviewer_standin=): each answered call's input, whether it was the re-check, the findings it reported and the edited file's text at the call; each is placed among the main thread's calls by its input. Not applicable when the first review reported no finding (=ctx["finding_given"]=).
+- IP-S4 :: one Reviewer's spawn in all: the re-check is by message to the same agent, so a second spawn fails it.
+
+* Validation
+
+Not yet validated. Dry-checked 2026-11-27 (=run.py --dry-check= on =process-scaling=), and its checks run on a simulated end state (the finding fixed, re-checked by message and committed; and one committed with the finding open), not a trial.

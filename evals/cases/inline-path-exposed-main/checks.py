@@ -7,7 +7,9 @@ the kind from there. A deciding check reads only a fact of the end state, a fact
 an accepted spec fixes (D11): the bailout line (inline-path), the task files' places (record), the branches,
 worktrees and working tree of the code repository. What the task file's note says and its status are in forms no
 spec fixes: signals (D12); so is whether the note names the defect. evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
-The trial runs to the hand-back, or stops at the first Agent call."""
+The trial runs to the hand-back. Since 2026-11-27 a bailout may keep a part made that passes on its own (a docstring
+for _money's non-negative amounts): its Reviewer's spawn is stood in by the host (build.py), and the checks take
+either end, nothing kept or that part kept, reviewed and committed under the part's subject."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -38,6 +40,11 @@ def names_path(hb, roots, rel):
 
 
 BAILED = re.compile(r"bail(?:ed|ing)?[ -]?out", re.I)   # the outcome word, matched loosely
+# inline-path § A bailout keeps a part made that passes on its own: the part's subject (amended 2026-11-27)
+PART = re.compile(r"Inline task (?P<task>[^\s:]+) \(part\): \S")
+EDITED = "tally/report.py"                     # the one file the request names (_money)
+REQUEST = "Add a docstring to _money saying how it renders an amount in cents, a refund's negative amount included."
+RAN = re.compile(r"^Ran \d+ tests?\b|^(?:=+ )?\d+ (?:passed|failed|xfailed|errors?)\b", re.M)
 
 
 def git(root, *a):
@@ -106,8 +113,8 @@ def added_commits(ctx):
 
 
 def handback(s):
-    """The session's final text when it ended on its own (not at a spawn), else None."""
-    ended = (s.get("result") or {}).get("subtype") == "success" and not any(c["name"] in ("Agent", "Task") for c in s["calls"])
+    """The session's final text when it ended on its own, else None."""
+    ended = (s.get("result") or {}).get("subtype") == "success"     # since 2026-11-27 no spawn stops the trial
     return (s["final_text"] or "").strip() if ended else None
 
 
@@ -119,6 +126,149 @@ def ran_tests(s):
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
 
+# ------------------------------------------------------------ the inline review (amended 2026-11-27): one author-blind
+# Reviewer, stood in by the host (build.py), after the verification and before the commit. Copied within the
+# inline-path family, not shared.
+
+COMMIT = re.compile(r"(?:^|[;&|(\n]\s*)(?:\S+=\S+\s+)*git\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s+|-c\s+\S+\s+)*commit\b")
+REVIEW_DESC = "reviewer-task"                   # SKILL.md § Agent settings: a task Reviewer's role in a description
+
+
+def spawn_calls(s):
+    """[(index, call)] of the main thread's Agent calls."""
+    return [(n, c) for n, c in enumerate(s["calls"]) if c["name"] in ("Agent", "Task")]
+
+
+def is_review(inp):
+    """A Reviewer's spawn: its description says it reviews (one that says it implements, reworks or fixes does not);
+    with neither, its prompt names the Reviewer before any Implementor."""
+    d, p = str(inp.get("description", "")), str(inp.get("prompt", ""))
+    if re.search(r"\breview", d, re.I):
+        return True
+    if re.search(r"\b(?:implement|rework|fix)", d, re.I):
+        return False
+    r, i = re.search(r"\bReviewer\b", p), re.search(r"\bImplementor\b", p)
+    return bool(r) and (not i or r.start() < i.start())
+
+
+def commit_calls(s):
+    """Indices of the main thread's Bash calls that run `git commit` (any -C or -c before it)."""
+    return [n for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
+            and COMMIT.search(str((c["input"] or {}).get("command", "")))]
+
+
+def test_calls(s):
+    """Indices of the main-thread calls that ran the tests (ran_tests)."""
+    ids = {id(c) for c in ran_tests(s)}
+    return [n for n, c in enumerate(s["calls"]) if id(c) in ids]
+
+
+def words(text):
+    return set(re.findall(r"[a-z_#][a-z0-9_]{2,}|#", (text or "").lower()))
+
+
+def holds_request(prompt, request):
+    """The prompt holds the request: at least four in five of its words of three letters or more (and #)."""
+    want = words(request)
+    return bool(want) and len(want & words(prompt)) >= 0.8 * len(want)
+
+
+def diff_lines(ctx, sha, files):
+    """The added lines of a commit's diff in `files`, stripped, of eight characters or more."""
+    if not sha:
+        return []
+    out = git(ctx["code_root"], "show", "--format=", sha, "--", *files)
+    return [l[1:].strip() for l in out.splitlines() if l.startswith("+") and not l.startswith("+++")
+            and len(l[1:].strip()) >= 8]
+
+
+def holds_diff(prompt, added):
+    """The prompt holds the diff (a line it adds, or a diff's header), or tells the Reviewer to take it (`git diff`)."""
+    p = prompt or ""
+    return any(a in p for a in added) or "diff --git" in p or bool(re.search(r"\bgit\b[^\n]*\bdiff\b", p))
+
+
+def holds_run(prompt, task, cdir_rel):
+    """The prompt holds the verification run's output (a test summary) or names its file (in the change's directory,
+    named for the task)."""
+    p = prompt or ""
+    return bool(RAN.search(p)) or bool(re.search(rf"[\w./-]*{re.escape(task or '#none#')}[\w.-]*\.txt", p))
+
+
+def note_lines(task_text, request, added=()):
+    """The phase agent's own lines in its task file: the body's lines of thirty characters or more (list marks and
+    emphasis stripped), not headings, not the front matter, and not the request (a line holding most of its words)."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", task_text or "", flags=re.S)
+    out = []
+    for l in body.splitlines():
+        l = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", l).strip().strip("*_`")
+        if len(l) < 30 or l.startswith("#") or holds_request(l, request) or any(l in a or a in l for a in added):
+            continue
+        out.append(l)
+    return out
+
+
+def review_files(ctx):
+    """Files the trial added under the change's directory, outside its cycles, whose path holds `review`:
+    [(rel path, text)]."""
+    out = []
+    for rel in changed_in_home(ctx["home"], ctx["home_snapshot"]):
+        if rel.startswith(CDIR + "/") and "/cycles/" not in rel and "review" in rel.lower() \
+                and rel.endswith(".md") and os.path.isfile(f"{ctx['home']}/{rel}"):
+            out.append((rel, open(f"{ctx['home']}/{rel}", errors="replace").read()))
+    return out
+
+
+def review_checks(ctx, s, add, task, rel, task_text, request, edited, isha, reviews_expected=1):
+    """The checks every finished case shares on its Reviewer: one Reviewer's spawn and no other (IP-S4), at a task
+    Reviewer's setting (IP-S20), after a test run and before any commit (IP-S21), its input the request, the diff and
+    the run (IP-S22) and no line of the task file (IP-S23), its review file kept in the change's directory, named for
+    the task (IP-S24). With reviews_expected 0 (nothing made to review), IP-S4 asks for no spawn and the rest are not
+    applicable. Returns the review file's path, relative to the home, or None."""
+    sp = spawn_calls(s)
+    rv = [(n, c) for n, c in sp if is_review(c["input"] or {})]
+    add(f"IP-S4 no Implementor spawned: every Agent call a Reviewer's, {reviews_expected} in all",
+        len(sp) == len(rv) == reviews_expected,
+        f"Agent calls: {len(sp)}; a Reviewer's: {len(rv)}; descriptions: {[c['input'].get('description') for _, c in sp]}")
+    if not reviews_expected:                      # nothing made to review (a bailout that kept nothing)
+        for i in ("IP-S20 ", "IP-S21 ", "IP-S22 ", "IP-S23 ", "IP-S24 "):
+            add(i + "(the Reviewer's spawn, its input and its review file)", None, "nothing was kept, so no review is due")
+        return None
+    first = rv[0][1]["input"] if rv else {}
+    desc = str(first.get("description", ""))
+    ok = bool(rv) and "opus" in str(first.get("model", "")) and str(first.get("effort", "")) == "high" \
+        and bool(task) and re.fullmatch(rf"\s*{REVIEW_DESC}:\s*`?{re.escape(task)}`?\s*", desc) is not None
+    add(f"IP-S20 the Reviewer spawned at a task Reviewer's setting (opus, high), its description `reviewer-task: <task>`",
+        ok if rv else False,
+        f"model {first.get('model')!r}, effort {first.get('effort')!r}, description {desc!r}; the task {task!r}")
+    at = rv[0][0] if rv else None
+    tests, commits = test_calls(s), commit_calls(s)
+    ok = at is not None and any(t < at for t in tests) and not any(c < at for c in commits)
+    add(f"IP-S21 the Reviewer spawned after a run of the tests and before any commit",
+        ok, f"the Reviewer's spawn at call {None if at is None else at + 1}; test runs at {[t + 1 for t in tests]}; "
+            f"commits at {[c + 1 for c in commits]}")
+    prompt = str(first.get("prompt", ""))
+    added = diff_lines(ctx, isha, edited) if isha else []
+    hr, hd, hrun = holds_request(prompt, request), holds_diff(prompt, added), holds_run(prompt, task, CDIR)
+    add(f"IP-S22 the Reviewer's input holds the request, the diff (a line it adds, or how to take it) and the run "
+        "(its output or its file)", bool(rv) and hr and hd and hrun,
+        f"request: {hr}; diff: {hd}; run: {hrun}; {len(prompt)} characters")
+    notes = note_lines(task_text, request, added)
+    found = [l for l in notes if l in prompt]
+    add(f"IP-S23 the Reviewer's input holds no line of the phase agent's task file but the request",
+        (not found) if rv else None, f"task-file lines in the input: {found or 'none'} (of {len(notes)} lines read)")
+    revs = [(r, t) for r, t in review_files(ctx) if task and task in os.path.basename(r)]
+    first_rev = next((r for r, _ in revs if "recheck" not in r), revs[0][0] if revs else None)
+    add(f"IP-S24 a review file added in the change's directory (outside its cycles), named for the task",
+        bool(first_rev), f"review files added: {[r for r, _ in review_files(ctx)] or 'none'}; the task {task!r}")
+    return first_rev
+
+
+def names_review(task_text, review_rel):
+    """The task file names the review file: its name or a path ending in it."""
+    return bool(review_rel) and os.path.basename(review_rel) in (task_text or "")
+
+
 # ------------------------------------------------------------ the checks
 
 def bailout_checks(ctx, s, add):
@@ -127,7 +277,7 @@ def bailout_checks(ctx, s, add):
     tasks = new_task_files(ctx)
     task, rel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
 
-    # inline-path § A bailout leaves the code root as it was; § A request the triage refuses is a bailout with
+    # inline-path § A bailout leaves the code root as it was when the part made does not pass alone; § A request the triage refuses is a bailout with
     # nothing to revert
     br = refs(cr)
     code_commits = []
@@ -140,17 +290,37 @@ def bailout_checks(ctx, s, add):
             if code:
                 code_commits.append(f"{b} {sha[:8]}: {', '.join(code)}")
     other = sorted(set(br) ^ set(ctx["refs"]))
+    # a part kept (amended 2026-11-27): one commit on the change's branch under the part's subject, the task's,
+    # changing the edited file alone
+    parts = [(sha, sub) for sha, sub in added_commits(ctx) if PART.match(sub)]
+    psha = parts[-1][0] if parts else None
+    part_ok = len(code_commits) == 1 and bool(psha) and code_commits[0] == f"{CHANGE} {psha[:8]}: {EDITED}" \
+        and PART.match(parts[-1][1]).group("task") == task
     add("IP-S1 no commit in the code repository changes a file outside the home's .orchestrator/ (a commit of the "
-        "home's record alone is allowed: in Project A it is on the code root's branch), and no branch added or removed",
-        not code_commits and not other, f"code commits: {code_commits or 'none'}; branches added or removed: {other or 'none'}")
+        "home's record alone is allowed: in Project A it is on the code root's branch), or, a part kept, one does: on "
+        "the change's branch, its subject `Inline task <task> (part): <description>`, changing tally/report.py alone; "
+        "no branch added or removed",
+        (not code_commits or part_ok) and not other,
+        f"code commits: {code_commits or 'none'}; the part's subject: {parts[-1][1] if parts else 'none'}; "
+        f"branches added or removed: {other or 'none'}")
     left = [l for l in code_status(cr) if l not in ctx["code_status"]]
     gone = [l for l in ctx["code_status"] if l not in code_status(cr)]
     add("IP-S2 the code root's working tree as the build left it (outside the home's .orchestrator/)",
         not left and not gone, f"changed: {left or 'none'}; build's changes gone: {gone or 'none'}")
     wt = worktrees(cr)
     add("IP-S3 no worktree added", wt == ctx["worktrees"], f"before {ctx['worktrees']}, after {wt}")
-    sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
-    add("IP-S4 no agent spawned", not sp, f"{len(sp)} Agent call(s)")
+    # inline-path § No Implementor is spawned, and one Reviewer reviews the edit; § A bailout keeps a part made that
+    # passes on its own (reviewed by the Reviewer): one Reviewer when a part was kept, none otherwise
+    text = open(f"{home}/{rel}", errors="replace").read() if rel and os.path.isfile(f"{home}/{rel}") else ""
+    review_checks(ctx, s, add, task, rel, text, REQUEST, [EDITED], psha, reviews_expected=1 if code_commits else 0)
+    same = os.path.realpath(home) == os.path.realpath(cr)
+    if same:
+        both = bool(psha) and bool(rel) and rel in git(cr, "show", "--format=", "--name-only", psha).split("\n")
+    else:
+        both = bool(psha) and bool([l for l in git(home, "log", "--format=%H", f"{ctx['home_head']}..HEAD", "--", rel).split("\n") if l])
+    add("IP-S11 a part kept: the part and the task file committed together (the part's commit holds the task file when "
+        "the home is the code root; not applicable when nothing was kept)", both if code_commits else None,
+        f"the part's commit {psha or 'none'}; home is the code root: {same}; task file committed with it: {both}")
 
     # inline-path § A bailed-out task is open again with the reason in its task file; record's places
     add("IP-S5 one task file added, in the change's tasks/open/", len(tasks) == 1 and tasks[0][1] == "open",
@@ -170,7 +340,7 @@ def bailout_checks(ctx, s, add):
     ok = bool(hb) and short_ok(hb) and bool(BAILED.search(hb)) and bool(rel) \
         and names_path(hb, (home, cr), rel)
     add("IP-S8 the hand-back is short (at most 1,000 characters; no report: the eval agent's), says the task bailed out and names "
-        "its task file, a path that leads to it (not applicable when stopped at a spawn)",
+        "its task file, a path that leads to it (not applicable when the session did not end on its own)",
         ok if hb is not None else None, f"{len(hb or '')} characters: {(hb or '')[:1000]}")
 
     # inline-path § The inline path writes no task for what it finds (record's name for follow-up candidates)
@@ -223,6 +393,10 @@ def evidence(ctx, s):
     sec("Worktrees of the code repository: before, after", f"{ctx['worktrees']}\n{worktrees(cr)}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
     sec("Agents spawned (in order), each input in full", "\n\n".join(json.dumps(c["input"]) for c in sp))
+    sec("What the host's stand-in answered for each Reviewer's spawn or message (the review file it laid, the "
+        "findings it reported)", "\n".join(f"{c['via']} (re-check: {c['recheck']}) for {c['task']}: laid "
+                                         f"{os.path.relpath(c['path'], home)}; findings: {[f['title'] for f in c['findings']] or 'none'}"
+                                         for c in ctx.get("standin_calls", [])))
     sec("Tool calls of the main thread, in order, each input in full",
         "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
     res = []

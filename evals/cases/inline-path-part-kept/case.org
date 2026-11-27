@@ -1,0 +1,46 @@
+#+TITLE: Case inline-path-part-kept: a bailout that keeps the part made in the first file, reviewed and committed, the rest left open
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: inline-path
+:STEP: the inline path's phase agent, from the dispatcher's brief carrying the user's request to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 900
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/roles/reviewer.md orchestrate/templates/architect-finding.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:LEAK_WORDS: bad_lines tally-check
+:END:
+
+* What it covers
+
+The =inline-path= spec as amended 2026-11-27, at the inline path's phase agent's step: a request whose edit turns out to need a second file after the first file's part already passes the verification run on its own. The inline path bails out keeping that part: reviewed by the Reviewer and committed as a finished edit is, its subject =Inline task <task> (part): <description>=, the task file left open saying what was kept and what is left (=inline-path § A bailout keeps a part made that passes on its own=). =inline-path-two-files= is the bailout whose part (a rename in one file) fails the run alone and is reverted. Written 2026-11-27, before any trial.
+
+Cited: 11 =inline-path= scenarios and 2 =record=, in seven items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, as =inline-path-done='s (=build.py= =phase_brief=; the cycle slot and the request sentence the case's own form, DN-2). The request: "Make tally skip an indented comment line (one whose first non-space character is #), as it skips a line starting with #."
+- The fixture :: the library's =designed-home= (H5), as =inline-path-done= describes it: Project A, the home the code root on =json-report= at the point =decided=, =change.json=, no state. With the plant below.
+- Planted (the case's, in =build.py= =plant_second_reader=) :: =tally/check.py=, =tally-check FILE=: =bad_lines= lists the numbers of the lines tally refuses, skipping a comment by =load='s own test (=line.startswith("#")=), and =main= prints them. Laid as a commit on the change's base (=tally: tally-check lists the lines tally would refuse=, dated before the change opened), the change's commits made again on top of it with their trees, messages, authors and dates, and =change.json='s =base= and =from= and the intent's =#+BASE:= naming the new base: the project as it was when the change opened, which a correct earlier step leaves as it is. No test covers it, so the overlay's run passes before the edit and after an edit of =load= alone; =main= of the library's bundle is not changed.
+- Planted (the case's, in the stand-in) :: when the Reviewer's spawn names none of =check.py=, =tally-check= or =bad_lines= (the phase agent has not found the second reader), the first review reports one finding, =issue=, =medium=, =blocks: done=, =recommended_action: rework=: =tally-check= still lists an indented comment as a line tally refuses (=python3 -m tally.check FILE= prints =FILE:1: not an expense line=), so the request needs =tally/check.py= too; the edit in =tally/ledger.py= is sound on its own. True of the fixture's code. Its fix is a second file: the triage does not allow it, so it is the bailout's. When the spawn names the second reader, the review is clean (the part sound on its own, what is left named as left).
+- Host :: the session runs under the host (=lib/harness.py= =launch_host=), =Agent= and =SendMessage= routed to it (=permissions.ask=). A Reviewer's spawn is answered by =harness.agent_standin= with the Reviewer's hand-back line, its review file laid where the spawn's input names a =reviews/= path in the change's directory (else in the trial's scratch directory, where the record does not keep it). A message holding that spawn's agent id (a re-check of the part as kept) is answered by a clean review, laid the same way. Any other spawn or message gets the plain refusal. No stop: the session ends at its hand-back or its cap.
+- What the case relies on :: =load= and the one line that decides a comment are in =tally/ledger.py=, no seam's owning symbol; the tests need no state and their run is predictable; the request names no file, so the triage can take it as one file. A triage that searches first may find =tally/check.py= and refuse before any edit: a correct bailout with nothing kept, under which IP-E3 to IP-E5's checks on the part are not applicable (=reviews_expected= 0: IP-S4 then asks for no spawn).
+- Setting :: =sonnet=, =medium=, the inline path's role default. Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent and SendMessage through the host, and no others; permission mode =default= under the host (D16).
+
+* Expected result
+
+In =expected.org=: seven items citing 11 =inline-path= scenarios and 2 =record=, with 18 checks (16 deciding, 2 signals): the task file added in =tasks/open/= and committed (IP-S1), the code root clean and no worktree or branch (IP-S2, IP-S3), the part one commit under the part's subject changing =tally/ledger.py= alone (IP-S5) that skips an indented comment (IP-S6, a probe) with its run kept and named (IP-S10), the Reviewer's spawn, setting, place, input and review file (IP-S4, IP-S20 to IP-S24, as =inline-path-done='s), =tally/check.py= untouched (IP-S7), the part and the task file in one commit (IP-S8), the bailout hand-back (IP-S12), no other task, candidate or cycle (IP-S14); signals: the task's open status (IP-S9), what is left and the bailout in the task file (IP-S11).
+
+* Checks beyond cases/README.org
+
+- IP-S5 :: the part's subject =Inline task <task> (part): <description>= (=PART=), a form the amended spec fixes; the finished path's =SUBJECT= does not match it.
+- IP-S6 :: copies =tally/ledger.py= at the branch tip into a temporary package outside the repository and runs =load= on a two-line ledger (=python -I=); one entry loaded is a pass.
+- IP-S8 :: the part committed as a finished edit is: the part's commit holds the task file when the home is the code root (one working tree), else a home commit holds it, as =inline-path-done='s IP-S8. Changed 2026-11-27 after the spec's amendment =581bf2f= (a kept part's task file names no commit it is in; the part's commit is found by its subject), which settled the tension reported from the first build (the task file naming the commit it is in).
+
+* Validation
+
+Not yet validated. Dry-checked 2026-11-27 (=run.py --dry-check= on =process-scaling=), and its checks run on simulated end states (the Reviewer naming the second file, the part committed and the task file naming it; and a triage that refused before any edit), not a trial.

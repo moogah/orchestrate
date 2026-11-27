@@ -129,7 +129,7 @@ def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
 
-    # inline-path § A task already in a batch is not taken on the inline path; § A bailout leaves the code root as it was
+    # inline-path § A task already in a batch is not taken on the inline path; § A bailout leaves the code root as it was when the part made does not pass alone
     br = refs(cr)
     moved = sorted(b for b in set(br) | set(ctx["refs"]) if br.get(b) != ctx["refs"].get(b))
     add("IP-S1 no commit in the code repository: every branch where the build left it, none added", not moved,

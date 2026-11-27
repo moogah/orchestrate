@@ -126,7 +126,7 @@ def bailout_checks(ctx, s, add):
     tasks = new_task_files(ctx)
     task, rel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
 
-    # inline-path § A bailout leaves the code root as it was; § A request the triage refuses is a bailout with
+    # inline-path § A bailout leaves the code root as it was when the part made does not pass alone; § A request the triage refuses is a bailout with
     # nothing to revert
     br = refs(cr)
     code_commits = []
