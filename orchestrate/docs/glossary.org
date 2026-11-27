@@ -996,10 +996,11 @@ kept with its provenance until a later change takes it up.
 
 * inline path
 The phase, outside any cycle's batch (between cycles or while one is open), in which one phase agent
-writes a task file from the user's request, makes the small change in the code root, verifies and
-reviews it itself and commits it, with no worktree, Implementor or Reviewer, bailing out when it grows.
-- Example :: "No Implementor or Reviewer is spawned"
-- Avoid :: inline fix (execute's), inline rule, inline task, trivial path, fast path
+writes a task file from the user's request, makes the small change in the code root, verifies it,
+has one author-blind Reviewer review it and commits it, with no worktree or Implementor; when it grows
+it bails out, keeping a part that passes on its own.
+- Example :: "No Implementor is spawned, and one Reviewer reviews the edit"
+- Avoid :: inline fix (execute's), inline rule, inline task, trivial path, fast path, one-agent process (a whole change's shape)
 - Specs :: inline-path
 
 * triage
@@ -1146,3 +1147,54 @@ The one file the state layer writes: kept in the change's directory and only eve
 - Example :: "the typo is corrected by a new entry in the event log."
 - Avoid :: journal (the change's one-line notes, one kind of entry in it), state file, history
 - Specs :: record
+
+* shape
+How a change is laid out across agents: the one-agent process or the multi-agent process. Agreed
+2026-11-20 and 2026-11-27 during =~/emacs-workspaces/claude-skills/research/process-scaling/=, as are
+the six terms after it.
+- Example :: "this change fits one context, so its shape is the one-agent process"
+- Avoid :: mode, track, level, process size
+- Specs :: one-agent-process, design-round, architect
+
+* one-agent process
+The shape in which the design round's Architect estimates, designs and implements a whole change in a
+worktree of its own, stopping at checkpoints, followed by one author-blind whole-change review; no
+plan, execute or integrate phase runs.
+- Example :: "the Architect called the one-agent process: about 560 lines, 9 files, no risk fact"
+- Avoid :: one-agent shape, single-agent mode, light path, fast track, inline (the inline path is a separate path)
+- Specs :: one-agent-process
+
+* multi-agent process
+The shape with plan, execute and integrate cycles and per-task Implementors and Reviewers: how every
+change ran before the one-agent process.
+- Example :: "a seam another change owns raises it to the multi-agent process"
+- Avoid :: full shape, standard cycle, normal flow
+- Specs :: one-agent-process, architect
+
+* footprint
+The files a change touches and its changed lines, added and deleted.
+- Example :: "footprint 10 files, 534 lines"
+- Avoid :: size, diff size, scope
+- Specs :: architect, one-agent-process
+
+* risk fact
+A fact that raises a change to the multi-agent process whatever its footprint: it alters code a seam
+row of another change's design owns or a contract other code depends on, takes an action that cannot
+be undone, or leaves a goal too unclear to design against.
+- Example :: "no risk fact: both paths are internal to the package"
+- Avoid :: red flag, stakes, risk score
+- Specs :: architect
+
+* estimate
+The Architect's written footprint and risk facts for a change, with the shape it calls; the design's
+Estimate section, written before its Decisions.
+- Example :: "estimate within 5% of the footprint"
+- Avoid :: sizing, forecast
+- Specs :: architect, one-agent-process
+
+* checkpoint
+A point in the one-agent process where the Architect commits in its worktree and hands back one line,
+so its context can be read and the run resumed or stopped.
+- Example :: "stopped at the third checkpoint, 310k"
+- Avoid :: slice (roadmap's vertical slices), milestone, step, phase
+- Specs :: one-agent-process
