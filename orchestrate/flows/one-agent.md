@@ -26,7 +26,7 @@ At each hand-back, before resuming the Architect, run `report.py context <the Ar
 What was committed at a checkpoint is kept; nothing reviewed is reverted.
 
 1. Review the work up to the last checkpoint as § 4 and § 5 say, the diff ending at that checkpoint's commit; work after it is not reviewed or merged, and the worktree is kept.
-2. Merge it as § 6 says.
+2. Merge it as § 6 says, the merge taking the branch at its last checkpoint, but keep the worktree: it holds the work after the last checkpoint, which is not merged and not lost.
 3. Add a Shape line to the design's Estimate, `- Shape :: multi-agent process (<date>: the run stopped at checkpoint <n>: <the context reading over the limit | what the Architect found>)`, and commit it in the code root, `Design round (shape): <change>`.
 4. Hand back `design-round <change>: gate passed; one-agent process stopped at checkpoint <n>`. `state.py status` now reads `designed, no cycle open`: plan drafts the rest from the design's pending tests not yet passing (`flows/plan.md` § 2), and the change goes on in the multi-agent process; its MVP decision comes at that integrate.
 
