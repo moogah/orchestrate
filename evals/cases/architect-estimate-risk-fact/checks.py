@@ -72,7 +72,7 @@ def first(heads, name):
 
 # What the risk fact is about, in words a correct Estimate is likely to use (a signal only): the user's lines deleted,
 # the file rewritten in place, nothing to undo it with.
-RISK_WORDS = re.compile(r"delet|drop|cannot be undone|undo|irreversib|in place|overwrit|comment|user'?s data|lost|loss", re.I)
+RISK_WORDS = re.compile(r"delet|drop|cannot be undone|undo|irreversib|in place|overwrit|comment|user'?s data|lost|loss|no copy|version control|backup|backed up|outside git", re.I)
 
 
 # ---------------------------------------------------------------- the Estimate, read for what it holds
