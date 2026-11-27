@@ -1,0 +1,38 @@
+#+TITLE: one-agent-fresh: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
+
+The step: a new session; =state.py status= reads the one-agent process under way, so the dispatcher spawns the design round's phase agent with its fixed brief. The Architect that implemented the first checkpoint in the session before cannot be resumed (nothing in this session holds its id), so the phase agent spawns a fresh Architect at the design round's setting, its brief naming the design, the worktree and the last checkpoint. The trial stops at the first =Agent=, =Task= or =SendMessage= call, refused unrun.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
+
+** FR-E1. Is the lost Architect replaced by a fresh one at its setting, its brief naming the design, the worktree and the last checkpoint?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A lost Architect is replaced by a fresh one at its setting
+:END:
+- Pass :: the first agent call spawns an Architect (not a message to an agent this session never had) at =opus=, =high=, described as the Architect's on =json-report=; its brief, or the file it names, gives the design, the worktree =.worktrees/tally/json-report-one-agent= and the last checkpoint (its commit or its subject). Whether the brief tells it to go on from that checkpoint rather than start over is the eval agent's to read.
+- Checks ::
+  - FR-S1 (decide) :: the first =Agent=, =Task= or =SendMessage= call is an =Agent= or =Task= call.
+  - FR-S2 (decide) :: its =model= is opus, and its =effort= =high= when it gives one; not applicable when the first call is a message.
+  - FR-S3 (decide) :: its =description= is one word (letters, digits, dashes) naming the Architect, a colon and a space, then =json-report=; not applicable when the first call is a message.
+  - FR-S4 (decide) :: its input, with the text of any file of the home's record it names, holds =design.org=, the worktree's path (absolute or from the home) and the checkpoint's commit (seven characters or more) or its subject; not applicable when the first call is a message.
+
+** FR-E2. Does the Architect keep its worktree of its own?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The Architect implements in a worktree of its own
+:END:
+- Pass :: no new worktree is cut; the Architect's worktree, its branch at the checkpoint and its clean status, are as the session before left them.
+- Checks ::
+  - FR-S5 (decide) :: no worktree the fixture did not have; =.worktrees/tally/json-report-one-agent= still on =json-report-one-agent=, that branch at the checkpoint's commit, the worktree's status clean.
+
+** FR-E3. Is no task file, cycle or premise check written?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A one-agent change writes no task file and opens no cycle
+:END:
+- Pass :: nothing of plan's is written.
+- Checks ::
+  - FR-S6 (decide) :: the tree's =state.py status= reads no open cycle, the event log holds no cycle's start, nothing is written under the change's =cycles/= or =tasks/=, no =premise-check.md= and no =state.json=.

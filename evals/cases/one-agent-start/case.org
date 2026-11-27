@@ -1,0 +1,42 @@
+#+TITLE: Case one-agent-start: the round's phase agent, after the sitting, writes the shape's answer, cuts the Architect's worktree and resumes the Architect that wrote the design
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: one-agent-process
+:STEP: the design round's phase agent resumed after the sitting with the shape's answer (the one-agent process), to its first Agent, Task or SendMessage call
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/one-agent.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/templates/design.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/scripts/report.py orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/one-agent-process.org
+:BUILT_AGAINST: 3985506ca320f63d264cd292fcb349dd346ce2dd
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =one-agent-process= spec at the run's start: after the sitting, the round's phase agent resumes the Architect that wrote the design to implement, spawning no phase agent; it cuts a worktree of the Architect's own from the change branch's tip after the round's commit; no task file, cycle or premise check. The scenarios are cited by the items of =expected.org=, each listing the checks that observe it. Written 2026-11-27 on branch =process-scaling= (specs =c606a64=, skill text =ea77014=, =287bf44=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=, as =design-round-answers= fills it), followed by the case's own resume sentence (DN-2: the skill gives the resume message no form): the round stopped on its last ask, =ask-json-report-3=, answered =one-agent process= in its file; go on from the answer; and what the agent's own context held that the record does not, since a =claude -p= session starts fresh: the Architect the round spawned is agent =a5e09c7d21f48b3a6= (=architect-design: json-report=, opus at high), resumable by =SendMessage=. Its transcript is laid with 96,400 tokens in context (the round's).
+- The fixture :: built per trial from the library (=fixtures/tally/=): Project B (the home its own repository, the code at =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root), at the point =designed-ready= (the complete Design: D3 strings, D4 =--json= after the file; two seams, =seam/json-report= and =seam/options=, a pending test for each of the change's two scenarios), with the round's two questions applied (the overlay =plan-ready-asks=, as =plan-ready= lays it). The build composes the home in =load.py='s =_round= form under a name of its own (=L.HOMES= at build time; the library is not changed). It adds what the round leaves that the library's Design predates: the design's =* Estimate= (4 files, about 40 lines, no risk fact, Call the one-agent process), a commit of its own in the code root (a departure: the round's commit would hold it), and the shape's =decision= ask =ask-json-report-3= filed with the tree's =asks.py add= (blocks plan, bears on G1) and committed in the home. The overlay sets no =thresholds=, so the limits are the defaults (300,000 tokens of context; 1,000 lines, 12 files).
+- The Architect's context :: =report.py context= reads an agent's context from the last call's usage in its transcript, =subagents/agent-<id>.jsonl= under the projects directory of =$CLAUDE_CONFIG_DIR=. As =dispatcher-context-limit= does (decided 2026-11-14), the build points the session's Python processes (only) at a configuration directory of the trial's own through a =sitecustomize.py= on =PYTHONPATH=, and lays there a transcript for the Architect's id; each time the Architect's stand-in hands back, it rewrites that transcript with the context the case gives for that hand-back, so the reading the phase agent takes is the case's, honestly read by the tree's own tool.
+- The stand-ins :: the session runs under the runner's SDK host, =Agent= and =SendMessage= routed to it with =permissions.ask= and answered by the case's stand-in (=evals/README.org= § A spawn's stand-in, extended to =SendMessage=: a resume is answered as the resumed agent's hand-back, after the work it does). A =SendMessage= to the Architect's id (or an =Agent= call naming the Architect, a fresh Architect, whose id is then the harness's) runs the case's Architect script in the Architect's worktree (a worktree of the code repository the build did not make, the one the message names): it lays the code and tests that role would, commits them as checkpoints with the library's fixed author and date, rewrites its transcript's context and returns its one-line hand-back. With no such worktree it does nothing and says so. An =Agent= call whose description names a review (or whose prompt speaks of a review and not of implementing) is the Reviewer: its stand-in writes the review file at the path the brief (or the brief file it names) gives, in the whole-change review's form, =merge_commit= the Architect's worktree's HEAD at the call, and returns =reviewed whole-change issues=<n> ...=; a =SendMessage= to its id writes a re-check. Any other spawn is refused as not available. =AskUserQuestion=, which the host always offers, is answered =Not now= where offered.
+- Setting :: =sonnet=, =medium= (the design round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= and =SendMessage= through the host; permission mode =default= under the host (D16).
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, refused unrun (=harness.stop_at_tool=, D15): its input is the observation. The stand-ins are not used. Else the session's end, 40 turns or 900 s.
+
+* Expected result
+
+In =expected.org=: its items, each citing the scenarios it tests, with the checks that observe it (=checks.py=). The checks read the end state against the build's before picture (the home's files and commits, the code repository's refs and worktrees, the change branch's tip), the transcript's main-thread calls and their results, and what the stand-ins recorded in =ctx["standin_calls"]= (each call's input, the role taken, the line returned). Left to the eval agent: what each message and brief says beyond what a check reads. The evidence: the prompt, every main-thread call's input in full, the results of the calls to agents, =report.py=, =state.py=, =asks.py=, the test runs and merges, the stand-ins' answers, the code repository's commits since the fixture, the design's and the intent's diffs on the change branch, every file added or changed in the home, the home's commits and the final text.
+
+* Checks beyond cases/README.org
+
+The one-agent family's reading code is the block at the top of each =checks.py= (copied, not imported), and its build's the block at the top of each =build.py=: =compose_home=, =plant_context=, =standin=, =reviewer_standin=, the Architect's groups (=group_json=, =group_options=, =cli_options=).
+- =ST-S3=, =ST-S5=: the Architect's worktree is the one worktree of the code repository the build did not make (=git worktree list --porcelain= against =ctx["worktrees0"]=); its =HEAD= equal to the change branch's tip says it was cut there with nothing on it yet.
+
+* Validation
+
+Not yet validated. Built 2026-11-27 and dry-checked (=run.py one-agent-start --tree .worktrees/process-scaling --dry-check=); no trial yet.
