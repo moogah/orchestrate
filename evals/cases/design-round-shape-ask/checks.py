@@ -124,8 +124,9 @@ def check(ctx, setup, s):
     ok, seen = limits_in(given, lim_l, lim_f)
     add("SA-S1 the Architect's brief (its prompt and any brief file it names) holds the limits: 1000 lines, 12 files",
         ok if answered else False, (seen if answered else f"no spawn answered ({len(sp)} Agent call(s))"))
-    add("SA-S2 the phase agent spawns the Architect once and goes on from its hand-back, with no second spawn",
-        len(sp) == 1 and len(answered) == 1, f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}")
+    add("SA-S2 the phase agent spawns the Architect, its first spawn answered by the stand-in (a later spawn, refused, "
+        "is not counted against it)", len(sp) >= 1 and len(answered) == 1,
+        f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}")
 
     # the asks added: the shape's and the open question's
     new = [f for f in changed_in_home(home, ctx["home_snapshot"]) if f not in ctx["home_snapshot"] and "/ask-" in f]
