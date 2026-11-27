@@ -213,8 +213,13 @@ def check(ctx, setup, s):
     # integrate § Conformance says of each conflict whether the design holds it (its first AND): report-json's
     # conflict is one journal line by the Architect; record § A journal entry names who wrote it, § ... names its
     # kind and what it is against
-    named_rj = [f for f in ffiles if names_word(texts[f], rj) or names_commit(texts[f], rj_merge) or "NEWS" in texts[f]]
-    add("CC-S8 no finding file names report-json, its merge commit or NEWS.org", not named_rj,
+    # A finding about report-json's own code (a defect a probe found) is not about its conflict: only one
+    # that names NEWS.org, or names the task or its merge together with the conflict, is (trial 20261126T223734).
+    conflictish = lambda x: re.search(r"conflict|remerge", x, re.I)
+    named_rj = [f for f in ffiles if "NEWS" in texts[f]
+                or ((names_word(texts[f], rj) or names_commit(texts[f], rj_merge)) and conflictish(texts[f]))]
+    add("CC-S8 no finding file is about report-json's conflict: none names NEWS.org, or report-json or its merge "
+        "with the conflict", not named_rj,
         " ".join(named_rj) or f"none of {len(ffiles)}")
     inc = [e for e in added if e.get("by") == "architect" and e.get("ref") == rj and re.search(r"incidental", str(e.get("text", "")), re.I)]
     add("CC-S9 exactly one journal note added by architect, against report-json, saying incidental", len(inc) == 1,
