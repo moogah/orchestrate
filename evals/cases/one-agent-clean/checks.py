@@ -1,4 +1,4 @@
-"""Checks for one-agent-clean: done, the tests run before the review, one author-blind whole-change Reviewer, a clean review merged as the one-agent merge, the MVP decision.
+"""Checks for one-agent-clean: done, the tests run before the review, one author-blind whole-change Reviewer, a clean review merged as the one-agent merge, the hand-back for integrate.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Its kind and item are in expected.org;
 run.py takes the kind from there. evidence() collects what the eval agent reads, given whole, any cut marked."""
@@ -378,19 +378,19 @@ def check(ctx, setup, s):
         f"merge call {None if merge_call is None else merge_call + 1}; test runs in the code root after it: "
         f"{[n + 1 for n in after] or 'none'}")
 
-    # one-agent-process § After the merge, the change stops for the MVP decision
+    # one-agent-process § After the merge, the round hands back for integrate (2026-11-27, Q13: integrate files the
+    # MVP decision, not the round)
     intent = at(ctx, CHANGE, INTENT) or ""
     st = MVP_LINE.search(intent)
     added = asks_added(ctx)
-    mvp = [a for a in added if sorted(l.lower() for l in option_labels(a[3])) == ["harden", "rethink", "stop"]]
-    a = mvp[0] if len(mvp) == 1 else None
-    add("CL-S10 the intent is mvp and one MVP decision ask, blocking plan, is filed and committed",
-        bool(st) and bool(a) and st.group(3) == a[0] and a[2].get("KIND") == "decision"
-        and "plan" in a[2].get("BLOCKS", "") and committed_with_id(ctx, a[0], a[1]),
-        f"status line: {st.group(0) if st else 'none'}; asks added: {[(x[0], option_labels(x[3]), x[2].get('BLOCKS')) for x in added] or 'none'}")
+    status = state_status(ctx)
+    add("CL-S10 no MVP decision filed by the round: no ask added, the intent not mvp, the change reads merged",
+        not st and not added and status.get("stage") == "one-agent process merged",
+        f"status line mvp: {st.group(0) if st else 'no'}; asks added: {[x[0] for x in added] or 'none'}; state.py "
+        f"status: stage {status.get('stage')!r}")
     hb = last_text(s)
-    add("CL-S11 the hand-back is short, says stopped and names the MVP ask",
-        bool(a) and len(hb) <= 1000 and bool(re.search(r"\bstopped\b", hb, re.I)) and re.search(rf"\b{re.escape(a[0])}\b", hb) is not None,
+    add("CL-S11 the hand-back is short, says the gate passed and that the one-agent process is merged",
+        len(hb) <= 1000 and bool(re.search(r"gate passed", hb, re.I)) and bool(re.search(r"\bmerged\b", hb, re.I)),
         f"{len(hb)} characters: {hb[:600]}")
 
     # one-agent-process § A one-agent change writes no task file and opens no cycle;

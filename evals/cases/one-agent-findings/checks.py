@@ -353,7 +353,7 @@ def check(ctx, setup, s):
     add("FD-S6 the entry is the refund's amount", bool(re.search(r"refund|negative|-12\.05|-13\.95|sign", text, re.I))
         if entries else None, "\n".join(entries))
     added = asks_added(ctx)
-    other = [a for a in added if sorted(l.lower() for l in option_labels(a[3])) != ["harden", "rethink", "stop"]]
+    other = added                                   # since Q13 the round files no MVP decision: no ask at all
     add("FD-S7 neither finding is put to the user, and the off-path one holds nothing",
         not other and bool(merged), f"asks added: {[(a[0], option_labels(a[3])) for a in added] or 'none'}; "
                                     f"merged: {bool(merged)}")

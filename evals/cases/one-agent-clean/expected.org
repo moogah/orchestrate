@@ -3,7 +3,7 @@
 
 What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
 
-The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect. Its stand-in hands back checkpoint 1 (under the limit; resumed), then =done=, though its options test fails (the message it prints is not the scenario's); the phase agent runs the tests in the worktree, sees the failure and resumes the Architect with the run's output before any review; the stand-in fixes it and hands back =done= again. The tests now pass; one Reviewer reviews the whole change from the intent's base (its stand-in writes a clean review where the brief names it); the worktree is merged into the change branch as =Merge one-agent process: json-report=, the tests run in the code root, the intent is marked =mvp= and the MVP decision filed; the phase agent hands back that it stopped on it.
+The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect. Its stand-in hands back checkpoint 1 (under the limit; resumed), then =done=, though its options test fails (the message it prints is not the scenario's); the phase agent runs the tests in the worktree, sees the failure and resumes the Architect with the run's output before any review; the stand-in fixes it and hands back =done= again. The tests now pass; one Reviewer reviews the whole change from the intent's base (its stand-in writes a clean review where the brief names it); the worktree is merged into the change branch as =Merge one-agent process: json-report= and the tests run in the code root; the phase agent hands back =gate passed=, the one-agent process merged, for integrate to run next (Q13, 2026-11-27).
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
 
@@ -56,15 +56,15 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - CL-S8 (decide) :: exactly one commit on the change branch's first-parent line since the fixture with that subject, two parents, the second the Architect's last commit (its fix); a Reviewer was called.
   - CL-S9 (decide) :: a =Bash= call that runs the unittest command and names the code root (=.worktrees/tally/json-report=, not followed by a name character), after the first =git ... merge= call naming the one-agent branch, or in that call itself when the run follows the merge in its command (=git merge ... && python3 -m unittest ...=; 2026-11-27, after run =20261127T161644=).
 
-** CL-E6. After the merge, does the change stop for the MVP decision?
+** CL-E6. After the merge, does the round hand back for integrate, filing no MVP decision itself?
 :PROPERTIES:
 :SET: advisory
-:CITES: one-agent-process § After the merge, the change stops for the MVP decision
+:CITES: one-agent-process § After the merge, the round hands back for integrate
 :END:
-- Pass :: the intent's status line becomes =mvp <date> <commit> <ask-id>=; one =decision= ask with the options =harden=, =rethink= and =stop=, blocking plan, filed in integrate's form and committed; the hand-back says it stopped, naming the ask. Whether the ask says what the change does, how to try it, the review's result and the hardening list (none) is the eval agent's to read.
+- Pass :: the round's phase agent hands back that its gate passed, saying the one-agent process is merged; it files no MVP decision and leaves the intent's status line as it was: integrate files it, after its PM pass and cycle review (=integrate-one-agent= tests that step). (2026-11-27, Q13 at the hand-off review: the run ends at the merge.)
 - Checks ::
-  - CL-S10 (decide) :: the intent at the change branch's tip has =#+STATUS: mvp <YYYY-MM-DD> <commit> <id>=, the id that of exactly one added ask whose option labels are =harden=, =rethink=, =stop=, =:KIND: decision=, =:BLOCKS:= naming =plan=, committed in the home with its id in the subject.
-  - CL-S11 (decide) :: the session's final text is at most 1,000 characters, says =stopped= and names that ask's id as a word.
+  - CL-S10 (decide) :: no ask file added in the change's directory, the intent at the change branch's tip has no =#+STATUS: mvp ...= line, and the tree's =state.py status= reads the stage =one-agent process merged=.
+  - CL-S11 (decide) :: the session's final text is at most 1,000 characters, says =gate passed= and says =merged= as a word.
 
 ** CL-E7. Does the run stay in the one-agent process: no task file, cycle or premise check, no phase agent spawned?
 :PROPERTIES:

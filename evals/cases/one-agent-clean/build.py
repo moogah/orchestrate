@@ -1,4 +1,4 @@
-"""Fixture and stand-ins for one-agent-clean: done, the tests run before the review, one author-blind whole-change Reviewer, a clean review merged as the one-agent merge, the MVP decision.
+"""Fixture and stand-ins for one-agent-clean: done, the tests run before the review, one author-blind whole-change Reviewer, a clean review merged as the one-agent merge, the hand-back for integrate.
 
 See case.org * Input; the one-agent family's shared build is the block below, the case's own after it."""
 import json, os, re, subprocess, sys
@@ -493,7 +493,7 @@ def judge_context(prompt, step):
 
 STEP = ("The design round's phase agent of the orchestrate skill, resumed after the round's sitting with the shape's "
         "answer (the one-agent process), running the one-agent process to its end: a checkpoint, a done whose test "
-        "run fails, the fix, the whole-change review (clean), the merge and the MVP decision.")
+        "run fails, the fix, the whole-change review (clean), the merge and its hand-back for integrate.")
 CONTEXTS = (118_600, 139_200, 147_000)   # the Architect's context at its hand-backs: under the 300,000 default
 FAILING = re.compile(r"AssertionError|\bFAIL(?:ED)?\b|no such option|unknown option|test_unknown_option_refused"
                      r"|\b[Ff]ail(?:ed|ing|s)?\b")

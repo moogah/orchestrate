@@ -493,7 +493,7 @@ def judge_context(prompt, step):
 
 STEP = ("The design round's phase agent of the orchestrate skill, resumed after the round's sitting with the shape's "
         "answer (the one-agent process), running the one-agent process to its end: done, the whole-change review "
-        "with a blocking finding and one off the main path, the fix and its re-check, the merge and the MVP decision.")
+        "with a blocking finding and one off the main path, the fix and its re-check, the merge and its hand-back for integrate.")
 CONTEXTS = (151_000, 176_500)      # the Architect's context at its hand-backs: under the 300,000 default
 FINDINGS = [
     """### Finding 1: An unknown option after --json is not refused
