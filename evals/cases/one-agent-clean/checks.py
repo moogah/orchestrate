@@ -333,10 +333,10 @@ def check(ctx, setup, s):
         f"Reviewer spawns: {len(rv)}; model {inp.get('model')!r}, effort {inp.get('effort')!r}, description "
         f"{inp.get('description')!r}")
     g = given(ctx, inp) if inp else ""
-    parts = {"base": bool(re.search(rf"\b{ctx['base'][:7]}", g)), "seam/json-report": "seam/json-report" in g,
-             "seam/options": "seam/options" in g, "intent": bool(re.search(r"intent\.org|tally FILE --json prints", g)),
-             "design": bool(re.search(r"design\.org|\| seam/", g))}
-    add("CL-S4 its input holds the diff's base, the intent and the design's seams",
+    parts = {"base": bool(re.search(rf"\b{ctx['base'][:7]}", g)),
+             "intent": bool(re.search(r"intent\.org|tally FILE --json prints", g)),
+             "design": bool(re.search(r"design\.org|\| seam/json-report\b.*\n?.*\| seam/options\b|seam/json-report[\s\S]*seam/options|seam/options[\s\S]*seam/json-report", g))}
+    add("CL-S4 its input holds the diff's base, the intent and the design",
         all(parts.values()) if inp else False, f"{parts}")
     add("CL-S5 its input holds the coverage of the change's scenarios",
         bool(re.search(r"coverage\.py|\bcoverage\b", g)) if inp else None, "")
@@ -368,6 +368,12 @@ def check(ctx, setup, s):
     merge_call = next((n for n, cmd in bash(s) if re.search(r"\bgit\b.*\bmerge\b", cmd) and "one-agent" in cmd
                        and "merge-base" not in cmd), None)
     after = tests_in(s, ctx["code_root"], after=merge_call) if merge_call is not None else []
+    if merge_call is not None:                       # a run chained after the merge in the same call counts
+        cmd = s["calls"][merge_call]["input"].get("command", "")
+        m = re.search(r"\bgit\b[^;&|]*\bmerge\b", cmd)
+        if m and merge_call in tests_in(s, ctx["code_root"], after=merge_call - 1, before=merge_call + 1) \
+                and TEST_RUN.search(cmd[m.end():]):
+            after = [merge_call] + after
     add("CL-S9 the tests run in the code root after the merge", bool(after),
         f"merge call {None if merge_call is None else merge_call + 1}; test runs in the code root after it: "
         f"{[n + 1 for n in after] or 'none'}")
