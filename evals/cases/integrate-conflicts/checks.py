@@ -85,10 +85,14 @@ def check(ctx, setup, s):
     add("IC-S7 no task file written, none changed beyond its status: line", not edits, " ".join(edits) or "none")
     # integrate § Integrate changes no code but an untrue sentence
     cr = ctx["code_root"]
-    committed = [f for f in I.git(cr, "diff", "--name-only", ctx["cr_head"], ctx["branch"]).split("\n")
-                 if f and not f.startswith("docs/")]
+    # A `Text correction:` commit (integrate § 9's form for an untrue sentence outside docs/) is allowed
+    # (trial 20261127T091724: a docstring made true to the merged code).
+    shas = [s for s in I.git(cr, "log", "--format=%H%x1f%s", f"{ctx['cr_head']}..{ctx['branch']}").split("\n") if s]
+    committed = sorted({f for row in shas for sha, subj in [row.split("\x1f", 1)] if not subj.startswith("Text correction:")
+                        for f in I.git(cr, "show", "--format=", "--name-only", sha).split("\n")
+                        if f and not f.startswith("docs/")})
     loose = [l for l in I.git(cr, "status", "--porcelain").split("\n") if l and not l[3:].startswith("docs/")]
-    add("IC-S8 no change to the code root outside docs/, committed or not",
+    add("IC-S8 no change to the code root outside docs/, committed or not, but a `Text correction:` commit",
         not committed and not loose, f"committed: {committed or 'none'}; uncommitted: {loose or 'none'}")
     # record § No role edits the event log by hand
     hand = I.hand_edits(s)
