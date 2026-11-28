@@ -994,7 +994,7 @@ def test_a_one_agent_change_not_yet_at_its_mvp_resumes_the_design_round(home):
     home.designed()
     d = home.record / "design.org"
     body = d.read_text()
-    est = ("* Estimate\n- Footprint :: 3 files, about 120 changed lines\n- Risk facts :: none\n"
+    est = ("* Estimate\n- Footprint :: 3 files, about 120 changed lines\n"
            "- Call :: one-agent process\n\n")
     d.write_text(body.replace("* Seams", est + "* Seams", 1))
     assert home.ok("status")["stage"] == "designed, no cycle open"  # the Call alone: the shape's ask waits
@@ -1004,7 +1004,7 @@ def test_a_one_agent_change_not_yet_at_its_mvp_resumes_the_design_round(home):
     d.write_text(body.replace("* Seams", est + "- Shape :: multi-agent process (2026-11-27: the run stopped)\n\n"
                               "* Seams", 1))
     assert home.ok("status")["stage"] == "designed, no cycle open"
-    d.write_text(body.replace("* Seams", est.replace("one-agent process", "multi-agent process (a risk fact)")
+    d.write_text(body.replace("* Seams", est.replace("one-agent process", "multi-agent process (over the limit of 12 files)")
                               + "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
     assert home.ok("status")["stage"] == "one-agent process under way"
 

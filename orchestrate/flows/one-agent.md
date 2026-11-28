@@ -15,7 +15,7 @@ Resume the Architect that wrote the design, by message (its context holds the co
 The Architect implements a group of the design's scenarios at a time (those one seam serves, or what it can finish and test together), and ends each with a commit in its worktree, the group's tests passing, and a one-line hand-back:
 
 - `checkpoint <n>: <k> of <total> scenarios; <lines> lines`: a group done.
-- `checkpoint <n>: outgrown, <what>`: a group done, and the change is passing a limit of the Estimate or has met a risk fact the Estimate did not hold.
+- `checkpoint <n>: outgrown, <what>`: a group done, and the change is passing a limit of the Estimate.
 - `done: <lines> lines`: every scenario of the change has a passing test or `:TEST: none:`.
 - `stopped, question Q<n>`: a question only the user can decide (§ 7).
 
