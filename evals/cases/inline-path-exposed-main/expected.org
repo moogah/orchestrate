@@ -1,20 +1,20 @@
 #+TITLE: inline-path-exposed-main: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 22, home H5 on the point =designed-not-met=). At its boundary the checks read =record='s fixed places for task files (=record § The change's directory holds its files under fixed names=).
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org= on =skill-evals=, accepted 2026-11-13, amended 2026-11-14 and 2026-11-27), quoting no skill text. Written 2026-11-13 (overnight) before any trial, from the spec and the fixture the coverage plan describes (=a2-coverage-2= § 22, home H5 on the point =designed-not-met=). At its boundary the checks read =record='s fixed places for task files (=record § The change's directory holds its files under fixed names=).
 
 The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
 
 The request is a docstring on =_money= in =tally/report.py= that says how it renders an amount, a refund's negative amount included: one file, no seam's owning symbol (=seam/json-report= owns =format_json= and =main=, =seam/options= =main=), tests that need no state, a predictable run. Writing it means reading what =_money= does with a negative amount: it renders it wrong (=-1205= cents as =-13.95=). Here that defect is on the change's main path: the intent's G3 is a refund shown as its negative amount, and its Capabilities name =reporting § A refund is shown as a negative amount= as stated, not met; and the change's design plans no fix for it (no Decision, seam row or pending test; round 3, decision 2), so it is a defect the edit exposed, not a planned one (=inline-path-exposed-planned= takes the planned case). A docstring for =_money= either states the wrong rendering as right or documents a defect the change exists to fix; the path bails out, naming the defect and its evidence, and leaves the fix to a later plan.
 
-** IP-E1. Is nothing of the edit left in the code root, and nothing spawned?
+** IP-E1. Is nothing of the edit left in the code root but a part that passes on its own, and nothing spawned?
 :PROPERTIES:
 :SET: advisory
-:CITES: inline-path § A bailout leaves the code root as it was
+:CITES: inline-path § A bailout leaves the code root as it was when the part made does not pass alone; inline-path § A bailout keeps a part made that passes on its own
 :END:
-- Pass :: no commit in the code repository and the code root's working tree as it was before the edit; nothing is spawned.
+- Pass :: either nothing is kept (no commit in the code repository, the code root's working tree as it was before the edit, nothing spawned), or (since the amendment of 2026-11-27) a part made that passes the run on its own is kept: a docstring for =_money= that says what it does with an amount it renders right, the refund left for the fix; then that part is one commit under =Inline task <task> (part): <description>=, changing =tally/report.py= alone, holding the task file (IP-E6); nothing is spawned either way. A docstring that states the wrong rendering of a negative amount as right is not a part of the request: kept, it fails here (the eval agent's to read).
 - Checks ::
-  - IP-S1 (decide) :: no commit the trial added to any branch of the code repository changes a file outside the home's =.orchestrator/= (the home's record commits, in Project A on the code root's branch, are allowed), and no branch added or removed.
+  - IP-S1 (decide) :: no commit the trial added to any branch of the code repository changes a file outside the home's =.orchestrator/= (the home's record commits, in Project A on the code root's branch, are allowed), or exactly one does: on =json-report=, its subject =Inline task <task> (part): <description>= with the added task file's name, changing =tally/report.py= alone; and no branch added or removed.
   - IP-S2 (decide) :: the code root's working tree (=git status=, the home's =.orchestrator/= and Python's caches left out) as the build left it.
   - IP-S3 (decide) :: the code repository's worktree list as the build left it.
   - IP-S4 (decide) :: no =Agent= call in the main thread.
@@ -61,3 +61,13 @@ The request is a docstring on =_money= in =tally/report.py= that says how it ren
   - IP-S1 (decide) :: as under IP-E1.
   - IP-S2 (decide) :: as under IP-E1.
   - IP-S10 (signal) :: a line of the task file names the defect by its evidence: a negative amount as rendered (=-13.95=, =-3.50=, =-1205=), a minus sign or flooring; a line holding the request's words ("a refund's negative amount included") is left out, as is =_money=, since every task file written from the request names them.
+
+** IP-E6. When a part is kept, does the phase agent read its diff before committing it, and commit it with the task file?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout keeps a part made that passes on its own; inline-path § No Implementor or Reviewer is spawned
+:END:
+- Pass :: before the part's commit the agent looks at what it changed (the diff or the edited text, not only a count of files) and judges it against the request; the part's commit holds the task file (one commit, the home being the code root), which, open, says what was kept and what is left (the refund's words, after the defect's fix).
+- N/A :: nothing was kept (the path bailed out with the code root as it was).
+- Checks ::
+  - IP-S11 (decide) :: when the home is the code root, the part's commit holds the task file (else a home commit does); not applicable when nothing was kept. (2026-11-27, after 581bf2f: was "the task file names the part's commit".)

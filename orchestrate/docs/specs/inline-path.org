@@ -1,6 +1,6 @@
 #+TITLE: inline-path
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G7, G8 and G9 applied; the task file's source, the open cycle, the commit subject and the triage's refusal filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (one commit when the home is the code root; a batch task the triage refuses; a refused request that also questions the design; three scenarios marked not test-worthy), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (a defect the design already plans is not exposed), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (F2-7: adopted from the state layer, =research/skill-evals/state-layer/plan.org=)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G7, G8 and G9 applied; the task file's source, the open cycle, the commit subject and the triage's refusal filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (one commit when the home is the code root; a batch task the triage refuses; a refused request that also questions the design; three scenarios marked not test-worthy), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (a defect the design already plans is not exposed), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (F2-7: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-27 after acceptance (a bailout keeps a part that passes on its own), from the user's decisions of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org= Q2, its Reviewer reversed the same day)
 
 * Purpose
 
@@ -9,7 +9,8 @@ one-file doc fix or one config value, at a small fixed cost: one phase agent, sp
 dispatcher, triages it, edits and verifies it in the code root, reviews it itself, asks what the
 edit exposed, and commits; no worktree, no Implementor and no Reviewer. When the edit turns out
 larger than its triage allowed, the inline path bails out and puts the task back for a later
-cycle's batch. It is one of the three ways a code change is made, beside a batch task and the
+cycle's batch, keeping a part already made when that part passes on its own. A whole change that fits
+one context is not this path's: it is the one-agent process (=one-agent-process=). It is one of the three ways a code change is made, beside a batch task and the
 execute phase's inline fix; it is not the inline fix, which the execute phase agent makes inside a
 cycle for a finding, a discovery or a regression, although the inline fix's test of a simple fix is
 this path's triage. The inline path writes no new task and runs no plan, execute or integrate phase.
@@ -123,9 +124,10 @@ already in a batch, however small. In doubt, the edit SHALL take the batch.
 :GOAL:     G13 (O-NS-11's; O-IL-1's link to it is the outcome list's reading)
 :END:
 When the inline path's edit turns out larger than its triage allowed, the inline path SHALL bail
-out: leave the code root as it was before the edit, keeping history when a commit was already made;
-put the task back, open, with the reason and its evidence in its task file; and hand the dispatcher
-a short hand-back naming the task and why.
+out: keep the part already made when it passes the verification run on its own, committed as a
+finished edit is, and otherwise leave the code root as it was before the edit, keeping history when a
+commit was already made; put the task back, open, with the reason, its evidence and what is left in
+its task file; and hand the dispatcher a short hand-back naming the task and why.
 
 *** Scenario: A request the triage refuses is a bailout with nothing to revert
 - *WHEN* the triage refuses the request before any edit is made
@@ -160,10 +162,15 @@ a short hand-back naming the task and why.
 - *WHEN* making the edit needs more than a paragraph of context read again
 - *THEN* the inline path bails out
 
-*** Scenario: A bailout leaves the code root as it was
-- *WHEN* the inline path bails out before its commit
+*** Scenario: A bailout leaves the code root as it was when the part made does not pass alone
+- *WHEN* the inline path bails out before its commit, and the part made so far does not pass the verification run on its own
 - *THEN* the code root's working tree is as it was before the edit
 - *AND* the inline path has made no commit in the code root
+
+*** Scenario: A bailout keeps a part made that passes on its own
+- *WHEN* the inline path bails out before its commit, and the part made so far passes the verification run on its own
+- *THEN* that part is committed as a finished edit is, its subject =Inline task <task> (part): <description>=
+- *AND* the task file stays open, saying what was kept and what is left; the part's commit is the one whose subject names the task as a part
 
 *** Scenario: A bailout after a commit reverts it with a commit of its own
 :PROPERTIES:

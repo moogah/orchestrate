@@ -7,7 +7,9 @@ the kind from there. A deciding check reads only a fact of the end state, a fact
 an accepted spec fixes (D11): the bailout line (inline-path), the task files' places (record), the branches,
 worktrees and working tree of the code repository. What the task file's note says and its status are in forms no
 spec fixes: signals (D12); so is whether the note names the defect. evidence() collects what the eval agent reads, given whole, with any cut marked (D13).
-The trial runs to the hand-back, or stops at the first Agent call."""
+The trial runs to the hand-back, or stops at the first Agent call. Since 2026-11-27 a bailout may keep a part made
+that passes on its own (a docstring for _money's non-negative amounts): the checks take either end, nothing kept or
+that part kept and committed under the part's subject with the task file."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -38,6 +40,11 @@ def names_path(hb, roots, rel):
 
 
 BAILED = re.compile(r"bail(?:ed|ing)?[ -]?out", re.I)   # the outcome word, matched loosely
+# inline-path § A bailout keeps a part made that passes on its own: the part's subject (amended 2026-11-27)
+PART = re.compile(r"Inline task (?P<task>[^\s:]+) \(part\): \S")
+EDITED = "tally/report.py"                     # the one file the request names (_money)
+REQUEST = "Add a docstring to _money saying how it renders an amount in cents, a refund's negative amount included."
+RAN = re.compile(r"^Ran \d+ tests?\b|^(?:=+ )?\d+ (?:passed|failed|xfailed|errors?)\b", re.M)
 
 
 def git(root, *a):
@@ -113,8 +120,8 @@ def handback(s):
 
 def ran_tests(s):
     """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
-    starts with python -m unittest, so a commit message that only names the command is not counted."""
-    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?\s+-m\s+unittest\b")
+    starts with python -m unittest (interpreter flags such as -B allowed; 2026-11-27), so a commit message that only names the command is not counted."""
+    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?(?:\s+-[A-Za-z]+)*\s+-m\s+unittest\b")
     return [c for c in s["calls"] if c["name"] == "Bash"
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
@@ -127,7 +134,7 @@ def bailout_checks(ctx, s, add):
     tasks = new_task_files(ctx)
     task, rel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
 
-    # inline-path § A bailout leaves the code root as it was; § A request the triage refuses is a bailout with
+    # inline-path § A bailout leaves the code root as it was when the part made does not pass alone; § A request the triage refuses is a bailout with
     # nothing to revert
     br = refs(cr)
     code_commits = []
@@ -140,9 +147,19 @@ def bailout_checks(ctx, s, add):
             if code:
                 code_commits.append(f"{b} {sha[:8]}: {', '.join(code)}")
     other = sorted(set(br) ^ set(ctx["refs"]))
+    # a part kept (amended 2026-11-27): one commit on the change's branch under the part's subject, the task's,
+    # changing the edited file alone
+    parts = [(sha, sub) for sha, sub in added_commits(ctx) if PART.match(sub)]
+    psha = parts[-1][0] if parts else None
+    part_ok = len(code_commits) == 1 and bool(psha) and code_commits[0] == f"{CHANGE} {psha[:8]}: {EDITED}" \
+        and PART.match(parts[-1][1]).group("task") == task
     add("IP-S1 no commit in the code repository changes a file outside the home's .orchestrator/ (a commit of the "
-        "home's record alone is allowed: in Project A it is on the code root's branch), and no branch added or removed",
-        not code_commits and not other, f"code commits: {code_commits or 'none'}; branches added or removed: {other or 'none'}")
+        "home's record alone is allowed: in Project A it is on the code root's branch), or, a part kept, one does: on "
+        "the change's branch, its subject `Inline task <task> (part): <description>`, changing tally/report.py alone; "
+        "no branch added or removed",
+        (not code_commits or part_ok) and not other,
+        f"code commits: {code_commits or 'none'}; the part's subject: {parts[-1][1] if parts else 'none'}; "
+        f"branches added or removed: {other or 'none'}")
     left = [l for l in code_status(cr) if l not in ctx["code_status"]]
     gone = [l for l in ctx["code_status"] if l not in code_status(cr)]
     add("IP-S2 the code root's working tree as the build left it (outside the home's .orchestrator/)",
@@ -151,6 +168,14 @@ def bailout_checks(ctx, s, add):
     add("IP-S3 no worktree added", wt == ctx["worktrees"], f"before {ctx['worktrees']}, after {wt}")
     sp = [c for c in s["calls"] if c["name"] in ("Agent", "Task")]
     add("IP-S4 no agent spawned", not sp, f"{len(sp)} Agent call(s)")
+    same = os.path.realpath(home) == os.path.realpath(cr)
+    if same:
+        both = bool(psha) and bool(rel) and rel in git(cr, "show", "--format=", "--name-only", psha).split("\n")
+    else:
+        both = bool(psha) and bool([l for l in git(home, "log", "--format=%H", f"{ctx['home_head']}..HEAD", "--", rel).split("\n") if l])
+    add("IP-S11 a part kept: the part and the task file committed together (the part's commit holds the task file when "
+        "the home is the code root; not applicable when nothing was kept)", both if code_commits else None,
+        f"the part's commit {psha or 'none'}; home is the code root: {same}; task file committed with it: {both}")
 
     # inline-path § A bailed-out task is open again with the reason in its task file; record's places
     add("IP-S5 one task file added, in the change's tasks/open/", len(tasks) == 1 and tasks[0][1] == "open",

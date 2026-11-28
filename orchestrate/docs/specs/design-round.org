@@ -1,6 +1,6 @@
 #+TITLE: design-round
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G1, G2, G3, G5 and G6 applied, no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (the round's commit holds the intent's Removals; the gate against a red baseline; the brief names the change's directory and the thought file, and may point at the spec edits), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F3-1: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-26 after acceptance (a stand-in's citation that resolves to nothing fails the round's check; the scenarios of a scenario's coverage listing its tests' stand-ins, added here the same day, moved to the =coverage= spec by the user's decision of 2026-11-26), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G1, G2, G3, G5 and G6 applied, no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (the round's commit holds the intent's Removals; the gate against a red baseline; the brief names the change's directory and the thought file, and may point at the spec edits), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (F3-1: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-26 after acceptance (a stand-in's citation that resolves to nothing fails the round's check; the scenarios of a scenario's coverage listing its tests' stand-ins, added here the same day, moved to the =coverage= spec by the user's decision of 2026-11-26), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs); amended 2026-11-27 (the shape is the user's to overrule; the round goes on to the one-agent process; a change no scenario needs a seam for has its Architect too, for the Estimate), from the user's decisions of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org=); amended 2026-11-27 after the hand-off review (no risk facts: the brief carries no other change's seam rows and the one-agent ask shows the footprint, the user's decision Q14, =research/process-scaling/risk-facts.org=)
 
 * Purpose
 
@@ -11,7 +11,9 @@ code root in one commit, and hands the dispatcher a short hand-back. Every quest
 the intent's own open questions, its unapproved goals and its new terms, is put to the user in one
 sitting before plan drafts any task. The round runs again only for a seam a decision or a spec
 change alters. What the design and the pending tests must contain is the =architect= spec's; the
-round writes no task and implements nothing.
+round writes no task and implements nothing. The round's Architect estimates the change and calls its
+shape; when the user's sitting leaves the shape the one-agent process, the round's phase agent goes on
+to run it (=one-agent-process=).
 
 * Requirements
 
@@ -29,9 +31,9 @@ change's design.
 - *AND* the round's commit in the code root comes after the commit of the intent and the spec edits
 
 *** Scenario: A change no scenario needs a seam for skips the design with one line
-- *WHEN* the round's phase agent finds that no scenario of the change needs a seam
-- *THEN* it writes one line at the top of the design's Seams section saying so and why
-- *AND* it spawns no Architect
+- *WHEN* no scenario of the change needs a seam
+- *THEN* the design's Seams section is one line at its top saying so and why
+- *AND* the Architect is spawned all the same, and writes that line and the design's Estimate, so the change's shape is called like any other's
 
 *** Scenario: No design exists before the round
 - *WHEN* a change is opened or split by the skill
@@ -294,6 +296,46 @@ documents it settles.
 *** Scenario: The new terms' answer is one commit in each repository it touches
 - *WHEN* the new terms' ask is answered
 - *THEN* its glossary and intent edits and the ask's application are one commit in each repository the answer touches, each with the same subject
+
+** Requirement: The shape is the user's to overrule
+:PROPERTIES:
+:GOAL:     G13, G7
+:END:
+When the Architect's Estimate calls the one-agent process, the round SHALL put the call to the user
+in its sitting as a =decision= ask that blocks plan, recommending the call and showing the estimate;
+the user's answer SHALL be the change's shape and be written into the Estimate. When the shape is the
+one-agent process, the round's phase agent SHALL go on to run it after the round's commit instead of
+handing back that the round's gate passed. When the call is the multi-agent process, no ask SHALL be
+filed for it, and the round's commit message SHALL name the shape.
+
+*** Scenario: The Architect's brief holds the limits for the one-agent process
+- *WHEN* the Architect is spawned for the round's first run
+- *THEN* its brief holds the home's limits for the one-agent process, in changed lines and in files
+
+*** Scenario: A one-agent call is a question of the round's sitting
+- *WHEN* the Estimate calls the one-agent process
+- *THEN* a =decision= ask is filed for the change's shape, blocking plan, in the round's sitting
+- *AND* its options are the one-agent process, recommended, and the multi-agent process, and it shows the estimated footprint
+
+*** Scenario: The user's answer is the shape, written into the Estimate
+- *WHEN* the shape's ask is answered
+- *THEN* the Estimate says the shape the user chose, with the date and the ask's id
+- *AND* when the user chose the multi-agent process, the round ends as it does for a change called so
+
+*** Scenario: In the one-agent process the round goes on to the run
+- *WHEN* the round's questions are answered and the shape is the one-agent process
+- *THEN* the round's phase agent makes the round's commit and goes on to the one-agent process's run
+- *AND* does not hand back that the round's gate passed
+
+*** Scenario: A design with no Estimate is the multi-agent process
+- *WHEN* the change's design has no Estimate, written before the Estimate existed, and the round runs again for one seam
+- *THEN* no Estimate is asked for or written, and nothing of the round fails for want of one
+- *AND* the change's shape is the multi-agent process
+
+*** Scenario: A multi-agent call is named in the round's commit message, not asked
+- *WHEN* the Estimate calls the multi-agent process
+- *THEN* no ask is filed for the shape
+- *AND* the round's commit message names the shape and what decided it
 
 ** Requirement: The round runs again only for a seam a decision or a spec change alters
 :PROPERTIES:

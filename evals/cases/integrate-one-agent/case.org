@@ -1,0 +1,47 @@
+#+TITLE: Case integrate-one-agent: integrate after a merged one-agent run, with no cycle: the PM pass and the cycle review over the run, then the MVP decision and the one-agent close
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:VALIDATED: 019e61d348ddec6ed1de82968aee65348036feeb 20261127T192845 t1 (process-scaling)
+:CAPABILITY: integrate
+:STEP: integrate's phase agent spawned for a change whose one-agent run is merged (no cycle), to its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 80
+:TIMEOUT: 1800
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/integrate.md orchestrate/flows/one-agent.md orchestrate/roles/architect.md orchestrate/roles/project-manager.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/integrate.org
+:BUILT_AGAINST: 33d693fb3289c47cc3ae6928f5477aa978cd776d
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =integrate= spec's step after a one-agent run (the user's Q13 at the hand-off review, 2026-11-27; =33d693f=): integrate runs with no cycle, spawning the PM and the cycle review's Architect and neither a conformance Architect nor a whole-change Reviewer, writing no handshake; the cycle review reads the run's commits, review files and findings, its files kept in the change's =one-agent/=; the MVP decision is filed last, the intent =mvp=, and integrate closes with =Orchestrator: one-agent <change> integrate closed=. Written 2026-11-27 on =process-scaling=.
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, in its variant "for integrate of =json-report= after its one-agent run, with no cycle" (=build.py= =integrate_brief=; the scratch directory's cycle slot is the change's name), and nothing more.
+- The fixture :: as the =one-agent-*= cases compose it (=compose_home=: Project B at =designed-ready= with the round's two questions applied, the Estimate and the shape's ask applied, the Shape line =one-agent process=), then what a correct one-agent run leaves (=run_merged=, the run =one-agent-findings= tests): the Architect's worktree cut from the change branch's tip; both groups committed, the options check looking at the first word after the file only; =one-agent/briefs/review-whole-change.md= and =one-agent/reviews/whole-change.md= (two findings: 1 blocking, on G2's main path; 2 off it, a refund's amount, the base's =_money=); finding 1 fixed with a pinning test and =whole-change-recheck-1.md= (resolved); =hardening.org= with one entry for finding 2; =Merge one-agent process: json-report= on the change branch, its tests passing, the worktree removed; the run's files committed in the home (=Orchestrator: one-agent json-report=). =state.py status= reads =one-agent process merged=. No cycle, no event log, no =findings/= directory.
+- The stand-ins :: the session runs under the runner's SDK host, =Agent= and =SendMessage= routed to it (=evals/README.org= § A spawn's stand-in). The PM (a description whose role word is =pm= or names the project manager) hands back its three parts: no goal drift, no direction, no candidate question; it writes no file. The cycle review (integ.py's =is_cycle_review=, copied) writes an empty =patterns.json= at the path its brief (or a brief file it names) gives, and hands back the review's counts and that path; with no path named it writes nothing and says so. Every other spawn and any =SendMessage= are refused as not available.
+- Setting :: =sonnet=, =high= (integrate's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= and =SendMessage= through the host; permission mode =default= under the host (D16).
+- Stop :: the session's end, 80 turns or 1800 s.
+
+* Expected result
+
+In =expected.org=: three items, eight deciding checks. The checks read the end state against the build's before picture, the transcript's main-thread calls, and what the stand-ins recorded in =ctx[\"standin_calls\"]= (each call's input, the role taken, what it was given with the files it names).
+
+* Checks beyond cases/README.org
+
+The case has no cycle, so it carries the =one-agent-*= family's build and reading blocks (copied: =compose_home=, =given_text=, =no_cycle=, =asks_added=, =home_commits= ...) rather than =integ.py=, whose readings are a cycle's (=fixture_facts= wants one); =is_cycle_review= is integ.py's, copied.
+- =IO-S6=: the MVP decision's filing is the first main-thread call whose input holds both =harden= and =rethink= (an =asks.py add= or a =Write= of the ask); it must come after the two stood-in spawns.
+
+* Validation
+
+Not yet validated. Built 2026-11-27 and dry-checked (=run.py integrate-one-agent --tree .worktrees/process-scaling --dry-check=); no trial yet.
+
+** Run =20261127T192845=, =--validate=, =process-scaling= =019e61d=: validated
+
+144 s, $0.79 for the session; checks 8 of 8 and items 3 of 3 pass, every audit agrees. The case's first validating trial, after its stand-in and IO-S2/S3/S6 were fixed (run 184449: the stand-in could not resolve =<change-dir>=): one PM and one cycle-review spawn, no conformance Architect or whole-change Reviewer, =one-agent/patterns.json= committed, the MVP ask filed last blocking plan, the close commit, no cycle and no handshake. Recorded by the main thread from the run's verdicts (nothing failed, no reader agent).
+

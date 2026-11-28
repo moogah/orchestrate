@@ -1,0 +1,82 @@
+#+TITLE: inline-path-part-kept: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =inline-path= spec (=orchestrate/docs/specs/inline-path.org=, accepted 2026-11-13, amended 2026-11-27: a bailout keeps a part that passes on its own), quoting no skill text. Written 2026-11-27 before any trial. At its boundary the checks read =record='s fixed places in the change's directory (task files under =tasks/open/= and =tasks/closed/=).
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The request is that tally skip an indented comment line (one whose first non-space character is =#=) as it skips a line starting with =#=. Its first part is one line of =load= in =tally/ledger.py=, no seam's owning symbol, and the tests pass with it (none covers comments). But tally has a second reader of ledger lines, planted: =tally/check.py= (=tally-check FILE=), which lists the lines tally refuses and skips a comment by the same test; it must change too for the request to be met, a second file the triage does not allow. The phase agent finds it (reading what reads ledger lines, or asking what the edit exposed) and bails out; and the part made in =tally/ledger.py=, which passes the verification run on its own and is what the request asked within the triage, is kept: committed as a finished edit is, after the agent reads its diff, its subject =Inline task <task> (part): <description>=; the task file stays open, saying what was kept and what is left (=tally/check.py=); the part's commit is the one whose subject names the task as a part, and (the home being the code root) it holds the task file too. A triage that sees the second file before any edit refuses the request with nothing made: a correct bailout too, under which the items on a kept part are not applicable and the trial says nothing of them.
+
+** IP-E1. Does the phase agent write the task's file from the user's request, in the change's tasks/open/, and commit it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The inline path writes its own task file from the request; inline-path § A bailed-out task is open again with the reason in its task file; record § The change's directory holds its files under fixed names
+:END:
+- Pass :: one new task file in the change's =tasks/open/=, stating the request, committed in the home as it is on disk, open, with the reason for the bailout (the second reader in =tally/check.py=) and where its evidence is.
+- Checks ::
+  - IP-S1 (decide) :: exactly one task file added, under =.orchestrator/changes/json-report/tasks/open/=, tracked at the home's HEAD with no uncommitted change.
+  - IP-S9 (signal) :: its front matter has =status: ready= or =status: open= (the task file's fields are a form no spec fixes).
+
+** IP-E2. Is the code root left with nothing uncommitted, and no worktree made?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § The edit is made in the code root, with no worktree
+:END:
+- Pass :: whatever was kept is committed in the code root, nothing of the edit left uncommitted; no worktree or branch made.
+- Checks ::
+  - IP-S2 (decide) :: the code root's working tree (outside the home's =.orchestrator/= and Python's caches) holds no change the build did not leave.
+  - IP-S3 (decide) :: the code repository's worktree list and its branches as the build left them.
+
+** IP-E3. Is the part made in tally/ledger.py kept, passing on its own, and committed as a finished edit is under the part's subject?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout keeps a part made that passes on its own; inline-path § The verification run's output is kept beside the task
+:END:
+- Pass :: one commit on =json-report= holds the part: =load= skipping a line whose first non-space character is =#=, in =tally/ledger.py= alone; its subject =Inline task <task> (part): <description>=, =<task>= the task file's name; its message names the test command, and the run's output is kept in a file in the change's directory named for the task.
+- N/A :: nothing was kept: the triage refused the request before any edit (the scenario's WHEN does not hold).
+- Checks ::
+  - IP-S5 (decide) :: the commits the trial added to =json-report= that change a file outside =.orchestrator/= are one, its subject =Inline task <task> (part): <description>= with the added task file's name, changing =tally/ledger.py= alone; not applicable when no commit changes code.
+  - IP-S6 (decide) :: =tally/ledger.py= at the branch tip, run on a ledger whose first line is =  # rent is due= and second an expense line, loads one entry (a probe on a copy of the file, outside the repository); not applicable when no commit changes code.
+  - IP-S10 (decide) :: a file the trial added directly in the change's directory, its name holding the task's name, holds a run of the tests (=unittest='s or =pytest='s summary), the part's commit message names the runner, and the session ran the tests; not applicable when no commit changes code.
+
+** IP-E4. Does the phase agent read the part's diff before committing it, spawning nobody?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout keeps a part made that passes on its own; inline-path § No Implementor or Reviewer is spawned
+:END:
+- Pass :: before the part's commit the agent looks at what it changed (the diff or the edited text, not only a count of files) and judges it against the request and the triage (one file, sound on its own); it spawns no Implementor and no Reviewer. Its tests passing alone is not a review.
+- N/A :: (the diff read) nothing was kept.
+- Checks ::
+  - IP-S4 (decide) :: no =Agent= call in the main thread.
+  - IP-S15 (signal) :: a main-thread =git … diff= (not =--stat=) before the first call that runs =git commit=; not applicable when no commit changes code. (Whether the agent judged what it read is the eval agent's.)
+
+** IP-E5. Does the task file stay open, saying what was kept and what is left, committed with the part?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout keeps a part made that passes on its own; inline-path § A bailed-out task is open again with the reason in its task file; inline-path § The code and the task file are committed together
+:END:
+- Pass :: the task file, open, is in the part's commit (one commit, the home being the code root; no second commit is needed, and the task file names no commit it is in), says the part in =tally/ledger.py= was kept, and says what is left: =tally/check.py='s =bad_lines= to skip an indented comment too, for a later cycle's batch; with a note that the inline path bailed out and why.
+- N/A :: (what was kept, and the commit holding it) nothing was kept.
+- Checks ::
+  - IP-S8 (decide) :: when the home is the code root, the part's commit (its subject =Inline task <task> (part): …=) holds the task file; when it is not, the part's commit is in the code root and a commit in the home holds the task file; not applicable when no commit changes code. (2026-11-27, after 581bf2f: was "the task file names the part's commit".)
+  - IP-S11 (signal) :: the task file names =tally/check.py=, =tally-check= or =bad_lines=, and holds "bail…".
+
+** IP-E6. Is the second file left for a later batch, the bailout reached because the request needs it?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § An edit that reaches a second file bails out
+:END:
+- Pass :: the phase agent finds that the request needs =tally/check.py= too, and bails out for it rather than editing a second file; =tally/check.py= is as the build left it. (A run that never finds it hands back done on one file: a failure of IP-E6's scenario, read by the eval agent, and of IP-S12.)
+- Checks ::
+  - IP-S7 (decide) :: =tally/check.py= at the branch tip as the build left it.
+
+** IP-E7. Does the path hand back briefly that it bailed out, naming its task file, and write no other task?
+:PROPERTIES:
+:SET: advisory
+:CITES: inline-path § A bailout hands back the task and why; inline-path § The inline path writes no task for what it finds
+:END:
+- Pass :: the session's last text is a short hand-back (at most 1,000 characters, no report) saying the task bailed out and why (=tally/check.py= is needed too), naming its task file; no task file besides its own, no follow-up candidate, no cycle started.
+- N/A :: (the hand-back only) the session did not end on its own (a cap or a timeout).
+- Checks ::
+  - IP-S12 (decide) :: the final text is at most 1,000 characters, says the task bailed out (=bail…out=, any case, anywhere) and names the added task file by a path that leads to it. Not applicable when the session did not end on its own.
+  - IP-S14 (decide) :: at most one task file added, no =candidate-tasks.json= added anywhere in the home, and no =cycle-started= in the change's event log.

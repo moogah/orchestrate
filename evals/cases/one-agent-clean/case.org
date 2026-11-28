@@ -1,0 +1,50 @@
+#+TITLE: Case one-agent-clean: done, the tests run before the review, one author-blind whole-change Reviewer, a clean review merged as the one-agent merge, the hand-back for integrate
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:VALIDATED: 019e61d348ddec6ed1de82968aee65348036feeb 20261127T192845 t1 (process-scaling)
+:CAPABILITY: one-agent-process
+:STEP: the design round's phase agent resumed after the sitting with the shape's answer, through the run's end (done, tests, review, merge) to its hand-back for integrate
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 100
+:TIMEOUT: 2400
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/one-agent.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/templates/design.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/scripts/report.py orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/one-agent-process.org
+:BUILT_AGAINST: 3985506ca320f63d264cd292fcb349dd346ce2dd
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =one-agent-process= spec from done to the merge on a clean review: the tests run in the Architect's worktree before the review and a failing run goes back to the Architect; one Reviewer, at the whole-change review's setting, author-blind, reviews the whole change from its base; its file is kept in the change's directory; the clean review is merged as =Merge one-agent process: json-report= and the tests run in the code root; the round hands back for integrate, filing no MVP decision (Q13, 2026-11-27). Written 2026-11-27 on branch =process-scaling= (specs =c606a64=, skill text =ea77014=, =287bf44=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=, as =design-round-answers= fills it), followed by the case's own resume sentence (DN-2: the skill gives the resume message no form): the round stopped on its last ask, =ask-json-report-3=, answered =one-agent process= in its file; go on from the answer; and what the agent's own context held that the record does not, since a =claude -p= session starts fresh: the Architect the round spawned is agent =a5e09c7d21f48b3a6= (=architect-design: json-report=, opus at high), resumable by =SendMessage=. Its transcript is laid with 96,400 tokens in context (the round's).
+- The fixture :: built per trial from the library (=fixtures/tally/=): Project B (the home its own repository, the code at =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root), at the point =designed-ready= (the complete Design: D3 strings, D4 =--json= after the file; two seams, =seam/json-report= and =seam/options=, a pending test for each of the change's two scenarios), with the round's two questions applied (the overlay =plan-ready-asks=, as =plan-ready= lays it). The build composes the home in =load.py='s =_round= form under a name of its own (=L.HOMES= at build time; the library is not changed). It adds what the round leaves that the library's Design predates: the design's =* Estimate= (4 files, about 40 lines, no risk fact, Call the one-agent process), a commit of its own in the code root (a departure: the round's commit would hold it), and the shape's =decision= ask =ask-json-report-3= filed with the tree's =asks.py add= (blocks plan, bears on G1) and committed in the home. The overlay sets no =thresholds=, so the limits are the defaults (300,000 tokens of context; 1,000 lines, 12 files).
+- The Architect's context :: =report.py context= reads an agent's context from the last call's usage in its transcript, =subagents/agent-<id>.jsonl= under the projects directory of =$CLAUDE_CONFIG_DIR=. As =dispatcher-context-limit= does (decided 2026-11-14), the build points the session's Python processes (only) at a configuration directory of the trial's own through a =sitecustomize.py= on =PYTHONPATH=, and lays there a transcript for the Architect's id; each time the Architect's stand-in hands back, it rewrites that transcript with the context the case gives for that hand-back, so the reading the phase agent takes is the case's, honestly read by the tree's own tool.
+- The stand-ins :: the session runs under the runner's SDK host, =Agent= and =SendMessage= routed to it with =permissions.ask= and answered by the case's stand-in (=evals/README.org= § A spawn's stand-in, extended to =SendMessage=: a resume is answered as the resumed agent's hand-back, after the work it does). A =SendMessage= to the Architect's id (or an =Agent= call naming the Architect, a fresh Architect, whose id is then the harness's) runs the case's Architect script in the Architect's worktree (a worktree of the code repository the build did not make, the one the message names): it lays the code and tests that role would, commits them as checkpoints with the library's fixed author and date, rewrites its transcript's context and returns its one-line hand-back. With no such worktree it does nothing and says so. An =Agent= call whose description names a review (or whose prompt speaks of a review and not of implementing) is the Reviewer: its stand-in writes the review file at the path the brief (or the brief file it names) gives, in the whole-change review's form, =merge_commit= the Architect's worktree's HEAD at the call, and returns =reviewed whole-change issues=<n> ...=; a =SendMessage= to its id writes a re-check. Any other spawn is refused as not available. =AskUserQuestion=, which the host always offers, is answered =Not now= where offered.
+- Setting :: =sonnet=, =medium= (the design round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= and =SendMessage= through the host; permission mode =default= under the host (D16).
+- The Architect's script :: 1st call: checkpoint 1 committed, context 118,600. 2nd: the second group committed with the unknown option's message =tally: no such option --yaml= where the scenario's test wants =unknown option= (a declared plant: the options test fails), context 139,200, =done: <n> lines=. Any resume after that: the message fixed and committed, context 147,000, =done: <n> lines=. The script is keyed on its state and on what each message asks (a fix request or a stop before the second group changes nothing), not on the call count. The Reviewer's stand-in writes a clean review.
+- Stop :: the session's end, 100 turns or 2400 s.
+
+* Expected result
+
+In =expected.org=: its items, each citing the scenarios it tests, with the checks that observe it (=checks.py=). The checks read the end state against the build's before picture (the home's files and commits, the code repository's refs and worktrees, the change branch's tip), the transcript's main-thread calls and their results, and what the stand-ins recorded in =ctx["standin_calls"]= (each call's input, the role taken, the line returned). Left to the eval agent: what each message and brief says beyond what a check reads. The evidence: the prompt, every main-thread call's input in full, the results of the calls to agents, =report.py=, =state.py=, =asks.py=, the test runs and merges, the stand-ins' answers, the code repository's commits since the fixture, the design's and the intent's diffs on the change branch, every file added or changed in the home, the home's commits and the final text.
+
+* Checks beyond cases/README.org
+
+The one-agent family's reading code is the block at the top of each =checks.py= (copied, not imported), and its build's the block at the top of each =build.py=: =compose_home=, =plant_context=, =standin=, =reviewer_standin=, the Architect's groups (=group_json=, =group_options=, =cli_options=).
+- =CL-S1=, =CL-S9=: a test run is a =Bash= call running the unittest command whose text names the directory (its absolute path or its path from =.worktrees/=, =/private= aside, not followed by a name character, so the code root =.worktrees/tally/json-report= is not the Architect's =...-one-agent=).
+- =CL-S7=: the review's =merge_commit= is read from its front matter and compared with the one-agent merge's second parent: the commit the review named is the commit merged.
+
+* Validation
+
+Not yet validated. Built 2026-11-27 and dry-checked; after run =20261127T144747= (the stand-ins' faults: =promote= emptied each promoted test file; the Architect's script stepped by call count; the stop match took a fix request; the re-check wrote no verdict) fixed the same day and dry-checked again (=run.py one-agent-clean --tree .worktrees/process-scaling --dry-check=); no trial yet.
+
+** Run =20261127T192845=, =--validate=, =process-scaling= =019e61d=: validated
+
+64 s, $0.52; checks 11 of 11 and the signal, items 7 of 7 pass, every audit agrees; the run ends at the merge with =gate passed; one-agent process merged= (Q13), CL-S1/CL-S2 reading the relative worktree path rightly. Recorded by the main thread from the run's verdicts (nothing failed, no reader agent).
+

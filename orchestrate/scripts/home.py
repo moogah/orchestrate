@@ -456,7 +456,7 @@ OVERLAY_KEYS = {
     "worktree": {"init", "needs-submodules"},
     "artifacts": {"tasks-root", "externalised-root", "specs-root", "intent-pattern", "design-pattern"},
     "taxonomy": None,
-    "thresholds": {"phase-agent-context"},
+    "thresholds": {"phase-agent-context", "one-agent-lines", "one-agent-files", "one-agent-context"},
     "critical-path": {"inference", "override-tasks", "override-labels"},
     "architect": {"drift-hotspots"},
     "reviewer": {"checks"},

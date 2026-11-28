@@ -226,6 +226,17 @@ Per-task reviews see one diff and its cited rows. At every integrate whose cycle
 
 The record: after the orchestrator reported two changes done, the user's smoke check, `/code-review` and UAT found nine defects and more; the cross-cutting ones (settings × wrapper × `SKILL.md`) had never been in any one task's diff.
 
+## After a one-agent run
+
+A change in the one-agent process (`flows/one-agent.md`) reaches integrate once its run is merged (`Merge one-agent process: <change>`; `state.py status` reads `one-agent process merged`), with no cycle. The dispatcher's brief says so: "for integrate of `<change>` after its one-agent run (no cycle)". The run's review already stood for § 1's conformance and § 9's whole-change review, and there is no next plan to hand anything to; what the run cannot do for itself is carry what it shows to later changes and check the change against its goals. So integrate runs only:
+
+1. **§ 3, the PM pass**, `description` `pm: <change>`, the queue being the run's: its review files and findings in `<change-dir>/one-agent/`, the hardening list, the intent. Its candidate questions become ask files as after a cycle.
+2. **§ 5, the goal-drift check**, from the PM's recommendation, as after a cycle (an ask when it is anything but `none` and the drift is real).
+3. **§ 6a, the cycle review**, `description` `architect-cycle-review: <change>`: a fresh Architect, not the one that implemented the run. In place of a cycle's merged diffs, findings, reviews and journal, its brief names the run's commits on the change branch (from the round's commit to the merge), `<change-dir>/one-agent/reviews/` and the change's `findings/`; the rest of the brief is § 6a's. It writes `<change-dir>/one-agent/patterns.json` (and `open-questions-review.org` when an ask is unsorted), and each pattern is written where it is read, as § 6a's outcomes say: a standard in the overlay's role file or under the design's `** Standards`, work as a hardening entry (there is no next plan to take a candidate), a question as an ask.
+4. **The MVP decision**, as § 9 files it: the intent's status line `mvp`, one `decision` ask (`harden`, `rethink`, `stop`) blocking plan, showing what the change does, how to try it, the run's review, the hardening list and the record corrections to the specs.
+
+It spawns no conformance Architect and no whole-change Reviewer, writes no handshake and runs no `state.py gate` (there is no cycle to gate). There is no event log either: `state.py note`, `state.py route` and `state.py patterns` refuse with no cycle; what a journal line would say goes in the commit message, and a pattern's count is read from `one-agent/patterns.json` itself. Every path in the briefs it writes is written out in full, never as `<change-dir>`. It closes with the home commit `Orchestrator: one-agent <change> integrate closed` and hands back `integrate <change>: stopped, ask <id> blocks plan; <path>`. The answer is applied by plan, as for any change (`flows/plan.md` § 1).
+
 ## Inputs (from execute)
 
 - All Implementor reports (held by orchestrator since execute, not seen by reviewers).

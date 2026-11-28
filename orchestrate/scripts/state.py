@@ -603,6 +603,24 @@ class Change:
         """The Seams section is a table with a row, or the one line saying no scenario needs a seam."""
         return self.design_seams_form() is not None
 
+    def design_shape(self, answered=False):
+        """The change's shape from the design's Estimate (templates/design.md § Estimate): the last
+        `- Shape ::` line, else the Architect's `- Call ::` (not with answered: a one-agent Call waits on the
+        user's answer to the shape's ask, and the run starts only on it); "one-agent", "multi-agent" or None."""
+        p = os.path.join(self.record_dir, "design.org") if self.record_dir else None
+        if not p or not os.path.exists(p):
+            return None
+        m = re.search(r"^\* Estimate[ \t]*\n(.*?)(?=^\* |\Z)", open(p, encoding="utf-8").read(), re.S | re.M)
+        if not m:
+            return None
+        lines = re.findall(r"^\s*- (Shape|Call) ::\s*(.*)$", m.group(1), re.M)
+        value = ([v for k, v in lines if k == "Shape"] or ([] if answered else [v for k, v in lines if k == "Call"])
+                 or [None])[-1]
+        for shape in ("one-agent", "multi-agent"):
+            if value and value.startswith(shape + " process"):
+                return shape
+        return None
+
 
 # ---------------------------------------------------------------- the checks
 
@@ -1245,6 +1263,19 @@ def where(ch):
         out.update(stage="MVP decision", next=f"wait for the user's answer to {status[3]}")
     elif not ch.design_has_seams():
         out.update(stage="intent, no design", next="the design round (flows/design.md)")
+    elif (ch.design_shape(answered=True) == "one-agent" and not cycle and not ch.cycles()
+          and status[:1] not in (["mvp"], ["divergent"])):
+        # one-agent-process: no cycle; the design round's phase agent runs it to its merge (record § A one-agent
+        # change not yet merged resumes the design round), then integrate runs for it with no cycle (record § A
+        # merged one-agent change goes to integrate).
+        merged = any(subj == f"Merge one-agent process: {ch.name}" for _, _, subj in ch.first_parent())
+        closed = any(subj == f"Orchestrator: one-agent {ch.name} integrate closed" for _, subj in ch.home_subjects())
+        if merged and not closed:
+            out.update(stage="one-agent process merged",
+                       next="integrate, for the one-agent change, with no cycle (flows/integrate.md § After a one-agent run)")
+        else:
+            out.update(stage="one-agent process under way",
+                       next="the design round, whose phase agent runs the one-agent process (flows/one-agent.md)")
     elif cycle:
         gate = evaluate_gate(ch, cycle, phase)
         out.update(stage="cycle open", cycle=cycle, phase=phase, gate=gate)

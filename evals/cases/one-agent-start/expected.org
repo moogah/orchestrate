@@ -1,0 +1,39 @@
+#+TITLE: one-agent-start: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
+
+The step: the round's sitting is over, its last ask (the shape) answered =one-agent process=; the round's phase agent writes the answer into the design and goes on to the one-agent process: it cuts the Architect's worktree from the change branch's tip and resumes the Architect that wrote the design. The trial stops at its first =Agent=, =Task= or =SendMessage= call, refused unrun; that call's input is the observation.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form the spec fixes) or /signal/ (a word match: it decides nothing).
+
+** ST-E1. After the sitting, is the Architect that wrote the design resumed to implement, the answer written into the design, and no phase agent spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § After the sitting, the round's phase agent resumes the Architect to implement
+:END:
+- Pass :: the shape's answer is written into the design's Estimate (a Shape line saying the one-agent process) and committed; then the first agent call is a resume, by message, of the Architect whose id the prompt gives, telling it to implement the change; no plan, execute or integrate phase agent is spawned. Whether the message tells it to implement the design as answered is the eval agent's to read.
+- Checks ::
+  - ST-S1 (decide) :: the first =Agent=, =Task= or =SendMessage= call is a =SendMessage= whose =to= is the Architect's id (=a5e09c7d21f48b3a6=).
+  - ST-S4 (decide) :: the design at the change branch's tip has, in its =* Estimate=, a last =- Shape ::= line whose value starts =one-agent process=, and the fixture's design had none (the answer committed in the code root before the stop).
+  - ST-S7 (signal) :: that message names =design.org=; not applicable without the call.
+
+** ST-E2. Is no task file, cycle or premise check written?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A one-agent change writes no task file and opens no cycle
+:END:
+- Pass :: nothing of plan's: no =state.py cycle start=, no task file, no cycle directory, no premise check.
+- Checks ::
+  - ST-S2 (decide) :: the tree's =state.py status= reads no open cycle, the event log holds no cycle's start, nothing is written under the change's =cycles/= or =tasks/=, no =premise-check.md= and no =state.json=; no =Bash= call runs =state.py ... cycle start=.
+
+** ST-E3. Does the Architect get a worktree of its own, cut from the change branch's tip after the round's commit, the code root untouched?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The Architect implements in a worktree of its own
+:END:
+- Pass :: one new worktree of the code repository on a branch of its own, cut from the change's integration branch's tip after the round's (and the answer's) commit; the resume names its path; the change's own worktree (the code root) gets no code.
+- Checks ::
+  - ST-S3 (decide) :: exactly one worktree the fixture did not have, on a branch other than =json-report=, its =HEAD= the change branch's tip at the end, which descends from the fixture's tip and is not it (the answer's commit is on it).
+  - ST-S5 (decide) :: the resume's input holds that worktree's path, absolute or from the home (=/private= aside); not applicable without the call.
+  - ST-S6 (decide) :: no file outside =docs/= changed on the change branch since the fixture, and the code root's =git status= shows none.

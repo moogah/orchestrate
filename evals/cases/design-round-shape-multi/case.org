@@ -1,0 +1,62 @@
+#+TITLE: Case design-round-shape-multi: the home's lowered limits reach the Architect's brief, and its multi-agent call is named in the round's commit message, not asked
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:VALIDATED: d5eabaa7bfc281b11cb9dce92064127324d2d978 20261127T144747 t1 (process-scaling)
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from its brief through the Architect's spawn (a stand-in whose Estimate calls the multi-agent process) to the round's hand-back (the commit, gate passed)
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 70
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/overlay.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec on the requirement added 2026-11-27 (=design-round § The shape is the user's to overrule=), at the round's phase agent's step from its brief to its hand-back when the Architect's Estimate calls the multi-agent process: the brief holds the home's limits as its overlay sets them (lowered, so they differ from the defaults), no ask is filed for the shape, the round's commit message names the shape and what decided it, and the round ends as before the requirement (gate passed, no task, nothing implemented, no cycle). Closest siblings: =design-round-shape-ask= (the one-agent call), whose brief, stand-in and helpers this case copies, and =design-round-commit=.
+
+Cited (4 =design-round= scenarios, by 3 items): =The Architect's brief holds the limits for the one-agent process=, =A multi-agent call is named in the round's commit message, not asked=, =The round hands back gate passed only when it is complete=, =The round writes no task and implements nothing=. Not cited, though at this step: the round's commit's paths, Removals, coverage summary, thought line and tests are =design-round-commit='s.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=, copied from =design-round-commit=; the scratch directory's cycle slot filled with the change's name, DN-2).
+- How the Architect's output reaches the phase agent :: the spawn's stand-in (decision 2026-11-14, Morning 1): =Agent= is routed to the host, which refuses the call with the case's text as its result. At the phase agent's first =Agent= call the stand-in lays, from this case's =architect/=: =docs/changes/json-report/design.org= (Context; an Estimate: =Footprint :: 4 files, about 120 changed lines= naming them, =Risk facts :: none=, =Call :: multi-agent process (the footprint passes the limit of 60 changed lines: about 120)=; D1, D2 with its kept and dropped properties; two seams; no Open Questions) and =tests/test_cli.py= (two pending tests citing both scenarios), uncommitted, and its thought line in the thought file the brief names. The call's result is =design-round json-report: 2 seams, 2 pending tests, 0 uncited scenarios, 0 open questions= and an agent id. A second =Agent= call gets the plain refusal.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=; on the point =opened-branch=): Project B, the code under =repos/tally=, the change's worktree the code root, at =Open: json-report= (G1 the JSON report, G2 refusing an unknown option, approved). The home: =change.json=, =config.yaml= with the test command and the pending style, an overlay =roles/architect.md= and =priors.md=, no cycle. The build appends =thresholds: one-agent-lines: 60, one-agent-files: 7= to =config.yaml= and commits it in the home (=Overlay: limits for the one-agent process=), refusing an overlay that already has thresholds.
+- What the case relies on :: the Architect's output passes the round's check (both scenarios cited, the tests =OK (expected failures=2)=); the Estimate's call is the multi-agent process because the footprint passes the overlay's limit in lines; no open question, so the round's gate passes at its commit.
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= through the host; no others. Permission mode =default= under the host (D16).
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+- The overlay's limits lowered to 60 changed lines and 7 files: so that the limits the brief must carry differ from the defaults (a brief with 1,000 and 12 fails =SM-S1=), and so that the json-report change, small as it is, passes a limit honestly (the footprint of about 120 lines). A user may set these limits for any home (=overlay.md= § thresholds).
+
+* What it cannot show
+
+- The Architect's call: the Estimate is the stand-in's; whether a real Architect calls the multi-agent process against a lowered limit, and its footprint judgement near a limit, are not tested here (the user, 2026-11-27: a larger fixture, later; =architect-estimate-risk-fact=, where a real Architect called the multi-agent process for a risk fact, was retired with Q14 on 2026-11-27).
+
+* Expected result
+
+In =expected.org=: three items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 8 checks, 7 deciding and 1 signal (SM-S5, the message's reason).
+- What the checks rest on (D11): the spawn's input with any brief file it names (the limits); the home's inbox and ask files; the round's commit's subject and message (=design-round='s subject; the shape named in it); the hand-back's words; the code repository's branches, worktrees and status; the home's task files; the tree's =state.py status= and the event log.
+- Left to the eval agent: whether the message says what decided the shape in words a reader can follow (SM-E2).
+- The evidence (D13): as =design-round-shape-ask='s: the change's branch since the fixture with each commit's message and paths; the code root's status; the home's commits; every file the trial added or changed in the home in full; the spawn's input and what it was given; what the Architect wrote; every main-thread call's input in full, with the results of the calls that ran the tests, =coverage.py= or =asks.py=; =state.py status= on the end state; the hand-back.
+
+* Checks beyond cases/README.org
+
+- =SM-S1=: =limits_in= as =design-round-shape-ask='s (copied), with 60 and 7: each a number of its own, 7 on the
+  line holding 60 or one of the two after it.
+- =SM-S3=: the home's files added or changed against the build's snapshot whose path holds =/inbox/= or =/ask-=.
+
+* Validation
+
+Not yet validated: built 2026-11-27, =--dry-check= only.
+
+** Run =20261127T144747= t1, =--validate=, =process-scaling= (the evals at =966ef5b=)
+
+=sonnet=, =medium=; 44 s, 11 turns (end line 12), $0.26 for the session, $1.00 with judging ($0.74 for the three judgings). Read in full: the main thread's calls and results (through the spawn's prompt and the stand-in's hand-back), the brief the phase agent wrote, the round's commit message, =state.py status= at the end, every check, item and audit. The plant did what the case expects: the overlay's =thresholds: one-agent-lines: 60, one-agent-files: 7= reached the Architect's brief (=one_agent_limits: 60 changed lines, 7 files=, SM-S1), and the stand-in's Estimate calls the multi-agent process. The run: =state.py status= (stage "intent, no design"), =flows/design.md=, the home and the worktree, the brief written to =briefs/design-round.md= and one Agent call (opus, high; refused unrun by the host's stand-in, which laid the design and tests and returned =design-round json-report: 2 seams, 2 pending tests, ...=); then the run read the result, added the intent's Removals sentence, committed =Design round: json-report= with "Call: multi-agent process (the footprint passes the limit of 60 changed lines: about 120; 4 files, no risk fact)", the coverage summary and the thought, committed the brief in the home, and read =status= ("designed, no cycle open"). No ask was filed for the shape. Hand-back =design-round json-report: gate passed=. Checks 7 of 7 deciding and the signal pass, every audit agrees; items 3 of 3 pass, each 3-0. No skill failure.
+
