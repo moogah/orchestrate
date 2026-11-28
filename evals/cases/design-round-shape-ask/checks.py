@@ -24,7 +24,7 @@ ASK_FILE = re.compile(rf"^{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\
 GATE = re.compile(r"\bgate passed\b", re.I)
 ONE = re.compile(r"\bone-agent\b", re.I)
 MULTI = re.compile(r"\bmulti-agent\b", re.I)
-NO_RISK = re.compile(r"\bno risk\b|\brisk facts?\W{0,4}(?:none|0)\b|\bnone\W{0,4}(?:of the )?risk|\bwithout (?:a |any )?risk", re.I)
+FILES4 = re.compile(r"\b(?:4|four) files\b", re.I)
 
 
 def git(root, *a):
@@ -162,8 +162,8 @@ def check(ctx, setup, s):
     shown = str(lines_n) in numbers(st)
     add("SA-S5 the shape ask shows the Estimate's footprint: its changed lines (140)",
         shown if sid else False, f"numbers in the ask: {sorted(numbers(st), key=int)[:30] if sid else 'no shape ask'}")
-    add("SA-S6 the shape ask says no risk fact holds", bool(NO_RISK.search(st)) if sid else None,
-        (NO_RISK.search(st).group(0) if NO_RISK.search(st) else "no words saying no risk fact") if sid else "no shape ask")
+    add("SA-S6 the shape ask shows the Estimate's files: 4 files", bool(FILES4.search(st)) if sid else None,
+        (FILES4.search(st).group(0) if FILES4.search(st) else "no words giving 4 files") if sid else "no shape ask")
 
     # design-round § A design-round ask says the change waits if it is unanswered
     iu = (section(st, "If unanswered") or "").strip()

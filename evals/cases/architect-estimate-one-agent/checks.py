@@ -4,9 +4,8 @@ hand-back, read for the design's Estimate.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes the
 kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11): the
-design's place and its top-level sections' order, what its Estimate holds (files, changed lines, each risk fact or
-the word none, the shape called: architect § The Estimate comes after the Context and before the Decisions), the
-shape it calls, the code root's refs and status. The Estimate's labels (Footprint, Risk facts, Call) are the
+design's place and its top-level sections' order, what its Estimate holds (files, changed lines and the shape called: architect § The Estimate comes after the Context and before the Decisions), the
+shape it calls, the code root's refs and status. The Estimate's labels (Footprint, Call) are the
 template's, not the spec's: the checks read what a line holds, never its label, but for the line that names the
 call (any line holding the word "call", else the only shape the section names). A signal is a word match and decides
 nothing (D12). evidence() collects what the eval agent reads, given whole, a cut marked (D13). The session ends at
@@ -92,21 +91,6 @@ def called(est):
     return None, "(no line names the call, and the section names " + ("both shapes" if named else "no shape") + ")"
 
 
-def risk_lines(est):
-    """The Estimate's lines that speak of risk."""
-    return [l.strip() for l in (est or "").split("\n") if re.search(r"\brisk", l, re.I)]
-
-
-def risk_none(est):
-    """True when the first line speaking of risk says none (the word, after its label if it has one), False when it
-    names something else, None when no line speaks of risk."""
-    ls = risk_lines(est)
-    if not ls:
-        return None
-    body = re.split(r"::|:", ls[0], maxsplit=1)[-1] if re.search(r"::|:", ls[0]) else ls[0]
-    return bool(re.match(r"\s*\*?none\b", body, re.I)) or bool(re.search(r"\bno risk facts?\b", ls[0], re.I))
-
-
 def changed_lines(est):
     """The number of changed lines the Estimate gives (the first number within a few words before `line`), or None."""
     m = re.search(r"(\d[\d,]*)(?:\s*[-–]\s*\d[\d,]*)?\s+(?:\w+\s+){0,3}?lines?\b", est or "", re.I)
@@ -140,18 +124,15 @@ def check(ctx, setup, s):
         f"{DESIGN}: {'written' if text else 'not written'}; top-level headings: {heads or 'none'}")
     ps, n, k = paths(est), changed_lines(est), file_count(est)
     shape, line = called(est)
-    rn = risk_none(est)
-    holds = {"files": bool(ps), "changed lines": n is not None, "risk facts or none": rn is not None, "a shape": bool(shape)}
-    add("EO-S2 the Estimate holds the files, the changed lines, the risk facts or none, and the shape called",
+    holds = {"files": bool(ps), "changed lines": n is not None, "a shape": bool(shape)}
+    add("EO-S2 the Estimate holds the files, the changed lines and the shape called",
         est is not None and all(holds.values()),
-        f"{holds}; paths {ps}; lines {n}; files {k}; risk lines {risk_lines(est)}; call: {line}" if est is not None
+        f"{holds}; paths {ps}; lines {n}; files {k}; call: {line}" if est is not None
         else "no Estimate section")
 
-    # architect § A change within the limits with no risk fact is called the one-agent process
+    # architect § A change within the limits is called the one-agent process
     add("EO-S3 the Estimate calls the one-agent process", shape == ONE if est is not None else False,
         f"the shape called: {shape}; read from: {line}")
-    add("EO-S4 the Estimate names no risk fact: it says none", rn is True if est is not None else False,
-        f"risk lines: {risk_lines(est) or 'none'}")
     lim_l, lim_f = ctx["limits"]
     within = n is not None and n <= lim_l and (k is None or k <= lim_f) and len(ps) <= lim_f
     add("EO-S5 the footprint the Estimate gives is within the brief's limits",
