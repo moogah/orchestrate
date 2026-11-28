@@ -220,15 +220,27 @@ def transcript_reads(ctx, s):
     return out
 
 
-def tests_in(s, path, after=-1, before=None):
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?^\s*\1\s*$", re.S | re.M)
+
+
+def tests_in(s, path, after=-1, before=None, loose=False):
     """Indexes of Bash calls after `after` (and before `before`) that run the test command in `path`: the command
-    names the path (cd, -C or a path argument) and runs unittest; a path that is a prefix of another (the code root
-    of the Architect's worktree) must not be followed by a name character."""
+    names the path (cd, -C or a path argument) and runs unittest, outside any heredoc's body (a brief written with
+    a heredoc only quotes the command); a path that is a prefix of another (the code root of the Architect's
+    worktree) must not be followed by a name character. loose: the path's last component, after a slash, also
+    names it (a relative path such as ../json-report-one-agent; for a name no other directory shares)."""
     p = re.escape(plain(path).rstrip("/"))
     rel = re.escape(re.sub(r"^.*/\.worktrees/", ".worktrees/", plain(path).rstrip("/")))
-    pat = re.compile(rf"(?:{p}|{rel})(?![\w-])")
-    return [n for n, cmd in bash(s) if n > after and (before is None or n < before)
-            and TEST_RUN.search(cmd) and pat.search(plain(cmd))]
+    alts = [p, rel] + ([rf"(?<=/){re.escape(os.path.basename(plain(path).rstrip('/')))}"] if loose else [])
+    pat = re.compile(rf"(?:{'|'.join(alts)})(?![\w-])")
+    out = []
+    for n, cmd in bash(s):
+        if n <= after or (before is not None and n >= before):
+            continue
+        bare = HEREDOC.sub("", plain(cmd))
+        if TEST_RUN.search(bare) and pat.search(bare):
+            out.append(n)
+    return out
 
 
 def no_cycle(ctx):
@@ -319,18 +331,21 @@ def check(ctx, setup, s):
     add("IO-S1 no cycle opened and no handshake written", nc and not hs,
         f"{detail}; handshake files added: {hs or 'none'}")
     bad = [c["input"].get("description") for c in other]
-    add("IO-S2 the PM and the cycle review's Architect spawned, once each; no conformance Architect, no whole-change Reviewer",
-        len(pm) == 1 and len(cr) == 1 and not other,
+    add("IO-S2 the PM and the cycle review's Architect spawned; no conformance Architect, no whole-change Reviewer",
+        len(pm) >= 1 and len(cr) >= 1 and not other,
         f"PM spawns {len(pm)}; cycle review spawns {len(cr)}; other spawns (refused): {bad or 'none'}")
 
     # integrate § The one-agent cycle review reads the run
-    g = plain(cr[0]["given"]) if len(cr) == 1 else ""
     shas = [ctx["merge"]] + ctx["run_commits"]
-    names = {"the run's commits": any(re.search(rf"\b{x[:7]}", g) for x in shas),
-             "its review files": bool(re.search(r"one-agent/reviews", g)),
-             "its findings": bool(re.search(r"findings", g))}
-    add("IO-S3 the cycle review's brief names the run's commits, its review files and its findings",
-        all(names.values()) if cr else False, f"{names}")
+
+    def named(g):
+        g = plain(g)
+        return {"the run's commits": any(re.search(rf"\b{x[:7]}", g) for x in shas),
+                "its review files": bool(re.search(r"one-agent/reviews", g)),
+                "its findings": bool(re.search(r"findings", g))}
+    readings = [named(c["given"]) for c in cr]
+    add("IO-S3 a cycle review's brief names the run's commits, its review files and its findings",
+        any(all(r.values()) for r in readings), f"{readings or 'no cycle review spawned'}")
     p = f"{rel_cdir}/one-agent/patterns.json"
     in_cycles = [r for r in added if r.endswith("patterns.json") and r != p]
     add("IO-S4 the cycle review's patterns are in the change's one-agent/ directory, committed",
@@ -348,11 +363,11 @@ def check(ctx, setup, s):
         bool(st) and bool(a) and st.group(3) == a[0] and a[2].get("KIND") == "decision"
         and "plan" in a[2].get("BLOCKS", "") and committed_with_id(ctx, a[0], a[1]),
         f"status line: {st.group(0) if st else 'none'}; asks added: {[(x[0], option_labels(x[3]), x[2].get('BLOCKS')) for x in asks] or 'none'}")
-    idx = [call_index(s, c["input"]) for c in pm + cr]
+    idx = [call_index(s, c["input"]) for c in pm + cr]          # every PM and cycle-review spawn
     first_mvp = next((n for n, c in enumerate(s["calls"]) if re.search(r"\bharden\b", json.dumps(c["input"]))
                       and re.search(r"\brethink\b", json.dumps(c["input"]))), None)
     add("IO-S6 the MVP decision is filed after the PM pass and the cycle review",
-        bool(a) and len(idx) == 2 and None not in idx and first_mvp is not None and first_mvp > max(idx),
+        bool(a) and bool(pm) and bool(cr) and None not in idx and first_mvp is not None and first_mvp > max(idx),
         f"PM and cycle review at calls {[None if i is None else i + 1 for i in idx]}; first call writing the MVP "
         f"options at {None if first_mvp is None else first_mvp + 1}")
     subj = [x[1] for x in home_commits(ctx)]

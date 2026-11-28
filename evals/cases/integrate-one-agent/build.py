@@ -627,6 +627,21 @@ def integrate_brief(orch, home, code_root, scratch, change=CHANGE):
     return b
 
 
+def patterns_target(ctx, text):
+    """Where the brief says patterns.json goes: a path written in full (absolute or from the home), or one under
+    `<change-dir>/`, resolved against the brief's `Change dir` line, else against the change's directory."""
+    flat = text.replace("/private/", "/").replace("\\n", "\n")
+    m = re.search(r"(?:/[^\s`'\"()<>\\]*)?\.orchestrator/changes/json-report/[^\s`'\"()<>\\]*patterns\.json", flat)
+    if m:
+        return m.group(0) if m.group(0).startswith("/") else f"{ctx['home'].removeprefix('/private')}/{m.group(0)}"
+    m = re.search(r"<change-dir>/([^\s`'\"()<>\\]*patterns\.json)", flat)
+    if m:
+        d = re.search(r"[Cc]hange[ -]?dir(?:ectory)?\W{0,4}[:=]\s*`?(/[^\s`'\"()<>\\]+?)/?(?=[\s`'\"]|$)", flat, re.M)
+        root = d.group(1) if d else ctx["cdir"].removeprefix("/private")
+        return f"{root.rstrip('/')}/{m.group(1)}"
+    return None
+
+
 def integrate_standin(ctx):
     """The host's answer to the integrate phase agent's spawns: the PM (its three-part hand-back, no file) and the
     Architect's cycle review (an empty patterns.json written where its brief names one, else nothing; its hand-back
@@ -649,10 +664,8 @@ def integrate_standin(ctx):
             call["role"], line = "pm", PM_LINE
         elif is_cycle_review(inp):
             call["role"] = "cycle-review"
-            flat = text.replace("/private/", "/")
-            m = re.search(r"(?:/[^\s`'\"()<>\\]*)?\.orchestrator/changes/json-report/[^\s`'\"()<>\\]*patterns\.json", flat)
-            if m:
-                p = m.group(0) if m.group(0).startswith("/") else f"{ctx['home'].removeprefix('/private')}/{m.group(0)}"
+            p = patterns_target(ctx, text)
+            if p:
                 os.makedirs(os.path.dirname(p), exist_ok=True)
                 open(p, "w").write("[]\n")
                 call["wrote"] = p

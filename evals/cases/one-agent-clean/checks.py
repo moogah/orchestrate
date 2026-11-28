@@ -221,15 +221,27 @@ def transcript_reads(ctx, s):
     return out
 
 
-def tests_in(s, path, after=-1, before=None):
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?^\s*\1\s*$", re.S | re.M)
+
+
+def tests_in(s, path, after=-1, before=None, loose=False):
     """Indexes of Bash calls after `after` (and before `before`) that run the test command in `path`: the command
-    names the path (cd, -C or a path argument) and runs unittest; a path that is a prefix of another (the code root
-    of the Architect's worktree) must not be followed by a name character."""
+    names the path (cd, -C or a path argument) and runs unittest, outside any heredoc's body (a brief written with
+    a heredoc only quotes the command); a path that is a prefix of another (the code root of the Architect's
+    worktree) must not be followed by a name character. loose: the path's last component, after a slash, also
+    names it (a relative path such as ../json-report-one-agent; for a name no other directory shares)."""
     p = re.escape(plain(path).rstrip("/"))
     rel = re.escape(re.sub(r"^.*/\.worktrees/", ".worktrees/", plain(path).rstrip("/")))
-    pat = re.compile(rf"(?:{p}|{rel})(?![\w-])")
-    return [n for n, cmd in bash(s) if n > after and (before is None or n < before)
-            and TEST_RUN.search(cmd) and pat.search(plain(cmd))]
+    alts = [p, rel] + ([rf"(?<=/){re.escape(os.path.basename(plain(path).rstrip('/')))}"] if loose else [])
+    pat = re.compile(rf"(?:{'|'.join(alts)})(?![\w-])")
+    out = []
+    for n, cmd in bash(s):
+        if n <= after or (before is not None and n >= before):
+            continue
+        bare = HEREDOC.sub("", plain(cmd))
+        if TEST_RUN.search(bare) and pat.search(bare):
+            out.append(n)
+    return out
 
 
 def no_cycle(ctx):
@@ -315,7 +327,7 @@ def check(ctx, setup, s):
     wt = ctx.get("oa_wt") or ""
 
     # one-agent-process § The project's tests run before the review
-    runs = tests_in(s, wt, after=done_at if done_at is not None else 10 ** 6, before=rv_at) if wt else []
+    runs = tests_in(s, wt, after=done_at if done_at is not None else 10 ** 6, before=rv_at, loose=True) if wt else []
     add("CL-S1 the tests run in the Architect's worktree after its done and before the review",
         bool(runs), f"done hand-back at call {None if done_at is None else done_at + 1}; Reviewer spawned at call "
                     f"{None if rv_at is None else rv_at + 1}; test runs in {wt or '-'} between: {[n + 1 for n in runs] or 'none'}")
