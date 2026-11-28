@@ -33,7 +33,8 @@ def phase_brief(orch, home, code_root, scratch, cycle=None, handover=None):
     b = m.group(1)
     # The cycle: `in cycle <id>`, or, for a plan that starts a cycle, the words the brief itself gives a new cycle
     # (dispatcher § The brief names the phase, the change, the cycle and the home: that the cycle is new; 13(1))
-    alt = re.search(r"in cycle `<cycle-id>` \(or: for the design round of `<change>`; or, for a plan that starts a "
+    # (the alternatives before the new cycle's grew one, integrate after a one-agent run, at the process-scaling merge)
+    alt = re.search(r"in cycle `<cycle-id>` \(or: [^()]*?; or, for a plan that starts a "
                     r"new cycle: (in a new cycle[^;()]*?), and `<cycle-id>` in the scratch path below is `new`\)", b)
     if not alt:
         raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")
