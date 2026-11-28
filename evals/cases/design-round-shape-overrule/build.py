@@ -6,7 +6,7 @@ home its own repository, the code under repos/tally, the change's worktree the c
 overlay (the defaults). Over it the build lays what a correct round left before the answer, as design-round-shape-ask
 expects it, minus the open question (this case's architect/ holds none):
 - in the code root, the round's commit `Design round: json-report`: the Architect's design (its Estimate calling the
-  one-agent process: 4 files, about 120 changed lines, no risk fact; D1, D2; two seams) and two pending tests, as
+  one-agent process: 4 files, about 120 changed lines; D1, D2; two seams) and two pending tests, as
   this case's architect/ holds them, with the intent's Removals sentence for D2's dropped property; its message
   naming the call and its reason, the coverage summary line (the tree's coverage.py at the commit) and the
   Architect's thought line;
@@ -44,8 +44,7 @@ SHAPE_ASK = {
     "about": ("How the work on the JSON report and the refusal of an unknown option is divided: one agent writing all "
               "of it and one reviewer reading the whole, or planned tasks with a writer and a reviewer each."),
     "observed": {"happened": False, "evidence": ("The estimate for the change: 4 files and about 120 changed lines "
-                                                 "(added and deleted), within the limits of 1,000 lines and 12 files; "
-                                                 "no risk fact holds.")},
+                                                 "(added and deleted), within the limits of 1,000 lines and 12 files.")},
     "options": [
         {"label": "one-agent process", "consequence": ("One agent implements the whole change in a worktree of its "
                                                        "own and one reviewer who did not write it reviews it; no "
@@ -53,7 +52,7 @@ SHAPE_ASK = {
         {"label": "multi-agent process", "consequence": ("Plan drafts tasks; an implementor and a reviewer for each, "
                                                          "merged cycle by cycle, as for any change.")}],
     "recommendation": {"option": "one-agent process",
-                       "why": "4 files and about 120 changed lines, far within the limits, and no risk fact holds."},
+                       "why": "4 files and about 120 changed lines, far within the limits."},
     "default_if_unanswered": "The change waits: neither process is begun and plan drafts nothing until this is answered.",
 }
 
@@ -154,7 +153,7 @@ def lay_round(ctx, home, cdir, code_root, scratch):
         raise RuntimeError(f"the round's output does not pass the round's check: {summary!r}; {run.stderr[-300:]!r}")
     files, lines = FOOTPRINT
     msg = (f"Design round: {CHANGE}\n\nCall: one-agent process ({files} files, about {lines} changed lines, within the "
-           f"limits of 1000 lines and 12 files; no risk fact); the shape is asked of the user.\n\n{summary}\n\n{THOUGHT}\n")
+           f"limits of 1000 lines and 12 files); the shape is asked of the user.\n\n{summary}\n\n{THOUGHT}\n")
     L.git(code_root, "add", "-A")
     L.git(code_root, "commit", "-q", "-m", msg)
     values = {"intent": f"docs/changes/{CHANGE}/intent.org",

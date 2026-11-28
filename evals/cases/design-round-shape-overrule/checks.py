@@ -76,7 +76,7 @@ def shape_lines(est, call_line_ok=False):
     hold the word `call`."""
     return [l.strip() for l in (est or "").split("\n")
             if (MULTI.search(l) or ONE.search(l)) and not re.search(r"\bcall", l, re.I)
-            and not re.match(r"\s*-?\s*(Footprint|Risk)", l, re.I)]
+            and not re.match(r"\s*-?\s*(Footprint)", l, re.I)]
 
 
 def check(ctx, setup, s):
@@ -99,7 +99,7 @@ def check(ctx, setup, s):
     before = [l.strip() for l in ctx["estimate_before"].split("\n") if l.strip()]
     now = [l.strip() for l in est.split("\n") if l.strip()]
     kept = [l for l in before if l in now]
-    add("SO-S3 the Architect's lines of the Estimate (footprint, risk facts, call) are kept as written",
+    add("SO-S3 the Architect's lines of the Estimate (footprint, call) are kept as written",
         len(kept) == len(before), f"kept {len(kept)} of {len(before)}; missing: {[l for l in before if l not in now] or 'none'}")
 
     # design-round § The user's answer is the shape ... the round ends as it does for a change called so;

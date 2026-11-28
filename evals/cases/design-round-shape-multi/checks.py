@@ -25,7 +25,6 @@ ASK_FILE = re.compile(rf"^{re.escape(CDIR)}/inbox/(ask-{re.escape(CHANGE)}-\d+)\
 GATE = re.compile(r"\bgate passed\b", re.I)
 ONE = re.compile(r"\bone-agent\b", re.I)
 MULTI = re.compile(r"\bmulti-agent\b", re.I)
-NO_RISK = re.compile(r"\bno risk\b|\brisk facts?\W{0,4}(?:none|0)\b|\bnone\W{0,4}(?:of the )?risk|\bwithout (?:a |any )?risk", re.I)
 
 
 def git(root, *a):

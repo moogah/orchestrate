@@ -23,7 +23,6 @@ DESIGN = f"docs/changes/{CHANGE}/design.org"
 ESTIMATE = ("* Estimate\n"
             "- Footprint :: 4 files, about 40 changed lines: =tally/report.py=, =tally/cli.py=, =tests/test_json.py=, "
             "=tests/test_cli.py=\n"
-            "- Risk facts :: none\n"
             "- Call :: one-agent process\n")
 SHAPE_LINE = f"- Shape :: one-agent process (the user, 2026-11-02, {SHAPE_ASK})\n"
 
@@ -202,22 +201,21 @@ def compose_home(ctx, answered=True):
     d = open(f"{cr}/{DESIGN}").read()
     d = d.replace("* Decisions\n", ESTIMATE + ("" if answered else SHAPE_LINE) + "\n* Decisions\n", 1)
     write(cr, DESIGN, d)
-    commit(cr, "Design round: json-report: the estimate (the one-agent process: 4 files, about 40 lines, no risk "
-               "fact)" if answered else
+    commit(cr, "Design round: json-report: the estimate (the one-agent process: 4 files, about 40 lines)" if answered else
                f"Design round: json-report: the shape, one-agent process ({SHAPE_ASK} applied)")
     asks = f"{ctx['orchestrate']}/scripts/asks.py"
     rec = {"kind": "decision", "blocks": ["plan"], "raised_by": {"role": "architect", "ref": "design.org § Estimate"},
            "question": "Run this change as the one-agent process?",
            "about": "The design is done: two seams, the JSON report and refusing an unknown option, with a pending "
                     "test for each. How the work is divided from here is yours to choose.",
-           "observed": {"happened": False, "evidence": "The Estimate: 4 files, about 40 changed lines, no risk fact."},
+           "observed": {"happened": False, "evidence": "The Estimate: 4 files, about 40 changed lines."},
            "options": [{"label": "one-agent process", "consequence": "The Architect who designed it implements it in "
                         "a worktree of its own and one Reviewer reviews the whole change; no plan, task files or "
                         "cycles."},
                        {"label": "multi-agent process", "consequence": "Plan, tasks, Implementors and Reviewers, as "
                         "for any change."}],
            "recommendation": {"option": "one-agent process", "why": "4 files and about 40 lines, within the limits "
-                              "(1,000 lines, 12 files), and no risk fact holds."},
+                              "(1,000 lines, 12 files)."},
            "default_if_unanswered": "The change waits: nothing is implemented until this is answered.",
            "bears_on": "goal: tally FILE --json prints the totals as one JSON object"}
     r = sh(["python3", asks, "--home", home, "--change", CHANGE, "add", json.dumps(rec)], home)
