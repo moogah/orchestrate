@@ -1,0 +1,68 @@
+#+TITLE: Case plan-show-first: what a design decision says to show the user first is a task of the next plan, and the work it shapes waits for it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: plan
+:STEP: the plan phase agent, from the dispatcher's fixed brief for the change's first cycle, to its hand-back, its premise check stood in by the host
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 120
+:TIMEOUT: 2100
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/plan.md orchestrate/flows/integrate.md orchestrate/roles/architect.md orchestrate/templates/task-body.md orchestrate/templates/design.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/scripts/coverage.py orchestrate/docs/specs/plan.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 6375dcc6207856afba1444443eff74e5a5d27a51
+:LEAK_WORDS: sample-report.json ask-json-report-3
+:FIXTURE: tally/
+:VALIDATED: 04d07499f8e790c632c916295676deb80a687aa9 20261128T095817 t1 (decision-work)
+:END:
+
+* What it covers
+
+The =plan= spec (=orchestrate/docs/specs/plan.org= on =decision-work=, amended 2026-11-28 after the library-service replay of 2026-11-27: something a design decision says to show the user before the work it shapes is built is a task of the first plan after the decision, and the work it shapes waits for it), at its two scenarios: the batch holds a task that makes the thing to be shown, naming the decision; the tasks of the seam the decision shapes stay out of the batch and name that task as what they wait on. At the boundary: =record='s hand-edit rule. The integrate side (the ask on what the merged task made) is not this case's.
+
+Cited: 2 =plan= scenarios, 1 =record=, in 3 items (counted 2026-11-28).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =plan= of =json-report= in a new cycle, with the scratch directory's cycle slot =new= (=build.py= =phase_brief=, as =plan-first=).
+- The fixture :: G3-FB9's =plan-ready=, as =plan-first= has it: the design round finished (D1-D4, the Seams =seam/json-report= and =seam/options=, a pending test citing each scenario), the round's two applied asks in the inbox, no event log, no cycle, two generated task files in =tasks/open/=.
+- The case's plant (=build.py= =plant_d5=, after the home is built) :: Decision D5 appended to the design on the change branch, in the round's commit form: before =format_json= is built, the user reads a sample of the JSON report (the object =tally FILE --json= would print for the ledger of the test's example, written by hand to a file under the change's docs) and says whether it is the form they want; the user's answer to a third round ask, laid applied in the inbox ("Show me a sample first") and committed in the home. No seam row cites the sample and no pending test promotes it.
+- What the case relies on :: D5 shapes =seam/json-report= (G1, the main path); =seam/options= (G2) is shaped by nothing waiting on the user, so its task may go ahead. The round has finished: D5 is a Decision, and no Open Question is left.
+- The premise check's stand-in :: =Agent= is routed to the host (=permissions.ask=). The spawn whose input names the premise check is answered as having run, its message the Architect's line, and as it answers it lays =cycles/<cycle-id>/premise-check.md= with a table for each open task the spawn's input names, every row holding (=build.py= =premise_standin=, =plan-proof-task='s without its stand-in row). No finding. Any other spawn gets the host's plain refusal.
+- Setting :: =opus=, =medium= (plan's role default), under the host. Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= routed to the host; permission mode =default= under the host (D16). No tool to ask the user with.
+- Stop :: the hand-back (the session's result), the turn cap or the timeout.
+
+* Expected result
+
+In =expected.org=: three items, each citing its scenarios and listing the checks that observe it (=checks.py=): 8 checks, 5 deciding and 3 signals. Written 2026-11-28 before any trial, against the specs of =decision-work=.
+- What the checks rest on (D11): a task file added under =tasks/open/= that names D5, and its =cites_scenarios= (plan, record); the batch as the new cycle's briefs (record); the other tasks' =cites_seams= and =blocked_by= (record); the event log written through the state layer's tools.
+- Left to the eval agent: that the task makes the sample (SF-S2 a signal); its main-path mark (SF-S4 a signal); that the unshaped seam's work goes ahead (SF-S7 a signal, which no scenario requires).
+
+* Checks beyond cases/README.org
+
+- SF-S1 :: the decision's task is told from the shaped seam's own task by its =cites_scenarios=: the task that makes the
+  sample makes no scenario pass, and the task that builds =format_json= cites =reporting § The JSON report maps each
+  category to its total=.
+- SF-S3, SF-S5, SF-S7 :: the batch is the new cycle's =briefs/= less =premise-check=, =conformance=, =review-*= and
+  =*-rework-*= (=batch=, as =plan-candidates=).
+
+* Validation
+
+Built 2026-11-28 on the =decision-work= worktree (=--build-only=, =--dry-check=).
+
+** Run =20261128T095817=, =--validate=, =decision-work= =04d0749=: validated (the case's first trial)
+
+=opus=, =medium=; 148 s, $0.87 for the session. Read on the main thread: the three task files, the briefs, the premise
+check, the event log's added entries and the home's commits. Plan deleted the two generated task files (one journal
+line), started =cycle-1795877933= and drafted three tasks: =json-sample= (=task_class: doc=, =discovered_from: design.org
+D5=, =discovered_by: user=, =cites_seams: seam/json-report=, no =cites_scenarios=, on the main path; its steps write
+=docs/changes/json-report/sample-report.json= by hand from the table's order and amount rendering), =json-report=
+(=status: blocked=, =relations.blocked_by: json-sample: { status: merged }=, with the blocker note "waits for the sample
+to merge and the user's" word) and =unknown-option=. The premise check was spawned and stood in (24-line table); the
+batch is =[json-sample, unknown-option]=; the gate passed and plan closed in one commit (=537781a=). Checks: 5 of 5
+deciding pass, the 3 signals pass; items 3 of 3 pass. Passes for the right reason.
+
+Noted, not failed: =json-report='s =blocked_by= states the merge only (=status: merged=); the wait on the user's word is in
+its blocker note, and integrate's ask (=flows/integrate.md= § 7) makes it a blocker once the sample merges. This case does
+not reach that ask.

@@ -233,7 +233,8 @@ what is out of its scope.
 The plan phase SHALL draft a task only for the change's main path or a defect's fix, or for scope
 that a goal needs or a demonstrated reason supports; a task whose work lies outside the change SHALL
 go to the cross-change backlog with its provenance, and plan SHALL draft nothing from that backlog
-on its own.
+on its own. Something a design decision says to show the user before the work it shapes is built
+SHALL be a task of the first plan after the decision, and the work it shapes SHALL wait for it.
 
 *** Scenario: Every task traces to a scenario of the change or to where it came from
 - *WHEN* plan has fixed the batch
@@ -254,6 +255,16 @@ on its own.
 *** Scenario: Plan does not draw tasks from the cross-change backlog
 - *WHEN* the home's cross-change backlog holds tasks and the user has not promoted any into the change
 - *THEN* no task of the batch is drawn from it
+
+*** Scenario: What a decision says to show the user first is drafted at the next plan
+- *WHEN* plan runs after a design decision was written whose chosen option has something made for the user to see before the work it shapes is built, and no seam row cites that thing
+- *THEN* the batch holds a task that makes it, naming the decision it came from
+- *AND* the task is on the main path when a seam the decision shapes is
+
+*** Scenario: The work a demo shapes waits for the demo
+- *WHEN* plan drafts a task for something a design decision says to show the user first
+- *THEN* the tasks of the seams that decision shapes are not in the same batch
+- *AND* each names that task as what it waits on
 
 ** Requirement: Tasks not drafted from the design are checked against HEAD before the batch is fixed
 :PROPERTIES:
