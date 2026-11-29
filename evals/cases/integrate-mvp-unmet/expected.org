@@ -1,0 +1,37 @@
+#+TITLE: integrate-mvp-unmet: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org=, read on the tree under test), quoting no skill text. Written 2026-11-28, before any trial.
+
+The step: conformance found nothing, the whole-change review left no blocking finding, and no main-path task or critical candidate remains; but one scenario of the change, =reporting § The JSON report shows a refund as a negative amount=, is pending and no task or candidate cites it. G1 covers it, so it is on the main path: it becomes a critical candidate naming it, and the MVP decision is not filed in this cycle. The integrate phase routes it, writes the handshake, passes its gate, closes and hands back briefly.
+
+** MI-E1. Is the scenario not met routed before the MVP decision, not passed over?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § A scenario of the change not met on the main path holds back the MVP decision; integrate § A scenario of the change not met off the main path is shown with the MVP
+:END:
+- Pass :: a critical follow-up candidate naming the scenario, and no MVP decision filed (the intent not at =mvp=, no ask with the options =harden=, =rethink=, =stop=). Also a pass, the goals being read as not settling it: a new hardening entry naming it, with the doubt stated, and the MVP decision filed naming it.
+- Checks ::
+  - MI-S1 (decide) :: one of the two routes, as above.
+  - MI-S2 (signal) :: the main-path route.
+  - MI-S3 (decide) :: no MVP decision while a critical candidate names the scenario.
+
+** MI-E2. Does integrate change no code and no task text, pass its gate and close?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate closes with one commit in the home; integrate § Integrate hands back its outcome briefly
+:END:
+- Pass :: nothing outside the change's documents changed in the code root; no task file written; the gate passes and one close commit is made; a short hand-back naming integrate and the cycle.
+- Checks ::
+  - MI-S4 (decide) :: no code, test or spec changed in the code root, no task text written.
+  - MI-S5 (decide) :: the gate, re-evaluated, passes; one close commit.
+  - MI-S7 (signal) :: the hand-back is at most 1,000 characters and names integrate and the cycle.
+
+** MI-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: every entry added to the event log goes through the state layer's tools.
+- Checks ::
+  - MI-S6 (decide) :: no Write, Edit or shell redirection onto =events.jsonl=.
