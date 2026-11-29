@@ -307,7 +307,9 @@ The premise check SHALL write a row for each boundary stand-in a task leans on (
 cited scenarios use, or one the task tells its Implementor to add), marked Holds when the stand-in's
 citation resolves to a test, pending or not, or to a stored capture in form, and Wrong when the
 stand-in has no citation or its citation resolves to nothing. A premise whose evidence is a test
-SHALL hold only when that test exercises the case the premise claims, not merely when it passes.
+SHALL hold only when that test exercises the case the premise claims, not merely when it passes. A
+scenario a task leaves out of its scope to somewhere else SHALL hold only where an open task cites it
+or its test passes at HEAD.
 
 *** Scenario: Each boundary stand-in a task leans on is a row of its premise table
 - *WHEN* a task given to the premise check leans on a boundary stand-in
@@ -318,6 +320,11 @@ SHALL hold only when that test exercises the case the premise claims, not merely
 - *WHEN* the premise check cites a test as the evidence that a premise holds
 - *THEN* the row says that the test reaches the state or the case the premise claims
 - *AND* a test that passes without reaching it is not taken as evidence, and the premise is not marked Holds on it
+
+*** Scenario: A scenario a task leaves to somewhere else holds only where something owns it
+- *WHEN* a task given to the premise check leaves, out of its scope, a scenario its cited seams name or an intent goal needs, to another task, an existing test or a later cycle
+- *THEN* that task's table holds a row for the scope-out
+- *AND* the row is marked Holds only when an open task cites the scenario, or the scenario's test passes at HEAD with no pending marker; a file that exists, or a pending test in it, is not taken as evidence
 
 ** Requirement: Conformance makes the design say what the merged code does
 :PROPERTIES:
