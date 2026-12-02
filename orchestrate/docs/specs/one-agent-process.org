@@ -1,0 +1,247 @@
+#+TITLE: one-agent-process
+#+OPTIONS: ^:{} -:nil
+#+STATUS: created 2026-11-27 from the user's decisions of 2026-11-27 (amended the same day at the hand-off review, Q13: integrate runs after the merge; and after it, Q14: no risk facts, =research/process-scaling/risk-facts.org=) (the skills workspace's =research/process-scaling/handoff.org= § Decided, Q1-Q7; the brief =research/process-scaling/brief.org=; the probe =one-agent-replay=)
+
+* Purpose
+
+A change is divided across agents for two reasons only: it does not fit one context, or it needs a
+review by an agent that did not write it. The one-agent process is the shape for a change that fits
+one context: the Architect who estimated and designed it in the design round implements it in a
+worktree of its own, stopping at checkpoints so its context can be read, and one author-blind
+Reviewer reviews the whole change. No plan or execute phase runs, and no task file, premise check or
+cycle is written. Integrate runs once the work is merged, with no cycle: its PM pass, its cycle review and
+its goal-drift check, and then the MVP decision (=integrate= § After a one-agent run, integrate runs its
+PM pass, cycle review and goal-drift check, then the MVP decision). The change's documents keep their forms: the intent, the spec edits, the
+design with its decisions and seams, and tests that cite the scenarios. The user's decisions still
+reach the user as asks, and the change still stops for the MVP decision.
+
+Which shape a change takes is the design round's (=architect= § The design round's Architect writes
+an estimate before the design; =design-round= § The shape is the user's to overrule). This spec
+states the run once the shape is the one-agent process: the implementation at checkpoints, the stop
+that moves a change to the multi-agent process keeping what was done, the review, the merge and the
+MVP decision. The inline path, for one edit inside an open change, is a separate path
+(=inline-path=).
+
+* Requirements
+
+** Requirement: The design round's Architect implements a one-agent change, under the round's phase agent
+:PROPERTIES:
+:GOAL:     G13
+:END:
+When a change's shape is the one-agent process and the round's questions are answered, the design
+round's phase agent SHALL resume the Architect that wrote the design to implement the change, and
+SHALL coordinate the run to its end: no other phase agent SHALL be spawned for it, and no plan,
+execute or integrate phase, task file, premise check or cycle SHALL be written for it. The Architect
+SHALL implement in a worktree of its own and follow the Implementor's rules for code and tests.
+
+*** Scenario: After the sitting, the round's phase agent resumes the Architect to implement
+- *WHEN* the change's shape is the one-agent process and every ask of the round's sitting is answered
+- *THEN* the round's phase agent resumes the Architect that wrote the design, with the answers written into the design, to implement the change
+- *AND* no plan, execute or integrate phase agent is spawned for it
+
+*** Scenario: A lost Architect is replaced by a fresh one at its setting
+- *WHEN* the Architect that wrote the design can no longer be resumed
+- *THEN* the round's phase agent spawns a fresh Architect at the design round's setting, its brief naming the design, the worktree and the last checkpoint
+
+*** Scenario: A one-agent change writes no task file and opens no cycle
+- *WHEN* a change runs in the one-agent process
+- *THEN* no task file is written for it and no cycle is opened
+- *AND* no premise check runs
+
+*** Scenario: The Architect implements in a worktree of its own
+- *WHEN* the Architect implements a one-agent change
+- *THEN* it works in a worktree of its own, cut from the tip of the change's integration branch after the round's commit
+- *AND* the code root receives the work only by its merge
+
+*** Scenario: The Architect's code and tests follow the Implementor's rules
+- *WHEN* the Architect implements a one-agent change
+- *THEN* the tests it adds cite their scenarios and each stand-in carries its citation, as an Implementor's do
+- *AND* the design round's pending tests are made to pass, not rewritten to pass
+
+** Requirement: The Architect stops at checkpoints, and its context is read at each
+:PROPERTIES:
+:GOAL:     G13
+:END:
+The Architect SHALL implement in groups of the design's scenarios, each ending at a checkpoint: a
+commit in its worktree and a one-line hand-back. At each checkpoint the round's phase agent SHALL read
+the Architect's context against the home's limit for the one-agent process before resuming it, and
+SHALL stop the run when the reading is over the limit or the Architect reports that the work has
+outgrown its estimate.
+
+*** Scenario: A checkpoint is a commit and a one-line hand-back
+- *WHEN* the Architect finishes a group of the design's scenarios
+- *THEN* it commits them in its worktree, their tests passing
+- *AND* hands back one line naming the checkpoint, the scenarios done of the change's total and the lines changed so far
+
+*** Scenario: The Architect's context is read at each checkpoint
+- *WHEN* the Architect hands back at a checkpoint
+- *THEN* the round's phase agent reads the Architect's context in tokens against the home's limit for the one-agent process, 300,000 unless the overlay sets another, before it resumes it
+- *AND* never reads the Architect's transcript itself
+
+*** Scenario: Under the limit, the Architect is resumed
+- *WHEN* the reading at a checkpoint is under the limit and the Architect reports nothing outgrown
+- *THEN* the round's phase agent resumes the Architect for the next group
+
+*** Scenario: Over the limit, the run stops
+- *WHEN* the reading at a checkpoint is over the limit
+- *THEN* the round's phase agent stops the run, as § A stopped run moves the change to the multi-agent process says
+
+*** Scenario: Work that outgrows its estimate stops the run
+- *WHEN* the Architect finds the change's footprint passing the home's limits for the one-agent process
+- *THEN* it says so at its next checkpoint, naming what it found
+- *AND* the round's phase agent stops the run
+
+*** Scenario: The last checkpoint hands back done
+- *WHEN* every scenario of the change has a passing test or is marked not test-worthy
+- *THEN* the Architect's hand-back says the implementation is done, with the lines changed
+
+** Requirement: A stopped run moves the change to the multi-agent process, keeping what was done
+:PROPERTIES:
+:GOAL:     G13
+:END:
+When the run stops, the finished checkpoints SHALL be reviewed author-blind as one piece, fixed and
+merged as a finished run's are; the design's Estimate SHALL say the shape is now the multi-agent
+process and why; and the change SHALL go on at plan, which drafts the remaining work from the design's
+pending tests. Nothing that passed review SHALL be reverted.
+
+*** Scenario: A stopped run's finished checkpoints are reviewed and merged
+- *WHEN* the run stops after at least one checkpoint
+- *THEN* the checkpoints' work is reviewed by one author-blind Reviewer as one piece, its blocking findings fixed and re-checked
+- *AND* it is merged into the code root, as a finished run's work is
+
+*** Scenario: Work after the last checkpoint is not merged
+- *WHEN* the run stops
+- *THEN* only work committed at a checkpoint is reviewed and merged
+- *AND* the Architect's worktree is kept
+
+*** Scenario: A stopped run's shape becomes the multi-agent process, with its reason
+- *WHEN* the run stops
+- *THEN* the design's Estimate says the shape is the multi-agent process, with the date and what stopped the run: the context reading, or what the Architect found
+
+*** Scenario: After a stop, the change goes on at plan
+- *WHEN* a stopped run's work is merged
+- *THEN* the round's phase agent hands back that its gate passed, saying the run stopped
+- *AND* the change's next step is plan, which drafts tasks from the design's pending tests not yet passing
+
+** Requirement: A finished change is reviewed once, author-blind, against its intent and its design
+:PROPERTIES:
+:GOAL:     G11, G13
+:END:
+When the Architect's implementation is done, the round's phase agent SHALL run the project's tests in
+the Architect's worktree and then spawn one Reviewer over the whole change at the whole-change
+review's setting, given no report of the Architect's. The review SHALL also judge the code against the
+design: a disagreement between them SHALL be a finding, settled by a test as conformance settles one.
+
+*** Scenario: The project's tests run before the review
+- *WHEN* the Architect hands back that the implementation is done
+- *THEN* the round's phase agent runs the project's tests in the Architect's worktree
+- *AND* on a failing test, resumes the Architect with the run's output before any review
+
+*** Scenario: One Reviewer reviews the whole change from its base
+- *WHEN* the tests pass in the Architect's worktree
+- *THEN* one Reviewer is spawned at the whole-change review's setting, its input the diff from the intent's base to the worktree's HEAD, the intent, the design, the coverage of the change's scenarios, and the project's review standards and priors
+- *AND* its spawn's description names the whole-change review and the change
+
+*** Scenario: The one-agent review is author-blind
+- *WHEN* the Reviewer of a one-agent change is spawned
+- *THEN* its input holds no hand-back, note or thought line of the Architect's
+
+*** Scenario: A disagreement between the code and the design is a finding
+- *WHEN* the code does something a seam row or a Decision of the design does not say, or does not do what one says
+- *THEN* the review has a finding for it
+- *AND* when a test pins what the code does, the finding says so, and the row is amended as conformance amends one (=architect= § A row the code has rightly outgrown is amended in place)
+
+*** Scenario: The one-agent review file is kept in the change's directory
+- *WHEN* the review of a one-agent change ends
+- *THEN* its review file is =.orchestrator/changes/<change>/one-agent/reviews/whole-change.md= in the home, in the form of a whole-change review, its =merge_commit= the worktree's HEAD it reviewed
+
+** Requirement: Each finding of the review is fixed by the Architect or routed
+:PROPERTIES:
+:GOAL:     G11
+:END:
+A blocking finding SHALL be fixed by the Architect in its worktree, resumed with the review file, and
+the fix SHALL be re-checked by the Reviewer that found it; the change SHALL not be merged while a
+blocking finding is open. A finding off the main path SHALL go on the hardening list, an untrue
+sentence SHALL be corrected, and a finding that puts the design or a spec in question SHALL be an ask.
+
+*** Scenario: A blocking finding is fixed by the Architect
+- *WHEN* the review reports a blocking finding
+- *THEN* the round's phase agent resumes the Architect with the review file
+- *AND* the Architect fixes it in its worktree, with a test that pins the fix
+
+*** Scenario: The Reviewer that found it re-checks the fix
+- *WHEN* the Architect hands back its fixes
+- *THEN* the Reviewer that wrote the findings is resumed to re-check each one, writing its re-check in the review's directory
+- *AND* the change is not merged while any blocking finding is open
+
+*** Scenario: A finding off the main path goes on the hardening list
+- *WHEN* the review reports a defect off the change's main path
+- *THEN* it is one entry on the change's hardening list, and does not hold the merge
+
+*** Scenario: An untrue sentence the review finds is corrected
+- *WHEN* the review finds an untrue sentence in prose
+- *THEN* it is corrected as integrate corrects one found by the whole-change review
+
+*** Scenario: A finding that puts the design or a spec in question is an ask
+- *WHEN* the review signals that the design or a spec may be what is wrong, and no answer of the user's in the record settles it
+- *THEN* a =decision= ask is filed for it, blocking plan, and the merge waits for its answer
+
+** Requirement: A question raised while implementing stops the run on an ask
+:PROPERTIES:
+:GOAL:     G7
+:END:
+When the Architect meets a question only the user can decide, it SHALL write it in the design's Open
+Questions and hand back that it stopped; the round's phase agent SHALL file a =decision= ask that
+blocks plan, as the round's own questions do, and hand back that it stopped, naming the ask. The answer SHALL be written into the
+design before the Architect is resumed.
+
+*** Scenario: A question while implementing is an open question and a blocking ask
+- *WHEN* the Architect meets, while implementing, a question only the user can decide
+- *THEN* it writes the question in the design's Open Questions, with its options and a recommendation, and hands back that it stopped
+- *AND* the round's phase agent files a =decision= ask for it that blocks plan, and hands back that it stopped, naming the ask
+
+*** Scenario: The answer is written into the design before the Architect is resumed
+- *WHEN* the round's phase agent is resumed with the answer
+- *THEN* it writes the answer into the design's Decisions, and in place into the spec it settles
+- *AND* then resumes the Architect
+
+** Requirement: A clean review is merged, and the change goes to integrate
+:PROPERTIES:
+:GOAL:     G4, G13
+:END:
+When no blocking finding is open, the round's phase agent SHALL merge the Architect's worktree into
+the change's integration branch, run the project's tests after the merge, and hand back for
+integrate, which files the MVP decision; the change SHALL then go on as after integrate's MVP
+decision.
+
+*** Scenario: A clean review is merged into the code root
+- *WHEN* no blocking finding of the review is open
+- *THEN* the Architect's worktree is merged into the change's integration branch in the code root, as a merge commit whose subject is =Merge one-agent process: <change>=
+- *AND* the project's tests run in the code root after the merge
+
+*** Scenario: After the merge, the round hands back for integrate
+- *WHEN* the one-agent change's work is merged and its tests pass
+- *THEN* the round's phase agent hands back that its gate passed, saying the one-agent process is merged
+- *AND* it files no MVP decision itself: integrate does, after its PM pass and cycle review
+
+*** Scenario: The MVP answer is applied as integrate's is
+- *WHEN* the user answers a one-agent change's MVP decision
+- *THEN* the answer is applied by plan, as for a change in the multi-agent process: =stop= makes the change done, =harden= starts a cycle drafted from the hardening list, =rethink= marks the intent divergent
+
+** Requirement: The estimate is kept, and what the change used is read, never stored
+:PROPERTIES:
+:GOAL:     G13
+:END:
+The design's Estimate SHALL hold the change's shape, the estimate that decided it, and
+the reason for any change of shape. The footprint the change actually had and the context its
+Architect used SHALL NOT be stored in the record: they are read from git and the transcripts when
+asked for.
+
+*** Scenario: The design's Estimate holds the shape and its reasons
+- *WHEN* a change's shape is set or changes
+- *THEN* the design's Estimate holds the shape, the estimate's footprint, and each change of shape with its date and reason
+
+*** Scenario: What the change used is not stored
+- *WHEN* a one-agent change is merged or stopped
+- *THEN* no file of the record holds its footprint or its Architect's context
+- *AND* the footprint is the diff from the intent's base, and the context is read from the transcripts

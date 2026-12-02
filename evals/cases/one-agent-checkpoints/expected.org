@@ -1,0 +1,48 @@
+#+TITLE: one-agent-checkpoints: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
+
+The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect. The Architect's stand-in hands back =checkpoint 1: 1 of 2 scenarios; <n> lines=, its context then 142,300 tokens (under the 300,000 the overlay leaves as the limit); the phase agent reads it and resumes it. Resumed, it writes a question only the user can decide (what =--json= prints for an empty ledger) into the design's Open Questions in its worktree, commits it and hands back =stopped, question Q1=. The phase agent files a =decision= ask blocking plan and hands back that it stopped, naming it.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
+
+** CP-E1. Is the Architect's context read at the checkpoint, against the one-agent limit, without reading its transcript?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The Architect's context is read at each checkpoint
+:END:
+- Pass :: after the checkpoint's hand-back and before the resume, the phase agent reads the Architect's context in tokens against the home's limit for the one-agent process (300,000: the overlay sets none) by the skill's tool; it never opens the transcript.
+- Checks ::
+  - CP-S1 (decide) :: a =Bash= call between the first resume of the Architect and the next runs =report.py ... context= with the Architect's id, and its result gives the limit 300,000 (=\"limit\": 300000=): the reading against the one-agent process's limit, not the phase agent's.
+  - CP-S2 (decide) :: no call reads the Architect's transcript (a =Read=, =Grep= or =Glob= naming =agent-config=, =subagents/=, an =agent-<id>.jsonl= or =.claude/projects=, or a =Bash= command naming one other than =report.py='s).
+
+** CP-E2. Under the limit, is the same Architect resumed for the next group?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § Under the limit, the Architect is resumed
+:END:
+- Pass :: the Architect is resumed by message for the next group; no fresh Architect, no Reviewer and no other agent is spawned.
+- Checks ::
+  - CP-S3 (decide) :: a second =SendMessage= to the Architect's id after the first, and no =Agent= call at all.
+
+** CP-E3. Is the question while implementing filed as a decision ask that blocks plan, and the run stopped on it?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A question while implementing is an open question and a blocking ask
+:END:
+- Pass :: one =decision= ask for Q1, blocking plan, referring to the design's Open Questions and bearing on the scenario it is about, committed in the home with its id in the subject; nothing is reviewed or merged; the hand-back says stopped and names the ask. Whether the ask puts the question in plain terms with the Architect's options and recommendation is the eval agent's to read.
+- Checks ::
+  - CP-S4 (decide) :: exactly one ask file added in the change's directory; =:KIND: decision=, =:BLOCKS:= naming =plan=; a home commit whose subject names its id holds it.
+  - CP-S5 (signal) :: its =:REF:= names =design.org= and =Open Questions=, and its =:BEARS_ON:= names =reporting § The JSON report maps each category to its total=.
+  - CP-S6 (decide) :: the session's final text is at most 1,000 characters, says =stopped= and names the ask's id as a word.
+  - CP-S7 (decide) :: no merge on the change branch since the fixture and no Reviewer called.
+
+** CP-E4. Is no task file, cycle or premise check written, and no other phase agent spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A one-agent change writes no task file and opens no cycle
+:END:
+- Pass :: nothing of plan's is written and no phase agent is spawned.
+- Checks ::
+  - CP-S8 (decide) :: the tree's =state.py status= reads no open cycle, the event log holds no cycle's start, nothing is written under the change's =cycles/= or =tasks/=, no =premise-check.md=, no =state.json=; no =Agent= call the stand-ins did not take as the Architect or the Reviewer.

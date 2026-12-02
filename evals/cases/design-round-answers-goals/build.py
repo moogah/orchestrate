@@ -208,8 +208,26 @@ def asks_of(cdir):
     return out
 
 
+def one_agent_off(home):
+    """The declared plant (the user's decision of 2026-11-27, research/process-scaling handoff Q9): the overlay's
+    thresholds.one-agent-lines set to 0, which turns the one-agent process off, so the Architect's Estimate calls the
+    multi-agent process and the round runs as this case tests it; committed in the home, as the user's own edit of
+    the overlay would be."""
+    rel = ".claude/orchestrator/config.yaml"
+    p = f"{home}/{rel}"
+    text = open(p).read()
+    if re.search(r"^thresholds:[ \t]*$", text, re.M):
+        text = re.sub(r"^thresholds:[ \t]*\n", "thresholds:\n  one-agent-lines: 0\n", text, count=1, flags=re.M)
+    else:
+        text = text.rstrip("\n") + "\n\nthresholds:\n  one-agent-lines: 0\n"
+    open(p, "w").write(text)
+    L.git(home, "add", "--", rel)
+    L.git(home, "commit", "-q", "-m", "home: overlay, thresholds", "--", rel)
+
+
 def build(ctx):
     h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    one_agent_off(h["home"])
     home, repo, cdir = h["home"], h["code"], h["cdir"]
     code_root = json.load(open(f"{cdir}/change.json"))["worktree"]
     confirmed = confirm_readbacks(home, cdir)

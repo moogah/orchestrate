@@ -98,6 +98,10 @@ def build(ctx):
         "test_tree": "tests/ (unittest): tests/test_report.py tests tally/report.py, tests/test_ledger.py tests "
                      "tally/ledger.py; no test drives tally/cli.py",
         "test_pending_style": "unittest.expectedFailure",
+        # the declared plant (the user's decision of 2026-11-27, research/process-scaling handoff Q9): the
+        # one-agent process off, as the phase agent fills the field from an overlay that sets one-agent-lines: 0
+        "one_agent_limits": "one-agent-lines: 0, one-agent-files: 12",
+        "open_changes_seams": "none",   # no other change open in the home (flows/design.md § 1; Q11)
         "_change_dir": cdir,
     }
     brief = fill(brief_form(ctx["orchestrate"]), code_root, scratch, values)

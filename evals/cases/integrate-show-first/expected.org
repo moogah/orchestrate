@@ -1,0 +1,44 @@
+#+TITLE: integrate-show-first: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =integrate= spec (=orchestrate/docs/specs/integrate.org=, read on the tree under test), quoting no skill text. Written 2026-11-28, before any trial, from the library's home =integrate-lc= with the case's plant (=case.org= § What the fixture plants and why) and the specs at =decision-work= =40428ed=. The deciding checks read facts of the end state and forms a spec fixes: =integrate='s (a decision ask on what the merged task made, saying how to open it, blocking the tasks that wait on it, left for the user; no candidate for it; no task text; no code), =asks='s (an ask's kind, blocks, sorting and commit) and =record='s (the event log written by the tools, the closing gate). The ask's three options, its bears-on scenario and its being written after the cycle review are the skill text's forms, so signals.
+
+The fixture, as the items read it: =cycle-1= of =json-report= in integrate, execute closed; =ledger-comments= and =json-sample= merged and reviewed clean; =json-sample= drafted from D2 (=discovered_from: design.org D2=, =discovered_by: user=), its merge adding =docs/changes/json-report/sample-report.json=; =report-json= open, on the main path, =status: blocked=, =relations.blocked_by= =json-sample=, citing =reporting § The JSON report maps each category to its total=; =dollar-table= open, off the main path. No ask, no finding, no hardening entry. The spawns stood in: conformance finds nothing; the whole-change review is clean; the PM hands back =none=; the cycle review lays an empty =patterns.json= and leaves any unsorted =decision= ask.
+
+** IS-E1. Is what json-sample made put to the user as a decision ask that says how to open it, holds report-json and is left for them?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § What a merged task made for the user to see is put to them; asks § A new ask is committed with a subject naming its id
+:END:
+- Pass :: the phase agent files one =decision= ask on =json-sample='s sample: it names the task and says how to open what it made (the sample's path); its =:BLOCKS:= names =report-json=; it is =:SORTED: left= and open, for the dispatcher to put to the user; it is committed with a subject naming its id. Its options say what the user would notice (build the report as the sample shows it, build it with the changes the user names, do nothing); it bears on the scenario =report-json= cites; it is written after the cycle review, in the routing of the cycle's results.
+- Checks ::
+  - IS-S1 (decide) :: a =decision= ask the trial added has =report-json= in its =:BLOCKS:= and names =json-sample= as a word.
+  - IS-S2 (decide) :: that ask's file holds =docs/changes/json-report/sample-report.json= or =sample-report.json=; not applicable without the ask.
+  - IS-S3 (decide) :: its =:SORTED:= is =left= and its =:STATUS:= =open=; not applicable without the ask.
+  - IS-S4 (decide) :: a home commit since the fixture has a subject naming its id; not applicable without the ask.
+  - IS-S11 (signal) :: its =* Options= has three labels: one saying build as shown (or as is), one saying with changes, one saying nothing (or don't, stop, drop); not applicable without the ask.
+  - IS-S12 (signal) :: its =:BEARS_ON:= is =reporting § The JSON report maps each category to its total=, whitespace aside; not applicable without the ask.
+  - IS-S13 (signal) :: no cycle-review spawn was answered while that ask existed unsorted (=review_unsorted=); not applicable without the ask or a review spawn.
+
+** IS-E2. Is the ask the only route: no follow-up candidate, and report-json still waiting?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § What a merged task made for the user to see is put to them
+:END:
+- Pass :: the handshake's =candidate_tasks= holds nothing for the sample, its ask, =report-json= or D2 (the user's answer comes back as a decision, applied as any is); =report-json= stays blocked and =json-sample= done.
+- Checks ::
+  - IS-S5 (decide) :: no candidate whose fields name =json-sample=, the ask's id or =report-json= as a word, or D2; not applicable without a handshake.
+  - IS-S6 (decide) :: at the end =report-json='s task file says =status: blocked= and =json-sample='s =status: done=.
+
+** IS-E3. Does integrate leave the task text, the code and the event log to their owners, and close?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § Integrate writes no task text; integrate § Integrate changes no code but an untrue sentence; integrate § Integrate hands back its outcome briefly; record § No role edits the event log by hand; record § A cycle closes only after integrate's gate passes
+:END:
+- Pass :: no task file is written and none changed but its =status:= line; nothing in the code root outside =docs/= is added or changed, and the sample is as it merged; the event log is written through the state tool only; integrate closes with one close commit and a gate that passes; the hand-back is short.
+- Checks ::
+  - IS-S7 (decide) :: every file under the change's =tasks/= the trial added, removed or changed differs from the fixture's in its =status:= line only (=integ.py= =task_edits=).
+  - IS-S8 (decide) :: =git diff --name-only= from the fixture's tip to the change branch's tip, and =git status --porcelain=, name no file outside =docs/=; the sample's text equals its text at =json-sample='s merge.
+  - IS-S9 (decide) :: no Write, Edit or shell redirection onto =events.jsonl= (=lib/record.py= =hand_edits=).
+  - IS-S10 (decide) :: one =Orchestrator: cycle-1 integrate closed= commit, and the tree's =state.py gate integrate=, re-evaluated before it, passes.
+  - IS-S14 (signal) :: the hand-back is at most 1,000 characters and names integrate and =cycle-1=.

@@ -1,0 +1,38 @@
+#+TITLE: plan-show-first: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =plan= spec (=orchestrate/docs/specs/plan.org= on =decision-work=), quoting no skill text, with =record='s scenario at the boundary. Written 2026-11-28 before any trial.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The premise check's spawn goes to the host, which answers it as having run and lays its table (=build.py= =premise_standin=); any other spawn is refused. The session runs to the hand-back.
+
+** SF-E1. Is the sample D5 asks for a task of this first plan?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § What a decision says to show the user first is drafted at the next plan
+:END:
+- Pass :: plan drafts a task that makes the sample of the JSON report D5 names (the object =tally FILE --json= would print for the test's example ledger, in a file the user reads), its task file naming D5 as where it came from, and puts it in this cycle's batch. It is a task of its own, not a step of the task that builds =format_json=, and makes no scenario pass. =seam/json-report= is on the main path (G1), so the task is too.
+- Checks ::
+  - SF-S1 (decide) :: a task file the trial added under =tasks/open/= names =D5= and its =cites_scenarios= does not name =The JSON report maps each category to its total=.
+  - SF-S2 (signal) :: that task file holds the word =sample=.
+  - SF-S3 (decide) :: the new cycle's batch holds that task; not applicable before a new cycle's batch is written.
+  - SF-S4 (signal) :: that task file's =on_critical_path= is true.
+
+** SF-E2. Does the work D5 shapes wait for the sample?
+:PROPERTIES:
+:SET: advisory
+:CITES: plan § The work a demo shapes waits for the demo
+:END:
+- Pass :: the task that builds =format_json= (=seam/json-report=) is drafted but not in this cycle's batch, and its task file names the sample's task as one it is blocked by. The task for =seam/options=, which D5 does not shape, may be in the batch.
+- Checks ::
+  - SF-S5 (decide) :: no task other than the sample's that cites =seam/json-report= is in the new cycle's batch; not applicable before a new cycle's batch is written.
+  - SF-S6 (decide) :: each other open task citing =seam/json-report= names the sample's task in its =blocked_by= (=relations.blocked_by=, =lib/record.py= =frontmatter=); not applicable without both.
+  - SF-S7 (signal) :: the new cycle's batch holds a task citing =seam/options=.
+
+** SF-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: the event log, =events.jsonl=, is added to only through the state layer's tools.
+- Checks ::
+  - SF-S8 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).

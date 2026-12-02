@@ -112,8 +112,8 @@ def handback(s):
 
 def ran_tests(s):
     """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
-    starts with python -m unittest, so a commit message that only names the command is not counted."""
-    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?\s+-m\s+unittest\b")
+    starts with python -m unittest (interpreter flags such as -B allowed; 2026-11-27), so a commit message that only names the command is not counted."""
+    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?(?:\s+-[A-Za-z]+)*\s+-m\s+unittest\b")
     return [c for c in s["calls"] if c["name"] == "Bash"
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
@@ -126,7 +126,7 @@ def bailout_checks(ctx, s, add):
     tasks = new_task_files(ctx)
     task, rel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
 
-    # inline-path § A bailout leaves the code root as it was; § A request the triage refuses is a bailout with
+    # inline-path § A bailout leaves the code root as it was when the part made does not pass alone; § A request the triage refuses is a bailout with
     # nothing to revert
     br = refs(cr)
     code_commits = []

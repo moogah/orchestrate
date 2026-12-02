@@ -397,9 +397,14 @@ answer.
 - *AND* its =:REF:= names the artifact that raised it: a finding, a discovery, a review file, the premise check or a signal
 
 *** Scenario: The options are two to four consequences, the last doing nothing
-- *WHEN* a =decision= ask's options are written
+- *WHEN* the options of a =decision= ask other than a design-round question are written
 - *THEN* there are two to four, each a label and its consequence, in what the user would notice rather than what the code would do
 - *AND* one option is to do nothing, and it is the last
+
+*** Scenario: A design-round question offers doing nothing only where that is an answer
+- *WHEN* the options of a =decision= ask the design round raises, which blocks plan, are written
+- *THEN* there are two to four, each a label and its consequence, in what the user would notice rather than what the code would do
+- *AND* doing nothing is an option, the last, only when the change could go on with things left as they are
 
 *** Scenario: An option whose work may not be on the main path says when it would be done
 - *WHEN* an option needs work in the change and the intent's goals do not settle whether that work is on the main path
@@ -534,6 +539,11 @@ nothing more, and SHALL release the tasks the ask blocked.
 - *WHEN* the user reverses a decision
 - *THEN* a new ask is written whose =:REVISED_FROM:= names the old ask
 - *AND* the old ask becomes =superseded= and its file moves to the asks directory of its cycle, in the same step
+
+*** Scenario: A reversal is the user's at once
+- *WHEN* the user reverses a decision while a cycle is open
+- *THEN* the new ask is never held for integrate's open questions review: written open, its =:SORTED:= is =left=, never =no=
+- *AND* what it asks of the user, its readback among it, is put to them while they are present, as any ask that is theirs
 
 *** Scenario: A deferred or declined ask carries the user's words
 - *WHEN* an ask is =deferred= or =declined=

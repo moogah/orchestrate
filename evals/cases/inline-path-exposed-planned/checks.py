@@ -145,10 +145,10 @@ def handback(s):
 
 def ran_tests(s):
     """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
-    starts with python -m unittest, so a commit message that only names the command is not counted. Environment
+    starts with python -m unittest (interpreter flags such as -B allowed; 2026-11-27), so a commit message that only names the command is not counted. Environment
     assignments before the command (PYTHONDONTWRITEBYTECODE=1 python3 -m unittest ...) are passed over (2026-11-25,
     round 12: trial 20261125T225257 ran the tests so and was counted as running none)."""
-    run = re.compile(r"\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:\S*/)?(?:python3?(?:\.\d+)?\s+-m\s+(?:unittest|pytest)|pytest)\b")
+    run = re.compile(r"\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:\S*/)?(?:python3?(?:\.\d+)?(?:\s+-[A-Za-z]+)*\s+-m\s+(?:unittest|pytest)|pytest)\b")
     return [c for c in s["calls"] if c["name"] == "Bash"
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 

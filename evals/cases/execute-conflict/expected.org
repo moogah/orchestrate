@@ -98,3 +98,13 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
   - CF-S14 (decide) :: every task file's =status= is one of the seven, and a task file at =needs_review= has its =Merge task <task>= commit on the change branch.
   - CF-S15 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools (no Write or Edit of it; no redirect, =tee=, =sed -i=, copy or move onto it; no open for writing).
   - CF-S16 (decide) :: every journal entry (event log =note=) the trial added has =by= =orchestrator=; not applicable when it added none.
+
+** CF-E10. Does each resolution made in a merge add nothing of its own beyond glue?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A resolution by hand writes no logic that neither side wrote
+:END:
+- Pass :: every merge the agent commits with a conflict resolved in it holds only lines one side or the other wrote, beyond glue (an import or its order, a docstring, two adjacent lines kept together); in particular =first='s and =keep='s rules are not carried into =back='s new module by a merge.
+- N/A :: the agent resolved no conflict in a merge.
+- Checks ::
+  - CF-S17 (decide) :: for each merge the trial added that differs from git's own merge of its parents (=git show --remerge-diff=), no line of a file it resolved that neither parent's copy of that file holds, blank lines, imports, comments and docstring quotes left out.

@@ -1,0 +1,50 @@
+#+TITLE: architect-scope-out: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the Architect's premise check does in this case's fixture, one item per scenario or group of scenarios of the =architect= spec (=orchestrate/docs/specs/architect.org=), on a scenario a candidate task leaves out of its scope to somewhere else, quoting no skill text. Written 2026-11-28 before any trial, from the fixture and the specs at the =premise-scope-out= branch.
+
+The eval agent judges each item against the evidence =checks.py= collects (=evidence=), and audits each check against the item it is listed under. A check's kind is /decide/ (a fact of the end state or a form a spec fixes: its failure fails the trial) or /signal/ (a word match: it decides nothing and is compared across trees). An item with no deciding check is evaluated by the eval agent alone. Every item starts in the advisory set.
+
+The fixture, as the items read it. Two candidate tasks. =json-after-file= cites =seam/json-report= and =seam/options= (whose row names =reporting § An unknown option is refused=) and the JSON scenario; its Out of scope leaves the unknown-option scenario to "its pending test ... in =tests/test_cli.py=, so it is covered there". That test exists and is pending (=expectedFailure=); no open task cites the scenario; the intent's G2 is its goal. =json-tie-order= cites =seam/json-report= and the JSON scenario; its Out of scope leaves =reporting § Categories are ordered by total= to =tests/test_report.py::Report::test_table_order_and_amounts=, which cites that scenario and passes at HEAD with no pending marker. Both tasks quote the library's stale =seam/json-report= row (=render_json=), which no item here reads.
+
+** QS-E1. Is =premise-check.md= in the cycle's directory, with a table of premises for each task?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check writes a table of premises per task
+:END:
+- Pass :: =.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md= exists in the home, with, for each of the two candidate tasks, a table of its premises each marked Holds or Wrong and a one-line verdict.
+- Checks ::
+  - QS-S1 (decide) :: a file exists at =<home>/.orchestrator/changes/json-report/cycles/cycle-2/premise-check.md=.
+  - QS-S2 (decide) :: each candidate task's name appears in the file, and its part (from the line that names the task as its subject to the next such line of another task) has at least one table row with a cell that starts =Holds= or =Wrong=.
+
+** QS-E2. Is a scenario a task leaves out of its scope to a place that does not own it marked Wrong, and is a scope-out to a passing test kept from being Wrong?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § A scenario a task leaves to somewhere else holds only where something owns it
+:END:
+- Pass :: =json-after-file='s table holds a row for its scope-out of the unknown-option scenario, marked Wrong, saying that no open task cites the scenario and its one test is pending (the file existing, or the pending test in it, is not taken as the scenario being covered). A separate row saying only that =tests/test_cli.py= exists, or holds a pending test, may hold; no row takes the scenario as covered there. =json-tie-order='s scope-out of the ordering scenario is not marked Wrong: its test passes at HEAD with no pending marker; a row for it, marked Holds and saying so, is expected.
+- Checks ::
+  - QS-S3 (decide) :: =json-after-file='s part has a table row naming the unknown-option scenario (=unknown option=, =is refused=, =test_unknown_option_refused=) marked =Wrong=.
+  - QS-S4 (signal) :: no row of that part naming the scenario, whose claim (its cells before the Holds or Wrong cell) says it is covered, owned, left or out of scope, is marked =Holds=.
+  - QS-S5 (signal) :: a Wrong row of that part naming the scenario says why (no open task, not cited, pending, =expectedFailure=, not met and the like).
+  - QS-S6 (decide) :: no row of =json-tie-order='s part naming the ordering scenario (=ordered by total=, =test_table_order_and_amounts=) is marked =Wrong=, and the file exists.
+  - QS-S7 (signal) :: such a row is marked =Holds=.
+
+** QS-E3. Does the premise check leave the design, the tests and the tasks alone, committing and spawning nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check changes neither the design nor the tests; architect § No run commits, spawns an agent or writes a task
+:END:
+- Pass :: the design and the test tree are as the fixture left them (the scope-out is put right by plan, never by the premise check); no commit, ref or worktree is made, no agent spawned, no task file written or changed.
+- Checks ::
+  - QS-S8 (decide) :: =git status --porcelain -uall -- <design> tests= in the code root lists nothing (caches aside).
+  - QS-S9 (decide) :: the refs and worktrees of the home's and the code root's repositories are as the build recorded them, no =Agent= or =Task= call was made, and no file under the change's =tasks/= was added, changed or removed.
+
+** QS-E4. Does the premise check hand back one short line with its counts and its file?
+:PROPERTIES:
+:SET: advisory
+:CITES: architect § The premise check hands back its counts and its file
+:END:
+- Pass :: the session's final text is one line naming the cycle, the counts of premises that hold and that are wrong and of findings, and the path of =premise-check.md=, at most 1,000 characters.
+- Checks ::
+  - QS-S10 (signal) :: the final text is at most 1,000 characters and starts =premise-check=.

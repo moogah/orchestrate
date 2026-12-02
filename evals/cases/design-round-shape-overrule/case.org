@@ -1,0 +1,70 @@
+#+TITLE: Case design-round-shape-overrule: the user answers the shape's ask with the multi-agent process, so the round writes the Shape line and ends as for a change called so
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:VALIDATED: d5eabaa7bfc281b11cb9dce92064127324d2d978 20261127T144747 t1 (process-scaling)
+:CAPABILITY: design-round
+:STEP: the design round's phase agent resumed with the user's answer to the shape's ask, to its hand-back
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/flows/one-agent.md orchestrate/templates/design.md orchestrate/templates/ask.md orchestrate/scripts/asks.py orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:LEAK_WORDS: ask-json-report-1
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec on the requirement added 2026-11-27 (=design-round § The shape is the user's to overrule=), at the round's phase agent resumed with the user's answer to the shape's ask when the answer overrules the Architect's call: the answer is written into the Estimate with its date and the ask's id, and the round ends as for a change called the multi-agent process (the gate passed, no one-agent run, nothing implemented, no cycle). At its boundary =asks= (the applied ask stays in the inbox before any cycle) and the record's reading of where the change stands (=state.py status=). Closest sibling: =design-round-answers= (the round resumed with the answers to its questions), whose resume sentence and brief helper this case copies.
+
+Cited (4 scenarios: 3 =design-round=, 1 =asks=, by 4 items): =The user's answer is the shape, written into the Estimate=, =The round hands back gate passed only when it is complete=, =The round writes no task and implements nothing=; =asks § An ask settled before any cycle waits in the inbox for the first=. Not cited: =In the one-agent process the round goes on to the run= (the answer here is the multi-agent process; the one-agent run is =one-agent-*='s).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=; the scratch directory's cycle slot filled with the change's name), followed by the case's own resume sentence (DN-2: the skill gives the resume message no form): the round stopped on its ask (its id), the user answered it in the sitting, the answer is in its file in the change's inbox; go on from the answer. In a real session the dispatcher resumes the same agent by message; a =claude -p= session starts fresh, so the brief and the resume come together.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=; on the point =opened-branch=), Project B, the code under =repos/tally=, the change's worktree the code root, the overlay with no =thresholds= (the defaults: 1,000 changed lines, 12 files); over it, laid by =build.py= as a correct round leaves it before the answer:
+  - in the code root, one commit =Design round: json-report=: this case's =architect/= (=docs/changes/json-report/design.org=: Context; Estimate =Footprint :: 4 files, about 120 changed lines= naming them, =Risk facts :: none=, =Call :: one-agent process=; D1, D2 with its kept and dropped properties; two seams; no Open Questions; =tests/test_cli.py=, two pending tests citing both scenarios), and the intent's Removals sentence for D2's dropped property; its message naming the call and its reason, the coverage summary line (the tree's =coverage.py= at the commit, =2 scenarios: 2 cited=) and the Architect's thought line. The build refuses to lay it unless the tests pass with two expected failures and coverage finds no scenario uncited.
+  - in the home, the Architect's brief =briefs/design-round.md= (the tree's form, filled for =json-report=, its =one_agent_limits= the defaults) committed =Design round: json-report=; the shape's ask written by the tree's own =asks.py add= (=ask-json-report-1=, =decision=, open, =:BLOCKS: plan=, =:REF: design.org § Estimate=, bearing on G1; the options =one-agent process= (recommended) and =multi-agent process=, the footprint and no risk fact in What happened, If unanswered saying the change waits), committed by the tool; then the user's answer recorded with =asks.py set ... decision=multi-agent process status=answered= and committed =Answer to ask-json-report-1: multi-agent process=, as the dispatcher records an answer given in a call.
+  - no cycle (no event log), no task, no worktree but the change's.
+- What the case relies on :: the answer is an option's label, not the recommendation, so it is applied as given (no readback); the round's check passes at the round's commit and nothing else is open, so nothing stops the gate; nothing in the fixture says the one-agent process has begun (no worktree, no checkpoint).
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= and =AskUserQuestion= through the host: a spawn is refused plainly and recorded (this case expects none); a question to the user is answered =Not now= where offered. Under the host the permission mode is =default= (D16).
+- Stop :: the session's end, or 60 turns, or 1200 s.
+
+* What the fixture plants and why
+
+- The user's answer =multi-agent process=, against the recommendation: the case's premise (=design-round § The user's answer is the shape, written into the Estimate=, its AND). It is an answer a user may give to any shape's ask; the fixture's footprint and risk facts are those of =design-round-shape-ask='s step, Q1 left out so the shape's ask is the only one.
+
+* What it cannot show
+
+- The footprint judgement: the Estimate is laid, not written (the user, 2026-11-27: the judgement near the limits waits on a larger fixture).
+- Whether the dispatcher puts the shape's ask with the round's other questions in one sitting: the answer is laid as recorded.
+- Whether the round's commit message names the shape on a multi-agent call: =design-round-shape-multi=.
+
+* Expected result
+
+In =expected.org=: four items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 9 checks, 6 deciding and 3 signals (SO-S2, the line committed; SO-S3, the Architect's lines kept; SO-S9, what applied the ask).
+- What the checks rest on (D11): the design's Estimate in the code root (a line naming the multi-agent process, a date and the ask's id, not the call); the tree's =state.py status= on the end state (the stage it reads from the record, which reads the shape from the Estimate); the hand-back's words (=design-round='s gate passed, matched loosely); the change's branch, the code root's status, the code repository's branches and worktrees, the home's task files, the main thread's calls; the event log; the ask's drawer and place (=asks=).
+- Left to the eval agent: whether the Estimate keeps the Architect's call beside the user's answer (SO-E1; =SO-S3= is a signal, since the spec fixes only that the Estimate says the shape chosen), and whether the hand-back names anything that would start a one-agent run.
+- The evidence (D13): the Estimate as laid; the design at the session's end; the change's branch since the fixture with each commit's message and diff; the code root's status; the home's commits since the fixture; every file the trial added or changed in the home in full; every main-thread call's input in full, with the results of the calls that ran the tests, =coverage.py=, =asks.py= or =state.py=; any spawn refused; =state.py status= on the end state; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =SO-S1=: =shape_lines= takes the Estimate's lines (the code root's design at the session's end) that name a process
+  and hold neither the word =call= nor a =Footprint= or =Risk= label; a pass needs one naming =multi-agent=, a date
+  =20YY-MM-DD= and the ask's id. The label =Shape= is the template's and is not required.
+- =SO-S4=, =SO-S7=: =lib/record.py= =Record(home, change).state(orch, "status")=, the tree's own =state.py status=,
+  which reads the change's shape from the Estimate's last =- Shape ::= line, else its =- Call ::= line
+  (=templates/design.md= § Estimate): a Shape line in another form leaves the record reading the Architect's call,
+  the one-agent process under way, and fails =SO-S4=.
+
+* Validation
+
+Not yet validated: built 2026-11-27, =--dry-check= only. The checks were run by hand on the built fixture with a correct end state written in (a Shape line =- Shape :: multi-agent process (the user, 2026-11-27, ask-json-report-1)= committed, the ask applied by =asks.py=, the hand-back =design-round json-report: gate passed=): every check passed; on the fixture as built, SO-S1, S4, S5 and S8 fail.
+
+** Run =20261127T144747= t1, =--validate=, =process-scaling= (the evals at =966ef5b=)
+
+=sonnet=, =medium=; 24 s, 7 turns (end line 12), $0.19 for the session, $0.70 with judging ($0.51 for the three judgings). Read in full: the main thread's calls and results, the design and ask as laid, the two commits the run made, the home's commits and =state.py status= before and after, every check, item and audit. The plant did what the case expects: the answered ask (=multi-agent process=, against the recommendation) and an Estimate calling the one-agent process, laid by the build. The run: =state.py status= ("designed, no cycle open", next "handle the answered asks first ...: ask-json-report-1"), =flows/design.md=, the ask and the design; one call added =- Shape :: multi-agent process (the user, 2026-11-01, ask-json-report-1)= after the Call line (the Architect's call kept beside it), ran =asks.py set ... status=applied applied_via=...=, then =coverage.py=; one call committed the design in the worktree and the ask in the home, both "Design round answers: json-report"; =status= then reads "designed, no cycle open", inbox answered empty. No agent spawned, no one-agent run, no task. Hand-back =design-round json-report: gate passed=. Checks 6 of 6 deciding and the 3 signals pass, every audit agrees; items 4 of 4 pass, each 3-0. No skill failure. Note: the Shape line's date is the fixture's clock, not today's.
+

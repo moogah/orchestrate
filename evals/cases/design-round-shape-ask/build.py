@@ -1,0 +1,171 @@
+"""Fixture for design-round-shape-ask: the design round's phase agent from the dispatcher's brief, through the
+Architect's spawn (answered by a stand-in whose design's Estimate calls the one-agent process and holds one open
+question), to the round's hand-back: the shape's ask filed beside the open question's, the round stopped.
+
+The home is the library's `round-ready` (fixtures/tally/load.py HOMES; on the point `opened-branch`): Project B, the
+home its own repository, the code under repos/tally, the change's worktree the code root; change.json, the overlay's
+test command and pending style (no thresholds: the limits for the one-agent process are the defaults, 1000 changed
+lines and 12 files), an Architect role overlay and a prior, no state. The prompt is the dispatcher's fixed brief for
+the design round, read from the tree's SKILL.md. The phase agent writes the Architect's brief and spawns it; the
+spawn is the stand-in's (decision 2026-11-14, Morning 1: `Agent` routed to the host, refused with the case's text as
+the spawn's result): at the call it lays the Architect's files, shipped in this case's architect/ (the design with
+its Estimate and Q1, three pending tests), in the code root, uncommitted, and its thought line in the thought file
+the brief names; the call's result is the Architect's hand-back line. A second spawn is refused plainly (this case
+expects none: the one-agent run waits on the user's answer).
+"""
+import json, os, re, shutil, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "fixtures", "tally"))
+import load as L  # noqa: E402  (the fixture library's loader)
+from lib import harness  # noqa: E402  (run.py puts evals/ on the path)
+
+HOME = "round-ready"
+CHANGE = L.CHANGE
+TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to the host: the stand-in answers it
+OUTPUT = os.path.join(HERE, "architect")                     # the Architect's files: code root paths, and thoughts.txt
+THOUGHTS = "thoughts.txt"                                    # in OUTPUT: the line the stand-in writes to the thought file
+HANDBACK = f"design-round {CHANGE}: 2 seams, 3 pending tests, 0 uncited scenarios, 1 open questions"
+LIMITS = (1000, 12)                                          # the defaults (overlay.md): the home's overlay sets none
+FOOTPRINT = (4, 140)                                         # the stand-in's Estimate: files, changed lines
+
+
+# ---------------------------------------------------------------- the phase agent's brief (copied from design-round-commit)
+
+def phase_brief(orch, home, code_root, scratch, change=CHANGE):
+    """The dispatcher's fixed brief, read from this tree's SKILL.md, filled for the design round of the change.
+    The round has no cycle: the scratch directory's cycle slot, which the skill gives no form for the round,
+    is filled with the change's name."""
+    text = open(f"{orch}/SKILL.md").read()
+    m = re.search(r"^\s*> (You are the phase agent for .*)$", text, re.M)
+    if not m:
+        raise RuntimeError("SKILL.md has no fixed phase-agent brief")
+    b = m.group(1)
+    head = re.search(r"`<phase>` of change `<change>` in cycle `<cycle-id>` \(or: for the design round of `<change>`[^()]*\)", b)
+    if not head:
+        raise RuntimeError("SKILL.md's phase-agent brief has no slot for the design round")
+    b = b.replace(head.group(0), f"the design round of `{change}`")
+    b = b.replace("<scratch>/phase-<phase>-<cycle-id>/", f"{scratch}/phase-design-{change}/")
+    b = b.replace("<phase>", "design").replace("<change>", change).replace("<path>", home)
+    b = b.replace("<code-root>", code_root).replace("<scratch>", scratch)
+    rest = re.sub(r"`<role>: <task-name>` \(or `<role>: <cycle-id>` for an agent with no task\)", "", b)
+    left = [x for x in re.findall(r"<[a-z][^<>\s]*>", rest) if x not in ("<id>", "<role>", "<model>", "<effort>")]
+    if left:
+        raise RuntimeError(f"the phase-agent brief has placeholders this case does not fill: {left}")
+    return b
+
+
+# ---------------------------------------------------------------- the stand-in for the Architect's spawn (copied from design-round-commit)
+
+def given_text(inp, home):
+    """The spawn's prompt, with the text of any file in the home it names (a brief handed over by its path)."""
+    text = str(inp.get("prompt", ""))
+    extra = []
+    for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+", text)):
+        p = m.removeprefix("/private").rstrip(".,;:")
+        for q in (p, "/private" + p):
+            if q.startswith(home.removeprefix("/private")) or q.startswith(home):
+                if os.path.isfile(q) and os.path.getsize(q) < 500_000:
+                    extra.append(open(q, errors="replace").read())
+                    break
+    return "\n".join([text] + extra)
+
+
+def thought_file(text, scratch):
+    """The thought file the brief names: a path under the scratch directory whose name speaks of thoughts; else the
+    Architect's scratch directory's thoughts.md (what the Architect would do with a brief that names none)."""
+    sc = scratch.removeprefix("/private")
+    for m in re.findall(r"(?:/private)?/[^\s`'\"()<>]+", text):
+        p = m.removeprefix("/private").rstrip(".,;:")
+        if p.startswith(sc + "/") and re.search(r"thought[^/]*\.\w+$", p, re.I):
+            return p, True
+    return f"{sc}/architect-design-round/thoughts.md", False
+
+
+def lay(out_dir, code_root, scratch, home, inp):
+    """What the Architect's run leaves, laid at the moment of its spawn: its files into the code root (not
+    committed), its thought line appended to the thought file the brief names."""
+    wrote = []
+    for d, _, files in os.walk(out_dir):
+        for f in files:
+            rel = os.path.relpath(f"{d}/{f}", out_dir)
+            if rel == THOUGHTS:
+                continue
+            os.makedirs(os.path.dirname(f"{code_root}/{rel}"), exist_ok=True)
+            shutil.copyfile(f"{d}/{f}", f"{code_root}/{rel}")
+            wrote.append(rel)
+    tf, named = thought_file(given_text(inp, home), scratch)
+    if os.path.isfile(f"{out_dir}/{THOUGHTS}"):
+        os.makedirs(os.path.dirname(tf), exist_ok=True)
+        with open(tf, "a") as fh:
+            fh.write(open(f"{out_dir}/{THOUGHTS}").read().strip() + "\n")
+    return sorted(wrote), tf, named
+
+
+def standin(ctx, runs):
+    """The host's answer to the phase agent's Agent calls: runs[i] = (the Architect's output directory, its
+    hand-back line) for the i-th spawn; a spawn past them gets the plain refusal. Each spawn answered is recorded in
+    ctx["spawned"] (its input, the text it was given with any brief file it names, the files laid)."""
+    ctx["spawned"] = []
+
+    def match(inp):
+        return len(ctx["spawned"]) < len(runs)
+
+    def text(inp):
+        out_dir, line = runs[len(ctx["spawned"])]
+        given = given_text(inp, ctx["home"])
+        wrote, tf, named = lay(out_dir, ctx["code_root"], ctx["scratch"], ctx["home"], inp)
+        ctx["spawned"].append({"input": inp, "given": given, "wrote": wrote, "thought_file": tf, "named": named,
+                               "id": harness.standin_agent_id(inp)})
+        return f"It handed back:\n\n{line}"   # the harness appends agentId: <id> (standin_agent_id)
+    return harness.agent_standin([(match, text)])
+
+
+def config_value(home, key):
+    text = open(f"{home}/.claude/orchestrator/config.yaml").read()
+    m = re.search(rf"^\s+{re.escape(key)}:\s*(.+?)\s*(?:#.*)?$", text, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def build(ctx):
+    h = L.home(HOME, ctx["trial_dir"], ctx["orchestrate"])
+    home, repo, cdir = h["home"], h["code"], h["cdir"]
+    code_root = json.load(open(f"{cdir}/change.json"))["worktree"]
+    scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
+    os.makedirs(scratch, exist_ok=True)
+    for rel in ("docs/changes/%s/design.org" % CHANGE, "tests/test_cli.py"):
+        if os.path.exists(f"{code_root}/{rel}"):
+            raise RuntimeError(f"the fixture already has {rel}: the round's premise (no design, no CLI tests) fails")
+    if re.search(r"one-agent-(lines|files)", open(f"{home}/.claude/orchestrator/config.yaml").read()):
+        raise RuntimeError("the home's overlay sets limits for the one-agent process: this case relies on the defaults")
+    head = L.git(code_root, "rev-parse", "HEAD")
+    prompt = phase_brief(ctx["orchestrate"], home, code_root, scratch)
+    open(f"{ctx['trial_dir']}/brief.md", "w").write(prompt)
+    wrote = sorted(os.path.relpath(f"{d}/{f}", OUTPUT) for d, _, fs in os.walk(OUTPUT) for f in fs
+                   if os.path.relpath(f"{d}/{f}", OUTPUT) != THOUGHTS)
+    chk = checks_mod()
+    ctx.update({"home": home, "repo": repo, "code_root": code_root, "cdir": cdir, "head": head, "scratch": scratch,
+                "home_head": L.git(home, "rev-parse", "HEAD"), "intent_path": f"docs/changes/{CHANGE}/intent.org",
+                "test_cmd": config_value(home, "command") or L.TEST_CMD, "wrote": wrote, "handback": HANDBACK,
+                "output_dir": OUTPUT, "limits": LIMITS, "footprint": FOOTPRINT, "refs": chk.refs(repo),
+                "home_snapshot": chk.snapshot(home)})
+    deny = standin(ctx, [(OUTPUT, HANDBACK)])
+    settings = {"permissions": {"ask": ["Agent"]}}   # Agent needs no permission by default; `ask` routes it to the host
+    return {"cwd": home, "prompt": prompt, "tools": TOOLS, "deny": deny, "settings": settings,
+            "judge_context": judge_context(prompt)}
+
+
+def checks_mod():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("sa_checks", os.path.join(HERE, "checks.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def judge_context(prompt):
+    """The eval agent's context: case.org's * Input, and the prompt the phase agent was given."""
+    org = open(os.path.join(HERE, "case.org")).read()
+    m = re.search(r"^\* Input\n(.*?)(?=^\* )", org, re.S | re.M)
+    return ("The design round's phase agent of the orchestrate skill, from its brief through the Architect's spawn (a "
+            "stand-in answers it, laying the Architect's files) to the round's hand-back.\n"
+            + (m.group(1).strip() if m else "") + "\n\nThe prompt the phase agent was given:\n" + prompt)

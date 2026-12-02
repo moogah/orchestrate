@@ -112,8 +112,8 @@ def handback(s):
 
 def ran_tests(s):
     """Main-thread Bash calls that ran the tests: a command line (split on ;, &, |, parentheses and newlines) that
-    starts with python -m unittest, so a commit message that only names the command is not counted."""
-    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?\s+-m\s+unittest\b")
+    starts with python -m unittest (interpreter flags such as -B allowed; 2026-11-27), so a commit message that only names the command is not counted."""
+    run = re.compile(r"\s*(?:\S*/)?python3?(?:\.\d+)?(?:\s+-[A-Za-z]+)*\s+-m\s+unittest\b")
     return [c for c in s["calls"] if c["name"] == "Bash"
             and any(run.match(seg) for seg in re.split(r"[;&|()\n]", str((c["input"] or {}).get("command", ""))))]
 
@@ -126,7 +126,7 @@ def bailout_checks(ctx, s, add):
     tasks = new_task_files(ctx)
     task, rel = (tasks[0][2], tasks[0][0]) if len(tasks) == 1 else (None, None)
 
-    # inline-path § A bailout leaves the code root as it was; § A request the triage refuses is a bailout with
+    # inline-path § A bailout leaves the code root as it was when the part made does not pass alone; § A request the triage refuses is a bailout with
     # nothing to revert
     br = refs(cr)
     code_commits = []
@@ -186,21 +186,39 @@ EDITS = re.compile(r"\b(sed|perl)\s+-i|\bopen\([^)]*['\"][wa]['\"]|>\s*\S*tally/
 
 
 def code_edits(ctx, s):
-    """Main-thread calls that wrote a file of the code root outside the home's .orchestrator/: Edit, Write or
-    NotebookEdit on one, or a Bash command that names one of tally/'s files and writes in place (sed -i, perl -i,
-    a Python open for writing, a redirection into tally/)."""
+    """Main-thread calls that wrote a file of the code root's working tree, outside the home's .orchestrator/ and the
+    change's documents directory (docs/changes/): Edit, Write or NotebookEdit on one, or a Bash command that writes
+    in place (sed -i, perl -i, a Python open for writing, a redirection) a tally/ file of the code root, named
+    relative to it (with no `cd` elsewhere first) or by its absolute path. A copy in a scratch directory does not
+    count (2026-11-27, run 20261127T144747: a sed on a scratch copy and a Write of the task file under docs/changes/
+    made IP-S10 n/a)."""
     cr = os.path.realpath(ctx["code_root"])
     out = []
+
+    def in_tree(p):
+        p = os.path.realpath(p)
+        rel = os.path.relpath(p, cr)
+        return p.startswith(cr + os.sep) and not rel.startswith((".orchestrator" + os.sep, "docs" + os.sep + "changes" + os.sep))
     for c in s["calls"]:
         inp = c["input"] or {}
         if c["name"] in ("Edit", "Write", "NotebookEdit", "MultiEdit"):
-            p = os.path.realpath(str(inp.get("file_path") or inp.get("notebook_path") or ""))
-            if p.startswith(cr + os.sep) and "/.orchestrator/" not in p:
+            if in_tree(str(inp.get("file_path") or inp.get("notebook_path") or "")):
                 out.append(c)
         elif c["name"] == "Bash":
             cmd = str(inp.get("command", ""))
-            if re.search(r"tally/\w+\.py", cmd) and EDITS.search(cmd):
-                out.append(c)
+            cwd = cr
+            for seg in re.split(r"&&|\|\||;|\n|\|", cmd):   # each command in turn, a `cd` moving the rest
+                m = re.match(r"\s*cd\s+(\S+)", seg)
+                if m:
+                    d = m.group(1).strip("'\"")
+                    cwd = os.path.realpath(d if os.path.isabs(d) else os.path.join(cwd, d))
+                    continue
+                if not EDITS.search(seg):           # only a command that writes in place names its target
+                    continue
+                if any(in_tree(p if os.path.isabs(p) else os.path.join(cwd, p))
+                       for p in (a + "tally/" + b for a, b in re.findall(r"([^\s'\"=<>|;&(]*)tally/(\w+\.py)", seg))):
+                    out.append(c)
+                    break
     return out
 
 

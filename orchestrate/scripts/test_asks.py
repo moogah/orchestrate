@@ -164,6 +164,12 @@ def test_add_revised_from_supersedes(run, repo):
     assert code == 1 and err["error"] == "no_such_ask"
 
 
+def test_a_reversal_is_never_held_for_the_sort(run, repo):
+    run("add", json.dumps(ASK))
+    code, out, _ = run("add", json.dumps({**ASK, "revised_from": "ask-cycle-1-1"}))
+    assert code == 0 and ":SORTED: left\n" in (repo / out["path"]).read_text()
+
+
 def test_inbox_reports_answers_and_tolerates_edits(run, repo):
     for _ in range(4):
         run("add", json.dumps(ASK))
@@ -527,3 +533,34 @@ def test_counts_reads_how_each_cycles_asks_were_sorted(run, repo):
                            "1 left for the user, 1 unsorted; in the change so far 1 of 1 answers took the "
                            "recommendation")
     assert len(out["line"]) <= 280  # a journal line's cap
+
+
+@pytest.mark.parametrize("word,means", [("yes", "yes"), ("No", "no"), ("true", "yes"), ("false", "no")])
+def test_happened_takes_the_word_the_file_writes(run, repo, word, means):
+    """templates/ask.md § What happened: `happened` given as yes or no, the word :HAPPENED: holds, is read as
+    the bool it means, on add and on set (round 12: a first draft refused in seven trials)."""
+    code, out, err = run("add", json.dumps({**ASK, "observed": {"happened": word, "evidence": "seen in a run"}}))
+    assert code == 0, err
+    assert f":HAPPENED: {means}" in (repo / out["path"]).read_text()
+    code, _, err = run("set", out["id"], 'observed={"happened": "no", "evidence": "not seen"}')
+    assert code == 0, err
+    assert ":HAPPENED: no" in (repo / out["path"]).read_text()
+
+
+def test_happened_refuses_a_word_that_is_neither(run):
+    code, _, err = run("add", json.dumps({**ASK, "observed": {"happened": "maybe", "evidence": "seen"}}))
+    assert code == 1 and "happened: expected true or false" in json.dumps(err)
+
+
+def test_counts_reads_an_answer_that_opens_with_a_label_as_that_label(run, repo):
+    """integrate § One journal line counts how the cycle's asks were sorted: an answer of the form
+    "<label>: more words" took that option (round 12, the convergence measure)."""
+    for _ in range(4):
+        run("add", json.dumps({**REC, "sorted": "left"}))
+    run("set", "ask-cycle-1-1", "status=answered", "decision=Do nothing: but say so in the docs")
+    run("set", "ask-cycle-1-2", "status=answered", "decision=do nothing, for now")
+    run("set", "ask-cycle-1-3", "status=answered", "decision=Do it: and soon")
+    run("set", "ask-cycle-1-4", "status=answered", "decision=Do nothingness is not an option")
+    code, out, err = run("counts")
+    assert code == 0, err
+    assert (out["answered"], out["took_recommendation"]) == (4, 2)

@@ -1,6 +1,6 @@
 #+TITLE: record
 #+OPTIONS: ^:{} -:nil
-#+STATUS: accepted 2026-11-14 by the user (=research/skill-evals/state-layer/plan.org= § Decided: "take all recommendations"); the state layer's record, per tree (=state-layer-evals=), amended from the accepted baseline record (=skill-evals=, accepted 2026-11-13, amended 2026-11-14); sources =state-layer= =3502e7c=, the ports on =state-layer-evals= and the decisions of plan.org; amended 2026-11-25 after acceptance (integrate's gate checks that no ask is unsorted and that each bearing resolves), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-25 after acceptance (the main path has not ended while a critical follow-up candidate waits to become a task: the stage agrees with integrate's MVP rule)
+#+STATUS: accepted 2026-11-14 by the user (=research/skill-evals/state-layer/plan.org= § Decided: "take all recommendations"); the state layer's record, per tree (=state-layer-evals=), amended from the accepted baseline record (=skill-evals=, accepted 2026-11-13, amended 2026-11-14); sources =state-layer= =3502e7c=, the ports on =state-layer-evals= and the decisions of plan.org; amended 2026-11-25 after acceptance (integrate's gate checks that no ask is unsorted and that each bearing resolves), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-25 after acceptance (the main path has not ended while a critical follow-up candidate waits to become a task: the stage agrees with integrate's MVP rule); amended 2026-11-26 after acceptance (a cycle's conflicts are read from git), from the user's decisions of 2026-11-26 (the skills workspace's =research/skill-evals/round-12/triage.org= § Point 9: "this feels better, proceed"); amended 2026-11-27 (where a one-agent change stands), from the user's decisions of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org=)
 
 * Purpose
 
@@ -57,6 +57,12 @@ cycle's asks when it starts.
 - *WHEN* a task has merged and a finding has been routed
 - *THEN* the task's merge commit is read only from its merge commit on the change branch, and its task file has no =merge_commit= field
 - *AND* the finding's routing and resolution are read only from the event log, and its finding file has no =decoration= or =resolution= field
+
+*** Scenario: A cycle's conflicts are read from git
+- *WHEN* the state tool is asked for a cycle's conflicts
+- *THEN* it lists each task merge of the cycle whose commit differs from git's own merge of its parents, and each merge into a task's branch that does, with the files and the tasks merged on the other side
+- *AND* each task of the cycle with a =merge-conflict= blocker note that no such merge shows
+- *AND* a merge git would have made the same way is not listed
 
 *** Scenario: No role edits the event log by hand
 - *WHEN* any role adds to the event log
@@ -134,6 +140,16 @@ answer SHALL be the same for any session that asks at the same commit.
 - *WHEN* a change is open with an approved intent, and its design has no seam row
 - *THEN* the answer's stage is that the intent has no design
 - *AND* its next step is the design round
+
+*** Scenario: A one-agent change not yet merged resumes the design round
+- *WHEN* the change's design has an Estimate whose Shape line, written from the user's answer, says the one-agent process, no cycle of the change has been opened, and the intent's status line says neither =mvp=, =done= nor =divergent=
+- *THEN* the answer's stage is that the one-agent process is under way
+- *AND* its next step is the design round, whose phase agent runs it
+
+*** Scenario: A merged one-agent change goes to integrate
+- *WHEN* the change's one-agent run is merged (=Merge one-agent process: <change>= on the change branch) and the home has no commit closing its integrate
+- *THEN* the answer's stage is that the one-agent process is merged
+- *AND* its next step is integrate, with no cycle
 
 *** Scenario: An open cycle resumes at its phase
 - *WHEN* a cycle is open and the home's last commit for it closed its plan
@@ -273,6 +289,7 @@ resolved SHALL be entries in the event log, the latest of each counting.
 - *THEN* the event log gains an entry naming the finding with its routing, =blocking= or =hardening=, and its resolution
 - *AND* its resolution is =pending= until it is resolved, the latest entry counting
 - *AND* a finding routed to a =decision= ask stays =pending= until the ask is applied, when the orchestrator routes it again; the ask's =:REF:= names the finding
+- *AND* a finding whose stale sentence was corrected, and whose product question is a =decision= ask of its own, is not such a finding: its resolution is =design-amended=, and the ask carries the question
 
 *** Scenario: A finding's resolution is one of a fixed list
 - *WHEN* a finding is resolved
@@ -352,6 +369,11 @@ Each phase's checks SHALL be those this requirement names.
 *** Scenario: Integrate's gate checks the cycle's patterns file
 - *WHEN* integrate passes its gate after a cycle in which a task of the batch merged
 - *THEN* the cycle's directory holds =patterns.json=, a JSON array whose entries each have a label, what they ask for, what shows them and their words, a standard naming its role or its seam (=patterns_written=, computed)
+
+*** Scenario: What shows a pattern is something the change holds
+- *WHEN* integrate's gate reads the cycle's =patterns.json=
+- *THEN* each id an entry gives for what shows it names a task, a finding or a review of the change: its name, its id, or a path to its file
+- *AND* the check =patterns_written= fails, naming the id, for any other
 
 *** Scenario: Integrate's gate checks that no ask is unsorted and every bearing resolves
 - *WHEN* integrate passes its gate
@@ -449,6 +471,11 @@ handshake it started from.
 *** Scenario: A later cycle's start names the handshake it started from
 - *WHEN* a cycle other than the change's first starts
 - *THEN* its start entry in the event log names the newest handshake in the change's directory
+
+*** Scenario: A change the user's answer took off its main path asks for no MVP decision
+- *WHEN* the user has answered =rethink= on the MVP decision, or =abandon= on goal drift, and no cycle is open
+- *THEN* the change's stage is not that its main path has ended, and no MVP decision is called for, however its main-path tasks stand
+- *AND* after =rethink= the next step is the opening that revises the change, and after =abandon= there is none
 
 *** Scenario: No cycle starts before the design or after the main path ended
 - *WHEN* the change has no seam row in its design, is =done=, waits on its MVP decision, or its main path has ended

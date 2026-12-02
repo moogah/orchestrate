@@ -2,6 +2,8 @@
 
 For trivial tasks where agent + worktree overhead dominates the work. The entire cycle collapses into the orchestrator's own context: a phase agent the dispatcher spawns for the inline path (`SKILL.md` § Two contexts) at `sonnet`, `medium` (`SKILL.md` § Agent settings: the triage below keeps the work to one file), so the dispatcher itself reads no code. Its own review runs at that setting; a change that needs a stronger reviewer is not inline (§ Bailout rule).
 
+`<change-dir>` below is the change's directory in the home, `.orchestrator/changes/<change>/` (`python3 ${CLAUDE_SKILL_DIR}/scripts/home.py where` prints the home; `docs/changes/<change>/` in the code root is the change's documents, not this). Its task files are in `<change-dir>/tasks/open/`. A whole change that fits one context is not the inline path's: it is the one-agent process (`flows/one-agent.md`); the inline path is for one edit inside an open change.
+
 ## When to take the inline path
 
 The triage criteria (lifted from older emacs skill §4 and promoted to core):
@@ -44,7 +46,7 @@ The integrate question is **not skipped** — that's what catches the case where
 
 ## Bailout rule
 
-**If an inline turns out larger than triaged: stop, revert, reschedule as a worktree task.**
+**If an inline turns out larger than triaged: stop, keep what passes on its own, reschedule the rest as a worktree task.**
 
 Specifically: if any of these happen during the inline edit, bail out:
 
@@ -55,9 +57,9 @@ Specifically: if any of these happen during the inline edit, bail out:
 - The change touches a seam's owning symbols.
 
 Bail-out procedure:
-1. `git -C "$CODE_ROOT" checkout .` to revert the code root's working tree (no commit was made yet — inline path commits last).
+1. When an edit was made: does the part made so far pass step 2's verification on its own, and is it what the request asked within the triage (one file, no seam's owning symbols)? **Yes**: keep it: read its diff as step 2 says and commit it with the subject `Inline task <task> (part): <description>`, the task file, in the same commit, saying what was kept and what is left (the commit is found by its subject; a file cannot name the commit that holds it). **No**: `git -C "$CODE_ROOT" checkout .` to revert the code root's working tree (no commit was made yet — inline path commits last). A request the triage refused made no edit: nothing to keep or revert.
 2. Mark the task `status: ready` (it remains in the open queue).
-3. Add a note in the task body: "inline path bailed out: <reason>; rescheduled as worktree." The reason states what was found and where the evidence is; it is a record for the next plan, not steps.
+3. Add a note in the task body: "inline path bailed out: <reason>; rescheduled as worktree." The reason states what was found and where the evidence is, and what is left when a part was kept; it is a record for the next plan, not steps.
 4. Hand back `inline <task>: bailed out, <why>; <task file>`.
 5. The next standard cycle picks it up.
 

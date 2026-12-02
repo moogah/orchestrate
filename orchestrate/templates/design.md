@@ -1,6 +1,6 @@
 # Design document
 
-A change's design is `docs/changes/<change>/design.org` in the code root, beside its intent. The design round (`flows/design.md`) writes it: Context, Decisions, Seams and, while any are open, Open Questions. It is the Architect's home: plan drafts tasks from it, briefs quote its rows, the Reviewer reads them, and integrate's conformance check amends them. Which test covers which scenario is not written here; `coverage.py` computes it from the specs and the tests (`templates/spec.md` § Coverage).
+A change's design is `docs/changes/<change>/design.org` in the code root, beside its intent. The design round (`flows/design.md`) writes it: Context, Estimate, Decisions, Seams and, while any are open, Open Questions. It is the Architect's home: plan drafts tasks from it, briefs quote its rows, the Reviewer reads them, and integrate's conformance check amends them. Which test covers which scenario is not written here; `coverage.py` computes it from the specs and the tests (`templates/spec.md` § Coverage).
 
 ## Form
 
@@ -9,6 +9,11 @@ A change's design is `docs/changes/<change>/design.org` in the code root, beside
 
 * Context
 <The code as it stands now, as far as the change needs it: written at the design round and kept true as cycles merge (a sentence a merge makes untrue is a record correction at integrate's conformance, `flows/integrate.md` § 1).>
+
+* Estimate
+- Footprint :: <n> files, about <n> changed lines (added + deleted): <the files>
+- Call :: <one-agent process | multi-agent process (<the limit passed>)>
+- Shape :: <one-agent process | multi-agent process> (<who and when: the user, <date>, <ask-id>; or <date>: the run stopped, <why>>)
 
 * Decisions
 
@@ -30,6 +35,10 @@ A change's design is `docs/changes/<change>/design.org` in the code root, beside
 ** Q1: <the question in plain terms>
 <Options with the consequence the user would notice, the recommendation and why, the rows and pending tests that depend on it.>
 ```
+
+## Estimate
+
+Written by the Architect at the design round's first run, from reading the code, before the Decisions (`roles/architect.md` § Design round; `architect` § The design round's Architect writes an estimate before the design). The **footprint** is what the change will touch: its files and its changed lines, added and deleted, counting a literate source and its tangled file both. The **call** is the one-agent process when the footprint is within the overlay's `thresholds.one-agent-lines` (default 1,000) and `thresholds.one-agent-files` (default 12); otherwise the multi-agent process, naming why; `one-agent-lines: 0` turns the one-agent process off. A **Shape** line is added under it when the shape is set or changes: the user's answer to a one-agent call (`flows/design.md` § 5a), or a stopped run (`flows/one-agent.md` § 3). The last Shape line, else the Call, is the change's shape; `state.py status` reads the Shape line, so a one-agent run is under way only once the user has answered. A re-run for one seam leaves the Estimate as it is, and does not add one to a design that has none: a design with no Estimate (one written before it existed) is the multi-agent process. What the change actually used is not written here or anywhere in the record: its footprint is `git diff --shortstat <base>`, its Architect's context is in the transcripts.
 
 Other sections a change needs (Risks / Trade-offs, Migration Plan) sit between Decisions and Seams. A cell holding `|` writes it `\vert{}`.
 

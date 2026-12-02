@@ -603,6 +603,24 @@ class Change:
         """The Seams section is a table with a row, or the one line saying no scenario needs a seam."""
         return self.design_seams_form() is not None
 
+    def design_shape(self, answered=False):
+        """The change's shape from the design's Estimate (templates/design.md § Estimate): the last
+        `- Shape ::` line, else the Architect's `- Call ::` (not with answered: a one-agent Call waits on the
+        user's answer to the shape's ask, and the run starts only on it); "one-agent", "multi-agent" or None."""
+        p = os.path.join(self.record_dir, "design.org") if self.record_dir else None
+        if not p or not os.path.exists(p):
+            return None
+        m = re.search(r"^\* Estimate[ \t]*\n(.*?)(?=^\* |\Z)", open(p, encoding="utf-8").read(), re.S | re.M)
+        if not m:
+            return None
+        lines = re.findall(r"^\s*- (Shape|Call) ::\s*(.*)$", m.group(1), re.M)
+        value = ([v for k, v in lines if k == "Shape"] or ([] if answered else [v for k, v in lines if k == "Call"])
+                 or [None])[-1]
+        for shape in ("one-agent", "multi-agent"):
+            if value and value.startswith(shape + " process"):
+                return shape
+        return None
+
 
 # ---------------------------------------------------------------- the checks
 
@@ -741,11 +759,25 @@ def waiting_critical_candidates(ch):
             and c.get("name") not in tasks]
 
 
+def redirected(ch, status):
+    """(stage, next) when the user's answer has taken the change off its main path: `rethink` on the MVP
+    decision (the line `divergent <date> <ask-id>`, that ask answered rethink) or `abandon` on goal drift
+    (`reconciled <date> abandon`); else None. Either way the main path's end asks for no MVP decision."""
+    if status[:1] == ["reconciled"] and len(status) >= 3 and status[2].casefold() == "abandon":
+        return "abandoned", "nothing: the user abandoned the change (templates/intent.md § Lifecycle)"
+    if status[:1] == ["divergent"] and len(status) >= 3 and (a := ch.find_ask(status[2])) is not None \
+            and (a.answer_label() or "").casefold() == "rethink":
+        return "rethink", ("an opening revises the change in place from the answer (flows/open.md), then the "
+                           "design round; not another plan, and no MVP decision")
+    return None
+
+
 def main_path_ended(ch, intent=None):
-    """No open task on the main path, at least one on it, no mvp or done status, and no critical candidate of
-    the newest handshake still waiting to become a task (integrate's MVP rule, flows/integrate.md § 9)."""
+    """No open task on the main path, at least one on it, no mvp or done status, the user's answer has not
+    taken the change off it (rethink, abandon), and no critical candidate of the newest handshake still waiting
+    to become a task (integrate's MVP rule, flows/integrate.md § 9)."""
     intent = intent or ch.intent()
-    if intent["status"][:1] in (["mvp"], ["done"]):
+    if intent["status"][:1] in (["mvp"], ["done"]) or redirected(ch, intent["status"]):
         return False
     on_path = [t for t in ch.tasks().values() if _truthy(t["fm"].get("on_critical_path"))]
     return (bool(on_path) and all(t["fm"].get("status") in CLOSED for t in on_path)
@@ -1135,7 +1167,18 @@ def evaluate_gate(ch, cycle, phase):
         ppath = os.path.join(ch.cycle_dir(cycle), "patterns.json")
         merged = [n for n in batch if ch.merges(n)]
         if merged or os.path.exists(ppath):
-            _, pp = read_patterns(ppath)
+            entries, pp = read_patterns(ppath)
+            if entries is not None and not pp:
+                known = set(tasks) | set(ch.findings()) | {
+                    os.path.basename(r)[:-3] for r in glob.glob(os.path.join(ch.dir, "cycles", "*", "reviews", "*.md"))}
+                def holds(i):
+                    if i in known:
+                        return True
+                    path = i.split("#")[0]
+                    return any(os.path.isfile(os.path.join(base, path + ext))
+                               for base in (ch.dir, ch.cycle_dir(cycle), ch.home) for ext in ("", ".md"))
+                pp = [f"{p['label']}.shown_by: {i!r} is no task, finding id or review the change holds "
+                      "(a name, an id, or a path to the file)" for p in entries for i in p["shown_by"] if not holds(i)]
             put("patterns_written",
                 [f"{ch.rel(ppath)}: {p}" for p in pp]
                 + ([f"(a task of the batch merged: {', '.join(merged)}; spawn the Architect's cycle review, "
@@ -1254,6 +1297,19 @@ def where(ch):
         out.update(stage="MVP decision", next=f"wait for the user's answer to {status[3]}")
     elif not ch.design_has_seams():
         out.update(stage="intent, no design", next="the design round (flows/design.md)")
+    elif (ch.design_shape(answered=True) == "one-agent" and not cycle and not ch.cycles()
+          and status[:1] not in (["mvp"], ["divergent"])):
+        # one-agent-process: no cycle; the design round's phase agent runs it to its merge (record § A one-agent
+        # change not yet merged resumes the design round), then integrate runs for it with no cycle (record § A
+        # merged one-agent change goes to integrate).
+        merged = any(subj == f"Merge one-agent process: {ch.name}" for _, _, subj in ch.first_parent())
+        closed = any(subj == f"Orchestrator: one-agent {ch.name} integrate closed" for _, subj in ch.home_subjects())
+        if merged and not closed:
+            out.update(stage="one-agent process merged",
+                       next="integrate, for the one-agent change, with no cycle (flows/integrate.md § After a one-agent run)")
+        else:
+            out.update(stage="one-agent process under way",
+                       next="the design round, whose phase agent runs the one-agent process (flows/one-agent.md)")
     elif cycle:
         gate = evaluate_gate(ch, cycle, phase)
         out.update(stage="cycle open", cycle=cycle, phase=phase, gate=gate)
@@ -1263,6 +1319,8 @@ def where(ch):
                            f"then {after}")
         else:
             out["next"] = f"resume {phase} (flows/{phase}.md)"
+    elif off := redirected(ch, status):
+        out.update(stage=off[0], next=off[1])
     elif main_path_ended(ch, intent):
         out.update(stage="main path ended",
                    next="integrate's MVP decision (flows/integrate.md § 9), not another plan")
@@ -1585,6 +1643,83 @@ def verb_patterns(ch, args):
     return {"ok": True, "cycle": cycle, "path": ch.rel(path), "counts": c, "line": patterns_line(cycle, c)}
 
 
+def _git_has_remerge_diff(repo):
+    m = re.search(r"(\d+)\.(\d+)", git(repo, "version") or "")
+    return bool(m) and (int(m[1]), int(m[2])) >= (2, 36)
+
+
+def _hand_resolved(repo, sha):
+    """The files a merge commit holds otherwise than git's own merge of its parents would
+    (`git show --remerge-diff`): a conflict resolved in it, or any change made in the merge."""
+    out = git(repo, "show", "--remerge-diff", "--format=", "--name-only", sha)
+    if out is None:
+        raise Refusal("branch_unreadable", f"git show --remerge-diff {sha[:12]} failed in {repo}")
+    return sorted(set(out.split()))
+
+
+def _other_tasks(repo, merge_base, side, files):
+    """The tasks merged on `side`'s first-parent line since `merge_base` that touched `files`."""
+    out = git(repo, "log", "--first-parent", "--format=%s", f"{merge_base}..{side}", "--", *files) or ""
+    return sorted({m["name"] for s in out.splitlines() if (m := MERGE_RE.match(s))})
+
+
+def cycle_conflicts(ch, cycle):
+    """integrate § 1: every conflict of the cycle's merges, read from git. A `Merge task` commit of
+    the cycle that differs from git's own merge of its parents was resolved by hand (`in-merge`); a
+    merge of the integration branch into the task's branch that differs was resolved in the rework
+    (`in-rework`); a task the cycle sent back (a `merge-conflict` blocker note) that neither shows
+    is `sent-back`, its resolution not in git (not merged yet, or rebased)."""
+    if not any(e["cycle"] == cycle for e in ch.events("cycle-started")):
+        raise Refusal("no_cycle", f"{cycle} was never started (no cycle-started entry)")
+    if not ch.worktree:
+        return []
+    repo = ch.worktree
+    if not _git_has_remerge_diff(repo):
+        raise Refusal("git_too_old", "listing conflicts needs git 2.36 or later (git show --remerge-diff)")
+    # The cycle's tasks are those it briefed an Implementor for, a rework's brief included.
+    briefs = glob.glob(os.path.join(ch.cycle_dir(cycle), "briefs", "*.md"))
+    tasks = {re.sub(rf"{REWORK_SUFFIX}$", "", os.path.basename(p)[:-3]) for p in briefs}
+    tasks -= {n for n in tasks if NON_TASK_BRIEFS.match(n)}
+    found, seen = [], set()
+    for sha, n, subject in ch.first_parent():
+        m = MERGE_RE.match(subject)
+        if n < 2 or not m or m["name"] not in tasks:
+            continue
+        task = m["name"]
+        ours, theirs = git(repo, "rev-list", "--parents", "-n", "1", sha).split()[1:3]
+        files = _hand_resolved(repo, sha)
+        if files:
+            mb = git(repo, "merge-base", ours, theirs).strip()
+            found.append({"task": task, "how": "in-merge", "commit": sha, "files": files,
+                          "other_tasks": _other_tasks(repo, mb, ours, files)})
+            seen.add(task)
+        for r in (git(repo, "rev-list", "--merges", "--reverse", f"{ours}..{theirs}") or "").split():
+            files = _hand_resolved(repo, r)
+            if not files:
+                continue
+            rp = git(repo, "rev-list", "--parents", "-n", "1", r).split()[1:]
+            integ = next((p for p in rp if git(repo, "merge-base", "--is-ancestor", p, ours) is not None), rp[-1])
+            mb = git(repo, "merge-base", *rp[:2]).strip()
+            found.append({"task": task, "how": "in-rework", "commit": r, "files": files,
+                          "other_tasks": _other_tasks(repo, mb, integ, files)})
+            seen.add(task)
+    for e in ch.events("blocker-note"):
+        if e["cycle"] == cycle and "merge-conflict" in e["note"] and e["task"] not in seen:
+            seen.add(e["task"])
+            found.append({"task": e["task"], "how": "sent-back", "commit": None, "files": [], "other_tasks": []})
+    for f in found:
+        if f["commit"]:
+            f["see"] = f"git -C {ch.worktree} show --remerge-diff {f['commit'][:12]}"
+    return found
+
+
+def verb_conflicts(ch, args):
+    cycle = args.cycle or ch.open_cycle()[0]
+    if not cycle:
+        raise Refusal("no_cycle", "no cycle is open: name one with --cycle")
+    return {"cycle": cycle, "conflicts": cycle_conflicts(ch, cycle)}
+
+
 # ---------------------------------------------------------------- CLI
 
 def build_parser():
@@ -1641,6 +1776,9 @@ def build_parser():
     s = sub.add_parser("patterns", help="the cycle review's patterns.json counted by what each asks for, and the "
                                         "line integrate journals (read-only)")
     s.add_argument("--cycle", help="the cycle (default: the open cycle)")
+    s = sub.add_parser("conflicts", help="every conflict of the cycle's merges, read from git: resolved in the "
+                                         "merge, in a rework, or sent back (read-only)")
+    s.add_argument("--cycle", help="the cycle (default: the open cycle)")
     return p
 
 
@@ -1649,6 +1787,7 @@ VERBS = {
     ("cycle", "start"): verb_cycle_start, ("cycle", "abandon"): verb_cycle_abandon, "assert": verb_assert,
     "route": verb_route, "blocker": verb_blocker, "note": verb_note, "fix-link": verb_fix_link,
     "correct": verb_correct, "log": verb_log, "asks": verb_asks, "patterns": verb_patterns,
+    "conflicts": verb_conflicts,
 }
 
 

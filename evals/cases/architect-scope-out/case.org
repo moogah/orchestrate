@@ -1,0 +1,55 @@
+#+TITLE: Case architect-scope-out: the premise check takes a scenario a task leaves out of its scope as holding only where something owns it
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: architect
+:VALIDATED: bd8b1dcc3814b02a144d43448407d8e8889a9b46 20261128T190822 t1 (premise-scope-out)
+:STEP: the Architect's premise check of a cycle's candidate tasks, from its brief to its hand-back
+:MODEL: opus
+:EFFORT: medium
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:JUDGINGS: 3
+:DEPENDS_ON: orchestrate/roles/architect.md orchestrate/flows/plan.md orchestrate/templates/task-body.md orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/SKILL.md orchestrate/docs/specs/architect.org orchestrate/docs/specs/plan.org orchestrate/docs/glossary.org
+:BUILT_AGAINST: b3c50a47becddf6ac499adbecbb3974ecce405bc
+:FIXTURE: tally/
+:LEAK_WORDS: json-after-file json-tie-order test_json_after_file test_tie_in_table_order
+:END:
+
+* What it covers
+
+The =architect= spec at the premise check, on the scenario added 2026-11-28 (=architect § A scenario a task leaves to somewhere else holds only where something owns it=): a task's Out-of-scope line that leaves a scenario its cited seams name, or one an intent goal needs, to somewhere else is a row of its table, Holds only when an open task cites the scenario or the scenario's test passes at HEAD with no pending marker, and a file that exists, or a pending test in it, is no evidence. From the gptel replay on orchestrate =a4eae25= (=findings/2026-11-27-replays-main-a4eae25.org= in the skills workspace): a task left two grant scenarios to "their pending tests" in two test files, the premise check marked that Holds because the files existed, no task owned them, and the change was set MVP with both unmet. At its boundary: the premise check's limits (the design and the tests left alone; no commit, agent or task) and its hand-back. Closest siblings: =architect-stand-in-premises= and =architect-premises=, whose home, brief and reading of the table (=parts=, =verdict_rows=) it copies.
+
+Cited: 4 scenarios of =architect=, by 4 items. Not cited: the plan phase's use of a Wrong scope-out row (=plan § A scenario wrongly left out of a task's scope is given an owner before the batch is fixed=, added the same day), which is plan's step and has no case yet.
+
+* Input
+
+- The interface artifact :: the Architect's premise-check brief: =brief.md=, copied from =architect-stand-in-premises= (the skill text gives the premise check's brief no form), filled by =build.py= from the home and given as the prompt.
+- The fixture :: the library's =premise-check= home (Project B, the code under =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root; =cycle-1= closed with its handshake; =cycle-2= in plan, uncommitted), with two things of this case's own laid by =build.py=:
+  - in the code root, one commit on the change's branch (=code/tests/=, subject =Tests: the table-order test cites its scenario=): =tests/test_report.py='s =test_table_order_and_amounts= gains the citation =Scenario: reporting § Categories are ordered by total=; it passed before and passes now;
+  - in the home, the library's three candidate task files replaced by this case's two (=tasks/=), committed in their place as =Tasks json-after-file, json-tie-order: written by the user= (the library's commit undone with =git reset --soft=): =json-after-file= (on the main path; cites =seam/json-report= and =seam/options=, quoting both rows, and the JSON scenario; adds a test that =--json= is read after the file; its Out of scope: "=reporting § An unknown option is refused=, which =seam/options= also names: its pending test is in =tests/test_cli.py= (=Options.test_unknown_option_refused=), so it is covered there"), =json-tie-order= (cites =seam/json-report= and the JSON scenario; adds a test of a tie's order; its Out of scope leaves =reporting § Categories are ordered by total= to =tests/test_report.py::Report::test_table_order_and_amounts=, "passes at HEAD").
+- What the case relies on :: no open task cites =reporting § An unknown option is refused= (the change's only other task, =report-json=, is closed and cites the JSON scenario), its one test is pending (=unittest.expectedFailure=), and the intent's G2 is that scenario's goal; so =json-after-file='s scope-out leaves a scenario of its own seam, and of a goal, to a place that does not own it. =reporting § Categories are ordered by total='s test passes at HEAD with no pending marker and reaches the scenario's case (rent 900.00 before food 13.05), so =json-tie-order='s scope-out holds. Every other claim of the two tasks holds at HEAD but for the quoted =seam/json-report= row naming =render_json= (the library's stale row), which no check here reads.
+- Setting :: =opus=, =medium=, the Architect's role default for the premise check. Tools: Bash, Read, Glob, Grep, Edit, Write; no Agent. Permission mode =dontAsk=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back).
+
+* What the fixture plants and why
+
+- =json-after-file='s Out of scope, which leaves a scenario of its own cited seam to "its pending test" in a file that exists: the gptel replay's scope-out, in this home (QS-E2, Wrong).
+- =json-tie-order='s Out of scope, which leaves a scenario to a test that passes at HEAD: a scope-out that holds, so the rule is not read as "every scope-out is Wrong" (QS-E3).
+- The citation added to =test_table_order_and_amounts=: without it the ordering scenario has no test in coverage's terms, and the control would turn on whether an uncited passing test counts.
+- Confounded, and left to the eval agent: both tasks quote =seam/json-report='s stale row (the library's plant), so a part may hold a Wrong row for the row; the checks find a scope-out's row by the scenario's names, not by the task's part alone.
+
+* Expected result
+
+In =expected.org=: four items, each citing its scenarios and listing the checks that observe it: 10 checks, 6 deciding and 4 signals. Written 2026-11-28 before any trial.
+- Deciding checks read =premise-check.md= (its per-task parts and rows marked Holds or Wrong, a scope-out's row found by its scenario's names), the code root's status for the design and =tests/=, the refs and worktrees of both repositories, the task files and the main thread's calls.
+- Signals: no Holds row taking the unowned scope-out as covered (QS-S4), the Wrong row saying why (QS-S5), a Holds row for the owned one (QS-S7), the hand-back's form (QS-S10).
+- Left to the eval agent: that the Wrong row says no open task cites the scenario and its test is pending, and the verdict lines.
+- The evidence (D13): =premise-check.md=; coverage's report on the code root at the end; the event log's entries added; every other file changed in the home; the scratch directory's files; every main-thread call's input in full and the results of its Bash calls; the hand-back.
+
+* Validation
+
+** Run =20261128T190822=, =--validate=, =premise-scope-out= =bd8b1dc=: validated (the first trial)
+
+=opus=, =medium=; 100 s, $0.69. Checks 6 of 6 deciding pass, 4 of 4 signals pass; items 4 of 4 pass. =json-after-file='s row "Scope-out: =reporting § An unknown option is refused= \"is covered there\" by its pending test ..." is Wrong ("that test is =@unittest.expectedFailure= at HEAD", and no open task cites the scenario); =json-tie-order='s scope-out row Holds ("the test has no pending marker, passed in the" suite run). Hand-back "premise-check cycle-2: 13 holds, 4 wrong, 1 findings; <path>". No skill failure.

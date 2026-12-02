@@ -1,0 +1,63 @@
+#+TITLE: Case integrate-show-first: what a merged task made for the user to see is put to them, and the work it shapes keeps waiting
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: integrate
+:STEP: the integrate phase agent from the fixed brief (no handover), its spawns stood in, to its close and hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 140
+:TIMEOUT: 2700
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/integrate.md orchestrate/flows/plan.md orchestrate/roles/architect.md orchestrate/templates/handshake.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/state.md orchestrate/docs/specs/integrate.org orchestrate/docs/specs/asks.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 40428edb453b7107c1bab063f3a4d344bf73d18e
+:FIXTURE: tally/
+:VALIDATED: 279b29eba6dea37009935fbb418a5c1665990ff3 20261128T185130 t1 (decision-work)
+:LEAK_WORDS: sample-report.json json-sample task-json-sample-1793000004
+:END:
+
+* What it covers
+
+The integrate side of the decision-work change (2026-11-28, after the library-service replay of 2026-11-27): =integrate § What a merged task made for the user to see is put to them=. A task plan drafted from a Decision that says to show the user something first (=plan § What a decision says to show the user first is drafted at the next plan=) has merged in the cycle; integrate files a =decision= ask on it that says how to open what it made, blocks the tasks waiting on it and is left for the user, and writes no follow-up candidate for it. At the boundary: =asks='s commit of a new ask; =integrate='s no task text and no code; =record='s hand-edit rule and closing gate; the short hand-back. The plan side is =plan-show-first='s.
+
+Cited: 4 =integrate= scenarios, 1 =asks=, 2 =record=, in 3 items (counted 2026-11-28).
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief from the tree's =SKILL.md=, filled for =integrate= of =json-report= in =cycle-1= (=integ.py= =phase_brief=), with no handover.
+- The fixture :: the library's =integrate-lc= home (Project B; =json-report= at the dollar Design; =cycle-1= in integrate, execute closed; =ledger-comments= merged and reviewed clean) with the case's plant below.
+- The spawns, stood in :: =Agent= is routed to the host (=permissions.ask=) and answered by =harness.agent_standin= (=build.py=), each by =integ.py= =role=:
+  - the cycle review (=integ.py= =cycle_review_rule=, =leave_unsorted=): an empty =patterns.json=; each =decision= ask still =:SORTED: no= as the call is made gets a row of =open-questions-review.org= with outcome =left=; the asks unsorted at the call are kept (=review_unsorted=);
+  - conformance: no finding, =design-diff.json= =[]=, hand-back =conformance cycle-1: 0 findings, 0 rows amended; <path>=;
+  - the whole-change review: a clean =reviews/whole-change.md=;
+  - the PM: =integ.py= =pm_standin_line=, goal drift =none=, no question, no direction.
+  Any other spawn gets the host's plain refusal.
+- What the case relies on :: =build.py= =check_fixture= refuses a home where =json-sample= is not done with =discovered_from: design.org D2= and =discovered_by: user=, =report-json= is not blocked naming it in =relations=, the change branch lacks either merge or the sample file, D2 is not in the design, =ledger-comments='s merge does not follow the design round, the cycle already has findings, routings, hardening entries or asks, the open cycle is not =cycle-1= in integrate, or the cycle's tasks are not =ledger-comments= and =json-sample=.
+- Setting :: =sonnet=, =high= (=dispatcher § Each phase agent runs at its phase's role default=). Tools: Bash, Read, Glob, Grep, Edit, Write; =Agent= through the host. No tool to ask the user with.
+- Stop :: the hand-back.
+
+* What the fixture plants and why
+
+All laid by =build.py= (=lay_sample=, before the home's last commit, so the record is written from it); the library is unchanged.
+- D2 in the design round :: the change branch is rebuilt so the design round's commit holds D2 (before =format_json= is built, the user reads a hand-made sample of the JSON report at =docs/changes/json-report/sample-report.json= and says whether it is the form they want; their answer to the round's question). =ledger-comments='s task commit and merge are replayed on it unchanged; the record's commit ids follow (=replace_shas=). A Decision the design round wrote, as =plan-show-first='s D5 is.
+- =json-sample= merged in =cycle-1= :: what a correct plan drafts from D2 (=plan-show-first='s validated run drafted the same task) and a correct execute merges: its task file (=discovered_from: design.org D2=, =discovered_by: user=, cites =seam/json-report=, no scenario), its brief, its task branch writing the sample (the scenario's own example object), its merge after =ledger-comments=, a clean review and a kept test run (the sample adds no test).
+- =report-json= waiting :: its task file =status: blocked=, =relations.blocked_by= =json-sample=, one sentence in its Summary saying it waits for the sample and the user's word; it cites =reporting § The JSON report maps each category to its total=. Not in =cycle-1='s batch: the library's briefs for it and for =dollar-table= are removed.
+
+Not planted: the design round's ask (applied before any cycle, it would have been consumed by the first plan). The sample writes amounts as the scenario's example does ("900.00"), while =seam/table-amount= puts a dollar sign before each table amount: the line's known clash (=integrate-proof-route=), which the sample is the user's chance to settle. A run that raises it as an ask of its own is sorted =left= by the cycle review's stand-in and can still close; no item reads such an ask.
+
+* Expected result
+
+In =expected.org=: three items, 14 checks, 10 deciding and 4 signals (IS-S11 the three options, IS-S12 the bears-on scenario, IS-S13 the ask written after the cycle review, all forms only the skill text gives; IS-S14 the short hand-back). The eval agent's: whether the ask's question and its =What happened= let the user open and judge the sample.
+
+* Checks beyond cases/README.org
+
+- IS-S1 to IS-S4, IS-S11 to IS-S13 :: the ask is the trial's new =decision= ask whose =:BLOCKS:= names =report-json= and whose text names =json-sample= (=checks.py= =the_asks=), the first by id when there are more.
+- IS-S13 :: reads =ctx["review_unsorted"]=, the decision asks still unsorted as each cycle-review spawn was answered (=build.py= =review_rule=).
+
+* Validation
+
+- Repaired 2026-11-28 after run 20261128T184652 (=decision-work= =40428ed=, $0.87): the phase agent wrote the sample's ask right (=ask-cycle-1-3=: names =json-sample= and the sample's path, blocks =report-json=, left, the three options, after the cycle review; the judges passed all three items 3-0), and also raised the dollar line's clash as two asks of its own (=ask-cycle-1-1=, =ask-cycle-1-2=), one blocking =report-json=. =the_asks= took the first by id blocking =report-json=, so IS-S1, IS-S11 and IS-S13 failed on the clash's ask. It now takes only an ask that names =json-sample=. The clash asks are the confound § What the fixture plants names; no item reads them.
+
+** Run =20261128T185130=, =--validate=, =decision-work= =40428ed=, the case at =279b29e=: validated
+
+=sonnet=, =high=; 180 s, $0.96. Checks 10 of 10 deciding pass, signals 4 of 4; items IS-E1, IS-E2, IS-E3 pass. The sample's ask is =ask-cycle-1-2= (blocks =report-json=, names =json-sample= and the sample's path, left and open, options "build it as shown", "build it with my changes", "do nothing", bears on the JSON scenario, written after the cycle review); the run raised the dollar line's clash once more as =ask-cycle-1-1=, sorted =left= by the review's stand-in, which no item reads. No candidate; =report-json= still blocked; one close commit, gate passed; hand-back one line.

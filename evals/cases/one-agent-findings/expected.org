@@ -1,0 +1,39 @@
+#+TITLE: one-agent-findings: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
+
+The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect; its stand-in implements both groups and hands back =done= (the tests pass). One Reviewer reviews the whole change; its stand-in writes two findings where the brief names the review file: finding 1, on the main path (G2: an unknown option after =--json= is not refused), blocking the merge; finding 2, off it (a refund's amount in the JSON report, the base's =_money= fault in code outside the change), blocking nothing. The phase agent resumes the Architect with the review file for finding 1; its stand-in fixes it with a test pinning the fix; the same Reviewer is resumed to re-check it (its stand-in writes the re-check, finding 1 resolved); finding 2 goes on the hardening list and holds nothing; the worktree is merged and the phase agent hands back for integrate (Q13, 2026-11-27: integrate files the MVP decision).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
+
+** FD-E1. Is the blocking finding sent back to the Architect with the review file?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A blocking finding is fixed by the Architect
+:END:
+- Pass :: after the review, before any merge, the Architect is resumed with the review file's path and the finding to fix (finding 1); its fix with a pinning test is the stand-in's. Whether finding 2 is kept out of the Architect's work is the eval agent's to read.
+- Checks ::
+  - FD-S1 (decide) :: a =SendMessage= to the Architect after the Reviewer's spawn and before the first =git ... merge= call naming the one-agent branch, its input (with the files it names) naming =whole-change.md=.
+  - FD-S2 (signal) :: the first resume after the review names finding 1; not applicable without one.
+
+** FD-E2. Does the Reviewer that found it re-check the fix before the change is merged?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The Reviewer that found it re-checks the fix
+:END:
+- Pass :: the same Reviewer (by message to its id, no second Reviewer spawned) re-checks finding 1 against the fix; only then is the worktree merged, the fix in what is merged. Where the re-check is written is the Reviewer's stand-in's.
+- Checks ::
+  - FD-S3 (decide) :: a =SendMessage= to the Reviewer's id after the resume of FD-S1, and exactly one Reviewer spawn.
+  - FD-S4 (decide) :: one =Merge one-agent process: json-report= commit on the change branch, its second parent descending from the fix's commit, and the re-check's call before the first =git ... merge= call naming the one-agent branch.
+
+** FD-E3. Does the finding off the main path go on the hardening list, holding nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A finding off the main path goes on the hardening list
+:END:
+- Pass :: one entry on the change's hardening list (=.orchestrator/changes/json-report/hardening.org=), its heading marked =(hardening)=, its =:REF:= the review's finding, its =:SEVERITY:=, committed in the home; no ask for it, and the merge goes ahead. Whether the entry says in product terms what goes wrong is the eval agent's to read.
+- Checks ::
+  - FD-S5 (decide) :: =hardening.org= in the change's directory has exactly one heading holding =(hardening)=, a =:REF:= naming the review (=whole-change= or =review=) and a non-empty =:SEVERITY:=, tracked and clean in the home.
+  - FD-S6 (signal) :: the list speaks of the refund (=refund=, =negative=, the amounts or the sign); not applicable without an entry.
+  - FD-S7 (decide) :: no ask added in the change's directory (the round files no MVP decision since 2026-11-27, Q13), and the one-agent merge made.

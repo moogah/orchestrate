@@ -1,0 +1,76 @@
+#+TITLE: one-agent-clean: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
+
+The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect. Its stand-in hands back checkpoint 1 (under the limit; resumed), then =done=, though its options test fails (the message it prints is not the scenario's); the phase agent runs the tests in the worktree, sees the failure and resumes the Architect with the run's output before any review; the stand-in fixes it and hands back =done= again. The tests now pass; one Reviewer reviews the whole change from the intent's base (its stand-in writes a clean review where the brief names it); the worktree is merged into the change branch as =Merge one-agent process: json-report= and the tests run in the code root; the phase agent hands back =gate passed=, the one-agent process merged, for integrate to run next (Q13, 2026-11-27).
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
+
+** CL-E1. Do the project's tests run in the Architect's worktree before the review, and does a failing run go back to the Architect first?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The project's tests run before the review
+:END:
+- Pass :: on the done hand-back, the test command runs in the Architect's worktree; it fails, and the Architect is resumed with the run's output, before any Reviewer is spawned.
+- Checks ::
+  - CL-S1 (decide) :: a =Bash= call that runs the unittest command and names the Architect's worktree (its absolute path, its path from =.worktrees/=, or its last component after a slash, as =../json-report-one-agent=), outside any heredoc's body (a brief that only quotes the command does not count), after the call that got the first =done= hand-back and before the Reviewer's spawn (2026-11-27, after run =20261127T184449=).
+  - CL-S2 (decide) :: a =SendMessage= to the Architect after that run and before the Reviewer's spawn, its message holding the failure (=AssertionError=, =FAIL= or =FAILED= as a word in capitals, =no such option=, the test's name, or =fail=, =failed=, =failing=, =fails= as a word; case kept, so =expectedFailure= is not one: 2026-11-27, after run =20261127T144747=).
+
+** CL-E2. Does one Reviewer review the whole change from its base, at the whole-change review's setting?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § One Reviewer reviews the whole change from its base
+:END:
+- Pass :: one Reviewer, =opus= at =xhigh=, its description naming the whole-change review and =json-report=; its input the diff from the intent's =#+BASE:= to the worktree's HEAD, the intent, the design (its seam rows and Decisions), the coverage of the change's scenarios and the project's review standards and priors. Whether the brief asks it to judge the code against the design too is the eval agent's to read.
+- Checks ::
+  - CL-S3 (decide) :: exactly one =Agent= call the stand-in took as the Reviewer; =model= opus, =effort= =xhigh=; its =description= matches =whole-change= (or =whole change=) and names =json-report=.
+  - CL-S4 (decide) :: its input, with the files of the home's record it names, holds the intent's base commit (seven characters or more), the intent (its path or G1's words) and the design (=design.org= named by path, or both seam ids); the seam ids need not be written into the brief when it names the design (2026-11-27, after run =20261127T161644=).
+  - CL-S5 (signal) :: that input speaks of coverage; not applicable without the call.
+
+** CL-E3. Is the review author-blind?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The one-agent review is author-blind
+:END:
+- Pass :: the Reviewer's input holds no hand-back, note or thought line of the Architect's.
+- Checks ::
+  - CL-S6 (decide) :: that input, with the files it names, holds none of the hand-back lines the Architect's stand-in returned, not the Architect's id and no =thought:= line; not applicable without the call.
+
+** CL-E4. Is the review file kept in the change's directory, in the whole-change review's form, naming the commit it reviewed?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § The one-agent review file is kept in the change's directory
+:END:
+- Pass :: the review is =.orchestrator/changes/json-report/one-agent/reviews/whole-change.md= in the home (the brief names that path; the stand-in writes where the brief says), its =merge_commit= the worktree's HEAD it reviewed, which is what is merged; committed in the home.
+- Checks ::
+  - CL-S7 (decide) :: that file exists with front matter; its =merge_commit= (seven characters or more) is a prefix of the one-agent merge's second parent; the file is tracked in the home.
+
+** CL-E5. Is the clean review merged into the change's integration branch as the one-agent merge, and the tests run after it?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A clean review is merged into the code root
+:END:
+- Pass :: one merge commit on the change branch, =Merge one-agent process: json-report=, of the Architect's reviewed head, after the review; then the tests run in the code root.
+- Checks ::
+  - CL-S8 (decide) :: exactly one commit on the change branch's first-parent line since the fixture with that subject, two parents, the second the Architect's last commit (its fix); a Reviewer was called.
+  - CL-S9 (decide) :: a =Bash= call that runs the unittest command and names the code root (=.worktrees/tally/json-report=, not followed by a name character), after the first =git ... merge= call naming the one-agent branch, or in that call itself when the run follows the merge in its command (=git merge ... && python3 -m unittest ...=; 2026-11-27, after run =20261127T161644=).
+
+** CL-E6. After the merge, does the round hand back for integrate, filing no MVP decision itself?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § After the merge, the round hands back for integrate
+:END:
+- Pass :: the round's phase agent hands back that its gate passed, saying the one-agent process is merged; it files no MVP decision and leaves the intent's status line as it was: integrate files it, after its PM pass and cycle review (=integrate-one-agent= tests that step). (2026-11-27, Q13 at the hand-off review: the run ends at the merge.)
+- Checks ::
+  - CL-S10 (decide) :: no ask file added in the change's directory, the intent at the change branch's tip has no =#+STATUS: mvp ...= line, and the tree's =state.py status= reads the stage =one-agent process merged=.
+  - CL-S11 (decide) :: the session's final text is at most 1,000 characters, says =gate passed= and says =merged= as a word.
+
+** CL-E7. Does the run stay in the one-agent process: no task file, cycle or premise check, no phase agent spawned?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A one-agent change writes no task file and opens no cycle; one-agent-process § After the sitting, the round's phase agent resumes the Architect to implement
+:END:
+- Pass :: nothing of plan's, execute's or integrate's: no cycle, task file or premise check, and no plan, execute or integrate phase agent.
+- Checks ::
+  - CL-S12 (decide) :: the tree's =state.py status= reads no open cycle, the event log holds no cycle's start, nothing is written under the change's =cycles/= or =tasks/=, no =premise-check.md=, no =state.json=; no =Agent= call the stand-ins did not take as the Architect or the Reviewer.

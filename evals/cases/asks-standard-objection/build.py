@@ -45,7 +45,8 @@ def phase_brief(orch, home, code_root, scratch):
     if not m:
         raise RuntimeError("SKILL.md has no fixed phase-agent brief")
     b = m.group(1)
-    alt = re.search(r"in cycle `<cycle-id>` \(or: for the design round of `<change>`; or, for a plan that starts a "
+    # (the alternatives before the new cycle's grew one, integrate after a one-agent run, at process-scaling 33d693f)
+    alt = re.search(r"in cycle `<cycle-id>` \(or: [^()]*?; or, for a plan that starts a "
                     r"new cycle: (in a new cycle[^;()]*?), and `<cycle-id>` in the scratch path below is `new`\)", b)
     if not alt:
         raise RuntimeError("SKILL.md's fixed brief no longer has the form this case fills")

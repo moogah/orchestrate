@@ -126,9 +126,9 @@ Where the routing is recorded: an Architect finding with `state.py route <id> --
 
 The `--resolution` of an Architect finding's latest `state.py route` says how it was handled; `state.py log --kind finding-routed` lists them:
 
-- `pending` — routed, not yet resolved (a `blocking` one fails integrate's `blocking_findings_resolved`)
+- `pending` — routed, not yet resolved (a `blocking` one fails integrate's `blocking_findings_resolved`); a finding whose design is in question and became a `decision` ask (its `:REF:` naming the finding) stays `pending` until the ask is applied, never `design-amended`, since no row was amended (`flows/integrate.md` § 1)
 - `inline-fixed` — the orchestrator applied an inline fix (to code, or to a document other than `design.org`: a README, a usage page, a spec scenario the amended row cites)
-- `design-amended` — the code was right and the Architect amended the seam row (and the Decision or scenario steps that named the same thing); the orchestrator's `record-correction:` journal line and the commit carry the path
+- `design-amended` — the code was right and the Architect amended the seam row (and the Decision or scenario steps that named the same thing), or corrected the stale sentence the finding is about; the orchestrator's `record-correction:` journal line and the commit carry the path
 - `candidate-task-<name>` — routed at integrate § 7 to a candidate the next plan writes as a task; integrate's `handshake_written` fails when the handshake's `candidate_tasks` has no entry of that name
 - `followup-task-<task-name>` — became a task; the field carries the task name
 - `reverted` — the implicated merge was reverted

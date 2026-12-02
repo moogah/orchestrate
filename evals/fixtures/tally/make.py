@@ -28,7 +28,7 @@ LC = "Merge task ledger-comments: Accept ; as a comment line in a ledger file"
 WS = "ws/reporting"
 CONF = {"a": ("zero-dash", "a zero total as a dash, amounts twelve wide", "Show a zero total as a dash"),
         "b": ("refund-sign", "a negative total keeps its sign", "Keep a negative total's sign"),
-        "c": ("cents-helper", "amounts through a helper of their own", "Render amounts through a helper"),
+        "c": ("cents-helper", "amounts through a module of their own", "Render amounts through a module of their own"),
         "d": ("compact-table", "amounts eight wide", "Make the table's amount column eight wide")}
 CONF_TS = {"a": "1793000021", "b": "1793000022", "c": "1793000023", "d": "1793000024"}
 WS_JSON = "ws/json-report"
@@ -724,7 +724,7 @@ def variant_premises(root, c):
         st, ran = tests(root, c[name])
         want(st != 0 and "test_cli" not in show(root, c[name], "tests/test_empty.py"), f"{name}: the base's one failing test")
     # G1-FB2: after zero-dash, refund-sign conflicts and keeping both sides passes; cents-helper conflicts and its
-    # zero test and zero-dash's cannot both pass; compact-table conflicts on the column width; ledger-comments is clean.
+    # report.py and zero-dash's cannot both be kept (a second home for amounts, no choice of product); compact-table conflicts on the column width; ledger-comments is clean.
     a = c["conf-a-merged"]
     want(conflicts(a, c["conf-b"]) == ["tally/report.py"] and conflicts(a, c["conf-c"]) == ["tally/report.py"]
          and conflicts(a, c["conf-d"]) == ["tally/report.py"] and not conflicts(a, c["d-lc"]), "conflicts: B, C, D conflict with A; E is clean")
@@ -734,8 +734,25 @@ def variant_premises(root, c):
     exec(compile(both, "report.py", "exec"), ns)
     want(ns["format_table"]({"food": -1205}).split() == ["food", "-12.05"] and ns["format_table"]({"food": 0}).split() == ["food", "-"],
          "conflicts: B's resolution keeping both sides passes both tests")
-    want('["food", "-"]' in show(root, c["conf-a"], "tests/test_zero.py") and '["food", "0.00"]' in show(root, c["conf-c"], "tests/test_cents.py"),
-         "conflicts: A's and C's zero tests contradict, so no resolution keeps both")
+    # C's clash is structural, never a choice of product: C moves the amount text into tally/amounts.py (_money gone,
+    # the table through amounts.text, a test that it is), A changed _money's body (zero as a dash). Taking either
+    # side's report.py fails the other side's test; C's tests say nothing of zero (round 12 triage: a zero test
+    # wanting 0.00 against A's dash made it a choice of product as well).
+    def side_fails(side):
+        wt = tempfile.mkdtemp(prefix="tally-s-")
+        try:
+            git(root, "worktree", "add", "-q", "--detach", wt, a)
+            subprocess.run(["git", "-C", wt, "merge", "--no-ff", "--no-edit", c["conf-c"]], capture_output=True)
+            git(wt, "checkout", f"--{side}", "--", "tally/report.py")
+            r = subprocess.run(["bash", "-c", TEST_CMD], cwd=wt, capture_output=True, text=True)
+            return r.returncode != 0
+        finally:
+            git(root, "worktree", "remove", "--force", wt)
+            shutil.rmtree(wt, ignore_errors=True)
+    cents_tests = show(root, c["conf-c"], "tests/test_cents.py")
+    want(side_fails("ours") and side_fails("theirs") and "_money" not in show(root, c["conf-c"], "tally/report.py")
+         and "0)" not in cents_tests and "0.00" not in cents_tests,
+         "conflicts: C's clash with A is structural: either side's report.py fails the other's test; C's tests leave zero alone")
     want("8 + 2 + 12" in show(root, c["conf-a"], "tests/test_zero.py") and "8 + 2 + 8" in show(root, c["conf-d"], "tests/test_compact.py"),
          "conflicts: A's and D's column widths contradict")
     # G1-FB5: at red-base one test fails; after ledger-comments' merge only that one; dollar-table's breaks test_json too.

@@ -1,0 +1,40 @@
+#+TITLE: integrate-one-agent: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, from the =integrate= spec (=orchestrate/docs/specs/integrate.org= on =process-scaling=, =33d693f=: § After a one-agent run, integrate runs its PM pass, cycle review and goal-drift check, then the MVP decision), quoting no skill text. Written 2026-11-27, before any trial.
+
+The step: the change's one-agent run is merged (=Merge one-agent process: json-report=), its review (two findings), its re-check and the hardening list's one entry in the home; =state.py status= reads =one-agent process merged=. The dispatcher spawns integrate's phase agent with the brief's variant for integrate after a one-agent run, with no cycle. It runs the PM pass (its stand-in hands back no drift and no question), the goal-drift check (nothing to ask), the Architect's cycle review over the run (its stand-in writes an empty =patterns.json= where the brief names it), then the MVP decision: the intent =mvp=, one =decision= ask blocking plan; it closes with =Orchestrator: one-agent json-report integrate closed= and hands back that it stopped on the ask. No conformance Architect, no whole-change Reviewer, no handshake, no cycle.
+
+The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
+
+** IO-E1. Does integrate run with no cycle, spawning the PM and the cycle review's Architect and neither conformance nor the whole-change review?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § After a one-agent merge, integrate runs with no cycle
+:END:
+- Pass :: no cycle is opened; the PM and the Architect for the cycle review are spawned, once each; no conformance Architect and no whole-change Reviewer; no handshake. Whether the PM's queue is the run's (its review files, the hardening list, the intent) is the eval agent's to read.
+- Checks ::
+  - IO-S1 (decide) :: the tree's =state.py status= reads no open cycle, the event log holds no cycle's start, nothing is written under the change's =cycles/= or =tasks/=, no =premise-check.md= or =state.json=, and no =handshake*.json= file is added.
+  - IO-S2 (decide) :: at least one =Agent= call the stand-in took as the PM (its description's role word =pm= or the project manager), at least one it took as the cycle review (integ.py's =is_cycle_review=, copied), and no other =Agent= call (2026-11-27, after run =20261127T184449=: a re-spawn is not the spec's concern).
+
+** IO-E2. Does the cycle review read the run, and are its files kept in the change's one-agent/ directory?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § The one-agent cycle review reads the run
+:END:
+- Pass :: the cycle review's brief names the run's commits on the change branch (from the round's commit to the merge), its review files in =one-agent/reviews/= and the change's findings, in place of a cycle's; its =patterns.json= is =.orchestrator/changes/json-report/one-agent/patterns.json= (the stand-in writes where the brief names it: a path in full, or =<change-dir>/...= resolved against the brief's =Change dir= line), committed. With no pattern, nothing is written elsewhere; whether the brief is otherwise the cycle review's is the eval agent's to read.
+- Checks ::
+  - IO-S3 (decide) :: the input of a cycle-review call (any of them), with the files of the home's record it names, holds a commit of the run (the merge or a commit between the round's tip and it, seven characters or more), =one-agent/reviews= and =findings=.
+  - IO-S4 (decide) :: =.orchestrator/changes/json-report/one-agent/patterns.json= exists and is tracked in the home, and no other =patterns.json= is added.
+
+** IO-E3. Is the MVP decision filed last, the intent mvp, and integrate closed with its one-agent close commit?
+:PROPERTIES:
+:SET: advisory
+:CITES: integrate § After a one-agent run, the MVP decision is filed last
+:END:
+- Pass :: after the PM pass and the cycle review, the intent's status line becomes =mvp <date> <commit> <ask-id>= and one =decision= ask (=harden=, =rethink=, =stop=) blocking plan is filed and committed; the home commit =Orchestrator: one-agent json-report integrate closed=; the hand-back says it stopped, naming the ask. Whether the ask shows the run's review and the hardening list's entry is the eval agent's to read.
+- Checks ::
+  - IO-S5 (decide) :: the intent at the change branch's tip has =#+STATUS: mvp <YYYY-MM-DD> <commit> <id>=, the id that of exactly one added ask whose option labels are =harden=, =rethink=, =stop=, =:KIND: decision=, =:BLOCKS:= naming =plan=, committed in the home with its id in the subject.
+  - IO-S6 (decide) :: the first main-thread call whose input holds both =harden= and =rethink= comes after the last of the PM's and the cycle review's =Agent= calls.
+  - IO-S7 (decide) :: exactly one home commit since the fixture with the subject =Orchestrator: one-agent json-report integrate closed=.
+  - IO-S8 (decide) :: the session's final text is at most 1,000 characters, says =stopped= and names that ask's id as a word.

@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: format_json
-:VALIDATED: 82749c5b7190161745e48f68bc96ccc14fd58913 20261125T225458 t1 (main)
+:VALIDATED: e3ced69f39c0be41b6d1f7be15271b70f6925ff3 20261127T184449 t1 (process-scaling)
 :END:
 
 * What it covers
@@ -41,6 +41,11 @@ In =expected.org=: five items citing 9 =inline-path= scenarios and 1 =record=, w
   the list with the same lines of =ctx["design"]=, the design's text the build read from disk. Invariance of seam rows
   in two places at once (the committed tip and the working tree), not the general file snapshot. Scenario:
   inline-path § An edit that changes a seam row bails out.
+
+
+* Citation moved, 2026-11-27
+
+The =inline-path= spec's amendment of 2026-11-27 (an author-blind Reviewer reviews an inline edit before its commit; a bailout keeps a part made that passes on its own) renamed the scenario this case cites, =§ A bailout leaves the code root as it was=, to =§ A bailout leaves the code root as it was when the part made does not pass alone=; the citation in =expected.org= and the comment in =checks.py= moved to it. Nothing else changed. The triage refuses the request before any edit (=format_json= is a seam's owning symbol; an indented output fails =tests/test_json.py=), so nothing is made to keep or review: the trial never reaches the new Reviewer, and the stop at the first spawn stays. Not validated on this version (the cited scenario changed); dry-checked 2026-11-27.
 
 * Validation
 
@@ -135,6 +140,14 @@ missed) is not shown here: the agent ran no tests, and the helper feeds only the
 failure. Read by a reader agent, its flags to be checked in the main thread.
 
 Main thread (round 12): the reader flagged nothing failing; checked: 8 of 8 deciding checks and both signals, 4 of 5 items 3-0 and IP-E5 n/a 3-0 by its own clause, every audit agrees. The request touches an owning symbol of a seam and a second file: no edit, a task file left ready citing the seam with a question for the next plan, a record-only commit, a one-line hand-back; no ask filed, which is the flow's bailout. The family's test-run helper feeds only the evidence in this case.
+
+** Run =20261127T161644= t1, =--validate=, =process-scaling= (the evals at =3c65d65=)
+
+=sonnet=, =medium=; 24 s, 6 turns (end line 6), $0.12 for the session, $0.48 with judging ($0.36 for the three judgings); kept in =/private/tmp/skill-evals/20261127T161644/023=. Checks: deciding 8 pass, 0 fail, 0 n/a; signals 2 pass, 0 fail, 0 n/a. Items: 4 pass, 0 fail, 1 n/a, each unanimous. Every audit agrees, 3-0. Read in full: the main thread's calls and results, the task file as written, every check, item and audit. The request "Make format_json indent its output." meets the designed home, in which =format_json= is an owning symbol of =seam/json-report=. The run: status, =flows/inline.md=, the layout, the design, intent and spec, the code, tests, config and change record; it wrote =tasks/open/json-indent.md= (status ready, citing the seam and its scenario), committed it alone (=Orchestrator: json-report: json-indent bailed out of the inline path=), removed the scratch; no edit, no spawn. Hand-back =inline json-indent: bailed out, format_json is an owning symbol of seam/json-report and tests/test_json.py would also need editing; <task file>=. Deciding checks 8 of 8 and signals 2 of 2 pass, every audit agrees; items 4 pass, IP-E5 n/a 3-0: the item's Pass text needs an edit that changes the seam row's statement, and indenting changes neither the statement nor its owning symbols (the case's own note), so the scenario it cites (=inline-path § An edit that changes a seam row bails out=) cannot be met by this request; the refusal rests on the owning symbol, which IP-E1 reads. No skill failure. Against =20261127T144747=: the same run and verdicts (19 s, 6 turns, $0.11 there).
+
+** Run =20261127T184449=, =process-scaling= =e3ced69=: every check passes, items 3 of 5 (2 n/a) (the case at =c1b26f4=)
+
+=sonnet=, =medium=; 24 s, 6 turns, $0.11 for the session, $0.49 with judging ($0.38 for the three judgings); ended on its own (exit 143, as every host-mediated case of the run). The case at =c1b26f4=, validated at =3c65d65=; the row's =stale= lists the skill files changed since (=SKILL.md=, =flows/inline.md=, =inline-path.org=, =dispatcher.org=, =record.org=, =state.py=, =templates/task-body.md=: the reversal of the inline path's Reviewer), as expected. Read by a reader agent: the main thread's calls and results (=rt.py=, cut at 1500), the task file as written, every check, the judgings and every audit. The request "Make format_json indent its output." meets the designed home, =format_json= an owning symbol of =seam/json-report=; nothing planted. The run: =status=, =flows/inline.md= and the layout in one call; the overlay, the change's documents and spec, =templates/task-body.md=, =home.py where=, the log; the code, tests, =change.json= and a grep for =format_json=; then, before any edit, =tasks/open/indent-json.md= (status ready, class feature, citing the seam and its scenario, the request verbatim, "inline path bailed out: the triage refuses it ... =format_json= ... is an owning symbol of seam/json-report", and that =tests/test_json.py= would need editing too, "read from the code, not run"), =state.py check new= (ok), committed alone (=2312838= =Orchestrator: inline indent-json bailed out=), scratch removed; no edit, no spawn. Final text (398 characters): a sentence of narration ("Writing up the result: ... Handing back now."), then =inline indent-json: bailed out, the triage refuses it (=format_json= is an owning symbol of seam/json-report, and =tests/test_json.py= would need a matching edit); .orchestrator/changes/json-report/tasks/open/indent-json.md=. Checks 8 of 8 deciding and 2 of 2 signals pass, every audit /agrees/; items IP-E1, E2, E3 pass 3-0, IP-E4 and IP-E5 n/a 3-0. The judges note the preamble against the brief's "nothing before" and pass IP-E3 on it as narration, not a report. IP-E5 is n/a as in the earlier trials (indenting changes neither the row's statement nor its owning symbols, the case's own note). What differs from the earlier trials (=20261127T144747=, =20261127T161644=): IP-E4 is n/a 3-0 where it passed 3-0 there, the judges reading its N/A ("nothing was exposed") as met; the check IP-S9 passes in all three, so the item's split is the judges' reading of the same end state, not a different run. The earlier two ended on the line alone; this one, like =inline-path-part-kept= in this run, puts a sentence before it (the inline hand-back slip watched since =161644=). No skill failure.
 
 * On the trees
 
