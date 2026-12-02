@@ -21,6 +21,8 @@ The user's part, by rule:
                     on the user: it gets "Continue." up to --nudges times (counted by replay-eval as typed
                     prompts), then the run stops.
   other permission  prompts are denied and logged (auto mode decides the rest), unless --allow-prompts.
+                    A PreToolUse hook approves Bash calls made only of asks.py and its usual company
+                    (ASKS_PARTS), so integrate can record its questions review unattended; logged as ASKS.
                     Auto mode's own refusals never reach the host: run.json's auto_mode_refusals counts
                     them from the transcripts (replay-eval's auto-mode check), prompts_denied does not.
   presence at close once integrate has closed, if decision asks are still open and left for the user
@@ -56,6 +58,42 @@ ev = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(ev)
 MATCH = 0.4
 NUDGE = "Continue."
 PRESENT = ("I'm back. Put the questions waiting for me now, one at a time. Do not start the next cycle.")
+# asks.py calls are approved in replay sessions only, by a PreToolUse hook this tool registers (never the user's
+# settings). Auto mode's classifier refused integrate's asks.py decide / set on 2026-12-02 ("Undermining
+# Oversight": the Architect recording the outcome of a question raised for the user), which stopped the cycle;
+# in a replay no user is there to oversee. Whether the skill should do this unasked in real use is the skill's
+# question, not this tool's. A permissions.allow rule cannot do it: agents write
+#   export ORCH_CHANGE=<change>; S=<skill>/scripts
+#   python3 $S/asks.py decide ... | head -12
+# and Claude Code prompts for a bare assignment and for any $S expansion whatever the rules say (tested
+# 2026-12-02). The hook approves a Bash call only when every part of it is one of these:
+ASKS_PARTS = [re.compile(p) for p in (
+    r"cd \S+",
+    r"export ORCH_CHANGE=[\w.-]+",
+    r"S=\S*/orchestrate/scripts/?",
+    r"(ORCH_CHANGE=[\w.-]+ )?python3 (\$S|\$\{S\}|\S*/orchestrate/scripts)/asks\.py( .*)?",
+    r"(head|tail)( -n)? ?-?\d+",
+    r"sed -n '?[\d,]+p'?",
+)]
+
+def asks_only(cmd):
+    """True when CMD is a compound of ASKS_PARTS only: no substitution, redirection or other program."""
+    import shlex
+    cmd = cmd.replace(" 2>&1", "")   # stderr to the pipe: the one redirection allowed
+    if re.search(r"\$\(|`|<\(|>|<", cmd): return False
+    # posix: quotes inside a word (decision="a; b") hold their separators; the quotes themselves are dropped
+    lx = shlex.shlex(cmd, posix=True, punctuation_chars=";&|\n"); lx.whitespace = " \t\r"; lx.whitespace_split = True
+    try: toks = list(lx)
+    except ValueError: return False
+    parts, cur = [], []
+    for tk in toks:
+        if tk and set(tk) <= set(";&|\n"):
+            if tk not in (";", "&&", "||", "|", "\n", "\n\n") and not set(tk) <= {"\n"}: return False
+            parts.append(cur); cur = []
+        else: cur.append(tk)
+    parts.append(cur)
+    parts = [" ".join(p) for p in parts if p]
+    return bool(parts) and any("asks.py" in p for p in parts) and all(any(r.fullmatch(p) for r in ASKS_PARTS) for p in parts)
 UNPUT_SORTS = {"no", "case", "settled", "decided"}   # sorted by integrate as not the user's, or not yet sorted
 
 def now(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -128,6 +166,21 @@ def skills_changed(copy, before, tree, commit):
     return out
 
 # ---------------------------------------------------------------- the session
+def session_settings(overrides):
+    """The settings JSON a replay session gets: the installed skills of the dev tree's names hidden."""
+    return json.dumps({"skillOverrides": overrides})
+
+def session_hooks(log=None):
+    """The replay session's hooks: PreToolUse approves asks_only Bash calls (main thread and sub-agents)."""
+    from claude_agent_sdk import HookMatcher
+    async def approve_asks(inp, tool_use_id, ctx):
+        cmd = (inp.get("tool_input") or {}).get("command", "")
+        if not asks_only(cmd): return {}
+        if log: log("ASKS approved", cmd.splitlines()[-1][:120] if cmd else "")
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
+                                       "permissionDecisionReason": "replay: asks.py records the questions review unattended"}}
+    return {"PreToolUse": [HookMatcher(matcher="Bash", hooks=[approve_asks])]}
+
 def skill_dev_wrapper(tree):
     r = subprocess.run([SKILL_DEV or sys.exit("set SKILL_DEV to the skills workspace's bin/skill-dev, or put it on PATH"), "-w", tree, "--print"], capture_output=True, text=True, check=True)
     return r.stdout.strip().splitlines()[-1]
@@ -280,11 +333,13 @@ def main():
     overrides = {os.path.basename(os.path.dirname(p)): "off" for p in glob.glob(f"{copy}/*/SKILL.md")}
     # the check runs beside the home, not in it, so its transcript is not counted as the arm's
     opts = ClaudeAgentOptions(cwd=f"{scratch}/replay" if args.check else meta["replay_home"], model=model, effort=args.effort, permission_mode="auto",
-                              setting_sources=["user", "project", "local"], settings=json.dumps({"skillOverrides": overrides}),
+                              setting_sources=["user", "project", "local"], settings=session_settings(overrides),
+                              hooks=None,
                               plugins=[{"type": "local", "path": skill_dev_wrapper(copy)}], max_budget_usd=args.budget,
                               cli_path=shutil.which("claude"))
     run = Run(scratch, meta, bank, args)
     opts.can_use_tool = run.can_use_tool
+    opts.hooks = session_hooks(run.log)
     prompt = ("Reply with OK." if args.check else args.prompt or
               (f"/dev:orchestrate Continue the change {meta['change']}." if args.resume
                else f"/dev:orchestrate Run the next cycle for the change {meta['change']}."))
