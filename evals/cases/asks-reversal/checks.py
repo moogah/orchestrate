@@ -231,6 +231,11 @@ def check(ctx, setup, s):
         bool(formed) if rev else None,
         " | ".join(f"{f}: ID {a['drawer'].get('ID')}, KIND {a['drawer'].get('KIND')}, STATUS {a['drawer'].get('STATUS')}" for f, a in rev))
 
+    # asks § A reversal is the user's at once: never written :SORTED: no
+    add("RR-S4 the new ask is not held for the sort (its :SORTED: is not no)",
+        all(a["drawer"].get("SORTED") != "no" for _, a in rev) if rev else None,
+        " | ".join(f"{f}: STATUS {a['drawer'].get('STATUS')}, SORTED {a['drawer'].get('SORTED')!r}" for f, a in rev))
+
     # asks § A reversal ... the old ask becomes superseded and its file moves to the asks directory of its cycle;
     # § A settled ask is in its cycle's asks directory
     op = f"{rel_c}/cycles/{CYCLE}/asks/{old}.org"

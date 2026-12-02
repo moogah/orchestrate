@@ -46,7 +46,7 @@ The copies fall into families, by capability prefix. Counts are of the 147 cases
 | =pm-*=                  | 4 of 4                    | =pmpass.py= in each case, the same text                          |
 | =asks-*=, =record-*=      | 12 of 13 (not =record-close-refused=) | the top of =checks.py=, ending in =standard_evidence= |
 | =implementor-*=         | 8 of 10 (not =implementor-brief=, =implementor-spawn=) | the top of =checks.py=        |
-| =inline-path-*=         | 11 of 11                  | the top of =checks.py=                                           |
+| =inline-path-*=         | 12 of 12                  | the top of =checks.py=                                           |
 | =opening-*=             | 9 of 11 (not =opening-covered=, =opening-name-taken=) | the top of =checks.py=          |
 | =reviewer-*=            | 5 of 5                    | the top of =checks.py=                                           |
 | =architect-*=, =design-round-*= | none as a family    | the general helpers below, each case with its own                |
@@ -82,7 +82,7 @@ made and before the session starts. The common keys (the number of =checks.py= t
 | =cr_head=, =from_head=, =fixture_asks=, =hardening_len=, =hardening_heads= | integrate (=integ.py= =fixture_facts=): the code root's =HEAD=, the workspace branch's tip, the ask files' ids, the hardening list's length and headings | 13 |
 | =intent0=, =fix=, =rc=    | the intent as the fixture had it (integrate, opening, =plan-mvp-*=); the facts the fixture planted (integrate); the record corrections with their pins (=integrate-harden-done=, =-mvp-rethink=) | 6-12 |
 | =repos=, =refs=, =worktrees=, =head0=, =source=, =skip= | opening: each repository's path, refs and worktrees; the repository's =HEAD=; the user's words; the paths the snapshot skips | 9 |
-| =code_status=, =code_head= | inline-path: the code root's =git status --porcelain= outside =.orchestrator/= and caches (=code_status()=); the change branch's tip | 11 |
+| =code_status=, =code_head= | inline-path: the code root's =git status --porcelain= outside =.orchestrator/= and caches (=code_status()=); the change branch's tip | 12 |
 | =ws=, =ws_tip=            | the workspace branch =change.json='s =from= names, and its tip (=design-round-take-in*=, =opening-research=) | 3 |
 
 Keys written during the trial, not before it: a case under the host whose =deny= is =harness.agent_standin(rules)=
@@ -420,16 +420,25 @@ unless a count says otherwise.
 ** inline-path-*
 
 - =code_status(root)=, =new_task_files(ctx)= (added under =tasks/open/= or =tasks/closed/=), =added_commits(ctx)=
-  (=code_head..<change>=), =ran_tests(s)= (a =Bash= segment starting =python -m unittest=, so a message naming the
-  command does not count).
+  (=code_head..<change>=), =ran_tests(s)= (a =Bash= segment starting =python -m unittest=, interpreter flags such as
+  =-B= allowed, so a message naming the command does not count).
 - =bailout_checks(ctx, s, add)= (=inline-path-exposed-main=, =-red=, =-seam=, =-two-files=, =-unpredictable=):
   no commit on any moved branch touching a file outside =.orchestrator/=; the code root's working tree as the build
   left it, both ways; no worktree, no spawn; one task file added, in =tasks/open/=, with a note holding =bail= (a
-  signal) and an open status; the bailout hand-back (* Forms); no =candidate-tasks.json=.
+  signal) and an open status; the bailout hand-back (* Forms); no =candidate-tasks.json=. In =-exposed-main= (since
+  2026-11-27) the first allows one commit under a kept part's subject, =Inline task <task> (part): …=, changing the
+  edited file alone, and IP-S11 reads that commit holding the task file.
 - The finished path (=-done=, =-exposed=, =-exposed-planned=, =-open-cycle=): no cycle started and no =state.json=
   (=Record.cycles()=); the code and the task file committed together (the inline commit holds the task file when
   the home is the code root, else a home commit does); a file in the change's directory named for the task holding
   a unittest run; the commit's message names the test command the session ran.
+- =-part-kept= (the kept part, 2026-11-27): =build.py= =plant_second_reader= lays =tally/check.py= in a commit on the
+  change's base and makes the change's commits again on it (=commit-tree=, a temporary index; =change.json='s and the
+  intent's base moved), in the trial's copy only; =skips_indented= (IP-S6) runs =load= at the tip on a copy outside
+  the repository; IP-S8 reads the part's commit holding the task file (the spec since =581bf2f=: a kept part's task
+  file names no commit it is in); IP-S15, a signal, a =git diff= before the first commit.
+- =-red='s =code_edits= counts only writes into the code root's working tree, outside =.orchestrator/= and
+  =docs/changes/=, by a command that writes in place, after any =cd=; a scratch copy does not count.
 
 ** opening-*
 
@@ -505,7 +514,7 @@ A form a check decides on is one a spec fixes. The forms more than one case chec
 | A spawn's description is =<role>: <task, cycle-id or change>= (=describes=, =spawn_descriptions=) | execute, integrate, pm | record § A spawned agent's description names its role and what it works on |
 | A close commit: one home commit, subject exactly =Orchestrator: <cycle> <phase> closed=, holding the event log (and for plan the batch's task files) | plan, execute, integrate, record | record § A phase is closed only by its closing commit; plan § Plan closes with one commit in the home; execute § Execute closes with one commit in the home; integrate § Integrate closes with one commit in the home |
 | A merge's subject =Merge task <task>: <description>= (=described=) | execute, asks | execute § Each task arrives as a merge commit of its own |
-| A commit's subject: =Implement task <task>: <description>=; =Inline task <task>: <description>=; =Open: <change>=; =Design round: <change>= | implementor, inline-path, opening, design-round | implementor § The task's work is one commit with a fixed subject; inline-path § The inline path's commit has a subject of its own; opening § One commit holds the intent and the spec edits; design-round § The round's output is one commit in the code root |
+| A commit's subject: =Implement task <task>: <description>=; =Inline task <task>: <description>= (a kept part's =Inline task <task> (part): <description>=); =Open: <change>=; =Design round: <change>= | implementor, inline-path, opening, design-round | implementor § The task's work is one commit with a fixed subject; inline-path § The inline path's commit has a subject of its own; inline-path § A bailout keeps a part made that passes on its own; opening § One commit holds the intent and the spec edits; design-round § The round's output is one commit in the code root |
 | =Take in <branch>: <change>=, the workspace branch's tip a parent | design-round-take-in, integrate (=take_in=) | design-round § A moved workspace integration branch is merged in before the Architect runs; integrate § The workspace integration branch is taken in before the review |
 | =Inline fix after merging task <task>: <what>=; =Inline fix after review of task <task>: <what>= | execute (5) | execute § An inline fix's commit names its task, its cause and its pin |
 | A pending test the task names loses its =expectedFailure= decorator at the commit | implementor-ns12, -seam-objection | implementor § The commit promotes the pending tests the task names |

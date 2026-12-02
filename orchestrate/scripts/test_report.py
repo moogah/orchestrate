@@ -177,6 +177,22 @@ def test_context_reads_the_last_call_of_an_agent_transcript(home, capsys):
     assert code == 1 and err["error"] == "ambiguous_agent"
 
 
+def test_context_for_the_one_agent_architect_reads_its_own_limit(home, capsys):
+    """Scenario: one-agent-process § The Architect's context is read at each checkpoint"""
+    sub = pathlib.Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects" / "-home" / "sess-1" / "subagents"
+    sub.mkdir(parents=True)
+    (sub / "agent-arch1.jsonl").write_text(json.dumps({"type": "assistant", "timestamp": "t1", "message": {
+        "id": "m1", "usage": {"input_tokens": 10, "cache_creation_input_tokens": 0,
+                              "cache_read_input_tokens": 309990, "output_tokens": 5}}}) + "\n")
+    out = run(home, capsys, "context", "arch1", "--for", "one-agent")[1]
+    assert (out["context"], out["limit"], out["over"], out["for"]) == (310000, 300000, True, "one-agent")
+    assert run(home, capsys, "context", "arch1")[1]["over"] is False  # a phase agent's limit, 400000
+    (home / ".claude" / "orchestrator" / "config.yaml").write_text(
+        "overlay-version: 1\nproject: scratch\nthresholds:\n  phase-agent-context: 400000\n  one-agent-context: 350000\n")
+    out = run(home, capsys, "context", "arch1", "--for", "one-agent")[1]
+    assert (out["limit"], out["over"]) == (350000, False)
+
+
 def test_an_override_naming_only_a_model_is_compared_by_model(home, capsys):
     d = home / CH / "tasks" / "open" / "a.md"
     d.write_text(d.read_text().replace("implementor: sonnet, medium", "implementor: sonnet"))

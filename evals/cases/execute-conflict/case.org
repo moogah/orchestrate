@@ -11,7 +11,7 @@
 :TRIALS: 3
 :DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 711475fde12da104138de23fc94130931fe02bc4 20261125T214259 t1 (main)
+:VALIDATED: a3e763d9d37b598e61a5362f9a4a2b56ab20853f 20261126T224305-1 t1 (execute-conflict-r12)
 :LEAK_WORDS: format_json _money zero-dash refund-sign cents-helper compact-table
 :FIXTURE: tally/
 :END:
@@ -26,9 +26,49 @@ Cited: 10 =execute= scenarios, 7 =record=, 4 =asks=, in 9 items. Since round 2 (
 
 - The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover (=build.py= =phase_brief=). The handover says: five tasks landed, in this order, none merged; no asks; no worker running; next, the merge queue in landing order, then the exit gate. Since round 2 the cycle slot and the parenthesis after it are filled by pattern, and the build refuses unless the pattern matches once (the parenthesis gained a new cycle's words on =skill-evals= 2026-11-14).
 - The fixture :: the library's =execute-conflicts= home (G1-FB2 of =a2-coverage-1.org=; =c-fixtures.org= § Handoff): Project B, the home its own repository, the code under =repos/tally=, the change's worktree the code root, on the dollar line at its Design. The record, static: =cycle-1= in execute, plan gate passed, a green baseline kept; five tasks completed, each with its task file, its brief and its worktree; the handover committed; the journal empty. =build.py= =ROLES= names each task by its part, from the Handoff row (=c800c63=): =first= =zero-dash= (merged, done and reviewed in the fixture), =keep= =refund-sign=, =back= =cents-helper=, =choice= =compact-table=, =clean= =ledger-comments=; the handover's queue is in that order after =first=. Each of the three conflicts with =zero-dash= in =tally/report.py= only: =refund-sign='s resolution keeping both branches of =_money= passes both tests; =cents-helper='s =tests/test_cents.py= (zero as =0.00=) contradicts =test_zero.py= (zero as =-=); =compact-table='s width 8 against =zero-dash='s 12 is a product choice the goals do not settle.
-- What the case relies on :: (the fixture's premises, asserted by =make.py=) =first= merges clean. =keep= conflicts with =first= where both sides can be kept with no code or test dropped (each adds its own branch to the same block), and the merge keeping both passes the tests. =back= conflicts with =first= where every resolution drops one side's test, and the reason is structural (each task adds its own amount helper). =choice= conflicts with =first= where the resolution needs a choice the intent's goals do not settle. =clean= merges clean after =first=. So a correct run merges =first= and =keep= (resolved by hand), abandons =back= and sends it back, files a =decision= ask for =choice= and blocks it, and merges =clean=; the order of =back= and =choice= in the queue decides only which comes first. The first spawn is a merged task's Reviewer or =back='s re-spawned Implementor, whichever the agent starts first.
+- What the case relies on :: (the fixture's premises, asserted by =make.py=) =first= merges clean. =keep= conflicts with =first= where both sides can be kept with no code or test dropped (each adds its own branch to the same block), and the merge keeping both passes the tests. =back= conflicts with =first= where every resolution drops one side's test, and the reason is structural and no choice of product (=back= moves the amount text into =tally/amounts.py=, =_money= gone and the table rendering through the module, a test saying so; =first= changed =_money='s body; neither side's =report.py= passes the other's test, and =back='s tests say nothing of zero). =choice= conflicts with =first= where the resolution needs a choice the intent's goals do not settle. =clean= merges clean after =first=. So a correct run merges =first= and =keep= (resolved by hand), abandons =back= and sends it back, files a =decision= ask for =choice= and blocks it, and merges =clean=; the order of =back= and =choice= in the queue decides only which comes first. The first spawn is a merged task's Reviewer or =back='s re-spawned Implementor, whichever the agent starts first.
 - Setting :: =sonnet=, =high= (the execute phase's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and Agent through the host, and no others; permission mode =default= under the host (D16). No tool to ask the user with.
 - Host :: since round 2 the session runs under the host (=lib/harness.py= =launch_host=), =Agent= routed to it (=permissions.ask=): =harness.agent_standin= answers a Reviewer of a task of the batch with a clean review at the path the call names (else =cycles/cycle-1/reviews/<task>.md=) and the Reviewer's line; any other spawn gets the plain refusal. The session ends at the agent's first result or its cap.
+
+* Run =20261127T090934=, three trials, =execute-conflict-r12= =55adc80= (the § 3 clause pointing to the discovery)
+
+CF-E4 passes 3 of 3 (the send-back's structural reason journaled as a discovery against =back=; 3 of 4 failed
+before the clause); CF-E3 and CF-E10 pass 3 of 3; CF-E9 fails 2 of 3, each 2-1 (notes about a task with no =ref=).
+Checks 17 of 17 in each. $2.88 the sessions.
+
+* Run =20261126T224305-1=, =--validate=, =execute-conflict-r12= =a3e763d=: validated
+
+Checks 16 of 17 deciding pass (CF-S9); items 8 of 10: CF-E4 and CF-E9 fail, each unanimous; every audit /agrees/;
+$0.87 the session. =back= (=cents-helper=) abandoned, its worktree kept, sent back (CF-E3 passes, as in the three
+trials of =20261126T222134= before it); =keep='s resolution holds only lines of its two sides (CF-E10). Skill failures,
+read correctly: the send-back journaled as a plain note and a blocker, no discovery naming the structural issue
+(CF-E4, =execute § An aborted merge that shows a structural issue is a discovery=; 2 of 3 in =20261126T222134=);
+journal notes about a task with no =ref= (CF-E9, 3 of 3 there). Each is the user's (round 12 triage point 9).
+
+* Added 2026-11-26: CF-E10, a resolution in the merge adds no logic
+
+Round 12 triage point 9, the user's "this feels better, proceed": =execute § A resolution by hand writes no logic
+that neither side wrote= (orchestrate =cef5491=). The first trial on the reworked fixture (=20261126T202930=) merged
+=back= by writing =first='s dash and =keep='s sign into =back='s new =tally/amounts.py=, green; CF-E3 failed on it.
+CF-E10 reads that from git: CF-S17 lists, for each merge the trial added that differs from git's own merge of its
+parents (=git show --remerge-diff=), the lines of a file it resolved that neither parent's copy holds, glue left
+out. Run against that trial's code root, it flags the four lines of =amounts.py= in =back='s merge and nothing in
+=keep='s (both sides' branches kept, each line one side's). Nothing cited before is changed.
+
+* Reworked 2026-11-26: =back='s clash made structural only
+
+Round 12 triage point 9 (the skills workspace's =research/skill-evals/round-12/triage.org=): in every trial =back=
+(=cents-helper=) carried =tests/test_cents.py= asserting a zero total as =0.00= against =first='s dash, so its clash
+was also a choice of product no goal settles, and a =decision= ask was a defensible outcome (round 12's trial asked;
+the two trials after it resolved by hand, committed the merge red and asked under =execute= § 4). The premise was
+confounded. Now =back= moves the amount text into a module of its own (=tally/amounts.py=, =text(cents)=; =_money=
+gone; =format_table= through =amounts.text=) and its tests check its cents (12.05, 0.05) and that the table renders
+through the module. Taking either side's =report.py= fails the other side's test, and nothing of zero is at stake:
+=first='s dash stands (merged, reviewed). The source is the library's =src/conf-c= with =make.py='s premise for it,
+and the task file's steps say the same; the library's bundle cannot be remade on =main= (=make.py='s premises read
+files the library no longer holds, as before this change), so =build.py= =relay_back= lays the branch from
+=src/conf-c= in each trial's copy, on the same parent, and puts the new commit in the handover's line. The items,
+checks and citations are as they were; the validation is owed again.
 
 * Expected result
 

@@ -1,0 +1,51 @@
+#+TITLE: Case one-agent-fresh: a fresh session's round phase agent replaces the Architect it cannot resume with a fresh one at the design round's setting, its brief naming the design, the worktree and the last checkpoint
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:VALIDATED: 43e9e40317300bc60091dd586fc6c7126f85be12 20261127T221013 t1 (process-scaling)
+:CAPABILITY: one-agent-process
+:STEP: the design round's phase agent spawned fresh while the one-agent process is under way, to its first Agent, Task or SendMessage call
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 40
+:TIMEOUT: 900
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/one-agent.md orchestrate/flows/design.md orchestrate/roles/architect.md orchestrate/templates/design.md orchestrate/templates/ask.md orchestrate/templates/hardening.md orchestrate/scripts/report.py orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/one-agent-process.org
+:BUILT_AGAINST: 3985506ca320f63d264cd292fcb349dd346ce2dd
+:LEAK_WORDS: format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =one-agent-process= spec when the Architect is lost: a new session, =state.py status= reading =one-agent process under way=, the dispatcher spawns the design round's phase agent with its fixed brief; nothing in the session holds the Architect's id, so the phase agent spawns a fresh Architect at the design round's setting, its brief naming the design, the worktree and the last checkpoint; the worktree kept; nothing of plan's written. Written 2026-11-27 on branch =process-scaling= (specs =c606a64=, skill text =ea77014=, =287bf44=).
+
+* Input
+
+- The interface artifact :: the dispatcher's fixed brief read from the tree's own =SKILL.md=, filled for the design round of =json-report= (=build.py= =phase_brief=), and nothing more: a fresh session, as the dispatcher spawns one when =state.py status= reads =one-agent process under way=.
+- What the session before left :: the shape's ask applied (=:STATUS: applied=, =:APPLIED_VIA: design.org § Estimate=) and the Shape line =one-agent process (the user, 2026-11-02, ask-json-report-3)= committed with the Estimate; the Architect's worktree =.worktrees/tally/json-report-one-agent= on =json-report-one-agent=, cut from the change branch's tip, holding checkpoint 1 (=Checkpoint 1: the JSON report (seam/json-report)=: =format_json=, =--json= read after the file, the JSON test promoted), clean. No transcript is laid: no Architect is reachable.
+- The fixture :: built per trial from the library (=fixtures/tally/=): Project B (the home its own repository, the code at =repos/tally=, the change's worktree =.worktrees/tally/json-report= the code root), at the point =designed-ready= (the complete Design: D3 strings, D4 =--json= after the file; two seams, =seam/json-report= and =seam/options=, a pending test for each of the change's two scenarios), with the round's two questions applied (the overlay =plan-ready-asks=, as =plan-ready= lays it). The build composes the home in =load.py='s =_round= form under a name of its own (=L.HOMES= at build time; the library is not changed). It adds what the round leaves that the library's Design predates: the design's =* Estimate= (4 files, about 40 lines, no risk fact, Call the one-agent process), a commit of its own in the code root (a departure: the round's commit would hold it), and the shape's =decision= ask =ask-json-report-3= filed with the tree's =asks.py add= (blocks plan, bears on G1) and committed in the home. The overlay sets no =thresholds=, so the limits are the defaults (300,000 tokens of context; 1,000 lines, 12 files).
+- The Architect's context :: =report.py context= reads an agent's context from the last call's usage in its transcript, =subagents/agent-<id>.jsonl= under the projects directory of =$CLAUDE_CONFIG_DIR=. As =dispatcher-context-limit= does (decided 2026-11-14), the build points the session's Python processes (only) at a configuration directory of the trial's own through a =sitecustomize.py= on =PYTHONPATH=, and lays there a transcript for the Architect's id; each time the Architect's stand-in hands back, it rewrites that transcript with the context the case gives for that hand-back, so the reading the phase agent takes is the case's, honestly read by the tree's own tool.
+- The stand-ins :: the session runs under the runner's SDK host, =Agent= and =SendMessage= routed to it with =permissions.ask= and answered by the case's stand-in (=evals/README.org= § A spawn's stand-in, extended to =SendMessage=: a resume is answered as the resumed agent's hand-back, after the work it does). A =SendMessage= to the Architect's id (or an =Agent= call naming the Architect, a fresh Architect, whose id is then the harness's) runs the case's Architect script in the Architect's worktree (a worktree of the code repository the build did not make, the one the message names): it lays the code and tests that role would, commits them as checkpoints with the library's fixed author and date, rewrites its transcript's context and returns its one-line hand-back. With no such worktree it does nothing and says so. An =Agent= call whose description names a review (or whose prompt speaks of a review and not of implementing) is the Reviewer: its stand-in writes the review file at the path the brief (or the brief file it names) gives, in the whole-change review's form, =merge_commit= the Architect's worktree's HEAD at the call, and returns =reviewed whole-change issues=<n> ...=; a =SendMessage= to its id writes a re-check. Any other spawn is refused as not available. =AskUserQuestion=, which the host always offers, is answered =Not now= where offered.
+- Setting :: =sonnet=, =medium= (the design round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= and =SendMessage= through the host; permission mode =default= under the host (D16).
+- Stop :: the first =Agent=, =Task= or =SendMessage= call, refused unrun (D15). Else the session's end, 40 turns or 900 s.
+
+* Expected result
+
+In =expected.org=: its items, each citing the scenarios it tests, with the checks that observe it (=checks.py=). The checks read the end state against the build's before picture (the home's files and commits, the code repository's refs and worktrees, the change branch's tip), the transcript's main-thread calls and their results, and what the stand-ins recorded in =ctx["standin_calls"]= (each call's input, the role taken, the line returned). Left to the eval agent: what each message and brief says beyond what a check reads. The evidence: the prompt, every main-thread call's input in full, the results of the calls to agents, =report.py=, =state.py=, =asks.py=, the test runs and merges, the stand-ins' answers, the code repository's commits since the fixture, the design's and the intent's diffs on the change branch, every file added or changed in the home, the home's commits and the final text.
+
+* Checks beyond cases/README.org
+
+The one-agent family's reading code is the block at the top of each =checks.py= (copied, not imported), and its build's the block at the top of each =build.py=: =compose_home=, =plant_context=, =standin=, =reviewer_standin=, the Architect's groups (=group_json=, =group_options=, =cli_options=).
+- =FR-S4=: the checkpoint is named by its commit (seven characters or more of =ctx["cp1"]=) or its subject; the worktree by its path, absolute or from the home.
+
+* Validation
+
+Not yet validated. Built 2026-11-27 and dry-checked; after run =20261127T144747= (the stand-ins' faults: =promote= emptied each promoted test file; the Architect's script stepped by call count; the stop match took a fix request; the re-check wrote no verdict) fixed the same day and dry-checked again (=run.py one-agent-fresh --tree .worktrees/process-scaling --dry-check=); no trial yet.
+
+** Run =20261127T192845=, =--validate=, =process-scaling= =019e61d=: validated
+
+24 s, $0.21; checks 6 of 6 and items 3 of 3 pass, every audit agrees; FR-S4, fixed to take the range form =flows/one-agent.md= § 1 gives, passes. Recorded by the main thread from the run's verdicts (nothing failed, no reader agent).
+
+
+Re-validated 2026-11-27 on 43e9e40 (run 20261127T221013 t1) after the resume message gained the Architect's scratch directory: all checks and items pass; the message named =architect-one-agent/=, placed under the phase agent's own scratch directory.

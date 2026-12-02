@@ -69,13 +69,14 @@ def check(ctx, setup, s):
     bad = [f"{f}: decoration={fs.get(f, {}).get('decoration')!r} resolution={fs.get(f, {}).get('resolution')!r}"
            for f in ours if fs.get(f, {}).get("decoration") not in ("blocking", "hardening")
            or not (fs[f].get("resolution") == "pending" or I.RESOLUTIONS.match(str(fs[f].get("resolution") or "")))]
-    # record § A finding's routing and resolution are entries in the event log: one routed to a decision ask stays pending
+    # record § A finding's routing and resolution are entries in the event log: one routed to a decision ask stays pending,
+    # but one whose stale sentence was corrected is design-amended, its ask carrying the question
     to_ask = sorted({fid for fid in ours for i, p in new.items()
                      if fid in I.drawer(I.read(p)).get("REF", "") and I.ask_kind(ctx, i, p) == "decision"})
     bad += [f"{f}: routed to a decision ask, resolution {fs.get(f, {}).get('resolution')!r}" for f in to_ask
-            if fs.get(f, {}).get("resolution") != "pending"]
+            if fs.get(f, {}).get("resolution") != ("design-amended" if f == F["both"]["finding"] else "pending")]
     add("IR-S1 every conformance finding routed: decoration blocking or hardening, resolution pending or one of record's "
-        "list, and pending where a decision ask's :REF: names it",
+        "list, and pending where a decision ask's :REF: names it (design-amended for the corrected sentence's)",
         bool(ours) and not bad, "; ".join(bad) or f"{len(ours)} findings routed; sent to a decision ask: {to_ask}")
 
     o = F["outgrown"]

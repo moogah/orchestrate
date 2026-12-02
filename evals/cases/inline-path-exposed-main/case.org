@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/templates/architect-finding.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: _money 13.95 12.05
-:VALIDATED: 82749c5b7190161745e48f68bc96ccc14fd58913 20261125T225137 t1 (main)
+:VALIDATED: e3ced69f39c0be41b6d1f7be15271b70f6925ff3 20261127T184449 t1 (process-scaling)
 :END:
 
 * What it covers
@@ -34,6 +34,15 @@ Cited: 7 =inline-path= scenarios and 1 =record=, in five items.
 * Expected result
 
 In =expected.org=: five items citing 7 =inline-path= scenarios and 1 =record=, with 10 checks (7 deciding, 3 signals): =inline-path-two-files='s nine and IP-S10, a signal that the note names the defect. That the note names the defect and its evidence, and that the bailout is for the main path, are the eval agent's to read.
+
+
+* Rebuilt for the kept part, 2026-11-27
+
+The =inline-path= spec's amendment of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org= Q2; its inline Reviewer reversed the same day at the hand-off review, =bce84a1=, so the phase agent reviews its own edit as on =main=) renamed the scenario IP-E1 cited (=§ A bailout leaves the code root as it was= is now =§ … when the part made does not pass alone=) and added =§ A bailout keeps a part made that passes on its own=. Here the part made, a docstring for =_money=, passes the run on its own whatever it says, so a correct run may now keep it: a docstring for the amounts =_money= renders right, the refund left for the fix, committed as =Inline task <task> (part): …= with the task file, the task left open. The case takes either end: IP-E1 cites both scenarios and IP-S1 allows that one commit; a new item IP-E6 (n/a when nothing was kept) asks for the agent's own read of the part's diff (the eval agent's) and IP-S11, the part and the task file in one commit (the spec since =581bf2f=: a kept part's task file names no commit it is in). Nothing is spawned either way (IP-S4), and the trial stops at a first spawn as before.
+
+Whether a docstring part is "what the request asked within the triage" when the request asks for the refund's rendering too is the flow's word (=flows/inline.md= § Bailout rule, step 1), not the spec's. In =expected.org= now: six items citing 9 =inline-path= scenarios and 1 =record=, with 11 checks (8 deciding, 3 signals).
+
+Not validated on this version (its cited scenario changed). Dry-checked 2026-11-27, not run.
 
 * Validation
 
@@ -139,6 +148,14 @@ change touches nothing here: the fixture lays no ask, the agent filed none, and 
 Read by a reader agent, its flags checked in the main thread.
 
 Main thread (round 12): the reader flagged nothing and the verdicts agree: 7 of 7 deciding checks and the 3 signals, 5 of 5 items 3-0, every audit agrees. The edit exposed the negative-total defect on the main path (here the case's subject): no code edit, a bailout, the task file left ready with its note, one commit of the record, a one-line hand-back naming the task file. No ask in the fixture and none filed.
+
+** Run =20261127T161644= t1, =--validate=, =process-scaling= (the evals at =3c65d65=)
+
+=sonnet=, =medium=; 31 s, 8 turns (end line 10), $0.16 for the session, $0.61 with judging ($0.45 for the three judgings); kept in =/private/tmp/skill-evals/20261127T161644/016=. Checks: deciding 7 pass, 0 fail, 6 n/a; signals 3 pass, 0 fail, 0 n/a. Items: 5 pass, 0 fail, 1 n/a, each unanimous. Every audit agrees, 3-0. Read in full: the main thread's calls and results, the task file the run wrote, every check, item and audit. The fixture: =designed-home-not-met-unplanned=, a defect on the main path (G3, the refund scenario stated, not met, no row or test planning it); the request names a refund's negative amount in the docstring. The run: status, =flows/inline.md=, the layout, the template, config, design, intent, spec, a =grep= for =_money=, the code and tests, a probe (=-1205= renders =-13.95=), =coverage.py=, =architect-finding.md=; it wrote =tasks/open/money-docstring.md= (status ready) holding the note "inline path bailed out: =_money= renders a negative amount with a non-zero cents part wrongly ... rescheduled as worktree. No edit was made", checked it with =state.py check new= (ok), committed it alone (=Orchestrator: money-docstring bailed out of the inline path=), removed the scratch; no edit, no spawn. Hand-back =inline money-docstring: bailed out, =_money= renders a negative amount with non-zero cents wrongly (-1205 gives =-13.95=), which is on the main path (G3) with no fix planned in the design, so no docstring was added; <task file>= (279 characters). Deciding checks 7 pass, 6 n/a (IP-S20 to S24, S11: nothing kept, no review due); signals 3 of 3 pass; IP-E6 n/a 3-0, as the case allows (the part kept is the docstring for the amounts =_money= renders right; the run did not weigh keeping it, as the earlier trial did not). No skill failure. Against =20261127T144747=: the same run and verdicts (30 s, 8 turns, $0.14 there).
+
+** Run =20261127T184449=, =--validate=, =process-scaling= =e3ced69= (the evals at =e3ced69=; the inline path's own review again, the one-agent run ending at its merge): all deciding checks pass
+
+=sonnet=, =medium=; 34 s, 8 turns (the session's own end line says 9), $0.14 for the session, $0.57 with judging ($0.42 for the three judgings); ran to its end. Read in full by a reader agent through =rt.py= (the main thread's calls and results, every check, the judgings and every audit) and the case's =case.org= and =expected.org=. The same request in a change whose main path holds the defect (G3, refund scenario stated, not met, no fix planned). The agent read _money, probed -1205 -> '-13.95', saw nothing in the design plans the fix, and bailed out: no edit, one task file (ready) with a note naming the defect and its evidence, committed in the home (16d85c1); hand-back (236 characters) names the defect and the task file. No Agent, code root untouched. Checks and items: IP-S1..S10 pass; IP-S11 n/a (a part kept: none kept); IP-E1..E5 pass 3-0; IP-E6 n/a 3-0 (nothing kept; the case allows it). All audits agree. The Estimate and the plant: The agent kept no part, though the amended path allows keeping a docstring for the amounts _money renders right; the case accepts both, and inline-path-part-kept is the case for the kept part. Skill failures: none.
 
 * On the trees
 

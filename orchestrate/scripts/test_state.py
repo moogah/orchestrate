@@ -289,6 +289,41 @@ def test_the_main_path_end_calls_for_the_mvp_decision(home):
     assert code == 1 and err["error"] == "mvp_decision_due"
 
 
+@pytest.mark.parametrize("status,ask_answer,stage", [
+    ("divergent 2026-11-20 ask-cycle-1-1", "rethink", "rethink"),
+    ("reconciled 2026-11-20 abandon", None, "abandoned"),
+])
+def test_an_answer_that_takes_the_change_off_its_main_path_is_no_main_path_end(home, status, ask_answer, stage):
+    """record § A change the user's answer took off its main path asks for no MVP decision (round 12 triage
+    point 8, R3-4): after rethink or abandon, status does not read 'main path ended'."""
+    cycle = started(home)
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    for phase in ("plan", "execute", "integrate"):
+        home.close(cycle, phase)
+    home.handshake(cycle)
+    home.intent(status=status)
+    if ask_answer:
+        home.ask("ask-cycle-1-1", status="applied", options=("harden", "rethink", "stop"), answer=ask_answer)
+        settled = home.dir / "cycles" / cycle / "asks"  # an applied ask is settled in its cycle's asks/
+        settled.mkdir(parents=True, exist_ok=True)
+        (home.dir / "inbox" / "ask-cycle-1-1.org").rename(settled / "ask-cycle-1-1.org")
+    out = home.ok("status")
+    assert out["stage"] == stage and "MVP decision" not in out["next"].replace("no MVP decision", "")
+    code, _, err = home.run("cycle", "start")
+    assert code == 1 and err["error"] == "not_ready" and stage in err["message"]
+
+
+def test_a_divergent_line_without_a_rethink_answer_is_read_as_before(home):
+    """A goal-drift ask still open leaves the stage to the other rules."""
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    home.intent(status="divergent 2026-11-20 ask-cycle-2-1")
+    home.ask("ask-cycle-2-1", options=("revise", "split", "abandon", "continue"))
+    assert home.ok("status")["stage"] == "main path ended"
+
+
 def _critical_candidate(name="c", critical=True):
     return {"name": name, "source": "arch-cycle-0-1", "discovered_by": "architect", "critical": critical,
             "quote": "q"}
@@ -652,13 +687,13 @@ def test_a_bearing_the_record_no_longer_holds_keeps_integrate_from_its_gate(home
 PATTERNS = [
     {"label": "brief-names-prose", "asks_for": "standard", "role": "implementor", "shown_by": ["rev-1", "rev-2"],
      "words": "Name in your report each sentence of prose your change makes untrue."},
-    {"label": "ledger-total-check", "asks_for": "standard", "seam": "seam/a", "shown_by": ["a", "arch-cycle-1-1"],
+    {"label": "ledger-total-check", "asks_for": "standard", "seam": "seam/a", "shown_by": ["a", "rev-2"],
      "words": "Check the total against the ledger's last line."},
     {"label": "parse-dates-once", "asks_for": "work", "task": "b", "files": ["a.py"], "shown_by": ["rev-1", "rev-3"],
      "words": "Dates are parsed in three places; one parser would do."},
     {"label": "no-task-for-it", "asks_for": "work", "task": None, "files": [], "shown_by": ["rev-1", "rev-3"],
      "words": "No test covers the empty ledger."},
-    {"label": "rounding-rule", "asks_for": "question", "shown_by": ["arch-cycle-1-1", "arch-cycle-1-2"],
+    {"label": "rounding-rule", "asks_for": "question", "shown_by": ["a", "rev-1"],
      "words": "Three cases at seam/a round differently.", "question": "Which rounding holds at seam/a?",
      "bears_on": "cap § A thing happens", "options": ["half-up", {"label": "banker's"}],
      "recommendation": {"option": "half-up", "why": "the spec's examples use it"}},
@@ -674,6 +709,8 @@ PATTERNS = [
 
 def _integrating(home):
     cycle = _executed(home)
+    for r in ("rev-1", "rev-2", "rev-3", "rev-4"):  # review files the patterns' shown_by names
+        home.review(cycle, r, "0" * 40)
     home.close(cycle, "execute")
     home.handshake(cycle)
     home.ok("assert", "open_tasks_refined_against_handshake", "--by", "orchestrator")
@@ -689,7 +726,7 @@ def test_integrate_does_not_pass_its_gate_without_the_cycles_patterns(home):
     assert check(home.gate("integrate"), "patterns_written")["ok"] is True
     home.patterns(cycle, PATTERNS)
     g = home.gate("integrate")
-    assert check(g, "patterns_written")["ok"] is True and g["passes"] is True
+    assert check(g, "patterns_written")["ok"] is True and g["passes"] is True, [c for c in g["checks"] if not c["ok"]]
 
 
 def test_a_cycle_that_merged_nothing_owes_no_patterns(home):
@@ -750,6 +787,18 @@ def test_a_standard_that_rewords_a_standing_one_names_it_and_where_it_stands(hom
     home.patterns(cycle, [{**PATTERNS[index], **change}])
     c = check(home.gate("integrate"), "patterns_written")
     assert c["ok"] is False and problem in c["reason"]
+
+
+def test_a_shown_by_id_the_change_does_not_hold_keeps_integrate_from_its_gate(home):
+    """record § Integrate's gate checks the cycle's patterns file: each id a pattern is shown by is a task,
+    a finding or a review the change holds, by its name, its id or a path to its file (round 12 triage point 6)."""
+    cycle = _integrating(home)
+    home.patterns(cycle, [{**PATTERNS[1], "shown_by": ["rev-1", "whole-change-cycle-1"]}])
+    c = check(home.gate("integrate"), "patterns_written")
+    assert c["ok"] is False and "'whole-change-cycle-1' is no task, finding id or review" in c["reason"]
+    assert "rev-1" not in c["reason"]
+    home.patterns(cycle, [{**PATTERNS[1], "shown_by": [f"cycles/{cycle}/reviews/rev-1.md#1", "reviews/rev-2"]}])
+    assert check(home.gate("integrate"), "patterns_written")["ok"] is True
 
 
 def test_a_label_named_twice_is_out_of_form(home):
@@ -987,6 +1036,38 @@ def test_a_design_whose_seams_section_is_one_line_is_designed(home):
     assert home.ok("status")["stage"] == "designed, no cycle open"
     (home.record / "design.org").write_text("#+TITLE: chg: design\n\n* Seams\n\n* Open Questions\n")
     assert home.ok("status")["stage"] == "intent, no design"
+
+
+def test_a_one_agent_change_not_yet_at_its_mvp_resumes_the_design_round(home):
+    """Scenario: record § A one-agent change not yet merged resumes the design round"""
+    home.designed()
+    d = home.record / "design.org"
+    body = d.read_text()
+    est = ("* Estimate\n- Footprint :: 3 files, about 120 changed lines\n"
+           "- Call :: one-agent process\n\n")
+    d.write_text(body.replace("* Seams", est + "* Seams", 1))
+    assert home.ok("status")["stage"] == "designed, no cycle open"  # the Call alone: the shape's ask waits
+    d.write_text(body.replace("* Seams", est + "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
+    out = home.ok("status")
+    assert out["stage"] == "one-agent process under way" and out["next"].startswith("the design round")
+    d.write_text(body.replace("* Seams", est + "- Shape :: multi-agent process (2026-11-27: the run stopped)\n\n"
+                              "* Seams", 1))
+    assert home.ok("status")["stage"] == "designed, no cycle open"
+    d.write_text(body.replace("* Seams", est.replace("one-agent process", "multi-agent process (over the limit of 12 files)")
+                              + "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
+    assert home.ok("status")["stage"] == "one-agent process under way"
+
+
+def test_a_merged_one_agent_change_goes_to_integrate(home):
+    """Scenario: record § A merged one-agent change goes to integrate"""
+    home.designed()
+    d = home.record / "design.org"
+    d.write_text(d.read_text().replace("* Seams", "* Estimate\n- Call :: one-agent process\n"
+                                       "- Shape :: one-agent process (the user, 2026-11-27)\n\n* Seams", 1))
+    assert home.ok("status")["stage"] == "one-agent process under way"
+    git(home.wt, "commit", "-q", "--allow-empty", "-m", "Merge one-agent process: chg")
+    out = home.ok("status")
+    assert out["stage"] == "one-agent process merged" and out["next"].startswith("integrate")
 
 
 def test_a_seamless_change_passes_the_seam_check_with_tasks_citing_none(home):
@@ -1361,3 +1442,85 @@ def test_a_change_with_no_mvp_decision_passes_the_done_check(home):
 def _not_owed(home):
     g = home.gate("integrate")
     return check(g, "done_step_made")["ok"] is True and "advice" not in g
+
+
+# -- integrate § 1: the cycle's conflicts, read from git
+
+def _branch(home, name, text):
+    """A task branch off chg writing `shared.txt`, the file the tasks clash on."""
+    home.n = getattr(home, "n", 0) + 1
+    branch = f"task-{name}-{1793000000 + home.n}"
+    git(home.wt, "checkout", "-q", "-b", branch, "chg")
+    (home.wt / "shared.txt").write_text(text)
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", f"{name}: work")
+    git(home.wt, "checkout", "-q", "chg")
+    return branch
+
+
+def _merge_by_hand(home, name, branch, text):
+    subprocess.run(["git", "-C", str(home.wt), "merge", "-q", "--no-ff", "-m", f"Merge task {name}", branch],
+                   capture_output=True)
+    (home.wt / "shared.txt").write_text(text)
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", f"Merge task {name}: by hand")
+    return git(home.wt, "rev-parse", "HEAD")
+
+
+def _conflicted_cycle(home):
+    cycle = started(home)
+    (home.wt / "shared.txt").write_text("base\n")
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", "shared")
+    for t in ("first", "keep", "back", "clean"):
+        home.task(t)
+        home.brief(cycle, t)
+    first, keep, back = (_branch(home, t, f"{t}\n") for t in ("first", "keep", "back"))
+    git(home.wt, "merge", "-q", "--no-ff", "-m", "Merge task first", first)
+    return cycle, keep, back
+
+
+def test_a_conflict_resolved_in_the_merge_is_listed_with_its_other_side(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle, keep, _ = _conflicted_cycle(home)
+    sha = _merge_by_hand(home, "keep", keep, "first\nkeep\n")
+    home.merge("clean")
+    out = home.ok("conflicts", "--cycle", cycle)["conflicts"]
+    assert [(c["task"], c["how"], c["commit"], c["files"], c["other_tasks"]) for c in out] == [
+        ("keep", "in-merge", sha, ["shared.txt"], ["first"])]
+    assert out[0]["see"].endswith(f"show --remerge-diff {sha[:12]}")
+
+
+def test_a_conflict_resolved_in_the_rework_is_listed_from_the_task_branch(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle, _, back = _conflicted_cycle(home)
+    home.ok("blocker", "back", "merge-conflict")
+    git(home.wt, "checkout", "-q", back)
+    subprocess.run(["git", "-C", str(home.wt), "merge", "-q", "chg"], capture_output=True)
+    (home.wt / "shared.txt").write_text("first\nback\n")
+    git(home.wt, "add", "-A")
+    git(home.wt, "commit", "-q", "-m", "back: merge chg")
+    resolved = git(home.wt, "rev-parse", "HEAD")
+    git(home.wt, "checkout", "-q", "chg")
+    git(home.wt, "merge", "-q", "--no-ff", "-m", "Merge task back (rework)", back)
+    out = home.ok("conflicts", "--cycle", cycle)["conflicts"]
+    assert [(c["task"], c["how"], c["commit"], c["other_tasks"]) for c in out] == [
+        ("back", "in-rework", resolved, ["first"])]
+
+
+def test_a_task_sent_back_whose_resolution_git_does_not_hold_is_listed(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle, _, _ = _conflicted_cycle(home)
+    home.ok("blocker", "back", "merge-conflict")
+    out = home.ok("conflicts", "--cycle", cycle)["conflicts"]
+    assert [(c["task"], c["how"], c["commit"]) for c in out] == [("back", "sent-back", None)]
+
+
+def test_a_cycle_of_clean_merges_lists_no_conflict(home):
+    """record § A cycle's conflicts are read from git."""
+    cycle = started(home)
+    for t in ("a", "b"):
+        home.task(t)
+        home.brief(cycle, t)
+        home.merge(t)
+    assert home.ok("conflicts", "--cycle", cycle)["conflicts"] == []

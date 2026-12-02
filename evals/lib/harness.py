@@ -96,7 +96,10 @@ def materialize_tree(tree, dest):
     n = 0
     for old in INSTALL_NAMES:
         n += rewrite(dest, old, dest.rstrip("/") + "/")
-    left = sh(["grep", "-rlIF", "/.claude/skills/", dest]).stdout.strip()
+    # Only the global install's own forms are left-overs; `<home>/.claude/skills/…`, a home's pin (README.org,
+    # home.py), is the skill's documented layout and is no path into this machine's install (round 12 triage).
+    pats = [a for old in INSTALL_NAMES for a in ("-e", old)]
+    left = sh(["grep", "-rlIF", *pats, dest]).stdout.strip()
     return {"files_rewritten": n, "install_paths_left": left.split("\n") if left else []}
 
 

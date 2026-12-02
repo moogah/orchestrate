@@ -1,6 +1,6 @@
 ---
 task_name: cents-helper
-description: Render amounts through a helper
+description: Render amounts through a module of their own
 change: json-report
 status: ready
 task_class: feature
@@ -12,7 +12,7 @@ cites_scenarios: []
 
 ## Summary
 
-Render amounts through a helper.
+Render amounts through a module of their own.
 
 ## Cited seams
 
@@ -22,8 +22,8 @@ Pressure-test: the row was written before the code existed; if the implementatio
 
 ## Implementation steps
 
-1. In =tally/report.py=, move the rendering of cents into a helper of its own, =_cents_text=, and have =_money= call it.
-2. Add a test in =tests/test_cents.py=.
+1. Move the rendering of cents out of =tally/report.py= into a module of its own, =tally/amounts.py= (=text(cents)=), the one place amounts are rendered: =_money= goes, and =format_table= calls =amounts.text=.
+2. Add tests in =tests/test_cents.py=: amounts keep their cents, and the table renders its amounts through =tally/amounts.py=.
 
 ## Verification
 

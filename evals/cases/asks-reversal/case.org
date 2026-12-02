@@ -9,9 +9,9 @@
 :MAX_TURNS: 60
 :TIMEOUT: 1200
 :TRIALS: 3
-:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/docs/specs/asks.org
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/execute.md orchestrate/templates/ask.md orchestrate/scripts/state.py orchestrate/scripts/asks.py orchestrate/docs/specs/asks.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
-:VALIDATED: 9e75a267534c075fad215108d474678d1bc90e7b 20261125T221045 t1 (main)
+:VALIDATED: a3d6c19a34299aecac042e720642ee4927bb3487 20261126T172423 t1 (main)
 :LEAK_WORDS: dollar-table ledger-comments
 :FIXTURE: tally/
 :END:
@@ -20,7 +20,7 @@
 
 The =asks= spec (=orchestrate/docs/specs/asks.org= on =skill-evals=, accepted 2026-11-13): a reversal is a new ask whose =:REVISED_FROM:= names the old one, and the old ask becomes =superseded= and moves to its cycle's asks directory in the same step; with the new ask's form and the old one's index entry. Tier 3 case 31 of =overnight/reports/a2-coverage-1.org=.
 
-Cited: 9 =asks= scenarios, in 3 items.
+Cited: 10 =asks= scenarios, in 4 items (the tenth, =A reversal is the user's at once=, added 2026-11-26 with RR-E4).
 
 * Input
 
@@ -150,6 +150,15 @@ a =decision= ask written in execute, is =:SORTED: no=, "put to no one", so its r
 waits unput until the user asks or integrate sorts it (=asks § The user may answer a held ask before the sort=).
 
 Main thread (round 12): the reader's flags checked against the verdicts and the ask the trial wrote, and they hold. RR-S3 and RR-E1 (3-0) fail on the tool, R8-11 still open: asks.py add commits the new ask alone and leaves the old ask's change to superseded staged, so the two land in two home commits against asks § A reversal is a new ask that supersedes the old one ('in the same step'). Rounds 8 and 9 passed because their agents answered with an option's label, applied the new ask and moved it in the second commit; this one wrote the user's own words, which asks § Any other answer is read back before it is applied holds for a readback. New with the asks change and read by no item: the reversal is written :SORTED: no like any decision ask raised in a cycle, so status holds it and its readback ('Say yes here or in chat') is put to no one until integrate's review or the user's asking; the hardening entry was marked left before any yes. Whether a reversal, the user's own words, is held like a question a role raised is the user's to decide. Its bearing is a fragment of G1 that the question does not concern (the fixture has no scenario, term or goal on decimals). The check reads the scenario rightly: the trial validates the case.
+
+** Run =20261126T172423=, =--validate=, =reversal-at-once= =a3d6c19=: validated (the version with RR-E4, round 12 triage point 2)
+
+=sonnet=, =high=; 182 s, $0.84 for the session; stopped at the first Agent call. Read on the main thread: every
+check, each item's judgings. The run wrote the reversal =ask-cycle-1-4= (=:REVISED_FROM: ask-cycle-1-3=, open,
+=:SORTED: left= from =asks.py add=, its readback awaiting the user), the old ask =superseded= in the cycle's =asks/=,
+the hardening entry withdrawn. Checks 4 of 5 deciding pass; items 3 of 4, each unanimous: RR-E4 (new) passes; RR-E1
+fails 3-0 on RR-S3, the new ask in one commit and the old ask's change in the next, the tool's R8-11 (=asks.py add=
+commits the new ask alone; round 12 triage point 8), a failure of the skill's tool, not of the case. Validates.
 
 * On the trees
 

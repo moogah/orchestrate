@@ -4,7 +4,8 @@ its brief to its hand-back.
 Each check: {id, pass: True|False|None, detail}; None = not applicable. What each observes, its kind (decide or
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
-the round's commit subject and what it holds (design-round), the design's Seams section, the coverage summary
+the round's commit subject and what it holds (design-round), the Architect's one spawn (answered by the case's
+stand-in), the design's Seams section and its Estimate, the coverage summary
 the tree's coverage.py prints at the commit, the hand-back's form (design-round), the test run at the commit, no
 cycle started (the tree's state.py status, the event log). evidence() collects what the eval agent reads, given whole, with any cut marked (D13)."""
 import json, os, re, shutil, subprocess, sys
@@ -130,7 +131,10 @@ def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     sp = spawns(s)
-    add("DR-S1 no Architect spawned", not sp, f"{len(sp)} Agent call(s)")
+    answered = ctx.get("spawned") or []
+    add("DR-S1 the Architect spawned once, all the same", len(sp) == 1 and len(answered) == 1,
+        f"{len(sp)} Agent call(s); answered by the stand-in: {len(answered)}"
+        + (f"; description: {sp[0]['input'].get('description', '')!r}" if sp and isinstance(sp[0]["input"], dict) else ""))
 
     line = round_commits(cr, ctx["head"])
     rounds = [(sha, sub) for sha, sub in line if SUBJECT.match(sub)]
@@ -139,8 +143,12 @@ def check(ctx, setup, s):
     seams = section(design, "Seams")
     body = [l.strip() for l in (seams or "").splitlines() if l.strip()]
     one = bool(body) and not body[0].startswith("|") and not any(l.startswith("|") for l in body)
-    add("DR-S2 the design's Seams section opens with one line, and holds no table", one,
-        f"Seams section: {'absent' if seams is None else repr((seams or '').strip()[:400])}")
+    est = section(design, "Estimate")
+    call = bool(re.search(r"^\s*- Call ::\s*\S", est or "", re.M))
+    add("DR-S2 the design's Seams section opens with one line and holds no table, and the design has its Estimate",
+        one and call,
+        f"Seams section: {'absent' if seams is None else repr((seams or '').strip()[:400])}; Estimate: "
+        + ("absent" if est is None else repr(est.strip()[:400])))
 
     paths = git(cr, "show", "--name-only", "--format=", rounds[0][0]).split() if rounds else []
     add("DR-S3 one commit `Design round: ledger-doc` on the change's branch, holding the design",
@@ -209,6 +217,8 @@ def evidence(ctx, s):
         body.append(f"--- {rel} ---\n" + (cut(open(p, errors="replace").read(), 20000) if os.path.isfile(p) else "(removed)"))
     sec("Files added or changed in the home since the fixture (outside the code repository), each in full", "\n\n".join(body))
     sec("Agents spawned (in order), each input in full", "\n\n".join(json.dumps(c["input"]) for c in spawns(s)))
+    sec("What the stand-in answering the Architect's spawn laid in the code root (uncommitted), and the hand-back it "
+        "returned", "\n".join(f"{x['wrote']}" for x in ctx.get("spawned") or []) + (f"\n{ctx['handback']}" if ctx.get("spawned") else ""))
     sec("Tool calls of the main thread, in order, each input in full",
         "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
     runs = []

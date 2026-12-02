@@ -1,6 +1,6 @@
 #+TITLE: integrate
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G4 and G7 applied, the hardening list's form and a prior's thought carried in, "conformance check" reworded "conformance"; the unpinned disagreement the take-in regression and the MVP's review filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (an untrue sentence the whole-change review finds is a record correction), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (the PM digest retired into the handshake, =research/skill-evals/state-layer/plan.org= F4-1); amended 2026-11-14 after acceptance (F1-3: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit names no archived state, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (integrate edits a task file's status only: adopted from the state layer, =research/skill-evals/state-layer/plan.org= R3-8); amended 2026-11-25 after acceptance (every unsorted ask is sorted by an Architect's open questions review before the cycle closes; the journal counts the outcomes), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-25 after acceptance (a standard may reword a standing one; the user: "the review can reword to be more broad"); amended 2026-11-25 after acceptance (the close commit holds the cycle review's patterns, not its files: the open questions review's file is committed with its outcomes); amended 2026-11-26 after acceptance (conformance is given each task blocked on a stand-in without proof; its finding is routed by the task that waits on it), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs)
+#+STATUS: draft 2026-11-13, extracted from the reference skill (=main= =e356da7=); at the hand-off review 2026-11-13: G4 and G7 applied, the hardening list's form and a prior's thought carried in, "conformance check" reworded "conformance"; the unpinned disagreement the take-in regression and the MVP's review filled; no gap open; accepted 2026-11-13 by the user at the hand-off review; amended 2026-11-14 after acceptance (an untrue sentence the whole-change review finds is a record correction), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (the PM digest retired into the handshake, =research/skill-evals/state-layer/plan.org= F4-1); amended 2026-11-14 after acceptance (F1-3: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit names no archived state, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (integrate edits a task file's status only: adopted from the state layer, =research/skill-evals/state-layer/plan.org= R3-8); amended 2026-11-25 after acceptance (every unsorted ask is sorted by an Architect's open questions review before the cycle closes; the journal counts the outcomes), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-25 after acceptance (a standard may reword a standing one; the user: "the review can reword to be more broad"); amended 2026-11-25 after acceptance (the close commit holds the cycle review's patterns, not its files: the open questions review's file is committed with its outcomes); amended 2026-11-26 after acceptance (conformance is given each task blocked on a stand-in without proof; its finding is routed by the task that waits on it), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs); amended 2026-11-26 after acceptance (conformance is given each conflict of the cycle's merges, read from git), from the user's decisions of 2026-11-26 (the skills workspace's =research/skill-evals/round-12/triage.org= § Point 9: "this feels better, proceed"); amended 2026-11-27 (after a one-agent run, integrate runs with no cycle), from the user's decision of 2026-11-27 (the skills workspace's =research/process-scaling/handoff.org= Q13)
 
 * Purpose
 
@@ -43,6 +43,17 @@ in use and code no longer reached; the phase agent SHALL route each finding of t
 - *WHEN* a task of the cycle was blocked because a boundary stand-in it needed has no proof
 - *THEN* the conformance Architect's input names that task's Discoveries entry and the seam it names
 - *AND* the entry is not routed by the integrate phase agent before conformance has written its finding
+
+*** Scenario: Conformance is given each conflict of the cycle's merges, read from git
+- *WHEN* a merge of the cycle conflicted, whether resolved in the merge, resolved by a re-spawned Implementor or sent back and not yet merged
+- *THEN* the conformance Architect's input names the conflict: its task, the commit that holds its resolution, its files and the tasks on the other side
+- *AND* the list is read from git and the event log's blocker notes, not from the journal's lines
+
+*** Scenario: Conformance says of each conflict whether the design holds it
+- *WHEN* the conformance Architect is given a conflict
+- *THEN* a conflict that shows two seams owning one thing, or an interaction between them the design does not state, is a finding, routed like any other
+- *AND* any other conflict is one journal line by the Architect saying the conflict was incidental and why
+- *AND* a resolution in the merge that holds logic neither side wrote is a finding against that merge
 
 *** Scenario: Conformance that finds nothing says so in the journal
 - *WHEN* conformance finds nothing
@@ -382,6 +393,16 @@ path and the record corrections to the specs, and stop.
 - *THEN* the MVP decision is filed all the same
 - *AND* the open tasks wait for its answer
 
+*** Scenario: A scenario of the change not met on the main path holds back the MVP decision
+- *WHEN* the main path's tasks have merged and a scenario of the change that the goals cover is not met, with no open task or candidate citing it
+- *THEN* it becomes a critical follow-up candidate naming the scenario
+- *AND* the MVP decision is not filed in that cycle
+
+*** Scenario: A scenario of the change not met off the main path is shown with the MVP
+- *WHEN* the MVP decision is filed and a scenario of the change is not met, off the main path or with the goals not settling it, with no open task or candidate citing it
+- *THEN* it is an entry of the hardening list, with the doubt stated when there is one
+- *AND* the MVP decision lists it with the hardening list
+
 *** Scenario: Integrate hands back that it stopped on the MVP decision
 - *WHEN* the MVP decision is filed
 - *THEN* the phase passes its gate, closes and makes its close commit first
@@ -542,6 +563,11 @@ it touches only to set its =status:= (a task blocked on an ask).
 - *AND* the task stays open
 - *AND* its impact entry flags it
 
+*** Scenario: What a merged task made for the user to see is put to them
+- *WHEN* a task drafted from a decision to show the user something first merged in the cycle
+- *THEN* integrate files a =decision= ask on it, saying how to open what it made, blocking the tasks that wait on it, left for the user
+- *AND* no follow-up candidate is written for it
+
 *** Scenario: A direction of the PM's is the impact of the tasks it names
 - *WHEN* the PM's hand-back gives a direction that names open tasks
 - *THEN* each named task's impact entry in the handshake carries the direction
@@ -591,6 +617,31 @@ goes wrong in product terms. =plan= and =execute= cite this form.
 *** Scenario: The hardening list holds no untrue sentence, thought or style
 - *WHEN* the hardening list is read
 - *THEN* it holds no untrue sentence in a shipped document, no thought and no matter of style
+
+** Requirement: After a one-agent run, integrate runs its PM pass, cycle review and goal-drift check, then the MVP decision
+:PROPERTIES:
+:GOAL:     G4, G13
+:END:
+When a change's one-agent run is merged (=one-agent-process=), the integrate phase SHALL run for it
+with no cycle: the PM pass, the cycle review over the run's commits, its review and its findings, and
+the goal-drift check, each writing where it writes after a cycle, and then the MVP decision. It SHALL
+spawn no conformance Architect and no whole-change Reviewer, which the run's review stood for, and
+SHALL write no handshake.
+
+*** Scenario: After a one-agent merge, integrate runs with no cycle
+- *WHEN* integrate runs for a change whose one-agent run is merged
+- *THEN* it opens no cycle, and spawns the PM and the Architect for the cycle review
+- *AND* it spawns no conformance Architect and no whole-change Reviewer, and writes no handshake
+
+*** Scenario: The one-agent cycle review reads the run
+- *WHEN* the Architect's cycle review is spawned after a one-agent run
+- *THEN* its brief names the run's commits on the change branch, its review files and its findings in place of a cycle's
+- *AND* its patterns are written where each is read, as after a cycle, its files kept in the change's =one-agent/= directory
+
+*** Scenario: After a one-agent run, the MVP decision is filed last
+- *WHEN* the PM pass, the cycle review and the goal-drift check of a one-agent change are done
+- *THEN* the intent's status line becomes =mvp= and the MVP decision ask is filed, blocking plan
+- *AND* integrate closes with the home commit =Orchestrator: one-agent <change> integrate closed= and hands back that it stopped, naming the ask
 
 ** Requirement: Integrate leaves its work in the home and the change's documents in the code root
 :PROPERTIES:

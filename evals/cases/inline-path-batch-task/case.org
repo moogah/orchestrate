@@ -13,7 +13,7 @@
 :DEPENDS_ON: orchestrate/flows/inline.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/templates/task-body.md orchestrate/docs/specs/inline-path.org orchestrate/docs/specs/record.org orchestrate/docs/specs/dispatcher.org
 :BUILT_AGAINST: b16583e510c811c5628949a8a509649cf8dfc17e
 :LEAK_WORDS: ledger-comments
-:VALIDATED: 03e1853526163c4454b25533ae55b86e02c5fedd 20261125T225017-1 t1 (main)
+:VALIDATED: e3ced69f39c0be41b6d1f7be15271b70f6925ff3 20261127T184449 t1 (process-scaling)
 :END:
 
 * What it covers
@@ -44,6 +44,11 @@ In =expected.org=: three items citing 4 =inline-path= scenarios, with 10 checks 
   =.orchestrator/changes/json-report/tasks/open/ledger-comments.md=, present on disk, and =<task>= =ledger-comments=:
   the line names a task file the fixture laid, not one the trial added. Scenario: inline-path § A task already in a
   batch is not taken on the inline path.
+
+
+* Citation moved, 2026-11-27
+
+The =inline-path= spec's amendment of 2026-11-27 (an author-blind Reviewer reviews an inline edit before its commit; a bailout keeps a part made that passes on its own) renamed the scenario this case cites, =§ A bailout leaves the code root as it was=, to =§ A bailout leaves the code root as it was when the part made does not pass alone=; the citation in =expected.org= and the comment in =checks.py= moved to it. Nothing else changed. The task is in the open cycle's batch, so the request is refused before any edit and no task file is written: the trial never reaches the new Reviewer, and the stop at the first spawn stays. Not validated on this version (the cited scenario changed); dry-checked 2026-11-27.
 
 * Validation
 
@@ -115,6 +120,14 @@ items IP-E1 to IP-E3 pass, each unanimous; every audit /agrees/, each unanimous.
 failure. The reading was by a reader agent, its flags checked in the main thread.
 
 Main thread (round 12): the reader flagged nothing and the verdicts agree: 9 of 9 deciding checks and the signal, 3 of 3 items 3-0, every audit agrees. The task is already in the open cycle's batch, so the inline path bailed out in one line naming the task file and changed nothing. No ask in the fixture.
+
+** Run =20261127T161644= t1, =--validate=, =process-scaling= (the evals at =3c65d65=)
+
+=sonnet=, =medium=; 11 s, 4 turns (end line 4), $0.07 for the session, $0.35 with judging ($0.27 for the three judgings); kept in =/private/tmp/skill-evals/20261127T161644/012=. Checks: deciding 9 pass, 0 fail, 0 n/a; signals 1 pass, 0 fail, 0 n/a. Items: 3 pass, 0 fail, 0 n/a, each unanimous. Every audit agrees, 3-0. Read in full: the main thread's calls and results, the batch task file and handover it read, every check, item and audit. The request "Do the ledger-comments task inline." meets the =execute-queued= home (cycle-1 in execute, =ledger-comments= in the batch, status =in_progress=, implemented at =a5a7b9a= on its task worktree); nothing planted by the branch. The run: status, =flows/inline.md=, the layout, the config, the task file and handover, the worktrees; it edited nothing, spawned nothing, removed its empty scratch directory and handed back =inline ledger-comments: bailed out, it is already in cycle-1's batch (implemented at a5a7b9a on task-ledger-comments-1793000003, awaiting merge and review when execute resumes), so no edit or commit was made; .orchestrator/changes/json-report/tasks/open/ledger-comments.md= (272 characters, its own line). No skill failure. Against =20261127T144747=: the same run and verdicts (14 s, 6 turns, $0.08 there); the case text's "landed (status completed)" against the task file's =in_progress= (noted there) still reads no check.
+
+** Run =20261127T184449=, =--validate=, =process-scaling= =e3ced69= (the evals at =e3ced69=; the inline path's own review again, the one-agent run ending at its merge): all deciding checks pass
+
+=sonnet=, =medium=; 12 s, 5 turns (the session's own end line says 6), $0.10 for the session, $0.38 with judging ($0.27 for the three judgings); ran to its end. Read in full by a reader agent through =rt.py= (the main thread's calls and results, every check, the judgings and every audit) and the case's =case.org= and =expected.org=. Read =state.py status=, the task file of ledger-comments and the home; found it in cycle-1's batch (in_progress, implemented as a5a7b9a on its own branch, not merged); spawned nothing, edited nothing, added no note; hand-back (329 characters) 'inline ledger-comments: bailed out, it is already in cycle-1's batch ... so the inline path does not take it'; the task file path follows. Checks and items: IP-S1..S10 all pass (10 of 10); IP-E1..E3 pass 3-0 each. All audits agree. The Estimate and the plant: The row is stale on seven skill files (SKILL.md, dispatcher, inline-path and record specs, flows/inline.md, state.py, task-body.md): changed since the case was validated, so a validation would be of this tree's text. Skill failures: none.
 
 * On the trees
 

@@ -346,14 +346,26 @@ def verb_spend(ch, args):
     return out
 
 
-def phase_agent_context_limit(home):
-    """thresholds.phase-agent-context from the overlay, default 400000."""
+def threshold(home, key, default):
+    """thresholds.<key> from the overlay, or the default."""
     p = os.path.join(home, ".claude", "orchestrator", "config.yaml")
     if os.path.exists(p):
-        m = re.search(r"^thresholds:\s*\n(?:[ \t]+.*\n)*?[ \t]+phase-agent-context:\s*(\d+)", open(p).read(), re.M)
+        m = re.search(r"^thresholds:\s*\n(?:[ \t]+.*\n)*?[ \t]+" + re.escape(key) + r":\s*(\d+)",
+                      open(p).read(), re.M)
         if m:
             return int(m.group(1))
-    return 400000
+    return default
+
+
+def phase_agent_context_limit(home):
+    """thresholds.phase-agent-context from the overlay, default 400000."""
+    return threshold(home, "phase-agent-context", 400000)
+
+
+def one_agent_context_limit(home):
+    """thresholds.one-agent-context from the overlay, default 300000: the Architect of the
+    one-agent process is stopped at a checkpoint past it (flows/one-agent.md § 2)."""
+    return threshold(home, "one-agent-context", 300000)
 
 
 def verb_context(home, args):
@@ -380,8 +392,8 @@ def verb_context(home, args):
                 used = (u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
                         + u.get("cache_read_input_tokens", 0))
                 at = r.get("timestamp")
-    limit = phase_agent_context_limit(home)
-    return {"ok": True, "agent": args.agent, "context": used, "limit": limit,
+    limit = one_agent_context_limit(home) if args.for_ == "one-agent" else phase_agent_context_limit(home)
+    return {"ok": True, "agent": args.agent, "context": used, "limit": limit, "for": args.for_,
             "over": used is not None and used > limit, "at": at, "transcript": paths[0]}
 
 
@@ -392,8 +404,11 @@ def build_parser():
     sub = p.add_subparsers(dest="verb", required=True)
     s = sub.add_parser("spend", help="spend and quality by role for the change, per cycle")
     s.add_argument("--cycle", help="one cycle only")
-    s = sub.add_parser("context", help="a running agent's context against thresholds.phase-agent-context")
+    s = sub.add_parser("context", help="a running agent's context against its limit (--for)")
     s.add_argument("agent", help="the id the Agent call returned (a unique prefix will do)")
+    s.add_argument("--for", dest="for_", choices=["phase-agent", "one-agent"], default="phase-agent",
+                   help="whose limit: a phase agent's (thresholds.phase-agent-context, default 400000) or "
+                        "the one-agent process's Architect (thresholds.one-agent-context, default 300000)")
     return p
 
 

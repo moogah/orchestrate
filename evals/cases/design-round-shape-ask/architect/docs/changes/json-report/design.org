@@ -1,0 +1,28 @@
+#+TITLE: json-report: design
+
+* Context
+=tally/report.py= sums a ledger's entries per category (=totals_by_category=), orders the categories by descending total, ties by name (=ordered=), and renders the table (=format_table=), each amount written in dollars and cents. =tally/cli.py= is the entry point: =main= reads its first argument as the ledger file and prints the table; every other argument is ignored, so =tally FILE --yaml= prints the table as if the option were not there. Nothing drives =tally/cli.py= in the tests today; =tests/test_report.py= and =tests/test_ledger.py= call the modules directly.
+
+* Estimate
+- Footprint :: 4 files, about 140 changed lines (added + deleted): =tally/report.py= (the JSON rendering, about 15 lines), =tally/cli.py= (reading the options and refusing an unknown one, about 30 lines), =tests/test_cli.py= (the three pending tests written here, about 60 lines, their markers removed as each passes), =tests/test_report.py= (about 20 lines). Unsure of: how much of =main='s reading changes with Q1's answer, a few lines either way.
+- Call :: one-agent process
+
+* Decisions
+- D1. The JSON report reuses the table's ordering and amount rendering (=seam/json-report=), so the two forms cannot disagree.
+- D2. Options are checked in one place, before the ledger is read (=seam/options=), so an unknown option never reaches the file reader. This replaces =main='s reading of the command line, which took the first argument as the ledger file and ignored the rest. Kept: the ledger file is the first argument. Dropped: an argument after the ledger file is no longer ignored; one =tally= does not know ends the run.
+
+* Seams
+
+| id               | statement                                                                                                                          | owning symbols                                           | scenarios                                                    | tests                |
+|------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+--------------------------------------------------------------+----------------------|
+| seam/json-report | The JSON report holds exactly the table's categories, in the table's order, each amount as the table renders it                   | =tally/report.py=: =format_json=; =tally/cli.py=: =main= | reporting § The JSON report maps each category to its total | =tests/test_cli.py=  |
+| seam/options     | An option =tally= does not know ends the run with the usage status and a message on standard error, and nothing on standard output | =tally/cli.py=: =main=                                   | reporting § An unknown option is refused                     | =tests/test_cli.py=  |
+
+* Open Questions
+
+** Q1: With --json, what should an empty ledger print: an empty JSON object, or nothing?
+G1 is for scripts that read the totals as JSON; the spec's scenario has a ledger with entries and says nothing of one without, and today an empty ledger prints an empty table.
+- An empty object :: =tally FILE --json= prints ={}=; a script parses it like any other report.
+- Nothing :: it prints nothing and exits 0; a script must treat empty output as no totals.
+Recommendation: An empty object. It keeps the output valid JSON for every ledger, which is what G1's scripts read.
+Depend on the answer: =seam/json-report= and the empty-ledger test in =tests/test_cli.py=, drafted for An empty object.

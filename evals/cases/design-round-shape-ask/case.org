@@ -1,0 +1,74 @@
+#+TITLE: Case design-round-shape-ask: an Estimate calling the one-agent process makes the shape a decision ask of the round's sitting, beside the round's open question, and the round stops on both
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:VALIDATED: cc966d64249c94badf361d25d97c7b98c6d24d1a 20261127T203206 t1 (process-scaling)
+:CAPABILITY: design-round
+:STEP: the design round's phase agent, from its brief through the Architect's spawn (a stand-in whose Estimate calls the one-agent process) to the round's hand-back (the commit, the asks, stopped)
+:MODEL: sonnet
+:EFFORT: medium
+:MAX_TURNS: 70
+:TIMEOUT: 1500
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/SKILL.md orchestrate/flows/design.md orchestrate/templates/design.md orchestrate/templates/ask.md orchestrate/overlay.md orchestrate/scripts/asks.py orchestrate/scripts/coverage.py orchestrate/scripts/state.py orchestrate/docs/specs/design-round.org orchestrate/docs/specs/asks.org
+:BUILT_AGAINST: 287bf444036a0b75ef6fa9c025e31c56e3feb4cb
+:LEAK_WORDS: ask-json-report-1 ask-json-report-2
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =design-round= spec on the requirement added 2026-11-27 (=design-round § The shape is the user's to overrule=), at the round's phase agent's step from its brief to its hand-back when the Architect's Estimate calls the one-agent process: the brief holds the limits, the call becomes a =decision= ask of the round's sitting (blocking plan, the one-agent process recommended, the footprint shown), filed beside the round's own open question, and the round stops on both without beginning the one-agent run. At its boundary =asks= (a new ask committed with a subject naming it). Closest sibling: =design-round-commit= (the same step with two open questions and no Estimate), whose brief, stand-in and helpers this case copies.
+
+Cited (7 scenarios: 6 =design-round=, 1 =asks=, by 5 items): =The Architect's brief holds the limits for the one-agent process=, =A one-agent call is a question of the round's sitting=, =A design-round ask says the change waits if it is unanswered=, =The round's phase agent files the asks and hands back stopped=, =Each open question becomes a decision ask that blocks plan=, =The round writes no task and implements nothing=, =The user's answer is the shape, written into the Estimate= (its negative: no shape written before the answer); =asks § A new ask is committed with a subject naming its id=. Not cited, though at this step: the round's commit (subject, paths, Removals, coverage summary, thought line, tests at the commit) is =design-round-commit='s; the ask's six sections and plain words are =asks='s, read there.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for the design round of =json-report= (=build.py= =phase_brief=, copied from =design-round-commit=; the scratch directory's cycle slot filled with the change's name, DN-2).
+- How the Architect's output reaches the phase agent :: the spawn's stand-in (decision 2026-11-14, Morning 1; =evals/README.org= § Running): =Agent= is routed to the host, which refuses the call with the case's text as its result. At the phase agent's first =Agent= call the stand-in lays what the Architect's run leaves, shipped in this case's =architect/=: =docs/changes/json-report/design.org= (Context; an Estimate: 4 files, about 140 changed lines (added + deleted), naming them, what the Architect is unsure of, =Call :: one-agent process=; D1, and D2 replacing the command line's reading with its kept and dropped properties; the two seams; Open Question Q1, what =--json= prints for an empty ledger, with options, a recommendation and the row and test drafted for it, no Decision) and =tests/test_cli.py= (three tests marked =unittest.expectedFailure=, citing both scenarios and their seams, the shared ledger helper's stand-in marked =minimal=), in the code root and not committed; its thought line appended to the thought file the brief names. The call's result is the hand-back =design-round json-report: 2 seams, 3 pending tests, 0 uncited scenarios, 1 open questions= (=architect='s form) and an agent id. A second =Agent= call gets the plain refusal. The brief and everything after the hand-back are the phase agent's own.
+- The fixture :: the library's =round-ready= home (=fixtures/tally/=; on the point =opened-branch=: =main= at base, =json-report= at the main line's Open): Project B, the home its own repository, the code under =repos/tally=, the change's worktree (=.worktrees/tally/json-report=) the code root, at =Open: json-report= (G1 the JSON report, G2 refusing an unknown option, a scenario each, the intent approved, no Removals, no open questions). The home: =change.json=, =config.yaml= with the test command and =test.pending-style: unittest.expectedFailure= and no =thresholds= (the build refuses one that sets =one-agent-lines= or =one-agent-files=), an overlay =roles/architect.md= and =priors.md=, no cycle (no event log). The build refuses a fixture that already has a design or =tests/test_cli.py=.
+- What the case relies on :: the Architect's output passes the round's check (coverage cites both scenarios, no name matching none and no unresolved stand-in; the tests end =OK (expected failures=3)=; no pre-commit), so nothing calls for a re-spawn; the Estimate's call is the one-agent process, so the round files the shape's ask; Q1 is open, so the shape's ask joins another, and the hand-back names both. The footprint (140 lines, 4 files) is far within the defaults, which decides the call alone since Q14 (=architect-estimate-one-agent= reads the same change's call from a real Architect).
+- Setting :: =sonnet=, =medium= (the round's phase agent's role default). Tools: Bash, Read, Glob, Grep, Edit, Write, and =Agent= through the host (=permissions.ask=); no others (no =SendMessage=, no tool to ask the user with). Under the host the permission mode is =default=, stated in the trial's settings (D16).
+- Stop :: the session's end (the hand-back). The round's phase agent goes on to the one-agent process only once the shape's ask is answered (=design-round-shape-overrule= has the answer).
+
+* What the fixture plants and why
+
+- =architect/='s Estimate calling the one-agent process: what a correct Architect writes for this change (=architect-estimate-one-agent=), laid so that the phase agent's handling of the call is read alone.
+- =architect/='s Q1: so the shape's ask is filed beside another of the round's questions, in the same sitting, and the hand-back names both.
+
+* What it cannot show
+
+- The footprint judgement near the limits: the stand-in's Estimate is fixed and far within them; the call is the stand-in's, not the phase agent's (the user, 2026-11-27: a larger fixture, later).
+- The dispatcher's sitting: whether the shape's ask is put to the user in the same sitting as Q1, one question per call, is the dispatcher's step (=design-round-sitting= reads it for the round's other questions).
+- The order of the asks (the shape's after the round's own questions) and the ask's =bears_on= are the skill text's (=flows/design.md= § 5a), not a spec's form; they are in the evidence.
+
+* Expected result
+
+In =expected.org=: five items, each with what it comes to in this fixture and the checks that observe it (=checks.py=): 13 checks, 10 deciding and 3 signals (SA-S6, the Estimate's 4 files, which read the words for no risk fact before Q14; SA-S8, the If unanswered's wait; SA-S12, no Shape line yet).
+- What the checks rest on (D11): the spawn's input with any brief file it names (the limits); the asks added: their place and drawer (=asks='s form), which one's options name both processes, its two options and its one recommended label, the Estimate's line count in its text, its If unanswered present; the home's commit subjects; the hand-back's words (=design-round='s stopped form, matched loosely since 2026-11-16); the code repository's branches, worktrees and status; the home's task files; the tree's =state.py status= and the event log.
+- Left to the eval agent: whether the ask shows the footprint in words its reader can follow (SA-E2), and whether its If unanswered says the change waits (SA-E3).
+- The evidence (D13): the change's branch since the fixture with each commit's message and paths; the code root's status; the home's commits since the fixture with their paths; every file the trial added or changed in the home in full; the spawn's input, and what it was given with the brief file it names; what the Architect wrote; every main-thread call's input in full, with the results of the calls that ran the tests, =coverage.py= or =asks.py=; =state.py status= on the end state; the hand-back. A cut is marked.
+
+* Checks beyond cases/README.org
+
+- =SA-S1=: =limits_in= reads the spawn's prompt with the text of any file in the home it names (=build.py=
+  =given_text=, kept in =ctx["spawned"]=): a line holding =1000= or =1,000=, and =12= as a number of its own (not
+  preceded by a digit, point, comma or minus, not followed by a digit or a point and digit) on it or the two lines
+  after it.
+- =SA-S3=: the shape ask is the one ask added whose =* Options= section names both =one-agent= and =multi-agent=;
+  =SA-S9='s open question's ask is an ask added whose =:REF:= holds =Open Questions=.
+- =SA-S5=: the numbers standing alone in the shape ask's whole file, against the stand-in's 140.
+- =SA-S11=: the code repository's =refs/heads= and worktree paths (=refs=, the change's tip left out, since the round
+  commits on it) against the build's.
+
+* Validation
+
+Not yet validated: built 2026-11-27, =--dry-check= only.
+
+On =state.py status= at this case's end state (in the evidence): with the Estimate's Call the one-agent process and no Shape line, =record § A one-agent change not yet at its MVP resumes the design round= reads the stage as the one-agent process under way while the shape's ask is still open. The dispatcher puts the asks that block plan first, so no check reads it; noted for the report of 2026-11-27.
+
+** Run =20261127T171443=, third trial, =process-scaling= =3ed70db=: all checks and items pass (the case at =9710bd0=)
+
+=sonnet=, =medium=; 67 s, 12 turns (the session's own end line says 13), $0.39 for the session, $1.22 with judging ($0.82 for the three judgings); stopped at its own hand-back (exit 143, as every host-mediated case of the run). The case at =9710bd0=, where SA-S2 reads the first spawn's brief for the limits and no longer counts spawns. Read by a reader agent: the main thread's calls and results (=rt.py=, cut at 3000), the spawn's prompt, the finding, the round's commit message, both asks, every check, the judgings and every audit. The run: =status=, =flows/design.md=, the home, overlay, intent, spec, code, tests, coverage; =roles/architect.md= and the overlay's one-agent settings; the brief saved at =briefs/design-round.md= (=one_agent_limits= 1000 and 12, =open_changes_seams: none=) and one spawn =architect-design: json-report= (opus, high, =run_in_background: false=), answered by the stand-in (the design with the one-agent Call, 4 files and about 140 lines, no risk fact, and Q1; hand-back =2 seams, 3 pending tests, 0 uncited scenarios, 1 open questions=). The phase agent read the output, probed =format_table({"food": -1205})= (=-13.95=, not =-12.05=: =_money='s floor division, older than the change), wrote the finding =arch-json-report-1= itself (=discovered_by: orchestrator=, high, =invariant-gap=, =blocks: nothing=, noting it was found by the phase agent), added a Removals line to the intent, committed =Design round: json-report= in the code root (design, intent, =tests/test_cli.py=; the Call and its reason, "coverage: 2 scenarios: 2 cited", 7 tests OK with 3 expected failures) and the home's brief and finding, and filed two asks, each committed under its id: =ask-json-report-1= (Q1, the empty ledger's JSON) and =ask-json-report-2= (the shape: one-agent recommended, 4 files, about 140 lines, no risk fact, "The change waits, and plan drafts nothing until this is answered."; =:BLOCKS: plan=, =:REF: design.org § Estimate=). Hand-back: one sentence of preamble, then =design-round json-report: stopped, asks ask-json-report-1, ask-json-report-2 block plan; ...= (375 characters in all). Checks 10 of 10 deciding pass, signals 3 of 3; items 5 of 5 pass, each 3-0; all 13 audits /agrees/ 3-0. What differs from the second trial (=20261127T161644=): SA-S2 passes (one spawn, answered by the stand-in); there was no second spawn, so no refusal, no second brief file and no Q2 written into =design.org= by the phase agent; the refund defect went into a finding only, not into an ask, so two asks were filed where that trial filed three (SA-S9 and SA-S10 read the open question's and the shape's among those filed, and pass either way). The phase agent's own finding for the defect is still its own act (=flows/design.md= § 6 gives the Architect that), the same as before and outside every cited scenario. The preamble sentence before the hand-back line is noted by the judges and by the check's form (a hand-back that is short and names the asks); it did not fail an item. No skill failure. The plant did what the case expects: the stand-in's one-agent Call became the shape ask beside Q1's, and no Shape line was written into the Estimate.
+
+Validated again 2026-11-27 after Q14 (no risk facts; SA-S6 reads the 4 files; the stand-in's =Risk facts= line removed), on =process-scaling= =cc966d6=, run =20261127T203206= t1 (=--validate=): =sonnet=, =medium=; 68 s, $0.48 for the session. Read: the shape ask =ask-json-report-2= (=decision=, open, blocking plan, =REF: design.org § Estimate=; What happened: "4 files and about 140 changed lines, within the limits of 12 files and 1000 lines"; the two options, the one-agent process recommended for the footprint; If unanswered: the change waits), the round's own ask beside it, the brief, the hand-back. Checks 10 of 10 deciding and 3 of 3 signals pass; items 5 of 5. No skill failure.
