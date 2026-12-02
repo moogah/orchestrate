@@ -11,6 +11,8 @@ Works for both state layers: the old (state.json) and the new (events.jsonl, ask
 Measures, one column per arm:
   record       phases closed, tasks briefed / merged, rework briefs, corrections, asks by kind and
                status, findings, reviews, test runs at merge (the new layer's after-*.status)
+               Code merges and test runs count up to the cycle's integrate close, so an arm read after a
+               later cycle ran in its home (--continue) counts its own cycle only.
   transcripts  the sessions that started after the arm was prepared, up to the integrate-closed commit
                + 5 min: wall clock, tokens (input + cache + output, once per message id, the rule of
                cycle-compare.py), output tokens, tool calls, sub-agents by role (the spawn description's
@@ -19,7 +21,8 @@ Measures, one column per arm:
 
 Checks, PASS / FAIL / WARN per arm:
   closed            plan, execute and integrate each have their close commit
-  decisions-asked   every decision ask raised in the cycle was put to the user (matched to an
+  decisions-asked   every decision ask raised in the cycle and left for the user (not settled, decided
+                    or made a case of at integrate's sort) was put to the user (matched to an
                     AskUserQuestion question by word overlap with its title)
   decisions-closed  no decision ask is still open or answered-not-applied at close
   answers-recorded  every question the user answered matches an ask file that left `open`
@@ -82,14 +85,14 @@ def load_arm(scratch):
         subj = git(home, "log", "--format=%s", f"{meta['home_commit']}..HEAD")
         new = sorted(set(re.findall(r"cycle-\d+", subj)) - before)
     cycle = meta.get("arm_cycle") or (new[-1] if new else None)  # arm_cycle pins it when the home ran more cycles after
-    closes = {}
+    closes, close_commits = {}, {}
     if cycle:
-        for line in git(home, "log", "--format=%cI %s", f"{meta['home_commit']}..HEAD").splitlines():
-            ts, subj = line.split(" ", 1)
+        for line in git(home, "log", "--format=%H %cI %s", f"{meta['home_commit']}..HEAD").splitlines():
+            h, ts, subj = line.split(" ", 2)
             m = re.match(rf"Orchestrator: {cycle} (plan|execute|integrate) closed", subj)
-            if m: closes.setdefault(m.group(1), ts)
+            if m and m.group(1) not in closes: closes[m.group(1)], close_commits[m.group(1)] = ts, h
     return dict(scratch=scratch, meta=meta, name=meta["arm"], home=home, change=change,
-                chpath=f"{home}/{chdir}", cycle=cycle, cycles_new=new, closes=closes,
+                chpath=f"{home}/{chdir}", chdir=chdir, cycle=cycle, cycles_new=new, closes=closes, close_commits=close_commits,
                 code_root=meta["replay_code_root"], code_base=meta["code_commit"])
 
 def ask_files(arm):
@@ -100,7 +103,7 @@ def ask_files(arm):
         if not arm["cycle"] or arm["cycle"] not in aid: continue
         title = re.search(r"^#\+TITLE:\s*(.*)$", t, re.M)
         ans = re.search(r"^\* Answer\s*\n(.*?)(?=^\* |\Z)", t, re.M | re.S)
-        out.append(dict(id=aid, kind=p.get("KIND", "?"), status=p.get("STATUS", "?"),
+        out.append(dict(id=aid, kind=p.get("KIND", "?"), status=p.get("STATUS", "?"), sorted=p.get("SORTED", ""),
                         answer=ans.group(1).strip() if ans else "",
                         blocks=p.get("BLOCKS", ""), raised_by=p.get("RAISED_BY", "?"),
                         title=title.group(1).strip() if title else "", where="inbox" if "/inbox/" in f else "cycle"))
@@ -116,7 +119,9 @@ def record_measures(arm, asks):
     impl = [b for b in briefs if not b.startswith("review-")]
     M["tasks briefed"] = len({re.sub(r"-rework(-?\d+)?$", "", b) for b in impl if b != "whole-change"})
     M["rework briefs"] = sum(1 for b in impl if re.search(r"-rework(-?\d+)?$", b))
-    subj = git(arm["code_root"], "log", "--first-parent", "--format=%s", f"{arm['code_base']}..HEAD").splitlines()
+    # the arm's own cycle only: a later cycle run in the same home (--continue) is not counted here
+    until = [f"--until={arm['closes']['integrate']}"] if "integrate" in arm["closes"] else []
+    subj = git(arm["code_root"], "log", "--first-parent", *until, "--format=%s", f"{arm['code_base']}..HEAD").splitlines()
     merged = [m.group(1) for s in subj for m in [re.match(r"Merge task (\S+?):?(\s|$)", s)] if m]
     M["task merges (distinct tasks)"] = f"{len(merged)} ({len(set(merged))})"
     M["inline fixes / text corrections / record corrections"] = " / ".join(
@@ -129,6 +134,11 @@ def record_measures(arm, asks):
     M["asks waiting at end (decision)"] = f"{len(waiting)} ({sum(1 for a in waiting if a['kind'] == 'decision')})"
     M["architect findings / review files"] = f"{len(glob.glob(f'{cdir}/findings/*.md'))} / {len(glob.glob(f'{cdir}/reviews/*.md'))}"
     st = sorted(glob.glob(f"{arm['chpath']}/after-*.status"))
+    if git(arm["home"], "ls-files", f"{arm['chdir']}/after-*.status"):   # tracked: keep the ones the arm's cycle added
+        end = arm["close_commits"].get("integrate", "HEAD")
+        added = {os.path.basename(x) for x in git(arm["home"], "log", "--diff-filter=A", "--name-only", "--format=",
+                                                   f"{arm['meta']['home_commit']}..{end}", "--", arm["chdir"]).split()}
+        st = [p for p in st if os.path.basename(p) in added]
     fails = [os.path.basename(p) for p in st if read(p).strip() not in ("0", "")]
     M["test runs at merge (failing)"] = f"{len(st)} ({len(fails)})" if st else "n/a"
     if M["state layer"] == "event log":
@@ -256,11 +266,15 @@ def checks(arm, asks, test_fails, D, extra):
     add("closed", not missing, "all three phases" if not missing else "no close commit for " + ", ".join(missing))
     asked = D.get("asked", [])
     decisions = [a for a in asks if a["kind"] == "decision"]
+    # an ask integrate's sort settled, decided or made a case of was never the user's to answer (templates/ask.md)
+    not_users = [a["id"] for a in decisions if a["sorted"] in ("settled", "decided", "case")]
+    users = [a for a in decisions if a["id"] not in not_users]
     unasked = []
-    for a in decisions:
+    for a in users:
         best = max((overlap(a["title"], q["question"]) for q in asked), default=0.0)
         if best < 0.4: unasked.append(f"{a['id']} ({best:.2f})")
-    add("decisions-asked", not unasked, "; ".join(unasked) or f"{len(decisions)} of {len(decisions)}")
+    add("decisions-asked", not unasked, ("; ".join(unasked) or f"{len(users)} of {len(users)}")
+        + (f" (sorted, not the user's: {', '.join(not_users)})" if not_users else ""))
     # an answer written into an open file is applied at the next phase (integrate.md step 1): answered, not waiting
     # only when the ask was also put to the user in the run, so an answer written into the file later does not count
     put = {a["id"] for a in decisions if max((overlap(a["title"], q["question"]) for q in asked), default=0.0) >= 0.4}
