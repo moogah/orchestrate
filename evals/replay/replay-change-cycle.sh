@@ -299,15 +299,18 @@ if [ -n "$WT_INIT" ]; then
   # and the replay's task worktrees link from a checkout with real directories, as the original's did.
   # They are the original's as installed now, not as at the code commit; a task that changes
   # dependencies installs for real.
-  if [ "$RBASE" != "$REPO_CHECKOUT" ]; then
+  # The change's worktree too: it is the code root ($CODE_ROOT) the task worktrees' hooks link from,
+  # and a hook that looks for directories (find -type d) sees nothing in a checkout of links.
+  for seed in "$RBASE" "$RCODE"; do
+    [ "$seed" != "$REPO_CHECKOUT" ] || continue
     (cd "$REPO_CHECKOUT" && find . -maxdepth 4 -type d -name node_modules -not -path '*/node_modules/*' -prune -print) |
     while read -r rel; do
-      r=${rel#./}; [ -e "$RBASE/$r" ] && continue
-      mkdir -p "$(dirname "$RBASE/$r")"
-      cp -cR "$REPO_CHECKOUT/$r" "$RBASE/$r" 2>/dev/null || cp -R "$REPO_CHECKOUT/$r" "$RBASE/$r"
-      echo "seeded $r from $REPO_CHECKOUT"
+      r=${rel#./}; [ -e "$seed/$r" ] && continue
+      mkdir -p "$(dirname "$seed/$r")"
+      cp -cR "$REPO_CHECKOUT/$r" "$seed/$r" 2>/dev/null || cp -R "$REPO_CHECKOUT/$r" "$seed/$r"
+      echo "seeded $seed/$r from $REPO_CHECKOUT"
     done
-  fi
+  done
   # As the skill runs it (home.py _run_worktree_init, flows/execute.md § 1): a shell command in the
   # worktree, its variables expanded, seeing ORCH_HOME, ORCH_CHANGE, ORCH_REPO, ORCH_WORKTREES and
   # CODE_ROOT (the base checkout). A bare relative path is the home's script, else the repository's,
