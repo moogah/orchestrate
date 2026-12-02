@@ -199,18 +199,26 @@ def versions(case):
 
 
 NEUTRAL = "Validation-neutral:"   # a commit trailer: the change alters nothing a case tests (neutral.py's evidence)
+# Commits found neutral after the fact, whose message cannot gain the trailer (history is never rewritten). Each is
+# named with its full id, and read as if it carried the trailer. One goes here only on the user's word, with evidence.
+NEUTRAL_LATER = {
+    "713865d2a3e0e4da5b5ffd2071cd6c0212865393":
+        "fixtures/tally/: conf-c's sources, the execute-conflicts home's cents-helper.md and make.py's premises, which "
+        "only execute-conflict uses (validated again since); neutral.py's dry checks of 176 cases before and after "
+        "show no build, leak or check result changed (2026-12-02, the user: \"yes\")",
+}
 
 
 def changing_commits(repo, since, until, paths):
-    """The commits from since to until that touch paths and do not carry the Validation-neutral trailer (merges
-    aside: their parents' commits are listed). None when git cannot list them."""
+    """The commits from since to until that touch paths and do not carry the Validation-neutral trailer and are not
+    in NEUTRAL_LATER (merges aside: their parents' commits are listed). None when git cannot list them."""
     r = harness.sh(["git", "-C", repo, "log", "--no-merges", "--format=%H%x00%B%x01", f"{since}..{until}", "--", *paths])
     if r.returncode:
         return None
     out = []
     for rec in r.stdout.split("\x01"):
         sha, _, body = rec.strip("\n").partition("\x00")
-        if sha and not re.search(rf"^{re.escape(NEUTRAL)}\s*\S", body, re.M):
+        if sha and sha not in NEUTRAL_LATER and not re.search(rf"^{re.escape(NEUTRAL)}\s*\S", body, re.M):
             out.append(sha)
     return out
 
