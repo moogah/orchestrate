@@ -334,6 +334,11 @@ Each phase's checks SHALL be those this requirement names.
 - *AND* no goal-drift ask waits unanswered or answered with anything but one of its four labels (=goal_drift_signed_off=, computed)
 - *AND* the main path has not ended (=mvp_decision_not_due=, computed)
 
+*** Scenario: Plan's gate refuses a batch holding a task an ask still blocks
+- *WHEN* a brief in the batch is for a task whose status is =blocked=, or that an ask not yet applied names among what it blocks
+- *THEN* plan's gate does not pass (=batch_not_blocked=, computed), whatever its other checks say
+- *AND* a batch whose only briefs are for such tasks is refused as an empty batch is, so plan stops on the asks that block it (=plan= § A plan left with no batch stops on the asks that block it)
+
 *** Scenario: On a first cycle, plan's gate asks for no handshake
 - *WHEN* plan passes its gate in a change's first cycle
 - *THEN* its handshake check holds with no handshake

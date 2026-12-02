@@ -1082,6 +1082,25 @@ def test_a_seamless_change_passes_the_seam_check_with_tasks_citing_none(home):
     assert c["ok"] is True and "needs no seam" in c["reason"]
 
 
+def test_plan_gate_refuses_a_batch_holding_a_blocked_task(home):
+    """record § Plan's gate refuses a batch holding a task an ask still blocks (round 12 triage point 5):
+    a brief written for a held task does not make a batch."""
+    cycle = started(home)
+    home.task("held", status="blocked")
+    home.ask("ask-1", blocks=("held",), sorted="no")
+    home.brief(cycle, "held")
+    assert check(home.gate("plan"), "batch_cites_seams")["ok"] is True
+    c = check(home.gate("plan"), "batch_not_blocked")
+    assert c["ok"] is False and "held is status: blocked" in c["reason"] and "ask-1" in c["reason"]
+    home.task("free")
+    home.brief(cycle, "free")
+    assert check(home.gate("plan"), "batch_not_blocked")["ok"] is False
+    (home.dir / "cycles" / cycle / "briefs" / "held.md").unlink()
+    assert check(home.gate("plan"), "batch_not_blocked")["ok"] is True
+    home.ask("ask-2", status="applied", blocks=("free",))
+    assert check(home.gate("plan"), "batch_not_blocked")["ok"] is True
+
+
 def test_rework_briefs_and_reviews_are_numbered(home):
     """execute § A re-spawned Implementor's brief names its task and the scope of its fix: each
     rework's brief is a file of its own, so a second does not overwrite the first."""
