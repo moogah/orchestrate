@@ -4,7 +4,8 @@
 Reads every scenario of the org specs (`docs/specs/**/*.org`: a heading `Scenario: <title>`,
 its capability the file's path under the specs directory without `.org`, and its optional
 `:TEST:` property) and every citation in the code root's test files (`*-spec.el`, `*-test.el`,
-`test-*.el`, `test_*.py`, `*_test.py`):
+`test-*.el`, `test_*.py`, `*_test.py`, `*.test.{ts,tsx,js,jsx,mjs}`, `*.spec.{…}`; never under
+`node_modules` or through a symlink):
 
   (a)  an `it` / `describe` string ending `(Scenario: <cap> § <title>[; <cap> § <title>])`
   (b)  a comment `;; Scenario: <cap> § <title>`, the title possibly finished on the next
@@ -13,6 +14,9 @@ its capability the file's path under the specs directory without `.org`, and its
   (p)  a pytest function's or class's docstring line `Scenario: <cap> § <title>`, the title
        possibly followed by prose or finished on the next line (the longest run of words from
        its start that names a scenario)
+
+A JS/TS test reads (a) from an `it` / `test` / `describe` string and (b) from a `//` or block
+comment; one under `.fails` / `.failing` (the home's `test.pending-style`), `.skip`, `.todo` or `x…` is pending.
 
 A citation naming a capability directory (`bash-parser`) resolves over its files.
 
@@ -300,16 +304,220 @@ _A1 = re.compile(r"^Scenarios?: (" + _CAP + r") § '(.+)'\s*$")
 _B = re.compile(r"^;+\s*Scenarios?: (" + _CAP + r") § (.+?)\s*$")
 
 
+JS_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs")
+_JS_TEST = re.compile(r"\.(?:test|spec)(?:" + "|".join(re.escape(e) for e in JS_EXTS) + r")$")
+
+
+def is_js(path):
+    return path.endswith(JS_EXTS)
+
+
 def test_files(root, dirs=None):
     found = []
     for base in dirs or [root]:
-        for dirpath, ds, files in os.walk(base):
-            ds[:] = sorted(d for d in ds if not d.startswith(".") and d not in SKIP_DIRS)
+        for dirpath, ds, files in os.walk(base):  # never follows a symlinked directory
+            ds[:] = sorted(d for d in ds if not d.startswith(".") and d not in SKIP_DIRS
+                           and not os.path.islink(os.path.join(dirpath, d)))
             for f in sorted(files):
                 if f.endswith(("-spec.el", "-test.el", "_test.py")) or (f.startswith("test-") and f.endswith(".el")) \
-                        or (f.startswith("test_") and f.endswith(".py")):
+                        or (f.startswith("test_") and f.endswith(".py")) or _JS_TEST.search(f):
                     found.append(os.path.join(dirpath, f))
     return found
+
+
+# ---------------------------------------------------------------- JS/TS lexer
+
+# A Vitest/Jest test call: `it(`, `test(`, `describe(`, their `x`/`f` forms, and a chain of
+# modifiers (`it.fails(`, `test.failing(`, `describe.skip(`, `it.concurrent.fails(`).
+JS_TEST_HEADS = {"it": "it", "test": "it", "describe": "describe",
+                 "xit": "xit", "xtest": "xit", "xdescribe": "xdescribe",
+                 "fit": "it", "ftest": "it", "fdescribe": "describe"}
+# Markers under which a test is pending: the home's `test.pending-style` (Vitest `fails`, Jest
+# `failing`: green while the body fails, like pytest's xfail-strict) and the skipped forms.
+JS_PENDING = {"fails", "failing", "skip", "todo"}
+_JS_IDENT = re.compile(r"[A-Za-z_$][\w$]*")
+_JS_CALL = re.compile(r"((?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(\s*")
+# After one of these (or at the start), a `/` opens a regular expression, not a division.
+_JS_REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^") | {"return", "typeof", "case", "do", "else", "in", "of",
+                                                 "new", "delete", "void", "throw", "yield", "await"}
+
+
+def _js_string(text, i, line):
+    """(value, end index after the closing quote, line) of the quoted string at I ('...' or "...")."""
+    q, j, buf, n = text[i], i + 1, [], len(text)
+    while j < n and text[j] != q:
+        if text[j] == "\\" and j + 1 < n:
+            if text[j + 1] == "\n":
+                line += 1
+            else:
+                buf.append({"n": "\n", "t": "\t"}.get(text[j + 1], text[j + 1]))
+            j += 2
+            continue
+        if text[j] == "\n":  # an unterminated string: stop at the line's end
+            break
+        buf.append(text[j])
+        j += 1
+    return "".join(buf), j + 1, line
+
+
+def scan_js(text):
+    """([('string'|'comment', text, line, Form or None)], [Form]) for one JS/TS test file: the
+    string literals (a template literal's text outside `${}`) and comments, each with the test
+    call it lies in, and the test calls, named by their first argument when it is a literal."""
+    events, forms = [], []
+    stack = []  # {"form": Form or None, "tpl": bool}: one per open ( [ { and template ${
+    i, n, line, prev = 0, len(text), 1, ""
+
+    def current():
+        for e in reversed(stack):
+            if e["form"]:
+                return e["form"]
+        return None
+
+    def template(i, line):
+        """Scan template text from I to its closing backtick or a `${`: (value, i, line, opened)."""
+        buf = []
+        while i < n:
+            c = text[i]
+            if c == "\\" and i + 1 < n:
+                buf.append(text[i + 1])
+                line += text[i + 1] == "\n"
+                i += 2
+            elif c == "`":
+                return "".join(buf), i + 1, line, False
+            elif c == "$" and text.startswith("${", i):
+                return "".join(buf), i + 2, line, True
+            else:
+                buf.append(c)
+                line += c == "\n"
+                i += 1
+        return "".join(buf), i, line, False
+
+    def emit_template(i, line):
+        start = line
+        value, i, line, opened = template(i, line)
+        events.append(("string", value, start, current()))
+        if opened:
+            stack.append({"form": None, "tpl": True})
+        return i, line
+
+    while i < n:
+        c = text[i]
+        if c == "\n":
+            line += 1
+            i += 1
+        elif c in " \t\r\f":
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            events.append(("comment", text[i:j], line, current()))
+            i = j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            for k, part in enumerate(text[i:j].split("\n")):
+                events.append(("comment", part, line + k, current()))
+            line += text.count("\n", i, j)
+            i = j
+        elif c in "'\"":
+            value, i, end = _js_string(text, i, line)
+            events.append(("string", value, line, current()))
+            line, prev = end, "str"
+        elif c == "`":
+            i, line = emit_template(i + 1, line)
+            prev = "str"
+        elif c == "/" and (prev == "" or prev in _JS_REGEX_AFTER):
+            j, cls = i + 1, False
+            while j < n and text[j] != "\n":
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == "[":
+                    cls = True
+                elif text[j] == "]":
+                    cls = False
+                elif text[j] == "/" and not cls:
+                    break
+                j += 1
+            i, prev = j + 1, "re"
+            while i < n and (text[i].isalnum()):
+                i += 1
+        elif c in "([{":
+            stack.append({"form": None, "tpl": False})
+            i, prev = i + 1, c
+        elif c in ")]}":
+            e = stack.pop() if stack else None
+            if e and e["tpl"] and c == "}":
+                i, line = emit_template(i + 1, line)
+                prev = "str"
+                continue
+            i, prev = i + 1, c
+        else:
+            m = _JS_IDENT.match(text, i)
+            if not m:
+                i, prev = i + 1, c
+                continue
+            word, j = m.group(0), m.end()
+            after_dot = prev == "."
+            prev = word
+            i = j
+            if after_dot or word not in JS_TEST_HEADS:
+                continue
+            call = _JS_CALL.match(text, j)
+            if not call:
+                continue
+            mods = re.findall(r"[A-Za-z_$][\w$]*", call.group(1))
+            if "each" in mods:  # `it.each(table)(name, …)`: the name is no literal of this call
+                continue
+            kind = JS_TEST_HEADS[word]
+            if JS_PENDING.intersection(mods) and kind in ("it", "describe"):
+                kind = "x" + kind
+            form = Form(kind, line, current())
+            form.nargs = 2
+            forms.append(form)
+            line += text.count("\n", j, call.end())
+            i = call.end()
+            stack.append({"form": form, "tpl": False})
+            prev = "("
+            if i < n and text[i] in "'\"":
+                form.name, _, _ = _js_string(text, i, line)
+            elif i < n and text[i] == "`":
+                value, _, _, opened = template(i + 1, line)
+                form.name = None if opened else value
+    return events, forms
+
+
+_JS_B = re.compile(r"^(?://+|/?\*+)\s*Scenarios?: (" + _CAP + r") § (.+?)\s*(?:\*/)?\s*$")
+
+
+def js_citations(path, text):
+    """([Citation], [Form]) of one JS/TS test file: (a) a test or describe string ending
+    `(Scenario: <cap> § <title>)`, (b) a comment `// Scenario: <cap> § <title>` (or in a block
+    comment), its title possibly finished on the next comment line."""
+    events, forms = scan_js(text)
+    out = []
+    for k, (kind, value, line, form) in enumerate(events):
+        if kind == "string":
+            m = _A.search(value)
+            if m:
+                for part in _A_SPLIT.split(m.group(1)):
+                    cap, _, title = part.partition(" § ")
+                    out.append(Citation(cap, title.strip(), path, line, form, "a"))
+            continue
+        m = _JS_B.match(value.strip())
+        if not m or m.group(1).endswith(".md"):
+            continue
+        title = m.group(2).rstrip(".")
+        alt = []
+        nxt = events[k + 1] if k + 1 < len(events) else None
+        if nxt and nxt[0] == "comment" and nxt[2] == line + 1:
+            rest = re.sub(r"^(?://+|/?\*+)\s*", "", nxt[1].strip())
+            rest = re.sub(r"\s*\*/\s*$", "", rest)
+            joined = m.group(2) + " " + rest
+            alt = [joined[:e.start()] for e in re.finditer(r"\.(\s|$)", joined)] + [joined.rstrip(".")]
+        out.append(Citation(m.group(1), title, path, line, form, "b", alt))
+    return out, forms
 
 
 _P = re.compile(r"^\s*Scenarios?: (" + _CAP + r") § (.+?)\s*$")
@@ -364,6 +572,8 @@ def citations_in(path, text=None):
             text = fh.read()
     if path.endswith(".py"):
         return py_citations(path, text)
+    if is_js(path):
+        return js_citations(path, text)
     events, forms = scan_el(text)
     out = []
     for k, (kind, value, line, form) in enumerate(events):
