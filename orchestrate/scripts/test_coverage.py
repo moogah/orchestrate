@@ -412,6 +412,67 @@ def test_pytest_statuses(pytree):
         cov.compute(str(pytree), str(pytree / "docs/specs"), output=str(pytree / "run.txt"))
 
 
+# ---------------------------------------------------------------- JS/TS tests
+
+TS_TESTS = r"""import { describe, expect, it } from "vitest";
+const re = /["'`(]/g; // a regex literal holding quotes opens no string
+describe("ws (seam/ts)", () => {
+  it("passes (Scenario: ws § Passing one)", async () => {
+    expect(`tpl ${"x" + `nested ${1}`} done`).toBe(1 / 2);
+  });
+  it.fails('(Scenario: ws § Pending one)', () => {});
+  // Scenario: ws § Wrapped title
+  // that goes.  More prose here.
+  test("covers the wrapped one", () => {});
+});
+describe.skip("skipped", () => {
+  it(`(Scenario: ws § Failing one)`, () => {});
+});
+"""
+
+
+@pytest.fixture
+def tstree(tmp_path):
+    (tmp_path / "docs" / "specs").mkdir(parents=True)
+    (tmp_path / "docs" / "specs" / "ws.org").write_text(SPEC)
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "planning.unit.test.ts").write_text(TS_TESTS)
+    (src / "other.spec.mjs").write_text('test.failing("(Scenario: ws § Missing from the run)", () => {});\n')
+    (src / "helpers.ts").write_text('it("(Scenario: ws § Nobody)", () => {});\n')  # not a test file
+    nm = src / "node_modules" / "pkg"
+    nm.mkdir(parents=True)
+    (nm / "a.test.js").write_text('it("(Scenario: ws § Nobody)", () => {});\n')
+    outside = tmp_path / ".outside"  # reached only through the symlink
+    outside.mkdir()
+    (outside / "b.test.js").write_text('it("(Scenario: ws § Nobody)", () => {});\n')
+    (src / "linked").symlink_to(outside, target_is_directory=True)
+    return tmp_path
+
+
+def test_js_test_files_skip_node_modules_and_symlinks(tstree):
+    found = sorted(pathlib.Path(p).name for p in cov.test_files(str(tstree / "src")))
+    assert found == ["other.spec.mjs", "planning.unit.test.ts"]
+
+
+def test_js_citations_and_pending(tstree):
+    cs, forms = cov.citations_in(str(tstree / "src/planning.unit.test.ts"))
+    got = [(c.shape, c.title, c.line, c.form.pending) for c in cs]
+    assert got == [("a", "Passing one", 4, False), ("a", "Pending one", 7, True),
+                   ("b", "Wrapped title", 8, False), ("a", "Failing one", 13, True)]
+    assert "Wrapped title that goes" in cs[2].alt and cs[2].form.name == "ws (seam/ts)"
+    assert [(f.kind, f.name) for f in forms][:2] == [("describe", "ws (seam/ts)"),
+                                                    ("it", "passes (Scenario: ws § Passing one)")]
+
+
+def test_js_statuses(tstree):
+    rows, unresolved, _ = cov.compute(str(tstree), str(tstree / "docs/specs"))
+    st = {t: r["status"] for t, r in rows_by_title(rows).items()}
+    assert (st["Passing one"], st["Wrapped title that goes"]) == ("cited", "cited")
+    assert (st["Pending one"], st["Failing one"], st["Missing from the run"]) == ("pending",) * 3
+    assert st["Nobody"] == "uncited" and unresolved == []
+
+
 # ---------------------------------------------------------------- run from the home
 
 def test_run_from_a_home_finds_the_code_root(tmp_path, monkeypatch, capsys):
