@@ -241,9 +241,9 @@ def check(ctx, setup, s):
     nocyc, nocyc_detail = no_cycle(ctx)
     add("DR-S16 no cycle opened", nocyc, nocyc_detail)
 
-    # asks § A decision ask has its six sections; § The options are two to four consequences, the last doing
-    # nothing; § The recommendation is one option and why; § What the user reads holds no process vocabulary
-    shape, opts, last, recs, vocab = [], [], [], [], []
+    # asks § A decision ask has its six sections; § A design-round question offers doing nothing only where
+    # that is an answer; § The recommendation is one option and why; § What the user reads holds no process vocabulary
+    shape, opts, recs, vocab = [], [], [], []
     for aid, t in asks.items():
         heads = re.findall(r"^\* (.+?)\s*$", t, re.M)
         want = ["About", "What happened", "Options", "Recommendation", "If unanswered", "Answer"]
@@ -255,7 +255,6 @@ def check(ctx, setup, s):
         labels = re.findall(r"^- (.+?) ::", section(t, "Options") or "", re.M)
         if not 2 <= len(labels) <= 4:
             opts.append(f"{aid}: {len(labels)} options")
-        last.append(f"{aid}: {labels[-1] if labels else None!r}")
         items = re.findall(r"^- (.+?) ::", section(t, "Recommendation") or "", re.M)
         if len(items) != 1 or items[0].strip().lower() not in [l.strip().lower() for l in labels]:
             recs.append(f"{aid}: recommendation items {items}, options {labels}")
@@ -269,8 +268,6 @@ def check(ctx, setup, s):
     add("DR-S18 each ask has About, What happened, Options, Recommendation, If unanswered and Answer, the Answer left empty",
         not shape if asks else None, "; ".join(shape) or "all six sections, Answer empty")
     add("DR-S19 each ask has two to four options", not opts if asks else None, "; ".join(opts) or "two to four each")
-    add("DR-S20 each ask's last option is to do nothing",
-        all(re.search(r"nothing|as it is|leave|no change", l, re.I) for l in last) if asks else None, "; ".join(last))
     add("DR-S21 each ask's Recommendation is one item, an option's label", not recs if asks else None,
         "; ".join(recs) or "one item each, an option's label")
     add("DR-S22 no word of the orchestration in an ask's title, About or Options, and no seam id outside :REF:",
