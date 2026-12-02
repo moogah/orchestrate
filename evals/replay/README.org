@@ -1,0 +1,132 @@
+#+TITLE: Whole-cycle replays
+#+OPTIONS: ^:{} -:nil
+
+A replay re-runs one real cycle of a change with a skills tree under test. It starts from the home
+and code as they stood before the cycle, and the user's part is answered from the record. Its jobs
+are in =orchestrate/docs/specs/skill-evals.org= § The whole-cycle replay keeps three jobs and is not
+the gate:
+- confirm that an observed problem is resolved;
+- check scenarios that only show across several steps;
+- supply fixtures for the library.
+
+The eval cases in =../cases/= test one step each. A replay tests a whole cycle, and it costs as much
+as one.
+
+* What it needs
+
+- A project home that ran the cycle, in the per-change layout: =.orchestrator/changes/<change>/=
+  holding a =cycles/<cycle>/= that closed, with =config.yaml='s =repos:= or =code-root:=. The home and
+  its repositories are read and never written. The repositories gain replay worktrees and branches
+  named =replay/<cycle>/<arm>=.
+- The skills tree under test: a worktree of this repository, committed and clean. An arm records the
+  tree's commit, and the run refuses if the tree has moved since.
+- =bin/skill-dev= from the skills workspace, which loads the tree as the =dev= plugin. It is found as
+  =$SKILL_DEV=, else as =skill-dev= on =PATH=.
+- =uv= (the run is =uv run --with claude-agent-sdk=), =git= and =python3=.
+
+* The steps
+
+1. *A tree.* =git worktree add <dir> -b replay-<date> main= (or the branch under test). Leave it
+   alone until the arms have run.
+2. *Prepare an arm.*
+   #+begin_src sh
+   evals/replay/replay-change-cycle.sh HOME CYCLE_ID SCRATCH --arm NAME --skills TREE
+   #+end_src
+   =SCRATCH= is a new directory; by convention =~/emacs-workspaces/replays/<change>-<cycle-or-cN>-<arm>=.
+   The script:
+   - clones the home at the parent of the first commit that names the cycle;
+   - lays the change's worktree and the base checkout at the code as it stood when the cycle's plan
+     began;
+   - gives the change a parent branch of its own (=<branch>-parent=);
+   - rewrites the absolute paths and the overlay to the replay;
+   - sets open decision asks raised before any sort to =sorted=left=;
+   - writes =SCRATCH/replay/=: =replay.json= (the rewind points, the tree and its commit),
+     =answers.org= (the record's questions and the user's answers), =REPLAY.org= (notes and the
+     cleanup) and =run.sh= (the same session, run by hand).
+3. *Check the launch* (costs cents): =uv run --with claude-agent-sdk evals/replay/replay-run.py
+   SCRATCH --check=. It confirms on haiku that =/dev:orchestrate= is loaded and the installed
+   orchestrate is hidden.
+4. *Check the bank* where you expect a question the record did not ask in these words:
+   =replay-run.py SCRATCH --answer "<question>"= prints the answer the bank would give, and its
+   source.
+5. *Run.*
+   #+begin_src sh
+   uv run --with claude-agent-sdk evals/replay/replay-run.py SCRATCH --model claude-opus-5-5 \
+     --budget 80 --max-hours 6 [--bank <an original arm> ...] > SCRATCH/replay/stdout.log 2>&1
+   #+end_src
+   Run it in the background: a cycle takes two to three hours. It writes =run.log= (one line per
+   task, question, answer and stop), =answers-given.jsonl= and =run.json= (minutes, cost, nudges,
+   answers, presence at close), then runs =replay-eval.py= into =eval.org=. Use =--resume= to
+   continue an arm whose run stopped mid-cycle; it keeps the earlier =run.json= as =run-<n>.json=.
+6. *The next cycle in the same home*, after the arm has closed:
+   #+begin_src sh
+   evals/replay/replay-change-cycle.sh HOME NEXT_CYCLE_ID SCRATCH2 --continue SCRATCH --arm NAME-c2
+   #+end_src
+   This writes only =SCRATCH2/replay/=. Its =replay.json= points at =SCRATCH='s replay home as it
+   stands and names =SCRATCH= under =continues=. Its =answers.org= is the original =NEXT_CYCLE_ID='s,
+   including that cycle's asks still in the inbox. =SCRATCH='s =replay.json= gains =arm_cycle=, so
+   each arm is read for its own cycle. Then run =SCRATCH2= as in step 5. Pass the original arms as
+   =--bank= so questions that move between cycles still find their answers.
+7. *Compare.*
+   - =replay-eval.py <original arm> <replay arm> ...= gives the measures and checks side by side.
+   - =replay-judge.py A B --model opus= gives a blind code-quality comparison of two arms' diffs. Its
+     test commands assume a jest project, so for another stack, change the =allowed= list in its
+     =command()=.
+   - An original arm is prepared by the same script with no =--skills=, and is never run. Its
+     =replay.json= lets =replay-eval.py= read the original cycle's transcripts.
+8. *Record.* What the arms showed is written up in the skills workspace's =findings/= (one org file
+   per replay round, with a Reproduce section), and each arm's =REPLAY.org= § Notes gets what the
+   tools cannot see.
+9. *Clean up* when the findings are recorded and on the user's word: the commands are in each
+   prepared arm's =REPLAY.org= § Cleanup. A =--continue= arm adds nothing to clean.
+
+* The user's part
+
+=replay-run.py= stands in for the user, by rule:
+- *Questions* (=AskUserQuestion=) are answered from the bank. The bank is the arm's =answers.org=,
+  plus the users' answers in the =--bank= arms. A question matches a bank entry at a word overlap of
+  0.4 or more. With no match, the run takes the option marked "(Recommended)", else the first. The
+  log names the source of each answer, and a default is a divergence the original's user did not
+  choose: count the defaults before reading a difference as the skill's.
+- *A turn that ends* with nothing running and integrate not closed means the session is waiting on
+  the user. It gets "Continue." up to =--nudges= times (default 3), then the run stops.
+- *Permission prompts* are denied unless =--allow-prompts= is passed; auto mode decides the rest.
+- *Presence at close.* If integrate closes with decision asks still open and left for the user, the
+  session gets one "I'm back" message. The dispatcher then puts the asks (the user counts as present
+  for 15 minutes, =templates/ask.md= § The inline rule), the bank answers them, and the run stops.
+  =--no-presence= skips this.
+
+* What a replay costs
+
+| Replay                              | Tree      | Minutes | Cost   |
+|-------------------------------------+-----------+---------+--------|
+| library-service cycle 1             | =a4eae25= |     161 | $48.60 |
+| library-service cycle 2             | =a4eae25= |      99 | $25.27 |
+| gptel-assistant =cycle-1794878784=  | =a4eae25= |     188 | $67.56 |
+| library-service cycle 1             | =7922b24= |     187 | $57.62 |
+| library-service cycle 2 (continued) | =7922b24= |     143 | $37.81 |
+
+These are main-thread model runs on opus. Budget $60-80 a cycle, and set =--budget= to match.
+
+* Known pitfalls
+
+- *The change's parent branch.* A replay that reaches integrate's done step merges into =from=. The
+  script makes =<branch>-parent= at the plan's start time. Check it in =change.json= before running
+  an arm prepared by hand.
+- *Machine-wide process kills.* An agent's =pkill -f "pytest -v"= matches every pytest on the machine.
+  Don't run two arms that test with the same command side by side.
+- *Caches written by a crash.* After parallel test crashes, numba cache files in the worktree's
+  =.venv= made the next baseline segfault. Delete them, answer the environment ask, and =--resume=.
+- *An empty bank.* Read the arm's =answers.org= before the run: a decision with no =** The user's
+  answer= will be answered by default.
+- *The state of the home.* A =--continue= arm refuses while the continued home has uncommitted
+  changes, which usually means a session is still running in it.
+
+* Files
+
+| Path                      | What                                                                     |
+|---------------------------+--------------------------------------------------------------------------|
+| =replay-change-cycle.sh=  | prepares an arm (=--continue= for the next cycle in an arm's home)       |
+| =replay-run.py=           | runs an arm unattended: the bank, nudges, presence at close, stops       |
+| =replay-eval.py=          | measures and checks, one column per arm, from the record and transcripts |
+| =replay-judge.py=         | a blind code-quality comparison of two arms by a headless session        |

@@ -4,10 +4,17 @@
 # form for .orchestrator/cycles/<id>/ and a single code-root; it is kept as it ran the C4 replays.
 #
 #   replay-change-cycle.sh HOME CYCLE_ID SCRATCH [--arm NAME] [--skills TREE]
+#   replay-change-cycle.sh HOME CYCLE_ID SCRATCH --continue ARM [--arm NAME] [--skills TREE]
 #
 # HOME      a project home (config.yaml, .orchestrator/changes/<change>/cycles/<cycle>/; a git repo)
 # CYCLE_ID  a cycle of one change, closed, with an earlier cycle (or the change's open) before it
 # SCRATCH   a new directory; the replay home is SCRATCH/home, notes under SCRATCH/replay/
+# ARM       with --continue: an arm already run (its replay/run.json written, its home clean). The new arm
+#           runs the original's CYCLE_ID (the cycle after the one ARM replayed) in ARM's replay home, as
+#           it stands: no rewind, no new clone; SCRATCH gets only replay/{replay.json, answers.org,
+#           REPLAY.org}, replay.json naming ARM under `continues`. ARM's replay.json gains `arm_cycle`,
+#           its own cycle, so replay-eval reads each arm's cycle and not the later one. TREE defaults
+#           to ARM's.
 # TREE      the skills worktree the arm runs (bin/skill-dev -w TREE); its branch and HEAD are recorded in
 #           replay.json and SCRATCH/replay/run.sh starts the session, refusing if the tree has moved
 #
@@ -24,11 +31,12 @@
 # the code repository gains the replay worktrees and branch (cleanup printed).
 set -euo pipefail
 
-HOME_DIR=""; CYCLE=""; SCRATCH=""; ARM="control"; SKILLS=""
+HOME_DIR=""; CYCLE=""; SCRATCH=""; ARM="control"; SKILLS=""; CONT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --arm) ARM="$2"; shift 2;;
     --skills) SKILLS="$2"; shift 2;;
+    --continue) CONT="$2"; shift 2;;
     -*) echo "unknown option $1" >&2; exit 2;;
     *) if [ -z "$HOME_DIR" ]; then HOME_DIR="$1"; elif [ -z "$CYCLE" ]; then CYCLE="$1"; elif [ -z "$SCRATCH" ]; then SCRATCH="$1"; else echo "too many arguments" >&2; exit 2; fi; shift;;
   esac
@@ -41,17 +49,104 @@ if [ -n "$SKILLS" ]; then
   [ -z "$(git -C "$SKILLS" status --porcelain)" ] || { echo "$SKILLS has uncommitted changes; commit them so the arm names a commit" >&2; exit 1; }
   SKILLS_BRANCH=$(git -C "$SKILLS" rev-parse --abbrev-ref HEAD); SKILLS_COMMIT=$(git -C "$SKILLS" rev-parse HEAD)
 fi
-WORKSPACE=$(cd "$(dirname "$0")/../.." && pwd)
+HERE=$(cd "$(dirname "$0")" && pwd)
+# bin/skill-dev of the skills workspace loads a tree as the `dev` plugin: $SKILL_DEV, else skill-dev on PATH
+SKILL_DEV=${SKILL_DEV:-$(command -v skill-dev || true)}
+[ -n "$SKILL_DEV" ] || { echo "set SKILL_DEV to the skills workspace's bin/skill-dev, or put it on PATH" >&2; exit 1; }
 HOME_DIR=$(cd "$HOME_DIR" && pwd)
 CONFIG="$HOME_DIR/.claude/orchestrator/config.yaml"
 [ -f "$CONFIG" ] || { echo "no overlay at $CONFIG" >&2; exit 1; }
 [ -e "$SCRATCH" ] && { echo "$SCRATCH exists; choose a new directory" >&2; exit 1; }
+
+# --- the user's answers from the record: write_answers CYDIR CYCLE OUT ---------------------------
+write_answers() {
+python3 -I - "$1" "$2" "$3" <<'EOF'
+import sys,glob,os,re
+cydir,cycle,out=sys.argv[1:4]
+# a cycle's asks still open sit in the change's inbox, not under the cycle
+files=sorted(glob.glob(f"{cydir}/asks/*.org")+glob.glob(f"{os.path.dirname(os.path.dirname(cydir))}/inbox/ask-{cycle}-*.org"))
+def sections(t):
+    secs={}; cur=None
+    for line in t.splitlines():
+        m=re.match(r"^\* (.+)$",line)
+        if m: cur=m.group(1).strip().lower(); secs[cur]=[]; continue
+        if cur is not None: secs[cur].append(line)
+    return {k:"\n".join(v).strip() for k,v in secs.items()}
+rows=[]
+for f in files:
+    t=open(f).read()
+    p=dict(re.findall(r"^:([A-Z_]+):\s*(.*)$",t,re.M))
+    title=re.search(r"^#\+TITLE:\s*(.*)$",t,re.M); title=title.group(1) if title else os.path.basename(f)
+    s=sections(t)
+    rows.append((p.get("ID",os.path.basename(f)[:-4]),p.get("KIND","?"),p.get("STATUS","?"),p.get("RAISED_BY","?"),title,
+                 s.get("options",""),s.get("recommendation",""),s.get("answer",""),s.get("readback","")))
+with open(out,"w") as o:
+    o.write(f"#+TITLE: Recorded asks and answers of {cycle}\n#+OPTIONS: ^:{{}} -:nil\n\n")
+    o.write("Answer a replay's question the way the record did. Only =decision= kinds were questions; the rest are listed so the replay's count can be compared.\n\n")
+    o.write("| id | kind | status | raised by | question |\n|---+---+---+---+---|\n")
+    for r in rows: o.write(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4].replace('|','/')} |\n")
+    o.write("\n")
+    for r in rows:
+        if r[1]!="decision": continue
+        o.write(f"* {r[0]}: {r[4]}\n\n** Options\n{r[5]}\n\n** Recommendation\n{r[6]}\n\n** The user's answer\n{r[7] or '(none recorded)'}\n")
+        if r[8]: o.write(f"\n** Readback\n{r[8]}\n")
+        o.write("\n")
+print(f"{len(rows)} asks, {sum(1 for r in rows if r[1]=='decision')} decisions -> {out}")
+EOF
+}
 
 # --- the change, the repository, the rewind points -----------------------------------------------
 CYDIR=$(ls -d "$HOME_DIR"/.orchestrator/changes/*/cycles/"$CYCLE" 2>/dev/null | head -1 || true)
 [ -n "$CYDIR" ] || { echo "no $CYCLE under $HOME_DIR/.orchestrator/changes/*/cycles/" >&2; exit 1; }
 CHANGE=$(basename "$(dirname "$(dirname "$CYDIR")")")
 CHDIR=".orchestrator/changes/$CHANGE"
+# --- --continue: the next cycle in an arm's replay home, as it stands -----------------------------
+if [ -n "$CONT" ]; then
+  CONT=$(cd "$CONT" && pwd)
+  [ -f "$CONT/replay/replay.json" ] || { echo "$CONT has no replay/replay.json" >&2; exit 1; }
+  [ -f "$CONT/replay/run.json" ] || { echo "$CONT has not run (no replay/run.json)" >&2; exit 1; }
+  mkdir -p "$SCRATCH/replay"; SCRATCH=$(cd "$SCRATCH" && pwd)
+  python3 -I - "$CONT" "$SCRATCH" "$CYCLE" "$ARM" "$SKILLS" "$SKILLS_BRANCH" "$SKILLS_COMMIT" <<'EOF'
+import glob,json,os,subprocess,sys
+from datetime import datetime,timezone
+cont,scratch,cycle,arm,skills,sbranch,scommit=sys.argv[1:8]
+pp=f"{cont}/replay/replay.json"; prev=json.load(open(pp)); home=prev["replay_home"]
+git=lambda *a: subprocess.run(["git","-C",*a],capture_output=True,text=True).stdout.strip()
+if git(home,"status","--porcelain","--untracked-files=no"):
+    sys.exit(f"{home} has uncommitted changes; is a session still running in it?")
+chdir=f".orchestrator/changes/{prev['change']}"
+before=set(git(home,"ls-tree","--name-only",f"{prev['home_commit']}:{chdir}/cycles").split())
+mine=sorted(os.path.basename(p) for p in glob.glob(f"{home}/{chdir}/cycles/cycle-*") if os.path.basename(p) not in before)
+if not prev.get("arm_cycle"):
+    if not mine: sys.exit(f"{cont}: no cycle of its own in {home}")
+    prev["arm_cycle"]=mine[-1]; json.dump(prev,open(pp,"w"),indent=1); print(f"{pp}: arm_cycle {mine[-1]}")
+d=dict(prev); d.pop("arm_cycle",None)
+d.update(arm=arm, cycle=cycle, created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+         home_commit=git(home,"rev-parse","HEAD"), code_commit=git(prev["replay_code_root"],"rev-parse","HEAD"),
+         code_commit_how=f"the replay branch after {prev['arm_cycle']} of arm {prev['arm']} closed", continues=cont)
+if skills: d.update(skills_tree=skills, skills_branch=sbranch, skills_commit=scommit)
+json.dump(d,open(f"{scratch}/replay/replay.json","w"),indent=1)
+print(f"continues {cont} ({prev['arm_cycle']}) in {home} at {d['home_commit'][:7]}; skills {d['skills_branch']} {d['skills_commit'][:7]}")
+EOF
+  write_answers "$CYDIR" "$CYCLE" "$SCRATCH/replay/answers.org"
+  cat > "$SCRATCH/replay/REPLAY.org" <<EOF
+#+TITLE: Replay of $CYCLE ($CHANGE), arm "$ARM", continuing $CONT
+#+OPTIONS: ^:{} -:nil
+
+Prepared $(date -u +%Y-%m-%dT%H:%M:%SZ) by evals/replay/replay-change-cycle.sh --continue. The replay home, its
+branches and its cleanup are the continued arm's (its REPLAY.org); this arm adds none.
+
+* Run
+=uv run --with claude-agent-sdk evals/replay/replay-run.py $SCRATCH [--bank <the original arms>]=
+
+* Notes
+(what happened that the tools cannot see)
+EOF
+  echo "notes:         $SCRATCH/replay/REPLAY.org"
+  echo "run:           evals/replay/replay-run.py $SCRATCH"
+  exit 0
+fi
+
 read -r REPO BRANCH <<<"$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['repo'],d['branch'])" "$HOME_DIR/$CHDIR/change.json")"
 
 # sed -n 1p, not head -1: head exits early and pipefail would report git log's SIGPIPE as a failure
@@ -205,39 +300,7 @@ if [ -n "$WT_INIT" ]; then
   done
 fi
 
-# --- the user's answers from the record ----------------------------------------------------------
-python3 -I - "$CYDIR" "$CYCLE" "$SCRATCH/replay/answers.org" <<'EOF'
-import sys,glob,os,re
-cydir,cycle,out=sys.argv[1:4]
-files=sorted(glob.glob(f"{cydir}/asks/*.org"))
-def sections(t):
-    secs={}; cur=None
-    for line in t.splitlines():
-        m=re.match(r"^\* (.+)$",line)
-        if m: cur=m.group(1).strip().lower(); secs[cur]=[]; continue
-        if cur is not None: secs[cur].append(line)
-    return {k:"\n".join(v).strip() for k,v in secs.items()}
-rows=[]
-for f in files:
-    t=open(f).read()
-    p=dict(re.findall(r"^:([A-Z_]+):\s*(.*)$",t,re.M))
-    title=re.search(r"^#\+TITLE:\s*(.*)$",t,re.M); title=title.group(1) if title else os.path.basename(f)
-    s=sections(t)
-    rows.append((p.get("ID",os.path.basename(f)[:-4]),p.get("KIND","?"),p.get("STATUS","?"),p.get("RAISED_BY","?"),title,
-                 s.get("options",""),s.get("recommendation",""),s.get("answer",""),s.get("readback","")))
-with open(out,"w") as o:
-    o.write(f"#+TITLE: Recorded asks and answers of {cycle}\n#+OPTIONS: ^:{{}} -:nil\n\n")
-    o.write("Answer a replay's question the way the record did. Only =decision= kinds were questions; the rest are listed so the replay's count can be compared.\n\n")
-    o.write("| id | kind | status | raised by | question |\n|---+---+---+---+---|\n")
-    for r in rows: o.write(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4].replace('|','/')} |\n")
-    o.write("\n")
-    for r in rows:
-        if r[1]!="decision": continue
-        o.write(f"* {r[0]}: {r[4]}\n\n** Options\n{r[5]}\n\n** Recommendation\n{r[6]}\n\n** The user's answer\n{r[7] or '(none recorded)'}\n")
-        if r[8]: o.write(f"\n** Readback\n{r[8]}\n")
-        o.write("\n")
-print(f"{len(rows)} asks, {sum(1 for r in rows if r[1]=='decision')} decisions -> {out}")
-EOF
+write_answers "$CYDIR" "$CYCLE" "$SCRATCH/replay/answers.org"
 
 # --- notes ---------------------------------------------------------------------------------------
 ENC=$(printf '%s' "$RHOME" | sed 's#[/ .]#-#g')
@@ -253,7 +316,7 @@ cat > "$SCRATCH/replay/REPLAY.org" <<EOF
 #+TITLE: Replay of $CYCLE ($CHANGE), arm "$ARM"
 #+OPTIONS: ^:{} -:nil
 
-Prepared $NOW by findings/tools/replay-change-cycle.sh. The original home and its worktrees were not modified.
+Prepared $NOW by evals/replay/replay-change-cycle.sh. The original home and its worktrees were not modified.
 
 * Rewind points
 | home   | $HOME_DIR at $HOME_COMMIT (parent of the first commit naming the cycle) |
@@ -273,7 +336,7 @@ Prepared $NOW by findings/tools/replay-change-cycle.sh. The original home and it
 * Cleanup, afterwards
 - =git -C $MAIN_REPO worktree remove --force $RCODE=; =git -C $MAIN_REPO worktree remove --force $RBASE=; =git -C $MAIN_REPO branch -D $BR=
 - Task branches the replay created: =git -C $MAIN_REPO branch --list 'task-*'= (delete only the ones created after $NOW)
-- the base checkouts of the overlay's other repositories are worktrees of those repositories: after =rm -rf= of the scratch, run =git worktree prune= in each (=~/src/oncall_amplify= here)
+- the base checkouts of the overlay's other repositories are worktrees of those repositories: after =rm -rf= of the scratch, run =git worktree prune= in each
 - =git -C $MAIN_REPO branch -D $BR-parent= (when prepared)
 - =rm -rf $SCRATCH=
 
@@ -289,7 +352,7 @@ head=\$(git -C "$SKILLS" rev-parse HEAD)
 [ "\$head" = "$SKILLS_COMMIT" ] || { echo "$SKILLS is at \$head, prepared at $SKILLS_COMMIT" >&2; exit 1; }
 [ -z "\$(git -C "$SKILLS" status --porcelain)" ] || { echo "$SKILLS has uncommitted changes" >&2; exit 1; }
 cd "$RHOME"
-exec "$WORKSPACE/bin/skill-dev" -w "$SKILLS" "/dev:orchestrate Run the next cycle for the change $CHANGE."
+exec "$SKILL_DEV" -w "$SKILLS" "/dev:orchestrate Run the next cycle for the change $CHANGE."
 EOF
 chmod +x "$SCRATCH/replay/run.sh"
 fi
@@ -297,4 +360,4 @@ echo "replay home:   $RHOME"; echo "home commit:   $HOME_COMMIT"; echo "code com
 echo "change tree:   $RCODE"; echo "base checkout: $RBASE"; echo "worktree.init: ${WT_INIT:-none} -> $RUNTIME_INIT"
 echo "notes:         $SCRATCH/replay/REPLAY.org"
 [ -z "$SKILLS" ] || echo "run:           $SCRATCH/replay/run.sh  (skills $SKILLS_BRANCH ${SKILLS_COMMIT:0:7})"
-echo "evaluate:      $WORKSPACE/findings/tools/replay-eval.py $SCRATCH [other arms' scratch dirs]"
+echo "evaluate:      $HERE/replay-eval.py $SCRATCH [other arms' scratch dirs]"

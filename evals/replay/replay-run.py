@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one replay arm without the user: an Agent SDK host answers the orchestrator's questions.
 
-  uv run --with claude-agent-sdk findings/tools/replay-run.py SCRATCH [--bank SCRATCH ...] [options]
+  uv run --with claude-agent-sdk evals/replay/replay-run.py SCRATCH [--bank SCRATCH ...] [options]
 
 SCRATCH is an arm prepared by replay-change-cycle.sh --skills TREE (replay.json names the replay home,
 the change and the skills tree and commit; the run refuses if the tree has moved or is dirty). The
@@ -41,7 +41,7 @@ import argparse, asyncio, glob, importlib.util, json, os, re, shutil, subprocess
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORKSPACE = os.path.dirname(os.path.dirname(HERE))
+SKILL_DEV = os.environ.get("SKILL_DEV") or shutil.which("skill-dev")   # the skills workspace's bin/skill-dev
 _spec = importlib.util.spec_from_file_location("replay_eval", f"{HERE}/replay-eval.py")
 ev = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(ev)
 MATCH = 0.4
@@ -86,7 +86,7 @@ def choose(q, bank):
 
 # ---------------------------------------------------------------- the session
 def skill_dev_wrapper(tree):
-    r = subprocess.run([f"{WORKSPACE}/bin/skill-dev", "-w", tree, "--print"], capture_output=True, text=True, check=True)
+    r = subprocess.run([SKILL_DEV or sys.exit("set SKILL_DEV to the skills workspace's bin/skill-dev, or put it on PATH"), "-w", tree, "--print"], capture_output=True, text=True, check=True)
     return r.stdout.strip().splitlines()[-1]
 
 def main_model_of(scratch):
