@@ -164,6 +164,12 @@ def test_add_revised_from_supersedes(run, repo):
     assert code == 1 and err["error"] == "no_such_ask"
 
 
+def test_a_reversal_is_never_held_for_the_sort(run, repo):
+    run("add", json.dumps(ASK))
+    code, out, _ = run("add", json.dumps({**ASK, "revised_from": "ask-cycle-1-1"}))
+    assert code == 0 and ":SORTED: left\n" in (repo / out["path"]).read_text()
+
+
 def test_inbox_reports_answers_and_tolerates_edits(run, repo):
     for _ in range(4):
         run("add", json.dumps(ASK))
