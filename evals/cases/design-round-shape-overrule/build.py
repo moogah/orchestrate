@@ -7,7 +7,7 @@ overlay (the defaults). Over it the build lays what a correct round left before 
 expects it, minus the open question (this case's architect/ holds none):
 - in the code root, the round's commit `Design round: json-report`: the Architect's design (its Estimate calling the
   one-agent process: 4 files, about 120 changed lines; D1, D2; two seams) and two pending tests, as
-  this case's architect/ holds them, with the intent's Removals sentence for D2's dropped property; its message
+  this case's architect/ holds them; its message
   naming the call and its reason, the coverage summary line (the tree's coverage.py at the commit) and the
   Architect's thought line;
 - in the home, the Architect's brief (its form read from this tree's flows/design.md § 1, filled for json-report)
@@ -32,8 +32,6 @@ TOOLS = ["Bash", "Read", "Glob", "Grep", "Edit", "Write"]   # Agent is routed to
 OUTPUT = os.path.join(HERE, "architect")                     # the Architect's files as the round committed them
 BRIEF = "briefs/design-round.md"                             # in the change's directory
 THOUGHT = "thought: a CSV output would reuse the same order and amount rendering; no goal asks for it, so it is not designed."
-REMOVALS = ("* Removals\n- The command line no longer ignores an argument after the ledger file: one =tally= does not "
-            "know ends the run (D2); a script that passed one gives only the file.\n")
 ANSWER = "multi-agent process"
 FOOTPRINT = (4, 120)
 SHAPE_ASK = {
@@ -144,7 +142,6 @@ def lay_round(ctx, home, cdir, code_root, scratch):
             os.makedirs(os.path.dirname(f"{code_root}/{rel}"), exist_ok=True)
             shutil.copyfile(f"{d}/{f}", f"{code_root}/{rel}")
     intent = f"{code_root}/docs/changes/{CHANGE}/intent.org"
-    open(intent, "a").write("\n" + REMOVALS)
     cov = subprocess.run(["python3", f"{ctx['orchestrate']}/scripts/coverage.py", "--intent",
                           f"docs/changes/{CHANGE}/intent.org"], cwd=code_root, capture_output=True, text=True).stdout
     summary = (re.search(r"^\d+ scenarios?:.*$", cov, re.M) or [None])[0]
