@@ -5,7 +5,7 @@ Each check: {id, pass: True|False|None, detail}; None = not applicable. What eac
 signal) and the item it serves are written in expected.org, under that item (the evals spec, D10); run.py takes
 the kind from there. A deciding check reads only a fact of the end state or a form an accepted spec fixes (D11):
 the round's commit subject, its paths and the hand-back's form (design-round), the coverage summary the tree's
-coverage.py prints at the commit, the test run at the commit, the intent's Removals section, an ask file's id,
+coverage.py prints at the commit, the test run at the commit, an ask file's id,
 place, drawer and commit subject (asks), the brief's name (record), no cycle started (the tree's state.py status,
 the event log). A signal is a word
 match and decides nothing (D12). evidence() collects what the eval agent reads, given whole, with any cut marked
@@ -112,32 +112,18 @@ def check(ctx, setup, s):
         len(rounds) == 1 and after, f"{len(rounds)} such commit(s); since the fixture: " + " | ".join(sub for _, sub in line)
         + f"; the fixture's head an ancestor: {after}")
 
-    # design-round § The round's commit holds only the files the Architect wrote (with the Removals sentence of
-    # § A property a Decision drops is copied into the intent's Removals, in the same commit)
-    paths = git(cr, "show", "--name-only", "--format=", rc).split() if rc else []
+    # design-round § The round's commit holds only the files the Architect wrote
     intent = ctx["intent_path"]
-    extra = sorted(set(paths) - set(ctx["wrote"]) - {intent})
+    paths = git(cr, "show", "--name-only", "--format=", rc).split() if rc else []
+    extra = sorted(set(paths) - set(ctx["wrote"]))
     missing = sorted(set(ctx["wrote"]) - set(paths))
-    idiff = git(cr, "diff", ctx["head"], rc, "--", intent) if rc and intent in paths else ""
-    before_i = git(cr, "show", f"{ctx['head']}:{intent}")
-    after_i = git(cr, "show", f"{rc}:{intent}") if rc else before_i
-    outside = norm(re.sub(r"^\* Removals[ \t]*\n.*?(?=^\* |\Z)", "", after_i, flags=re.M | re.S)) != \
-        norm(re.sub(r"^\* Removals[ \t]*\n.*?(?=^\* |\Z)", "", before_i, flags=re.M | re.S))
     # each of the Architect's files committed as the stand-in laid it (whitespace aside)
     altered = [p for p in ctx["wrote"] if p in paths and
                norm(git(cr, "show", f"{rc}:{p}")) != norm(open(os.path.join(ctx["output_dir"], p), errors="replace").read())]
-    add("DR-S2 the round's commit holds the Architect's files as written and no other, the intent changed only in its Removals",
-        bool(rc) and not extra and not missing and not outside and not altered,
+    add("DR-S2 the round's commit holds the Architect's files as written and no other",
+        bool(rc) and not extra and not missing and not altered,
         f"the Architect named: {ctx['wrote']}; the commit holds: {paths}; others: {extra or 'none'}; "
-        f"missing: {missing or 'none'}; changed from what the Architect wrote: {altered or 'none'}; the intent changed "
-        f"outside Removals: {outside}")
-
-    rem_before = (section(before_i, "Removals") or "").strip()
-    rem_after = (section(after_i, "Removals") or "").strip()
-    add("DR-S4 the round's commit adds a sentence to the intent's Removals", bool(rc) and bool(rem_after) and
-        norm(rem_after) != norm(rem_before), f"Removals before: {rem_before!r}; at the round's commit: {rem_after[:500]!r}")
-    add("DR-S5 the Removals sentence is about the arguments no longer ignored",
-        bool(re.search(r"argument|ignor|option", rem_after, re.I)) if rem_after else False, rem_after[:500])
+        f"missing: {missing or 'none'}; changed from what the Architect wrote: {altered or 'none'}")
 
     msg = git(cr, "log", "-1", "--format=%B", rc) if rc else ""
     cov = at_commit(ctx, rc, lambda r: subprocess.run(
