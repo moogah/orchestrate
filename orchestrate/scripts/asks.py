@@ -135,12 +135,24 @@ def _enum(value, allowed, where, errors):
         errors.append(f"{where}: {value!r} not one of {allowed}")
 
 
+HAPPENED_WORDS = {"yes": True, "true": True, "no": False, "false": False}
+
+
+def _happened(obs):
+    """observed with `happened` given as yes/no (the word the file writes) read as the bool it means; any
+    other value is left for the validator to refuse."""
+    if isinstance(obs, dict) and isinstance(obs.get("happened"), str) \
+            and obs["happened"].strip().lower() in HAPPENED_WORDS:
+        return {**obs, "happened": HAPPENED_WORDS[obs["happened"].strip().lower()]}
+    return obs
+
+
 def _validate_observed(obs, where, errors):
     """An ask's observed = {happened: bool, evidence: str}; None means not filled."""
     if obs is None:
         return
     if not isinstance(obs.get("happened"), bool):
-        errors.append(f"{where}.happened: expected bool")
+        errors.append(f"{where}.happened: expected true or false (yes or no)")
     if not isinstance(obs.get("evidence"), str) or not obs["evidence"].strip():
         errors.append(f"{where}.evidence: expected non-empty string")
     for k in obs:
@@ -447,6 +459,20 @@ def analyse_answer(rec):
     return {"text": text, "label": None, "match": "none"}
 
 
+def _counted_label(a, rec):
+    """The option an answer took, for counting: the label it names, or the label it opens with before a colon,
+    a dash or a comma and words of the user's own ("Only one --json: and say so in the help"). The words still
+    get a readback (§ Answer protocol); only the count reads them so."""
+    if a["label"]:
+        return a["label"]
+    text = re.sub(r"\s+", " ", (a["text"] or "").casefold()).strip()
+    for o in sorted((o.get("label") for o in rec.get("options") or [] if o.get("label")), key=len, reverse=True):
+        lab = _norm(o)
+        if lab and re.match(re.escape(lab) + r"\s*(:|,|;|\s[-–—]\s)", text):
+            return o
+    return None
+
+
 def _answer_candidate(doc, rec):
     """An option label written as a line somewhere other than under * Answer."""
     labels = {_norm(o.get("label")) for o in rec.get("options") or [] if o.get("label")}
@@ -707,6 +733,7 @@ def verb_add(ch, args):
     files = ask_files(ch)
     rec = {**ASK_DEFAULTS, **ASK_FILE_DEFAULTS, **{k: v for k, v in rec_in.items() if k != "path"}}
     rec["recommendation"] = _recommendation(rec.get("recommendation"), rec.get("options"))
+    rec["observed"] = _happened(rec.get("observed"))
     if not rec.get("id"):
         prefix = f"ask-{cycle or ch.name}-"
         rec["id"] = prefix + str(next_seq(list(files), prefix))
@@ -773,6 +800,8 @@ def verb_set(ch, args):
     if "recommendation" in updates:
         updates["recommendation"] = _recommendation(updates["recommendation"],
                                                     updates.get("options", rec.get("options")))
+    if "observed" in updates:
+        updates["observed"] = _happened(updates["observed"])
     new = {**rec, **updates}
     if "bears_on" in updates and not updates["bears_on"] and new.get("kind") == "decision" and rec.get("bears_on"):
         raise Refusal("bears_on_required", f"{args.id} is a decision ask and names what it bears on; set it to what "
@@ -945,7 +974,7 @@ def verb_counts(ch, args):
         if rec["kind"] == "decision" and rec["status"] in ("answered", "applied") and rec.get("decision"):
             answered += 1
             a, r = analyse_answer(rec), rec.get("recommendation")
-            took += bool(a and a["label"] and r and _norm(a["label"]) == _norm(r.get("option")))
+            took += bool(a and r and _norm(_counted_label(a, rec)) == _norm(r.get("option")))
         row = cycles.setdefault(_cycle_of(ask_id, None) or "no cycle",
                                 {"raised": 0, "settled": 0, "decided": 0, "case": 0, "left": 0, "unsorted": 0,
                                  "early": 0, "families": 0})

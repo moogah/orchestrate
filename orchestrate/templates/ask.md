@@ -58,7 +58,7 @@ Docs corrected at this integrate; code untouched.
 | `:STATUS:` | `open` → `answered` → `applied`; or `deferred`, `declined`, `superseded`. Decides the path (below). |
 | `:RAISED_BY:` | `architect | reviewer | implementor | pm | orchestrator`. |
 | `:REF:` | The artifact that raised it: a finding id, a discovery id, a review file path, the premise check, a signal name. Tasks and notes point back with `discovered_from: <id>` or `ask: <id>`; the ask does not list them. |
-| `:HAPPENED:` | `yes` when the finding behind the ask is an `issue` (`templates/architect-finding.md` § Kind: a defect it can point at in code or text that exists, cited by line, or a failure seen); `no` for a `question` or a `thought`. With the first sentence of `* What happened` it is the ask's `observed` (`{"happened": …, "evidence": …}` in the JSON `asks.py add` takes). |
+| `:HAPPENED:` | (`happened` in the JSON: `true` or `false`, or `yes` or `no` as the file writes it) `yes` when the finding behind the ask is an `issue` (`templates/architect-finding.md` § Kind: a defect it can point at in code or text that exists, cited by line, or a failure seen); `no` for a `question` or a `thought`. With the first sentence of `* What happened` it is the ask's `observed` (`{"happened": …, "evidence": …}` in the JSON `asks.py add` takes). |
 | `:BEARS_ON:` | The one thing of the record a `decision` ask bears on: a scenario, a glossary term, a goal, or `intent` (§ What an ask bears on). `asks.py add` refuses a `decision` ask without it. |
 | `:SORTED:` | `no` while the ask waits for its cycle's integrate; then the outcome integrate's open questions review gave it: `settled`, `decided`, `case` or `left` (§ The sort at integrate). Absent on an ask raised with no cycle open, and on files written before 2026-11-25; those are put as their flow says. |
 | `:FAMILY:` | On a case: the id of its family ask (§ Families). |
@@ -318,7 +318,7 @@ The answer is free text that states a rule, so it gets the readback and the line
 - It does not copy the file into the handshake. The handshake lists the open and resolved asks by id and path (`templates/handshake.md`); plan reads each file.
 - It does not render a per-cycle page. The index is `asks.py inbox`; the applied-without-asking list is the set of files in `cycles/<cycle-id>/asks/`; the decisions are the files' `* Answer` and `* Readback` sections. Restore a page if a live cycle shows the reader wants one.
 - It does not create disposition tasks (see "Blocking without a second artifact").
-- It does not judge ask quality. `asks.py counts` reads from the files how each cycle's asks were sorted and how many answers took the recommendation, and integrate journals its line (`flows/integrate.md` § 6a); answers outside the offered options, reversals and clarification requests are visible in the files, and counting them is deferred until a cycle shows the need.
+- It does not judge ask quality. `asks.py counts` reads from the files how each cycle's asks were sorted and how many answers took the recommendation (an answer that opens with an option's label before a colon, a comma, a semicolon or a dash and words of the user's own counts as that option, though it is still read back), and integrate journals its line (`flows/integrate.md` § 6a); answers outside the offered options, reversals and clarification requests are visible in the files, and counting them is deferred until a cycle shows the need.
 
 ## Measurement
 
