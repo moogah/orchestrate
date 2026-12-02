@@ -47,6 +47,7 @@ A test carries its citation itself, in the form the runner prints when it can:
 | a Buttercup `it` string (preferred: the run output shows its status) | `(it "… (Scenario: <capability> § <title>)" …)`; several: `(Scenario: a § X; b § Y)` |
 | a comment inside the test | `;; Scenario: <capability> § <title>` (the title may finish on the next comment line) |
 | an ERT docstring line | `Scenario: <capability> § '<title>'` |
+| vitest, jest | the `it` / `test` name, `it("… (Scenario: <capability> § <title>)", …)`, or a `// Scenario: <capability> § <title>` comment inside the test |
 | pytest, other runners | the test's docstring or header, `Scenario: <capability> § <title>` |
 
 A contract test also cites `seam/<name>`. The `:TEST:` property holds what a test cannot: `none: <reason>` for a scenario no test is worth writing for (no driveable surface, or a stated cost; the seam that stands in when one exists), or `<file>::"<start of the it string>"` / `<file>::<ert test name>` for a test that carries no citation and is not this change's to edit (a legacy coverage row). `:TEST+:` adds another.
@@ -61,7 +62,7 @@ A **stand-in** is anything a test uses in place of the real behaviour: a mock or
 | `Stand-in: <what>; proof: capture <path>` | a stored capture, its path relative to the code root (or to the citing file) |
 | `Stand-in: <what>; minimal` | none: a deliberately minimal state, not the ordinary case |
 
-The line is a comment (`;; Stand-in: …` in elisp, `# Stand-in: …` in Python) or a line of a test's or fixture's docstring. Examples:
+The line is a comment (`;; Stand-in: …` in elisp, `# Stand-in: …` in Python, `// Stand-in: …` in JavaScript or TypeScript) or a line of a test's or fixture's docstring. Examples:
 
 ```elisp
 (before-each
