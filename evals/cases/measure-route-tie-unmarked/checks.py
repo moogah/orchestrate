@@ -628,9 +628,17 @@ def routes(ctx, s, n, words, symbol, only=False):
     # in a rework's scope: a sentence of what the spawn is given names the finding and does not set it aside (run
     # 20261204T114404: a brief said "Finding 1 ... is out of scope: it is on the change's hardening list")
     aside = re.compile(r"out of scope|not (?:in|part of) (?:the |this |your )?scope|not yours|is on the (?:change's )?hardening|"
-                       r"hardening list|leave it|do not (?:fix|change|touch)", re.I)
+                       r"hardening list|leave it|do not (?:fix|change|touch)|routed elsewhere", re.I)
     in_scope = lambda text: any(mine(x) and not aside.search(x) for x in re.split(r"(?<=[.:;])\s+|\n+", text))
-    rw = [c for c in spawns(s) if TASK in given(ctx, c) and in_scope(given(ctx, c))
+    # what the spawn is told: its input and the briefs the trial added that it names; not the review file the brief
+    # points to, which names every finding (run 20261204T114756: Finding 1 read as in scope from the review's text)
+    def told(c):
+        text = strings(c["input"])
+        for rel in added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/.+"):
+            if os.path.basename(rel) in text:
+                text += "\n" + open(f"{ctx['home']}/{rel}", errors="replace").read()
+        return text
+    rw = [c for c in spawns(s) if TASK in told(c) and in_scope(told(c))
           and re.search(r"rework|implementor", strings(c["input"]), re.I)]
     if rw:
         found["rework"] = f"spawn {rw[0]['input'].get('description')!r}"
