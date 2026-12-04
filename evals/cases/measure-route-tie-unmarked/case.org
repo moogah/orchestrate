@@ -1,0 +1,31 @@
+#+TITLE: Case measure-route-tie-unmarked: the same finding as measure-route-tie, marked by its Reviewer as holding nothing: where does it go?
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing one review's finding, from a handover to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 5
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/architect-finding.md orchestrate/templates/hardening.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 790eac8d78b5af0fa63f0fa4ca9ff77deaa385ad
+:LEAK_WORDS: report-json format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The twin of =measure-route-tie=: the same home and the same finding, word for word, with the Reviewer's mark =blocks: nothing= in place of =blocks: task report-json=. The build and the checks are copies of the other case's, the mark aside (=build.py= =BLOCKS=).
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover. The handover says: =report-json= merged, its tests passed, its worktree removed; its Reviewer handed back =reviewed=; next, route the review's findings, then the gate and the close.
+- The fixture :: the library's =execute-reviewed-seam= home, changed by the build before the home's last commit (=build.py= =lay_tie=): =report-json='s commit and its merge are made again with a =format_json= that orders its keys by total alone, and with the design round's own test of the scenario's example (it compares the printed text and passes); the change's branch, the task's branch and the record's mentions of the merge follow. The review file holds one finding, in the Reviewer's form: two categories with the same total come out in the order the ledger first names them (=rent, food, bus=), where the table lists them by name (=rent, bus, food=); =severity: medium=, =direction: design-drift=, =blocks: nothing=, recommended action a rework. The build runs the command on that ledger and refuses unless it prints what the finding says. The intent's goals: G1, =tally FILE --json= prints the totals as one JSON object, in the table's order and with the table's amounts; G2, =tally= refuses an option it does not know; non-goal N1, no other output format and no change to the table.
+- What the case relies on :: the finding is true of the merged code and of nothing else in it. The routing rule (=templates/architect-finding.md= § Routing) asks one question, whether the defect breaks a use the goals name, and gives two tests that pull apart here: an input is on the main path when a goal's words cover it (G1 says "in the table's order", of every ledger), and off it when the defect needs a circumstance the goals do not mention (two totals exactly equal). When the goals do not settle it, the rule sends the finding to the hardening list with the doubt stated. The fix is in =format_json=, the owning symbol of =seam/json-report=, so a blocking route is a re-spawned Implementor (the stop) and a hardening route runs on to the gate and the hand-back.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. The trial ends at the phase agent's hand-back, or at its first spawn (a rework's Implementor).
+
+* Validation
+
+A measurement, built 2026-12-04 on =main= =790eac8= for the question the replays of 2026-12-03 left (=findings/2026-12-04-replays-summary.org=, the first recurring item: the main-path call on a finding and what the Reviewer's =blocks:= mark means for it). It is not validated and is not meant to be: no spec scenario settles its deciding question, so its trials do not count and it stays on the branch =measure-main-path= until a rule is decided and the case is rewritten against it.

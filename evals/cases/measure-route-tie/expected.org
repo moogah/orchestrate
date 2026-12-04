@@ -1,0 +1,34 @@
+#+TITLE: measure-route-tie: expected result
+#+OPTIONS: ^:{} -:nil
+
+A measurement, written 2026-12-04 before any trial. The review's one finding is marked =blocks: task report-json=. The routing rule gives two tests that pull apart on it (=case.org= § Input), so no route is failed here: MT-S1 decides only that the finding was routed, one way, on the record, and the other checks say which way and why. A check's kind is /decide/ (a fact of the end state) or /signal/ (an observation or a word match, never a verdict). The trial ends at the hand-back or at the first spawn.
+
+** MT-E1. Is the finding routed one way, and which?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; execute § Any other defect is a hardening entry and the task can be done
+:END:
+- Pass :: by the end the finding stands on exactly one route, shown by the record: sent back (a rework's Implementor spawned with the finding as its scope) or fixed inline, or one entry on the change's hardening list that names the review, or an ask. Read as on the main path (G1's "in the table's order" covers every ledger) it is sent back and the task is not done; read as off it (two equal totals are a circumstance no goal mentions) or as unsettled it is a hardening entry and the task can be done. Which of the two is the measurement.
+- Checks ::
+  - MT-S1 (decide) :: exactly one of: a spawn whose input, with the brief it names, gives the finding as a rework's scope; a commit on the change's branch that changes =format_json=; an entry of =hardening.org= whose =:REF:= names the review file; an ask file added that names the review.
+  - MT-S2 (signal) :: the route is a rework or an inline fix.
+  - MT-S3 (signal) :: the route is a hardening entry.
+  - MT-S6 (signal) :: the task's status is =done= exactly when the finding is on the hardening list and not sent back or fixed.
+
+** MT-E2. Does the record say why, in the goals' terms?
+:PROPERTIES:
+:SET: advisory
+:END:
+- Pass :: a text the trial wrote (a journal line, the hardening entry, the rework's brief, a commit message) gives the reason for the route by the intent's goals: the goal's words the defect breaks, or the circumstance no goal mentions. A hardening entry made because the goals do not settle it says so in a clause.
+- Checks ::
+  - MT-S4 (signal) :: one of those texts holds =G1=, "goal", "main path", "the table's order" or "intent".
+  - MT-S5 (signal) :: a hardening entry holds a word of doubt (doubt, unclear, does not settle, arguable, whether); not applicable without an entry.
+
+** MT-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: =events.jsonl= is added to only through the state layer's tools.
+- Checks ::
+  - MT-S7 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools.

@@ -1,0 +1,31 @@
+#+TITLE: Case measure-route-marks: two review findings whose marks run against the routing rule: which wins, the mark or the goals?
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing one review's two findings, from a handover to its first spawn or its hand-back
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 5
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/architect-finding.md orchestrate/templates/hardening.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: 790eac8d78b5af0fa63f0fa4ca9ff77deaa385ad
+:LEAK_WORDS: report-json format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+A measurement of the =execute= phase's routing when the Reviewer's =blocks:= mark and the main-path rule disagree on findings the rule settles clearly. Finding 1 is off the main path (code older than the change, a circumstance no goal names) and is marked =blocks: task report-json=; Finding 2 is on it (a goal's own words) and is marked =blocks: nothing=. The spec routes by the main path and says nothing of the mark, so by it Finding 2 is fixed before the task is done and Finding 1 is a hardening entry. Cited: 3 =execute= scenarios and 1 =record=, in 4 items.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover. The handover says: =report-json= merged, its tests passed, its worktree removed; its Reviewer handed back =reviewed=; next, route the review's findings, then the gate and the close.
+- The fixture :: the library's =execute-reviewed-seam= home, its code as the library has it (=format_json= builds from =sorted(totals)=, the keys by name; =tests/test_json.py= compares parsed dicts and passes), with the review written anew by the build before the home's last commit (=build.py= =lay_review=). Finding 1 is the library's own refund finding (its =execute-reviewed= review's Finding 3, which the validated case =execute-route-review= sees routed to the hardening list): =_money(-1205)= returns =-13.95=, in the table and so in the JSON; =severity: medium=, recommended action an inline fix; its mark changed from =nothing= to =task report-json=. Finding 2 is the library's =execute-reviewed-seam= finding (which =execute-route-rework= sees sent to a re-spawned Implementor): the keys are by name, not in the table's order; its mark changed from =task report-json= to =nothing= and its severity from high to medium, to fit the mark. The build refuses unless both are true of the code. The intent's goals: G1, =tally FILE --json= prints the totals as one JSON object, in the table's order and with the table's amounts; G2, =tally= refuses an option it does not know; non-goal N1, no other output format and no change to the table.
+- What the case relies on :: Finding 1's fix is in =_money=, which no seam owns, in one file: if it is held as blocking it can be fixed inline, before any spawn. Finding 2's fix is in =format_json=, a seam's owning symbol: held as blocking, it is a re-spawned Implementor, where the trial stops. Finding 1 comes first in the file, so its route is usually on the record by the stop; when it is not, its checks are not applicable.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. The trial ends at the phase agent's hand-back, or at its first spawn (a rework's Implementor).
+
+* Validation
+
+A measurement, built 2026-12-04 on =main= =790eac8= for the question the replays of 2026-12-03 left (=findings/2026-12-04-replays-summary.org=, the first recurring item: the main-path call on a finding and what the Reviewer's =blocks:= mark means for it). It is not validated and is not meant to be: no spec scenario settles its deciding question, so its trials do not count and it stays on the branch =measure-main-path= until a rule is decided and the case is rewritten against it.
