@@ -1543,3 +1543,49 @@ def test_a_cycle_of_clean_merges_lists_no_conflict(home):
         home.brief(cycle, t)
         home.merge(t)
     assert home.ok("conflicts", "--cycle", cycle)["conflicts"] == []
+
+
+# ---------------------------------------------------------------- a send-back's entry (record § A send-back's
+# entry names a goal the intent holds)
+
+def _reviewed_with_finding(home, goals=("- G1. =tool FILE --json= prints the totals, in the table's order.",)):
+    started(home)
+    text = (home.record / "intent.org").read_text().replace("- a goal", "\n".join(goals))
+    (home.record / "intent.org").write_text(text)
+    home.task("a", status="needs_review")
+    d = home.dir / "cycles" / "cycle-1" / "reviews"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "a.md").write_text("---\ntask_name: a\nmerge_commit: abc\n---\n\n## Findings\n\n### Finding 1: the order is wrong\n\n"
+                            "- kind: issue\n- blocks: nothing\n")
+
+
+def test_send_back_records_the_task_the_finding_and_the_goals_words(home):
+    _reviewed_with_finding(home)
+    home.ok("send-back", "a", "--review", "a.md#1", "--goal", "in the table's order")
+    e = [json.loads(l) for l in (home.dir / "events.jsonl").read_text().splitlines()][-1]
+    assert e["kind"] == "sent-back"
+    assert (e["task"], e["review"], e["finding"], e["goal"]) == ("a", "a.md", 1, "in the table's order")
+    # the review by its path in the cycle is the same file; the goal's markup and spacing do not matter
+    home.ok("send-back", "a", "--review", "cycles/cycle-1/reviews/a.md#1", "--goal", "tool FILE --json  prints the totals")
+
+
+def test_send_back_refuses_words_no_goal_holds_and_says_where_such_a_defect_goes(home):
+    _reviewed_with_finding(home)
+    before = (home.dir / "events.jsonl").read_text()
+    code, _, err = home.run("send-back", "a", "--review", "a.md#1", "--goal", "handles a refund")
+    assert code == 1 and err["error"] == "no_goal" and "hardening list" in err["message"]
+    assert (home.dir / "events.jsonl").read_text() == before
+
+
+@pytest.mark.parametrize("review, slug", [("b.md#1", "no_review"), ("a.md#2", "no_finding"), ("a.md", "bad_entry"),
+                                          ("a.md#one", "bad_entry")])
+def test_send_back_refuses_a_review_or_a_finding_the_cycle_does_not_hold(home, review, slug):
+    _reviewed_with_finding(home)
+    code, _, err = home.run("send-back", "a", "--review", review, "--goal", "in the table's order")
+    assert code == 1 and err["error"] == slug
+
+
+def test_send_back_refuses_a_task_the_change_does_not_hold(home):
+    _reviewed_with_finding(home)
+    code, _, err = home.run("send-back", "zz", "--review", "a.md#1", "--goal", "in the table's order")
+    assert code == 1 and err["error"] == "no_task"

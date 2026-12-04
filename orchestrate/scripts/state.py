@@ -80,6 +80,7 @@ EVENT_FIELDS = {
     "cycle-started": [], "cycle-abandoned": ["why"], "asserted": ["phase", "check", "by"],
     "finding-routed": ["finding"], "blocker-note": ["task", "note"], "note": ["note_kind", "text"],
     "inline-fix-link": ["commit", "task", "review"], "correction": ["corrects", "why"],
+    "sent-back": ["task", "review", "finding", "goal"],
 }
 
 MERGE_RE = re.compile(r"^Merge task (?P<name>[A-Za-z0-9._-]+?)(?P<rework> \(rework\))?(?::\s.*)?$")
@@ -714,6 +715,14 @@ def _plain(text):
     return re.sub(r"\s+", " ", re.sub(r"[=~*/_]", "", text or "")).casefold().strip().rstrip(".!?;:,")
 
 
+def goal_held(ch, words):
+    """Whether the change's intent holds the words under its Goals (spacing and markup aside)."""
+    intent = ch.intent()
+    text = open(intent["path"], encoding="utf-8").read() if intent["exists"] else ""
+    goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", text, re.S | re.M)
+    return bool(goals and _plain(words) and _plain(words) in _plain(goals.group(1)))
+
+
 def bearing_problem(ch, ask):
     """Why the ask's :BEARS_ON: names nothing the record holds, or None (asks § A bearing the record no longer
     holds keeps integrate from its gate). An ask with none, or a change with no code root to read, has no problem."""
@@ -729,11 +738,7 @@ def bearing_problem(ch, ask):
         terms = [_plain(a or b) for a, b in re.findall(r"^\* (.+)$|^- \*([^*\n]+)\*", text, re.M)]
         return None if _plain(m.group(1)) in terms else f"docs/glossary.org has no term {m.group(1)!r}"
     if m := re.fullmatch(r"goal:\s*(\S.*)", b):
-        intent = ch.intent()
-        text = open(intent["path"], encoding="utf-8").read() if intent["exists"] else ""
-        goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", text, re.S | re.M)
-        return (None if goals and _plain(m.group(1)) in _plain(goals.group(1))
-                else f"no goal of the intent holds the words {m.group(1)!r}")
+        return None if goal_held(ch, m.group(1)) else f"no goal of the intent holds the words {m.group(1)!r}"
     if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
         path = os.path.join(ch.worktree, "docs", "specs", m.group(1) + ".org")
         if not os.path.exists(path):
@@ -1586,6 +1591,29 @@ def verb_fix_link(ch, args):
                         review=args.review)
 
 
+def verb_send_back(ch, args):
+    """record § A send-back's entry names a goal the intent holds: the task, the review file of the open cycle and
+    its finding's number, and words of a goal of the intent the defect breaks. One entry for each finding sent back."""
+    ch.task(args.task)
+    cycle = ch.open_cycle()[0]
+    m = re.fullmatch(r"(?:.*/)?([^/#]+\.md)#(\d+)", args.review.strip())
+    if not m:
+        raise Refusal("bad_entry", f"--review is `<the review file's name>#<the finding's number>`, as "
+                                   f"`{args.task}.md#1`: {args.review!r}")
+    name, n = m.group(1), m.group(2)
+    path = os.path.join(ch.cycle_dir(cycle), "reviews", name) if cycle else None
+    if not path or not os.path.exists(path):
+        raise Refusal("no_review", f"no review file {name} under cycles/{cycle}/reviews/")
+    if not re.search(rf"^### Finding {n}\b", open(path, encoding="utf-8").read(), re.M):
+        raise Refusal("no_finding", f"{name} has no `### Finding {n}`")
+    if not goal_held(ch, args.goal):
+        raise Refusal("no_goal", f"no goal of the intent holds the words {args.goal!r}: give words of a goal as the "
+                                 "intent writes them. A defect that no goal's words cover is off the main path: it "
+                                 "is an entry on the hardening list, not a send-back (templates/architect-finding.md "
+                                 "§ Routing)")
+    return append_event(ch, "sent-back", cycle, task=args.task, review=name, finding=int(n), goal=_cap(args.goal, "the goal's words"))
+
+
 def verb_correct(ch, args):
     _require_log(ch)
     target = next((e for e in ch.raw_events() if e["seq"] == args.seq), None)
@@ -1762,6 +1790,10 @@ def build_parser():
     s.add_argument("commit")
     s.add_argument("--task", required=True)
     s.add_argument("--review", required=True, help="the review finding's number")
+    s = sub.add_parser("send-back", help="a review finding sent back to its task's Implementor, with the goal it breaks")
+    s.add_argument("task")
+    s.add_argument("--review", required=True, help="<the review file's name>#<the finding's number>")
+    s.add_argument("--goal", required=True, help="words of a goal of the intent that the defect breaks")
     s = sub.add_parser("correct", help="a correction naming an entry of the log")
     s.add_argument("seq", type=int)
     s.add_argument("--why", required=True)
@@ -1786,6 +1818,7 @@ VERBS = {
     "status": verb_status, "gate": verb_gate, "conventions": verb_conventions, "check": verb_check,
     ("cycle", "start"): verb_cycle_start, ("cycle", "abandon"): verb_cycle_abandon, "assert": verb_assert,
     "route": verb_route, "blocker": verb_blocker, "note": verb_note, "fix-link": verb_fix_link,
+    "send-back": verb_send_back,
     "correct": verb_correct, "log": verb_log, "asks": verb_asks, "patterns": verb_patterns,
     "conflicts": verb_conflicts,
 }
