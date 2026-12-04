@@ -73,10 +73,13 @@ ASK_SORTED = ["no", "settled", "decided", "case", "left"]
 
 
 # asks § A decision ask names one scenario, term or goal (the MVP decision and a goal-drift ask: the intent).
-BEARS_ON_RE = re.compile(r"(intent|term: \S.*|goal: \S.*|[A-Za-z0-9_-]+ § \S.*)")
+# A capability id is the spec's path under docs/specs/ without `.org` (templates/spec.md): `workspaces`, `gptel/assistant`.
+CAPABILITY = r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*"
+BEARS_ON_RE = re.compile(r"(intent|term: \S.*|goal: \S.*|" + CAPABILITY + r" § \S.*)")
 
 
-BEARS_ON_FORMS = "`<capability> § <scenario title>`, `term: <glossary term>`, `goal: <the goal's words>` or `intent`"
+BEARS_ON_FORMS = ("`<capability> § <scenario title>` (the capability is the spec's path under docs/specs/ without .org, "
+                  "as `gptel/assistant`), `term: <glossary term>`, `goal: <the goal's words>` or `intent`")
 
 
 ASK_ANSWERED = {"answered", "applied", "declined", "deferred"}  # statuses that need an answer

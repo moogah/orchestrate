@@ -734,8 +734,9 @@ def bearing_problem(ch, ask):
         goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", text, re.S | re.M)
         return (None if goals and _plain(m.group(1)) in _plain(goals.group(1))
                 else f"no goal of the intent holds the words {m.group(1)!r}")
-    if m := re.fullmatch(r"([A-Za-z0-9_-]+) § (\S.*)", b):
-        path = os.path.join(ch.worktree, "docs", "specs", m.group(1) + ".org")
+    # A capability id is the spec's path under docs/specs/ without `.org` (templates/spec.md), so it may hold a `/`.
+    if m := re.fullmatch(r"([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*) § (\S.*)", b):
+        path = os.path.join(ch.worktree, "docs", "specs", *m.group(1).split("/")) + ".org"
         if not os.path.exists(path):
             return f"docs/specs/{m.group(1)}.org does not exist"
         titles = re.findall(r"^\*+ Scenario:[ \t]*(.*?)[ \t]*$", open(path, encoding="utf-8").read(), re.M)

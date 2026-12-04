@@ -367,9 +367,11 @@ def test_add_refuses_a_decision_ask_that_names_no_bearing(run, repo):
     """asks § A decision ask names one scenario, term or goal."""
     code, _, err = run("add", json.dumps({k: v for k, v in ASK.items() if k != "bears_on"}))
     assert code == 1 and err["error"] == "bears_on_required" and "§" in err["message"]
-    code, _, err = run("add", json.dumps({**ASK, "bears_on": "the grants code"}))
-    assert code == 1 and err["error"] == "invalid_record" and "bears_on" in err["errors"][0]
-    for b in ("cap § A grant over the cap is refused", "term: grant", "goal: grants only narrow"):
+    for b in ("the grants code", "../cap § A grant over the cap is refused", "cap/ § A grant over the cap is refused"):
+        code, _, err = run("add", json.dumps({**ASK, "bears_on": b}))
+        assert code == 1 and err["error"] == "invalid_record" and "bears_on" in err["errors"][0]
+    for b in ("cap § A grant over the cap is refused", "gptel/assistant § A grant over the cap is refused",
+              "term: grant", "goal: grants only narrow"):
         code, out, err = run("add", json.dumps({**ASK, "bears_on": b}))
         assert code == 0, err
         assert f":BEARS_ON: {b}\n" in (repo / out["path"]).read_text()

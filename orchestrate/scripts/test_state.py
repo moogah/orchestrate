@@ -663,6 +663,7 @@ def test_integrate_does_not_pass_its_gate_while_an_ask_is_unsorted(home):
 
 @pytest.mark.parametrize("bears_on,ok", [
     ("cap § A thing happens", True), ("cap § No such scenario", False), ("nocap § A thing happens", False),
+    ("dir/sub § A nested thing happens", True), ("dir/sub § A thing happens", False), ("dir § A nested thing happens", False),
     ("term: Ledger", True), ("term: abacus", False), ("term: category total", True),
     ("goal: a goal", True), ("goal: another goal entirely", False),
     ("intent", True), ("something else", False), (None, True)])
@@ -672,6 +673,9 @@ def test_a_bearing_the_record_no_longer_holds_keeps_integrate_from_its_gate(home
     (home.wt / "docs" / "specs").mkdir(parents=True)
     (home.wt / "docs" / "specs" / "cap.org").write_text(
         "* Requirements\n** Requirement: R\n*** Scenario: A thing happens\n- *WHEN* x\n")
+    (home.wt / "docs" / "specs" / "dir").mkdir()  # a capability id is the path under docs/specs/ (templates/spec.md)
+    (home.wt / "docs" / "specs" / "dir" / "sub.org").write_text(
+        "* Requirements\n** Requirement: R\n*** Scenario: A nested thing happens\n- *WHEN* x\n")
     (home.wt / "docs" / "glossary.org").write_text(
         "#+TITLE: Glossary\n\n* ledger\nThe list of entries.\n\n- *category total*: the sum. Avoid: subtotal.\n")
     home.close(cycle, "plan")
