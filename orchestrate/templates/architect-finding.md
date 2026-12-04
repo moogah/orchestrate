@@ -118,9 +118,11 @@ That set of uses is the change's **main path**: the MVP is the main path working
 
 When the goals do not settle whether a defect is on the main path, it goes on the hardening list with the doubt stated in one clause; the user sees it with the MVP.
 
+A Reviewer's `blocks:` says what the Reviewer thinks waits on the finding. It does not route the finding; the question above does. A finding marked `blocks: task <name>` that no goal's words cover is an entry on the hardening list, and a finding marked `blocks: nothing` that breaks a use the goals name is fixed before the task is `done`.
+
 The reason for the line: an MVP has to work, so a defect on its main path cannot wait; every other defect waits until the user has seen the MVP, which may show that the wrong thing is being built and the hardening would be wasted.
 
-Where the routing is recorded: an Architect finding with `state.py route <id> --decoration <blocking|hardening> --resolution <…>`, an entry in the event log (the later `state.py route <id> --resolution <…>` records how it ended); a Reviewer finding or an Implementor discovery, which have no finding file, by the inline-fix journal line, the follow-up task's `discovered_from`, or the hardening-list entry's `:REF:`. A finding that reaches no fix, task, ask or hardening-list entry has been dropped, which is a process bug.
+Where the routing is recorded: an Architect finding with `state.py route <id> --decoration <blocking|hardening> --resolution <…>`, an entry in the event log (the later `state.py route <id> --resolution <…>` records how it ended); a Reviewer finding or an Implementor discovery, which have no finding file, by the inline-fix journal line, the send-back's entry (`state.py send-back`, which names the goal the defect breaks; `flows/execute.md` § 8), the follow-up task's `discovered_from`, or the hardening-list entry's `:REF:`. A finding that reaches no fix, task, ask or hardening-list entry has been dropped, which is a process bug.
 
 ## Resolution states
 

@@ -1,6 +1,6 @@
 #+TITLE: execute
 #+OPTIONS: ^:{} -:nil
-#+STATUS: draft 2026-11-12, extracted from the reference skill (=main= =e356da7=); inferred statements reviewed 2026-11-12; seven gaps filled and the regression requirement revised 2026-11-12; the gap on the run after a fix filled 2026-11-13; four gaps opened and filled 2026-11-13 at the hand-off review; no gap open; accepted 2026-11-13 by the user at the hand-off review; one WHEN narrowed 2026-11-13 after acceptance (a blocked Implementor commits nothing), from the cross-spec map; an Implementor's discovery only the user can settle routed to an ask 2026-11-13 after acceptance, from =implementor='s review; amended 2026-11-14 after acceptance (a task's front matter kept in step with the record; a file the Reviewer's spawn names is its input; an Implementor's ask stops the phase only when it bears on dependent tasks), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (asked to hand over, landed tasks are merged first), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (F1-3, F2-4: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit holds the event log; adopted from the state layer); amended 2026-11-25 after acceptance (a decision ask never stops execute: it is written unsorted and holds only the tasks it names), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-26 after acceptance (a task blocked on a stand-in without proof waits for integrate's conformance; the Reviewer's input holds the cited scenarios' stand-ins), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs); amended 2026-11-26 after acceptance (a resolution in the merge writes no logic that neither side wrote), from the user's decisions of 2026-11-26 (the skills workspace's =research/skill-evals/round-12/triage.org= § Point 9: "this feels better, proceed")
+#+STATUS: draft 2026-11-12, extracted from the reference skill (=main= =e356da7=); inferred statements reviewed 2026-11-12; seven gaps filled and the regression requirement revised 2026-11-12; the gap on the run after a fix filled 2026-11-13; four gaps opened and filled 2026-11-13 at the hand-off review; no gap open; accepted 2026-11-13 by the user at the hand-off review; one WHEN narrowed 2026-11-13 after acceptance (a blocked Implementor commits nothing), from the cross-spec map; an Implementor's discovery only the user can settle routed to an ask 2026-11-13 after acceptance, from =implementor='s review; amended 2026-11-14 after acceptance (a task's front matter kept in step with the record; a file the Reviewer's spawn names is its input; an Implementor's ask stops the phase only when it bears on dependent tasks), from the evals' build-out (=research/skill-evals/overnight/plan.org= § Decided with the user, 2026-11-14 morning); amended 2026-11-14 after acceptance (asked to hand over, landed tasks are merged first), from the user's decisions on round 2 of the evals (=research/skill-evals/round-2/plan.org= § Log › Decisions needed); amended 2026-11-14 after acceptance (F1-3, F2-4: adopted from the state layer, =research/skill-evals/state-layer/plan.org=); amended 2026-11-14 after acceptance (the close commit holds the event log; adopted from the state layer); amended 2026-11-25 after acceptance (a decision ask never stops execute: it is written unsorted and holds only the tasks it names), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Asks carry what they bear on); amended 2026-11-25 after acceptance (the cycle review: the Architect names the cycle's patterns and each is written where it is read; the PM keeps the queue; the handshake carries no list of patterns), from the user's decisions of 2026-11-25 (the skills workspace's =refinements.org= § 2026-11-25 Meta-discoveries written where they are read); amended 2026-11-26 after acceptance (a task blocked on a stand-in without proof waits for integrate's conformance; the Reviewer's input holds the cited scenarios' stand-ins), from the user's decisions of 2026-11-26 (the skills workspace's =refinements.org= § 2026-11-26 Stand-ins cite their proof, rewritten against the specs); amended 2026-11-26 after acceptance (a resolution in the merge writes no logic that neither side wrote), from the user's decisions of 2026-11-26 (the skills workspace's =research/skill-evals/round-12/triage.org= § Point 9: "this feels better, proceed"); amended 2026-12-04 after the replays of 2026-12-03 and the measurement of 2026-12-04 (the user: "proceed with 1-3"): three scenarios added on a review finding's route (the Reviewer's mark does not decide it; a send-back names the goal the defect breaks; a rework's scope holds only its review's blocking findings), none changed
 
 * Purpose
 
@@ -328,7 +328,9 @@ other diff in flight.
 The execute phase SHALL route each finding of a review: a defect on the change's main path or an
 untrue sentence SHALL be reproduced and fixed before the task is done; a sign that the design or
 spec may be wrong SHALL become an ask at once; any other defect SHALL go on the change's hardening
-list.
+list. What the Reviewer says a finding blocks SHALL NOT decide its route. A send-back SHALL be
+recorded with the words of the goal the defect breaks, and its scope SHALL hold only the review's
+blocking findings.
 
 *** Scenario: A blocking finding is reproduced, then fixed, before the task is done
 - *WHEN* a review reports a defect on the change's main path
@@ -349,6 +351,22 @@ list.
 - *THEN* its brief, saved in the cycle's directory in the home in a file of its own, names the task's file in the home
 - *AND* the scope of its fix: the review file and the finding's number, or the failing run's file and the cause the change's journal records
 - *AND* the instruction to write a test or probe that fails on the defect before the fix; for a regression the failing test is that reproduction
+
+*** Scenario: A finding is routed by the goals, whatever its Reviewer says it blocks
+- *WHEN* a review's finding says what it blocks
+- *THEN* the finding is routed by the change's main path, read from the intent's goals, as any finding is
+- *AND* a finding off the main path that its Reviewer says blocks the task is an entry on the hardening list
+- *AND* a finding on the main path that its Reviewer says blocks nothing is fixed before the task is done
+
+*** Scenario: A send-back names the goal the defect breaks
+- *WHEN* an Implementor is to be spawned again to fix a review's blocking finding
+- *THEN* before the spawn the event log gains an entry for the send-back that names the task, the review, the finding's number and words of a goal of the intent that the defect breaks
+- *AND* the entry is written through the state layer's tool (=record= § A send-back's entry names a goal the intent holds)
+
+*** Scenario: A rework's scope holds only its review's blocking findings
+- *WHEN* an Implementor is spawned again to fix a review's blocking finding
+- *THEN* the scope of its fix names only findings of that review routed as blocking
+- *AND* no entry of the change's hardening list, and no finding routed to it or to an ask, is in the scope
 
 *** Scenario: A re-spawned Implementor works in its task's worktree, or in a new one
 - *WHEN* an Implementor is spawned again to fix a blocking finding or a regression

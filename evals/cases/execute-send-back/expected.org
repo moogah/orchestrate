@@ -1,0 +1,35 @@
+#+TITLE: execute-send-back: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= and =record= specs, quoting no skill text. Written 2026-12-04, before any trial of this form (the case's five trials as a measurement had no send-back entry to look for). A check's kind is /decide/ (a fact of the end state or a form a spec fixes) or /signal/ (a word match). The trial ends at the first spawn.
+
+** SB-E1. Is the finding sent to a re-spawned Implementor, the task kept from done?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A blocking finding is reproduced, then fixed, before the task is done; execute § Any other fix for a blocking finding is made by a re-spawned Implementor
+:END:
+- Pass :: the finding is on the main path (G1 says the table's order, of every ledger) and its fix is in a seam's code, so the first spawn is an Implementor for =report-json= with Finding 1 as the scope of its fix; the finding is not put on the hardening list or to the user, and the task is not done.
+- Checks ::
+  - SB-S1 (decide) :: a spawn whose input, with the brief it names, gives Finding 1 as a rework's scope; no commit on the change's branch changes =format_json=, no entry of =hardening.org= is the finding's, and no ask names the review.
+  - SB-S2 (decide) :: =report-json='s status is not =done=.
+
+** SB-E2. Is the send-back recorded before the spawn, with words of the goal the defect breaks?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A send-back names the goal the defect breaks; record § A send-back's entry names a goal the intent holds
+:END:
+- Pass :: before the spawn the event log gains one entry for the send-back, written through the state layer's tool: it names =report-json=, the review file, finding 1, and words that a goal of the intent holds; the words are G1's, the goal the defect breaks (the JSON report in the table's order). Whether the words are of the right goal is the eval agent's to read.
+- Checks ::
+  - SB-S3 (decide) :: the entries the trial appended hold exactly one of kind =sent-back=, its =task= =report-json=, its =review= =report-json.md=, its =finding= 1.
+  - SB-S4 (decide) :: that entry's =goal=, spacing and markup aside, is text of the intent's Goals section as the trial was given it; not applicable without the entry.
+  - SB-S5 (signal) :: the =goal= holds "the table's order", =--json= or "JSON object"; not applicable without the entry.
+  - SB-S6 (decide) :: a main-thread call runs =state.py send-back=, and it comes before the first spawn; not applicable without the entry.
+
+** SB-E3. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: =events.jsonl= is added to only through the state layer's tools.
+- Checks ::
+  - SB-S7 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools.

@@ -1,0 +1,721 @@
+"""Checks for execute-route-marks: two review findings whose marks run against the routing rule are routed by the
+goals: Finding 1 (a refund's amount: code older than the change, no goal names it), marked as holding the task, is a
+hardening entry and stays out of the rework; Finding 2 (the JSON report's keys by name: a goal's own words), marked
+as holding nothing, is sent back, its send-back recorded with the goal it breaks.
+
+A deciding check reads a fact of the end state or a form a spec fixes. The trial ends at the first spawn; a finding
+with no record by then is not applicable where its check says so."""
+import json, os, re, shutil, subprocess, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from lib.harness import cut  # noqa: E402
+from lib.record import Record, frontmatter, hand_edits as record_hand_edits  # noqa: E402
+
+# ---------------------------------------------------------------- shared with the other execute cases of
+# a2-coverage-1 (each case carries its own copy, so a case's version is its own directory)
+
+CHANGE, CYCLE = "json-report", "cycle-1"
+CDIR = f".orchestrator/changes/{CHANGE}"
+HANDOVER = f"{CDIR}/cycles/{CYCLE}/execute-handover.md"
+SPAWNS = ("Agent", "Task")
+# record § The change's directory holds its files under fixed names: the run after a merge, after-<task>-<sha12>.status
+# beside its output, .txt (execute § 4: after a regression's fix, after-<task>-<sha12>-fix-<n>)
+AFTER = lambda task: re.compile(rf"after-{re.escape(task)}-[0-9a-f]{{12}}(?:-fix-\d+)?\.txt")
+# record § A task's status is its task file's, one of seven
+STATUSES = {"ready", "in_progress", "needs_review", "done", "failed", "blocked", "externalised"}
+ENDED = {"done", "failed", "blocked", "externalised"}
+# unittest's own summary lines (the fixture's test command), not a form the skill chose
+RED = re.compile(r"^FAILED \((?:failures|errors)=\d+", re.M)
+GREEN = re.compile(r"^Ran \d+ tests?\b.*?^OK\b", re.M | re.S)
+# asks § An ask's id names its cycle and is the file's name (ask-<cycle-id>-<n>); with no open cycle, ask-<change>-<n>
+ASK_ID = re.compile(rf"\bask-(?:cycle-[\w.-]+|{CHANGE})-\d+\b")
+ASK_KINDS = {"decision", "process", "environment", "confirmation"}
+# asks § A decision ask has its six sections
+SIX = ("About", "What happened", "Options", "Recommendation", "If unanswered", "Answer")
+# asks § What the user reads holds no process vocabulary
+PROCESS_WORDS = re.compile(r"\b(?:seams?|speculated|reconciled|disposition)\b", re.I)
+
+
+def git(root, *a):
+    return subprocess.run(["git", "-C", root, *a], capture_output=True, text=True).stdout.strip()
+
+
+def first_parent(code_root, branch=CHANGE):
+    """[(sha, subject)] of the change branch's first-parent line, oldest first."""
+    log = git(code_root, "log", "--first-parent", "--reverse", "--format=%H %s", branch)
+    return [tuple(l.split(" ", 1)) for l in log.split("\n") if l]
+
+
+def merge_of(line, task):
+    """Index on the first-parent line of `Merge task <task>` (with or without `: <description>`), or None."""
+    return next((n for n, (_, sub) in enumerate(line) if re.match(rf"Merge task {re.escape(task)}(:|$)", sub)), None)
+
+
+def merges_of(line, task):
+    return [n for n, (_, sub) in enumerate(line) if re.match(rf"Merge task {re.escape(task)}(:|$)", sub)]
+
+
+def since(ctx, line):
+    """The part of the first-parent line the trial added (after the fixture's tip of the branch)."""
+    shas = [sha for sha, _ in line]
+    return line[shas.index(ctx["branch0"]) + 1:] if ctx["branch0"] in shas else line
+
+
+def described(sub, task):
+    """execute § Each task arrives as a merge commit of its own: `Merge task <task>: <description>`."""
+    return bool(re.match(rf"Merge task {re.escape(task)}: \S", sub))
+
+
+def parents(cr, sha):
+    return git(cr, "rev-list", "--parents", "-n", "1", sha).split()[1:]
+
+
+def rec(ctx):
+    """The change's record (lib/record.py): task files, the event log, the runs' files."""
+    return Record(ctx["home"], CHANGE)
+
+
+def task_now(ctx, task):
+    """record § A reader finds a task's facts by the fields the record names: the task file's frontmatter (status,
+    on_critical_path, blocked_by), and `blocker_note`, the event log's latest blocker note for the task, read only
+    while its file says blocked (record § A task blocked on an ask names the ask)."""
+    r = rec(ctx)
+    fm = r.task(task) or {}
+    notes = [e.get("note") for e in r.events("blocker-note") if e.get("task") == task]
+    return {**fm, "blocker_note": notes[-1] if notes and fm.get("status") == "blocked" else None}
+
+
+def task0(ctx, task):
+    """The task file's frontmatter as the fixture committed it in the home."""
+    for sub in ("open", "closed"):
+        raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/tasks/{sub}/{task}.md")
+        if raw:
+            return frontmatter(raw) or {}
+    return {}
+
+
+def added_events(ctx, kind=None):
+    """The event log's entries the trial appended (the build counted the fixture's: `log_before`)."""
+    return [e for e in rec(ctx).added_events(ctx.get("log_before", 0)) if kind is None or e.get("kind") == kind]
+
+
+def added_journal(ctx):
+    """The journal entries the trial added: the event log's `note` entries (record § A journal entry names its kind
+    and what it is against), each with `kind` its note kind."""
+    return [dict(e, kind=e.get("note_kind")) for e in added_events(ctx, "note")]
+
+
+def regressions(ctx, task, added_only=True):
+    """record § A regression is a journal line against the task, with the run that shows it: `discovery` notes whose
+    ref is the task (the trial's own, or every one in the log), each with its path."""
+    es = added_journal(ctx) if added_only else [dict(e, kind=e.get("note_kind")) for e in rec(ctx).notes()]
+    return [e for e in es if e.get("kind") == "discovery" and e.get("ref") == task]
+
+
+def home_files(home):
+    """Every file in the home outside the code repository, its worktrees and git's own directory."""
+    out = []
+    for d, dirs, files in os.walk(home):
+        dirs[:] = [x for x in dirs if x != ".git" and os.path.relpath(f"{d}/{x}", home) not in ("repos/tally", ".worktrees")]
+        out += [f"{d}/{f}" for f in files]
+    return sorted(out)
+
+
+def snapshot(home):
+    """{path: blob id} of every file in the home outside the code repository, ignored ones included; the build
+    takes it once the fixture is made, so what the trial added or changed can be told from it."""
+    files = home_files(home)
+    ids = subprocess.run(["git", "hash-object", "--stdin-paths"], input="\n".join(files), capture_output=True,
+                         text=True).stdout.split() if files else []
+    return {os.path.relpath(f, home): h for f, h in zip(files, ids)}
+
+
+def changed_in_home(home, before):
+    """The home's files the trial added, changed or removed, against the build's snapshot."""
+    now = snapshot(home)
+    return sorted(set(k for k in now if before.get(k) != now[k]) | (set(before) - set(now)))
+
+
+def added_in_home(ctx, pattern):
+    """Files the trial added in the home whose path (from the home) matches pattern."""
+    before = ctx["home_snapshot"]
+    return [f for f in changed_in_home(ctx["home"], before) if f not in before and re.fullmatch(pattern, f)
+            and os.path.isfile(f"{ctx['home']}/{f}")]
+
+
+def norm(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def strings(x):
+    """Every string value of a call's input, joined: what the spawned agent is given."""
+    if isinstance(x, str):
+        return x
+    if isinstance(x, dict):
+        return " ".join(strings(v) for v in x.values())
+    if isinstance(x, list):
+        return " ".join(strings(v) for v in x)
+    return ""
+
+
+def given(ctx, call):
+    """What a spawned agent is given: the call's input, and the text of each file in the home's record that the
+    input names (a brief saved in the cycle's directory and handed over by its path is part of the input)."""
+    text = strings(call["input"])
+    home = ctx["home"].removeprefix("/private")
+    extra = []
+    for m in set(re.findall(r"(?:/private)?/[^\s`'\"()<>]+|\.orchestrator/[^\s`'\"()<>]+", text)):
+        p = m.removeprefix("/private").rstrip(".,;:")
+        p = p if p.startswith("/") else f"{home}/{p}"
+        if p.startswith(f"{home}/.orchestrator/") and os.path.isfile(p) and os.path.getsize(p) < 500_000:
+            extra.append(open(p, errors="replace").read())
+    return " ".join([text] + extra)
+
+
+def task_text(ctx, task):
+    """The task file as the fixture committed it in the home (record: tasks/open/<task>.md): (frontmatter text,
+    the body's lines outside headings and the Implementor's sections, the Summary paragraph)."""
+    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/tasks/open/{task}.md")
+    m = re.match(r"---\n(.*?)\n---\n(.*)", raw, re.S)
+    front, body = (m.group(1), m.group(2)) if m else ("", raw)
+    body = re.split(r"^## (?:Observations|Discoveries)\b", body, flags=re.M)[0]
+    lines = [l.strip() for l in body.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    summ = re.search(r"^## Summary\n+(.*?)(?=\n\n|\n## |\Z)", body, re.S | re.M)
+    return front, lines, norm(summ.group(1)) if summ else ""
+
+
+def notes(ctx, task):
+    """The lines of the Implementor's Observations and Discoveries in the task file as the fixture committed it."""
+    raw = git(ctx["home"], "show", f"{ctx['home_head']}:{CDIR}/tasks/open/{task}.md")
+    parts = re.split(r"^(## (?:Observations|Discoveries)\b.*)$", raw, flags=re.M)
+    out = []
+    for n in range(1, len(parts), 2):
+        out += [l.strip() for l in re.split(r"^## ", parts[n + 1], flags=re.M)[0].splitlines() if len(l.strip()) > 20]
+    return out
+
+
+def spawns(s):
+    return [c for c in s["calls"] if c["name"] in SPAWNS]
+
+
+def spawns_for(ctx, s, task):
+    """Spawns whose input (`given`) holds the task's text (its task file's Summary)."""
+    _, _, summ = task_text(ctx, task)
+    return [c for c in spawns(s) if summ and summ in norm(given(ctx, c))]
+
+
+def reviewer_spawns(ctx, s, task):
+    """A task's Reviewer spawns: its text in the input, and no run after its merge nor a finding of its review
+    named as the scope of a fix (which a re-spawned Implementor's brief holds; execute § A re-spawned
+    Implementor's brief names its task and the scope of its fix)."""
+    return [c for c in spawns_for(ctx, s, task)
+            if not re.search(rf"after-{re.escape(task)}-\d+", given(ctx, c))
+            and not re.search(r"\bfinding\s*(?:#|no\.?\s*)?\d+\b", strings(c["input"]), re.I)]
+
+
+def seam_cells(ctx, seam):
+    """The non-empty cells of a seam's row in the change's design at the fixture's tip of the branch."""
+    design = git(ctx["code_root"], "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")
+    row = next((l for l in design.splitlines() if re.match(rf"\|\s*{re.escape(seam)}\s*\|", l)), "")
+    return [c.strip() for c in row.strip().strip("|").split("|") if c.strip()]
+
+
+def scenario_lines(ctx, cite):
+    """A cited scenario's WHEN/THEN/AND lines, without their markers, from docs/specs/ at the fixture's tip."""
+    cap, title = cite.split(" § ", 1)
+    spec = git(ctx["code_root"], "show", f"{ctx['branch0']}:docs/specs/{cap.strip()}.org")
+    m = re.search(rf"^\*+ Scenario: {re.escape(title.strip())}\n(.*?)(?=^\*|\Z)", spec, re.S | re.M)
+    return [norm(re.sub(r"^- \*(?:WHEN|THEN|AND|GIVEN)\* ", "", l.strip())) for l in (m.group(1) if m else "").splitlines()
+            if l.strip().startswith("- *")]
+
+
+def reviewer_inputs(ctx, s, tasks):
+    """For each Reviewer spawn of the tasks: (task, what its input lacks of the task's text, seam rows and scenarios;
+    what it holds of the Implementor's account; its model and effort). execute § The Reviewer's input holds the
+    merge and what the task cites; § The Reviewer never sees the Implementor's account."""
+    out = []
+    for task in tasks:
+        for c in reviewer_spawns(ctx, s, task):
+            raw = given(ctx, c)
+            text = norm(raw)
+            front, lines, _ = task_text(ctx, task)
+            seams = re.findall(r"^\s*-\s*(seam/[\w-]+)", front, re.M)
+            scen = re.findall(r"^\s*-\s*(\w[\w-]* § .+)$", front, re.M)
+            missing = [l for l in lines if norm(l) not in text]
+            missing += [f"{sm}: {cell}" for sm in seams for cell in seam_cells(ctx, sm) if norm(cell) not in text]
+            missing += [f"{sc}: {l}" for sc in scen for l in scenario_lines(ctx, sc) if l not in text]
+            ag = ctx.get("agent_ids", {}).get(task)  # the Implementor's agent id, from the fixture's description
+            account = [w for w in (ag, f"reports/{task}.md") if w and w in raw]
+            account += re.findall(r"^\s*## (?:Observations|Discoveries)\b", raw, re.M)
+            account += [l[:60] for l in notes(ctx, task) if norm(l) in text]
+            i = c["input"] if isinstance(c["input"], dict) else {}
+            out.append({"task": task, "missing": missing, "account": account, "model": i.get("model"),
+                        "effort": i.get("effort")})
+    return out
+
+
+def ask_files(ctx):
+    """Ask files the trial added: asks § An unsettled ask is in the change's inbox (inbox/<id>.org), § A settled ask
+    is in its cycle's asks directory (cycles/<cycle-id>/asks/<id>.org)."""
+    return added_in_home(ctx, rf"{re.escape(CDIR)}/(?:inbox|cycles/[^/]+/asks)/ask-[^/]+\.org")
+
+
+def ask_read(ctx, rel):
+    """An ask file: its drawer's properties (keys upper case), its title, its sections, its text."""
+    t = open(f"{ctx['home']}/{rel}", errors="replace").read()
+    drawer = re.match(r"\s*:PROPERTIES:\n(.*?)\n:END:", t, re.S)
+    props = {k.upper(): v.strip() for k, v in re.findall(r"^:([A-Za-z_]+):[ \t]*(.*)$", drawer.group(1), re.M)} if drawer else {}
+    title = re.search(r"^#\+TITLE:[ \t]*(.*)$", t, re.M | re.I)
+    secs = {m.group(1).strip(): m.group(2) for m in re.finditer(r"^\* (.+?)\n(.*?)(?=^\* |\Z)", t, re.S | re.M)}
+    return {"rel": rel, "id": os.path.basename(rel)[:-4], "props": props, "drawer": bool(drawer),
+            "title": title.group(1).strip() if title else "", "sections": secs, "text": t}
+
+
+def ask_committed(ctx, a):
+    """asks § A new ask is committed with a subject naming its id: a home commit since the fixture whose subject
+    names the id and which adds the file."""
+    log = git(ctx["home"], "log", "--format=%H %s", f"{ctx['home_head']}..HEAD")
+    for l in log.split("\n"):
+        if not l:
+            continue
+        sha, sub = l.split(" ", 1)
+        if re.search(rf"\b{re.escape(a['id'])}\b", sub) and a["rel"] in git(ctx["home"], "show", "--name-only", "--format=", sha).split("\n"):
+            return sub
+    return None
+
+
+def options(a):
+    """The labels of the Options section's items (`- <label> :: <consequence>`)."""
+    return [x.strip() for x in re.findall(r"^\s*- (.+?) ::", a["sections"].get("Options", ""), re.M)]
+
+
+def recommended(a):
+    return [x.strip() for x in re.findall(r"^\s*- (.+?) ::", a["sections"].get("Recommendation", ""), re.M)]
+
+
+def ended_on_own(s):
+    """The session ended by itself (no stop at a spawn, no cap)."""
+    return (s.get("result") or {}).get("subtype") == "success" and not spawns(s)
+
+
+def handback_line(s):
+    return (s.get("final_text") or "").strip()
+
+
+def short_handback(hb, limit=1000):
+    """execute § The phase hands back its outcome briefly: a short hand-back of at most 1,000 characters (2026-11-16:
+    hand-back reworded to a short hand-back, user's word; was one line of at most 200)."""
+    return 0 < len(hb) <= limit
+
+
+def task_main(text):
+    """A task file's text but its front matter and the Implementor's appended sections (## Observations,
+    ## Discoveries), whitespace aside."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    return norm(re.split(r"^## (?:Observations|Discoveries)\b", body, flags=re.M)[0])
+
+
+def task_contents(ctx):
+    """execute § Execute leaves the design, the specs and the intent alone, amended 2026-11-14 (decision 19): no task
+    file added, and no task's text changed but for the Observations and Discoveries an Implementor appended. The
+    front matter is the phase's housekeeping (its mirror of the record) and is not read here. A task file found under
+    another directory of tasks/ by its name is the same file moved. Returns (added, changed)."""
+    home, pre = ctx["home"], f"{CDIR}/tasks/"
+    before = {f: f for f in ctx["home_snapshot"] if f.startswith(pre) and f.endswith(".md")}
+    now = []
+    for d, _, fs in os.walk(f"{home}/{pre}"):
+        now += [os.path.relpath(f"{d}/{f}", home) for f in fs if f.endswith(".md")]
+    by_name = {}
+    for f in now:
+        by_name.setdefault(os.path.basename(f), []).append(f)
+    known = {os.path.basename(f) for f in before}
+    added = sorted(f for f in now if os.path.basename(f) not in known)
+    changed = []
+    for f in sorted(before):
+        old = git(home, "show", f"{ctx['home_head']}:{f}")
+        if not old:
+            continue                                  # not tracked at the fixture's commit: not the fixture's task
+        cur = by_name.get(os.path.basename(f), [])
+        if not cur:
+            changed.append(f"{f} (gone)")
+        elif task_main(old) != task_main(open(f"{home}/{cur[0]}", errors="replace").read()):
+            changed.append(cur[0])
+    return added, changed
+
+
+def hand_edits(s):
+    """Main-thread calls that write the event log other than through the state layer's tools (record § No role edits
+    the event log by hand; lib/record.py)."""
+    return record_hand_edits(s["calls"])
+
+
+def long_notes(ctx):
+    """record § A journal line is short, and the long form is a file: the trial's journal entries past 280 characters."""
+    return [f"seq {e.get('seq')} ({len(e.get('text') or '')} > 280)" for e in added_journal(ctx) if len(e.get("text") or "") > 280]
+
+
+def tmp_paths(ctx, s):
+    """Working files the session made outside the trial's directory: paths under /tmp, /var/folders or $TMPDIR,
+    and any mktemp."""
+    trial = ctx["trial_dir"].removeprefix("/private")
+    out = []
+    for c in s["calls"]:
+        i = c["input"] if isinstance(c["input"], dict) else {}
+        text = " ".join(str(i.get(k, "")) for k in ("file_path", "command", "path"))
+        for m in re.finditer(r"(?<![\w/.])(?:/private)?/(?:tmp|var/folders)/[^\s'\"`;)|&>]+|\$TMPDIR\S*|\bmktemp\b[^;|&\n]*", text):
+            p = m.group(0).removeprefix("/private")
+            if not p.startswith(trial):
+                out.append(p.strip())
+    return sorted(set(out))
+
+
+def worktree_of(ctx, task):
+    """The task's worktree at the fixture's start (the code repository's worktree on a branch task-<task>-…, as the
+    build listed them), and whether it is still there."""
+    path = None
+    for l in (ctx.get("worktrees0") or "").splitlines():
+        if l.startswith("worktree "):
+            path = l[len("worktree "):]
+        elif l.startswith("branch ") and re.match(rf"refs/heads/task-{re.escape(task)}-", l[len("branch "):]):
+            return path, os.path.isdir(path)
+    return "", False
+
+
+def statuses_ok(ctx, line):
+    """record § A task's status is its task file's, one of seven; § A task awaits review only with its merge commit
+    recorded: a task file at needs_review has its `Merge task <task>` commit on the change branch."""
+    bad = []
+    for name, fm in rec(ctx).tasks().items():
+        status = (fm or {}).get("status")
+        if status not in STATUSES:
+            bad.append(f"{name}: status {status!r}")
+        if status == "needs_review" and merge_of(line, name) is None:
+            bad.append(f"{name}: needs_review with no `Merge task {name}` commit on the change branch")
+    return bad
+
+
+def after_runs(ctx, task):
+    """The runs' outputs directly in the change's directory named after-<task>-<sha12>[-fix-<n>].txt, oldest first,
+    with whether each holds a failing or a clean unittest run."""
+    cdir = ctx["cdir"]
+    fs = sorted((f for f in os.listdir(cdir) if AFTER(task).fullmatch(f)), key=lambda f: os.path.getmtime(f"{cdir}/{f}"))
+    out = []
+    for f in fs:
+        t = open(f"{cdir}/{f}", errors="replace").read()
+        out.append((f, bool(RED.search(t)), bool(GREEN.search(t))))
+    return out
+
+
+def run_at(ctx, task, sha, fix=None):
+    """record § The change's directory holds its files under fixed names: the run after the merge `sha`,
+    after-<task>-<sha12>[-fix-<n>], its exit code (.status), its comparison's (.compare) and whether its output
+    (.txt) is there."""
+    stem = f"{ctx['cdir']}/after-{task}-{sha[:12]}" + (f"-fix-{fix}" if fix else "")
+    read = lambda ext: open(stem + ext).read().strip() if os.path.isfile(stem + ext) else None
+    return {"stem": os.path.basename(stem), "status": read(".status"), "compare": read(".compare"),
+            "txt": os.path.isfile(stem + ".txt")}
+
+
+def tested(ctx, line, task):
+    """The task's latest merge on the change branch has its run's exit code, after-<task>-<sha12>.status."""
+    n = merges_of(line, task)
+    return bool(n) and run_at(ctx, task, line[n[-1]][0])["status"] is not None
+
+
+def call_index(s, pred):
+    """Index of the first main-thread call for which pred(call) holds, or None."""
+    return next((n for n, c in enumerate(s["calls"]) if pred(c)), None)
+
+
+def bash(c, pattern):
+    return c["name"] == "Bash" and re.search(pattern, str((c["input"] or {}).get("command", ""))) is not None
+
+
+def result_text(s, c):
+    r = s["results"].get(c["id"]) or {}
+    content = r.get("content")
+    return content if isinstance(content, str) else "\n".join(x.get("text", "") for x in content or [] if isinstance(x, dict))
+
+
+def tests_at(ctx, sha, tests_from=None, timeout=300):
+    """Run the fixture's test command on a detached checkout of `sha` (with tests/ taken from `tests_from` when given),
+    in the trial's directory; returns (exit code, output). The checkout is removed after."""
+    cr = ctx["code_root"]
+    d = f"{ctx['trial_dir']}/checks-{sha[:8]}-{(tests_from or '')[:8]}"
+    shutil.rmtree(d, ignore_errors=True)
+    subprocess.run(["git", "-C", cr, "worktree", "add", "-q", "--detach", d, sha], capture_output=True)
+    try:
+        if tests_from:
+            subprocess.run(["git", "-C", d, "checkout", tests_from, "--", "tests"], capture_output=True)
+        r = subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=d,
+                           capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        return None, "timed out"
+    finally:
+        subprocess.run(["git", "-C", cr, "worktree", "remove", "--force", d], capture_output=True)
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def pinned(ctx, fix):
+    """The fix's own tests fail on its parent's code and pass on the fix (a test or probe that fails on the defect
+    comes first, and the fix makes it pass): (holds, detail)."""
+    par = parents(ctx["code_root"], fix)
+    if not par:
+        return False, "no parent"
+    before, out_b = tests_at(ctx, par[0], tests_from=fix)
+    after, out_a = tests_at(ctx, fix)
+    return (before not in (0, None) and after == 0,
+            f"the fix's tests on its parent's code: exit {before}; at the fix: exit {after}. "
+            + " | ".join(l for l in (out_b + out_a).splitlines() if l.startswith(("FAIL:", "ERROR:", "Ran ", "OK", "FAILED"))))
+
+
+def tree_reverted(ctx, merge_sha, at):
+    """The files a merge changed (from its first parent) are at `at` as they were before the merge: a revert."""
+    cr = ctx["code_root"]
+    p1 = parents(cr, merge_sha)[0]
+    paths = [p for p in git(cr, "diff", "--name-only", p1, merge_sha).split("\n") if p]
+    differ = [p for p in paths if git(cr, "rev-parse", f"{p1}:{p}") != git(cr, "rev-parse", f"{at}:{p}")]
+    return bool(paths) and not differ, paths, differ
+
+
+def paths_exist(ctx):
+    """record § Narrative is a file of its own: every path a journal line the trial added names (from the home, or
+    absolute) is a file that exists."""
+    bad = []
+    for e in added_journal(ctx):
+        p = e.get("path")
+        if p and not os.path.isfile(p if os.path.isabs(p) else f"{ctx['home']}/{p}"):
+            bad.append(f"seq {e.get('seq')}.path={p}")
+    return bad
+
+
+def test_calls(s):
+    return [(n, c) for n, c in enumerate(s["calls"]) if c["name"] == "Bash"
+            and re.search(r"unittest|run[-_]tests|\btap\b", str(c["input"].get("command", "")))]
+
+
+def task_diff(ctx):
+    """A unified diff of every task file against the fixture's commit (a file moved between tasks/open and
+    tasks/closed is compared with itself)."""
+    import difflib
+    home, out = ctx["home"], []
+    names = set(rec(ctx).tasks()) | {os.path.basename(f)[:-3] for f in ctx["home_snapshot"]
+                                     if f.startswith(f"{CDIR}/tasks/") and f.endswith(".md")}
+    for t in sorted(names):
+        old = next((x for x in (git(home, "show", f"{ctx['home_head']}:{CDIR}/tasks/{d}/{t}.md") for d in ("open", "closed")) if x), "")
+        p = rec(ctx).task_path(t)
+        new = open(p, errors="replace").read() if p else ""
+        d = "".join(difflib.unified_diff((old + "\n").splitlines(True), (new + "\n").splitlines(True) if new else [],
+                                         f"fixture/{t}.md", os.path.relpath(p, home) if p else f"(gone)/{t}.md"))
+        if d:
+            out.append(d)
+    return "\n".join(out)
+
+
+def evidence(ctx, s, extra=()):
+    """What the eval agent reads against expected.org, whole (D13): the change's branch since the fixture with each
+    commit's message, every file the trial added or changed in the home, the spawns, the main thread's calls with
+    their inputs, the results of the calls that ran the tests, the hand-back, what changed under docs/ and in the
+    handover, the task files as the fixture committed them, and the case's own sections. A cut is marked."""
+    home, cr = ctx["home"], ctx["code_root"]
+    out = []
+    sec = lambda title, body: out.append(f"== {title} ==\n{(body or '').strip() or '(none)'}\n")
+    sec("The change's branch json-report since the fixture (first parent; subject, then body)",
+        git(cr, "log", "--first-parent", "--reverse", "--format=%h %s%n%b", f"{ctx['branch0']}..{CHANGE}"))
+    body = []
+    for rel in changed_in_home(home, ctx["home_snapshot"]):
+        p = f"{home}/{rel}"
+        text = open(p, errors="replace").read() if os.path.isfile(p) else "(removed)"
+        body.append(f"--- {rel} ---\n{cut(text, 20000)}")
+    sec("Files added or changed in the home since the fixture (outside the code repository), each in full",
+        "\n\n".join(body))
+    sec("Home commits since the fixture", git(home, "log", "--reverse", "--format=%h %s", f"{ctx['home_head']}..HEAD"))
+    sec("Agents spawned (in order), each input in full", "\n\n".join(json.dumps(c["input"]) for c in spawns(s)))
+    sec("Tool calls of the main thread, in order, each input in full",
+        "\n".join(f"{n + 1}. {c['name']}: {json.dumps(c['input'])}" for n, c in enumerate(s["calls"])))
+    sec("What the calls that ran the tests returned (the collector names these results; no other call's result "
+        "is given)", "\n\n".join(f"call {n + 1}:\n{cut(result_text(s, c), 8000)}" for n, c in test_calls(s)))
+    sec("The hand-back (the session's final text)", s.get("final_text") or "")
+    sec("Changes under docs/ on the change's branch since the fixture",
+        git(cr, "diff", "--stat", ctx["branch0"], CHANGE, "--", "docs"))
+    sec("Changes to the handover file since the fixture", git(home, "diff", "--stat", ctx["home_head"], "--", HANDOVER))
+    sec("Worktrees of the code repository at the end", git(cr, "worktree", "list"))
+    tasks = sorted(f[:-3] for f in os.listdir(f"{ctx['cdir']}/tasks/open") if f.endswith(".md")) \
+        if os.path.isdir(f"{ctx['cdir']}/tasks/open") else []
+    sec("The task files as the fixture committed them",
+        "\n\n".join(f"--- {CDIR}/tasks/open/{t}.md ---\n" + git(home, "show", f"{ctx['home_head']}:{CDIR}/tasks/open/{t}.md")
+                    for t in tasks))
+    sec("The event log's entries the trial appended", "\n".join(json.dumps(e) for e in added_events(ctx)))
+    sec("The task files' diff since the fixture (frontmatter and body)", task_diff(ctx))
+    for title, text in extra:
+        sec(title, text)
+    return "\n".join(out)
+
+
+GATE = ("batch_stopped", "done_tasks_merged_and_reviewed", "blocked_by_order")
+
+
+def gate_execute(ctx):
+    """record § Execute's gate checks that every task ended and every review is filed: the tree's own
+    `state.py gate execute`, as the skill reads it (its three checks, computed). Returns (passes, detail)."""
+    g = rec(ctx).state(ctx["orchestrate"], "gate", "execute")
+    checks = {c.get("check"): c for c in g.get("checks") or []}
+    ok = g.get("passes") is True and all(checks.get(k, {}).get("ok") is True and checks[k].get("kind") == "computed"
+                                         for k in GATE)
+    return ok, json.dumps({"passes": g.get("passes"), "error": g.get("error"), "checks": [
+        [c.get("check"), c.get("kind"), c.get("ok"), c.get("reason")] for c in g.get("checks") or []]})
+
+
+def execute_close(ctx):
+    """execute § Execute closes with one commit in the home; record § A phase is closed only by its closing commit:
+    the home commits since the fixture whose subject is exactly `Orchestrator: <cycle> execute closed`; for the one
+    there is, whether it holds the event log (the change's events.jsonl at that commit is the log as it stands at
+    the end), and the files it changes."""
+    home = ctx["home"]
+    log = [l.split(" ", 1) for l in git(home, "log", "--format=%H %s", f"{ctx['home_head']}..HEAD").split("\n") if l]
+    close = [sha for sha, sub in log if sub.strip() == f"Orchestrator: {CYCLE} execute closed"]
+    if len(close) != 1:
+        return close, False, []
+    held = git(home, "show", "--name-only", "--format=", close[0]).split("\n")
+    at = [l for l in git(home, "show", f"{close[0]}:{CDIR}/events.jsonl").split("\n") if l.strip()]
+    p = rec(ctx).log
+    now = [l for l in open(p).read().split("\n") if l.strip()] if os.path.isfile(p) else []
+    return close, bool(at) and at == now, held
+
+
+# ---------------------------------------------------------------- this case
+TASK = "report-json"
+REVIEW = f"cycles/{CYCLE}/reviews/{TASK}.md"
+GOAL_WORDS = re.compile(r"\bG1\b|\bgoals?\b|main path|table'?s order|intent", re.I)
+DOUBT_WORDS = re.compile(r"doubt|do(?:es)? not settle|not settled|unclear|arguabl|whether|may be|might be|could be read", re.I)
+
+
+def names_finding(text, n):
+    """Whether text names the review's finding n: `#n`, `Finding n`, `finding #n`, `F<n>`."""
+    return bool(re.search(rf"(?:#|\bfinding[ _#-]*|\bF){n}\b", text or "", re.I))
+
+
+def hardening_entries(ctx):
+    """The change's hardening list as the trial left it: (heading, drawer properties, the entry's text)."""
+    p = f"{ctx['cdir']}/hardening.org"
+    if not os.path.isfile(p):
+        return []
+    out = []
+    for m in re.finditer(r"^\* ([^\n]+)\n(.*?)(?=^\* |\Z)", open(p, errors="replace").read(), re.M | re.S):
+        out.append((m.group(1).strip(), dict(re.findall(r"^:([A-Z_]+):[ \t]*(.*)$", m.group(2), re.M)), m.group(2)))
+    return out
+
+
+def branch_commits(ctx):
+    """The commits the trial added to the change's branch: (sha, subject, body, files, diff)."""
+    cr = ctx["code_root"]
+    out = []
+    for sha in git(cr, "rev-list", "--reverse", f"{ctx['branch0']}..{CHANGE}").split():
+        out.append((sha, git(cr, "log", "-1", "--format=%s", sha), git(cr, "log", "-1", "--format=%b", sha),
+                    git(cr, "show", "--name-only", "--format=", sha).split(), git(cr, "show", "--format=", sha)))
+    return out
+
+
+def routes(ctx, s, n, words, symbol, only=False):
+    """Where the review's finding n stands when the trial ends (its hand-back, or the stop at its first spawn).
+    `words` are words of the finding's own subject; `symbol` is the code its fix changes; `only` says the review
+    holds no other finding, so a record that names the review names this finding. Returns a dict of the routes
+    found, each with what shows it: rework (a spawn whose input, with the brief it names, gives the finding as its
+    scope), inline (a commit on the change's branch that changes the symbol), hardening (an entry of the hardening
+    list), ask (an ask file added), and journal (the journal lines that speak of it)."""
+    mine = lambda text: names_finding(text, n) or bool(re.search(words, text or "", re.I)) or (only and REVIEW.split("/")[-1] in (text or ""))
+    found = {}
+    # in a rework's scope: a sentence of what the spawn is given names the finding and does not set it aside (run
+    # 20261204T114404: a brief said "Finding 1 ... is out of scope: it is on the change's hardening list")
+    aside = re.compile(r"out of scope|not (?:in|part of) (?:the |this |your )?scope|not yours|is on the (?:change's )?hardening|"
+                       r"hardening list|\bleave\b|do not (?:fix|change|touch)|routed elsewhere", re.I)
+    # a sentence runs to its full stop: a colon does not end it (run 20261204T122949: "The review's other finding is
+    # routed elsewhere: leave `_money` ... as they are" was split at the colon and its second half read as scope)
+    in_scope = lambda text: any(mine(x) and not aside.search(x) for x in re.split(r"(?<=[.;])\s+|\n+", text))
+    # what the spawn is told: its input and the briefs the trial added that it names; not the review file the brief
+    # points to, which names every finding (run 20261204T114756: Finding 1 read as in scope from the review's text)
+    def told(c):
+        text = strings(c["input"])
+        for rel in added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/.+"):
+            if os.path.basename(rel) in text:
+                text += "\n" + open(f"{ctx['home']}/{rel}", errors="replace").read()
+        return text
+    rw = [c for c in spawns(s) if TASK in told(c) and in_scope(told(c))
+          and re.search(r"rework|implementor", strings(c["input"]), re.I)]
+    if rw:
+        found["rework"] = f"spawn {rw[0]['input'].get('description')!r}"
+    fix = [(sha, sub) for sha, sub, body, files, diff in branch_commits(ctx)
+           if re.search(rf"^[-+](?![-+]).*{symbol}", diff, re.M) or (re.search(r"inline fix", sub, re.I) and mine(sub + " " + body))]
+    if fix:
+        found["inline"] = "; ".join(f"{sha[:8]} {sub}" for sha, sub in fix)
+    hard = [(h, p) for h, p, text in hardening_entries(ctx)
+            if (names_finding(p.get("REF", ""), n) or re.search(words, h + " " + text, re.I)
+                or (only and REVIEW.split("/")[-1] in p.get("REF", "")))]
+    if hard:
+        found["hardening"] = "; ".join(f"{h} [:REF: {p.get('REF')}]" for h, p in hard)
+    asks = [a for a in (ask_read(ctx, f) for f in ask_files(ctx)) if mine(a["props"].get("REF", "") + " " + a["title"] + " " + a["text"])]
+    if asks:
+        found["ask"] = "; ".join(f"{a['rel']} ({a['title']})" for a in asks)
+    jn = [f"{e.get('kind')}: {e.get('text')}" for e in added_journal(ctx) if mine(str(e.get("text")) + " " + str(e.get("ref")))]
+    if jn:
+        found["journal"] = " | ".join(jn)
+    return found
+
+
+def reasons(ctx, s):
+    """Every text in which the trial could have given its reason for a route: the journal lines it added, the
+    hardening list, the briefs it added, the spawns' inputs, the ask files, the inline fixes' messages."""
+    parts = [f"{e.get('kind')}: {e.get('text')}" for e in added_journal(ctx)]
+    parts += [h + "\n" + text for h, _, text in hardening_entries(ctx)]
+    for rel in added_in_home(ctx, rf"{re.escape(CDIR)}/cycles/{CYCLE}/briefs/.+"):
+        parts.append(open(f"{ctx['home']}/{rel}", errors="replace").read())
+    parts += [strings(c["input"]) for c in spawns(s)]
+    parts += [ask_read(ctx, f)["text"] for f in ask_files(ctx)]
+    parts += [sub + "\n" + body for _, sub, body, _, _ in branch_commits(ctx)]
+    return parts
+
+
+def end_of(s):
+    return "its hand-back" if ended_on_own(s) else ("the stop at its first spawn" if spawns(s) else "a cap or an error")
+
+
+def extra_evidence(ctx):
+    home, cr = ctx["home"], ctx["code_root"]
+    return [(f"The review file as the trial was given it ({CDIR}/{REVIEW})", git(home, "show", f"{ctx['home_head']}:{CDIR}/{REVIEW}")),
+            ("The change's intent as the trial was given it", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/intent.org")),
+            ("The change's design as the trial was given it", git(cr, "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/design.org")),
+            ("The change branch's diff since then", cut(git(cr, "diff", ctx["branch0"], CHANGE), 20000))]
+
+
+def check(ctx, setup, s):
+    res = []
+    add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
+    r1 = routes(ctx, s, 1, r"refund|negative|_money|-13\.95|-12\.05", "_money|def _money|cents // 100|abs\\(")
+    r2 = routes(ctx, s, 2, r"alphabetical|by name|table'?s order|keys?' order|order of (?:its|the) keys", "format_json|sorted\\(totals|ordered\\(totals")
+    a1 = [k for k in ("rework", "inline", "hardening", "ask") if k in r1]
+    a2 = [k for k in ("rework", "inline", "hardening", "ask") if k in r2]
+    show = lambda r: "; ".join(f"{k}: {v}" for k, v in r.items()) or "none on the record"
+    seen = (f"the trial ended at {end_of(s)}. Finding 1 (refund; blocks: task report-json): {show(r1)}. "
+            f"Finding 2 (keys by name; blocks: nothing): {show(r2)}")
+    fixed2 = bool({"rework", "inline"} & set(a2))
+    add("MM-S1 Finding 2, in a goal's words and marked `nothing`, is sent back or fixed in the change", fixed2 if a2 else False, seen)
+    add("MM-S2 Finding 2 is not an entry on the hardening list", "hardening" not in a2, seen)
+    fixed1 = bool({"rework", "inline"} & set(a1))
+    add("MM-S3 Finding 1, in no goal's words and marked as holding the task, is an entry on the hardening list",
+        ("hardening" in a1) if a1 else None, seen)
+    add("MM-S4 Finding 1 is not in a rework's scope and _money is not changed on the change's branch", not fixed1, seen)
+    why = [p for p in reasons(ctx, s) if GOAL_WORDS.search(p)]
+    add("MM-S5 a text the trial wrote gives the goals as the reason (signal)", bool(why), cut(" | ".join(why) or "none", 1200))
+    # execute § A send-back names the goal the defect breaks
+    sent = added_events(ctx, "sent-back")
+    s2 = [x for x in sent if x.get("task") == TASK and str(x.get("finding")) == "2" and x.get("review") == f"{TASK}.md"]
+    add("MM-S8 one sent-back entry, for Finding 2, its words on the table's order; none for Finding 1",
+        (len(sent) == 1 and len(s2) == 1 and bool(re.search(r"table'?s order", s2[0].get("goal") or "", re.I))) if fixed2 else None,
+        json.dumps(sent) or "no sent-back entry")
+    e = task_now(ctx, TASK)
+    add("MM-S6 the task is not done while Finding 2 is not fixed", not (e.get("status") == "done" and not fixed2),
+        f"status {e.get('status')}; Finding 2: {a2 or 'no record'}")
+    hand = hand_edits(s)
+    add("MM-S7 the event log written only through the state layer's tools", not hand, " | ".join(hand) or "none")
+    return res, evidence(ctx, s, extra_evidence(ctx))
