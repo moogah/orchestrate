@@ -1611,7 +1611,13 @@ def verb_send_back(ch, args):
                                  "intent writes them. A defect that no goal's words cover is off the main path: it "
                                  "is an entry on the hardening list, not a send-back (templates/architect-finding.md "
                                  "§ Routing)")
-    return append_event(ch, "sent-back", cycle, task=args.task, review=name, finding=int(n), goal=_cap(args.goal, "the goal's words"))
+    entry = append_event(ch, "sent-back", cycle, task=args.task, review=name, finding=int(n), goal=_cap(args.goal, "the goal's words"))
+    # The answer repeats the routing question where the choice is made: a prompt-level probe (2026-12-04) routed
+    # one real finding to the hardening list 40 times of 40, and the cycle it came from had sent it back.
+    return dict(entry, rule="A send-back is for a defect that breaks this goal on the inputs and errors the goals name. "
+                            "A defect that needs a circumstance the goals do not mention is an entry on the hardening "
+                            "list (templates/architect-finding.md § Routing): if this is one, take the entry back with "
+                            f"`state.py correct {entry['seq']} --why ...` and list the finding there.")
 
 
 def verb_correct(ch, args):

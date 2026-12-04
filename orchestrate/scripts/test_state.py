@@ -1561,9 +1561,10 @@ def _reviewed_with_finding(home, goals=("- G1. =tool FILE --json= prints the tot
 
 def test_send_back_records_the_task_the_finding_and_the_goals_words(home):
     _reviewed_with_finding(home)
-    home.ok("send-back", "a", "--review", "a.md#1", "--goal", "in the table's order")
+    out = home.ok("send-back", "a", "--review", "a.md#1", "--goal", "in the table's order")
     e = [json.loads(l) for l in (home.dir / "events.jsonl").read_text().splitlines()][-1]
-    assert e["kind"] == "sent-back"
+    assert e["kind"] == "sent-back" and "rule" not in e
+    assert "hardening list" in out["rule"] and f"correct {e['seq']}" in out["rule"]   # the answer repeats the question
     assert (e["task"], e["review"], e["finding"], e["goal"]) == ("a", "a.md", 1, "in the table's order")
     # the review by its path in the cycle is the same file; the goal's markup and spacing do not matter
     home.ok("send-back", "a", "--review", "cycles/cycle-1/reviews/a.md#1", "--goal", "tool FILE --json  prints the totals")
