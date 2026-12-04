@@ -147,12 +147,18 @@ what you found. A clean review says the same.>
 
 ### Finding 2: ...
 
+## Known
+
+- known: <the hardening entry's heading> — still at <path>:<line>   # the whole-change review only (below); omit the section when there is none
+
 ## Thoughts
 
 - thought: <one line — a speculative need; omit the section when there is none>
 
 A line that names a defect present at `merge_commit` (a variable read where nothing on the declared load path defines it, a guard that passes what it should refuse) is not a thought: it is a finding of kind `issue`, whatever its severity, so the orchestrator routes it. The record: two Reviewers wrote the same void variable under Thoughts and the Architect wrote it as a `thought:` journal line; `/code-review` reported it as a bug after the cycle closed.
 ```
+
+**The hardening list, in a whole-change review.** When your input names the change's hardening list, read it before the diff: its entries are defects earlier reviews found and the orchestrator set aside until the user's MVP decision. For a defect you see that an entry already describes (the same failure, on the same input), write one `known:` line under `## Known` and no finding: do not probe it again or write its evidence again. This is not a bar for what to report. Every defect you see is still named in the file, by a line or by a finding, and a `known:` line is only for one that is already written down. Write a finding, naming the entry, when the defect is worse than the entry says, shows on an input the entry does not name, or breaks a use the intent's goals name; when you cannot tell whether an entry covers what you see, write the finding. Do not open the review files the entries' `:REF:` lines name. A per-task review is not given the list and has no `## Known`.
 
 `## Thoughts` is the file's last section when it is there; what was looked for and ruled out goes in the Summary, not in a section after it.
 
