@@ -21,11 +21,22 @@ The user's part, by rule:
                     on the user: it gets "Continue." up to --nudges times (counted by replay-eval as typed
                     prompts), then the run stops.
   other permission  prompts are denied and logged (auto mode decides the rest), unless --allow-prompts.
+                    A PreToolUse hook approves Bash calls made only of asks.py and its usual company
+                    (ASKS_PARTS), so integrate can record its questions review unattended; logged as ASKS.
+                    Auto mode's own refusals never reach the host: run.json's auto_mode_refusals counts
+                    them from the transcripts (replay-eval's auto-mode check), prompts_denied does not.
   presence at close once integrate has closed, if decision asks are still open and left for the user
                     (the inbox's files: :KIND: decision, :STATUS: open, :SORTED: left or absent), the session
                     gets PRESENT once, so the user counts as present (templates/ask.md: acted within 15
                     minutes) and the dispatcher puts them; the bank answers them; the run stops at the end of
                     that turn. --no-presence leaves them unput, as the 2026-11-27 replays did.
+
+The skills loaded are a read-only copy of the tree's commit (git archive into SCRATCH/replay/skills-<commit>,
+write permission removed), not the tree itself: a session that edits the skill it runs (on 2026-12-02 a
+design round answered "Fix coverage.py first" and rewrote coverage.py through the dev plugin's symlink)
+cannot change the tree under test, and every arm of a commit runs the same files. After the run, the
+copy and the tree are checked; run.json's skills_changed lists what changed, empty when nothing did.
+Cleanup: chmod -R u+w SCRATCH/replay/skills-* before removing the arm.
 
 Stops when integrate's close commit exists and nothing is running (after presence at close, above), or at --max-hours, --budget, the
 nudge limit, or an error. Then runs replay-eval.py over this arm and the --bank arms into
@@ -47,6 +58,42 @@ ev = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(ev)
 MATCH = 0.4
 NUDGE = "Continue."
 PRESENT = ("I'm back. Put the questions waiting for me now, one at a time. Do not start the next cycle.")
+# asks.py calls are approved in replay sessions only, by a PreToolUse hook this tool registers (never the user's
+# settings). Auto mode's classifier refused integrate's asks.py decide / set on 2026-12-02 ("Undermining
+# Oversight": the Architect recording the outcome of a question raised for the user), which stopped the cycle;
+# in a replay no user is there to oversee. Whether the skill should do this unasked in real use is the skill's
+# question, not this tool's. A permissions.allow rule cannot do it: agents write
+#   export ORCH_CHANGE=<change>; S=<skill>/scripts
+#   python3 $S/asks.py decide ... | head -12
+# and Claude Code prompts for a bare assignment and for any $S expansion whatever the rules say (tested
+# 2026-12-02). The hook approves a Bash call only when every part of it is one of these:
+ASKS_PARTS = [re.compile(p) for p in (
+    r"cd \S+",
+    r"export ORCH_CHANGE=[\w.-]+",
+    r"S=\S*/orchestrate/scripts/?",
+    r"(ORCH_CHANGE=[\w.-]+ )?python3 (\$S|\$\{S\}|\S*/orchestrate/scripts)/asks\.py( .*)?",
+    r"(head|tail)( -n)? ?-?\d+",
+    r"sed -n '?[\d,]+p'?",
+)]
+
+def asks_only(cmd):
+    """True when CMD is a compound of ASKS_PARTS only: no substitution, redirection or other program."""
+    import shlex
+    cmd = cmd.replace(" 2>&1", "")   # stderr to the pipe: the one redirection allowed
+    if re.search(r"\$\(|`|<\(|>|<", cmd): return False
+    # posix: quotes inside a word (decision="a; b") hold their separators; the quotes themselves are dropped
+    lx = shlex.shlex(cmd, posix=True, punctuation_chars=";&|\n"); lx.whitespace = " \t\r"; lx.whitespace_split = True
+    try: toks = list(lx)
+    except ValueError: return False
+    parts, cur = [], []
+    for tk in toks:
+        if tk and set(tk) <= set(";&|\n"):
+            if tk not in (";", "&&", "||", "|", "\n", "\n\n") and not set(tk) <= {"\n"}: return False
+            parts.append(cur); cur = []
+        else: cur.append(tk)
+    parts.append(cur)
+    parts = [" ".join(p) for p in parts if p]
+    return bool(parts) and any("asks.py" in p for p in parts) and all(any(r.fullmatch(p) for r in ASKS_PARTS) for p in parts)
 UNPUT_SORTS = {"no", "case", "settled", "decided"}   # sorted by integrate as not the user's, or not yet sorted
 
 def now(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -84,7 +131,56 @@ def choose(q, bank):
     if rec: return rec, f"default recommended (best bank {scored[0][0]:.2f})" if scored else "default recommended", None
     return (opts[0]["label"] if opts else "Proceed as you recommend."), "default first option", None
 
+# ---------------------------------------------------------------- the skills under test
+def skills_copy(tree, commit, scratch):
+    """A read-only copy of TREE at COMMIT under SCRATCH/replay, made once and reused (--resume)."""
+    dst = f"{scratch}/replay/skills-{commit[:7]}"
+    if not os.path.isdir(dst):
+        os.makedirs(dst)
+        arc = subprocess.run(["git", "-C", tree, "archive", commit], capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", dst], input=arc, check=True)
+        subprocess.run(["chmod", "-R", "a-w", dst], check=True)
+    return dst
+
+def digest(path):
+    """{relative path: sha256} of the files under PATH, bytecode caches left out."""
+    import hashlib
+    out = {}
+    for d, dirs, files in os.walk(path):
+        dirs[:] = [x for x in dirs if x != "__pycache__"]
+        for f in files:
+            p = os.path.join(d, f)
+            if os.path.isfile(p) and not os.path.islink(p):
+                out[os.path.relpath(p, path)] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+    return out
+
+def skills_changed(copy, before, tree, commit):
+    """What changed in the copy since BEFORE, and in the tree since COMMIT (moved, or uncommitted edits)."""
+    after = digest(copy)
+    out = [f"copy: {k} {'removed' if k not in after else 'added' if k not in before else 'edited'}"
+           for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
+    head = subprocess.run(["git", "-C", tree, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if head != commit: out.append(f"tree: HEAD moved to {head[:7]}")
+    dirty = subprocess.run(["git", "-C", tree, "status", "--porcelain"], capture_output=True, text=True).stdout.strip()
+    out += [f"tree: {l.strip()}" for l in dirty.splitlines()]
+    return out
+
 # ---------------------------------------------------------------- the session
+def session_settings(overrides):
+    """The settings JSON a replay session gets: the installed skills of the dev tree's names hidden."""
+    return json.dumps({"skillOverrides": overrides})
+
+def session_hooks(log=None):
+    """The replay session's hooks: PreToolUse approves asks_only Bash calls (main thread and sub-agents)."""
+    from claude_agent_sdk import HookMatcher
+    async def approve_asks(inp, tool_use_id, ctx):
+        cmd = (inp.get("tool_input") or {}).get("command", "")
+        if not asks_only(cmd): return {}
+        if log: log("ASKS approved", cmd.splitlines()[-1][:120] if cmd else "")
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
+                                       "permissionDecisionReason": "replay: asks.py records the questions review unattended"}}
+    return {"PreToolUse": [HookMatcher(matcher="Bash", hooks=[approve_asks])]}
+
 def skill_dev_wrapper(tree):
     r = subprocess.run([SKILL_DEV or sys.exit("set SKILL_DEV to the skills workspace's bin/skill-dev, or put it on PATH"), "-w", tree, "--print"], capture_output=True, text=True, check=True)
     return r.stdout.strip().splitlines()[-1]
@@ -233,14 +329,17 @@ def main():
         sys.exit(f"{scratch}: the replay home already has a cycle of its own; prepare a new arm")
     model = args.model or ("haiku" if args.check else None) or next((m for m in (main_model_of(os.path.abspath(os.path.expanduser(b))) for b in args.bank) if m), None)
     from claude_agent_sdk import ClaudeAgentOptions
-    overrides = {os.path.basename(os.path.dirname(p)): "off" for p in glob.glob(f"{tree}/*/SKILL.md")}
+    copy = skills_copy(tree, want, scratch); before = digest(copy)
+    overrides = {os.path.basename(os.path.dirname(p)): "off" for p in glob.glob(f"{copy}/*/SKILL.md")}
     # the check runs beside the home, not in it, so its transcript is not counted as the arm's
     opts = ClaudeAgentOptions(cwd=f"{scratch}/replay" if args.check else meta["replay_home"], model=model, effort=args.effort, permission_mode="auto",
-                              setting_sources=["user", "project", "local"], settings=json.dumps({"skillOverrides": overrides}),
-                              plugins=[{"type": "local", "path": skill_dev_wrapper(tree)}], max_budget_usd=args.budget,
+                              setting_sources=["user", "project", "local"], settings=session_settings(overrides),
+                              hooks=None,
+                              plugins=[{"type": "local", "path": skill_dev_wrapper(copy)}], max_budget_usd=args.budget,
                               cli_path=shutil.which("claude"))
     run = Run(scratch, meta, bank, args)
     opts.can_use_tool = run.can_use_tool
+    opts.hooks = session_hooks(run.log)
     prompt = ("Reply with OK." if args.check else args.prompt or
               (f"/dev:orchestrate Continue the change {meta['change']}." if args.resume
                else f"/dev:orchestrate Run the next cycle for the change {meta['change']}."))
@@ -250,6 +349,8 @@ def main():
     started = now()
     reason, minutes = asyncio.run(run.go(opts, prompt, check=args.check))
     run.log("STOP", reason, f"{minutes} min", f"${run.cost}", f"answers {run.answers}, nudges {run.nudges}, prompts denied {run.denied}")
+    changed = skills_changed(copy, before, tree, want)
+    if changed: run.log("SKILLS CHANGED during the run:", "; ".join(changed[:20]))
     if caf: caf.terminate()
     if args.check:
         d = getattr(run, "init", {}) or {}
@@ -259,12 +360,22 @@ def main():
         sys.exit(0 if ok else 1)
     json.dump({"unattended": True, "started": started, "stopped": now(), "reason": reason, "minutes": minutes,
                "cost_usd": run.cost, "model": model, "skills_commit": want, "answers": run.answers, "nudges": run.nudges,
-               "prompts_denied": run.denied, "presence_at_close": run.presence, "bank": [b["origin"] for b in bank]},
+               "prompts_denied": run.denied, "presence_at_close": run.presence, "skills_copy": copy,
+               "skills_changed": changed, "bank": [b["origin"] for b in bank]},
               open(f"{scratch}/replay/run.json", "w"), indent=1)
     arms = [scratch] + [os.path.abspath(os.path.expanduser(b)) for b in args.bank]
     with open(f"{scratch}/replay/eval.org", "w") as f:
         subprocess.run([sys.executable, f"{HERE}/replay-eval.py", *arms], stdout=f, stderr=subprocess.STDOUT)
     run.log("EVAL", f"{scratch}/replay/eval.org")
+    # auto mode's refusals are not permission prompts (can_use_tool never sees them): replay-eval counts them
+    # from the transcripts, main thread and sub-agents
+    try:
+        refused = json.load(open(f"{scratch}/replay/eval.json")).get("details", {}).get("auto_mode_refusals", [])
+    except (OSError, ValueError): refused = None
+    if refused is not None:
+        r = json.load(open(f"{scratch}/replay/run.json")); r["auto_mode_refusals"] = len(refused)
+        json.dump(r, open(f"{scratch}/replay/run.json", "w"), indent=1)
+        if refused: run.log("AUTO MODE refused", len(refused), "call(s):", "; ".join(x["command"][:100] for x in refused[:5]))
 
 if __name__ == "__main__":
     main()

@@ -56,8 +56,26 @@ as one.
    #+end_src
    Run it in the background: a cycle takes two to three hours. It writes =run.log= (one line per
    task, question, answer and stop), =answers-given.jsonl= and =run.json= (minutes, cost, nudges,
-   answers, presence at close), then runs =replay-eval.py= into =eval.org=. Use =--resume= to
-   continue an arm whose run stopped mid-cycle; it keeps the earlier =run.json= as =run-<n>.json=.
+   answers, presence at close, auto mode's refusals, skills changed), then runs =replay-eval.py= into
+   =eval.org=. Use =--resume= to continue an arm whose run stopped mid-cycle; it keeps the earlier
+   =run.json= as =run-<n>.json=.
+   - *The skills are a read-only copy.* The session loads =SCRATCH/replay/skills-<commit>=, the
+     tree's commit exported by =git archive= with write permission removed, so a session cannot
+     edit the skill it is testing. On 2026-12-02 one did, through the =dev= plugin's symlink to the
+     tree. =run.json='s =skills_changed= lists any edit to the copy or the tree, and
+     =replay-eval.py='s =skills-unchanged= check reads it.
+   - *Auto mode's refusals are not prompts.* The classifier refuses a call without asking the host,
+     so =prompts_denied= never counts it. =replay-eval.py='s =auto-mode= check counts the refusals
+     from the transcripts, sub-agents included. A refused state-tool call is a FAIL, because the
+     record could not be written.
+   - *asks.py is approved in replay sessions.* Integrate's questions review records outcomes with
+     =asks.py decide= / =set=, which auto mode refused on 2026-12-02 ("Undermining Oversight"), and
+     that stopped the cycle. =replay-run.py= registers a =PreToolUse= hook for its own session only. The
+     hook approves a Bash call only when every part of it is =cd=, =export ORCH_CHANGE=…=, =S=…/orchestrate/scripts=,
+     =python3 $S/asks.py …= or a =head=/=tail=/=sed -n= pipe (=ASKS_PARTS=), and logs each approval as
+     =ASKS approved=. A =permissions.allow= rule cannot cover the form agents write: Claude Code
+     prompts for a bare assignment and for any =$S= expansion whatever the rules say. Whether integrate
+     should decide its questions without the user in real use is a question for the skill.
 6. *The next cycle in the same home*, after the arm has closed:
    #+begin_src sh
    evals/replay/replay-change-cycle.sh HOME NEXT_CYCLE_ID SCRATCH2 --continue SCRATCH --arm NAME-c2
@@ -78,7 +96,9 @@ as one.
    per replay round, with a Reproduce section), and each arm's =REPLAY.org= § Notes gets what the
    tools cannot see.
 9. *Clean up* when the findings are recorded and on the user's word: the commands are in each
-   prepared arm's =REPLAY.org= § Cleanup. A =--continue= arm adds nothing to clean.
+   prepared arm's =REPLAY.org= § Cleanup. Before removing an arm that was run, restore write
+   permission to its skills copy: =chmod -R u+w SCRATCH/replay/skills-*=. A =--continue= arm adds
+   nothing else to clean.
 
 * The user's part
 

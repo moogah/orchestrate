@@ -28,6 +28,10 @@ Checks, PASS / FAIL / WARN per arm:
   answers-recorded  every question the user answered matches an ask file that left `open`
   tests-at-merge    every recorded test run at merge exited 0 (new layer only)
   state-tool        state-tool calls that failed (WARN when any)
+  auto-mode         tool calls auto mode's classifier refused, main thread and sub-agents (FAIL when any
+                    is a state-tool call: the record could not be written; WARN for others)
+  skills-unchanged  the skills the run loaded were not edited during it (run.json's skills_changed;
+                    PASS when the arm has no run.json)
   unattended        no typed prompt after the first (WARN when any: the run needed the user beyond asks)
   --checks FILE     a JSON list of {"id", "title", "probe"}: probe is bash run with HOME_DIR, CODE_ROOT,
                     CODE_BASE (the rewind commit), CYCLE and CHANGE set; exit 0 is PASS
@@ -240,6 +244,12 @@ def transcript_measures(arm):
     M["state-tool refusals by code"] = ", ".join(f"{k} {v}" for k, v in codes.most_common()) or "-"
     D["state_tool_failures"] = [{"tool": ",".join(sorted(set(STATE_TOOLS.findall(cmd)))), "codes": c, "command": cmd[:300],
                                  "result": res[:600]} for cmd, res, c in st_fail]
+    # auto mode's refusals come back as the tool's result; the host's can_use_tool never sees them
+    refused = [(n, i, res) for n, i, res, err in calls if "denied by the Claude Code auto mode classifier" in res]
+    D["auto_mode_refusals"] = [{"tool": n, "command": (i.get("command") or json.dumps(i))[:300],
+                                "reason": (re.search(r"Reason: (\[[^\]]*\][^.]*)", res) or [None, ""])[1][:200]}
+                               for n, i, res in refused]
+    M["auto-mode refusals (state-tool)"] = f"{len(refused)} ({sum(1 for n, i, _ in refused if STATE_TOOLS.search(i.get('command', '')))})"
     asked = []
     for n, i, res, err in calls:
         if n != "AskUserQuestion": continue
@@ -294,6 +304,15 @@ def checks(arm, asks, test_fails, D, extra):
     add("tests-at-merge", not test_fails, ", ".join(test_fails) or "all exit 0 (or none recorded)")
     nf = len(D.get("state_tool_failures", []))
     add("state-tool", nf == 0, f"{nf} failed calls", warn=True)
+    ref = D.get("auto_mode_refusals", [])
+    ref_st = [r for r in ref if STATE_TOOLS.search(r["command"])]
+    add("auto-mode", not ref, "; ".join(f"{r['tool']} {r['command'][:80]} {r['reason'][:40]}" for r in (ref_st or ref)[:3])
+        or "none refused", warn=not ref_st)
+    rj = f"{arm['scratch']}/replay/run.json"
+    changed = json.load(open(rj)).get("skills_changed") if os.path.exists(rj) else None
+    add("skills-unchanged", changed == [] or not os.path.exists(rj), "; ".join(changed[:5]) if changed else
+        ("no run.json" if changed is None and not os.path.exists(rj) else "not recorded" if changed is None else "unchanged"),
+        warn=changed is None and os.path.exists(rj))
     nt = max(0, len(D.get("typed", [])) - 1)
     add("unattended", nt == 0, f"{nt} typed prompts after the first", warn=True)
     for e in extra:

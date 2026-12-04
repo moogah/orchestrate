@@ -293,10 +293,39 @@ fi
 WT_INIT=$(sed -n 's/^  init:[[:space:]]*//p' "$CONFIG" | head -1 | sed 's/[[:space:]]*#.*$//' | tr -d "\"'")
 RUNTIME_INIT=none
 if [ -n "$WT_INIT" ]; then
-  for d in "$RCODE" "$RBASE"; do
-    INIT="$RHOME/$WT_INIT"; [ -f "$INIT" ] || INIT="$d/$WT_INIT"   # the home's script, else the repository's
+  # A hook that links installed dependencies from a checkout that has them (as link-node-modules.sh
+  # does) finds none in a fresh replay: the base checkout gets the original checkout's node_modules
+  # first, as APFS clones (cp -c: copy-on-write, the original only read), so the change's worktree
+  # and the replay's task worktrees link from a checkout with real directories, as the original's did.
+  # They are the original's as installed now, not as at the code commit; a task that changes
+  # dependencies installs for real.
+  # The change's worktree too: it is the code root ($CODE_ROOT) the task worktrees' hooks link from,
+  # and a hook that looks for directories (find -type d) sees nothing in a checkout of links.
+  for seed in "$RBASE" "$RCODE"; do
+    [ "$seed" != "$REPO_CHECKOUT" ] || continue
+    (cd "$REPO_CHECKOUT" && find . -maxdepth 4 -type d -name node_modules -not -path '*/node_modules/*' -prune -print) |
+    while read -r rel; do
+      r=${rel#./}; [ -e "$seed/$r" ] && continue
+      mkdir -p "$(dirname "$seed/$r")"
+      cp -cR "$REPO_CHECKOUT/$r" "$seed/$r" 2>/dev/null || cp -R "$REPO_CHECKOUT/$r" "$seed/$r"
+      echo "seeded $seed/$r from $REPO_CHECKOUT"
+    done
+  done
+  # As the skill runs it (home.py _run_worktree_init, flows/execute.md § 1): a shell command in the
+  # worktree, its variables expanded, seeing ORCH_HOME, ORCH_CHANGE, ORCH_REPO, ORCH_WORKTREES and
+  # CODE_ROOT (the base checkout). A bare relative path is the home's script, else the repository's,
+  # as before. The base checkout first, so the change's worktree can link from it.
+  for d in "$RBASE" "$RCODE"; do
+    HOOK="$WT_INIT"
+    case "$WT_INIT" in
+      /*|*'$'*) ;;
+      *) if [ -f "$RHOME/$WT_INIT" ]; then HOOK="$RHOME/$WT_INIT"; elif [ -f "$d/$WT_INIT" ]; then HOOK="$d/$WT_INIT"; fi;;
+    esac
     (cd "$d" && git submodule update --init -q 2>/dev/null) || true
-    if (cd "$d" && ORCH_REPO="$REPO" ORCH_HOME="$RHOME" bash "$INIT" "$d" </dev/null); then RUNTIME_INIT=ok; else RUNTIME_INIT="failed"; fi
+    if (cd "$d" && ORCH_HOME="$RHOME" ORCH_CHANGE="$CHANGE" ORCH_REPO="$REPO" ORCH_WORKTREES="$RHOME/.worktrees" \
+          CODE_ROOT="$RBASE" bash -c "$HOOK" </dev/null); then
+      [ "$RUNTIME_INIT" = failed ] || RUNTIME_INIT=ok
+    else RUNTIME_INIT=failed; fi
   done
 fi
 
