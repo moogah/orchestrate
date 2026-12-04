@@ -108,7 +108,7 @@ Every `decision` ask names, in `:BEARS_ON:` (`bears_on` in the JSON), the one th
 
 | Form | When |
 |---|---|
-| `<capability> § <scenario title>` | A scenario in `docs/specs/` covers the question: the title exactly as the spec has it. Look first at the scenarios the task cites (`cites_scenarios`) and at the scenarios cell of its seam rows. |
+| `<capability> § <scenario title>` | A scenario in `docs/specs/` covers the question: the title exactly as the spec has it, the capability the spec's path under `docs/specs/` without `.org` (`workspaces`, or `gptel/assistant` for `docs/specs/gptel/assistant.org`). Look first at the scenarios the task cites (`cites_scenarios`) and at the scenarios cell of its seam rows. |
 | `term: <term>` | No scenario covers it, and the question is what a term of `docs/glossary.org` means or includes. |
 | `goal: <the goal's words>` | Neither: the goal of `intent.org` the question serves, in the goal's own words (its opening words are enough). The usual case where the spec is silent. |
 | `intent` | The MVP decision and a goal-drift ask only: they are about the intent as a whole. |
