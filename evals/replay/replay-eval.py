@@ -17,7 +17,8 @@ Measures, one column per arm:
                + 5 min: wall clock, tokens (input + cache + output, once per message id, the rule of
                cycle-compare.py), output tokens, tool calls, sub-agents by role (the spawn description's
                "<role>:" prefix), state-tool calls and failures, questions put to the user
-               (AskUserQuestion), typed prompts after the first, compactions
+               (AskUserQuestion), typed prompts after the first, compactions, and the dispatcher's messages
+               to its phase agents (a worker's end passed on, a phase told it has not ended, an answer handed over)
 
 Checks, PASS / FAIL / WARN per arm:
   closed            plan, execute and integrate each have their close commit
@@ -42,6 +43,14 @@ import argparse, collections, glob, json, os, re, subprocess
 from datetime import datetime, timedelta, timezone
 
 STATE_TOOLS = re.compile(r"\b(state|asks|home|report|compare|coverage)\.py\b")
+# what a dispatcher's message to a phase agent is for (transcript_measures): the phase is told it has not ended,
+# a worker's end is passed on, or an answered ask is handed over
+RESUME_WAIT = re.compile(r"not a (?:phase end|hand-back)|phase (?:is|has) not (?:over|ended)|named (?:the |a )?running|"
+                         r"still (?:running|open)|hold the wait", re.I)
+RESUME_RELAY = re.compile(r"reached (?:me|the dispatcher)|came to the dispatcher|\b(?:landed|has finished|has stopped|is done|"
+                          r"(?:implementor|rework|review|after-test|architect|reviewer)\b[^.\n]{0,80}\b(?:done|finished|ended|stopped))", re.I)
+RESUME_ANSWER = re.compile(r"\bask-[\w.-]+\b[^\n]{0,200}\b(?:answer|readback|read back)|\banswered\b", re.I)
+
 STOP = set("a an and are as at be by can do does for from has have if in is it its may not of on or "
            "so that the their them then there these this to was what when which while who will with "
            "would should their it's be".split())
@@ -209,7 +218,7 @@ def transcript_measures(arm):
     for p, _ in mains:
         for mp in sorted(glob.glob(p[:-6] + "/subagents/*.meta.json")):
             jp = mp.replace(".meta.json", ".jsonl")
-            if os.path.exists(jp): subs.append((json.load(open(mp)), jsonl(jp)))
+            if os.path.exists(jp): subs.append((dict(json.load(open(mp)), agent_id=os.path.basename(jp)[len("agent-"):-len(".jsonl")]), jsonl(jp)))
     allrecs = [r for _, recs in mains for r in recs] + [r for _, recs in subs for r in recs]
     tss = [T(r["timestamp"]) for r in allrecs if r.get("timestamp") and lo <= T(r["timestamp"]) <= hi]
     main_rows = [x for _, recs in mains for x in usage_rows(recs, lo, hi)]
@@ -264,6 +273,27 @@ def transcript_measures(arm):
     typed = [t for _, recs in mains for t in typed_prompts(recs, lo, hi)]
     D["typed"] = [{"at": a, "text": t[:300]} for a, t in typed]
     M["typed prompts after the first"] = max(0, len(typed) - 1)
+    # the dispatcher's messages to its phase agents. A phase agent whose turn ends while a worker runs is carried on
+    # by one: the worker's end reaches the dispatcher, which passes it on ("relay"), or the dispatcher tells the
+    # agent its phase is not over ("wait"). An answered ask handed to the phase that applies it is "answer".
+    # a phase agent is one the main thread spawned itself (no parent agent): since 2026-11 described "phase-<phase>:
+    # ...", before that "Execute", "Plan cycle 2" and the like
+    phase = {m["agent_id"]: re.sub(r"\s*(?:cycle[- ]?[\w.-]*|phase)\s*$", "", (m.get("description") or "?").split(":", 1)[0].strip(), flags=re.I).lower() or "?"
+             for m, _ in subs if not m.get("parentAgentId")}
+    resumes = []
+    for _, recs in mains:
+        for n, i, res, err in tool_calls(recs, lo, hi):
+            if n != "SendMessage" or i.get("to") not in phase: continue
+            text = f"{i.get('summary') or ''}\n{i.get('message') or ''}"
+            kind = ("wait" if RESUME_WAIT.search(text) else "relay" if RESUME_RELAY.search(text)
+                    else "answer" if RESUME_ANSWER.search(text) else "other")
+            resumes.append({"phase": phase[i["to"]], "to": i["to"], "kind": kind, "summary": (i.get("summary") or "")[:200],
+                            "message": (i.get("message") or "")[:400]})
+    D["phase_resumes"] = resumes
+    kinds = collections.Counter(r["kind"] for r in resumes)
+    M["phase agents resumed by message (relay / wait / answer / other)"] = \
+        f"{len(resumes)} ({kinds['relay']} / {kinds['wait']} / {kinds['answer']} / {kinds['other']})"
+    M["phase agents resumed, by phase"] = ", ".join(f"{k} {v}" for k, v in sorted(collections.Counter(r["phase"] for r in resumes).items())) or "-"
     M["compactions (main)"] = sum(1 for _, recs in mains for r in recs if r.get("type") == "user"
                                   and text_of((r.get("message") or {}).get("content")).startswith("This session is being continued"))
     return M, D
