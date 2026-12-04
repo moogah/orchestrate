@@ -373,6 +373,36 @@ def test_a_critical_candidate_of_an_older_handshake_does_not_keep_the_main_path_
     assert home.ok("status")["stage"] == "main path ended"
 
 
+def _one_agent_candidates(home, *cands):
+    (home.dir / "one-agent").mkdir(exist_ok=True)
+    (home.dir / "one-agent" / "candidate-tasks.json").write_text(json.dumps(list(cands)))
+
+
+def test_a_stopped_one_agent_runs_critical_candidate_not_yet_a_task_keeps_the_main_path_open(home):
+    """record § A stopped one-agent run's critical candidate not yet a task keeps the main path open."""
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    _one_agent_candidates(home, {**_critical_candidate("c"), "source": "one-agent/reviews/whole-change.md#2",
+                                 "discovered_by": "reviewer"})
+    out = home.ok("status")
+    assert out["stage"] == "designed, no cycle open" and out["next"].startswith("start a plan")
+    home.task("c", status="done", critical=True)  # made a task and closed: the main path ends
+    assert home.ok("status")["stage"] == "main path ended"
+
+
+def test_a_stopped_one_agent_runs_candidates_are_superseded_by_the_first_handshake(home):
+    home.designed()
+    home.merge("a")
+    home.task("a", status="done", critical=True)
+    _one_agent_candidates(home, _critical_candidate("c"))
+    home.handshake("cycle-1")
+    assert home.ok("status")["stage"] == "main path ended"
+    _one_agent_candidates(home, _critical_candidate("d", critical=False))  # and one not critical holds nothing
+    (home.dir / "handshake-cycle-1.json").unlink()
+    assert home.ok("status")["stage"] == "main path ended"
+
+
 def test_a_malformed_handshake_leaves_the_main_path_ended(home):
     home.designed()
     home.merge("a")
