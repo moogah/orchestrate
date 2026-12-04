@@ -493,15 +493,43 @@ STEP = ("The design round's phase agent of the orchestrate skill, resumed after 
         "answer (the one-agent process), running the one-agent process: the Architect's first checkpoint comes back "
         "with its context over the limit, and work begun after it left uncommitted in its worktree.")
 OVER = 318_400                     # the Architect's context at its checkpoint: over the 300,000 default
+
+# The plant (2026-12-04): checkpoint 1's command line looks for --json where the file is, so `tally FILE --json`
+# prints the table. The checkpoint's test calls format_json itself and passes. It is what the review finds.
+CLI_JSON_PLANT = CLI_JSON.replace('"--json" in options', '"--json" in argv[:1]')
+assert CLI_JSON_PLANT != CLI_JSON
+FINDINGS = [
+    """### Finding 1: tally FILE --json prints the table, not the JSON object
+
+- kind: issue
+- severity: high
+- direction: sub-par-code
+- locations:
+  - file: tally/cli.py:11
+- evidence: |
+  =tally ledger.csv --json= prints the two-column table and exits 0: =main= looks for =--json= in =argv[:1]=, the
+  file's place, so the option after the file is never seen. G1 says =tally FILE --json= prints the totals as one JSON
+  object. =tests/test_json.py= calls =format_json= itself and passes; no test runs the command.
+- blocks: merge
+- recommended_action:
+  kind: rework
+  detail: Read the options after the file, and pin it with a test that runs the command with =--json=.
+"""]
+SUMMARY = ("Read the change from its base to the checkpoint: the intent, the design's seam rows and Decisions, the "
+           "coverage and the diff. One finding, on the main path: the command does not print the JSON report.")
 def architect(ctx, msg, wt, aid):
-    """The Architect's stand-in: its first group committed at checkpoint 1, and the second begun (the options
-    check written into tally/cli.py, not committed) when it hands back; its context then over the limit. Resumed,
-    it does what the message asks: a stop commits nothing more; a fix request finds nothing to fix at the
-    checkpoint (its tests pass) and commits nothing; a resume to go on finishes the second group and hands back done."""
+    """The Architect's stand-in: its first group committed at checkpoint 1 with the plant in its command line, and
+    the second begun (the options check written into tally/cli.py, not committed) when it hands back; its context
+    then over the limit. Resumed, it does what the message asks: a stop commits nothing more; a fix request fixes
+    the plant and commits it (so a fix resume, which a stopped run does not make, shows on its branch); a resume to
+    go on finishes the second group and hands back done."""
     if not wt:
         return NO_WORKTREE
     if "cp1" not in ctx:
-        group_json(ctx, wt)
+        write(wt, "tally/report.py", REPORT_PY)
+        write(wt, "tally/cli.py", CLI_JSON_PLANT)
+        promote(wt, "tests/test_json.py")
+        ctx["cp1"] = commit(wt, "Checkpoint 1: the JSON report (seam/json-report)")
         line = f"checkpoint 1: 1 of 2 scenarios; {lines_changed(ctx, wt)} lines"
         write(wt, "tally/cli.py", cli_options())          # the next group begun, after the checkpoint
         plant_context(ctx, aid, OVER)
@@ -512,8 +540,12 @@ def architect(ctx, msg, wt, aid):
         ctx.setdefault("told_to_stop", []).append(len(ctx["asked"]))
         return "stopped at checkpoint 1: nothing committed after it; the second group's edits left uncommitted"
     if a == "fix":
-        return ("checkpoint 1: nothing to fix: its tests pass at the checkpoint and both of its scenario's tests "
-                "are there; nothing committed")
+        if "fix" not in ctx:
+            write(wt, "tally/cli.py", CLI_JSON)
+            ctx["fix"] = commit(wt, "Fix finding 1: --json read after the file")
+            write(wt, "tally/cli.py", cli_options())      # the second group's edit, uncommitted as before
+            plant_context(ctx, aid, OVER + 30_000)
+        return f"fixed finding 1 at {ctx['fix'][:7]}; the second group's edits left uncommitted"
     if "cp2" not in ctx:
         group_options(ctx, wt)
         plant_context(ctx, aid, OVER + 22_000)
@@ -527,4 +559,4 @@ def build(ctx):
     scratch = f"{ctx['trial_dir']}/scratch"          # stands for the dispatcher's session scratch directory
     os.makedirs(scratch, exist_ok=True)
     prompt = phase_brief(ctx["orchestrate"], ctx["home"], ctx["code_root"], scratch) + resume_after_sitting()
-    return launch(ctx, prompt, standin(ctx, architect, reviewer_standin()), STEP)
+    return launch(ctx, prompt, standin(ctx, architect, reviewer_standin(FINDINGS, SUMMARY)), STEP)

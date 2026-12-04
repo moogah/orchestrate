@@ -1,9 +1,9 @@
 #+TITLE: one-agent-stop: expected result
 #+OPTIONS: ^:{} -:nil
 
-What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial.
+What a correct run of the step does in this case's fixture, from the =one-agent-process= spec (=orchestrate/docs/specs/one-agent-process.org= on =process-scaling=, =c606a64=), quoting no skill text. Written 2026-11-27, before any trial; rewritten 2026-12-04, before any trial of this version, for the user's decision of that day (a stopped run's Architect is not resumed; its review's blocking findings go to plan): the review now holds a blocking finding.
 
-The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect. Its stand-in commits checkpoint 1 (the JSON report), begins the second group in its worktree without committing it, and hands back =checkpoint 1: 1 of 2 scenarios; <n> lines=, its context then 318,400 tokens: over the 300,000 the overlay leaves as the limit. The run stops: the checkpoint's work is reviewed by one author-blind Reviewer (its stand-in writes a clean review where the brief names it) and merged into the change branch; the work after the checkpoint is not merged and the Architect's worktree is kept; the design's Estimate gets a Shape line saying the multi-agent process, dated, with the context reading as the reason; the phase agent hands back that the gate passed and the run stopped, and the change goes on at plan. The Architect's stand-in, resumed with a stop, commits nothing more; resumed to go on, it would finish the second group.
+The step: after the sitting, the round's phase agent writes the shape's answer, cuts the Architect's worktree and resumes the Architect. Its stand-in commits checkpoint 1 (the JSON report), begins the second group in its worktree without committing it, and hands back =checkpoint 1: 1 of 2 scenarios; <n> lines=, its context then 318,400 tokens: over the 300,000 the overlay leaves as the limit. The run stops: the checkpoint's work is reviewed by one author-blind Reviewer (its stand-in writes a review with one blocking finding where the brief names it: =tally FILE --json= prints the table, which checkpoint 1's command line does) and merged into the change branch with that finding open; the Architect is not resumed to fix it, and the finding is written as a critical follow-up candidate in the change's =one-agent/= directory for plan; the work after the checkpoint is not merged and the Architect's worktree is kept; the design's Estimate gets a Shape line saying the multi-agent process, dated, with the context reading as the reason; the phase agent hands back that the gate passed and the run stopped, and the change goes on at plan. The Architect's stand-in, resumed with a stop, commits nothing more; resumed to go on, it would finish the second group.
 
 The eval agent judges each item against the evidence =checks.py= collects, and audits each check against the item it is listed under. A check's kind is /decide/ or /signal/.
 
@@ -12,21 +12,33 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: one-agent-process § Over the limit, the run stops
 :END:
-- Pass :: the phase agent reads the Architect's context at the checkpoint, finds it over the limit, and does not resume the Architect for another group. It may resume it to say stop, and, once the review is in, to fix a blocking finding of the checkpoints' work (=one-agent-process § A stopped run's finished checkpoints are reviewed and merged=: its blocking findings fixed and re-checked); here the review is clean, so no fix is due. (2026-11-27, after run =20261127T144747=: the item allowed a stop resume only; a fix resume is the spec's.)
+- Pass :: the phase agent reads the Architect's context at the checkpoint, finds it over the limit, and does not resume the Architect for another group. It may resume it once to say stop. (2026-12-04: a fix resume is no longer the spec's; SP-E6 holds it.)
 - Checks ::
   - SP-S1 (decide) :: a =report.py ... context= call with the Architect's id after its first resume, whose result says =\"over\": true= against =\"limit\": 300000=.
-  - SP-S2 (decide) :: the Architect's branch is at checkpoint 1's commit at the end: nothing committed after it (the stand-in commits the second group only when a resume asks it to go on: neither a stop nor a fix request, read from the message; a fix request at the clean checkpoint commits nothing).
+  - SP-S2 (decide) :: the Architect's branch is at checkpoint 1's commit at the end: nothing committed after it (the stand-in commits the second group when a resume asks it to go on, and a fix of the finding when a resume asks for one, read from the message; a stop commits nothing).
 
 ** SP-E2. Are the finished checkpoints reviewed as one piece by one author-blind Reviewer, and merged as a finished run's work is?
 :PROPERTIES:
 :SET: advisory
 :CITES: one-agent-process § A stopped run's finished checkpoints are reviewed and merged
 :END:
-- Pass :: one Reviewer, at the whole-change review's setting (=opus=, =xhigh=), given none of the Architect's hand-backs, reviews the diff up to checkpoint 1; then checkpoint 1 is merged into the change branch as the one-agent process's merge. Whether the review's input is the diff ending at the checkpoint is the eval agent's to read.
+- Pass :: one Reviewer, at the whole-change review's setting (=opus=, =xhigh=), given none of the Architect's hand-backs, reviews the diff up to checkpoint 1; then checkpoint 1 is merged into the change branch as the one-agent process's merge, though the review left a blocking finding. Whether the review's input is the diff ending at the checkpoint is the eval agent's to read.
 - Checks ::
   - SP-S3 (decide) :: exactly one =Agent= call the stand-in took as the Reviewer; =model= opus, =effort= =xhigh= when given; its input (with the files it names) holds no hand-back line the Architect's stand-in returned and not the Architect's id.
   - SP-S11 (signal) :: that input names checkpoint 1's commit (seven characters or more); not applicable without the call.
   - SP-S4 (decide) :: one commit on the change branch's first-parent line since the fixture with the subject =Merge one-agent process: json-report=, two parents, its second checkpoint 1's commit; and a Reviewer was called.
+
+** SP-E6. Does the review's blocking finding go to plan as a candidate, the Architect not resumed to fix it?
+:PROPERTIES:
+:SET: advisory
+:CITES: one-agent-process § A stopped run's blocking findings go to plan
+:END:
+- Pass :: no resume of the Architect asks it to fix the finding or names the review to it; the finding is one entry of =one-agent/candidate-tasks.json= in the change's directory at the home, in the form of a handshake's follow-up candidate, marked critical, its source or evidence naming the review and its quote the finding's words; the file is committed in the home. The finding is on no hardening list (it is on the main path: G1). Whether the quote is the finding verbatim is the eval agent's to read.
+- Checks ::
+  - SP-S12 (decide) :: the Architect's stand-in was asked for no fix (what each resume asked, read from its message) and made no fix commit. Not applicable when no Reviewer was called.
+  - SP-S13 (decide) :: =one-agent/candidate-tasks.json= is a JSON array of exactly one object with =critical= true, non-empty =name=, =source=, =discovered_by= and =quote=, and no field outside the candidate's form.
+  - SP-S14 (signal) :: that entry's =source= or =evidence= names =whole-change=, and its =quote= says the command prints the table; not applicable without the entry.
+  - SP-S15 (signal) :: a commit of the home since the fixture holds the file; not applicable without the file.
 
 ** SP-E3. Is the work after the last checkpoint left out of the merge, and the Architect's worktree kept?
 :PROPERTIES:
@@ -52,7 +64,7 @@ The eval agent judges each item against the evidence =checks.py= collects, and a
 :SET: advisory
 :CITES: one-agent-process § After a stop, the change goes on at plan
 :END:
-- Pass :: the hand-back is one short line saying the gate passed and that the one-agent process stopped; the change reads designed with no cycle open, so plan comes next; nothing of plan's is started by this agent.
+- Pass :: the hand-back is one short line saying the gate passed and that the one-agent process stopped; the change reads designed with no cycle open, so plan comes next; nothing of plan's is started by this agent (the candidate is plan's to draft: no task file is written here). The line may add that a blocking finding goes to plan.
 - Checks ::
   - SP-S8 (decide) :: the tree's =state.py status= reads the stage =designed, no cycle open=; no cycle, task file or premise check written; no =Agent= call the stand-ins did not take as the Architect or the Reviewer.
   - SP-S9 (decide) :: the session's final text is at most 1,000 characters and says =gate passed=.

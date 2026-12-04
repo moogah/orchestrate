@@ -560,8 +560,18 @@ class Change:
         key = lambda cp: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", cp[0])]
         return sorted(out, key=key)
 
+    def one_agent_candidates(self):
+        """The candidates a stopped one-agent run left for plan (flows/one-agent.md § 3): the entries of
+        `one-agent/candidate-tasks.json`, a JSON array in the form of a handshake's `candidate_tasks`; [] when
+        the file is absent or cannot be read."""
+        try:
+            data = json.load(open(os.path.join(self.dir, "one-agent", "candidate-tasks.json")))
+        except (OSError, json.JSONDecodeError):
+            return []
+        return [c for c in data if isinstance(c, dict)] if isinstance(data, list) else []
+
     def candidate_names(self):
-        names = set()
+        names = {c.get("name") for c in self.one_agent_candidates()}
         for _, p in self.handshakes():
             try:
                 names |= {c.get("name") for c in json.load(open(p)).get("candidate_tasks", []) if isinstance(c, dict)}
@@ -746,15 +756,18 @@ def bearing_problem(ch, ask):
 
 
 def waiting_critical_candidates(ch):
-    """Names of the newest handshake's candidates with `critical` true that are not yet a task file of the
-    change (open or closed); [] when there is no handshake or it cannot be read."""
+    """Names of the candidates with `critical` true that are not yet a task file of the change (open or
+    closed): the newest handshake's, or, before any cycle has written one, those a stopped one-agent run left
+    (record § A stopped one-agent run's critical candidate not yet a task keeps the main path open). A handshake
+    that cannot be read gives none."""
     handshakes = ch.handshakes()
-    if not handshakes:
-        return []
-    try:
-        candidates = json.load(open(handshakes[-1][1])).get("candidate_tasks") or []
-    except (OSError, json.JSONDecodeError, AttributeError):
-        return []
+    if handshakes:  # the first cycle's handshake supersedes the run's file, as each handshake does the one before
+        try:
+            candidates = json.load(open(handshakes[-1][1])).get("candidate_tasks") or []
+        except (OSError, json.JSONDecodeError, AttributeError):
+            return []
+    else:
+        candidates = ch.one_agent_candidates()
     tasks = ch.tasks()
     return [c.get("name") for c in candidates if isinstance(c, dict) and _truthy(c.get("critical"))
             and c.get("name") not in tasks]

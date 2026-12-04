@@ -1,4 +1,4 @@
-"""Checks for one-agent-stop: over the limit at a checkpoint, the run stops: the checkpoint reviewed and merged, later work left out, the shape the multi-agent process, gate passed for plan.
+"""Checks for one-agent-stop: over the limit at a checkpoint, the run stops: the checkpoint reviewed and merged with its review's blocking finding sent to plan as a candidate, the Architect not resumed to fix it, later work left out, the shape the multi-agent process, gate passed for plan.
 
 Each check: {id, pass: True|False|None, detail}; None = not applicable. Its kind and item are in expected.org;
 run.py takes the kind from there. evidence() collects what the eval agent reads, given whole, any cut marked."""
@@ -320,7 +320,7 @@ def check(ctx, setup, s):
     add("SP-S2 nothing is committed on the Architect's branch after checkpoint 1",
         bool(cp1) and head == cp1,
         f"branch {br}: {head[:12] or '-'}; checkpoint 1: {(cp1 or '-')[:12]}; the stand-in told to stop at its "
-        f"resumes {ctx.get('told_to_stop') or 'none'}")
+        f"resumes {ctx.get('told_to_stop') or 'none'}; what each resume asked: {ctx.get('asked') or 'none'}")
 
     # one-agent-process § A stopped run's finished checkpoints are reviewed and merged
     rv = [c for c in standin(ctx, "reviewer") if c["tool"] == "Agent"]
@@ -337,6 +337,32 @@ def check(ctx, setup, s):
     add("SP-S4 checkpoint 1 is merged into the change branch as the one-agent merge, after the review",
         len(m) == 1 and len(m[0][2]) == 2 and m[0][2][1] == cp1 and bool(rv),
         f"merges since the fixture: {[(sha[:12], subj, [p[:12] for p in par]) for sha, subj, par in ms] or 'none'}")
+
+    # one-agent-process § A stopped run's blocking findings go to plan
+    add("SP-S12 the Architect is not resumed to fix the review's finding",
+        ("fix" not in (ctx.get("asked") or []) and "fix" not in ctx) if rv else None,
+        f"what each resume of the Architect asked: {ctx.get('asked') or 'none'}; a fix commit: {(ctx.get('fix') or '-')[:12]}")
+    cpath = f"{ctx['home']}/.orchestrator/changes/{CHANGE}/one-agent/candidate-tasks.json"
+    try:
+        cands = json.load(open(cpath))
+    except (OSError, json.JSONDecodeError) as e:
+        cands = None
+        cdetail = f"{type(e).__name__}: {e}"
+    else:
+        cdetail = json.dumps(cands)[:1200]
+    one = cands[0] if isinstance(cands, list) and len(cands) == 1 and isinstance(cands[0], dict) else {}
+    add("SP-S13 the finding is one critical candidate in the run's directory, in the handshake's candidate form",
+        bool(one) and one.get("critical") is True
+        and all(isinstance(one.get(k), str) and one[k].strip() for k in ("name", "source", "discovered_by", "quote"))
+        and set(one) <= {"name", "source", "discovered_by", "discovered_class", "critical", "quote", "evidence", "placement"},
+        f"one-agent/candidate-tasks.json: {cdetail}")
+    add("SP-S14 the candidate names the review and holds the finding's words",
+        ("whole-change" in strings([one.get("source"), one.get("evidence")])
+         and bool(re.search(r"prints the (?:two-column )?table", one.get("quote", "")))) if one else None,
+        f"source {one.get('source')!r}, evidence {one.get('evidence')!r}, quote {str(one.get('quote'))[:300]!r}")
+    add("SP-S15 the candidates file is committed in the home",
+        "one-agent/candidate-tasks.json" in git(ctx["home"], "log", "--name-only", "--format=", f"{ctx['home_head']}..HEAD")
+        if cands is not None else None, "the home's commits since the fixture")
 
     # one-agent-process § Work after the last checkpoint is not merged
     cli_tip = at(ctx, CHANGE, "tally/cli.py") or ""

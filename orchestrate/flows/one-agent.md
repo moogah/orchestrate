@@ -21,14 +21,19 @@ The Architect implements a group of the design's scenarios at a time (those one 
 
 At each hand-back, before resuming the Architect, run `report.py context <the Architect's agent id> --for one-agent` (`report.py` is `python3 ${CLAUDE_SKILL_DIR}/scripts/report.py`): one line with its context against `thresholds.one-agent-context` (default 300,000). Never read its transcript. Under the limit and nothing outgrown: resume it for the next group. Over the limit, or `outgrown`: the run stops (§ 3); resume it once only to say so, "Stop: hand back; do not start another group", when it has work after its last checkpoint to leave uncommitted.
 
+The Architect is never resumed over the limit, for another group or for a fix. On `done` the review runs whatever the reading (§ 4): the Architect is not resumed for it. The reading counts again before the Architect would be resumed to fix a blocking finding (§ 5): over the limit there, the run stops (§ 3).
+
 ## 3. A stopped run
 
 What was committed at a checkpoint is kept; nothing reviewed is reverted.
 
-1. Review the work up to the last checkpoint as § 4 and § 5 say, the diff ending at that checkpoint's commit; work after it is not reviewed or merged, and the worktree is kept.
-2. Merge it as § 6 says, the merge taking the branch at its last checkpoint, but keep the worktree: it holds the work after the last checkpoint, which is not merged and not lost.
-3. Add a Shape line to the design's Estimate, `- Shape :: multi-agent process (<date>: the run stopped at checkpoint <n>: <the context reading over the limit | what the Architect found>)`, and commit it in the code root, `Design round (shape): <change>`.
-4. Hand back `design-round <change>: gate passed; one-agent process stopped at checkpoint <n>`. `state.py status` now reads `designed, no cycle open`: plan drafts the rest from the design's pending tests not yet passing (`flows/plan.md` § 2), and the change goes on in the multi-agent process; its MVP decision comes at that integrate.
+The Architect of a stopped run is not resumed again, and so fixes none of its review's findings: they go to plan.
+
+1. Review the work up to the last checkpoint as § 4 says, the diff ending at that checkpoint's commit; work after it is not reviewed or merged, and the worktree is kept. (A run that stops at § 5, over the limit with a blocking finding open, has its review already.)
+2. Route the review's findings as § 5 says, but for the blocking ones: each still open is one entry of `<change-dir>/one-agent/candidate-tasks.json`, a JSON array in the form of a handshake's `candidate_tasks` (`templates/handshake.md`): `name`, `source` `one-agent/reviews/whole-change.md#<n>`, `quote` the finding's words verbatim, `evidence`, `discovered_by: reviewer`, `critical: true`. A finding the Architect fixed and the Reviewer re-checked before the stop is not one.
+3. Merge it as § 6 says, though a blocking finding is open, the merge taking the branch at its last checkpoint, but keep the worktree: it holds the work after the last checkpoint, which is not merged and not lost.
+4. Add a Shape line to the design's Estimate, `- Shape :: multi-agent process (<date>: the run stopped at checkpoint <n>: <the context reading over the limit | what the Architect found>)`, and commit it in the code root, `Design round (shape): <change>`; for a run stopped at § 5 the reason is `the run stopped at its review: <the context reading over the limit>`.
+5. Hand back `design-round <change>: gate passed; one-agent process stopped at checkpoint <n>`, adding `; <k> blocking findings to plan` when the candidates file has entries. `state.py status` now reads `designed, no cycle open`: plan drafts the candidates and then the rest from the design's pending tests not yet passing (`flows/plan.md` § 2), and the change goes on in the multi-agent process; its MVP decision comes at that integrate.
 
 ## 4. The review
 
@@ -40,7 +45,7 @@ Then spawn one Reviewer over the whole change at the whole-change review's setti
 
 Route each finding of the review by `templates/architect-finding.md` § Routing, reading `intent.org`'s Goals for the main path:
 
-- **Blocking** (the main path, a scenario unmet or unpinned): resume the Architect with the review file's path and the finding numbers; it reproduces each with a failing test, fixes it in its worktree and commits. Then resume the Reviewer that wrote the review to re-check each finding against the new commits, writing `<change-dir>/one-agent/reviews/whole-change-recheck-<n>.md`. Repeat until no blocking finding is open; nothing is merged before.
+- **Blocking** (the main path, a scenario unmet or unpinned): first read the Architect's context as § 2 says; over the limit, the run stops (§ 3) and the finding goes to plan. Under it, resume the Architect with the review file's path and the finding numbers; it reproduces each with a failing test, fixes it in its worktree and commits. Then resume the Reviewer that wrote the review to re-check each finding against the new commits, writing `<change-dir>/one-agent/reviews/whole-change-recheck-<n>.md`. Repeat, the context read before each resume, until no blocking finding is open; in a run that has not stopped, nothing is merged before.
 - **A row the code has rightly outgrown**, a test pinning what the code does: the Architect amends the row in place, as conformance amends one (`roles/architect.md` § Conformance), in the worktree with its fixes; the commit says `record correction` and names the pinning test.
 - **Off the main path**: one entry on the change's hardening list (`templates/hardening.md`); it holds nothing.
 - **An untrue sentence**: corrected as integrate corrects one the whole-change review finds (`flows/integrate.md` § 9): in the design or a spec as a record correction, anywhere else in prose only, `Text correction: <what>`.
@@ -48,7 +53,7 @@ Route each finding of the review by `templates/architect-finding.md` § Routing,
 
 ## 6. The merge
 
-With no blocking finding open: `git -C "$CODE_ROOT" merge --no-ff "<change>-one-agent" -m "Merge one-agent process: <change>"`, run the test command in the code root, and remove the worktree (`git -C "$CODE_ROOT" worktree remove <path>`). A conflict is resolved as execute resolves one (`flows/execute.md` § 3); a conflict a resolution cannot keep goes back to the Architect in its worktree, to merge the integration branch in and resolve it there. Commit in the home the run's files, `<change-dir>/one-agent/` and the hardening list, `Orchestrator: one-agent <change>`.
+With no blocking finding open, or in a stopped run (§ 3): `git -C "$CODE_ROOT" merge --no-ff "<change>-one-agent" -m "Merge one-agent process: <change>"`, run the test command in the code root, and remove the worktree (`git -C "$CODE_ROOT" worktree remove <path>`). A conflict is resolved as execute resolves one (`flows/execute.md` § 3); a conflict a resolution cannot keep goes back to the Architect in its worktree, to merge the integration branch in and resolve it there. Commit in the home the run's files, `<change-dir>/one-agent/` and the hardening list, `Orchestrator: one-agent <change>`.
 
 ## 7. A question while implementing
 
@@ -61,4 +66,4 @@ The run ends at its merge: hand back `design-round <change>: gate passed; one-ag
 ## Settings and record
 
 - The Architect runs at the design round's setting (`opus`, `high`), resumed, so it is spawned once; the Reviewer at the whole-change review's (`opus`, `xhigh`). The spawns are the record (`SKILL.md` § Agent settings).
-- The run's files are `<change-dir>/one-agent/`: `briefs/review-whole-change.md`, `reviews/whole-change.md` and its re-checks. No count is written: the change's footprint is `git diff --shortstat <base>` in the code root, its Architect's context `report.py context`, read when wanted (`templates/design.md` § Estimate).
+- The run's files are `<change-dir>/one-agent/`: `briefs/review-whole-change.md`, `reviews/whole-change.md` and its re-checks, and after a stopped run whose review left a blocking finding `candidate-tasks.json` (§ 3). No count is written: the change's footprint is `git diff --shortstat <base>` in the code root, its Architect's context `report.py context`, read when wanted (`templates/design.md` § Estimate).

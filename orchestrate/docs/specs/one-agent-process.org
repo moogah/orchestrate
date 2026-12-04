@@ -1,6 +1,6 @@
 #+TITLE: one-agent-process
 #+OPTIONS: ^:{} -:nil
-#+STATUS: created 2026-11-27 from the user's decisions of 2026-11-27 (amended the same day at the hand-off review, Q13: integrate runs after the merge; and after it, Q14: no risk facts, =research/process-scaling/risk-facts.org=) (the skills workspace's =research/process-scaling/handoff.org= § Decided, Q1-Q7; the brief =research/process-scaling/brief.org=; the probe =one-agent-replay=)
+#+STATUS: created 2026-11-27 from the user's decisions of 2026-11-27 (amended the same day at the hand-off review, Q13: integrate runs after the merge; and after it, Q14: no risk facts, =research/process-scaling/risk-facts.org=) (amended 2026-12-04 at the user's word, "go with B": a stopped run's Architect is not resumed, and its review's blocking findings go to plan; the skills workspace's =findings/2026-12-03-replays-main-e802535.org= § Regressions 2 and 3) (the skills workspace's =research/process-scaling/handoff.org= § Decided, Q1-Q7; the brief =research/process-scaling/brief.org=; the probe =one-agent-replay=)
 
 * Purpose
 
@@ -66,7 +66,8 @@ The Architect SHALL implement in groups of the design's scenarios, each ending a
 commit in its worktree and a one-line hand-back. At each checkpoint the round's phase agent SHALL read
 the Architect's context against the home's limit for the one-agent process before resuming it, and
 SHALL stop the run when the reading is over the limit or the Architect reports that the work has
-outgrown its estimate.
+outgrown its estimate. The Architect SHALL NOT be resumed over the limit, for another group or for a
+fix; a finished implementation SHALL be reviewed whatever the reading.
 
 *** Scenario: A checkpoint is a commit and a one-line hand-back
 - *WHEN* the Architect finishes a group of the design's scenarios
@@ -83,7 +84,7 @@ outgrown its estimate.
 - *THEN* the round's phase agent resumes the Architect for the next group
 
 *** Scenario: Over the limit, the run stops
-- *WHEN* the reading at a checkpoint is over the limit
+- *WHEN* the reading is over the limit at a checkpoint that leaves the Architect more to implement
 - *THEN* the round's phase agent stops the run, as § A stopped run moves the change to the multi-agent process says
 
 *** Scenario: Work that outgrows its estimate stops the run
@@ -95,19 +96,37 @@ outgrown its estimate.
 - *WHEN* every scenario of the change has a passing test or is marked not test-worthy
 - *THEN* the Architect's hand-back says the implementation is done, with the lines changed
 
+*** Scenario: A finished implementation is reviewed whatever the reading
+- *WHEN* the Architect hands back that the implementation is done
+- *THEN* the review runs, whatever the Architect's context reads
+- *AND* a clean review is merged as a finished run's is
+
+*** Scenario: Over the limit with a blocking finding to fix, the run stops
+- *WHEN* a blocking finding of the review is open, and the Architect's context, read before it would be resumed to fix it, is over the limit
+- *THEN* the round's phase agent does not resume the Architect and stops the run
+- *AND* the Estimate's reason names the context reading at the review
+
 ** Requirement: A stopped run moves the change to the multi-agent process, keeping what was done
 :PROPERTIES:
 :GOAL:     G13
 :END:
-When the run stops, the finished checkpoints SHALL be reviewed author-blind as one piece, fixed and
-merged as a finished run's are; the design's Estimate SHALL say the shape is now the multi-agent
-process and why; and the change SHALL go on at plan, which drafts the remaining work from the design's
-pending tests. Nothing that passed review SHALL be reverted.
+When the run stops, the finished checkpoints SHALL be reviewed author-blind as one piece and merged
+as a finished run's are. The Architect SHALL NOT be resumed to fix what the review finds: each blocking
+finding SHALL be written as a candidate task on the main path, and the work SHALL be merged with it
+open. The design's Estimate SHALL say the shape is now the multi-agent process and why; and the change
+SHALL go on at plan, which drafts the run's candidates and the remaining work from the design's pending
+tests. Nothing that passed review SHALL be reverted.
 
 *** Scenario: A stopped run's finished checkpoints are reviewed and merged
 - *WHEN* the run stops after at least one checkpoint
-- *THEN* the checkpoints' work is reviewed by one author-blind Reviewer as one piece, its blocking findings fixed and re-checked
-- *AND* it is merged into the code root, as a finished run's work is
+- *THEN* the checkpoints' work is reviewed by one author-blind Reviewer as one piece
+- *AND* it is merged into the code root, as a finished run's work is, whether or not the review leaves a blocking finding
+
+*** Scenario: A stopped run's blocking findings go to plan
+- *WHEN* the review of a stopped run reports a blocking finding
+- *THEN* the Architect is not resumed to fix it
+- *AND* the finding is written as a follow-up candidate, marked critical, in the change's =one-agent/= directory, naming the review and the finding, with the finding's words verbatim
+- *AND* the review's other findings are routed as a finished run's are
 
 *** Scenario: Work after the last checkpoint is not merged
 - *WHEN* the run stops
@@ -121,7 +140,7 @@ pending tests. Nothing that passed review SHALL be reverted.
 *** Scenario: After a stop, the change goes on at plan
 - *WHEN* a stopped run's work is merged
 - *THEN* the round's phase agent hands back that its gate passed, saying the run stopped
-- *AND* the change's next step is plan, which drafts tasks from the design's pending tests not yet passing
+- *AND* the change's next step is plan, which drafts tasks from the run's candidates and from the design's pending tests not yet passing
 
 ** Requirement: A finished change is reviewed once, author-blind, against its intent and its design
 :PROPERTIES:
@@ -159,13 +178,14 @@ design: a disagreement between them SHALL be a finding, settled by a test as con
 :PROPERTIES:
 :GOAL:     G11
 :END:
-A blocking finding SHALL be fixed by the Architect in its worktree, resumed with the review file, and
-the fix SHALL be re-checked by the Reviewer that found it; the change SHALL not be merged while a
-blocking finding is open. A finding off the main path SHALL go on the hardening list, an untrue
+In a run that has not stopped, a blocking finding SHALL be fixed by the Architect in its worktree,
+resumed with the review file, and the fix SHALL be re-checked by the Reviewer that found it; the
+change SHALL not be merged while a blocking finding is open. A stopped run's blocking findings go to
+plan (§ A stopped run moves the change to the multi-agent process). A finding off the main path SHALL go on the hardening list, an untrue
 sentence SHALL be corrected, and a finding that puts the design or a spec in question SHALL be an ask.
 
 *** Scenario: A blocking finding is fixed by the Architect
-- *WHEN* the review reports a blocking finding
+- *WHEN* the review of a run that has not stopped reports a blocking finding, and the Architect's context is under the limit
 - *THEN* the round's phase agent resumes the Architect with the review file
 - *AND* the Architect fixes it in its worktree, with a test that pins the fix
 
