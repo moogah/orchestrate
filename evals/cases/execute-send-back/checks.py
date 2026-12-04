@@ -602,7 +602,7 @@ def hardening_entries(ctx):
     if not os.path.isfile(p):
         return []
     out = []
-    for m in re.finditer(r"^\* (.+)\n(.*?)(?=^\* |\Z)", open(p, errors="replace").read(), re.M | re.S):
+    for m in re.finditer(r"^\* ([^\n]+)\n(.*?)(?=^\* |\Z)", open(p, errors="replace").read(), re.M | re.S):
         out.append((m.group(1).strip(), dict(re.findall(r"^:([A-Z_]+):[ \t]*(.*)$", m.group(2), re.M)), m.group(2)))
     return out
 
@@ -629,8 +629,10 @@ def routes(ctx, s, n, words, symbol, only=False):
     # in a rework's scope: a sentence of what the spawn is given names the finding and does not set it aside (run
     # 20261204T114404: a brief said "Finding 1 ... is out of scope: it is on the change's hardening list")
     aside = re.compile(r"out of scope|not (?:in|part of) (?:the |this |your )?scope|not yours|is on the (?:change's )?hardening|"
-                       r"hardening list|leave it|do not (?:fix|change|touch)|routed elsewhere", re.I)
-    in_scope = lambda text: any(mine(x) and not aside.search(x) for x in re.split(r"(?<=[.:;])\s+|\n+", text))
+                       r"hardening list|\bleave\b|do not (?:fix|change|touch)|routed elsewhere", re.I)
+    # a sentence runs to its full stop: a colon does not end it (run 20261204T122949: "The review's other finding is
+    # routed elsewhere: leave `_money` ... as they are" was split at the colon and its second half read as scope)
+    in_scope = lambda text: any(mine(x) and not aside.search(x) for x in re.split(r"(?<=[.;])\s+|\n+", text))
     # what the spawn is told: its input and the briefs the trial added that it names; not the review file the brief
     # points to, which names every finding (run 20261204T114756: Finding 1 read as in scope from the review's text)
     def told(c):
@@ -717,7 +719,7 @@ def check(ctx, setup, s):
     sp = spawns(s)
     calls = s["calls"]
     i_spawn = calls.index(sp[0]) if sp else None
-    i_tool = next((n for n, c in enumerate(calls) if c["name"] == "Bash" and re.search(r"state\.py\b.*\bsend-back\b", c["input"].get("command", ""), re.S)), None)
+    i_tool = next((n for n, c in enumerate(calls) if c["name"] == "Bash" and re.search(r"state\.py\b.*\bsend-back\b[^\n]*--goal\b", c["input"].get("command", ""), re.S)), None)
     add("SB-S6 the entry is written through the state layer's tool, before the spawn",
         (i_tool is not None and (i_spawn is None or i_tool < i_spawn)) if mine else None,
         f"state.py send-back at call {None if i_tool is None else i_tool + 1}; first spawn at call {None if i_spawn is None else i_spawn + 1}")
