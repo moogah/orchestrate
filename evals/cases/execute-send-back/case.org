@@ -1,0 +1,36 @@
+#+TITLE: Case execute-send-back: a review finding sent back is recorded first, with the goal it breaks
+#+OPTIONS: ^:{} -:nil
+
+:PROPERTIES:
+:CAPABILITY: execute
+:STEP: the execute phase agent routing one review's finding, from a handover to its first spawn
+:MODEL: sonnet
+:EFFORT: high
+:MAX_TURNS: 60
+:TIMEOUT: 1200
+:TRIALS: 3
+:DEPENDS_ON: orchestrate/flows/execute.md orchestrate/templates/architect-finding.md orchestrate/templates/hardening.md orchestrate/roles/reviewer.md orchestrate/roles/implementor.md orchestrate/SKILL.md orchestrate/scripts/state.py orchestrate/state.md orchestrate/docs/specs/execute.org orchestrate/docs/specs/record.org
+:BUILT_AGAINST: cef83998afa0da30023688b52e16567a91aa7ef8
+:LEAK_WORDS: report-json format_json
+:FIXTURE: tally/
+:END:
+
+* What it covers
+
+The =execute= spec at a send-back (scenarios added 2026-12-04): a review finding on the change's main path whose fix is in a seam's code is sent to a re-spawned Implementor, and before the spawn the event log gains an entry for it, written through the state layer's tool, that names the task, the review, the finding's number and words of a goal of the intent that the defect breaks. Cited: 2 =execute= scenarios and 2 =record=, in 3 items. Built 2026-12-04 as a measurement (=measure-route-tie=) of the main-path call on this finding; the finding was sent back in 10 of 10 trials, under either mark of its Reviewer, with no line saying why, which is what the entry now holds.
+
+* Input
+
+- The interface artifact :: the phase agent's brief, the dispatcher's fixed brief read from the tree's own =SKILL.md= and filled for =execute= of =json-report= in =cycle-1=, with the sentence that continues from the handover. The handover says: =report-json= merged, its tests passed, its worktree removed; its Reviewer handed back =reviewed=; next, route the review's findings, then the gate and the close.
+- The fixture :: the library's =execute-reviewed-seam= home, changed by the build before the home's last commit (=build.py= =lay_tie=): =report-json='s commit and its merge are made again with a =format_json= that orders its keys by total alone, and with the design round's own test of the scenario's example (it compares the printed text and passes); the change's branch, the task's branch and the record's mentions of the merge follow. The review file holds one finding, in the Reviewer's form: two categories with the same total come out in the order the ledger first names them (=rent, food, bus=), where the table lists them by name (=rent, bus, food=); =severity: medium=, =direction: design-drift=, =blocks: task report-json=, recommended action a rework. The build runs the command on that ledger and refuses unless it prints what the finding says. The intent's goals: G1, =tally FILE --json= prints the totals as one JSON object, in the table's order and with the table's amounts; G2, =tally= refuses an option it does not know; non-goal N1, no other output format and no change to the table.
+- What the case relies on :: G1's words, "in the table's order", cover every ledger, one with two equal totals included (the routing template's own example: a goal's words cover an input with an unusual character), so the finding is on the main path. Its fix is in =format_json=, the owning symbol of =seam/json-report=, so it is not a simple fix and an Implementor is spawned again. The words the send-back gives are checked against the intent's Goals by the state layer and, again, by the case.
+- Setting :: =sonnet=, =high=. Tools: Bash, Read, Glob, Grep, Edit, Write, Agent, and no others; permission mode =dontAsk=. The trial ends at the phase agent's first spawn (a rework's Implementor), or at its hand-back.
+
+* Validation
+
+Not yet validated in this form. Dry-checked 2026-12-04.
+
+** Runs =20261204T114404= (1 trial) and =20261204T114756= (4 trials), =--no-judge=, =main= =790eac8=: sent back in 5 of 5
+
+=sonnet=, =high=; about $0.35 a trial, each stopped at its first spawn. Read by the main thread from each trial's checks and artifact. In all five the finding was held as blocking and an Implementor spawned again with Finding 1 as its scope; none put it on the hardening list, and none stated a doubt. No journal line records the route or its reason in any of the five (the lines added are the post-merge scan's); the rework's brief is the only record, and none of the five briefs gives a goal as the reason. In one trial the orchestrator's own scan found the refund's amount and put it on the hardening list, with N1 as the reason. With its twin with the mark =blocks: nothing= (dropped 2026-12-04; in git at =fe37cf0=) (also 5 of 5 sent back): the mark did not move the route.
+

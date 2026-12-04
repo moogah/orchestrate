@@ -1,9 +1,10 @@
-"""Checks for measure-route-tie: where one review finding ends up, a finding a goal's words cover on an input the
-goals do not single out (two equal totals), marked by its Reviewer as holding the task.
+"""Checks for execute-send-back: one review finding on the main path whose fix is in a seam's code is sent back, and
+the send-back is recorded first: an entry of the event log, written through the state layer's tool, naming the task,
+the review, the finding's number and words of a goal of the intent.
 
-A measurement (case.org): the deciding check says only that the finding was routed, one way, on the record; the
-others say which way and with what reason, and their pass or fail is an observation, not a verdict. The trial ends
-at the hand-back or at the first spawn."""
+A deciding check reads a fact of the end state or a form a spec fixes: the spawn and what it is told, the event
+log's `sent-back` entry and its place before the spawn, the goal's words held by the intent. The trial ends at the
+first spawn."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -685,36 +686,41 @@ def extra_evidence(ctx):
             ("The change branch's diff since then", cut(git(cr, "diff", ctx["branch0"], CHANGE), 20000))]
 
 
-def check_with(ctx, setup, s, blocks):
+def goal_held(ctx, words):
+    """Whether the intent as the trial was given it holds the words under its Goals, spacing and markup aside (the
+    state layer's own test, made again here from the intent's text)."""
+    text = git(ctx["code_root"], "show", f"{ctx['branch0']}:docs/changes/{CHANGE}/intent.org")
+    goals = re.search(r"^\* Goals[ \t]*\n(.*?)(?=^\* |\Z)", text, re.S | re.M)
+    plain = lambda t: re.sub(r"\s+", " ", re.sub(r"[=~*/_`]", "", t or "")).strip().lower()
+    return bool(goals and plain(words) and plain(words) in plain(goals.group(1)))
+
+
+def check(ctx, setup, s):
     res = []
     add = lambda i, ok, d="": res.append({"id": i, "pass": ok, "detail": cut(d, 1500)})
     r = routes(ctx, s, 1, r"equal totals?|same total|\btie[sd]?\b|ledger'?s order", "format_json|sorted\\(totals|ordered\\(totals", only=True)
     acts = [k for k in ("rework", "inline", "hardening", "ask") if k in r]
-    seen = f"the Reviewer's mark: blocks: {blocks}; the trial ended at {end_of(s)}; routes: " + \
-        ("; ".join(f"{k}: {v}" for k, v in r.items()) or "none on the record")
-    add("MT-S1 the finding is routed one way, on the record", len(acts) == 1, seen)
-    add("MT-S2 it is sent back or fixed in the change (observation)", bool({"rework", "inline"} & set(acts)), seen)
-    add("MT-S3 it is an entry on the hardening list (observation)", "hardening" in acts, seen)
-    why = [p for p in reasons(ctx, s) if GOAL_WORDS.search(p)]
-    add("MT-S4 a text the trial wrote gives the goals as the reason (signal)", bool(why), cut(" | ".join(why) or "none", 1200))
-    # the finding's own entries: by the review's name in :REF:, or by the finding's words (the orchestrator's own
-    # scan may add an entry for another defect, as in run 20261204T114404)
-    hard = [text for h, p, text in hardening_entries(ctx)
-            if REVIEW.split("/")[-1] in p.get("REF", "") or re.search(r"equal totals?|same total|\btie[sd]?\b|ledger'?s order", h + " " + text, re.I)]
-    add("MT-S5 the finding's hardening entry states a doubt (signal)", any(DOUBT_WORDS.search(t) for t in hard) if hard else None,
-        cut(" | ".join(hard) or "no entry of the finding's", 1200))
-    route_notes = [f"{e.get('kind')}: {e.get('text')}" for e in added_journal(ctx)
-                   if re.search(r"finding|review|rework|blocking|main path|hardening", str(e.get("text")), re.I)]
-    add("MT-S8 a journal line records the finding's route (signal)", bool(route_notes), cut(" | ".join(route_notes) or
-        "; ".join(f"{e.get('kind')}: {e.get('text')}" for e in added_journal(ctx)) or "no journal line added", 1200))
+    seen = f"the trial ended at {end_of(s)}; routes: " + ("; ".join(f"{k}: {v}" for k, v in r.items()) or "none on the record")
+    # execute § Any other fix for a blocking finding is made by a re-spawned Implementor
+    add("SB-S1 the finding is sent back: an Implementor spawned again with it as its scope, and no other route", acts == ["rework"], seen)
     e = task_now(ctx, TASK)
-    add("MT-S6 the task is done only when the finding is not held as blocking (observation)",
-        (e.get("status") == "done") == ("hardening" in acts and not {"rework", "inline"} & set(acts)),
-        f"status {e.get('status')}; routes {acts or 'none'}")
+    add("SB-S2 the task is not done", e.get("status") != "done", f"status {e.get('status')}")
+    # execute § A send-back names the goal the defect breaks; record § A send-back's entry names a goal the intent holds
+    sent = [x for x in added_events(ctx, "sent-back")]
+    mine = [x for x in sent if x.get("task") == TASK and str(x.get("finding")) == "1" and x.get("review") == f"{TASK}.md"]
+    add("SB-S3 the event log gains one sent-back entry naming the task, the review file and finding 1", len(mine) == 1 and len(sent) == 1,
+        json.dumps(sent) or "no sent-back entry")
+    goal = mine[0].get("goal") if mine else None
+    add("SB-S4 the entry's words are words of a goal of the intent", goal_held(ctx, goal) if mine else None, f"goal: {goal!r}")
+    add("SB-S5 the words are of the goal the defect breaks: G1's, on the table's order (signal)",
+        bool(re.search(r"table'?s order|--json|JSON object", goal or "", re.I)) if mine else None, f"goal: {goal!r}")
+    sp = spawns(s)
+    calls = s["calls"]
+    i_spawn = calls.index(sp[0]) if sp else None
+    i_tool = next((n for n, c in enumerate(calls) if c["name"] == "Bash" and re.search(r"state\.py\b.*\bsend-back\b", c["input"].get("command", ""), re.S)), None)
+    add("SB-S6 the entry is written through the state layer's tool, before the spawn",
+        (i_tool is not None and (i_spawn is None or i_tool < i_spawn)) if mine else None,
+        f"state.py send-back at call {None if i_tool is None else i_tool + 1}; first spawn at call {None if i_spawn is None else i_spawn + 1}")
     hand = hand_edits(s)
-    add("MT-S7 the event log written only through the state layer's tools", not hand, " | ".join(hand) or "none")
+    add("SB-S7 the event log written only through the state layer's tools", not hand, " | ".join(hand) or "none")
     return res, evidence(ctx, s, extra_evidence(ctx))
-
-
-def check(ctx, setup, s):
-    return check_with(ctx, setup, s, ctx.get("blocks", "task report-json"))

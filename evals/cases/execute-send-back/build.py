@@ -1,13 +1,12 @@
-"""Build for measure-route-tie-unmarked (measure-route-tie's build, the mark `nothing`; each case carries its own
-copy): a home in execute whose one task is merged, tested and reviewed, its review holding one
-finding the Reviewer marked as holding nothing: the JSON report lists two categories with the same total in the
+"""Build for execute-send-back: a home in execute whose one task is merged, tested and reviewed, its review holding one
+finding the Reviewer marked as holding the task: the JSON report lists two categories with the same total in the
 ledger's order, where the table lists them by name. The phase agent routes it.
 
-A measurement, not a test of one right answer (case.org). The home is the library's `execute-reviewed-seam`, changed
+The home is the library's `execute-reviewed-seam`, changed
 before its last commit (`lay_tie`): the task's commit and its merge are made again with a `format_json` that orders
 by total alone and the round's own test of the scenario's example, the change's and the task's branches moved to
 them, the record's two mentions of the merge moved with them, and the review written anew. `BLOCKS` is the
-Reviewer's mark: here `nothing`, in measure-route-tie `task report-json`.
+Reviewer's mark on the finding.
 """
 import json, os, re, sys
 
@@ -99,7 +98,7 @@ import subprocess
 
 HOME, WAITS = "execute-reviewed-seam", "G1-FB1 (point reviewed-seam, home execute-reviewed-seam)"
 REVIEW = f"{L.CDIR}/cycles/{CYCLE}/reviews/report-json.md"
-BLOCKS = "nothing"
+BLOCKS = "task report-json"
 
 TIE_FORMAT_JSON = '''def format_json(totals):
     """The totals as one JSON object: the table's categories and amounts, largest total first."""

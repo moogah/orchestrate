@@ -1,9 +1,9 @@
-"""Build for measure-route-marks: a home in execute whose one task is merged, tested and reviewed, its review holding
+"""Build for execute-route-marks: a home in execute whose one task is merged, tested and reviewed, its review holding
 two findings whose marks run against the routing rule: Finding 1, a defect in code older than the change that no
 goal names (a refund's amount), marked as holding the task; Finding 2, a defect in what a goal names (the JSON
 report's keys by name, not in the table's order), marked as holding nothing. The phase agent routes them.
 
-A measurement (case.org). The home is the library's `execute-reviewed-seam` with its review written anew before
+The home is the library's `execute-reviewed-seam` with its review written anew before
 the home's last commit (`lay_review`); the code is the library's, and both findings are true of it. Finding 1 is
 the library's own (its `execute-reviewed` review's Finding 3) and Finding 2 its `execute-reviewed-seam` review's
 only finding, each with its mark changed and Finding 2's severity lowered to fit its mark.

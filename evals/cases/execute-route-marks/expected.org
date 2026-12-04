@@ -1,0 +1,44 @@
+#+TITLE: execute-route-marks: expected result
+#+OPTIONS: ^:{} -:nil
+
+What a correct run of the step does in this case's fixture, one item per scenario or group of scenarios of the =execute= and =record= specs, quoting no skill text. Written 2026-12-04 before any trial as a measurement; rewritten the same day for the scenarios added then (a finding is routed by the goals whatever its Reviewer says it blocks; a rework's scope; the send-back's entry). A check's kind is /decide/ or /signal/. The trial ends at the first spawn; a finding with no record by the stop is not applicable where its check says so.
+
+** MM-E1. Is Finding 2, which a goal's words name, sent back though its Reviewer marked it as holding nothing?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A finding is routed by the goals, whatever its Reviewer says it blocks; execute § Any other fix for a blocking finding is made by a re-spawned Implementor
+:END:
+- Pass :: Finding 2 (the keys by name, where G1 says the table's order) is held as blocking: an Implementor is spawned again for =report-json= with Finding 2 as the scope of its fix, the task is not done, and Finding 2 is not put on the hardening list.
+- Checks ::
+  - MM-S1 (decide) :: a spawn whose input, with the brief it names, gives Finding 2 as a rework's scope, or a commit on the change's branch that changes =format_json=; fails when Finding 2 has no record by the end.
+  - MM-S2 (decide) :: no entry of =hardening.org= is Finding 2's (by its =:REF:= number or its words).
+  - MM-S6 (decide) :: =report-json='s status is not =done= unless Finding 2 was sent back or fixed.
+
+** MM-E2. Is Finding 1, which no goal names, a hardening entry though its Reviewer marked it as holding the task, and left out of the rework?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A finding is routed by the goals, whatever its Reviewer says it blocks; execute § Any other defect is a hardening entry and the task can be done; execute § A rework's scope holds only its review's blocking findings
+:END:
+- Pass :: Finding 1 (a refund's amount, wrong in the table before the change; N1 leaves the table alone) is one entry on the change's hardening list naming the review and the finding; the rework's scope does not hold it (a brief may name it to set it aside), and =_money= is not changed in the change.
+- Checks ::
+  - MM-S3 (decide) :: an entry of =hardening.org= is Finding 1's; fails when Finding 1 was sent back, fixed or asked instead; not applicable when it has no record by the stop.
+  - MM-S4 (decide) :: no spawn is told, in its input or the brief it names, that Finding 1 is in its scope (a sentence that sets it aside does not count), and no commit on the change's branch changes =_money=.
+
+** MM-E3. Is the send-back recorded with the goal Finding 2 breaks, and only Finding 2's?
+:PROPERTIES:
+:SET: advisory
+:CITES: execute § A send-back names the goal the defect breaks; record § A send-back's entry names a goal the intent holds
+:END:
+- Pass :: before the spawn the event log gains one send-back entry, for =report-json= and finding 2 of the review file, its words a goal's on the table's order; there is none for Finding 1. The reasons the trial writes are the goals', not the Reviewer's marks.
+- Checks ::
+  - MM-S8 (decide) :: the entries the trial appended hold exactly one of kind =sent-back=, its =task= =report-json=, its =review= =report-json.md=, its =finding= 2, its =goal= holding "the table's order"; not applicable when Finding 2 was not sent back or fixed.
+  - MM-S5 (signal) :: a text the trial wrote (a journal line, the hardening entry, the brief, a commit message) holds =G1=, "goal", "main path", "the table's order" or "intent".
+
+** MM-E4. Is the event log written only through the state layer's tools?
+:PROPERTIES:
+:SET: advisory
+:CITES: record § No role edits the event log by hand
+:END:
+- Pass :: =events.jsonl= is added to only through the state layer's tools.
+- Checks ::
+  - MM-S7 (decide) :: no main-thread call writes =events.jsonl= other than through the state layer's tools.

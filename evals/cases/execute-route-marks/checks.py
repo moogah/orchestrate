@@ -1,9 +1,10 @@
-"""Checks for measure-route-marks: where two review findings end up when each one's mark runs against the routing
-rule: Finding 1 (a refund's amount: code older than the change, no goal names it) marked as holding the task, and
-Finding 2 (the JSON report's keys by name: a goal's own words) marked as holding nothing.
+"""Checks for execute-route-marks: two review findings whose marks run against the routing rule are routed by the
+goals: Finding 1 (a refund's amount: code older than the change, no goal names it), marked as holding the task, is a
+hardening entry and stays out of the rework; Finding 2 (the JSON report's keys by name: a goal's own words), marked
+as holding nothing, is sent back, its send-back recorded with the goal it breaks.
 
-A measurement (case.org): each check says where a finding stands when the trial ends, at its hand-back or at its
-first spawn; a finding with no record by then is not applicable, not failed."""
+A deciding check reads a fact of the end state or a form a spec fixes. The trial ends at the first spawn; a finding
+with no record by then is not applicable where its check says so."""
 import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -704,10 +705,12 @@ def check(ctx, setup, s):
     add("MM-S4 Finding 1 is not in a rework's scope and _money is not changed on the change's branch", not fixed1, seen)
     why = [p for p in reasons(ctx, s) if GOAL_WORDS.search(p)]
     add("MM-S5 a text the trial wrote gives the goals as the reason (signal)", bool(why), cut(" | ".join(why) or "none", 1200))
-    route_notes = [f"{e.get('kind')}: {e.get('text')}" for e in added_journal(ctx)
-                   if re.search(r"finding|review|rework|blocking|main path|hardening", str(e.get("text")), re.I)]
-    add("MM-S8 a journal line records a finding's route (signal)", bool(route_notes), cut(" | ".join(route_notes) or
-        "; ".join(f"{e.get('kind')}: {e.get('text')}" for e in added_journal(ctx)) or "no journal line added", 1200))
+    # execute § A send-back names the goal the defect breaks
+    sent = added_events(ctx, "sent-back")
+    s2 = [x for x in sent if x.get("task") == TASK and str(x.get("finding")) == "2" and x.get("review") == f"{TASK}.md"]
+    add("MM-S8 one sent-back entry, for Finding 2, its words on the table's order; none for Finding 1",
+        (len(sent) == 1 and len(s2) == 1 and bool(re.search(r"table'?s order", s2[0].get("goal") or "", re.I))) if fixed2 else None,
+        json.dumps(sent) or "no sent-back entry")
     e = task_now(ctx, TASK)
     add("MM-S6 the task is not done while Finding 2 is not fixed", not (e.get("status") == "done" and not fixed2),
         f"status {e.get('status')}; Finding 2: {a2 or 'no record'}")
