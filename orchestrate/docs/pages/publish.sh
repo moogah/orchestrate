@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Build the spec pages and publish them to GitHub Pages: https://moogah.github.io/claude_skills/
+# Build the spec pages and publish them to GitHub Pages: https://moogah.github.io/orchestrate/
 #
 #   orchestrate/docs/pages/publish.sh
 #
-# The generated pages (*.html, *.data.js) are not kept in git: they are built from the evals repo's runs, which
-# this repository does not hold (decided 2026-11-14). This script runs build.py, then replaces gh-pages with one
+# The generated pages (*.html, *.data.js) are not kept in git: they are built from the trials' kept results
+# (evals/results/), which are local and not in git (decided 2026-11-14). This script runs build.py, then replaces gh-pages with one
 # commit holding the generated pages and an empty .nojekyll; its message names the commits the build read. Old
 # versions are not kept, so the repository does not grow with each publish. It pushes gh-pages only, never the
 # branch you are on. build.py and the templates must be committed, so the commit named is what built the pages.
-# The site is public; the pages quote the eval trials of the private evals repo (decided 2026-11-14).
+# The site is public; the pages quote the eval trials (decided 2026-11-14). Until 2026-12-10 the pages were
+# published from, and served at, moogah/claude_skills.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 dir=orchestrate/docs/pages
@@ -31,4 +32,4 @@ if git fetch -q origin gh-pages 2>/dev/null && [ "$(git rev-parse origin/gh-page
 fi
 commit=$(git commit-tree "$tree" -m "spec pages built from $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD), evals ${evals:-unknown}")
 git push -q --force origin "${commit}:refs/heads/gh-pages"
-echo "published ${commit:0:7} -> https://moogah.github.io/claude_skills/ (live in a minute or two)"
+echo "published ${commit:0:7} -> https://moogah.github.io/orchestrate/ (live in a minute or two)"
