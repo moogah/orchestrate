@@ -1,29 +1,104 @@
 #+TITLE: orchestrate
 
-The =orchestrate= skill (batched, agent-driven implementation across a project, with
-role-separated agents), =openspec-convert= (its one-time migration from the OpenSpec layout), and
-=evals/=, the skill's evals ([[file:evals/README.org][evals/README.org]]; joined 2026-11-25 from
-=moogah/skill-evals=, history kept; never in a release).
+This is the skill I use with Claude Code to make complex changes, in greenfield projects and in
+legacy systems. It is my take on the Research, Plan, Implement, Verify loop.
 
-Split from [[https://github.com/moogah/claude_skills][claude_skills]] on 2026-11-25 with =git filter-repo=,
-every branch kept; commit ids before the split differ here (the old-to-new map is kept beside the
-skills workspace's backups), and every id cited before then still resolves in =claude_skills=.
+It splits a change into steps, gives each step an agent role, and passes the work between them as
+documents. It is built around a two-way flow of information: what I mean becomes a record the
+agents can act from, and what the work finds comes back to me in a form I can answer. The aim is
+that I still understand the system at the end, without having to know every detail of it.
 
-* Installing
+This page is the short version. [[file:docs/README.org][docs/]] has the longer account, also at [[https://moogah.github.io/orchestrate/][moogah.github.io/orchestrate]].
 
-Never globally: a user-scope skill shadows a project-scope one of the same name, so a global
-=orchestrate= would override every pin. Each home (and the skills workspace) pins a tagged release:
+* The loop, as documents
 
-#+begin_src sh
-bin/skill-release pin <home> orchestrate <tag>   # in the skills workspace
-#+end_src
+A /change/ is the whole idea: a change to an existing system, or something new from scratch. Its
+scope is often that of an epic. A /design/ is made for the change. A set of /tasks/ is created
+from the design, and the tasks are grouped into /batches/ so that as many as possible run at
+once. Each batch is one /cycle/ of plan, implement and integrate.
 
-which links =<home>/.claude/skills/{orchestrate,openspec-convert}= to the read-only export
-=~/.claude/skill-releases/orchestrate/<tag>/=. The skill finds its own scripts through
-=${CLAUDE_SKILL_DIR}= (the link's path), so a home runs the release it pins. Move a home to a new
-tag between cycles.
+Each step reads a document and writes one. I call these /interface artifacts/.
 
-* Developing
+| Step                 | Reads                                                            | Writes                                                                         |
+|----------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------|
+| Research             | an idea                                                          | agreed goals and vocabulary, handed off as a change ([[https://github.com/moogah/claude_skills/tree/main/research][a separate skill]])       |
+| Intent               | my words, or a research hand-off                                 | =intent.org= (why, goals, non-goals) and the spec: testable scenarios          |
+| Design               | the intent and the spec                                          | =design.org=: decisions and /seams/, the contracts between parts of the code; pending tests for the scenarios |
+| Plan                 | the design, the last cycle's handshake                           | a batch of task files, each citing its seams and scenarios                     |
+| Implement and review | a task file; the reviewer gets the merged diff and its seams, nothing from the author | code and tests; a findings file                              |
+| Integrate            | everything the cycle wrote                                       | the design brought back in step with the code; the cycle's questions, sorted; a handshake for the next plan |
+| Verify               | the tests, the whole change                                      | a review of the whole change; a working MVP for me to try and decide on        |
 
-Branches here, worktrees under the skills workspace's =.worktrees/=; try a branch with
-=bin/skill-dev=, check it with the evals (=moogah/skill-evals=), tag, release, pin.
+Because each step's input is a file, any step can be run alone, which is how the skill is tested,
+and another tool can read or write the same files. So far the only other tools that do are my
+own. Verify is the least developed step.
+
+* What is different
+
+- *Review is author-blind.* A reviewer gets the merged diff and the contracts it must meet, and
+  nothing from the agent that wrote it, so it judges the code and not the author's account of it.
+- *Integrate is the keystone, not review.* A batch of agents working at once each learn
+  something, and none of them sees the whole. After each batch the design is checked against the
+  merged code and amended, and what was learned goes to the next plan in a handshake file the
+  next cycle will not start without ([[https://moogah.github.io/orchestrate/specs/integrate.html][integrate]]).
+- *The session I talk to only dispatches.* A session that runs a whole change itself carries
+  every earlier phase in its context on every call. This one reads a status line, starts a fresh
+  agent for each phase and reads back one line, so it stays small however long the change runs.
+- *Questions are sorted before they reach me.* Many questions an agent raises mid-work are already
+  answered by something I said, or have one answer that changes nothing I was promised; asking
+  them one by one spends my attention and tells me nothing. So every question is a file that
+  names the goal, scenario or term it bears on, and at integrate an Architect sorts them: settled
+  by what I already said, decided because no promise changes, grouped into one question that
+  proposes a rule, or left for me ([[https://moogah.github.io/orchestrate/specs/asks.html][asks]]).
+- *What the work finds is triaged by the system.* A record that is wrong beside right code is
+  corrected. Work that drifted from a correct spec is fixed. Only a discovery that would change a
+  goal or a scenario comes to me.
+- *More than one agent only for a reason.* Work is divided across agents for two reasons: it does
+  not fit one context, or it needs a review by an agent that did not write it. The Architect
+  estimates each change, and a small one runs with one agent and one reviewer ([[https://moogah.github.io/orchestrate/specs/one-agent-process.html][one-agent process]]).
+- *Every mock cites its proof.* A test against a fake only shows that the code agrees with the
+  fake. So a fake, canned data or a starting state in a test names the test or capture that shows
+  it matches the real thing, and nothing is built on one that has no proof.
+- *One copy of each fact.* A spec is edited in place and the git diff is the record of the
+  change. Where a change stands is read from its files and its git history: there is no state
+  file, register or lessons list to keep in step, and every document the process writes has a
+  named reader.
+- *It stops at a working MVP.* When the main path works end to end, the change stops and shows me
+  the defects it found and did not fix. I decide: harden, rethink or stop.
+- *My attention is counted as a cost.* The evals record the words I would have to read to answer
+  each interruption, and whether it could have been avoided.
+
+* How it is tested
+
+The skill is developed the way it asks a project to be developed.
+
+- *It has a spec.* 963 scenarios across 14 capabilities state what each role and phase does.
+- *Each step is tested by trial.* About 200 eval cases each hand one step its input document and
+  a small fixture project, run it, and check what it left behind against the scenarios the case
+  cites. [[https://moogah.github.io/orchestrate/specs/][The spec pages]] show every scenario with its trials.
+- *A change to the skill is replayed.* A real past change is run again on the new version, with
+  recorded answers standing in for me, and the result is judged blind against the original. In
+  these replays a cycle costs $30 to $79 and usually takes two to three hours.
+- *Not measured yet:* how it compares with one capable agent given the same spec.
+
+* Status
+
+This is an alpha and I change it constantly. I use it every day for professional and personal
+projects and it performs well, and I have a long list of improvements I intend to make.
+
+I am also aware of where these tools are heading: this skill may become obsolete, or worse, give
+worse results than asking a top-tier model to figure it out. My working answer is that procedure
+written for a weaker model expires, and what I expect to keep is the intent, the forms of the
+record and the means of judging.
+
+Feedback is why this is public: please open an [[https://github.com/moogah/orchestrate/issues][issue]].
+
+* Read more
+
+- [[file:docs/README.org][docs/]]: the longer account of everything on this page
+- [[file:docs/install.org][Installing and first use]]
+- [[https://moogah.github.io/orchestrate/specs/][The spec pages]]: what the skill does, scenario by scenario, with its proof
+- [[file:orchestrate/SKILL.md][SKILL.md]]: what the agents are told; [[file:orchestrate/docs/glossary.org][the glossary]]: what a term means
+- [[file:evals/README.org][evals/README.org]]: how the skill is tested
+- Split from [[https://github.com/moogah/claude_skills][claude_skills]] on 2026-11-25; commit ids from before then resolve there
+  (map: =evals/lib/split-commit-map-2026-11-25.txt=)

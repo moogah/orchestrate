@@ -1,0 +1,43 @@
+#+TITLE: orchestrate
+
+A skill for Claude Code that runs a complex change as a written process: my take on the Research,
+Plan, Implement, Verify loop.
+
+It splits a change into steps, gives each step an agent role, and passes the work between them as
+documents. It is built around a two-way flow: what I mean becomes a record the agents can act
+from, and what the work finds comes back to me in a form I can answer. The aim is that I still
+understand the system at the end.
+
+* The process in brief
+
+A /change/ is the whole idea, often the size of an epic. A /design/ is made for the change. A set
+of /tasks/ is created from the design, and the tasks are grouped into /batches/ so that as many
+as possible run at once. Each batch is one /cycle/ of plan, implement and integrate.
+
+| Step                 | Reads                                  | Writes                                                         |
+|----------------------+----------------------------------------+----------------------------------------------------------------|
+| Research             | an idea                                | agreed goals and vocabulary                                    |
+| Intent               | my words, or a research hand-off       | the intent and the spec: testable scenarios                    |
+| Design               | the intent and the spec                | decisions, the contracts between parts of the code, pending tests |
+| Plan                 | the design, the last cycle's handshake | a batch of tasks                                               |
+| Implement and review | a task; the merged diff                | code and tests; an author-blind review                         |
+| Integrate            | everything the cycle wrote             | the design back in step with the code; questions, sorted; a handshake |
+| Verify               | the whole change                       | a whole-change review; a working MVP for me to decide on       |
+
+* Read on
+
+1. [[file:idea.org][The idea: a two-way flow]]. What the process is for.
+2. [[file:loop.org][The loop, step by step]]. Each step, who runs it, what it reads and writes.
+3. [[file:choices.org][Choices that run across the steps]]. A session that only dispatches, questions sorted
+   before they reach me, when more than one agent is worth it, mocks that cite their proof.
+4. [[file:artifacts.org][Interface artifacts]]. The documents that pass between steps, and why they are the design.
+5. [[file:testing.org][How the skill is tested]]. A spec, trials of each step, replays of whole changes.
+6. [[file:status.org][What is weak, and what should last]].
+
+* Look closer
+
+- [[https://moogah.github.io/orchestrate/specs/][The spec pages]]: every scenario of the skill's spec, with the trials that tested it.
+- [[file:../orchestrate/docs/glossary.org][The glossary]]: what each term means.
+- [[file:install.org][Installing and first use]].
+- [[file:../README.org][The repository]]: the skill's instructions for the [[file:../orchestrate/SKILL.md][dispatcher]], each [[file:../orchestrate/flows/][phase]] and each
+  [[file:../orchestrate/roles/][role]], the [[file:../orchestrate/templates/][form of each document]], and the [[file:../evals/README.org][evals]].

@@ -1,0 +1,127 @@
+#+TITLE: Choices that run across the steps
+
+The decisions that do not belong to one step: how the session is kept small, how questions reach me, when more than one agent is worth it, and what is never left unreported.
+
+* The session I talk to only dispatches
+
+A session that runs a whole change itself carries every earlier phase in its context on every
+call. It gets expensive, then it compacts, then it forgets what it decided.
+
+So the session I talk to is a /dispatcher/. It reads one status line, computed from the files and
+git, that says where the change stands and what comes next. It starts a /phase agent/ with a
+fresh context for that phase, and reads back one line when the phase ends:
+
+#+begin_example
+execute cycle-3: gate passed
+integrate cycle-3: stopped, ask ask-12 blocks merge; .orchestrator/changes/…/inbox/ask-12.org
+#+end_example
+
+The dispatcher reads no instructions for the phases, no artifact and no code. Every agent hands
+back one line and writes the detail to a file, which is opened only by the step that needs it.
+The dispatcher's context stays near its floor however long the change runs, and any session can
+pick a change up, since there is nothing to remember.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/dispatcher.html][dispatcher]].
+
+* One copy of each fact
+
+Where a change stands is read from its files and its git history. A task's status is a line in
+its task file. A merge is its merge commit. A phase is closed by a commit. There is no state file
+and no register of interfaces, and nothing the process writes is copied to a second place.
+
+Bookkeeping of its own is the first thing an orchestrator grows and the first thing that goes
+wrong: it costs output, it duplicates what git already holds, and then the two disagree. The rule
+that replaced it is that every document has a named reader, and a document nobody reads is not
+written.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/record.html][record]].
+
+* Questions
+
+Many questions an agent raises in the middle of work are already answered by something I said, or
+have one answer that changes nothing I was promised. Putting each to me as it arises spends my
+attention, decides behaviour one edge at a time, and tells me nothing.
+
+- *Every question is a file*, written the moment it is raised, in plain language for a reader who
+  did not watch the work. It says what happened, the options and a recommendation.
+- *It names what it bears on:* one scenario, one glossary term or one goal. I read the question
+  placed in something I have already stated, and questions about the same thing are found
+  together.
+- *Only decisions are asked.* A stale sentence beside right code is corrected and noted. A default
+  that was applied is recorded for me to object to. A question about the process itself never
+  reaches me.
+- *A cycle's questions are sorted at integrate*, by an Architect reading them against the whole
+  record. Each gets one outcome:
+  - /settled/: the record already holds my own answer;
+  - /decided/: the recommended option is reversible, matches what a scenario or decision already
+    says, and edits no scenario, term or goal. It is applied, and I am shown it to object;
+  - /a case of a family/: several questions one rule could settle become one question that
+    proposes the rule, with the cases as its evidence. A rule I adopt becomes a standing rule of
+    the project and settles later questions without asking;
+  - /left/ for me.
+- *Few things block.* A question holds only the tasks it names. The session stops mainly for a
+  design question, the MVP decision, or a broken environment.
+
+The cost is real: a task waiting on a question slips to the next cycle even when I am at the
+keyboard. I took that over being asked about the edge of the implementation every few minutes.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/asks.html][asks]].
+
+* What the work finds is triaged by the system
+
+Work always finds that something written is not true. There are three cases, and only one is
+mine.
+
+- The record is wrong and the code is right, and a test pins it: the record is corrected. A
+  diff and a line in the journal, no question.
+- The work departed from a correct spec or design: the work is fixed.
+- The fix would change a scenario, a goal or a non-goal: that is a discovery, and it comes to me
+  as a decision with the evidence.
+
+* More than one agent only for a reason
+
+Work is divided across agents for two reasons only: it does not fit one context, or it needs a
+review by an agent that did not write it. Everything else about multi-agent work is cost.
+
+So at the design the Architect estimates the change's footprint in files and lines. Within the
+project's limits (by default 1,000 changed lines and 12 files) and with my agreement, the change
+runs as the /one-agent process/: the Architect that read the code and wrote the design implements
+it, stopping at checkpoints where its context is measured, and one author-blind Reviewer reviews
+the whole change. No task files, no plan, no cycles. A run that outgrows its limits keeps what it
+finished and carries on as the multi-agent process.
+
+A one-line edit inside an open change takes a third route, the /inline path/, with no worktree
+and no batch.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/one-agent-process.html][one-agent-process]], [[https://moogah.github.io/orchestrate/specs/inline-path.html][inline-path]].
+
+* Every mock cites its proof
+
+A test against a fake only shows that the code agrees with the fake. Agents write fakes freely,
+and a fake encodes whatever its author assumed about the real thing.
+
+So every stand-in in a test (a mock, a fake, canned data, a starting state) carries one comment
+saying what it stands for and what proves it matches: a test, a captured sample, or "minimal".
+Where the proof for a boundary is missing, the design writes it as a pending test, and an
+Implementor that would have to build on an unproven stand-in hands back blocked.
+
+* Scope is argued for, defects never are
+
+A feature, an option or a generalisation earns work only when a goal needs it or there is a
+demonstrated reason: it happened, I asked, or a cost was measured. Otherwise it is one line of
+"thought" and stays one line.
+
+A defect in code that exists is different. It is always reported, with its kind and severity,
+whatever its likelihood, and it is always routed somewhere: fixed, or on the hardening list. The
+rule limits what gets built, never what gets seen.
+
+* Each role runs at a chosen model and effort
+
+Every agent is started at a model and effort the skill names for its role, never the one it
+would inherit. The roles where a mistake is expensive keep strong settings: the Architect, the
+Reviewers, and the agents that write the text everything else cites. The agents that coordinate
+by written rules run cheaper. The plan may raise or lower one task's Implementor and may raise
+its Reviewer, never lower it. The table and its reasons are in [[file:../orchestrate/SKILL.md][SKILL.md]] § Agent settings.
+
+-----
+Previous: [[file:loop.org][The loop, step by step]] · Next: [[file:artifacts.org][Interface artifacts]] · [[file:README.org][All pages]]
