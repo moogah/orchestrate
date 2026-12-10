@@ -29,16 +29,36 @@ import hashlib, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = os.path.normpath(f"{HERE}/../specs")
 WORKTREE = os.path.normpath(f"{HERE}/../../..")
-EVALS = os.environ.get("PAGES_EVALS", os.path.normpath(f"{WORKTREE}/../../evals"))
-WORKSPACE = os.path.dirname(EVALS)
+# The evals are evals/ of this repository (since 2026-11-25). The trials' kept results are local and not in git:
+# they sit under the main checkout's evals/results/, whichever worktree this runs in.
+EVALS = os.environ.get("PAGES_EVALS", f"{WORKTREE}/evals")
 CUT = 600
-# The trees a page shows: the one that implements the specs first, then the reference skill. On this branch the
-# state layer implements them (every case holds a validation trial on state-layer-evals, no counted run yet).
-TREES = ("state-layer-evals", "main")
+# The tree a page shows. A run made on a branch shows under main once the commit it ran on is in main's history
+# (tree_of): the branches that implemented the specs have merged, and main is what a reader can check out.
+TREES = ("main",)
 
 
 def sh(*a, cwd=None):
     return subprocess.run(a, capture_output=True, text=True, cwd=cwd).stdout.strip()
+
+
+RESULTS = os.environ.get("PAGES_RESULTS") or os.path.join(os.path.dirname(os.path.abspath(
+    sh("git", "rev-parse", "--path-format=absolute", "--git-common-dir", cwd=WORKTREE))), "evals", "results")
+
+
+def kept(details):
+    """Where a history row's details file is kept. A row records the path as the run saw it (under a worktree
+    since removed, or the skills workspace); the part after results/ is the same wherever the results are."""
+    return f"{RESULTS}/{details.split('/results/', 1)[1]}" if details and "/results/" in details else None
+
+
+def case_then(commit, case_id):
+    """A case's expected.org at a commit: evals/cases/ since the evals joined this repository, cases/ before."""
+    for top in ("evals/cases", "cases"):
+        out = sh("git", "show", f"{commit}:{top}/{case_id}/expected.org", cwd=WORKTREE)
+        if out:
+            return out
+    return ""
 
 
 # ---------------------------------------------------------------- the spec
@@ -127,21 +147,42 @@ def history():
     return [json.loads(l) for l in open(p) if l.strip()] if os.path.exists(p) else []
 
 
+_split, _merged = None, {}
+
+
+def tree_of(r):
+    """The tree a row's run shows under: main when the commit it ran on is in this worktree's history (its branch
+    has merged), else the branch's label. A commit named before the split (2026-11-25) is looked up in the evals'
+    old-to-new map first."""
+    global _split
+    c = r["tree"]["commit"]
+    if c not in _merged:
+        if _split is None:
+            m = f"{EVALS}/lib/split-commit-map-2026-11-25.txt"
+            _split = dict(l.split() for l in open(m).read().split("\n")[1:] if l.strip()) if os.path.exists(m) else {}
+        n = _split.get(c, c)
+        _merged[c] = subprocess.run(["git", "merge-base", "--is-ancestor", n, "HEAD"], cwd=WORKTREE,
+                                    capture_output=True).returncode == 0
+    return "main" if _merged[c] else r["tree"]["label"]
+
+
 def latest_counting(rows, case, validated=""):
     """{tree: [rows of the latest counting run on that tree, by trial]}. A tree with no counting run shows the
     validation trial the case's :VALIDATED: names, its rows marked (a validation does not count)."""
     by_tree = {}
     for r in rows:
         if r.get("case") == case and r.get("counts"):
-            t = r["tree"]["label"]
+            t = tree_of(r)
             if t not in by_tree or r["run_id"] > by_tree[t][0]["run_id"]:
                 by_tree[t] = [x for x in rows if x.get("case") == case and x.get("counts")
-                              and x["run_id"] == r["run_id"] and x["tree"]["label"] == t]
+                              and x["run_id"] == r["run_id"] and tree_of(x) == t]
     v = re.match(r"(\S+)\s+(\S+)\s+t(\d+)\s+\((.*?)\)", validated)
-    if v and v.group(4) not in by_tree:
-        _, run, n, t = v.groups()
-        by_tree[t] = [dict(x, validation=True) for x in rows if x.get("case") == case and x["run_id"] == run
-                      and x["trial"] == int(n) and x["tree"]["label"] == t]
+    if v:
+        _, run, n, label = v.groups()
+        val = [dict(x, validation=True) for x in rows if x.get("case") == case and x["run_id"] == run
+               and x["trial"] == int(n) and label in (x["tree"]["label"], tree_of(x))]
+        if val and tree_of(val[0]) not in by_tree:
+            by_tree[tree_of(val[0])] = val
     return {t: sorted(by_tree[t], key=lambda x: x["trial"]) for t in TREES if by_tree.get(t)}
 
 
@@ -362,10 +403,10 @@ def run_data(case, rows_by_tree, tasks):
     for tree, rows in rows_by_tree.items():
         trials = []
         for r in rows:
-            base = f"{WORKSPACE}/{os.path.dirname(r['details'])}" if r.get("details") else None
+            dp = kept(r.get("details"))
+            base = os.path.dirname(dp) if dp else None
             art = f"{base}/t{r['trial']}.artifact.txt" if base else None
             tr = f"{base}/t{r['trial']}.jsonl" if base else None
-            dp = f"{WORKSPACE}/{r['details']}" if r.get("details") else None
             det = json.load(open(dp)) if dp and os.path.exists(dp) else {}
             ms = []
             calls = []
@@ -397,7 +438,7 @@ def run_data(case, rows_by_tree, tasks):
                            "n_calls": len(calls)})
         r0 = rows[0]
         v = r0.get("versions") or {}
-        old = sh("git", "show", f"{v['case_commit']}:cases/{case['id']}/expected.org", cwd=EVALS) if v.get("case_commit") else ""
+        old = case_then(v["case_commit"], case["id"]) if v.get("case_commit") else ""
         trees[tree] = {"run": r0["run_id"], "validation": bool(r0.get("validation")), "commit": r0["tree"]["commit"][:7], "case_commit": (v.get("case_commit") or "")[:7],
                        "items_then": parse_items(old) if old else [], "cites": r0.get("cites") or {}, "trials": trials,
                        # the checks under each rubric item: since 2026-11-14 a check cites no scenario of its own,
