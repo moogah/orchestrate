@@ -1,0 +1,160 @@
+#+TITLE: The loop, step by step
+
+The vocabulary, then each step from Research to Verify: who runs it, what it reads and what it writes.
+
+* The words
+
+| Term               | Meaning                                                                                                        |
+|--------------------+----------------------------------------------------------------------------------------------------------------|
+| change             | The whole idea: a change to an existing system, or something new from scratch. Often the size of an epic       |
+| intent             | The change's why, goals and non-goals                                                                          |
+| spec, scenario     | One file per capability of the product; a scenario is one testable statement of behaviour in it                |
+| design, seam       | The design is made for the change. A seam is one contract between two parts of the code                        |
+| task               | One piece of the design's work, sized for one agent                                                            |
+| batch, cycle       | A batch is the tasks grouped to run at once. A cycle is one pass of plan, implement and integrate over a batch |
+| main path          | The uses the goals name, working end to end. The MVP is the main path working                                  |
+| ask                | A question for me, written as a file                                                                           |
+| interface artifact | A document one step writes and another step reads as its input                                                 |
+| home               | The directory that holds the process's files for a project, usually a workspace above the repositories         |
+
+The skill's own [[file:../orchestrate/docs/glossary.org][glossary]] has every term, with the words it avoids.
+
+* The steps at a glance
+
+Each step is run by an agent with a role, reads a document and writes one.
+
+| Step                 | Who                         | Reads                                      | Writes                                                       | Read next by      |
+|----------------------+-----------------------------+--------------------------------------------+--------------------------------------------------------------+-------------------|
+| Research             | me and research agents      | an idea                                    | agreed goals and vocabulary, handed off as a change          | Intent            |
+| Intent               | an opening agent, or me     | my words, or a research hand-off           | =intent.org=, the spec edits                                   | Design            |
+| Design               | Architect                   | the intent and the spec                    | =design.org=, pending tests, questions for me                  | Plan, me          |
+| Plan                 | a planning agent, Architect | the design, the last handshake             | a batch of task files                                        | Implementors      |
+| Implement and review | Implementors, Reviewers     | a task file; the merged diff and its seams | code and tests, the Implementor's record, a findings file    | Integrate         |
+| Integrate            | Architect, PM, Reviewer     | everything the cycle wrote                 | the amended design, sorted questions, standards, a handshake | the next Plan, me |
+| Verify               | Reviewer, me                | the whole change, the tests                | a whole-change review, the MVP decision                      | me                |
+
+* Research
+
+Research is a [[https://github.com/moogah/claude_skills/tree/main/research][separate skill]]. It turns an open-ended idea into goals and non-goals I have agreed
+to, one question at a time, with the evidence, the dead ends and the vocabulary kept in files. It
+ends in a hand-off: a change with its intent, or a recorded decision not to build.
+
+A change does not need it. One whose goals I can already state starts at the intent.
+
+* Intent and spec
+
+A change enters with two things, committed in the repository it changes.
+
+- =intent.org= holds what a diff cannot: why, the goals, the non-goals, what is being removed and
+  the reason.
+- The spec edits are made in place. A spec is a living document, one file per capability, that
+  states current behaviour as scenarios (When, Then). The change adds, alters or removes
+  scenarios, and the git diff of the spec is the record of the change. There are no delta files
+  to merge back later.
+
+I may write both. Otherwise an opening agent writes them from my words. It reads no code and asks
+nothing; its questions wait for the design.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/opening.html][opening]].
+
+* Design
+
+The Architect reads the code once and writes =design.org=: the context, the decisions, and the
+/seams/. A seam is one row: a statement of what must hold between two parts of the code, the
+symbols that own it, the scenarios it serves and the tests that pin it.
+
+The design holds contracts and nothing else. A guard, an error string, an encoding, a helper's
+name: these live in the code and the tests, and a row that names one is cut. The reason is what
+happens otherwise. A design that records detail goes stale with every merge, and each stale line
+becomes a question to me about something I never needed to decide.
+
+The Architect also writes the pending tests: for each scenario the code does not yet satisfy, a
+test in the project's own test tree, marked so the runner reports it as pending. Implementing a
+task means removing the marker in the commit that makes the test pass. Each test cites its
+scenario by name, so coverage is computed from the citations and never written down.
+
+Last, the Architect estimates the change and calls its shape ([[file:choices.org][more than one agent only for a reason]]), and its open questions are put to me in one sitting. Nothing is built on a provisional
+answer: the change waits.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/design-round.html][design-round]], [[https://moogah.github.io/orchestrate/specs/architect.html][architect]].
+
+* Plan
+
+Plan turns the design into a batch. Tasks are drafted from the seams and from the scenarios still
+pending, and each task file cites the seam rows and scenarios it works on, so an Implementor and
+its Reviewer are held to the same contract. Tasks are grouped so that as many as possible run at
+once.
+
+Before anything runs, the task's premises are checked against the code as it stands now. A task
+written from last week's understanding of the code is the most common way an agent builds the
+wrong thing well.
+
+From the second cycle on, plan starts from the previous integrate's handshake and will not start
+without it (see Integrate, further down).
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/plan.html][plan]].
+
+* Implement and review
+
+Each task gets a git worktree and an Implementor. The Implementor leaves a commit and a record:
+what it observed, and what it discovered that the task did not ask for. It reports every defect
+it sees and fixes only its task.
+
+Each task then gets a Reviewer, and *the review is author-blind*. The Reviewer is given the merged
+diff, the seam rows and scenarios the task cites, and nothing from the Implementor: not its
+report, its observations or its reasoning. An agent that reads the author's account tends to
+check the code against the account. This one can only check it against the contract.
+
+Tasks are merged one at a time as they land, and the tests are run after each merge against a
+baseline taken before the first, so a regression is tied to the task that caused it.
+
+A finding has a kind, which is the reporter's confidence: an /issue/ is a defect that can be
+pointed at, a /question/ is a suspected one with the reproduction that would settle it, and a
+/thought/ is a need that would only arise if something else changed. Reporters do not filter and
+do not route. What happens to a finding is decided by one question: does it break a use the
+change's goals name? If so it is reproduced with a failing test and fixed in the change. If not
+it goes on the /hardening list/.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/execute.html][execute]], [[https://moogah.github.io/orchestrate/specs/implementor.html][implementor]], [[https://moogah.github.io/orchestrate/specs/reviewer.html][reviewer]].
+
+* Integrate
+
+After a batch, several agents have each learned something and none of them has seen the whole.
+Integrate is where that is brought back together, and I treat it as the keystone of the loop.
+
+- *The design is checked against the merged code.* Where the code has rightly outgrown a seam,
+  the Architect amends the row. Where the work drifted from a correct design, that is a defect
+  and is routed like one.
+- *A PM reads the queue against the goals:* is the change still heading where the intent says,
+  and which open tasks are affected by what was learned.
+- *The cycle's questions are sorted* before any reaches me ([[file:choices.org][how questions are sorted]]).
+- *Patterns become standards.* When the cycle shows the same thing more than once, the Architect
+  names it and it is written where the agent who must follow it already reads: a line in that
+  role's instructions for this project, or a line under the seam it concerns. There is no
+  lessons-learned file, because nobody reads one.
+- *A handshake file* carries the rest to the next plan: what changed in the design, the questions
+  open and answered, the refinements to open tasks, the candidate tasks. The next cycle refuses
+  to start while a required field is missing. Without this step an orchestrator is a queue
+  runner: it learns something in one cycle and has forgotten it by the next.
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/integrate.html][integrate]], [[https://moogah.github.io/orchestrate/specs/project-manager.html][project-manager]], [[https://moogah.github.io/orchestrate/specs/architect.html][architect]].
+
+* Verify
+
+Done is computed, never asserted. A task, a phase and a change each pass on checks a script runs
+over the files and the git history: the tests, the citations, the questions answered, the
+handshake whole. At each integrate that merged code, a Reviewer at the strongest setting reviews
+the whole change, looking for what every per-task review missed.
+
+Then the process stops. When the main path works end to end, I am asked one question, with how to
+try the thing, the hardening list of defects found and not fixed, and every correction made to
+the spec on the way: *harden* it, *rethink* it, or *stop* here. Nothing more runs until I answer.
+Hardening before I have tried the MVP risks polishing the wrong thing.
+
+This is the least developed step. The check from the record's side is strong. The check from my
+side is one decision at the end, and I want it earlier and richer ([[file:status.org][what is weak]]).
+
+/In the spec:/ [[https://moogah.github.io/orchestrate/specs/integrate.html][integrate]], [[https://moogah.github.io/orchestrate/specs/record.html][record]].
+
+-----
+Previous: [[file:idea.org][The idea: a two-way flow]] · Next: [[file:choices.org][Choices that run across the steps]] · [[file:README.org][All pages]]

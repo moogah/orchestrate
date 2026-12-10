@@ -1,0 +1,49 @@
+#+TITLE: How the skill is tested
+
+The skill has a spec, tests of each step by trial, and replays of whole changes. This page says what each shows and what none of them shows.
+
+The skill is developed the way it asks a project to be developed: a spec, tests that cite it, and
+a record of decisions.
+
+* A spec of the skill
+
+[[file:../orchestrate/docs/specs/][orchestrate/docs/specs/]] states what each role and phase does as scenarios: 963 of them across 14
+capabilities. They state results and forms, not the wording of the instructions, so the
+instructions can be rewritten freely while the scenarios still pass.
+
+* Evals of one step at a time
+
+About 200 cases, each on one step. A case lays a small fixture project at a chosen point in a
+change, hands the step its input document, runs a real session on a clean copy of the skill, and
+then checks what the session left: the files, the commits, the event log and the calls it made.
+A check reads a fact of the end state or a form the spec fixes. What a script cannot compute, an
+eval agent judges against the scenarios the case cites, and it also audits each check: does this
+check observe what its item expects?
+
+Each trial records three costs: dollars, split by agent; working time; and /attention cost/, the
+words I would have had to read to answer each interruption, with whether it could have been
+avoided. The last one is there because my attention is the scarcest thing in the loop, and a
+process that is cheap in tokens and expensive in interruptions is not cheap.
+
+[[https://moogah.github.io/orchestrate/specs/][The spec pages]] are built from all of this: each scenario, the cases that cite it, each check's
+result per trial, and the events the checks read. [[file:../evals/README.org][evals/README.org]] is the full account.
+
+* Replays of whole changes
+
+A single step passing says little about a whole cycle, where the cost is in the chains: a rework,
+its review, a rework again. So a real past change is run again, from the same commit, on a new
+version of the skill, with recorded answers standing in for me. The two results are judged blind,
+and the tokens, the wall clock and the questions raised are compared.
+
+The limits are plain. One run shows what can happen, not how often: the same cycle run twice
+differed by a third in cost. The recorded answers cannot steer as I would. In these replays a
+cycle costs $30 to $79 and usually takes two to three hours.
+
+* What is not measured
+
+How this compares with one capable agent given the same spec, and at what size of change the
+process starts to pay. The evals show the process is followed and the replays show whether a
+change to it helped. Neither shows it beats doing without it.
+
+-----
+Previous: [[file:artifacts.org][Interface artifacts]] · Next: [[file:status.org][What is weak, and what should last]] · [[file:README.org][All pages]]

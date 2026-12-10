@@ -1,0 +1,63 @@
+#+TITLE: Installing and first use
+
+How to put the =orchestrate= skill in a project and start a change with it. What the skill is and
+why is on [[file:README.org][the front page]].
+
+* Requirements
+
+- Claude Code, with its =Agent= tool (the skill spawns subagents and sets each one's model and
+  effort).
+- =git=, and =python3=: the scripts use the standard library only.
+- A project with a test runner. Without one the process has nothing to compute done from. The
+  runner's result is read as an exit code, JUnit XML, TAP, or an Emacs test-results text file.
+
+* Installing
+
+Install it per project, not globally: a skill in =~/.claude/skills/= shadows a project's skill of
+the same name, so a global copy would override whatever version a project has chosen.
+
+A release is a tag (=git tag= lists them). =main= is ahead of the latest tag and is what the spec
+pages describe. Export the one you want and link it into the project:
+
+#+begin_src sh
+git clone https://github.com/moogah/orchestrate.git ~/src/orchestrate
+
+ref=26.11.2                                   # a tag; or a commit of main
+dest=~/.claude/skill-releases/orchestrate/$ref
+mkdir -p "$dest" && git -C ~/src/orchestrate archive "$ref" | tar -x -C "$dest"
+
+mkdir -p <project>/.claude/skills
+ln -s "$dest/orchestrate" <project>/.claude/skills/orchestrate
+#+end_src
+
+=<project>= is the directory you start Claude Code in: a repository's root, or a workspace
+directory above one or more repositories. The skill finds its own scripts through the link, so a
+project runs the version it links to. Move a project to a newer version between cycles, not
+during one.
+
+Link =openspec-convert= the same way only if the project has an =openspec/= directory to migrate.
+
+* First use
+
+1. Start Claude Code in the project and type =/orchestrate=.
+2. The first time, there is no configuration, so the skill asks for it, one question at a time:
+   the repositories, the test command and how to read its result, where worktrees go, any
+   hooks. It writes the answers to =.claude/orchestrator/config.yaml= ([[file:../orchestrate/overlay.md][overlay.md]] § Bootstrap).
+3. Say what you want changed. The skill opens a change: it writes the intent and the spec edits,
+   runs the design round, puts the design's open questions to you, and starts the first cycle.
+4. In any later session, =/orchestrate= reads where the change stands and carries on from there.
+
+What it writes in your project:
+
+| Where                                   | What                                                                          |
+|-----------------------------------------+-------------------------------------------------------------------------------|
+| =.claude/orchestrator/=                 | The project's configuration (=config.yaml=) and its additions to the role files |
+| =.orchestrator/changes/<change>/=       | The process: tasks, cycles, reviews, asks and the event log, tracked in git   |
+| =docs/specs/<capability>.org=           | The requirements and scenarios, edited in place by each change                |
+| =docs/changes/<change>/=                | The change's =intent.org= and =design.org=                                    |
+| =docs/glossary.org=                     | The product's agreed terms                                                    |
+
+The first two are in the *home*, the directory holding the configuration. The =docs/= files are in
+the *code root*, the change's own worktree of the repository it changes.
+
+When not to use it: a single ad-hoc edit, or a project with no test runner.
