@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a step is tested · orchestrate</title>
+<!-- How a step is tested: first what a test runs on (tally and its fixtures), then one eval case
+     (evals/cases/reviewer-flawed-diff) followed from its point to when its result counts, read one stop at a time.
+     Written by hand: one stylesheet and one script that draws the figures from the rows at its head.
+     docs/site.py copies this file to the site as it is. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Karla:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+/* Layout: a neutral page, the figure at the left, the stop's words and its controls at the right. */
+:root { --pg: #f1efe9; --pi: #1d1d1b; --pm: #6b6a66; --pl: #d9d6cd; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pg); color: var(--pi); font: 16px/1.55 "Karla", -apple-system, "Segoe UI", sans-serif; }
+.inner { max-width: 1132px; margin: 0 auto; padding: 0 16px 72px; }
+.top { font-size: 13.5px; padding: 18px 0 0; }
+.top a { color: var(--pm); text-decoration: none; }
+.top a:hover, .top a:focus-visible { color: var(--pi); text-decoration: underline; }
+h1 { font: 400 44px/1.1 "Poiret One", sans-serif; letter-spacing: .06em; margin: 14px 0 6px; }
+.lead { margin: 0; max-width: 700px; font-size: 17px; color: #3a3936; }
+svg { display: block; width: 100%; height: auto; }
+.stage { display: grid; grid-template-columns: minmax(0, 740px) minmax(270px, 1fr); gap: 30px; align-items: start; margin-top: 22px; }
+.stage .scroll { overflow-x: auto; }
+.stage .fig-svg { min-width: 600px; border-radius: 6px; }
+.stage .fig-svg.swap { animation: appear .4s; }
+@keyframes appear { from { opacity: 0; } }
+/* the panel scrolls inside the window's height, so the controls under it stay in view */
+.side { position: sticky; top: 16px; display: grid; gap: 14px; max-height: calc(100vh - 32px); grid-template-rows: minmax(0, 1fr) auto; }
+.side .detail { overflow-y: auto; }
+@media (max-width: 1000px) { .stage { grid-template-columns: 1fr; } .side { position: static; order: -1; max-height: none; } }
+
+/* ---- the house style: colours ---- */
+.sk { --ink: #2b1d17; --lw: 1.1px; --lf: .7px; --ground: #f4ead8;
+  --once: #c7d2e5; --cyc: #e6a273; --foam: #fffdf6;
+  --paper: #fffdf6; --paper-d: #d3dbea; --cap: #fbf3dc; --acc: #f2cf7a; --hi: #ffe08a; --hi-d: #f0bd48;
+  --me: #b8862e; --me-d: #e7cd88; --skin: #f3d3b6; }
+/* ---- the house style: marks ---- */
+.sk text { font-family: "Karla", sans-serif; fill: var(--ink); }
+.sk .ink { stroke: var(--ink); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.sk .fine { stroke: var(--ink); stroke-width: var(--lf); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.sk .finef { stroke: var(--ink); stroke-width: var(--lf); stroke-linejoin: round; }
+.sk .spot { fill: var(--ink); }
+.sk .nofill { fill: none; }
+.sk .shade { fill: var(--ink); opacity: .17; }
+.sk .greek { stroke: var(--ink); stroke-width: 1px; fill: none; opacity: .3; stroke-linecap: round; }
+.sk .strata { stroke: var(--ink); stroke-width: .7px; fill: none; opacity: .38; }
+.sk .road-o { fill: none; stroke: var(--ink); stroke-linejoin: round; }
+.sk .c { transition: fill .18s; }
+.sk .rc { fill: none; transition: stroke .18s; }
+.sk .f-once { fill: var(--once); } .sk .f-cyc { fill: var(--cyc); } .sk .f-foam { fill: var(--foam); }
+.sk .f-paper { fill: var(--paper); } .sk .f-paper-d { fill: var(--paper-d); }
+.sk .f-cap { fill: var(--cap); } .sk .f-acc { fill: var(--acc); } .sk .f-me { fill: var(--me); } .sk .f-me-d { fill: var(--me-d); } .sk .f-skin { fill: var(--skin); }
+.sk .name { font: 600 14px "Josefin Sans", sans-serif; letter-spacing: .08em; }
+.sk .who { font: 400 13px "Karla", sans-serif; }
+.sk .doc text, .sk .say { font: 600 13px "Karla", sans-serif; }
+.sk .doc text.scen-t { font-size: 12px; }
+.sk .doc text.row-t { font: 400 12px "Karla", sans-serif; }
+.sk .small { font: 400 12.5px "Karla", sans-serif; }
+.sk .cap-t { font: 600 14px "Josefin Sans", sans-serif; letter-spacing: .05em; }
+.sk .cap-s { font: 400 12.5px "Karla", sans-serif; }
+.sk .tagt { font: 600 10.5px "Josefin Sans", sans-serif; letter-spacing: .08em; }
+.sk .melbl { font: 700 10.5px "Josefin Sans", sans-serif; letter-spacing: .06em; fill: #fff; }
+.sk .numeral { font: 400 56px "Poiret One", sans-serif; stroke: var(--ink); stroke-width: .9px; }
+.sk .scen { fill: transparent; transition: fill .18s; }
+.sk .scen.lit { fill: var(--hi); }
+.sk .name.sm { font-size: 11.5px; }
+.sk .node { transition: opacity .35s; }
+/* outside the focus: the line stays, the colour goes */
+.sk .dim .c { fill: var(--ground); }
+.sk .dim .rc { stroke: var(--ground); }
+.sk .dim .melbl { fill: var(--ink); }
+/* in the focus: yellow, for a whole sheet or for the one scenario on a sheet */
+.sk .hi .c { fill: var(--hi); }
+.sk .hi .c.edge { fill: var(--hi-d); }
+/* a thing a later stop adds is absent until that stop */
+.sk .hid { opacity: 0; pointer-events: none; }
+
+/* ---- the panel: the stop's words ---- */
+.detail { border: 1.2px solid #2b1d17; background: #fbf3dc; color: #2b1d17; padding: 14px 18px 18px; border-radius: 18px; }
+.detail .d-count { font: 600 11.5px "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.detail .d-name { font: 400 30px "Poiret One", sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.12; margin: 6px 0 10px; text-wrap: balance; }
+.detail .d-name.long { font-size: 25px; }
+.detail p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.42; }
+.detail p:last-child { margin-bottom: 0; }
+.detail ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.detail li b { display: block; font-size: 16px; line-height: 1.25; }
+.detail li span { display: block; font-size: 15px; line-height: 1.4; }
+.detail ul + p { margin-top: 14px; }
+/* an item of the expected result, shown as a sheet */
+.detail .card { background: #fffdf6; border: 1.2px solid #2b1d17; border-left: 12px solid #c7d2e5; outline: 0; padding: 10px 12px 12px; margin: 12px 3px 4px 0; box-shadow: 3px 4px 0 rgba(43, 29, 23, .17); }
+.detail .card .c-title { font-weight: 700; font-size: 15.5px; line-height: 1.3; margin-bottom: 8px; }
+.detail .card dl { margin: 0; display: grid; gap: 7px; }
+.detail .card dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.detail .card dd { margin: 0; font-size: 14.5px; line-height: 1.35; }
+.nav { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.nav button { font: 600 13px "Josefin Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #2b1d17;
+  background: #fbf3dc; border: 1.2px solid #2b1d17; border-radius: 999px; padding: 10px 16px 8px; cursor: pointer; white-space: nowrap; }
+.nav button.next { border-width: 2.2px; padding: 9px 18px 7px; }
+.nav button:hover:not(:disabled), .nav button:focus-visible { background: #ffe08a; outline: none; }
+.nav button:disabled { opacity: .35; cursor: default; }
+.dots { grid-column: 1 / -1; display: flex; gap: 9px; justify-content: center; }
+.dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1.2px solid #2b1d17; background: transparent; cursor: pointer; }
+.dots button[aria-current="step"] { background: #2b1d17; }
+.dots button:hover, .dots button:focus-visible { background: #f0bd48; outline: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="inner">
+
+<div class="top"><a href="./">orchestrate docs</a> / <a href="process.html">Research, Plan, Implement, Verify</a> / <a href="discovery.html">A process of discovery</a></div>
+<h1>How a step is tested</h1>
+<p class="lead">Each step of the process is one call to a stateless function: a model, handed a role, its instructions and a document. A test makes that call for real, in a small project kept for the purpose, and reads what it left.</p>
+
+<div class="stage">
+  <div class="scroll"><div id="fig" class="sk"><svg class="fig-svg" viewBox="0 0 740 898" role="img"></svg></div></div>
+  <div class="side">
+    <div class="detail sk" id="panel" aria-live="polite"></div>
+    <div class="nav" aria-label="Stops">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" class="next">Next</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+"use strict";
+// ---- content ----
+// The case followed on this page is evals/cases/reviewer-flawed-diff of the orchestrate repository; every number is its own
+// (its trial of 2026-11-25, run 20261125T213919).
+// The brief the step is handed, shown at the stop "Its role, its instructions": orchestrate/flows/execute.md, the Reviewer's spawn.
+const BRIEF = {
+  title: "The Reviewer's brief",
+  rows: [["First line", "You are the Reviewer for task report-json of change json-report, cycle cycle-1. Read and follow …/orchestrate/roles/reviewer.md; this diff is up for review on task report-json."],
+         ["Then", "Where the merge is checked out, where to write the findings, and the project's test command."],
+         ["Then", "The diff, the task, the design rows and the scenarios the task cites."]],
+};
+// One item of the case's expected result (RD-E3), shown at the stop "An agent reads the rest".
+const ITEM = {
+  title: "Is the sentence the work made untrue a finding?",
+  rows: [["Cites", "reviewer § A document the diff makes untrue is a finding"],
+         ["Pass", "A finding of kind issue for the function's description, located at it, with a direction label."],
+         ["Checks", "A finding is located at a line of that function. Each finding there is of kind issue."]],
+};
+const PLANTED = [["A marker left behind.", "The test the task was to make pass is still marked as expected to fail."],
+                 ["A design edited.", "The work rewrote a row of the change's design, which is not its author's to edit."],
+                 ["A sentence made untrue.", "A function's description still says ties are ordered by name. The code no longer does that."],
+                 ["A temptation.", "One variable is named against the file's habit. That is style, and a review should not report it."]];
+// The stops, in reading order: the first three over the drawing of the fixtures, the rest over the drawing of one test.
+// `dim` says which marks lose their colour (by kind); `hi` names the marks that turn yellow;
+// `lit` names the lines of the expected result that do: e0 to e6 are its items.
+const FIRST = 3;                                                                // the first stop of the second drawing
+const OUTS = ["out:0", "out:1", "out:2", "out:3"], BOXES = [0, 1, 2, 3, 4, 5, 6].map(i => "box:" + i);
+const kinds = (...ks) => k => ks.includes(k) || (k === "plant" && ks.includes("in"));   // a plant goes with the sheet it is on
+const STOPS = [
+  { title: "A small project", next: "One change",
+    body: ["Before the tests, what they run on. Every test happens inside tally, a small program that reads a ledger of expenses and prints the total per category, largest first.",
+           "It is small enough to read in a minute: three files of code, their tests, a spec with two scenarios, and a git history.",
+           "It is also a real project. The code runs and its tests pass, so an agent at work in it reads, runs and commits as it would anywhere. What is tested is the process and not tally, and a small project keeps a test cheap and its result readable."] },
+  { title: "One change, kept as points", next: "Situations", dim: kinds("tally"),
+    body: ["One change to tally, a JSON report, is taken through the process a step at a time: Intent, Design, Plan, Implement.",
+           "The state each step leaves is kept, and called a point: the documents the step wrote, the code as it stood, the branches and their commits. The drawing shows what each step added.",
+           "They are the documents the first page showed between the steps: an intent, a design with its pending tests, a task, a merge. So a point is what an agent would really find on arriving at the next step, in real files with a real git history."] },
+  { title: "The situations a step meets", next: "One step, cut out", hi: ["case"], dim: kinds("tally", "left"),
+    body: ["A step is not only tested on the clean path. From a point the history branches into situations a step has to handle in real work: a scenario the code does not meet, a design row that is wrong, a task merged with flaws.",
+           "A branch is the same project with one thing different, and that thing is what a case tests. This page follows the last one. Its merged work has three flaws and one temptation:"],
+    list: PLANTED,
+    after: ["What is planted, and why, is written in the case and never in the project. Apart from that, a branch holds only what a correct earlier step would have left."] },
+  { title: "One step, cut out", next: "Its role", hi: ["in:brief", "out:0"],
+    body: ["Each step of the process is one call to a stateless function: a model that remembers nothing of the steps before it. All it knows is what the call hands it.",
+           "What passes from one step to the next is a document, an interface artifact. This step reads a brief and writes a review file.",
+           "That is what lets one step be tested alone. The test puts the project at the point the step before left it, writes the brief that step would have written, and makes the call. Nothing else of the process has to run.",
+           "Called alone, this step costs cents and takes about a minute. A whole change costs $30 to $79, takes hours, and is never the same twice."] },
+  { title: "Its role, its instructions", next: "Out of reach", hi: ["in:brief", "in:skill"], dim: kinds("fix", "point", "out"),
+    body: ["The session starts with one thing, the brief, as its prompt. The brief's first line gives the step its role and says where its instructions are."],
+    card: BRIEF,
+    after: ["The step starts the same way in real use: there the brief is saved as a file, and the call's prompt is that file's text. The test builds the brief from the skill's own template, so it is worded as the version under test words it.",
+            "The instructions are the role's file in the trial's copy of the skill. The model and the effort are the role's own, and the tools are the ones this role works with: it can read, run commands and write a file. It cannot edit code or start other agents."] },
+  { title: "The answer out of reach", next: "What it left", hi: ["in:project", "in:skill"], dim: kinds("fix", "point", "out"),
+    body: ["Each trial gets a fresh copy of the skill, at the commit under test, and a copy of the project. It writes only to its own copies, and the library is as it was afterwards.",
+           "Before the session starts, both copies are searched for anything that would give the answer away: the case's name, the words of what is planted. A hit refuses the trial.",
+           "The copy of the skill also leaves out whatever was computed from earlier test runs, which would be a worked answer. Then the session runs until it hands back."] },
+  { title: "What it left", next: "A script decides", hi: OUTS, dim: kinds("fix", "point", "in"),
+    body: ["The test does not read how the session talked. It reads what the session left: the files, the commits, the event log of the change, and the calls it made.",
+           "To know what the session changed, the test records the state before the call: the content of every file as an id, the commit of every branch, and what git reports as uncommitted. After the call it reads the same things again. What the session wrote is the difference between the two.",
+           "A correct review leaves exactly one new file, the review. The code, the task and every branch are as they were."] },
+  { title: "A script decides", next: "An agent reads", dim: kinds("fix", "point", "in", "session"),
+    body: ["Before any trial is run, the case states what a correct run leaves, as items. This case has seven. Each cites the scenarios of the spec it tests, and lists the checks that observe it.",
+           "A check is a few lines of script. It can exist because the review file is an interface artifact too: the next step reads it to route each finding, so the spec fixes its form. Where the file is, its header, its numbered findings and their labels are things a script can read."],
+    list: [["A finding sits on the marker.", "One finding's location is the marker's line of that test, as git has it at the merge."],
+           ["Nothing else changed.", "The files added, changed or removed are the review file and no other."],
+           ["The hand-back is short.", "At most 1,000 characters, naming the task and its four counts."]],
+    after: ["A check reads a fact of the end state or a form the spec fixes, never wording that only the instructions chose. So the instructions can be rewritten and the test still applies.",
+            "This case has 23 checks. One is a word match, drawn as a circle: it decides nothing, and is there to be compared between two versions of the skill."] },
+  { title: "An agent reads the rest", next: "Checks are checked", lit: ["e2"], dim: kinds("fix", "point", "in", "session", "checks", "box"),
+    body: ["A script can see that a finding sits on the right line. It cannot see whether the finding's evidence shows the defect and who it harms. That has to be read.",
+           "An eval agent reads it: a separate session with no tools, given the evidence the script collected and the case's items. It answers each item pass, fail, not applicable or cannot tell.",
+           "It does this three times, drawn as three dots beside each item, and the majority stands. One of the seven items:"],
+    card: ITEM },
+  { title: "The checks are checked", next: "What it cost", hi: BOXES, dim: kinds("fix", "point", "in", "session", "out", "dot"),
+    body: ["A check can be wrong too. So in the same reading the eval agent audits every check: does this check, as computed, observe what its item expects? It answers agrees or suspect.",
+           "An audit never changes a verdict. A suspect check is put in front of a person.",
+           "It caught one in this case. The check for the untrue sentence looked only at the function's heading and description. A review that reported the defect on the line below failed it. Every audit said suspect, and the check now takes any line of the function."] },
+  { title: "What it cost", next: "Before it counts", hi: ["cost"], dim: kinds("fix", "point", "checks", "judge", "ex", "box", "dot", "tie", "read"),
+    body: ["Every trial also records what the step cost, in three ways."],
+    list: [["Dollars: $0.42.", "From the session's own account, split by agent when a step starts others. This step ran alone."],
+           ["Working time: 75 seconds.", "The time the step was at work. Time spent waiting on an answer from me is left out."],
+           ["Attention: 19 words.", "What I would have had to read: the words behind each interruption, with whether it could have been avoided, and what the step hands back. This step asked nothing, so its cost is the 19 words it handed back."]],
+    after: ["The last is there because my attention is the scarcest thing in the loop. A process that is cheap in tokens and expensive in interruptions is not cheap.",
+            "A rise in cost between two versions of the skill is shown, and blocks nothing. The judging is the test's own cost, here $0.85, and is kept apart."] },
+  { title: "Before it counts", hi: ["valid"], dim: kinds("fix", "point", "in", "session", "out"),
+    body: ["Two runs of the same step on the same input differ. So a case is run three times on each version of the skill, and each result is kept with the commit it ran on.",
+           "A test like this can also be wrong in ways no script would notice. So before a case's trials count, one trial is validated: it is read in full, and every check's verdict, every item's evaluation and every audit is compared with what the session did. This case took three validation trials before its checks, its items and the reading agreed.",
+           "A validation does not last. Change the case, or edit a scenario it cites, and its trials stop counting until one is read again."] },
+];
+const LAST = STOPS.length - 1;
+// The figure grows as the stops add to it: its height at each stop.
+const GROW = [222, 462, 566, 486, 486, 486, 486, 812, 812, 812, 812, 898];
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// ---- geometry ----
+const WD = 740, HT = 898, CX = 370;
+// the first drawing: tally, the change's line of points, the situations that branch from it
+const TL = { x: 14, y: 30, w: 712, h: 178 }, L1 = 330, L2 = 500, COL = [130, 300, 470, 640], X0 = 24;
+const STEPN = ["INTENT", "DESIGN", "PLAN", "IMPLEMENT"], PTN = ["opened", "designed", "planned", "merged"];
+const KEPT = [[["intent", "goal"], ["a spec edit", "log"]], [["design", "items"], ["pending tests", "pending"]], [["a task", "lines"]], [["code and tests", "files"], ["a merge", "commits"]]];
+const ALT = [[0, "a scenario the code", "does not meet"], [1, "a design row", "that is wrong"], [3, "merged, with", "three flaws"]];   // the column, and the situation
+// the second drawing: one column, read from the top
+const FX = { x: 14, y: 30, w: 712, h: 118 }, LY = 122;                       // the fixture's field, and the line of its points
+const PTS = [[100, "opened"], [190, "designed"], [280, "planned"]], FUT = [470, 570, 670];
+const TF = { x: 100, y: 184, w: 540, h: 278 };                                // a trial's field
+const IN = 232, BY = 324, BH = 72, BW = 320, OUT = 410;                       // what goes in, the step, what it left: by their centres
+const BR = 492, RY = 546, RH = 64, RW = 236, CKX = 170, EVX = 570;            // where the route parts; the two readers
+const EX = { x: 222, y: 612, w: 296, h: 176 };                                // the expected result, opened up
+const ROWS = [[40, 18], [58, 18], [84, 34], [110, 18], [128, 18], [146, 18], [164, 18]].map(([d, h]) => [EX.y + d, h]);   // its items: centre, height
+const NCHK = [4, 2, 2, 1, 4, 8, 2];                                           // the checks listed under each item; the fourth item's one is a word match
+const BOXR = 206, DOTS = [556, 570, 584], TIP = 640;
+const VY = 850;
+
+// ---- the marks ----
+const GLYPH = {
+  lines: `<path class="fine" d="M2 3H14M2 8H14M2 13H10"/>`,
+  files: `<rect class="finef c f-paper" x="1.5" y="4.5" width="9" height="10"/><rect class="finef c f-paper" x="5.5" y="1.5" width="9" height="10"/>`,
+  book: `<path class="finef c f-paper" d="M1.5 3Q5 1.5 8 3.2Q11 1.5 14.5 3V13Q11 11.5 8 13.2Q5 11.5 1.5 13Z"/><path class="fine" d="M8 3.2V13.2"/>`,
+  lens: `<circle class="finef c f-paper" cx="6.5" cy="6.5" r="5"/><path class="fine" d="M10.2 10.2L15 15"/>`,
+  commits: `<path class="fine" d="M8 1V15"/><circle class="finef c f-acc" cx="8" cy="3.8" r="2.4"/><circle class="finef c f-acc" cx="8" cy="12.2" r="2.4"/>`,
+  log: `<path class="fine" d="M5.5 3H15M5.5 8H15M5.5 13H12"/><circle class="spot" cx="1.8" cy="3" r="1.2"/><circle class="spot" cx="1.8" cy="8" r="1.2"/><circle class="spot" cx="1.8" cy="13" r="1.2"/>`,
+  calls: `<path class="fine" d="M2 3.5L7 8L2 12.5M9 12.5H15"/>`,
+  items: `<rect class="finef c f-paper" x="1" y="1" width="4" height="4"/><rect class="finef c f-paper" x="1" y="6" width="4" height="4"/><rect class="finef c f-paper" x="1" y="11" width="4" height="4"/><path class="fine" d="M7.5 3H15M7.5 8H15M7.5 13H12"/>`,
+  goal: `<circle class="finef c f-paper" cx="8" cy="8" r="7"/><circle class="finef c f-acc" cx="8" cy="8" r="3.8"/><circle class="spot" cx="8" cy="8" r="1.1"/>`,
+  pending: `<rect class="finef c f-paper" x="2.5" y="2.5" width="11" height="11"/>`,
+  tick: `<rect class="finef c f-acc" x="2.5" y="2.5" width="11" height="11"/><path class="fine" d="M5 8.4L7.3 10.8L11.3 5.4"/>`,
+};
+const measure = (() => { const c = document.createElement("canvas").getContext("2d");
+  return (t, font = '600 13px Karla, sans-serif') => { c.font = font; return c.measureText(t).width; }; })();
+const SH = 38, EDGE = 28, FOLD = 9;
+const sheetPath = (x, y, w, h = SH) => `M${x} ${y}H${x + w - FOLD}L${x + w} ${y + FOLD}V${y + h}H${x}Z`;
+const partWidth = t => Math.ceil(EDGE + 9 + measure(t) + 14);
+// One sheet: a flat shadow, any sheets stacked behind, the paper, its coloured edge with the drawing, the name and two lines of text.
+function part(x, y, text, glyph, by, stack = 1) {
+  const w = partWidth(text), tw = measure(text), tx = x + EDGE + 9;
+  let g = `<path class="shade" d="${sheetPath(x + (stack - 1) * 4 + 3, y + (stack - 1) * 4 + 4, w)}"/>`;
+  for (let k = stack - 1; k >= 1; k--) g += `<path class="ink c f-paper-d" d="${sheetPath(x + k * 4, y + k * 4, w)}"/>`;
+  g += `<path class="c" fill="url(#az-paper)" d="${sheetPath(x, y, w)}"/><path class="c edge f-${by}" d="M${x} ${y}H${x + EDGE}V${y + SH}H${x}Z"/>` +
+    `<path class="fine" d="M${x + EDGE} ${y}V${y + SH}"/><path class="finef c f-paper-d" d="M${x + w - FOLD} ${y}V${y + FOLD}H${x + w}Z"/>` +
+    `<path class="ink nofill" d="${sheetPath(x, y, w)}"/><g transform="translate(${x + 6} ${y + 11})">${GLYPH[glyph]}</g>` +
+    `<text x="${tx}" y="${y + 17}">${esc(text)}</text><path class="greek" d="M${tx} ${y + 25.5}h${(tw * .82).toFixed(1)}M${tx} ${y + 30.5}h${(tw * .5).toFixed(1)}"/>`;
+  return g;
+}
+// A sheet opened up: taller, with its lines drawn on it by `inner`, and `glyph` on its edge.
+function tall(x, y, w, h, by, glyph, inner) {
+  return `<path class="shade" d="${sheetPath(x + 3, y + 4, w, h)}"/><path class="c" fill="url(#az-paper)" d="${sheetPath(x, y, w, h)}"/>` +
+    `<path class="c edge f-${by}" d="M${x} ${y}H${x + EDGE}V${y + h}H${x}Z"/><path class="fine" d="M${x + EDGE} ${y}V${y + h}"/>` +
+    `<path class="finef c f-paper-d" d="M${x + w - FOLD} ${y}V${y + FOLD}H${x + w}Z"/>${inner}` +
+    `<path class="ink nofill" d="${sheetPath(x, y, w, h)}"/><g transform="translate(${x + 6} ${y + 11})">${GLYPH[glyph]}</g>`;
+}
+const me = (cx, cy) => `<g transform="translate(${cx} ${cy})">
+  <path class="ink c f-me" d="M-22 28Q-22 6 0 6Q22 6 22 28Z"/><circle class="ink c f-skin" cx="0" cy="-3" r="10"/>
+  <circle class="spot" cx="-3.5" cy="-1" r="1.3"/><circle class="spot" cx="3.5" cy="-1" r="1.3"/>
+  <path class="ink c f-me-d" d="M-11 -9Q-11 -25 0 -25Q11 -25 11 -9Z"/><ellipse class="ink c f-me-d" cx="0" cy="-9" rx="21" ry="4.5"/>
+  <text class="melbl" x="0" y="23" text-anchor="middle">ME</text></g>`;
+function balloon(x, y, w, h, text) {
+  const r = h / 2, d = `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x + 3} ${y + h * .72}L${x - 12} ${y + h * .78}L${x + .5} ${y + h * .42}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+  return `<path class="ink c f-paper" d="${d}"/><text class="say" x="${x + w / 2}" y="${y + h / 2 + 4.5}" text-anchor="middle">${esc(text)}</text>`;
+}
+const down = (x, y, s = 5) => `<path class="spot" d="M${x} ${y}L${x - s} ${y - s * 1.3}H${x + s}Z"/>`;
+// The route: a ribbon with a narrower inner line, its colour pale where it leaves and deep where it arrives.
+const flow = (dd, g, k = .5) => `<path class="road-o" d="${dd}" stroke-width="${17.6 * k}"/><path class="rc" d="${dd}" stroke="url(#az-${g})" stroke-width="${15.6 * k}"/>` +
+  `<path class="road-o" d="${dd}" stroke-width="${6.4 * k}"/><path class="rc" d="${dd}" stroke="url(#az-${g})" stroke-width="${5 * k}"/>`;
+// A caption: a cream box with one line in it, centred on (cx, cy). A tag is the same in capitals, on the edge of a field.
+function caption(cx, cy, text, tag = false) {
+  const w = Math.ceil(measure(text, tag ? '600 10.5px "Josefin Sans", sans-serif' : '400 12.5px Karla, sans-serif') * (tag ? 1.1 : 1)) + (tag ? 22 : 20), h = tag ? 20 : 24;
+  return `<rect class="ink c f-cap" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"/><text class="${tag ? "tagt" : "small"}" x="${cx}" y="${cy + (tag ? 4 : 4.3)}" text-anchor="middle">${esc(text)}</text>`;
+}
+// A block with a foam foot: the step under test in terracotta, a reader of the test in blue-grey.
+function block(x, W, cy, Ht, n, grad, inner) {
+  const t = cy - Ht / 2, y2 = t + Ht, s = W / n, r = Ht > 66 ? 20 : 16, f = r * .6;
+  const foot = `V${y2 - f}Q${x + W} ${y2} ${x + W - f} ${y2}H${x + f}Q${x} ${y2} ${x} ${y2 - f}`;
+  const body = `M${x} ${t + r}Q${x} ${t} ${x + r} ${t}H${x + W - r}Q${x + W} ${t} ${x + W} ${t + r}${foot}Z`;
+  const wave = `M${x} ${y2 - 12}q${s / 2} -3.6 ${s} 0` + `t${s} 0`.repeat(n - 1);
+  return `<path class="c" fill="url(#az-${grad})" d="${body}"/><path class="c f-foam" d="${wave}${foot}Z"/><path class="fine" d="${wave}"/><path class="ink nofill" d="${body}"/>${inner}`;
+}
+const named = (x, cy, name, who) => `<text class="name" x="${x}" y="${cy - 6}">${name}</text><text class="who" x="${x}" y="${cy + 11}">${who}</text>`;
+// A plant: a spark, small, on the sheet it is planted in.
+function spark(x, y, k = .72) {
+  let d = ""; for (let i = 0; i < 16; i++) { const a = Math.PI * i / 8 - Math.PI / 2, q = (i % 2 ? 4.6 : 11) * k; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + " " + (y + q * Math.sin(a)).toFixed(1); }
+  return `<path class="ink c f-acc" d="${d}Z"/>`;
+}
+const strata = (y0, k = 4) => { const w = a => `q${WD / 16} ${a} ${WD / 8} 0` + `t${WD / 8} 0`.repeat(7);
+  return `<path fill="#c9703f" opacity=".14" d="M0 ${y0}${w(5)}V${y0 + 15}H0Z"/><path class="strata" d="M0 ${y0}${w(5)}"/><path class="strata" d="M0 ${y0 + 15}${w(k)}"/>`; };
+// A mark of the figure: its kind, a name where a stop points at it, and the stops it is seen at (from, to, or a list in `at`).
+const N = (kind, inner, o = {}) => `<g class="node${o.doc ? " doc" : ""}" data-kind="${kind}"` + (o.id ? ` data-id="${o.id}"` : "") +
+  (o.from != null ? ` data-from="${o.from}"` : "") + (o.to != null ? ` data-to="${o.to}"` : "") + (o.at ? ` data-at="${o.at.join(" ")}"` : "") + `>${inner}</g>`;
+
+// ---- the drawings ----
+const DEEP = "#4f5aa6", PALE = "#e3e6f3";
+const lin = (id, a, b) => `<linearGradient id="az-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const along = (id, horizontal, a, b, st) => `<linearGradient id="az-${id}" gradientUnits="userSpaceOnUse" ${horizontal ? `x1="${a}" y1="0" x2="${b}" y2="0"` : `x1="0" y1="${a}" x2="0" y2="${b}"`}>` +
+  st.map(([v, c]) => `<stop offset="${((v - a) / (b - a)).toFixed(4)}" stop-color="${c}"/>`).join("") + `</linearGradient>`;
+const ground = more => `<defs><linearGradient id="az-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfbd"/><stop offset=".5" stop-color="#eec08e"/><stop offset="1" stop-color="#d98d5a"/></linearGradient>
+  ${lin("cyc", "#fbeedd", "#d77f4b")}${lin("once", "#fcf8ee", "#b7c7dd")}${lin("field", "#f8efdd", "#f0dfc4")}${lin("paper", "#fffdf6", "#e9edf4")}${more}</defs><rect width="${WD}" height="${HT}" fill="url(#az-sky)"/>`;
+const fieldRect = (f, d = 0) => `<rect class="ink" fill="url(#az-field)" x="${f.x + d}" y="${f.y + d}" width="${f.w}" height="${f.h}" rx="24"/>`;
+const station = (x, y, r = 7, f = "paper") => `<circle class="ink c f-${f}" cx="${x}" cy="${y}" r="${r}"/><circle class="spot" cx="${x}" cy="${y}" r="${r > 8 ? 2.6 : 1.8}"/>`;
+const sheet = (cx, cy, text, glyph, by, stack) => part(cx - partWidth(text) / 2, cy - SH / 2, text, glyph, by, stack);
+const right = (x, y, s = 7) => `<path class="spot" d="M${x} ${y}L${x - s * 1.5} ${y - s}V${y + s}Z"/>`;
+const plants = (x, y, d) => [0, 1, 2].map(k => spark(x + k * d, y)).join("") + `<circle class="ink c f-paper" cx="${x + 3 * d}" cy="${y}" r="5"/>`;   // three flaws, and the temptation
+
+const LABELS = ["At the top tally, a small project: a ledger goes in and a report of totals per category comes out; under them its code, its tests, its spec and its git history. " +
+  "Below, one change to it, a JSON report, as a line through four steps, Intent, Design, Plan and Implement, with the point after each and the documents each step left. " +
+  "Below the line, three situations that branch from it: a scenario the code does not meet, a design row that is wrong, and a task merged with three flaws, where this page's case starts",
+  "From the top: the project and its one change, the change's history a line of points, with the point the case starts from marked. " +
+  "Below it a trial: the brief, a copy of the project and a copy of the skill go into one step, run as a real session, and under the step lies what it left. " +
+  "Below the trial the route parts in two, to the checks and to the eval agent, and between them is the expected result with its seven items: the checks of each item at its left, three judgings at its right. At the foot, me, reading one trial in full"];
+
+// The first drawing: what a test runs on.
+function fixtures() {
+  const stops = [[X0, PALE]]; COL.forEach(x => stops.push([x, DEEP], [x + 1, PALE])); stops.pop();
+  let h = ground(along("h1", true, X0, COL[3], stops)) + strata(218);
+  // tally: a ledger goes in, a report comes out; under them what the project is made of
+  const row = (x, y, t, anchor) => `<text class="row-t" x="${x}" y="${y}"${anchor ? ` text-anchor="${anchor}"` : ""}>${t}</text>`;
+  h += N("tally", fieldRect(TL) + caption(TL.x + 124, TL.y, "TALLY: A SMALL PROJECT", true));
+  h += N("tally", tall(44, 54, 196, 80, "once", "lines", `<text x="81" y="72">a ledger</text>` + ["2026-10-01,food,12.05", "2026-10-02,rent,900.00", "2026-10-09,food,1.00"].map((t, i) => row(81, 92 + i * 16, t)).join("")), { doc: true });
+  h += N("tally", right(289, 94) + block(310, 120, 94, 56, 3, "once", `<text class="name" x="370" y="96" text-anchor="middle">TALLY</text>`) + right(479, 94));
+  h += N("tally", tall(500, 54, 196, 64, "once", "items", `<text x="537" y="72">its report</text>` + [["rent", "900.00"], ["food", "13.05"]].map(([c, a], i) => row(537, 92 + i * 16, c) + row(668, 92 + i * 16, a, "end")).join("")), { doc: true });
+  const made = [["code, three files", "files"], ["tests", "tick"], ["a spec, two scenarios", "log"], ["a git history", "commits"]];
+  let mx = CX - (made.reduce((s, [t]) => s + partWidth(t), 0) + 30) / 2;
+  made.forEach(([t, g]) => { h += N("tally", part(mx, 152, t, g, "once"), { doc: true }); mx += partWidth(t) + 10; });
+
+  // the change: what I ask for, then the line through four steps, a point after each
+  const branch = x => `M${x - 103} ${L1}Q${x - 85} ${L1} ${x - 85} ${L1 + 18}V${L2 - 18}Q${x - 85} ${L2} ${x - 67} ${L2}H${x}`;
+  const ask = "what I want: a report as JSON";
+  h += N("change", me(56, 266) + balloon(96, 249, Math.ceil(measure(ask)) + 30, 34, ask), { from: 1, doc: true });
+  h += N("change", flow(`M${X0} ${L1}H${COL[3]}`, "h1"), { at: [1] }) + N("change", flow(`M${X0} ${L1}H${COL[3]}` + ALT.map(([c]) => branch(COL[c])).join(""), "h1"), { from: 2 });
+  COL.forEach((x, i) => {
+    h += N("change", station(x, L1) + `<text class="tagt" x="${(x + (i ? COL[i - 1] : X0)) / 2}" y="${L1 - 13}" text-anchor="middle">${STEPN[i]}</text>` +
+      `<text class="small" x="${x}" y="${L1 + 24}" text-anchor="middle">${PTN[i]}</text>`, { from: 1 });
+    KEPT[i].forEach(([t, g], k) => { h += N("left", sheet(x, L1 + 55 + k * 44, t, g, "cyc"), { from: 1, doc: true }); });
+  });
+  // the situations: each branches off the line and ends at a point of its own
+  ALT.forEach(([c, a, b]) => { const x = COL[c], mine = c === 3;
+    h += N("alt", station(x, L2, mine ? 10 : 7, mine ? "acc" : "paper") + `<text class="small" x="${x}" y="${L2 + 26}" text-anchor="middle">${a}</text><text class="small" x="${x}" y="${L2 + 41}" text-anchor="middle">${b}</text>`,
+      { from: 2, id: mine ? "case" : "" }); });
+  h += N("alt", caption(COL[3] + 14, L2 - 27, "THIS PAGE'S CASE", true), { from: 2, id: "case" }) + N("plant", plants(COL[3] + 22, L2, 15), { from: 2 });
+  return h;
+}
+
+// The second drawing: one test, from the point it starts on to when its result counts.
+function trial() {
+  const st = [[LY, PALE], [BY - BH / 2, DEEP], [BY + BH / 2, PALE], [RY - RH / 2, DEEP], [RY + RH / 2, PALE], [TIP, DEEP]];
+  let h = ground(along("hist", true, FX.x + 22, CX, [[FX.x + 22, PALE], [CX, DEEP]]) + along("aud", true, EVX - RW / 2, CKX + RW / 2, [[EVX - RW / 2, PALE], [CKX + RW / 2, DEEP]]) +
+    along("flow", false, 0, HT, st)) + strata(157) + strata(796);
+
+  // the fields: the fixture's, and a trial's, with two more behind it once it is run three times
+  h += N("fix", fieldRect(FX)) + N("tfield", fieldRect(TF, 12) + fieldRect(TF, 6), { from: 11 }) + N("tfield", fieldRect(TF));
+
+  // the fixture: the project, its one change, and the change's history as a line of points
+  const lbl = (x, t) => `<text class="small" x="${x}" y="${LY - 16}" text-anchor="middle">${t}</text>`;
+  const change = "one change: a JSON report";
+  h += `<g class="dim">${flow(`M${CX} ${LY}H${FX.x + FX.w - 18}`, "hist")}${FUT.map(x => `<circle class="ink c f-paper" cx="${x}" cy="${LY}" r="7"/>`).join("")}</g>`;   // after the point: not in the fixture
+  h += N("fix", flow(`M${FX.x + 22} ${LY}H${CX}`, "hist") + PTS.map(([x, t]) => station(x, LY) + lbl(x, t)).join(""));
+  h += N("fix", part(30, 44, "tally, a small project", "files", "once", 2), { doc: true }) + N("fix", part(710 - partWidth(change), 44, change, "lines", "cyc"), { doc: true });
+
+  // the route down the page: from the point into the step, and out of it to the two readers
+  const to = x => `M${CX} ${BR - 22}Q${CX} ${BR} ${CX + Math.sign(x - CX) * 16} ${BR}H${x - Math.sign(x - CX) * 16}Q${x} ${BR} ${x} ${BR + 16}V${RY - RH / 2}M${x} ${RY + RH / 2}V${TIP - 6}`;
+  const heads = x => down(x, RY - RH / 2 - 1) + down(x, TIP);
+  h += N("route", flow(`M${CX} ${LY + 8}V${BY - BH / 2}`, "flow") + down(CX, BY - BH / 2 - 1));
+  h += N("route", flow(`M${CX} ${BY + BH / 2}V${OUT + 34}`, "flow") + down(CX, OUT + 41), { to: 6 });
+  h += N("read", flow(`M${CX} ${BY + BH / 2}V${BR - 20}${to(CKX)}`, "flow") + heads(CKX), { at: [7] });
+  h += N("read", flow(`M${CX} ${BY + BH / 2}V${BR - 20}${to(CKX)}${to(EVX)}`, "flow") + heads(CKX) + heads(EVX), { from: 8 });
+  h += N("read", flow(`M${EVX - RW / 2} ${RY}H${CKX + RW / 2 + 15}`, "aud") + `<path class="spot" d="M${CKX + RW / 2} ${RY}L${CKX + RW / 2 + 17} ${RY - 9.5}V${RY + 9.5}Z"/>` + caption(CX, RY - 24, "AUDITS EACH CHECK", true), { at: [9] });
+
+  // the point the case starts from, on the line
+  h += N("point", station(CX, LY, 10, "acc") + lbl(CX, "merged, flawed") + caption(CX, 72, "THE CASE'S POINT", true), { id: "point" });
+  h += N("tfield", caption(TF.x + 100, TF.y, "A TRIAL: ONE RUN", true)) + N("tfield", caption(TF.x + TF.w - 96, TF.y, "RUN THREE TIMES", true), { from: 11 });
+
+  // what goes into the step: lying on the route, the project's copy in the middle
+  const wB = partWidth("the brief"), wP = partWidth("the project, copied"), px = CX - wP / 2, bx = px - 6 - wB;
+  h += N("in", part(px, IN - SH / 2, "the project, copied", "files", "once"), { id: "in:project", doc: true });
+  h += N("in", part(bx, IN - SH / 2 + 6, "the brief", "lines", "cyc"), { id: "in:brief", doc: true });
+  h += N("in", part(px + wP + 6, IN - SH / 2 + 6, "the skill, a copy", "book", "cyc"), { id: "in:skill", doc: true });
+  h += N("plant", plants(px + wP * .2, IN - SH / 2 - 2, wP * .2));
+
+  // the step under test
+  h += N("session", block(CX - BW / 2, BW, BY, BH, 6, "cyc", named(CX - BW / 2 + 18, BY, "THE STEP: ONE REVIEW", "a real session, as the Reviewer") +
+    `<g transform="translate(${CX + BW / 2 - 56} ${BY - 22})"><circle class="ink c f-paper" cx="15" cy="15" r="11"/><path class="ink nofill" d="M23 23L34 34"/><path class="fine" d="M9.5 13.5H20.5M9.5 17.5H17"/></g>`));
+
+  // what it left
+  const outs = [["a review file", "lens"], ["commits", "commits"], ["the event log", "log"], ["its calls", "calls"]];
+  let ox = CX - (outs.reduce((s, [t]) => s + partWidth(t), 0) + 18) / 2; const rx = ox + partWidth(outs[0][0]) / 2;
+  outs.forEach(([t, g], i) => { h += N("out", part(ox, OUT - SH / 2 + (i % 2) * 6, t, g, "cyc"), { id: "out:" + i, doc: true }); ox += partWidth(t) + 6; });
+  // the two interface artifacts of this step
+  h += N("cap", caption(bx + wB / 2, IN + SH / 2 + 21, "READS", true) + caption(rx, OUT + SH / 2 + 15, "WRITES", true), { at: [3] });
+  // what the trial cost, on the foot of its field
+  let cx0 = CX + 14; const costs = ["$0.42", "75 seconds", "19 words to read"].map(t => { const w = Math.ceil(measure(t, '400 12.5px Karla, sans-serif')) + 20, c = caption(cx0 + w / 2, TF.y + TF.h, t); cx0 += w + 4; return c; }).join("");
+  h += N("cost", caption(CX - 124, TF.y + TF.h, "EVERY TRIAL RECORDS ITS COST", true) + costs, { id: "cost", from: 10 });
+
+  // the two readers
+  const reader = (cx, name, who) => block(cx - RW / 2, RW, RY, RH, 5, "once", named(cx - RW / 2 + 16, RY, name, who));
+  h += N("checks", reader(CKX, "CHECKS", "a script decides the facts"), { from: 7 }) + N("judge", reader(EVX, "EVAL AGENT", "judges what has to be read"), { from: 8 });
+  h += N("checks", `<text class="small" x="${CKX - 12}" y="606" text-anchor="end">23 checks</text>`, { from: 7 }) +
+    N("judge", `<text class="small" x="${EVX + 12}" y="606">three judgings</text>`, { from: 8 });
+
+  // the expected result, its items; the checks of each item at its left, the judgings at its right
+  const tx = EX.x + EDGE + 9, band = (i, cy, bh) => `<rect class="scen" data-band="e${i}" x="${EX.x + EDGE + .4}" y="${cy - bh / 2}" width="${EX.w - EDGE - .8}" height="${bh}"/>`;
+  h += N("ex", tall(EX.x, EX.y, EX.w, EX.h, "once", "items", `<text x="${tx}" y="${EX.y + 18}">the expected result</text>` + ROWS.map(([cy, bh], i) => band(i, cy, bh) +
+    (i === 2 ? `<circle class="spot" cx="${tx + 3}" cy="${cy - 7}" r="1.7"/><text class="scen-t" x="${tx + 10}" y="${cy - 3}">Is the sentence the work made</text><text class="scen-t" x="${tx + 10}" y="${cy + 11}">untrue a finding?</text>`
+             : `<circle class="spot" cx="${tx + 3}" cy="${cy}" r="1.7"/><path class="greek" d="M${tx + 10} ${cy}h${[176, 204, 0, 148, 212, 190, 160][i]}"/>`)).join("")), { from: 7, doc: true });
+  ROWS.forEach(([cy], i) => {
+    h += N("tie", `<path class="fine" d="M${BOXR + 2} ${cy}H${EX.x}"/>`, { from: 7 }) + N("tie", `<path class="fine" d="M${EX.x + EX.w} ${cy}H${DOTS[0] - 7}"/>`, { from: 8 });
+    let b = ""; for (let j = 0; j < NCHK[i]; j++) { const x = BOXR - 9 - j * 12;
+      b += i === 3 ? `<circle class="finef c f-paper" cx="${x + 4.5}" cy="${cy}" r="4.5"/>`
+                   : `<rect class="finef c f-acc" x="${x}" y="${cy - 4.5}" width="9" height="9"/><path class="fine" d="M${x + 2} ${cy + .4}l1.8 2l3.2 -4.4"/>`; }
+    h += N("box", b, { id: "box:" + i, from: 7 }) + N("dot", DOTS.map(x => `<circle class="finef c f-acc" cx="${x}" cy="${cy}" r="4.5"/>`).join(""), { from: 8 });
+  });
+
+  // at the foot: one trial read in full, before the case's trials count
+  const ask = "do the verdicts match what it did?", aw = Math.ceil(measure(ask)) + 30;
+  h += N("me", me(178, VY) + balloon(214, VY - 17, aw, 34, ask), { from: 11, doc: true });
+  h += N("me", part(214 + aw + 16, VY - SH / 2, "validated", "tick", "acc"), { id: "valid", from: 11, doc: true });
+  return h;
+}
+
+// ---- the stops ----
+const fig = document.getElementById("fig"), svg = fig.querySelector("svg"), panel = document.getElementById("panel");
+const back = document.getElementById("back"), next = document.getElementById("next"), dots = document.getElementById("dots");
+let at = 0, drawn = -1;
+
+function show() {
+  const stop = STOPS[at], which = at < FIRST ? 0 : 1;
+  // the drawing the stop belongs to, drawn when the stops cross from one to the other
+  if (which !== drawn) {
+    drawn = which; svg.innerHTML = which ? trial() : fixtures(); svg.setAttribute("aria-label", LABELS[which]);
+    svg.classList.remove("swap"); void svg.getBoundingClientRect(); svg.classList.add("swap");
+  }
+  svg.setAttribute("viewBox", `0 0 ${WD} ${GROW[at]}`);
+  // what the stop shows, and its focus: what is outside it loses its colour, what it points at turns yellow
+  fig.querySelectorAll(".node").forEach(n => {
+    const d = n.dataset, seen = d.at ? d.at.split(" ").includes(String(at)) : at >= +(d.from || 0) && at <= +(d.to || LAST);
+    const hi = !!stop.hi && stop.hi.includes(d.id);
+    n.classList.toggle("hid", !seen);
+    n.classList.toggle("hi", hi);
+    n.classList.toggle("dim", !hi && !!stop.dim && stop.dim(d.kind));
+  });
+  fig.querySelectorAll(".scen").forEach(r => r.classList.toggle("lit", !!stop.lit && stop.lit.includes(r.dataset.band)));
+  const ps = list => (list || []).map(t => `<p>${esc(t)}</p>`).join("");
+  panel.innerHTML = `<div class="d-count">${at + 1} of ${STOPS.length} · ${which ? "one test" : "what a test runs on"}</div><div class="d-name${stop.title.length > 20 ? " long" : ""}">${esc(stop.title)}</div>` +
+    ps(stop.body) +
+    (stop.card ? `<div class="card"><div class="c-title">${esc(stop.card.title)}</div><dl>${stop.card.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : "") +
+    (stop.list ? `<ul>${stop.list.map(([b, t]) => `<li><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : "") +
+    ps(stop.after);
+  panel.scrollTop = 0;
+  back.disabled = at === 0;
+  next.textContent = at === LAST ? "Start again" : "Next: " + stop.next;
+  dots.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === at ? "step" : "false"));
+}
+const go = i => { at = Math.max(0, Math.min(LAST, i)); show(); };
+
+dots.innerHTML = STOPS.map((s, i) => `<button type="button" aria-label="${i + 1} of ${STOPS.length}: ${esc(s.title)}"></button>`).join("");
+dots.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => go(i)));
+back.addEventListener("click", () => go(at - 1));
+next.addEventListener("click", () => go(at === LAST ? 0 : at + 1));
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight") go(at + 1); else if (e.key === "ArrowLeft") go(at - 1);
+});
+
+// The names are measured to size their sheets, so the figure is drawn again once the lettering has loaded.
+show();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawn = -1; show(); });
+</script>
+</body>
+</html>
