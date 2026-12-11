@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A process of discovery · orchestrate</title>
+<!-- A process of discovery: me, the record (goals, a spec, its tests, the cycle's questions) and the agents' tasks,
+     read one stop at a time. Written by hand: one stylesheet and one script that draws the figure from the rows at
+     its head. docs/site.py copies this file to the site as it is. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Karla:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+/* Layout: a neutral page, the figure at the left, the stop's words and its controls at the right. */
+:root { --pg: #f1efe9; --pi: #1d1d1b; --pm: #6b6a66; --pl: #d9d6cd; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pg); color: var(--pi); font: 16px/1.55 "Karla", -apple-system, "Segoe UI", sans-serif; }
+.inner { max-width: 1132px; margin: 0 auto; padding: 0 16px 72px; }
+.top { font-size: 13.5px; padding: 18px 0 0; }
+.top a { color: var(--pm); text-decoration: none; }
+.top a:hover, .top a:focus-visible { color: var(--pi); text-decoration: underline; }
+h1 { font: 400 44px/1.1 "Poiret One", sans-serif; letter-spacing: .06em; margin: 14px 0 6px; }
+.lead { margin: 0; max-width: 700px; font-size: 17px; color: #3a3936; }
+svg { display: block; width: 100%; height: auto; }
+.stage { display: grid; grid-template-columns: minmax(0, 740px) minmax(270px, 1fr); gap: 30px; align-items: start; margin-top: 22px; }
+.stage .scroll { overflow-x: auto; }
+.stage .fig-svg { min-width: 600px; border-radius: 6px; }
+.stage .fig-svg.swap { animation: appear .4s; }
+@keyframes appear { from { opacity: 0; } }
+/* the panel scrolls inside the window's height, so the controls under it stay in view */
+.side { position: sticky; top: 16px; display: grid; gap: 14px; max-height: calc(100vh - 32px); grid-template-rows: minmax(0, 1fr) auto; }
+.side .detail { overflow-y: auto; }
+@media (max-width: 1000px) { .stage { grid-template-columns: 1fr; } .side { position: static; order: -1; max-height: none; } }
+
+/* ---- the house style: colours ---- */
+.sk { --ink: #2b1d17; --lw: 1.1px; --lf: .7px; --ground: #f4ead8;
+  --once: #c7d2e5; --cyc: #e6a273; --foam: #fffdf6;
+  --paper: #fffdf6; --paper-d: #d3dbea; --cap: #fbf3dc; --acc: #f2cf7a; --hi: #ffe08a; --hi-d: #f0bd48;
+  --me: #b8862e; --me-d: #e7cd88; --skin: #f3d3b6; }
+/* ---- the house style: marks ---- */
+.sk text { font-family: "Karla", sans-serif; fill: var(--ink); }
+.sk .ink { stroke: var(--ink); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.sk .fine { stroke: var(--ink); stroke-width: var(--lf); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.sk .finef { stroke: var(--ink); stroke-width: var(--lf); stroke-linejoin: round; }
+.sk .spot { fill: var(--ink); }
+.sk .nofill { fill: none; }
+.sk .shade { fill: var(--ink); opacity: .17; }
+.sk .greek { stroke: var(--ink); stroke-width: 1px; fill: none; opacity: .3; stroke-linecap: round; }
+.sk .strata { stroke: var(--ink); stroke-width: .7px; fill: none; opacity: .38; }
+.sk .road-o { fill: none; stroke: var(--ink); stroke-linejoin: round; }
+.sk .c { transition: fill .18s; }
+.sk .rc { fill: none; transition: stroke .18s; }
+.sk .f-once { fill: var(--once); } .sk .f-cyc { fill: var(--cyc); } .sk .f-foam { fill: var(--foam); }
+.sk .f-paper { fill: var(--paper); } .sk .f-paper-d { fill: var(--paper-d); }
+.sk .f-cap { fill: var(--cap); } .sk .f-acc { fill: var(--acc); } .sk .f-me { fill: var(--me); } .sk .f-me-d { fill: var(--me-d); } .sk .f-skin { fill: var(--skin); }
+.sk .name { font: 600 14px "Josefin Sans", sans-serif; letter-spacing: .08em; }
+.sk .who { font: 400 13px "Karla", sans-serif; }
+.sk .doc text, .sk .say { font: 600 13px "Karla", sans-serif; }
+.sk .doc text.scen-t { font-size: 12px; }
+.sk .small { font: 400 12.5px "Karla", sans-serif; }
+.sk .cap-t { font: 600 14px "Josefin Sans", sans-serif; letter-spacing: .05em; }
+.sk .cap-s { font: 400 12.5px "Karla", sans-serif; }
+.sk .tagt { font: 600 10.5px "Josefin Sans", sans-serif; letter-spacing: .08em; }
+.sk .melbl { font: 700 10.5px "Josefin Sans", sans-serif; letter-spacing: .06em; fill: #fff; }
+.sk .numeral { font: 400 56px "Poiret One", sans-serif; stroke: var(--ink); stroke-width: .9px; }
+.sk .scen { fill: transparent; transition: fill .18s; }
+.sk .scen.lit { fill: var(--hi); }
+.sk .name.sm { font-size: 11.5px; }
+.sk .node { transition: opacity .35s; }
+/* outside the focus: the line stays, the colour goes */
+.sk .dim .c { fill: var(--ground); }
+.sk .dim .rc { stroke: var(--ground); }
+.sk .dim .melbl { fill: var(--ink); }
+/* in the focus: yellow, for a whole sheet or for the one scenario on a sheet */
+.sk .hi .c { fill: var(--hi); }
+.sk .hi .c.edge { fill: var(--hi-d); }
+/* a thing a later stop adds is absent until that stop */
+.sk .hid { opacity: 0; pointer-events: none; }
+
+/* ---- the panel: the stop's words ---- */
+.detail { border: 1.2px solid #2b1d17; background: #fbf3dc; color: #2b1d17; padding: 14px 18px 18px; border-radius: 18px; }
+.detail .d-count { font: 600 11.5px "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.detail .d-name { font: 400 30px "Poiret One", sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.12; margin: 6px 0 10px; text-wrap: balance; }
+.detail .d-name.long { font-size: 25px; }
+.detail p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.42; }
+.detail p:last-child { margin-bottom: 0; }
+.detail ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.detail li b { display: block; font-size: 16px; line-height: 1.25; }
+.detail li span { display: block; font-size: 15px; line-height: 1.4; }
+.detail ul + p { margin-top: 14px; }
+.detail .d-key { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; margin: 0 0 8px; font-size: 15px; line-height: 1.3; }
+.detail .d-key svg { width: 46px; height: 22px; }
+.detail .d-key + p { margin-top: 12px; }
+/* a question's file, shown as a sheet */
+.detail .card { background: #fffdf6; border: 1.2px solid #2b1d17; border-left: 12px solid #e6a273; outline: 0; padding: 10px 12px 12px; margin: 12px 3px 4px 0; box-shadow: 3px 4px 0 rgba(43, 29, 23, .17); }
+.detail .card .c-title { font-weight: 700; font-size: 15.5px; line-height: 1.3; margin-bottom: 8px; }
+.detail .card dl { margin: 0; display: grid; gap: 7px; }
+.detail .card dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.detail .card dd { margin: 0; font-size: 14.5px; line-height: 1.35; }
+.nav { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.nav button { font: 600 13px "Josefin Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #2b1d17;
+  background: #fbf3dc; border: 1.2px solid #2b1d17; border-radius: 999px; padding: 10px 16px 8px; cursor: pointer; white-space: nowrap; }
+.nav button.next { border-width: 2.2px; padding: 9px 18px 7px; }
+.nav button:hover:not(:disabled), .nav button:focus-visible { background: #ffe08a; outline: none; }
+.nav button:disabled { opacity: .35; cursor: default; }
+.dots { grid-column: 1 / -1; display: flex; gap: 9px; justify-content: center; }
+.dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1.2px solid #2b1d17; background: transparent; cursor: pointer; }
+.dots button[aria-current="step"] { background: #2b1d17; }
+.dots button:hover, .dots button:focus-visible { background: #f0bd48; outline: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="inner">
+
+<div class="top"><a href="./">orchestrate docs</a> / <a href="process.html">Research, Plan, Implement, Verify</a></div>
+<h1>A process of discovery</h1>
+<p class="lead">I do not always know exactly what I want, and the work may change it. This is how agents keep working on their own while the result stays what I intend.</p>
+
+<div class="stage">
+  <div class="scroll"><div id="fig" class="sk"><svg class="fig-svg" viewBox="0 0 740 770" role="img"></svg></div></div>
+  <div class="side">
+    <div class="detail sk" id="panel" aria-live="polite"></div>
+    <div class="nav" aria-label="Stops">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" class="next">Next</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+"use strict";
+// ---- content ----
+// The question shown at the stop "Placed in what I said": the example in the skill's template for a question (orchestrate/templates/ask.md).
+const ASK = {
+  title: "Should a video you fetch by hand with --download-video be added to the archive?",
+  rows: [["Bears on", "the scenario “A hand fetch clears the dead mark”, in the spec video-archive"],
+         ["Options", "Fix the docs and the code. Or do nothing to the code."],
+         ["Recommendation", "Do nothing to the code: what has been observed is a false sentence in the docs."],
+         ["If unanswered", "Docs corrected at this integrate; code untouched."]],
+};
+// The stops, in reading order. `dim` says which marks lose their colour (by kind); `hi` names the marks that turn yellow;
+// `lit` names the lines of a sheet that do: g0 to g2 are goals, s0 to s4 scenarios.
+const TESTS = ["test:0", "test:1", "test:2", "test:4"];   // the passing ones; a pending test stays an empty box
+const WORK = k => ["task", "route", "integrate"].includes(k);
+const STOPS = [
+  { title: "The exchange", next: "A broad scope",
+    keys: [["fwd", "forward: what I want, into the record"], ["back", "backward: what the work discovers, to me"]],
+    body: ["I do not always know exactly what I want. Even when I think I do, the work may discover something along the way that changes my goals.",
+           "So the process is an exchange. I say what I want, and it is written down as goals and specs. Agents build from those. What they discover comes back to me as a question, and my answer changes what is written.",
+           "The rest of this page is how that exchange is kept small enough for me to follow while the agents keep working."] },
+  { title: "A broad scope", next: "Connected", hi: ["goals", "spec"],
+    body: ["The goals and the specs cover a broad scope of work: the whole change, written before any of it is built.",
+           "That is enough to keep agents running concurrently and continuously. The work is cut into tasks and grouped into batches so that as many as possible run at once, each task with an agent and a working copy of its own.",
+           "The next batch is planned from the same goals and specs, so the work does not wait for me to say what comes next."] },
+  { title: "Connected and verified", next: "What I review", dim: WORK, hi: TESTS,
+    body: ["The goals, the specs and the tests are connected, and the connections are checked.",
+           "The goals say why the change is wanted. A spec states the behaviour that meets them, as scenarios. Each task names the scenarios it works on, and each test cites the scenario it proves.",
+           "So what is covered is computed from the citations and never written by hand. A scenario the code does not satisfy yet has a pending test, drawn here as an empty box. Building it is what makes the test pass."] },
+  { title: "What I review", next: "Questions are files", dim: k => WORK(k) || k === "fwd", hi: ["goals", "spec", ...TESTS],
+    body: ["This is what I review: the goals, the specs, and the tests that cite them.",
+           "I do not need to review each task, so long as the specs are not changing. Each task is checked against the scenarios it names by a Reviewer that never sees the author's account, and the tests run after every merge.",
+           "From the goals, the specs and their tests I should be able to understand what is being built without reading the code in detail."] },
+  { title: "Questions are files", next: "Reviewed and grouped",
+    body: ["Work always finds something that nobody wrote down. The agent that finds it does not stop to ask me. It writes the question as a file, in plain language, and the work goes on.",
+           "That avoids contention on the chat window. A chat is a single thread, and with several agents at work every question would wait its turn in it.",
+           "It also lets questions accumulate without blocking work. A question holds only the tasks it names. The rest of the batch carries on."] },
+  { title: "Reviewed and grouped", next: "Placed in what I said", dim: k => ["task", "route", "fwd"].includes(k), lit: ["s4"],
+    body: ["No question reaches me straight from the agent that raised it. When the batch is merged, an Architect reads all of the cycle's questions against the whole record and gives each one outcome."],
+    list: [["Already answered.", "The record holds the answer, in a goal, a spec or something I decided earlier. It is settled without asking me."],
+           ["Small, applied.", "The recommended option is reversible, matches what a scenario already says, and changes no scenario, term or goal. It is applied, and I am shown it to object."],
+           ["Alike, asked as one.", "Several questions that one rule could settle become one question that proposes the rule. Behaviour is decided from the goals downward and not one edge at a time."],
+           ["Mine to choose.", "Whatever is left."]],
+    after: ["In this drawing seven questions were raised. Two reach me to answer, and one to check."] },
+  { title: "Placed in what I said", next: "The record changes", dim: k => WORK(k) || k === "fwd", lit: ["g2", "s0", "s2"],
+    body: ["Each question names the one thing of the record it bears on: a scenario, a glossary term or a goal. It reaches me there.",
+           "So a question with no answer comes with the context of the goal or the behaviour it would change. I do not meet it at the edge of the implementation, as a line of code to approve without seeing where it fits.",
+           "This one is the example in the skill's template for a question:"],
+    card: ASK },
+  { title: "The record changes", lit: ["g2", "s2"], hi: ["test:2p"],
+    body: ["My answer goes back into the record. When it changes a goal or a scenario, that is the discovery: what I want is now a little different from what was written, and now it is written.",
+           "A changed scenario is the thing I do review as it happens. It gets a test that cites it, pending until the work catches up.",
+           "All of this is designed to maximize autonomous work without the result drifting from what I intend."] },
+];
+const LAST = STOPS.length - 1;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// ---- geometry: three lanes side by side ----
+const WD = 740, HT = 770, HEAD = 104;
+const ME = { x: 6, w: 194, right: 190 };          // the me lane; what is in it is set against `right`
+const REC = { x: 214, w: 264 };                   // the record lane
+const AG = { x: 490, w: 244 };                    // the agents lane
+const X0 = 192, X1 = 243;                         // a crossing runs between these, over the edge of the two lanes
+const SX = 262, SW = 166;                         // the two tall sheets of the record: the goals, and the spec under it
+const G = 118, GH = 96, S = 240, SPH = 150;
+const GB = [G + 40, G + 60, G + 80];              // the goals' lines, by their centres
+const SR = [[S + 39, 18], [S + 57, 18], [S + 83, 34], [S + 109, 18], [S + 127, 18]];   // the scenarios' lines: centre, height
+const TESTX = 444;                                // the tests' column
+const COLS = [527, 612, 697], TW = 74, TH = 56;   // three tasks run side by side
+const B1 = 324, B2 = 660, INT = 543, IH = 64;     // the two batches and the step between them, by their centres
+const P = 430;                                    // where a cycle's questions arrive in the record
+const GR = [471, 519, 567, 615];                  // the four outcomes of the sort
+const TRUNK = S + 14, END = 742;
+
+// ---- the marks ----
+const GLYPH = {
+  goals: `<circle class="finef c f-paper" cx="8" cy="8" r="7"/><circle class="finef c f-acc" cx="8" cy="8" r="3.8"/><circle class="spot" cx="8" cy="8" r="1.1"/>`,
+  spec: `<path class="fine" d="M5.5 3H15M5.5 8H15M5.5 13H12"/><circle class="spot" cx="1.8" cy="3" r="1.2"/><circle class="spot" cx="1.8" cy="8" r="1.2"/><circle class="spot" cx="1.8" cy="13" r="1.2"/>`,
+  pending: `<rect class="finef c f-paper" x="2.5" y="2.5" width="11" height="11"/>`,
+  tests: `<rect class="finef c f-acc" x="2.5" y="2.5" width="11" height="11"/><path class="fine" d="M5 8.4L7.3 10.8L11.3 5.4"/>`,
+  ask: `<path class="fine" d="M4.2 5.4Q4.2 1.4 8 1.4Q11.8 1.4 11.8 5Q11.8 7.4 8 8.8V11"/><circle class="spot" cx="8" cy="14.2" r="1.2"/>`,
+};
+const measure = (() => { const c = document.createElement("canvas").getContext("2d");
+  return (t, font = '600 13px Karla, sans-serif') => { c.font = font; return c.measureText(t).width; }; })();
+const SH = 38, EDGE = 28, FOLD = 9;
+const sheetPath = (x, y, w, h = SH) => `M${x} ${y}H${x + w - FOLD}L${x + w} ${y + FOLD}V${y + h}H${x}Z`;
+const partWidth = t => Math.ceil(EDGE + 9 + measure(t) + 14);
+// One sheet: a flat shadow, any sheets stacked behind, the paper, its coloured edge with the drawing, the name and two lines of text.
+function part(x, y, text, glyph, by, stack = 1) {
+  const w = partWidth(text), tw = measure(text), tx = x + EDGE + 9;
+  let g = `<path class="shade" d="${sheetPath(x + (stack - 1) * 4 + 3, y + (stack - 1) * 4 + 4, w)}"/>`;
+  for (let k = stack - 1; k >= 1; k--) g += `<path class="ink c f-paper-d" d="${sheetPath(x + k * 4, y + k * 4, w)}"/>`;
+  g += `<path class="c" fill="url(#az-paper)" d="${sheetPath(x, y, w)}"/><path class="c edge f-${by}" d="M${x} ${y}H${x + EDGE}V${y + SH}H${x}Z"/>` +
+    `<path class="fine" d="M${x + EDGE} ${y}V${y + SH}"/><path class="finef c f-paper-d" d="M${x + w - FOLD} ${y}V${y + FOLD}H${x + w}Z"/>` +
+    `<path class="ink nofill" d="${sheetPath(x, y, w)}"/><g transform="translate(${x + 6} ${y + 11})">${GLYPH[glyph]}</g>` +
+    `<text x="${tx}" y="${y + 17}">${esc(text)}</text><path class="greek" d="M${tx} ${y + 25.5}h${(tw * .82).toFixed(1)}M${tx} ${y + 30.5}h${(tw * .5).toFixed(1)}"/>`;
+  return g;
+}
+// A sheet opened up: taller, with its lines drawn on it by `inner`, and `glyph` on its edge.
+function tall(x, y, w, h, by, glyph, inner) {
+  return `<path class="shade" d="${sheetPath(x + 3, y + 4, w, h)}"/><path class="c" fill="url(#az-paper)" d="${sheetPath(x, y, w, h)}"/>` +
+    `<path class="c edge f-${by}" d="M${x} ${y}H${x + EDGE}V${y + h}H${x}Z"/><path class="fine" d="M${x + EDGE} ${y}V${y + h}"/>` +
+    `<path class="finef c f-paper-d" d="M${x + w - FOLD} ${y}V${y + FOLD}H${x + w}Z"/>${inner}` +
+    `<path class="ink nofill" d="${sheetPath(x, y, w, h)}"/><g transform="translate(${x + 6} ${y + 11})">${GLYPH[glyph]}</g>`;
+}
+const me = (cx, cy) => `<g transform="translate(${cx} ${cy})">
+  <path class="ink c f-me" d="M-22 28Q-22 6 0 6Q22 6 22 28Z"/><circle class="ink c f-skin" cx="0" cy="-3" r="10"/>
+  <circle class="spot" cx="-3.5" cy="-1" r="1.3"/><circle class="spot" cx="3.5" cy="-1" r="1.3"/>
+  <path class="ink c f-me-d" d="M-11 -9Q-11 -25 0 -25Q11 -25 11 -9Z"/><ellipse class="ink c f-me-d" cx="0" cy="-9" rx="21" ry="4.5"/>
+  <text class="melbl" x="0" y="23" text-anchor="middle">ME</text></g>`;
+function balloon(x, y, w, h, text) {
+  const r = h / 2, d = `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x + 3} ${y + h * .72}L${x - 12} ${y + h * .78}L${x + .5} ${y + h * .42}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+  return `<path class="ink c f-paper" d="${d}"/><text class="say" x="${x + w / 2}" y="${y + h / 2 + 4.5}" text-anchor="middle">${esc(text)}</text>`;
+}
+const down = (x, y, s = 5) => `<path class="spot" d="M${x} ${y}L${x - s} ${y - s * 1.3}H${x + s}Z"/>`;
+const flow = (dd, g, k = 1) => `<path class="road-o" d="${dd}" stroke-width="${17.6 * k}"/><path class="rc" d="${dd}" stroke="url(#az-${g})" stroke-width="${15.6 * k}"/>` +
+  `<path class="road-o" d="${dd}" stroke-width="${6.4 * k}"/><path class="rc" d="${dd}" stroke="url(#az-${g})" stroke-width="${5 * k}"/>`;
+// A crossing: a short ribbon over the edge between me and the record, pale where it leaves and deep where it arrives, with an arrowhead there.
+// Forward is ochre and runs to the right; backward is red-brown and runs to the left.
+const crossing = (dir, y) => dir === "fwd"
+  ? flow(`M${X0 - 9} ${y}H${X1 - 16}`, "fwd", .82) + `<path class="spot" d="M${X1} ${y}L${X1 - 18} ${y - 10.5}V${y + 10.5}Z"/>`
+  : flow(`M${X1} ${y}H${X0 + 16}`, "back", .82) + `<path class="spot" d="M${X0} ${y}L${X0 + 18} ${y - 10.5}V${y + 10.5}Z"/>`;
+// What I say, in a balloon with its crossing; what comes back, as a sheet with its crossing.
+const say = (text, cy) => { const w = Math.ceil(measure(text)) + 30; return crossing("fwd", cy) + balloon(ME.right - w, cy - 17, w, 34, text); };
+const arrives = (text, cy) => crossing("back", cy) + part(ME.right - partWidth(text), cy - SH / 2, text, "ask", "cyc");
+// A caption: a cream box with one line in it, centred on (cx, cy).
+function caption(cx, cy, text, tag = false) {
+  const w = Math.ceil(measure(text, tag ? '600 10.5px "Josefin Sans", sans-serif' : '400 12.5px Karla, sans-serif') * (tag ? 1.1 : 1)) + (tag ? 22 : 20), h = tag ? 20 : 24;
+  return `<rect class="ink c f-cap" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"/><text class="${tag ? "tagt" : "small"}" x="${cx}" y="${cy + (tag ? 4 : 4.3)}" text-anchor="middle">${esc(text)}</text>`;
+}
+// A block with a foam foot: a task, or the step between two batches.
+function block(x, W, cy, Ht, n, inner) {
+  const t = cy - Ht / 2, y2 = t + Ht, s = W / n, r = Ht > 60 ? 20 : 14, f = r * .6;
+  const foot = `V${y2 - f}Q${x + W} ${y2} ${x + W - f} ${y2}H${x + f}Q${x} ${y2} ${x} ${y2 - f}`;
+  const body = `M${x} ${t + r}Q${x} ${t} ${x + r} ${t}H${x + W - r}Q${x + W} ${t} ${x + W} ${t + r}${foot}Z`;
+  const wave = `M${x} ${y2 - 12}q${s / 2} -3.6 ${s} 0` + `t${s} 0`.repeat(n - 1);
+  return `<path class="c" fill="url(#az-cyc)" d="${body}"/><path class="c f-foam" d="${wave}${foot}Z"/><path class="fine" d="${wave}"/><path class="ink nofill" d="${body}"/>${inner}`;
+}
+const task = (cx, cy) => block(cx - TW / 2, TW, cy, TH, 3, `<text class="name sm" x="${cx}" y="${cy - 3}" text-anchor="middle">TASK</text>`);
+// A discovery: a spark.
+function spark(x, y) {
+  let d = ""; for (let i = 0; i < 16; i++) { const a = Math.PI * i / 8 - Math.PI / 2, q = i % 2 ? 4.6 : 11; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + " " + (y + q * Math.sin(a)).toFixed(1); }
+  return `<path class="ink c f-acc" d="${d}Z"/>`;
+}
+// A tie: a fine line with a dot at each end, between two things one of which cites the other.
+const tie = (x1, y1, x2, y2) => `<path class="fine" d="M${x1} ${y1}L${x2} ${y2}"/><circle class="spot" cx="${x1}" cy="${y1}" r="2"/><circle class="spot" cx="${x2}" cy="${y2}" r="2"/>`;
+const strata = (y0, k = 4) => { const w = a => `q${WD / 16} ${a} ${WD / 8} 0` + `t${WD / 8} 0`.repeat(7);
+  return `<path fill="#c9703f" opacity=".14" d="M0 ${y0}${w(5)}V${y0 + 15}H0Z"/><path class="strata" d="M0 ${y0}${w(5)}"/><path class="strata" d="M0 ${y0 + 15}${w(k)}"/>`; };
+// A mark of the figure: its kind, a name where a stop points at it, and the stops it is seen at (from, to, or a list in `at`).
+const N = (kind, inner, o = {}) => `<g class="node${o.doc ? " doc" : ""}" data-kind="${kind}"` + (o.id ? ` data-id="${o.id}"` : "") +
+  (o.from != null ? ` data-from="${o.from}"` : "") + (o.to != null ? ` data-to="${o.to}"` : "") + (o.at ? ` data-at="${o.at.join(" ")}"` : "") + `>${inner}</g>`;
+
+// ---- the drawing ----
+const LABEL = "Three lanes from left to right: me, the record, agents. The record holds the goals, a spec with its scenarios, a test beside each scenario, and under them the cycle's questions. " +
+  "In the agents lane two batches of three tasks run side by side, with Integrate between them. What passes between me and the record is drawn at the line of the record it concerns";
+function draw() {
+  const lin = (id, a, b) => `<linearGradient id="az-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const across = (id, xa, xb, a, b) => `<linearGradient id="az-${id}" gradientUnits="userSpaceOnUse" x1="${xa}" y1="0" x2="${xb}" y2="0"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  // the route's colour: pale as it leaves a block, deep as it arrives at the next
+  const DEEP = "#4f5aa6", PALE = "#e3e6f3";
+  const st = [[TRUNK, PALE], [B1 - TH / 2, DEEP], [B1 + TH / 2, PALE], [INT - IH / 2, DEEP], [INT + IH / 2, PALE], [B2 - TH / 2, DEEP], [B2 + TH / 2, PALE], [END, DEEP]];
+  let h = `<defs><linearGradient id="az-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfbd"/><stop offset=".5" stop-color="#eec08e"/><stop offset="1" stop-color="#d98d5a"/></linearGradient>
+    ${lin("cyc", "#fbeedd", "#d77f4b")}${lin("field", "#f8efdd", "#f0dfc4")}${lin("paper", "#fffdf6", "#e9edf4")}${lin("lane-me", "#fcf4dc", "#f1d9a0")}${lin("lane-rec", "#fbfaf5", "#dde4ee")}
+    ${across("fwd", X0 - 9, X1, "#f5e0a0", "#b8862e")}${across("back", X1, X0, "#f1c4a4", "#b24e2e")}${across("trace", COLS[2], 466, "#f1c4a4", "#b24e2e")}
+    <linearGradient id="az-flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${HT}">${st.map(([y, c]) => `<stop offset="${(y / HT).toFixed(4)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>
+    <rect width="${WD}" height="${HT}" fill="url(#az-sky)"/>`;
+  // the two lanes that are sides, with the head of each lane; the agents' lane is the open ground
+  const head = (x, t, a, b = "") => `<text class="cap-t" x="${x}" y="36">${t}</text><text class="cap-s" x="${x}" y="55">${a}</text><text class="cap-s" x="${x}" y="71">${b}</text>`;
+  h += `<rect class="ink" fill="url(#az-lane-me)" x="${ME.x}" y="8" width="${ME.w}" height="${HT - 16}" rx="26"/><rect class="ink" fill="url(#az-lane-rec)" x="${REC.x}" y="8" width="${REC.w}" height="${HT - 16}" rx="26"/>` +
+    strata(HEAD - 8) + strata(398, -6) + strata(592) +
+    N("head", head(ME.x + 14, "ME", "why it is wanted,", "what counts as good") + me(ME.x + ME.w - 32, 50)) +
+    N("head", head(REC.x + 20, "THE RECORD", "what is written down", "precisely enough to check")) +
+    N("head", head(AG.x + 6, "AGENTS", "each task has an agent of its own"));
+
+  // the agents' lane: a batch's field, the questions' trace, the route, then the blocks on it
+  const field = (cy, tag, o) => N("field", `<rect class="ink" fill="url(#az-field)" x="${AG.x - 5}" y="${cy - 48}" width="${AG.w + 9}" height="96" rx="24"/>`, o);
+  const fieldTag = (cy, tag, o) => N("field", caption(AG.x + AG.w / 2, cy - 48, tag, true), o);   // drawn over the route
+  h += field(B1, "A BATCH: TASKS RUN AT ONCE") + field(B2, "THE NEXT BATCH", { from: 1 });
+  const trace = cx => `M${cx - 18} ${B1 + TH / 2 - 4}V${P - 10}Q${cx - 18} ${P} ${cx - 28} ${P}H482`, tip = `<path class="spot" d="M466 ${P}L484 ${P - 10}V${P + 10}Z"/>`;
+  h += N("trace", flow(trace(COLS[1]), "trace", .5) + tip, { at: [0] }) + N("trace", flow(COLS.map(trace).join(""), "trace", .5) + tip, { from: 4 });
+  h += N("route", flow(COLS.map(cx => `M${SX + SW} ${TRUNK}H${cx - 12}Q${cx} ${TRUNK} ${cx} ${TRUNK + 12}V${B1}`).join(""), "flow", .5) + COLS.map(cx => down(cx, B1 - TH / 2 - 1)).join(""));
+  h += N("route", flow(COLS.map(cx => `M${cx} ${B1 + TH / 2}V${END - 4}`).join(""), "flow", .5) + COLS.map(cx => down(cx, INT - IH / 2 - 1) + down(cx, B2 - TH / 2 - 1) + down(cx, END)).join(""), { from: 1 });
+  h += fieldTag(B1, "A BATCH: TASKS RUN AT ONCE") + fieldTag(B2, "THE NEXT BATCH", { from: 1 });
+  COLS.forEach(cx => { h += N("task", task(cx, B1)) + N("task", task(cx, B2), { from: 1 }); });
+  h += N("integrate", block(AG.x, AG.w, INT, IH, 6, `<text class="name" x="${AG.x + 16}" y="${INT - 6}">INTEGRATE</text><text class="who" x="${AG.x + 16}" y="${INT + 11}">an Architect sorts the questions</text>`), { from: 1 });
+  COLS.forEach((cx, i) => { h += N("spark", spark(cx - TW / 2 + 5, B1 - TH / 2 + 4), i === 1 ? { at: [0, 4, 5, 6, 7] } : { from: 4 }); });
+
+  // the record: the goals, the spec under them, a test beside each scenario
+  const tx = SX + EDGE + 9, band = (id, cy, bh) => `<rect class="scen" data-band="${id}" x="${SX + EDGE + .4}" y="${cy - bh / 2}" width="${SW - EDGE - .8}" height="${bh}"/>`;
+  h += N("sheet", tall(SX, G, SW, GH, "once", "goals", `<text x="${tx}" y="${G + 18}">goals</text>` + GB.map((cy, i) => band("g" + i, cy, 20) +
+    `<circle class="fine" cx="${tx + 4}" cy="${cy}" r="3.3"/><circle class="spot" cx="${tx + 4}" cy="${cy}" r="1"/><path class="greek" d="M${tx + 14} ${cy}h${[92, 70, 84][i]}"/>`).join("")), { id: "goals", doc: true });
+  h += N("sheet", tall(SX, S, SW, SPH, "once", "spec", `<text x="${tx}" y="${S + 18}">a spec</text>` + SR.map(([cy, bh], i) => band("s" + i, cy, bh) +
+    (i === 2 ? `<circle class="spot" cx="${tx + 3}" cy="${cy - 7}" r="1.7"/><text class="scen-t" x="${tx + 10}" y="${cy - 3}">A hand fetch clears</text><text class="scen-t" x="${tx + 10}" y="${cy + 11}">the dead mark</text>`
+             : `<circle class="spot" cx="${tx + 3}" cy="${cy}" r="1.7"/><path class="greek" d="M${tx + 10} ${cy}h${[88, 100, 0, 76, 94][i]}"/>`)).join("")), { id: "spec", doc: true });
+  h += N("tie", tie(SX + 84, G + GH, SX + 84, S), { from: 2 });
+  const test = (i, glyph, o) => N("test", `<g transform="translate(${TESTX} ${SR[i][0] - 8})">${GLYPH[glyph]}</g>`, o);
+  SR.forEach(([cy], i) => { h += N("tie", `<path class="fine" d="M${SX + SW} ${cy}H${TESTX + 2.5}"/>`, { from: 2 }); });
+  h += test(0, "tests", { id: "test:0", from: 2 }) + test(1, "tests", { id: "test:1", from: 2 }) + test(2, "tests", { id: "test:2", from: 2, to: 6 }) + test(2, "pending", { id: "test:2p", from: 7 }) +
+    test(3, "pending", { id: "test:3", from: 2 }) + test(4, "tests", { id: "test:4", from: 2 });
+  h += N("tie", `<text class="small" x="${TESTX + 8}" y="${S + SPH + 3}" text-anchor="middle">tests</text>`, { from: 2 });
+
+  // the cycle's questions: one at the first stop, then the pile, then the four outcomes of the sort
+  const right = (text, stack = 1) => 462 - partWidth(text) - (stack - 1) * 4;
+  h += N("pile", part(right("a discovery"), P - SH / 2, "a discovery", "ask", "cyc"), { at: [0], doc: true });
+  h += N("pile", part(right("questions, as files", 5), P - SH / 2 - 6, "questions, as files", "ask", "cyc", 5), { at: [4], doc: true });
+  [["already answered", 2, { from: 5 }], ["small, applied", 1, { at: [5] }], ["alike, asked as one", 3, { at: [5] }], ["mine to choose", 1, { at: [5] }]]
+    .forEach(([text, stack, o], i) => { h += N("group", part(280, GR[i] - SH / 2, text, "ask", "cyc", stack), { ...o, doc: true }); });
+  h += N("tie", tie(300, S + SPH, 300, GR[0] - SH / 2), { from: 5 });
+
+  // what passes between me and the record
+  h += N("fwd", say("what I want", G + 20), { doc: true }) + N("fwd", say("what I want, now", GB[2]), { at: [0], doc: true });
+  h += N("back", arrives("a question", P), { at: [0], doc: true });
+  h += N("back", arrives("alike, asked as one", GB[2]), { at: [6], doc: true }) + N("back", arrives("small, applied", SR[0][0]), { from: 6, doc: true }) + N("back", arrives("mine to choose", SR[2][0]), { at: [6], doc: true });
+  h += N("answer", say("my answer", GB[2]), { from: 7, doc: true }) + N("answer", say("my answer", SR[2][0]), { from: 7, doc: true });
+  // what a stop says in the figure
+  h += N("cap", caption(ME.x + ME.w / 2, 254, "what I review"), { at: [3] }) + N("cap", caption(AG.x + AG.w / 2, 402, "not each task"), { at: [3] });
+  h += N("cap", caption(ME.x + ME.w / 2, P, "no question reaches me yet"), { at: [4] });
+  return h;
+}
+
+// ---- the stops ----
+const fig = document.getElementById("fig"), svg = fig.querySelector("svg"), panel = document.getElementById("panel");
+const back = document.getElementById("back"), next = document.getElementById("next"), dots = document.getElementById("dots");
+let at = 0;
+// A crossing drawn small, for the panel: which colour runs which way.
+const keyMark = dir => `<svg viewBox="${X0 - 14} -11 ${X1 - X0 + 20} 22" aria-hidden="true"><defs>` +
+  (dir === "fwd" ? `<linearGradient id="k-fwd" gradientUnits="userSpaceOnUse" x1="${X0 - 9}" x2="${X1}" y1="0" y2="0"><stop offset="0" stop-color="#f5e0a0"/><stop offset="1" stop-color="#b8862e"/></linearGradient>`
+                 : `<linearGradient id="k-back" gradientUnits="userSpaceOnUse" x1="${X1}" x2="${X0}" y1="0" y2="0"><stop offset="0" stop-color="#f1c4a4"/><stop offset="1" stop-color="#b24e2e"/></linearGradient>`) +
+  `</defs>${crossing(dir, 0).replace(/az-(fwd|back)/g, "k-$1")}</svg>`;
+function render() { svg.setAttribute("aria-label", LABEL); svg.innerHTML = draw(); }
+
+function show() {
+  const stop = STOPS[at];
+  // what the stop shows, and its focus: what is outside it loses its colour, what it points at turns yellow
+  fig.querySelectorAll(".node").forEach(n => {
+    const d = n.dataset, seen = d.at ? d.at.split(" ").includes(String(at)) : at >= +(d.from || 0) && at <= +(d.to || LAST);
+    const hi = !!stop.hi && stop.hi.includes(d.id);
+    n.classList.toggle("hid", !seen);
+    n.classList.toggle("hi", hi);
+    n.classList.toggle("dim", !hi && !!stop.dim && stop.dim(d.kind));
+  });
+  fig.querySelectorAll(".scen").forEach(r => r.classList.toggle("lit", !!stop.lit && stop.lit.includes(r.dataset.band)));
+  const ps = list => (list || []).map(t => `<p>${esc(t)}</p>`).join("");
+  panel.innerHTML = `<div class="d-count">${at + 1} of ${STOPS.length}</div><div class="d-name${stop.title.length > 20 ? " long" : ""}">${esc(stop.title)}</div>` +
+    (stop.keys || []).map(([dir, t]) => `<div class="d-key">${keyMark(dir)}<span>${esc(t)}</span></div>`).join("") +
+    ps(stop.body) +
+    (stop.card ? `<div class="card"><div class="c-title">${esc(stop.card.title)}</div><dl>${stop.card.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : "") +
+    (stop.list ? `<ul>${stop.list.map(([b, t]) => `<li><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : "") +
+    ps(stop.after);
+  panel.scrollTop = 0;
+  back.disabled = at === 0;
+  next.textContent = at === LAST ? "Start again" : "Next: " + stop.next;
+  dots.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === at ? "step" : "false"));
+}
+const go = i => { at = Math.max(0, Math.min(LAST, i)); show(); };
+
+dots.innerHTML = STOPS.map((s, i) => `<button type="button" aria-label="${i + 1} of ${STOPS.length}: ${esc(s.title)}"></button>`).join("");
+dots.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => go(i)));
+back.addEventListener("click", () => go(at - 1));
+next.addEventListener("click", () => go(at === LAST ? 0 : at + 1));
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight") go(at + 1); else if (e.key === "ArrowLeft") go(at - 1);
+});
+
+// The names are measured to size their sheets, so the figure is drawn again once the lettering has loaded.
+render(); show();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(); show(); });
+</script>
+</body>
+</html>
