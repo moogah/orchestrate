@@ -84,6 +84,7 @@ svg { display: block; width: 100%; height: auto; }
 .detail .d-name.long { font-size: 25px; }
 .detail p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.42; }
 .detail p:last-child { margin-bottom: 0; }
+.detail a { display: inline-block; margin-top: 14px; font-weight: 700; color: inherit; }
 .detail ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .detail li b { display: block; font-size: 16px; line-height: 1.25; }
 .detail li span { display: block; font-size: 15px; line-height: 1.4; }
@@ -182,7 +183,8 @@ const STOPS = [
   { title: "The record changes", lit: ["g2", "s2"], hi: ["test:2p"],
     body: ["My answer goes back into the record. When it changes a goal or a scenario, that is the discovery: what I want is now a little different from what was written, and now it is written.",
            "A changed scenario is the thing I do review as it happens. It gets a test that cites it, pending until the work catches up.",
-           "All of this is designed to maximize autonomous work without the result drifting from what I intend."] },
+           "All of this is designed to maximize autonomous work without the result drifting from what I intend."],
+    link: ["tests.html", "Next page: how a step is tested"] },
 ];
 const LAST = STOPS.length - 1;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -378,7 +380,8 @@ function show() {
     ps(stop.body) +
     (stop.card ? `<div class="card"><div class="c-title">${esc(stop.card.title)}</div><dl>${stop.card.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : "") +
     (stop.list ? `<ul>${stop.list.map(([b, t]) => `<li><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : "") +
-    ps(stop.after);
+    ps(stop.after) +
+    (stop.link ? `<a href="${stop.link[0]}">${esc(stop.link[1])}</a>` : "");
   panel.scrollTop = 0;
   back.disabled = at === 0;
   next.textContent = at === LAST ? "Start again" : "Next: " + stop.next;
