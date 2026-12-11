@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The process, in pictures · orchestrate</title>
+<!-- Research, Plan, Implement, Verify, read one stop at a time, and at the last stop the whole process of
+     seven steps. Written by hand: one stylesheet and one script that draws the figure from the rows at its head.
+     docs/site.py copies this file to the site as it is. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Karla:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+/* Layout: a neutral page, the figure at the left, the stop's words and its controls at the right. */
+:root { --pg: #f1efe9; --pi: #1d1d1b; --pm: #6b6a66; --pl: #d9d6cd; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pg); color: var(--pi); font: 16px/1.55 "Karla", -apple-system, "Segoe UI", sans-serif; }
+.inner { max-width: 1040px; margin: 0 auto; padding: 0 16px 72px; }
+.top { font-size: 13.5px; padding: 18px 0 0; }
+.top a { color: var(--pm); text-decoration: none; }
+.top a:hover, .top a:focus-visible { color: var(--pi); text-decoration: underline; }
+h1 { font: 400 44px/1.1 "Poiret One", sans-serif; letter-spacing: .06em; margin: 30px 0 6px; }
+.lead { margin: 0; max-width: 680px; font-size: 17px; color: #3a3936; }
+svg { display: block; width: 100%; height: auto; }
+.stage { display: grid; grid-template-columns: minmax(0, 640px) minmax(270px, 1fr); gap: 30px; align-items: start; margin-top: 22px; }
+.stage .scroll { overflow-x: auto; }
+.stage .fig-svg { min-width: 520px; border-radius: 6px; }
+.stage .fig-svg.swap { animation: appear .4s; }
+@keyframes appear { from { opacity: 0; } }
+/* the panel scrolls inside the window's height, so the controls under it stay in view */
+.side { position: sticky; top: 16px; display: grid; gap: 14px; max-height: calc(100vh - 32px); grid-template-rows: minmax(0, 1fr) auto; }
+.side .detail { overflow-y: auto; }
+@media (max-width: 900px) { .stage { grid-template-columns: 1fr; } .side { position: static; order: -1; max-height: none; } }
+
+/* ---- the house style: colours ---- */
+.sk { --ink: #2b1d17; --lw: 1.1px; --lf: .7px; --ground: #f4ead8;
+  --once: #c7d2e5; --cyc: #e6a273; --foam: #fffdf6;
+  --paper: #fffdf6; --paper-d: #d3dbea; --cap: #fbf3dc; --acc: #f2cf7a; --hi: #ffe08a; --hi-d: #f0bd48;
+  --me: #b8862e; --me-d: #e7cd88; --skin: #f3d3b6; }
+/* ---- the house style: marks ---- */
+.sk text { font-family: "Karla", sans-serif; fill: var(--ink); }
+.sk .ink { stroke: var(--ink); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.sk .fine { stroke: var(--ink); stroke-width: var(--lf); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.sk .finef { stroke: var(--ink); stroke-width: var(--lf); stroke-linejoin: round; }
+.sk .spot { fill: var(--ink); }
+.sk .nofill { fill: none; }
+.sk .shade { fill: var(--ink); opacity: .17; }
+.sk .greek { stroke: var(--ink); stroke-width: 1px; fill: none; opacity: .3; stroke-linecap: round; }
+.sk .strata { stroke: var(--ink); stroke-width: .7px; fill: none; opacity: .38; }
+.sk .road-o { fill: none; stroke: var(--ink); stroke-linejoin: round; }
+.sk .c { transition: fill .18s; }
+.sk .f-once { fill: var(--once); } .sk .f-cyc { fill: var(--cyc); } .sk .f-foam { fill: var(--foam); }
+.sk .f-paper { fill: var(--paper); } .sk .f-paper-d { fill: var(--paper-d); }
+.sk .f-cap { fill: var(--cap); } .sk .f-acc { fill: var(--acc); } .sk .f-me { fill: var(--me); } .sk .f-me-d { fill: var(--me-d); } .sk .f-skin { fill: var(--skin); }
+.sk .name { font: 600 15.5px "Josefin Sans", sans-serif; letter-spacing: .08em; }
+.sk .name.big { font-size: 19px; }
+.sk .who { font: 400 13px "Karla", sans-serif; }
+.sk .doc text, .sk .say { font: 600 13px "Karla", sans-serif; }
+.sk .small { font: 400 12.5px "Karla", sans-serif; }
+.sk .cap-t { font: 600 14px "Josefin Sans", sans-serif; letter-spacing: .05em; }
+.sk .cap-s { font: 400 12.5px "Karla", sans-serif; }
+.sk .tagt { font: 600 10.5px "Josefin Sans", sans-serif; letter-spacing: .08em; }
+.sk .melbl { font: 700 10.5px "Josefin Sans", sans-serif; letter-spacing: .06em; fill: #fff; }
+.sk .numeral { font: 400 56px "Poiret One", sans-serif; stroke: var(--ink); stroke-width: .9px; }
+.sk .tag { visibility: hidden; }
+.sk .doc.in .tag, .sk .doc.out .tag { visibility: visible; }
+.sk .step { cursor: pointer; }
+.sk .step:focus { outline: none; }
+.sk .face { transition: stroke-width .12s; }
+.sk .step:hover .face, .sk .step:focus-visible .face, .sk .step.sel .face, .sk .step.hot .face { stroke-width: calc(var(--lw) * 2); }
+/* outside the selection: the line stays, the colour goes */
+.sk.has-sel .dim .c { fill: var(--ground); }
+.sk.has-sel .dim .melbl { fill: var(--ink); }
+.sk.has-sel .doc.in .c, .sk.has-sel .doc.out .c { fill: var(--hi); }
+.sk.has-sel .doc.in .c.edge, .sk.has-sel .doc.out .c.edge { fill: var(--hi-d); }
+.sk.has-sel .doc .part.off .c, .sk.has-sel .doc .part.off .c.edge { fill: var(--ground); }
+/* a thing a later stop adds is absent until that stop */
+.sk [data-from] { transition: opacity .35s; }
+.sk .hid { opacity: 0; pointer-events: none; }
+
+/* ---- the panel: the stop's words ---- */
+.detail { border: 1.2px solid #2b1d17; background: #fbf3dc; color: #2b1d17; padding: 14px 18px 18px; border-radius: 18px; }
+.detail .d-count { font: 600 11.5px "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.detail .d-name { font: 400 30px "Poiret One", sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.12; margin: 6px 0 10px; text-wrap: balance; }
+.detail .d-name.long { font-size: 25px; }
+.detail p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.42; }
+.detail p:last-child { margin-bottom: 0; }
+.detail .d-verb { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; }
+.detail .d-who { margin: -4px 0 14px; font-size: 14.5px; }
+.detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.detail li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.detail li svg { width: 30px; height: 30px; margin-top: 2px; }
+.detail li b { display: block; font-size: 16.5px; line-height: 1.25; }
+.detail li span { display: block; font-size: 15px; line-height: 1.4; }
+.detail ul + p { margin-top: 14px; }
+.detail li.call { display: block; }
+.detail .call button { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; width: 100%; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
+.detail .call button svg { height: 40px; margin-top: -2px; }
+.detail .call button:hover b, .detail .call button:focus-visible b { text-decoration: underline; }
+.detail .call button:focus-visible { outline: 1.5px solid #2b1d17; outline-offset: 4px; }
+.detail .d-why { font-size: 16px; margin: 0 0 14px; }
+.detail .d-all { display: block; margin-top: 8px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
+.detail dl { margin: 0; display: grid; gap: 12px; }
+.detail dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.detail dd { margin: 0; line-height: 1.4; font-size: 16.5px; }
+.detail a { display: inline-block; margin-top: 14px; font-weight: 700; color: inherit; }
+.detail p + a { margin-top: 4px; }
+.nav { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.nav button { font: 600 13px "Josefin Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #2b1d17;
+  background: #fbf3dc; border: 1.2px solid #2b1d17; border-radius: 999px; padding: 10px 16px 8px; cursor: pointer; white-space: nowrap; }
+.nav button.next { border-width: 2.2px; padding: 9px 18px 7px; }
+.nav button:hover:not(:disabled), .nav button:focus-visible { background: #ffe08a; outline: none; }
+.nav button:disabled { opacity: .35; cursor: default; }
+.dots { grid-column: 1 / -1; display: flex; gap: 9px; justify-content: center; }
+.dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1.2px solid #2b1d17; background: transparent; cursor: pointer; }
+.dots button[aria-current="step"] { background: #2b1d17; }
+.dots button:hover, .dots button:focus-visible { background: #f0bd48; outline: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="inner">
+
+<div class="top"><a href="./">orchestrate docs</a></div>
+<h1>orchestrate</h1>
+<p class="lead">A skill for Claude Code that runs a complex change as a written process.</p>
+
+<div class="stage">
+  <div class="scroll"><div id="fig" class="sk"><svg class="fig-svg" viewBox="0 0 640 808" role="group"></svg></div></div>
+  <div class="side">
+    <div class="detail sk" id="panel" aria-live="polite"></div>
+    <div class="nav" aria-label="Stops">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" class="next">Next</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+"use strict";
+const LOOP = "https://moogah.github.io/orchestrate/loop.html#";
+
+// ---- content ----
+// Two figures. A figure has its steps, its documents, and where each step sits (T its top, CX its centre).
+// A step's `in` and `out` name documents ("design:0" names one part, the first); `me` is where I take part;
+// `why` is what the last stop says of a step it calls attention to.
+// A document's parts are sheets: [name, drawing, what the page says of it]; `by` is the kind of step that writes it.
+
+// The summary: the four steps the reader knows, and what each creates.
+const SUMMARY = {
+  label: "Research, Plan, Implement and Verify from top to bottom, with the documents each creates below it",
+  HT: 808, words: { out: "CREATES" }, tagW: 74, tagDx: 50,
+  T: { research: 108, plan: 264, implement: 420, verify: 576 },
+  CX: { research: 226, plan: 286, implement: 226, verify: 286 },
+  steps: [
+    { id: "research", name: "Research", in: [], out: ["research"], me: "start" },
+    { id: "plan", name: "Plan", in: [], out: ["tasks"], cycle: true },
+    { id: "implement", name: "Implement", in: [], out: ["work"], cycle: true },
+    { id: "verify", name: "Verify", in: [], out: ["result"], me: "end" },
+  ],
+  docs: {
+    research: { by: "once", parts: [
+      ["goals", "goals", "What the change is for and what it is not, agreed with me."],
+      ["vocabulary", "vocabulary", "The words the change uses, agreed before anything is built."],
+      ["specs", "spec", "One file per capability. Each states behaviour as scenarios that can be tested."],
+      ["design", "design", "The decisions, and the contracts between parts of the code."]] },
+    tasks: { by: "cyc", stack: 3, parts: [
+      ["tasks", "tasks", "Each is one piece of the design's work, sized for one agent. They are grouped into batches so that as many as possible run at once."]] },
+    work: { by: "cyc", parts: [
+      ["code", "code", "Each task's code and tests, written in a worktree of its own."],
+      ["reviews", "reviews", "One per task, and author-blind: the Reviewer is given the merged diff and the contract it was written to, and nothing from its author."]] },
+    result: { by: "once", parts: [
+      ["whole-change review", "review", "A Reviewer reads the whole change, looking for what every per-task review missed."],
+      ["MVP", "mvp", "The uses the goals name, working end to end. I try it and decide: harden it, rethink it or stop."]] },
+  },
+};
+// The whole process: the seven steps. Reads and writes from the docs' landing page, who and next from its loop page.
+const WHOLE = {
+  label: "The seven steps from top to bottom, with the document between each pair and the cycle set apart",
+  HT: 1300, words: { in: "READS", out: "WRITES" }, tagW: 64, tagDx: 42,
+  T: { research: 108, intent: 264, design: 420, plan: 594, implement: 750, integrate: 906, verify: 1068 },
+  CX: { research: 226, intent: 286, design: 226, plan: 286, implement: 226, integrate: 286, verify: 226 },
+  steps: [
+    { id: "research", name: "Research", anchor: "research", who: "me and research agents",
+      reads: "an idea", writes: "agreed goals and vocabulary", next: "Intent", in: ["idea"], out: ["goals"], me: "start" },
+    { id: "intent", name: "Intent", anchor: "intent-and-spec", who: "an opening agent, or me",
+      reads: "my words, or a research hand-off", writes: "the intent and the spec: testable scenarios", next: "Design", in: ["goals"], out: ["intentspec"], me: "start",
+      why: "What I mean, written down: why the change is wanted, its goals and non-goals, and the behaviour it must have as scenarios that can be tested." },
+    { id: "design", name: "Design", anchor: "design", who: "Architect",
+      reads: "the intent and the spec", writes: "decisions, the contracts between parts of the code, pending tests", next: "Plan, me", in: ["intentspec"], out: ["design"],
+      why: "An Architect turns the intent and the spec into decisions and the contracts between parts of the code. Its open questions come to me in one sitting, before anything is built." },
+    { id: "plan", name: "Plan", anchor: "plan", who: "a planning agent, Architect", cycle: true,
+      reads: "the design, the last cycle's handshake", writes: "a batch of tasks", next: "Implementors", in: ["design", "handshake"], out: ["tasks"] },
+    { id: "implement", name: "Implement and review", anchor: "implement-and-review", who: "Implementors, Reviewers", cycle: true,
+      reads: "a task; the merged diff", writes: "code and tests; an author-blind review", next: "Integrate", in: ["tasks"], out: ["work"] },
+    { id: "integrate", name: "Integrate", anchor: "integrate", who: "Architect, PM, Reviewer", cycle: true,
+      reads: "everything the cycle wrote", writes: "the design back in step with the code; questions, sorted; a handshake", next: "the next Plan, me", in: ["work"], out: ["handshake", "design:0"],
+      why: "After every batch, what the work found is brought back together: the design is checked against the merged code, and the cycle's questions are sorted before any reaches me." },
+    { id: "verify", name: "Verify", anchor: "verify", who: "Reviewer, me",
+      reads: "the whole change", writes: "a whole-change review; a working MVP for me to decide on", next: "me", in: [], out: ["mvp"], me: "end" },
+  ],
+  docs: {
+    goals: { by: "once", parts: [["goals and vocabulary", "goals"]] },
+    intentspec: { by: "once", parts: [["the intent", "intent"], ["the spec", "spec"]] },
+    design: { by: "once", parts: [["the design", "design"], ["pending tests", "pending"]] },
+    tasks: { by: "cyc", stack: 3, parts: [["a batch of tasks", "tasks"]] },
+    work: { by: "cyc", parts: [["code", "code"], ["tests", "tests"], ["reviews", "reviews"]] },
+    handshake: { by: "cyc", parts: [["a handshake", "handshake"]] },
+    mvp: { by: "once", parts: [["whole-change review", "review"], ["a working MVP", "mvp"]] },
+  },
+};
+[SUMMARY, WHOLE].forEach(f => {
+  f.by = Object.fromEntries(f.steps.map(s => [s.id, s]));
+  f.num = Object.fromEntries(f.steps.map((s, i) => [s.id, i + 1]));
+  f.ids = f.steps.map(s => s.id);
+});
+// The stops, in reading order. A stop with `step` puts that step of the summary in focus; the last shows the whole process
+// and calls attention to the steps in `calls`, between its `body` and its `after`.
+const STOPS = [
+  { title: "Research, Plan, Implement, Verify", next: "What I add",
+    body: ["You have probably met this loop before: research the problem, plan the work, implement it, verify the result.",
+           "orchestrate is my implementation of it, as a skill for Claude Code. The next steps show what I add to it, one piece at a time."] },
+  { title: "Interface artifacts", next: "Research",
+    body: ["Each of the four is defined by the documents it creates.",
+           "I call them interface artifacts: a document one step writes and another reads as its input. Each has a defined form: what it must hold, who writes it and who reads it."] },
+  { step: "research", next: "Plan" }, { step: "plan", next: "Implement" }, { step: "implement", next: "Verify" },
+  { step: "verify", next: "The whole process" },
+  { whole: true, title: "The whole process",
+    body: ["The four steps are a summary. In full the process has seven, and three of them have no name in the loop you know."],
+    calls: ["intent", "design", "integrate"],
+    after: ["Intent and Design carry what I mean forward into the work. Integrate brings what the work finds back to me. The process is built around that two-way flow, and the next page is about it.",
+            "Select any step to see what it reads and what it writes."],
+    link: ["discovery.html", "Next page: a process of discovery"] },
+];
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+let F = SUMMARY;   // the figure now drawn
+
+// ---- the marks ----
+const H = 72, W = 320;
+// A small drawing of what a part is, in a 16 by 16 box.
+const GLYPH = {
+  goals: `<circle class="finef c f-paper" cx="8" cy="8" r="7"/><circle class="finef c f-acc" cx="8" cy="8" r="3.8"/><circle class="spot" cx="8" cy="8" r="1.1"/>`,
+  vocabulary: `<path class="fine" d="M1 13.5L5.5 2L10 13.5M2.8 9.2H8.2"/><circle class="finef c f-acc" cx="12.8" cy="10.8" r="2.7"/><path class="fine" d="M15.5 8V13.5"/>`,
+  intent: `<path class="fine" d="M4 15.5V1"/><path class="finef c f-acc" d="M4 1.5L14.5 4.8L4 8.2Z"/>`,
+  spec: `<path class="fine" d="M5.5 3H15M5.5 8H15M5.5 13H12"/><circle class="spot" cx="1.8" cy="3" r="1.2"/><circle class="spot" cx="1.8" cy="8" r="1.2"/><circle class="spot" cx="1.8" cy="13" r="1.2"/>`,
+  design: `<path class="finef c f-paper" d="M1.5 14.5H14.5L1.5 1.5Z"/><path class="finef c f-acc" d="M4.5 11.5H8.5L4.5 7.5Z"/>`,
+  pending: `<rect class="finef c f-paper" x="2.5" y="2.5" width="11" height="11"/>`,
+  tasks: `<rect class="finef c f-acc" x="1" y="2" width="4" height="7"/><rect class="finef c f-acc" x="6" y="2" width="4" height="7"/><rect class="finef c f-acc" x="11" y="2" width="4" height="7"/><path class="fine" d="M1 12H5M6 12H10M11 12H15M1 14.8H4M6 14.8H9"/>`,
+  code: `<path class="fine" d="M5.5 3.5L1.5 8L5.5 12.5M10.5 3.5L14.5 8L10.5 12.5"/>`,
+  tests: `<rect class="finef c f-acc" x="2.5" y="2.5" width="11" height="11"/><path class="fine" d="M5 8.4L7.3 10.8L11.3 5.4"/>`,
+  reviews: `<path class="finef c f-paper" d="M.8 8Q8 .8 15.2 8Q8 15.2 .8 8Z"/><circle class="spot" cx="8" cy="8" r="2.3"/>`,
+  handshake: `<rect class="fine" x=".8" y="4.5" width="9" height="7" rx="3.5"/><rect class="fine" x="6.2" y="4.5" width="9" height="7" rx="3.5"/>`,
+  review: `<circle class="finef c f-paper" cx="6.5" cy="6.5" r="5.3"/><path class="ink nofill" d="M10.4 10.4L15 15"/>`,
+  mvp: `<circle class="finef c f-acc" cx="8" cy="8" r="7"/><path class="spot" d="M6.2 4.6L11.6 8L6.2 11.4Z"/>`,
+};
+const measure = (() => { const c = document.createElement("canvas").getContext("2d");
+  return t => { c.font = '600 13px Karla, sans-serif'; return c.measureText(t).width; }; })();
+const SH = 38, EDGE = 28, FOLD = 9, OVER = -4;
+const sheetPath = (x, y, w) => `M${x} ${y}H${x + w - FOLD}L${x + w} ${y + FOLD}V${y + SH}H${x}Z`;
+const partWidth = t => Math.ceil(EDGE + 9 + measure(t) + 14);
+// One sheet: a flat shadow, any sheets stacked behind, the paper, its coloured edge with the drawing, the name and two lines of text.
+function part(x, y, text, glyph, by, stack = 1) {
+  const w = partWidth(text), tw = measure(text), tx = x + EDGE + 9;
+  let g = `<path class="shade" d="${sheetPath(x + (stack - 1) * 4 + 3, y + (stack - 1) * 4 + 4, w)}"/>`;
+  for (let k = stack - 1; k >= 1; k--) g += `<path class="ink c f-paper-d" d="${sheetPath(x + k * 4, y + k * 4, w)}"/>`;
+  g += `<path class="c" fill="url(#az-paper)" d="${sheetPath(x, y, w)}"/><path class="c edge f-${by}" d="M${x} ${y}H${x + EDGE}V${y + SH}H${x}Z"/>` +
+    `<path class="fine" d="M${x + EDGE} ${y}V${y + SH}"/><path class="finef c f-paper-d" d="M${x + w - FOLD} ${y}V${y + FOLD}H${x + w}Z"/>` +
+    `<path class="ink nofill" d="${sheetPath(x, y, w)}"/><g transform="translate(${x + 6} ${y + 11})">${GLYPH[glyph]}</g>` +
+    `<text x="${tx}" y="${y + 17}">${esc(text)}</text><path class="greek" d="M${tx} ${y + 25.5}h${(tw * .82).toFixed(1)}M${tx} ${y + 30.5}h${(tw * .5).toFixed(1)}"/>`;
+  return g;
+}
+// The caption beside a document that says what the step in focus does with it.
+const tagBox = (tx, ty) => `<g class="tag"><rect class="ink f-cap" x="${tx - F.tagW / 2}" y="${ty - 10}" width="${F.tagW}" height="20"/><text class="tagt" x="${tx}" y="${ty + 4}" text-anchor="middle"></text></g>`;
+// A document: its parts side by side, every second one a little lower. With `from`, it is absent before that stop.
+function doc(id, cx, cy, tag, from) {
+  const d = F.docs[id], n = d.parts.length, ws = d.parts.map(p => partWidth(p[0]));
+  const total = ws.reduce((a, b) => a + b, 0) - OVER * (n - 1), top = cy - SH / 2 - (n > 1 ? 3 : 0);
+  let x = cx - total / 2; const xs = ws.map(w => { const v = x; x += w - OVER; return v; });
+  const draw = i => `<g class="part" data-part="${i}">${part(xs[i], top + (i % 2 ? 6 : 0), d.parts[i][0], d.parts[i][1], d.by, d.stack)}</g>`;
+  const order = [...d.parts.keys()].filter(i => i % 2).concat([...d.parts.keys()].filter(i => i % 2 === 0));
+  const [tx, ty] = tag || [cx + total / 2 + (d.stack ? 8 : 0) + F.tagDx, cy];
+  return `<g class="node doc" data-doc="${id}"${from ? ` data-from="${from}"` : ""}>${order.map(draw).join("")}${tagBox(tx, ty)}</g>`;
+}
+const me = (cx, cy, which) => `<g class="node me" data-me="${which}" transform="translate(${cx} ${cy})">
+  <path class="ink c f-me" d="M-22 28Q-22 6 0 6Q22 6 22 28Z"/><circle class="ink c f-skin" cx="0" cy="-3" r="10"/>
+  <circle class="spot" cx="-3.5" cy="-1" r="1.3"/><circle class="spot" cx="3.5" cy="-1" r="1.3"/>
+  <path class="ink c f-me-d" d="M-11 -9Q-11 -25 0 -25Q11 -25 11 -9Z"/><ellipse class="ink c f-me-d" cx="0" cy="-9" rx="21" ry="4.5"/>
+  <text class="melbl" x="0" y="23" text-anchor="middle">ME</text></g>`;
+function balloon(x, y, w, h, text) {
+  const r = h / 2;
+  return `<path class="ink c f-paper" d="M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x + 3} ${y + h * .72}L${x - 14} ${y + h * .78}L${x + .5} ${y + h * .42}A${r} ${r} 0 0 1 ${x + r} ${y}Z"/>` +
+    `<text class="say" x="${x + w / 2}" y="${y + r + 4.5}" text-anchor="middle">${esc(text)}</text>`;
+}
+const down = (x, y, s = 6) => `<path class="spot" d="M${x} ${y}L${x - s} ${y - s * 1.3}H${x + s}Z"/>`;
+// A small drawing for each step, in a 44 by 44 box.
+const PICT = {
+  research: `<path class="ink c f-acc" d="M26 29L29 26L41 38L38 41Z"/><circle class="ink c f-paper" cx="18" cy="18" r="12.5"/><path class="fine" d="M10 16Q11 11 16 9.5"/>`,
+  intent: `<path class="ink c f-paper" d="M3 41Q22 28 41 41Z"/><path class="ink nofill" d="M20 35V5"/><path class="ink c f-acc" d="M20 6L39 12L20 19Z"/>`,
+  design: `<path class="ink c f-paper" d="M5 40H40L5 5Z"/><path class="ink c f-acc" d="M12 33H23L12 22Z"/><path class="fine" d="M18 40V36.5M24 40V36.5M30 40V36.5"/>`,
+  plan: `<rect class="ink c f-paper" x="3" y="6" width="38" height="33"/><rect class="ink c f-acc" x="8" y="11" width="8" height="11"/><rect class="ink c f-acc" x="18" y="11" width="8" height="11"/><rect class="ink c f-acc" x="28" y="11" width="8" height="11"/><path class="fine" d="M8 28H16M18 28H26M28 28H36M8 33H14M18 33H24"/>`,
+  implement: `<path class="ink c f-paper" d="M6 10Q20 -2 34 10Q20 22 6 10Z"/><circle class="spot" cx="20" cy="10" r="3.6"/><rect class="ink c f-acc" x="5" y="33" width="15" height="9"/><rect class="ink c f-acc" x="20" y="33" width="15" height="9"/><rect class="ink c f-acc" x="12.5" y="24" width="15" height="9"/>`,
+  integrate: `<path class="ink nofill" d="M6 8H14Q22 8 27 22M6 22H38M6 36H14Q22 36 27 22"/><circle class="ink c f-paper" cx="6" cy="8" r="4.2"/><circle class="ink c f-paper" cx="6" cy="22" r="4.2"/><circle class="ink c f-paper" cx="6" cy="36" r="4.2"/><circle class="ink c f-acc" cx="38" cy="22" r="5.5"/>`,
+  verify: `<circle class="ink c f-acc" cx="22" cy="22" r="17"/><path class="ink nofill" d="M13 22.5L20 29.5L32 15"/>`,
+};
+// A step: a rounded block, pale above and deeper below, with one quiet wave at its foot. With no line for who runs it, its name is larger.
+function step(id) {
+  const st = F.by[id], t = F.T[id], x = F.CX[id] - W / 2, y2 = t + H, cyc = st.cycle, s = W / 6;
+  const foot = `V${y2 - 12}Q${x + W} ${y2} ${x + W - 12} ${y2}H${x + 12}Q${x} ${y2} ${x} ${y2 - 12}`;
+  const body = `M${x} ${t + 20}Q${x} ${t} ${x + 20} ${t}H${x + W - 20}Q${x + W} ${t} ${x + W} ${t + 20}${foot}Z`;
+  const wave = `M${x} ${y2 - 14}q${s / 2} -4 ${s} 0` + `t${s} 0`.repeat(5);
+  const words = st.who
+    ? `<text class="name" x="${x + 22}" y="${t + 29}">${esc(st.name.toUpperCase())}</text><text class="who" x="${x + 22}" y="${t + 47}">${esc(st.who)}</text>`
+    : `<text class="name big" x="${x + 24}" y="${t + 39}">${esc(st.name.toUpperCase())}</text>`;
+  return `<g class="node step${cyc ? " cyc" : ""}" data-step="${id}" tabindex="0" role="button" aria-label="${esc(st.name)}" aria-pressed="false">
+    <path class="c" fill="url(#az-${cyc ? "cyc" : "once"})" d="${body}"/><path class="c f-foam" d="${wave}${foot}Z"/><path class="fine" d="${wave}"/>
+    <path class="ink face nofill" d="${body}"/>${words}
+    <g transform="translate(${x + W - 58} ${t + 6}) scale(.92)">${PICT[id]}</g>
+    <text class="numeral c ${cyc ? "f-cyc" : "f-once"}" x="${x - 36}" y="${t + 56}" text-anchor="middle">${F.num[id]}</text></g>`;
+}
+const flow = (dd, g) => `<path class="road-o" d="${dd}" stroke-width="17.6"/><path d="${dd}" fill="none" stroke="url(#az-${g})" stroke-width="15.6"/>` +
+  `<path class="road-o" d="${dd}" stroke-width="6.4"/><path d="${dd}" fill="none" stroke="url(#az-${g})" stroke-width="5"/>`;
+// The gradients, the sandstone ground with strata in the gaps between steps, anything that lies under the route (`under`),
+// and the route: one curve through every step, down to `end`.
+function base(strata, end, under = "") {
+  const lin = (id, a, b) => `<linearGradient id="az-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const { T, CX, ids, HT } = F;
+  // the route's colour: pale as it leaves a step, deep as it arrives at the next
+  const DEEP = "#4f5aa6", PALE = "#e3e6f3", st = [[66, PALE]];
+  ids.forEach(id => st.push([T[id], DEEP], [T[id] + H, DEEP], [T[id] + H + 8, PALE]));
+  st.push([end, DEEP]);
+  let h = `<defs><linearGradient id="az-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfbd"/><stop offset=".5" stop-color="#eec08e"/><stop offset="1" stop-color="#d98d5a"/></linearGradient>
+    ${lin("once", "#fcf8ee", "#b7c7dd")}${lin("cyc", "#fbeedd", "#d77f4b")}${lin("field", "#f8efdd", "#f0dfc4")}${lin("paper", "#fffdf6", "#e9edf4")}
+    <linearGradient id="az-flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${HT}">${st.map(([y, c]) => `<stop offset="${(y / HT).toFixed(4)}" stop-color="${c}"/>`).join("")}</linearGradient>
+    <linearGradient id="az-track" gradientUnits="userSpaceOnUse" x1="0" y1="942" x2="0" y2="630"><stop offset="0" stop-color="#f7dfca"/><stop offset="1" stop-color="#b24e2e"/></linearGradient></defs>`;
+  h += `<rect width="640" height="${HT}" fill="url(#az-sky)"/>`;
+  h += strata.map(([y0, y1], i) => { const w = k => `q40 ${k} 80 0t80 0t80 0t80 0t80 0t80 0t80 0t80 0`;
+    return `<path fill="#c9703f" opacity=".16" d="M0 ${y0}${w(6)}V${y1}H0Z"/><path class="strata" d="M0 ${y0}${w(6)}"/><path class="strata" d="M0 ${y1}${w(i % 2 ? -7 : 5)}"/>`; }).join("");
+  let d = `M${CX[ids[0]]} 66V${T[ids[0]] + H}`;
+  ids.slice(1).forEach((id, i) => { const a = ids[i], y0 = T[a] + H, y1 = T[id]; d += `C${CX[a]} ${y0 + 40} ${CX[id]} ${y1 - 40} ${CX[id]} ${y1}V${y1 + H}`; });
+  d += `V${end - 4}`;
+  return h + under + flow(d, "flow");
+}
+
+// The summary's figure: four steps, each with what it creates below it.
+SUMMARY.draw = () => {
+  const { T, CX, ids } = F, END = T.verify + H + 84;
+  let h = base([[70, 88], [228, 244], [384, 398], [540, 556], [714, 730]], END);
+  h += ids.map(id => down(CX[id], T[id] - 1)).join("") + down(CX.verify, END);
+  h += doc("research", 256, 222, null, 1) + doc("tasks", 256, 378, null, 1) + doc("work", 256, 534, null, 1) + doc("result", CX.verify, 690, null, 1);
+  h += ids.map(step).join("");
+  h += me(CX.research, 40, "start") + `<g class="node me" data-me="start">${balloon(CX.research + 42, 14, 92, 34, "an idea")}</g>` +
+    me(CX.verify, END + 32, "end") + `<g class="node me" data-me="end" data-from="5">${balloon(CX.verify + 42, END + 8, 200, 34, "harden, rethink or stop")}</g>`;
+  return h;
+};
+// The whole process's figure: seven steps, the cycle set apart, the handshake's way back.
+WHOLE.draw = () => {
+  const { T, CX, ids } = F;
+  const field = `<rect class="ink" fill="url(#az-field)" x="14" y="570" width="612" height="432" rx="44"/>` +
+    `<rect class="ink f-cap" x="446" y="552" width="168" height="44" rx="6"/><text class="cap-t" x="458" y="571">A CYCLE</text><text class="cap-s" x="458" y="588">repeats once per batch</text>`;
+  let h = base([[70, 88], [228, 244], [384, 398], [1036, 1052], [1206, 1222]], 1224, field);
+  // the handshake's way back, from Integrate to the next Plan
+  h += flow("M446 942C530 942 566 890 560 786S528 630 468 630", "track") + `<path class="spot" d="M448 630L466 621V639Z"/>`;
+  h += ids.map(id => down(CX[id], T[id] - 1)).join("") + down(226, 1224);
+  h += `<text class="small" x="282" y="1026">the whole change</text>`;
+  h += doc("goals", 256, 222) + doc("intentspec", 256, 378) + doc("design", 256, 531) + doc("tasks", 256, 708) + doc("work", 256, 864) +
+    doc("handshake", 556, 786, [556, 752]) + doc("mvp", 226, 1182);
+  h += ids.map(step).join("");
+  h += me(226, 40, "start") + `<g class="node doc" data-doc="idea">${balloon(268, 14, 92, 34, "an idea")}${tagBox(402, 31)}</g>` +
+    me(226, 1256, "end") + `<g class="node me" data-me="end">${balloon(268, 1232, 200, 34, "harden, rethink or stop")}</g>`;
+  return h;
+};
+
+// ---- the stops ----
+const fig = document.getElementById("fig"), svg = fig.querySelector("svg"), panel = document.getElementById("panel");
+const back = document.getElementById("back"), next = document.getElementById("next"), dots = document.getElementById("dots");
+let at = 0;       // the stop
+let cur = null;   // at the last stop, the step selected in the whole process
+const stopOf = id => STOPS.findIndex(s => s.step === id);
+const title = s => s.step ? SUMMARY.by[s.step].name : s.title;
+const find = (list, id) => list.find(e => e.split(":")[0] === id);
+// A document's sheet drawn small, for the panel's list: its edge colour and its drawing.
+const chip = (glyph, by) => `<svg viewBox="0 0 30 30" aria-hidden="true"><rect class="ink f-${by}" x="1" y="1" width="28" height="28"/><g transform="translate(7 7)">${GLYPH[glyph]}</g></svg>`;
+
+// A step's numeral drawn small, for the panel's list.
+const numChip = (n, cyc) => `<svg viewBox="0 0 44 58" aria-hidden="true"><text class="numeral ${cyc ? "f-cyc" : "f-once"}" x="22" y="52" text-anchor="middle">${n}</text></svg>`;
+
+// Draws the figure F and makes its steps selectable: in the summary a step goes to its stop, in the whole process it is selected.
+function render() {
+  svg.setAttribute("viewBox", `0 0 640 ${F.HT}`); svg.setAttribute("aria-label", F.label);
+  svg.innerHTML = F.draw();
+  fig.querySelectorAll(".step").forEach(el => {
+    const id = el.dataset.step;
+    const pick = () => { if (STOPS[at].whole) { cur = cur === id ? null : id; show(); } else go(stopOf(id)); };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+}
+function mark(n, cls, hit) {
+  n.classList.add(cls); n.querySelector(".tag .tagt").textContent = F.words[cls];
+  const only = hit.split(":")[1];
+  if (only !== undefined) n.querySelectorAll(".part").forEach(p => p.classList.toggle("off", p.dataset.part !== only));
+}
+function show() {
+  const stop = STOPS[at], want = stop.whole ? WHOLE : SUMMARY;
+  if (want !== F) {
+    F = want; render();
+    svg.classList.remove("swap"); void svg.getBoundingClientRect(); svg.classList.add("swap");
+    if (fig.getBoundingClientRect().top < 0) fig.scrollIntoView({ block: "start" });
+  }
+  const s = F.by[stop.whole ? cur : stop.step]; let hit;
+  // what this stop and the ones before it have added
+  fig.querySelectorAll("[data-from]").forEach(n => n.classList.toggle("hid", at < +n.dataset.from));
+  // the step in focus keeps its colour, its documents turn yellow, the rest is line on flat bone
+  fig.querySelectorAll(".part.off").forEach(p => p.classList.remove("off"));
+  fig.querySelectorAll(".step.hot").forEach(e => e.classList.remove("hot"));
+  fig.classList.toggle("has-sel", !!s);
+  fig.querySelectorAll(".node").forEach(n => {
+    n.classList.remove("sel", "in", "out", "dim");
+    const d = n.dataset;
+    if (d.step) n.setAttribute("aria-pressed", !!s && d.step === s.id);
+    if (!s) return;
+    if (d.step) n.classList.add(d.step === s.id ? "sel" : "dim");
+    else if (d.doc && (hit = find(s.in, d.doc))) mark(n, "in", hit);
+    else if (d.doc && (hit = find(s.out, d.doc))) mark(n, "out", hit);
+    else if (d.me && d.me === s.me) { /* stays coloured */ }
+    else n.classList.add("dim");
+  });
+  const head = `<div class="d-count">${at + 1} of ${STOPS.length}</div>`;
+  if (s && stop.whole) {
+    panel.innerHTML = head + `<div class="d-name${s.name.length > 14 ? " long" : ""}">${esc(s.name)}</div><div class="d-who">Step ${F.num[s.id]} of ${F.steps.length}, run by ${esc(s.who)}</div>${s.why ? `<p class="d-why">${esc(s.why)}</p>` : ""}
+      <dl><div><dt>Reads</dt><dd>${esc(s.reads)}</dd></div><div><dt>Writes</dt><dd>${esc(s.writes)}</dd></div>
+      <div><dt>Read next by</dt><dd>${esc(s.next)}</dd></div></dl><a href="${LOOP}${s.anchor}">${esc(s.name)} on the loop page</a><button type="button" class="d-all">All seven steps</button>`;
+    panel.querySelector(".d-all").addEventListener("click", () => { cur = null; show(); });
+  } else if (s) {
+    const d = F.docs[s.out[0]];
+    panel.innerHTML = head + `<div class="d-name">${esc(s.name)}</div><div class="d-verb">creates</div>
+      <ul>${d.parts.map(p => `<li>${chip(p[1], d.by)}<div><b>${esc(p[0])}</b><span>${esc(p[2])}</span></div></li>`).join("")}</ul>`;
+  } else {
+    const ps = list => (list || []).map(t => `<p>${esc(t)}</p>`).join("");
+    const calls = (stop.calls || []).map(id => { const c = F.by[id];
+      return `<li class="call"><button type="button" data-pick="${id}">${numChip(F.num[id], c.cycle)}<div><b>${esc(c.name)}</b><span>${esc(c.why)}</span></div></button></li>`; }).join("");
+    panel.innerHTML = head + `<div class="d-name${stop.title.length > 24 ? " long" : ""}">${esc(stop.title)}</div>` + ps(stop.body) + (calls ? `<ul>${calls}</ul>` : "") + ps(stop.after) +
+      (stop.link ? `<a href="${stop.link[0]}">${esc(stop.link[1])}</a>` : "");
+    // a step named in the list: pointing at it marks it in the figure, choosing it selects it there
+    panel.querySelectorAll("[data-pick]").forEach(b => {
+      const el = fig.querySelector(`.step[data-step="${b.dataset.pick}"]`), hot = on => () => el.classList.toggle("hot", on);
+      b.addEventListener("mouseenter", hot(true)); b.addEventListener("focus", hot(true));
+      b.addEventListener("mouseleave", hot(false)); b.addEventListener("blur", hot(false));
+      b.addEventListener("click", () => { cur = b.dataset.pick; show(); fig.querySelector(`.step[data-step="${cur}"]`).focus({ preventScroll: true }); });
+    });
+  }
+  back.disabled = at === 0;
+  next.textContent = at === STOPS.length - 1 ? "Start again" : "Next: " + stop.next;
+  dots.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === at ? "step" : "false"));
+}
+function go(i) {
+  i = Math.max(0, Math.min(STOPS.length - 1, i));
+  if (i !== at) cur = null;
+  at = i; show();
+}
+
+dots.innerHTML = STOPS.map((s, i) => `<button type="button" aria-label="${i + 1} of ${STOPS.length}: ${esc(title(s))}"></button>`).join("");
+dots.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => go(i)));
+back.addEventListener("click", () => go(at - 1));
+next.addEventListener("click", () => go(at === STOPS.length - 1 ? 0 : at + 1));
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight") go(at + 1); else if (e.key === "ArrowLeft") go(at - 1);
+});
+
+// The names are measured to size their sheets, so the figure is drawn again once the lettering has loaded.
+render(); show();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(); show(); });
+</script>
+</body>
+</html>

@@ -9,6 +9,9 @@ copy of each text, read on GitHub as org and on the site as HTML. The glossary p
 orchestrate/docs/glossary.org. The spec pages are built first by orchestrate/docs/pages/build.py and copied
 in as they are.
 
+The pages of docs/visual/ are drawn by hand, each one HTML file with its own style and script. They are copied
+to the site's root as they are, and the navigation links to the first of them.
+
 Needs pandoc (org to HTML). A link is rewritten for the site: a page of this directory to its .html, a file
 elsewhere in the repository to its page on GitHub, and an absolute link into the site to a relative one.
 """
@@ -32,6 +35,8 @@ PAGES = [("docs/README.org", "index.html", "orchestrate"),
          (GLOSSARY, "glossary.html", "Glossary"),
          ("docs/install.org", "install.html", "Install")]
 OUT_OF = {src: out for src, out, _ in PAGES}
+VISUAL = f"{HERE}/visual"
+VISUAL_FIRST = ("process.html", "In pictures")    # the page of docs/visual/ the navigation links to, and its name there
 
 
 def site_href(href, src):
@@ -73,18 +78,25 @@ def build():
         title, body = body_of(src)
         nav = " ".join('<a href="%s"%s>%s</a>' % ("./" if o == "index.html" else o, ' class="here"' if o == out else "",
                                                   html.escape(n)) for _, o, n in PAGES)
-        nav += f' <a href="specs/">Specs</a> <a href="{REPO}">GitHub</a>'
+        nav += f' <a href="{VISUAL_FIRST[0]}">{html.escape(VISUAL_FIRST[1])}</a> <a href="specs/">Specs</a> <a href="{REPO}">GitHub</a>'
         page = (tpl.replace("{{title}}", html.escape(title if out == "index.html" else f"{title} · orchestrate"))
                 .replace("{{h1}}", html.escape(title)).replace("{{nav}}", nav).replace("{{body}}", body)
                 .replace("{{source}}", f"{REPO}/blob/main/{src}"))
         open(f"{OUT}/{out}", "w").write(page)
+    v = 0
+    for f in sorted(os.listdir(VISUAL)):
+        if f.endswith(".html"):
+            if os.path.exists(f"{OUT}/{f}"):
+                sys.exit(f"site.py: docs/visual/{f} has the name of a page built from an org file")
+            shutil.copyfile(f"{VISUAL}/{f}", f"{OUT}/{f}")
+            v += 1
     n = 0
     for f in sorted(os.listdir(SPEC_PAGES)):
         if (f.endswith(".html") and not f.endswith(".template.html")) or f.endswith(".data.js"):
             shutil.copyfile(f"{SPEC_PAGES}/{f}", f"{OUT}/specs/{f}")
             n += 1
     open(f"{OUT}/.nojekyll", "w").close()
-    print(f"site: {len(PAGES)} page(s), {n} spec page file(s) -> {OUT}")
+    print(f"site: {len(PAGES)} page(s), {v} visual page(s), {n} spec page file(s) -> {OUT}")
     if not n:
         print("site: no spec pages found; run orchestrate/docs/pages/build.py first", file=sys.stderr)
 
